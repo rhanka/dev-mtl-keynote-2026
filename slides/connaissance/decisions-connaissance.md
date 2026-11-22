@@ -1,0 +1,118 @@
+# Slide « connaissance » — décisions, interprétations, faits à confirmer, déroulé
+
+Fichier livré : `dist/connaissance.html`. Tous les mots affichés sont dans `src/terms.js` ; chaque décision
+ci-dessous porte l'identifiant utilisé dans ce fichier (K1…K10). Changer une formulation = changer la valeur de
+`use` sur une ligne, puis `node tools/build.mjs`. Langue par défaut : français.
+
+## 1. Décisions de formulation (à trancher par l'orateur)
+
+| Id | Sujet | Retenu par défaut | Alternatives prêtes |
+|---|---|---|---|
+| K1 | Nom de l'organisation | `generic` : « un grand industriel » | `named` : « Airbus », en mention nue dans UN sous-titre (vue `bpmn`), jamais sur le BPMN, le nombre, les scénarios ni les robots |
+| K2 | Mention permanente (chapitres 3 à 5) | « Illustration, pas le plan d'une entreprise » | « Expérience de pensée · données fictives » ; « Esquisse inspirationnelle · aucune entreprise réelle décrite » |
+| K3 | Frise (en-tête) | ∞ · 2026 · Grande entreprise · 3 000 BPMN · Deux scénarios · Ontologie · Nouveaux rôles · ∞ | Le cycle · Un processus · Le graphe · Les humains · Connaissance · Architectes |
+| K4 | Titre d'ouverture | « Le refactoring infini » | « L'ingénierie de la connaissance » ; « La boucle qui ne se ferme jamais » |
+| K4 | Titre 2026 | « 2026 : une marche par capacité » | « 2026 : des à-coups d'accélération » |
+| K4 | Titre grande entreprise | « Grande entreprise : l'inertie par désorganisation » | « Grande entreprise : on tient des positions » |
+| K5 | Les deux boucles | « Connaissance » / « Processus » (+ « refactoring ») | « Ce que l'on sait » / « Production » ou « Comment on produit » |
+| K5 | Le croisement | « Graphes de connaissance » | « Ontologie » |
+| K6 | Marque sur les tâches | « délégable à un agent » / « décision humaine » | « tâche d'agent » / « reste humain » |
+| K7 | Zones | « Zones de refactoring » (+ « progressif », numérotées 1-2-3) | « Zones candidates » |
+| K8 | Scénario A | « A · Même production, effectif ÷10 » + « hypothèse : la rentabilité d'abord » | « A · Réduire l'effectif » + « hypothèse de scénario, pas une prévision » |
+| K8 | Scénario B | « B · Même effectif, plus d'avions » + « hypothèse : démultiplier la production » | « B · Garder les gens, démultiplier » + « hypothèse de scénario, pas une prévision » |
+| K10 | Rôle 1 | « Architecte d'entreprise · ontologie » | « Architecte ontologie » ; « Architecte de la connaissance » |
+| K10 | Rôle 2 | « Architecte d'entreprise · IA » | « Architecte IA » ; « Architecte de l'usine agentique » |
+
+Choix de dessin déjà faits, à valider :
+- Le signe ∞ sort de la ligne de fin de la slide « usine » (la ligne s'ouvre en deux boucles). Boucle gauche =
+  connaissance, boucle droite = processus de production, point orange au croisement = graphes de connaissance.
+- Toute la slide est une seule scène : le BPMN et les 3 000 processus sont DANS la boucle droite, l'ontologie
+  DANS la boucle gauche, la frise 2026 au-dessus, les humains au-dessous. Revenir à l'infini = dézoomer.
+- Orange = l'humain qui décide (tâche « Décider », les deux architectes) et ce qui est à décider (zones, inertie).
+- Scénario A : 2 personnes restent sur 20 (un col blanc, un col bleu), les 18 autres postes sont dessinés en
+  pointillés avec le même soin, sans effet comique ; un agent (✦) à chaque poste. Scénario B : les 20 personnes
+  restent, chacune avec un agent, et la production double à l'écran (8 avions contre 4), puis triple avec les
+  robots (12). Ces nombres d'icônes ne sont pas des statistiques ; « ÷10 » est affiché comme hypothèse.
+- Cols blancs : cravate. Cols bleus : casque, jean, clé dynamométrique en main.
+- BPMN fictif : « Traitement d'une non-conformité », 3 couloirs (Atelier, Qualité, Bureau d'études), 7 tâches,
+  2 passerelles exclusives, événements de début et de fin. 5 tâches marquées délégables, 2 humaines.
+- Ontologie : Avion · MSN, Tronçon, Assemblage, Pièce, Ordre de fabrication, Non-conformité, Fournisseur,
+  Commande d'achat ; applications PLM / ERP / MES ; données eBOM / mBOM / Ordres. Vocabulaire public uniquement :
+  aucun dépôt, document ou compte Airbus ou client n'a été ouvert (ACLP-AM non consulté).
+
+## 2. Les événements de 2026 (vue « 2026 »)
+
+Règle appliquée : une date exacte, une source, un statut ; « après » n'est jamais écrit « à cause de » ; quand une
+source attribue une cause, c'est dit comme une attribution de la source.
+
+| Date | Événement | Statut de la source | Effet de marché |
+|---|---|---|---|
+| 30 janv. → 3-4 févr. 2026 | 11 plugins open source pour Claude Cowork dont un juridique ; chute des valeurs logicielles et de données (Thomson Reuters −16 %, LegalZoom ≈ −20 %) ; « SaaSpocalypse » attribué à Jeffrey Favuzza (Jefferies) ; 24 févr. : plugins connectés à Docusign, Salesforce, Intuit, rebond partiel | `verified` : The Batch, 27 févr. 2026. `secondary` : Morningstar, Axios (pages en 403) | `documenté` : la presse attribue la baisse aux plugins ; Morningstar conteste la réaction |
+| 31 mars 2026 | M&A logiciel : « The SaaSpocalypse is accelerating M&A rather than slowing it down » (analyste PitchBook) ; T4 2025 : 83,7 Md$, 245 opérations | `verified` : Fortune Term Sheet. `secondary` : PitchBook (rachats de plateformes au plus bas depuis dix ans) | « M&A drastique » comme tendance générale : lecture de l'orateur ; les deux sources vont en sens différents |
+| 8 avr. 2026 | Muse Spark, premier modèle de Meta Superintelligence Labs, poids fermés | `secondary` : Bloomberg, Fortune (résumés de recherche) ; date recoupée par Epoch (dossier B) | `documenté` (secondaire) : Meta +6,5 % en clôture. « Retour en force » et restructuration : lecture de l'orateur |
+| 24 avr. 2026 | DeepSeek V4 Pro / Flash (3,48 $ et 0,28 $ par million de jetons en sortie) | `verified` : Fortune | `documenté`, faible : SMIC ≈ +10 %, MiniMax et Knowledge Atlas −9 % ; Fortune : effet probablement moindre que janvier 2025 |
+| 6 mai et 4 juin 2026 | « Dreaming » chez Anthropic puis OpenAI ; origine : « sleep-time compute » de Letta (21 avr. 2025) | `verified · dossier de recherche` (B, section 6) | aucun trouvé |
+| 8 sept. 2026 | Agent Muse (Meta) : continue à travailler après la fermeture de l'application | `verified` : Meta Newsroom | aucun trouvé |
+| 30 sept. 2026 | Gemini 4 Argon (accès restreint ; diffusion répertoriée le 13 oct.) ; Carbon annoncé le 28 oct., répertorié le 10 nov. ; n°1 Arena texte à 1527 (page du 20 nov.) contre 1501 pour Gemini 3 Pro un an plus tôt | `verified` : InfoWorld, 1er oct. `secondary` : Axios. Dossier B pour Arena et Epoch | aucun trouvé ; les scores de lancement sont ceux de Google. « Explosion de performance » : formule de l'orateur |
+| ≈ 24 oct. 2026 | Kimi K3.1 Pro, poids ouverts (Hugging Face le 2 nov.) | `verified · dossier de recherche` (Caixin, Hugging Face) | lecture de l'orateur : aucune source de restructuration |
+
+Autres sorties à poids ouverts citées dans le panneau DeepSeek : Qwen3.5 (15 févr.), Mistral Large 4 (6 oct.).
+Non affiché, disponible dans le dossier B : NVIDIA → Hugging Face (accord annoncé le 3 sept. 2026, non clos).
+
+### « Agents dormants » : interprétations
+1. **La plus probable** (cité juste après Muse) : des agents qui attendent en arrière-plan et se réveillent sur
+   une échéance ou un événement. Meta Muse, 8 sept. 2026 : « Muse keeps working after people close the app ».
+2. Agents « sleep-time » : la mémoire est consolidée pendant que l'agent est au repos (Letta 2025 ; « Dreaming »
+   d'Anthropic, 6 mai 2026, et d'OpenAI, 4 juin 2026 ; Active Memory de Meta, 12 oct. 2026).
+3. « Sleeper agents » au sens sûreté (Anthropic, 14 janv. 2024) : comportement caché réveillé par un
+   déclencheur. Peu probable dans ce contexte.
+Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse · agents « dormants » » (8 sept.) et
+« Des agents qui « rêvent » » (6 mai) ; le panneau liste les trois lectures. **À confirmer par l'orateur.**
+
+### Cherché et non trouvé
+- Une source employant « agents dormants ».
+- Une restructuration de marché mesurée après chaque sortie à poids ouverts.
+- Un chiffre de M&A logiciel sur l'année 2026 complète.
+- Une source disant que le développement « s'est stabilisé ».
+
+## 3. Faits à confirmer avant la keynote
+- K1 : garder « un grand industriel » ou passer à la mention nue.
+- Le sens d'« agents dormants » (ci-dessus) ; si c'est la lecture 2, déplacer l'étiquette sur le 6 mai.
+- Les chiffres boursiers du 3 févr. et du 8 avr. viennent de sources secondaires : ils ne sont que dans les
+  panneaux, pas sur la scène.
+- Les dates Gemini 4 : annonce (30 sept., 28 oct.) et diffusion répertoriée par Epoch (13 oct., 10 nov.) diffèrent.
+- « 3 000 » et « ÷10 » : nombres de l'illustration, affichés comme tels. Confirmer qu'ils restent à l'écran.
+- Les opinions (stabilisation vue des startups, inertie par désorganisation, refactoring de l'industrie du
+  logiciel) portent la pastille « Lecture de l'orateur ».
+
+## 4. Déroulé avec minutage (parcours complet : 13 pas, environ 8 min)
+
+| Pas | Vue | Durée | Ce que dit l'orateur |
+|---|---|---|---|
+| 1 | `inf` | 0:30 | La ligne de l'usine s'ouvre en infini. La connaissance et son refactoring vont de pair avec le refactoring des processus qui produisent les produits. Au cœur : les graphes de connaissance. |
+| 2 | `y26` | 1:15 | Nous métamorphosons notre cycle de production à une vitesse vertigineuse ; le développeur en a vécu un épisode accéléré cette année. Certains disent que ça s'est stabilisé : probablement en startup, elles-mêmes dans le cycle. Chaque capacité ajoutée = une marche (le juridique en février, les modèles à poids ouverts, Muse, Gemini 4…) ; les organisations suivent avec inertie. Cliquer une étiquette si une question vient. |
+| 3 | `bpmn` | 0:45 | En grande entreprise le cycle est différent : inertie par désorganisation, on tient des positions. Ce que le refactoring infini peut vouloir dire : une IA pour accélérer la redocumentation des processus en BPMN. |
+| 4 | `bpmn2` | 0:30 | Un cran plus loin : dans le BPMN, on identifie chaque tâche à déléguer à un agent. La décision reste humaine. |
+| 5 | `field` | 0:30 | On dézoome : 3 000 BPMN générés par l'IA, et à côté un graphe des relations entre processus et concepts. |
+| 6 | `zones` | 0:30 | Le graphe fait apparaître des zones de refactoring progressif. |
+| 7 | `people` | 0:20 | Sous les processus humains, on met les humains : cols blancs, cols bleus. |
+| 8 | `scen` | 0:50 | Deux scénarios. Soit on divise par dix l'effectif pour la rentabilité ; soit on garde l'effectif et on démultiplie la production d'avions. C'est inspirationnel : ce n'est le plan de personne. |
+| 9 | `robots` | 0:25 | Et à un moment on ajoute, en plus des IA, des robots pilotés par des IA pour faire les avions. |
+| 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, tronçon, pièce, ordre de fabrication…). |
+| 11 | `layers` | 0:30 | Elle relie les processus, les applications (PLM, ERP, MES) et les données. |
+| 12 | `roles` | 0:40 | Deux nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (les documents non structurés) et l'architecte d'entreprise IA (il conçoit l'usine agentique du refactoring infini). |
+| 13 | `fin` | 0:25 | Retour à l'infini et à la question du résumé : l'ingénierie de la connaissance et de la délégation. Suivant = slide « décision ». |
+
+### Versions courtes
+- `?seq=short` (9 pas, environ 5 min) : `inf, y26, bpmn2, zones, scen, robots, layers, roles, fin`. On saute le
+  premier BPMN, le premier plan des 3 000, l'arrivée des humains et le premier plan de l'ontologie.
+- `?seq=mini` (6 pas, environ 3 min) : `inf, bpmn2, zones, scen, roles, fin`. Sans la frise 2026, sans robots.
+- Tout autre ordre : `?seq=inf,scen,roles,fin`, ou le message `sequence` depuis le deck. La frise de l'en-tête
+  garde tous les chapitres cliquables ; `E` ouvre les événements de 2026 même si la vue 2026 est sautée.
+- La keynote fait 30 min pour cinq slides : le parcours complet prend plus du quart du temps. Recommandation :
+  `short` par défaut le jour J si les quatre autres slides gardent leur durée.
+
+## 5. Trame d'enchaînement
+- Entrée : fond blanc, en-tête, une ligne d'encre (x 70 → 1850, y 600) = fin de « usine ». La ligne s'ouvre.
+- Sortie : le signe seul, immobile (lemniscate a = 620, centre (960,600), encre 3,4 px, point orange r = 9 px au
+  croisement) = première image de « décision » (convenu avec son agent : le point devient le point de décision).

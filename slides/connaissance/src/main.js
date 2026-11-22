@@ -71,7 +71,7 @@
       SEQ.forEach(function (id, i) { var d = el('button', 'ss-steps__dot' + (id === S.view ? ' is-on' : '')); d.title = (i + 1) + ' / ' + SEQ.length + ' · ' + T('view.' + id); d.addEventListener('click', function () { go(id); }); steps.appendChild(d); });
       var si = SEQ.indexOf(S.view);
       steps.appendChild(el('span', 'ss-steps__n', si >= 0 ? (si + 1) + ' / ' + SEQ.length : '· / ' + SEQ.length));
-      hint.textContent = (E.webgl ? '' : T('ui.nowebgl') + ' · ') + T('ui.hint');
+      hint.textContent = hint.classList.contains('is-on') || E.webgl ? T('ui.hint') : T('ui.nowebgl');
     }
 
     // ---------- labels and leader lines ----------
@@ -211,7 +211,7 @@
       else if (k === 'e' || k === 'E') toggle('events');
       else if (k === 'a' || k === 'A') toggle('abstract');
       else if (k === 'p' || k === 'P') { fpsBox.classList.toggle('is-on'); E.kick(); }
-      else if (k === 'h' || k === 'H' || k === '?') hint.classList.toggle('is-on');
+      else if (k === 'h' || k === 'H' || k === '?') { hint.classList.toggle('is-on'); mark(); }
       else if (k === 'Escape') closePanel();
     }
     window.addEventListener('keydown', onKey);
@@ -238,7 +238,8 @@
     function viewLabels() { var o = {}; VIEWS.forEach(function (id) { o[id] = { en: term('view.' + id, 'en'), fr: term('view.' + id, 'fr') }; }); return o; }
     function stateMsg(type) { var i = SEQ.indexOf(S.view); return { type: type, view: S.view, leaving: !!S.leaving, step: i, steps: SEQ.length, chapter: CHAPTERS[chapterOf(S.view)].id, lang: S.lang }; }
     function post(m) { m.source = NS; m.slide = ID; try { if (window.parent && window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } if (window.__knLog) window.__knLog.push(m); }
-    function postState() { post(stateMsg('state')); }
+    var booted = false; // nothing is posted before `ready`
+    function postState() { if (booted) post(stateMsg('state')); }
     function readyMsg() { var r = stateMsg('ready'); r.views = VIEWS.slice(); r.sequence = SEQ.slice(); r.defaultSequence = DEFAULT_SEQ.slice(); r.labels = viewLabels(); r.chapters = CHAPTERS.map(function (c) { return { id: c.id, views: c.views.slice(), en: term('nav.' + c.id, 'en'), fr: term('nav.' + c.id, 'fr') }; }); return r; }
     function onMsg(ev) {
       var m = ev.data; if (!m || typeof m !== 'object' || (m.slide && m.slide !== ID) || m.source === NS) return;
@@ -272,7 +273,7 @@
       state: function () { return stateMsg('state'); }, stats: function () { return { fps: E.fps, renderer: E.rendererName, webgl: E.webgl, software: E.software, frames: E.drawn, busy: E.busy(), paused: E.isPaused(), reduced: reduced, processes: E.count.processes }; },
       engine: E, views: VIEWS.slice(), sequence: function () { return SEQ.slice(); }, dispose: function () { window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMsg); E.dispose(); } };
     window.ConnaissanceSlide = api;
-    post(readyMsg());
+    booted = true; post(readyMsg());
     return api;
   }
   window.KnMain = { start: start };
