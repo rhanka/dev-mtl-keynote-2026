@@ -10,6 +10,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'slides'), { recursive: true });
 for (const f of ['index.html', 'deck.css', 'deck.js', 'deck-data.js']) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
+// Hidden cinematic mode (Ctrl+Shift+X): a small loader; the module is fetched on first use only.
+if (fs.existsSync(path.join(root, 'cinematic/dist/cinematic.js'))) { fs.mkdirSync(path.join(out, 'cinematic/dist'), { recursive: true }); for (const f of ['loader.js', 'dist/cinematic.js']) fs.copyFileSync(path.join(root, 'cinematic', f), path.join(out, 'cinematic', f)); }
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); const cat = {};
 for (const id of D.order) {
   const name = path.basename((D.slides[id] || {}).file || id + '.html'), src = path.join(root, 'slides', id, 'dist', name); if (!fs.existsSync(src)) { console.log('skip (not built):', id, name); continue; }

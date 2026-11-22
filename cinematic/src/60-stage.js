@@ -1,0 +1,88 @@
+// The stage for every chapter that is not a factory view: a large LED wall on the quay edge, the river and the
+// city behind it. The wall shows the LIVE slide: the canvas has a transparent window where the wall is, and the
+// deck's own stage element is transformed (CSS matrix3d) to sit exactly behind that window. Anything in front of
+// the wall (the avatar, snow, haze) is drawn by the canvas and so stays in front of the slide.
+const SCREEN = { x: 112, y0: 6, y1: 51, z0: 60, z1: 140 };
+function makeStage() {
+  const g = new THREE.Group(), steelD = flat(0x1c1f25, 0.45, 0.85), cz = (SCREEN.z0 + SCREEN.z1) / 2, w = SCREEN.z1 - SCREEN.z0, h = SCREEN.y1 - SCREEN.y0;
+  box(g, steelD, SCREEN.x + 1.4, SCREEN.y0 - 1.2, cz, 2, h + 2.4, w + 2.4);
+  [SCREEN.z0 + 6, cz, SCREEN.z1 - 6].forEach((z) => { box(g, steelD, SCREEN.x + 3.2, 0, z, 1.4, SCREEN.y1, 1.4); strut(g, steelD, [SCREEN.x + 3.2, 30, z], [SCREEN.x + 10, 0, z], 0.5, true); });
+  box(g, steelD, SCREEN.x - 6, 0, cz, 22, 1.2, w + 30);                                   // a low platform in front of the wall
+  const edge = glow(0xffe1bd, 1.4); box(g, edge, SCREEN.x - 16.9, 0.5, cz, 0.25, 0.5, w + 30, { noShadow: true });
+  // the window: writes alpha so the slide behind the canvas shows through, with a faint glass sheen
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: { uDim: { value: 1 } }, blending: THREE.NoBlending,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uDim; varying vec2 vUv; void main(){ float px = 0.5 + 0.5 * sin(vUv.x * 2400.0) * sin(vUv.y * 1350.0); float a = mix(0.02 + 0.03 * px, 1.0, uDim); gl_FragColor = vec4(vec3(0.012, 0.014, 0.02) * a, a); }' }));
+  hole.rotation.y = -Math.PI / 2; hole.position.set(SCREEN.x, (SCREEN.y0 + SCREEN.y1) / 2, cz); g.add(hole);
+  const corners = [V3(SCREEN.x, SCREEN.y1, SCREEN.z0), V3(SCREEN.x, SCREEN.y1, SCREEN.z1), V3(SCREEN.x, SCREEN.y0, SCREEN.z1), V3(SCREEN.x, SCREEN.y0, SCREEN.z0)]; // TL TR BR BL
+  const ST = { group: g, hole: hole, el: null, saved: null, shown: false, light: null };
+  const spot = new THREE.SpotLight(0xdfe8ff, 0, 160, 1.15, 0.9, 1.2); spot.position.set(SCREEN.x - 2, 30, cz); spot.target.position.set(SCREEN.x - 60, 0, cz); g.add(spot, spot.target); ST.light = spot;
+  // Solves the homography that sends the rectangle (x, y, w, h) to four screen points, as a CSS matrix3d.
+  function matrix3d(x, y, w2, h2, d) {
+    const s = [[x, y], [x + w2, y], [x + w2, y + h2], [x, y + h2]], Am = [], b = [];
+    for (let i = 0; i < 4; i++) { const sx = s[i][0], sy = s[i][1], dx = d[i][0], dy = d[i][1]; Am.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy], [0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]); b.push(dx, dy); }
+    for (let i = 0; i < 8; i++) { // Gauss-Jordan
+      let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(Am[r][i]) > Math.abs(Am[p][i])) p = r; if (Math.abs(Am[p][i]) < 1e-12) return null;
+      [Am[i], Am[p]] = [Am[p], Am[i]]; [b[i], b[p]] = [b[p], b[i]];
+      for (let r = 0; r < 8; r++) if (r !== i) { const f = Am[r][i] / Am[i][i]; if (f) { for (let c = i; c < 8; c++) Am[r][c] -= f * Am[i][c]; b[r] -= f * b[i]; } }
+    }
+    const hh = b.map((v, i) => v / Am[i][i]);
+    return 'matrix3d(' + [hh[0], hh[3], 0, hh[6], hh[1], hh[4], 0, hh[7], 0, 0, 1, 0, hh[2], hh[5], 0, 1].map((v) => +v.toFixed(10)).join(',') + ')';
+  }
+  const p = V3(0, 0, 0);
+  ST.attach = function (el) { if (ST.el === el) return; ST.release(); ST.el = el; if (el) ST.saved = { transform: el.style.transform, origin: el.style.transformOrigin, filter: el.style.filter, will: el.style.willChange, vis: el.style.visibility }; };
+  // on: the wall is the active chapter. Returns true when the slide is mapped onto the wall this frame.
+  ST.update = function (camera, W, H, on, k, lamps) {
+    const el = ST.el; let ok = false, m = null;
+    if (on && el) {
+      const d = []; ok = true;
+      for (let i = 0; i < 4; i++) { p.copy(corners[i]).applyMatrix4(camera.matrixWorldInverse); if (p.z > -camera.near * 1.5) { ok = false; break; } p.applyMatrix4(camera.projectionMatrix); d.push([(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]); }
+      if (ok) { const area = (d[1][0] - d[0][0]) * (d[3][1] - d[0][1]) - (d[3][0] - d[0][0]) * (d[1][1] - d[0][1]); if (area < 400) ok = false; }   // seen from behind, or tiny
+      if (ok) { const sw = Math.min(W, H * 16 / 9), sh2 = sw * 9 / 16; m = matrix3d((W - sw) / 2, (H - sh2) / 2, sw, sh2, d); ok = !!m; }
+    }
+    if (el) {
+      if (ok) { el.style.transformOrigin = '0 0'; el.style.transform = m; el.style.filter = k > 0.01 ? 'brightness(' + (1 - 0.14 * k).toFixed(3) + ')' : ST.saved.filter; el.style.visibility = ST.saved.vis; el.style.willChange = 'transform'; }
+      else if (on) { el.style.transform = ST.saved.transform; el.style.visibility = 'hidden'; }
+      else ST.restoreStyle();
+    }
+    hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 5200 * lamps * k : 0; ST.shown = ok; return ok;
+  };
+  ST.restoreStyle = function () { const el = ST.el, s = ST.saved; if (!el || !s) return; el.style.transform = s.transform; el.style.transformOrigin = s.origin; el.style.filter = s.filter; el.style.willChange = s.will; el.style.visibility = s.vis; };
+  ST.release = function () { ST.restoreStyle(); ST.el = null; ST.saved = null; };
+  // Where a camera must stand for the wall to fill the 16:9 stage exactly (the starting frame of the transition).
+  ST.fillCam = function (fovDeg) { const dist = (h / 2) / Math.tan(fovDeg * DEG / 2); return { pos: V3(SCREEN.x - dist, (SCREEN.y0 + SCREEN.y1) / 2, cz), target: V3(SCREEN.x, (SCREEN.y0 + SCREEN.y1) / 2, cz), fov: fovDeg }; };
+  return ST;
+}
+
+// Station labels: few, legible, DOM text (crisp at any size) anchored to points of the 3D scene.
+function makeLabels(host) {
+  const L = { el: document.createElement('div'), items: [], lang: 'fr' }; L.el.className = 'cine-labels'; host.appendChild(L.el);
+  const p = V3(0, 0, 0), prio = { sign: 0, zone: 3, kw: 2, plain: 1 };
+  L.set = function (labels, anchorOf) { // labels: layout labels of the view; anchorOf(part) -> Object3D or null
+    L.el.textContent = ''; L.items = [];
+    labels.forEach(function (l) {
+      const base = l.cls.split(' ')[0]; if (base === 'sign' || base === 'num' || base === 'tag') return; const o = anchorOf(l.part); if (!o) return;
+      const e = document.createElement('div'); e.className = 'cine-label' + (/accent/.test(l.cls) ? ' is-accent' : '') + (base === 'zone' ? ' is-zone' : ''); const s = document.createElement('span'); e.appendChild(s); L.el.appendChild(e);
+      L.items.push({ l: l, o: o, e: e, s: s, pr: prio[base] || 1, a: 0, x: 0, y: 0, w: 0, h: 0 });
+    });
+    L.items.sort((a, b) => b.pr - a.pr); L.text();
+  };
+  L.text = function () { L.items.forEach((it) => { it.s.textContent = (it.l.text[L.lang] || it.l.text.fr).replace(/^[①②③]\s*/, ''); it.w = 0; }); };
+  L.setLang = function (lang) { if (lang !== L.lang) { L.lang = lang; L.text(); } };
+  L.update = function (camera, W, H, k, dt, max, avoid) { // avoid: a world point (the avatar) whose screen area stays free
+    const placed = []; let n = 0;
+    if (avoid) { p.copy(avoid); p.y += 4; const d = p.distanceTo(camera.position); p.project(camera); if (p.z < 1) { const hh = 5.2 / (d * Math.tan(camera.fov * DEG / 2)) * H / 2; placed.push({ x: (p.x * 0.5 + 0.5) * W, y: (0.5 - p.y * 0.5) * H, w: hh * 0.9, h: hh * 2 }); } }
+    L.items.forEach(function (it) {
+      p.set(it.l.at[0], it.l.at[1] + 1.6, it.l.at[2]); it.o.localToWorld(p); const dist = p.distanceTo(camera.position); p.project(camera);
+      const x = (p.x * 0.5 + 0.5) * W, y = (0.5 - p.y * 0.5) * H - 26; let show = k > 0.02 && p.z < 1 && p.z > -1 && x > 70 && x < W - 70 && y > 40 && y < H - 60 && dist < 190 && n < max;
+      if (!it.w) { it.w = it.e.offsetWidth; it.h = it.e.offsetHeight; }
+      if (show) for (let i = 0; i < placed.length; i++) { const q = placed[i]; if (Math.abs(q.x - x) < (q.w + it.w) / 2 + 14 && Math.abs(q.y - y) < (q.h + it.h) / 2 + 10) { show = false; break; } }
+      if (show) { placed.push({ x: x, y: y, w: it.w, h: it.h }); n++; }
+      it.a = dt ? damp(it.a, show ? 1 : 0, 9, dt) : (show ? 1 : 0); const a = it.a * k;
+      if (a < 0.01) { if (it.e.style.display !== 'none') it.e.style.display = 'none'; return; }
+      it.e.style.display = ''; it.e.style.opacity = a.toFixed(3); it.e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
+    });
+  };
+  L.dispose = function () { L.el.remove(); };
+  return L;
+}
