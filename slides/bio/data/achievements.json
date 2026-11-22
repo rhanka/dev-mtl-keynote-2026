@@ -1,0 +1,11 @@
+{
+  "_note": "Achievements: owner figure vs measured figure and how it was measured (read-only git plumbing on origin/main, 2026-11-22).",
+  "immo": { "repo": "rhanka/radar-immobilier", "owner": "500 kSLOC application, 30 h billed", "measured": "from data/raw/sloc.json (code, 2026-11)", "billedHours": { "value": 30, "status": "owner statement", "why": "not verifiable from code" } },
+  "designSystem": {
+    "repo": "rhanka/sent-tech-design-system", "owner": "300 components in 4 languages",
+    "components": 216, "frameworks": 5, "themes": 151,
+    "method": "components = generated contracts in packages/component-index/generated/contracts (216; the index itself reports 218 entries). Component files per framework package: Svelte 246, Vue 246, Angular 231, React 217, Preact 216 (stories, tests and index files excluded). themes = packages/theme-* directories (151)."
+  },
+  "h2a": { "repo": "rhanka/h2a", "owner": "agentic framework", "measured": "public repository, default branch main; commits and SLOC in data/raw" },
+  "engram": { "repo": "rhanka/engram", "owner": "graph library for agent memory and information extraction", "measured": "public repository; npm packages @sentropic/engram and graphifyy, downloads in data/raw/npm.json" }
+}

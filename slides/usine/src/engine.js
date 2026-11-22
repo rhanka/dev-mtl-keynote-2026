@@ -1,0 +1,317 @@
+// Line-drawing 3D engine: thick ink strokes with white hidden-surface fills, on WebGL (three.js)
+// with a Canvas2D fallback. Parts are named drawings; a view is a set of part states plus a camera.
+// Every value chases its target from wherever it currently is, so a transition can be interrupted
+// at any moment without leaving an inconsistent state.
+(function () {
+  'use strict';
+  var THREE = window.THREE;
+  if (THREE.ColorManagement) THREE.ColorManagement.enabled = false; // colours are written as given (one accent ink, same as the labels)
+  var W = 1920, H = 1080;
+  var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
+  var lerp = function (a, b, k) { return a + (b - a) * k; };
+  var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  var DEG = Math.PI / 180;
+
+  // ---------- pen: builds segments (lines) and triangles (white fills) in part-local space ----------
+  function Pen(seed) {
+    this.segs = []; this.tris = []; this.w = 1; this.wob = 0.3; this.fc = [1, 1, 1]; this.noFill = false;
+    this.m = new THREE.Matrix4(); this.stack = []; this.s = seed || 1;
+  }
+  Pen.prototype.rnd = function () { this.s = (this.s * 16807) % 2147483647; return this.s / 2147483647 - 0.5; };
+  Pen.prototype.tp = function (p) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(this.m); return [v.x, v.y, v.z]; };
+  // Run fn with a local transform: translate (x,y,z), yaw ry (rad), scale s (number or [x,y,z]).
+  Pen.prototype.at = function (x, y, z, ry, s, fn) {
+    if (typeof ry === 'function') { fn = ry; ry = 0; s = 1; }
+    if (typeof s === 'function') { fn = s; s = 1; }
+    this.stack.push(this.m.clone());
+    var sc = typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(s[0], s[1], s[2]);
+    var t = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry || 0), sc);
+    this.m.multiply(t); fn(this); this.m = this.stack.pop(); return this;
+  };
+  // A hand-drawn stroke: long segments are subdivided and slightly displaced.
+  Pen.prototype.seg = function (a, b) {
+    a = this.tp(a); b = this.tp(b);
+    var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var n = this.wob > 0 ? clamp(Math.round(L / 7), 1, 10) : 1, prev = a;
+    for (var i = 1; i <= n; i++) {
+      var k = i / n, p = [a[0] + dx * k, a[1] + dy * k, a[2] + dz * k];
+      if (i < n) { p[0] += this.rnd() * this.wob; p[1] += this.rnd() * this.wob; p[2] += this.rnd() * this.wob; }
+      this.segs.push(prev[0], prev[1], prev[2], p[0], p[1], p[2], this.w);
+      prev = p;
+    }
+    return this;
+  };
+  Pen.prototype.line = function (pts, closed) {
+    for (var i = 0; i + 1 < pts.length; i++) this.seg(pts[i], pts[i + 1]);
+    if (closed) this.seg(pts[pts.length - 1], pts[0]);
+    return this;
+  };
+  Pen.prototype.fill = function (pts) { // convex polygon
+    if (this.noFill) return this;
+    var q = pts.map(this.tp, this), c = this.fc;
+    for (var i = 1; i + 1 < q.length; i++) this.tris.push(q[0][0], q[0][1], q[0][2], c[0], c[1], c[2], q[i][0], q[i][1], q[i][2], c[0], c[1], c[2], q[i + 1][0], q[i + 1][1], q[i + 1][2], c[0], c[1], c[2]);
+    return this;
+  };
+  Pen.prototype.poly = function (pts, o) { o = o || {}; if (o.fill !== false) this.fill(pts); if (o.stroke !== false) this.line(pts, true); return this; };
+  // Extruded convex outline given on the xz plane: [[x,z],...] from y0 to y0+h.
+  Pen.prototype.prism = function (xz, y0, h, o) {
+    o = o || {};
+    var bot = xz.map(function (p) { return [p[0], y0, p[1]]; }), top = xz.map(function (p) { return [p[0], y0 + h, p[1]]; }), n = xz.length;
+    this.fill(top); if (o.bottom) this.fill(bot.slice().reverse());
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; this.fill([bot[i], bot[j], top[j], top[i]]); }
+    this.line(top, true); if (o.base !== false) this.line(bot, true);
+    if (o.verticals !== false) for (i = 0; i < n; i++) if (!o.every || i % o.every === 0) this.seg(bot[i], top[i]);
+    return this;
+  };
+  Pen.prototype.box = function (cx, y0, cz, w, h, d, o) {
+    var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
+    return this.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, h, o);
+  };
+  Pen.prototype.ring = function (cx, cz, rx, rz, n) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; a.push([cx + Math.cos(t) * rx, cz + Math.sin(t) * rz]); } return a; };
+  Pen.prototype.cyl = function (cx, y0, cz, r, h, n, o) { o = o || {}; if (o.every == null) o.every = Math.max(1, Math.floor((n || 12) / 4)); return this.prism(this.ring(cx, cz, r, r, n || 12), y0, h, o); };
+  // Circle in a plane: 'xy' (facing z), 'yz' (facing x) or 'xz' (flat).
+  Pen.prototype.circle = function (c, r, plane, n, fill) {
+    var pts = []; n = n || 14;
+    for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2, u = Math.cos(t) * r, v = Math.sin(t) * r; pts.push(plane === 'xy' ? [c[0] + u, c[1] + v, c[2]] : plane === 'yz' ? [c[0], c[1] + v, c[2] + u] : [c[0] + u, c[1], c[2] + v]); }
+    if (fill) this.fill(pts); return this.line(pts, true);
+  };
+  Pen.prototype.width = function (w) { this.w = w; return this; };
+  // A bar of rectangular section between two points (limbs, arms, legs of furniture).
+  Pen.prototype.strut = function (a, b, w, h) {
+    h = h || w;
+    var d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    var up = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    var u = new THREE.Vector3().crossVectors(d, up).normalize().multiplyScalar(w / 2), v = new THREE.Vector3().crossVectors(d, u).normalize().multiplyScalar(h / 2);
+    function c(p, i, j) { return [p[0] + u.x * i + v.x * j, p[1] + u.y * i + v.y * j, p[2] + u.z * i + v.z * j]; }
+    var A = [c(a, -1, -1), c(a, 1, -1), c(a, 1, 1), c(a, -1, 1)], B = [c(b, -1, -1), c(b, 1, -1), c(b, 1, 1), c(b, -1, 1)];
+    this.fill(A); this.fill(B.slice().reverse());
+    for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; this.fill([A[i], A[j], B[j], B[i]]); this.seg(A[i], B[i]); this.seg(A[i], A[j]); this.seg(B[i], B[j]); }
+    return this;
+  };
+
+  // ---------- shaders ----------
+  var LINE_VS = [
+    'attribute vec3 iA; attribute vec3 iB; attribute float iW;',
+    'uniform vec2 uRes; uniform float uW; uniform float uBias;',
+    'void main(){',
+    ' vec4 a = projectionMatrix * modelViewMatrix * vec4(iA, 1.0);',
+    ' vec4 b = projectionMatrix * modelViewMatrix * vec4(iB, 1.0);',
+    ' vec2 sa = a.xy / max(a.w, 1e-4) * uRes * 0.5; vec2 sb = b.xy / max(b.w, 1e-4) * uRes * 0.5;',
+    ' vec2 d = sb - sa; float L = length(d); d = L > 1e-4 ? d / L : vec2(1.0, 0.0); vec2 n = vec2(-d.y, d.x);',
+    ' vec4 p = mix(a, b, position.x);',
+    ' vec2 off = (n * position.y + d * (position.x * 2.0 - 1.0)) * uW * iW * 0.5;',
+    ' p.xy += off / (uRes * 0.5) * p.w;',
+    ' p.z -= uBias * p.w;',
+    ' gl_Position = p;',
+    '}'].join('\n');
+  var LINE_FS = 'uniform vec3 uColor; void main(){ gl_FragColor = vec4(uColor, 1.0); }';
+
+  function create(opts) {
+    var E = { parts: [], byId: {}, W: W, H: H };
+    var reduced = !!opts.reduced;
+    var INK = new THREE.Color(opts.ink || '#0b0d32'), ACC = new THREE.Color(opts.accent || '#e87432'), PAPER = new THREE.Color('#ffffff');
+    var LW = opts.lineWidth || 3.4; // stage px
+    var canvas = opts.canvas, gl = null, renderer = null, ctx2d = null, software = false;
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(30, W / H, 5, 4000);
+    var res = new THREE.Vector2(W, H), scale = 1;
+
+    // ---------- backend ----------
+    if (!opts.force2d) {
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setClearColor(0xffffff, 1); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+        gl = renderer.getContext();
+        var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        E.rendererName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'WebGL';
+        software = /swiftshader|llvmpipe|software/i.test(E.rendererName);
+      } catch (e) { renderer = null; }
+    }
+    if (!renderer) { ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; }
+    E.webgl = !!renderer; E.software = software;
+    canvas.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); E.lost = true; });
+    canvas.addEventListener('webglcontextrestored', function () { E.lost = false; E.kick(); });
+
+    var quad = new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]);
+    var quadIdx = [0, 1, 2, 0, 2, 3];
+    var fillMat = renderer ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }) : null;
+
+    function buildGeo(fn, seed) {
+      var pen = new Pen(seed); fn(pen);
+      var g = { segs: new Float32Array(pen.segs), tris: new Float32Array(pen.tris) };
+      if (renderer) {
+        var n = g.segs.length / 7;
+        var ig = new THREE.InstancedBufferGeometry();
+        ig.setAttribute('position', new THREE.BufferAttribute(quad, 3)); ig.setIndex(quadIdx);
+        var ib = new THREE.InstancedInterleavedBuffer(g.segs, 7);
+        ig.setAttribute('iA', new THREE.InterleavedBufferAttribute(ib, 3, 0));
+        ig.setAttribute('iB', new THREE.InterleavedBufferAttribute(ib, 3, 3));
+        ig.setAttribute('iW', new THREE.InterleavedBufferAttribute(ib, 1, 6));
+        ig.instanceCount = n; g.line = ig;
+        if (g.tris.length) {
+          var fg = new THREE.BufferGeometry(), fb = new THREE.InterleavedBuffer(g.tris, 6);
+          fg.setAttribute('position', new THREE.InterleavedBufferAttribute(fb, 3, 0));
+          fg.setAttribute('color', new THREE.InterleavedBufferAttribute(fb, 3, 3));
+          g.fill = fg;
+        }
+      }
+      return g;
+    }
+
+    var HIDDEN = { o: 0 };
+    function mkPart(id, geo, o) {
+      o = o || {};
+      var obj = new THREE.Object3D(); obj.visible = false; scene.add(obj);
+      var p = { id: id, geo: geo, obj: obj, bg: /^(floor|walls|block|laneA|laneB|pad|mpage|spokes|links|crack)$/.test(id), w: o.w || 1, anim: o.anim || null, accentable: true,
+        cur: { p: [0, 0, 0], r: 0, s: [1, 1, 1], o: 0, a: 0 }, from: null, to: null, t0: 0, dur: 0, i: E.parts.length };
+      if (renderer) {
+        if (geo.fill) { p.fillMesh = new THREE.Mesh(geo.fill, fillMat); p.fillMesh.frustumCulled = false; p.fillMesh.renderOrder = 0; obj.add(p.fillMesh); }
+        p.mat = new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, side: THREE.DoubleSide,
+          uniforms: { uRes: { value: res }, uW: { value: LW }, uBias: { value: 0.00035 }, uColor: { value: new THREE.Color(INK) } } });
+        p.lineMesh = new THREE.Mesh(geo.line, p.mat); p.lineMesh.frustumCulled = false; p.lineMesh.renderOrder = 1; obj.add(p.lineMesh);
+      }
+      E.parts.push(p); E.byId[id] = p; return p;
+    }
+    E.part = function (id, fn, o) { return mkPart(id, buildGeo(fn, 7 + E.parts.length * 131), o); };
+    E.pool = function (name, n, fn, o) { var g = buildGeo(fn, 99 + E.parts.length * 17), out = []; for (var i = 0; i < n; i++) out.push(mkPart(name + i, g, o)); return out; };
+
+    // ---------- state / tween ----------
+    var cam = { t: [0, 8, 0], az: 28, el: 30, span: 110, fov: 30 };
+    var camFrom = null, camTo = null, camT0 = 0, camDur = 0;
+    var clock = 0, running = false, raf = 0, paused = false, dirty = true, lastNow = 0;
+    function norm(st) {
+      var s = st.s == null ? 1 : st.s;
+      return { p: st.p || null, pf: st.pf || null, r: st.r || 0, s: typeof s === 'number' ? [s, s, s] : s, o: st.o == null ? 1 : st.o, a: st.a || 0 };
+    }
+    // Set the target of every part and of the camera. dur in ms (0 = instant).
+    E.setTargets = function (states, camSpec, dur, now) {
+      if (reduced) dur = 0;
+      now = now == null ? performance.now() : now;
+      E.parts.forEach(function (p) {
+        var st = states[p.id], to = st ? norm(st) : { p: null, pf: null, r: p.cur.r, s: p.cur.s.slice(), o: 0, a: p.cur.a };
+        if (!to.p && !to.pf) to.p = p.cur.p.slice();
+        var c = p.cur;
+        if (c.o < 0.01 && to.o > 0) { // entering: start close to the target, slightly lowered and smaller
+          var tp = to.pf ? to.pf(clock) : to.p;
+          c.p = [tp[0], tp[1] - 2.5, tp[2]]; c.r = to.r; c.s = [to.s[0] * 0.8, to.s[1] * 0.8, to.s[2] * 0.8]; c.a = to.a;
+        }
+        p.from = { p: c.p.slice(), r: c.r, s: c.s.slice(), o: c.o, a: c.a }; p.to = to;
+        p.t0 = now + (dur ? (p.i * 37 % 9) * 22 : 0); p.dur = dur;
+        if (!dur) { c.p = (to.pf ? to.pf(clock) : to.p).slice(); c.r = to.r; c.s = to.s.slice(); c.o = to.o; c.a = to.a; }
+      });
+      var ct = { t: camSpec.t.slice(), az: camSpec.az, el: camSpec.el, span: camSpec.span, fov: camSpec.fov || 30 };
+      if (!dur) { cam = ct; camTo = null; } else { camFrom = { t: cam.t.slice(), az: cam.az, el: cam.el, span: cam.span, fov: cam.fov }; camTo = ct; camT0 = now; camDur = dur * 1.05; }
+      dirty = true; E.kick();
+    };
+    E.busy = function () { return !!camTo || E.parts.some(function (p) { return p.to && p.dur && performance.now() < p.t0 + p.dur; }); };
+
+    function applyCam() {
+      var fov = cam.fov, dist = (cam.span / 2) / Math.tan(fov * DEG / 2);
+      var az = cam.az * DEG, el = clamp(cam.el, -89.9, 89.9) * DEG;
+      camera.fov = fov; camera.near = Math.max(2, dist - 400); camera.far = dist + 600;
+      camera.position.set(cam.t[0] + Math.sin(az) * Math.cos(el) * dist, cam.t[1] + Math.sin(el) * dist, cam.t[2] + Math.cos(az) * Math.cos(el) * dist);
+      // Near the vertical, keep "up" pointing away from the viewer so that the plan view does not spin.
+      if (cam.el > 80) camera.up.set(-Math.sin(az), 0.02, -Math.cos(az)); else camera.up.set(0, 1, 0);
+      camera.lookAt(cam.t[0], cam.t[1], cam.t[2]);
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+    }
+    function step(now) {
+      var active = false, k, e;
+      if (camTo) {
+        k = clamp((now - camT0) / camDur, 0, 1); e = ease(k);
+        cam.t = [lerp(camFrom.t[0], camTo.t[0], e), lerp(camFrom.t[1], camTo.t[1], e), lerp(camFrom.t[2], camTo.t[2], e)];
+        cam.az = lerp(camFrom.az, camTo.az, e); cam.el = lerp(camFrom.el, camTo.el, e); cam.span = lerp(camFrom.span, camTo.span, e); cam.fov = lerp(camFrom.fov, camTo.fov, e);
+        if (k >= 1) camTo = null; else active = true;
+      }
+      for (var i = 0; i < E.parts.length; i++) {
+        var p = E.parts[i], c = p.cur, to = p.to;
+        if (!to) continue;
+        k = p.dur ? clamp((now - p.t0) / p.dur, 0, 1) : 1; e = ease(k);
+        if (k < 1) active = true;
+        var tp = to.pf ? to.pf(clock) : to.p, f = p.from;
+        if (k < 1 || to.pf) { c.p[0] = lerp(f.p[0], tp[0], e); c.p[1] = lerp(f.p[1], tp[1], e); c.p[2] = lerp(f.p[2], tp[2], e); }
+        if (k < 1 || !p.settled) {
+          c.r = lerp(f.r, to.r, e); c.o = lerp(f.o, to.o, e); c.a = lerp(f.a, to.a, e);
+          c.s[0] = lerp(f.s[0], to.s[0], e); c.s[1] = lerp(f.s[1], to.s[1], e); c.s[2] = lerp(f.s[2], to.s[2], e);
+          if (k >= 1 && !to.pf) { c.p = tp.slice(); }
+        }
+        p.settled = k >= 1;
+        var o = p.obj; o.visible = c.o > 0.02;
+        if (!o.visible) continue;
+        o.position.set(c.p[0], c.p[1], c.p[2]); o.rotation.set(0, c.r, 0); o.scale.set(c.s[0], c.s[1], c.s[2]);
+        if (p.anim && !reduced) p.anim(o, clock, p);
+        o.updateMatrix(); o.updateMatrixWorld(true);
+        if (p.mat) { var col = p.mat.uniforms.uColor.value; col.copy(INK).lerp(ACC, c.a); col.lerp(PAPER, 1 - c.o); p.mat.uniforms.uW.value = LW * scale * p.w * (1 + 0.25 * c.a) * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, c.s[0])), 0.7)); }
+      }
+      return active;
+    }
+
+    // ---------- Canvas2D fallback: painter's algorithm per part ----------
+    var v = new THREE.Vector3(), mvp = new THREE.Matrix4();
+    function draw2d() {
+      var g = ctx2d, cw = canvas.width, ch = canvas.height;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      var vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      var list = E.parts.filter(function (p) { return p.obj.visible; });
+      list.forEach(function (p) { v.setFromMatrixPosition(p.obj.matrixWorld); p._d = v.distanceToSquared(camera.position) + (p.bg ? 1e9 : 0); });
+      list.sort(function (a, b) { return b._d - a._d; });
+      var col = new THREE.Color();
+      list.forEach(function (p) {
+        mvp.multiplyMatrices(vp, p.obj.matrixWorld);
+        var e = mvp.elements, T = p.geo.tris, S = p.geo.segs, i, x, y, z, w, pts = [0, 0, 0, 0, 0, 0];
+        function pr(a, off, out, oi) {
+          x = a[off]; y = a[off + 1]; z = a[off + 2]; w = e[3] * x + e[7] * y + e[11] * z + e[15];
+          if (w < 0.01) return false;
+          out[oi] = ((e[0] * x + e[4] * y + e[8] * z + e[12]) / w + 1) / 2 * cw; out[oi + 1] = (1 - (e[1] * x + e[5] * y + e[9] * z + e[13]) / w) / 2 * ch; return true;
+        }
+        g.fillStyle = '#fff'; g.beginPath();
+        for (i = 0; i < T.length; i += 18) if (pr(T, i, pts, 0) && pr(T, i + 6, pts, 2) && pr(T, i + 12, pts, 4)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.lineTo(pts[4], pts[5]); g.closePath(); }
+        g.fill();
+        col.copy(INK).lerp(ACC, p.cur.a); col.lerp(PAPER, 1 - p.cur.o);
+        g.strokeStyle = '#' + col.getHexString(); g.lineWidth = LW * scale * p.w * 0.9 * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)); g.beginPath();
+        for (i = 0; i < S.length; i += 7) if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
+        g.stroke();
+      });
+    }
+
+    // ---------- loop ----------
+    var frames = 0, fpsT = 0; E.fps = 0; E.drawn = 0;
+    function frame(now) {
+      raf = 0; if (paused) { running = false; return; }
+      var dt = Math.min(100, now - (lastNow || now)); lastNow = now;
+      if (!reduced) clock += dt / 1000;
+      var active = step(now);
+      applyCam();
+      if (!E.lost) { if (renderer) renderer.render(scene, camera); else draw2d(); }
+      E.drawn++;
+      if (opts.onFrame) opts.onFrame(active);
+      frames++; if (now - fpsT > 500) { E.fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
+      dirty = false;
+      // Idle motion keeps the loop alive on a hardware GPU; otherwise render only while something moves.
+      if (active || (E.idle && !reduced && renderer && !software)) raf = requestAnimationFrame(frame); else running = false;
+    }
+    E.idle = true;
+    E.kick = function () { if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
+    E.pause = function () { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; };
+    E.resume = function () { if (paused) { paused = false; E.kick(); } };
+    E.isPaused = function () { return paused; };
+    E.renderNow = function () { var n = performance.now(); step(n); applyCam(); if (renderer) renderer.render(scene, camera); else draw2d(); if (opts.onFrame) opts.onFrame(false); };
+    E.resize = function (k) {
+      var dpr = software || !renderer ? 1 : (window.devicePixelRatio || 1);
+      scale = software ? Math.min(1, Math.max(0.5, k)) : clamp(k * dpr, 0.5, 2);
+      var cw = Math.round(W * scale), ch = Math.round(H * scale);
+      if (renderer) renderer.setSize(cw, ch, false); else { canvas.width = cw; canvas.height = ch; }
+      res.set(cw, ch); dirty = true; E.kick();
+    };
+    // World point -> stage px (returns null behind the camera).
+    E.project = function (x, y, z) { v.set(x, y, z).project(camera); if (v.z > 1) return null; return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+    E.projectLocal = function (part, at) { var p = E.byId[part]; if (!p || !p.obj.visible) return null; v.set(at[0], at[1], at[2]).applyMatrix4(p.obj.matrixWorld); return E.project(v.x, v.y, v.z); };
+    E.clock = function () { return clock; };
+    E.cam = function () { return cam; };
+    E.dispose = function () { E.pause(); if (renderer) renderer.dispose(); };
+    E.reduced = reduced;
+    return E;
+  }
+  window.UsineEngine = { create: create, Pen: Pen, ease: ease, lerp: lerp, clamp: clamp };
+})();

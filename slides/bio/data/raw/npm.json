@@ -1,0 +1,2197 @@
+{
+ "collectedAt": "2026-11-22T21:38:08.851Z",
+ "note": "downloads include mirrors, bots and CI",
+ "packages": [
+  {
+   "name": "@sentropic/agent-stats",
+   "firstPublished": "2026-05-25",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/agent-stats.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 111,
+    "2026-06": 251,
+    "2026-07": 28,
+    "2026-08": 31,
+    "2026-09": 21,
+    "2026-10": 12,
+    "2026-11": 8
+   },
+   "downloads": 462
+  },
+  {
+   "name": "@sentropic/agent-stats-core",
+   "firstPublished": "2026-05-25",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/agent-stats.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 87,
+    "2026-06": 279,
+    "2026-07": 31,
+    "2026-08": 30,
+    "2026-09": 20,
+    "2026-10": 17,
+    "2026-11": 11
+   },
+   "downloads": 475
+  },
+  {
+   "name": "@sentropic/artifacts",
+   "firstPublished": "2026-10-18",
+   "versions": 33,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 4234,
+    "2026-11": 14395
+   },
+   "downloads": 18629
+  },
+  {
+   "name": "@sentropic/auth-client",
+   "firstPublished": "2026-06-03",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 134,
+    "2026-07": 83,
+    "2026-08": 43,
+    "2026-09": 245,
+    "2026-10": 69,
+    "2026-11": 81
+   },
+   "downloads": 655
+  },
+  {
+   "name": "@sentropic/auth-hono",
+   "firstPublished": "2026-05-31",
+   "versions": 11,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 76,
+    "2026-06": 823,
+    "2026-07": 345,
+    "2026-08": 292,
+    "2026-09": 240,
+    "2026-10": 4048,
+    "2026-11": 6654
+   },
+   "downloads": 12478
+  },
+  {
+   "name": "@sentropic/auth-ui",
+   "firstPublished": "2026-05-31",
+   "versions": 20,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 71,
+    "2026-06": 1383,
+    "2026-07": 577,
+    "2026-08": 335,
+    "2026-09": 64,
+    "2026-10": 929,
+    "2026-11": 1830
+   },
+   "downloads": 5189
+  },
+  {
+   "name": "@sentropic/bpmn-canvas",
+   "firstPublished": "2026-10-02",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/bpmn-canvas.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 656,
+    "2026-11": 2869
+   },
+   "downloads": 3525
+  },
+  {
+   "name": "@sentropic/build-cli",
+   "firstPublished": "2026-06-02",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 137,
+    "2026-07": 23,
+    "2026-08": 20,
+    "2026-09": 12,
+    "2026-10": 9,
+    "2026-11": 8
+   },
+   "downloads": 209
+  },
+  {
+   "name": "@sentropic/chat-core",
+   "firstPublished": "2026-05-23",
+   "versions": 12,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 410,
+    "2026-06": 2375,
+    "2026-07": 813,
+    "2026-08": 766,
+    "2026-09": 1661,
+    "2026-10": 3537,
+    "2026-11": 13613
+   },
+   "downloads": 23175
+  },
+  {
+   "name": "@sentropic/chat-server",
+   "firstPublished": "2026-06-01",
+   "versions": 6,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 571,
+    "2026-07": 87,
+    "2026-08": 39,
+    "2026-09": 210,
+    "2026-10": 254,
+    "2026-11": 80
+   },
+   "downloads": 1241
+  },
+  {
+   "name": "@sentropic/chat-ui",
+   "firstPublished": "2026-05-23",
+   "versions": 35,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 466,
+    "2026-06": 4611,
+    "2026-07": 2582,
+    "2026-08": 1259,
+    "2026-09": 1945,
+    "2026-10": 2996,
+    "2026-11": 10866
+   },
+   "downloads": 24725
+  },
+  {
+   "name": "@sentropic/cited-source-viewer",
+   "firstPublished": "2026-07-13",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 255,
+    "2026-08": 591,
+    "2026-09": 894,
+    "2026-10": 1799,
+    "2026-11": 1569
+   },
+   "downloads": 5108
+  },
+  {
+   "name": "@sentropic/cli",
+   "firstPublished": "2026-06-02",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 441,
+    "2026-07": 55,
+    "2026-08": 35,
+    "2026-09": 216,
+    "2026-10": 27,
+    "2026-11": 15
+   },
+   "downloads": 789
+  },
+  {
+   "name": "@sentropic/cluster-mesh",
+   "firstPublished": "2026-08-17",
+   "versions": 33,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 114,
+    "2026-09": 2250,
+    "2026-10": 13138,
+    "2026-11": 22306
+   },
+   "downloads": 37808
+  },
+  {
+   "name": "@sentropic/comments",
+   "firstPublished": "2026-06-04",
+   "versions": 6,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 99,
+    "2026-07": 22,
+    "2026-08": 23,
+    "2026-09": 213,
+    "2026-10": 2317,
+    "2026-11": 4909
+   },
+   "downloads": 7583
+  },
+  {
+   "name": "@sentropic/contracts",
+   "firstPublished": "2026-05-23",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 297,
+    "2026-06": 1688,
+    "2026-07": 771,
+    "2026-08": 1236,
+    "2026-09": 3423,
+    "2026-10": 14270,
+    "2026-11": 46880
+   },
+   "downloads": 68565
+  },
+  {
+   "name": "@sentropic/cowork-bridge",
+   "firstPublished": "2026-05-29",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 100,
+    "2026-06": 213,
+    "2026-07": 32,
+    "2026-08": 22,
+    "2026-09": 15,
+    "2026-10": 246,
+    "2026-11": 55
+   },
+   "downloads": 683
+  },
+  {
+   "name": "@sentropic/cowork-desktop",
+   "firstPublished": "2026-05-31",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 54,
+    "2026-06": 291,
+    "2026-07": 41,
+    "2026-08": 26,
+    "2026-09": 17,
+    "2026-10": 391,
+    "2026-11": 83
+   },
+   "downloads": 903
+  },
+  {
+   "name": "@sentropic/dataviz-angular",
+   "firstPublished": "2026-10-18",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 206,
+    "2026-11": 23
+   },
+   "downloads": 229
+  },
+  {
+   "name": "@sentropic/dataviz-core",
+   "firstPublished": "2026-06-06",
+   "versions": 55,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 11100,
+    "2026-07": 1239,
+    "2026-08": 1115,
+    "2026-09": 1759,
+    "2026-10": 1964,
+    "2026-11": 6625
+   },
+   "downloads": 23802
+  },
+  {
+   "name": "@sentropic/dataviz-react",
+   "firstPublished": "2026-06-06",
+   "versions": 55,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 8572,
+    "2026-07": 331,
+    "2026-08": 309,
+    "2026-09": 172,
+    "2026-10": 110,
+    "2026-11": 20
+   },
+   "downloads": 9514
+  },
+  {
+   "name": "@sentropic/dataviz-svelte",
+   "firstPublished": "2026-06-06",
+   "versions": 55,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 8591,
+    "2026-07": 347,
+    "2026-08": 246,
+    "2026-09": 169,
+    "2026-10": 114,
+    "2026-11": 22
+   },
+   "downloads": 9489
+  },
+  {
+   "name": "@sentropic/dataviz-vue",
+   "firstPublished": "2026-06-06",
+   "versions": 56,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 8605,
+    "2026-07": 330,
+    "2026-08": 251,
+    "2026-09": 183,
+    "2026-10": 111,
+    "2026-11": 186
+   },
+   "downloads": 9666
+  },
+  {
+   "name": "@sentropic/design-system-angular",
+   "firstPublished": "2026-06-28",
+   "versions": 13,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 234,
+    "2026-07": 947,
+    "2026-08": 480,
+    "2026-09": 66,
+    "2026-10": 236,
+    "2026-11": 395
+   },
+   "downloads": 2358
+  },
+  {
+   "name": "@sentropic/design-system-codemirror",
+   "firstPublished": "2026-06-05",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 88,
+    "2026-07": 23,
+    "2026-08": 20,
+    "2026-09": 12,
+    "2026-10": 7,
+    "2026-11": 6
+   },
+   "downloads": 156
+  },
+  {
+   "name": "@sentropic/design-system-elements",
+   "firstPublished": "2026-11-01",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 0,
+    "2026-11": 774
+   },
+   "downloads": 774
+  },
+  {
+   "name": "@sentropic/design-system-react",
+   "firstPublished": "2026-06-02",
+   "versions": 84,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 13078,
+    "2026-07": 2162,
+    "2026-08": 949,
+    "2026-09": 514,
+    "2026-10": 1092,
+    "2026-11": 2989
+   },
+   "downloads": 20784
+  },
+  {
+   "name": "@sentropic/design-system-review-core",
+   "firstPublished": "2026-11-20",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 0,
+    "2026-11": 978
+   },
+   "downloads": 978
+  },
+  {
+   "name": "@sentropic/design-system-rich-text",
+   "firstPublished": "2026-10-30",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 266,
+    "2026-11": 4330
+   },
+   "downloads": 4596
+  },
+  {
+   "name": "@sentropic/design-system-skills",
+   "firstPublished": "2026-05-26",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 94,
+    "2026-06": 42,
+    "2026-07": 25,
+    "2026-08": 16,
+    "2026-09": 11,
+    "2026-10": 8,
+    "2026-11": 25
+   },
+   "downloads": 221
+  },
+  {
+   "name": "@sentropic/design-system-svelte",
+   "firstPublished": "2026-05-15",
+   "versions": 110,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 2153,
+    "2026-06": 20846,
+    "2026-07": 11200,
+    "2026-08": 7453,
+    "2026-09": 8479,
+    "2026-10": 21817,
+    "2026-11": 55403
+   },
+   "downloads": 127351
+  },
+  {
+   "name": "@sentropic/design-system-theme-accor",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 40,
+    "2026-08": 21,
+    "2026-09": 15,
+    "2026-10": 11,
+    "2026-11": 4
+   },
+   "downloads": 150
+  },
+  {
+   "name": "@sentropic/design-system-theme-air-liquide",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 39,
+    "2026-08": 17,
+    "2026-09": 15,
+    "2026-10": 9,
+    "2026-11": 4
+   },
+   "downloads": 145
+  },
+  {
+   "name": "@sentropic/design-system-theme-airbus",
+   "firstPublished": "2026-06-03",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 270,
+    "2026-07": 25,
+    "2026-08": 24,
+    "2026-09": 29,
+    "2026-10": 8,
+    "2026-11": 8
+   },
+   "downloads": 364
+  },
+  {
+   "name": "@sentropic/design-system-theme-axa",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 62,
+    "2026-07": 36,
+    "2026-08": 18,
+    "2026-09": 13,
+    "2026-10": 7,
+    "2026-11": 4
+   },
+   "downloads": 140
+  },
+  {
+   "name": "@sentropic/design-system-theme-bnp-paribas",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 57,
+    "2026-07": 39,
+    "2026-08": 18,
+    "2026-09": 15,
+    "2026-10": 11,
+    "2026-11": 4
+   },
+   "downloads": 144
+  },
+  {
+   "name": "@sentropic/design-system-theme-bouygues",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 35,
+    "2026-08": 18,
+    "2026-09": 14,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 138
+  },
+  {
+   "name": "@sentropic/design-system-theme-canada",
+   "firstPublished": "2026-06-11",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 107,
+    "2026-07": 24,
+    "2026-08": 16,
+    "2026-09": 14,
+    "2026-10": 10,
+    "2026-11": 5
+   },
+   "downloads": 176
+  },
+  {
+   "name": "@sentropic/design-system-theme-capgemini",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 57,
+    "2026-07": 39,
+    "2026-08": 20,
+    "2026-09": 15,
+    "2026-10": 14,
+    "2026-11": 11
+   },
+   "downloads": 156
+  },
+  {
+   "name": "@sentropic/design-system-theme-carbon",
+   "firstPublished": "2026-05-27",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 500,
+    "2026-06": 8265,
+    "2026-07": 5407,
+    "2026-08": 774,
+    "2026-09": 830,
+    "2026-10": 2757,
+    "2026-11": 1921
+   },
+   "downloads": 20454
+  },
+  {
+   "name": "@sentropic/design-system-theme-credit-agricole",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 40,
+    "2026-08": 19,
+    "2026-09": 16,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 146
+  },
+  {
+   "name": "@sentropic/design-system-theme-danone",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 38,
+    "2026-08": 18,
+    "2026-09": 12,
+    "2026-10": 10,
+    "2026-11": 5
+   },
+   "downloads": 142
+  },
+  {
+   "name": "@sentropic/design-system-theme-dassault-systemes",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 37,
+    "2026-08": 19,
+    "2026-09": 14,
+    "2026-10": 8,
+    "2026-11": 5
+   },
+   "downloads": 142
+  },
+  {
+   "name": "@sentropic/design-system-theme-dsfr",
+   "firstPublished": "2026-05-27",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 506,
+    "2026-06": 276,
+    "2026-07": 58,
+    "2026-08": 42,
+    "2026-09": 35,
+    "2026-10": 19,
+    "2026-11": 19
+   },
+   "downloads": 955
+  },
+  {
+   "name": "@sentropic/design-system-theme-edenred",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 58,
+    "2026-07": 43,
+    "2026-08": 19,
+    "2026-09": 14,
+    "2026-10": 22,
+    "2026-11": 5
+   },
+   "downloads": 161
+  },
+  {
+   "name": "@sentropic/design-system-theme-edf",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 58,
+    "2026-07": 37,
+    "2026-08": 20,
+    "2026-09": 13,
+    "2026-10": 7,
+    "2026-11": 3
+   },
+   "downloads": 138
+  },
+  {
+   "name": "@sentropic/design-system-theme-engie",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 56,
+    "2026-07": 39,
+    "2026-08": 18,
+    "2026-09": 14,
+    "2026-10": 7,
+    "2026-11": 4
+   },
+   "downloads": 138
+  },
+  {
+   "name": "@sentropic/design-system-theme-hermes",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 62,
+    "2026-07": 36,
+    "2026-08": 19,
+    "2026-09": 14,
+    "2026-10": 9,
+    "2026-11": 4
+   },
+   "downloads": 144
+  },
+  {
+   "name": "@sentropic/design-system-theme-kering",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 60,
+    "2026-07": 37,
+    "2026-08": 17,
+    "2026-09": 14,
+    "2026-10": 9,
+    "2026-11": 4
+   },
+   "downloads": 141
+  },
+  {
+   "name": "@sentropic/design-system-theme-latex",
+   "firstPublished": "2026-10-18",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 296,
+    "2026-11": 23
+   },
+   "downloads": 319
+  },
+  {
+   "name": "@sentropic/design-system-theme-loreal",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 37,
+    "2026-08": 18,
+    "2026-09": 14,
+    "2026-10": 12,
+    "2026-11": 4
+   },
+   "downloads": 144
+  },
+  {
+   "name": "@sentropic/design-system-theme-lvmh",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 60,
+    "2026-07": 42,
+    "2026-08": 17,
+    "2026-09": 15,
+    "2026-10": 7,
+    "2026-11": 3
+   },
+   "downloads": 144
+  },
+  {
+   "name": "@sentropic/design-system-theme-orange",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 57,
+    "2026-07": 40,
+    "2026-08": 17,
+    "2026-09": 15,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 141
+  },
+  {
+   "name": "@sentropic/design-system-theme-pernod-ricard",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 35,
+    "2026-08": 18,
+    "2026-09": 15,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 141
+  },
+  {
+   "name": "@sentropic/design-system-theme-publicis",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 60,
+    "2026-07": 35,
+    "2026-08": 19,
+    "2026-09": 14,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 140
+  },
+  {
+   "name": "@sentropic/design-system-theme-quebec",
+   "firstPublished": "2026-10-19",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 39,
+    "2026-11": 21
+   },
+   "downloads": 60
+  },
+  {
+   "name": "@sentropic/design-system-theme-renault",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 36,
+    "2026-08": 19,
+    "2026-09": 27,
+    "2026-10": 9,
+    "2026-11": 4
+   },
+   "downloads": 156
+  },
+  {
+   "name": "@sentropic/design-system-theme-safran",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 57,
+    "2026-07": 36,
+    "2026-08": 21,
+    "2026-09": 14,
+    "2026-10": 10,
+    "2026-11": 4
+   },
+   "downloads": 142
+  },
+  {
+   "name": "@sentropic/design-system-theme-saint-gobain",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 36,
+    "2026-08": 19,
+    "2026-09": 13,
+    "2026-10": 11,
+    "2026-11": 4
+   },
+   "downloads": 142
+  },
+  {
+   "name": "@sentropic/design-system-theme-sanofi",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 35,
+    "2026-08": 18,
+    "2026-09": 14,
+    "2026-10": 8,
+    "2026-11": 4
+   },
+   "downloads": 140
+  },
+  {
+   "name": "@sentropic/design-system-theme-schneider-electric",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 59,
+    "2026-07": 35,
+    "2026-08": 24,
+    "2026-09": 30,
+    "2026-10": 13,
+    "2026-11": 4
+   },
+   "downloads": 165
+  },
+  {
+   "name": "@sentropic/design-system-theme-societe-generale",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 58,
+    "2026-07": 37,
+    "2026-08": 19,
+    "2026-09": 13,
+    "2026-10": 9,
+    "2026-11": 3
+   },
+   "downloads": 139
+  },
+  {
+   "name": "@sentropic/design-system-theme-thales",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 37,
+    "2026-08": 19,
+    "2026-09": 15,
+    "2026-10": 10,
+    "2026-11": 7
+   },
+   "downloads": 149
+  },
+  {
+   "name": "@sentropic/design-system-theme-totalenergies",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 60,
+    "2026-07": 42,
+    "2026-08": 23,
+    "2026-09": 15,
+    "2026-10": 13,
+    "2026-11": 7
+   },
+   "downloads": 160
+  },
+  {
+   "name": "@sentropic/design-system-theme-veolia",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 60,
+    "2026-07": 37,
+    "2026-08": 19,
+    "2026-09": 13,
+    "2026-10": 12,
+    "2026-11": 7
+   },
+   "downloads": 148
+  },
+  {
+   "name": "@sentropic/design-system-theme-vinci",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 56,
+    "2026-07": 37,
+    "2026-08": 19,
+    "2026-09": 15,
+    "2026-10": 7,
+    "2026-11": 4
+   },
+   "downloads": 138
+  },
+  {
+   "name": "@sentropic/design-system-theme-worldline",
+   "firstPublished": "2026-06-29",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 61,
+    "2026-07": 38,
+    "2026-08": 18,
+    "2026-09": 16,
+    "2026-10": 10,
+    "2026-11": 4
+   },
+   "downloads": 147
+  },
+  {
+   "name": "@sentropic/design-system-themes",
+   "firstPublished": "2026-05-15",
+   "versions": 21,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 2350,
+    "2026-06": 25841,
+    "2026-07": 15710,
+    "2026-08": 7709,
+    "2026-09": 11342,
+    "2026-10": 25462,
+    "2026-11": 62426
+   },
+   "downloads": 150840
+  },
+  {
+   "name": "@sentropic/design-system-tokens",
+   "firstPublished": "2026-05-15",
+   "versions": 21,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 2609,
+    "2026-06": 25861,
+    "2026-07": 15654,
+    "2026-08": 7722,
+    "2026-09": 9968,
+    "2026-10": 24144,
+    "2026-11": 63882
+   },
+   "downloads": 149840
+  },
+  {
+   "name": "@sentropic/design-system-vue",
+   "firstPublished": "2026-06-02",
+   "versions": 93,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 12903,
+    "2026-07": 2190,
+    "2026-08": 1048,
+    "2026-09": 276,
+    "2026-10": 1062,
+    "2026-11": 2650
+   },
+   "downloads": 20129
+  },
+  {
+   "name": "@sentropic/diagram-canvas",
+   "firstPublished": "2026-11-13",
+   "versions": 13,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 0,
+    "2026-11": 2158
+   },
+   "downloads": 2158
+  },
+  {
+   "name": "@sentropic/diagram-codecs",
+   "firstPublished": "2026-11-22",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {},
+   "downloads": 0
+  },
+  {
+   "name": "@sentropic/diagram-core",
+   "firstPublished": "2026-11-05",
+   "versions": 8,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 0,
+    "2026-11": 1755
+   },
+   "downloads": 1755
+  },
+  {
+   "name": "@sentropic/engram",
+   "firstPublished": "2026-09-24",
+   "versions": 17,
+   "repository": "https://github.com/rhanka/engram.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 1160,
+    "2026-10": 41554,
+    "2026-11": 63506
+   },
+   "downloads": 106220
+  },
+  {
+   "name": "@sentropic/events",
+   "firstPublished": "2026-05-23",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 271,
+    "2026-06": 1687,
+    "2026-07": 769,
+    "2026-08": 1071,
+    "2026-09": 3178,
+    "2026-10": 13517,
+    "2026-11": 46144
+   },
+   "downloads": 66637
+  },
+  {
+   "name": "@sentropic/flow",
+   "firstPublished": "2026-05-23",
+   "versions": 6,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 245,
+    "2026-06": 353,
+    "2026-07": 51,
+    "2026-08": 38,
+    "2026-09": 212,
+    "2026-10": 254,
+    "2026-11": 66
+   },
+   "downloads": 1219
+  },
+  {
+   "name": "@sentropic/focus",
+   "firstPublished": "2026-06-23",
+   "versions": 18,
+   "repository": "https://github.com/rhanka/h2a.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 499,
+    "2026-07": 316,
+    "2026-08": 36,
+    "2026-09": 18,
+    "2026-10": 1293,
+    "2026-11": 4692
+   },
+   "downloads": 6854
+  },
+  {
+   "name": "@sentropic/geo",
+   "firstPublished": "2026-06-15",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 1078,
+    "2026-07": 1373,
+    "2026-08": 1029,
+    "2026-09": 2363,
+    "2026-10": 2361,
+    "2026-11": 6710
+   },
+   "downloads": 14914
+  },
+  {
+   "name": "@sentropic/geo-core",
+   "firstPublished": "2026-06-15",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 1212,
+    "2026-07": 1426,
+    "2026-08": 1287,
+    "2026-09": 5052,
+    "2026-10": 7235,
+    "2026-11": 24629
+   },
+   "downloads": 40841
+  },
+  {
+   "name": "@sentropic/geo-map-engine",
+   "firstPublished": "2026-08-16",
+   "versions": 9,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 341,
+    "2026-09": 2260,
+    "2026-10": 2043,
+    "2026-11": 6728
+   },
+   "downloads": 11372
+  },
+  {
+   "name": "@sentropic/geo-sources-americas",
+   "firstPublished": "2026-06-15",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 1043,
+    "2026-07": 1338,
+    "2026-08": 1018,
+    "2026-09": 2296,
+    "2026-10": 2356,
+    "2026-11": 6599
+   },
+   "downloads": 14650
+  },
+  {
+   "name": "@sentropic/geo-sources-europe",
+   "firstPublished": "2026-06-15",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 593,
+    "2026-07": 579,
+    "2026-08": 287,
+    "2026-09": 911,
+    "2026-10": 260,
+    "2026-11": 443
+   },
+   "downloads": 3073
+  },
+  {
+   "name": "@sentropic/geo-ui-svelte",
+   "firstPublished": "2026-06-15",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/geo.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 1028,
+    "2026-07": 1327,
+    "2026-08": 1003,
+    "2026-09": 2307,
+    "2026-10": 2077,
+    "2026-11": 6683
+   },
+   "downloads": 14425
+  },
+  {
+   "name": "@sentropic/graph",
+   "firstPublished": "2026-06-07",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sent-tech-design-system.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 7504,
+    "2026-07": 14582,
+    "2026-08": 18153,
+    "2026-09": 33792,
+    "2026-10": 81961,
+    "2026-11": 81465
+   },
+   "downloads": 237457
+  },
+  {
+   "name": "@sentropic/graphify",
+   "firstPublished": "2026-05-27",
+   "versions": 16,
+   "repository": "https://github.com/rhanka/engram.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 104,
+    "2026-06": 9856,
+    "2026-07": 16315,
+    "2026-08": 23398,
+    "2026-09": 34948,
+    "2026-10": 40893,
+    "2026-11": 12906
+   },
+   "downloads": 138420
+  },
+  {
+   "name": "@sentropic/h2a",
+   "firstPublished": "2026-05-18",
+   "versions": 204,
+   "repository": "https://github.com/rhanka/h2a.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 10232,
+    "2026-06": 11192,
+    "2026-07": 8101,
+    "2026-08": 5981,
+    "2026-09": 4947,
+    "2026-10": 9515,
+    "2026-11": 33299
+   },
+   "downloads": 83267
+  },
+  {
+   "name": "@sentropic/h2a-cli",
+   "firstPublished": "2026-05-18",
+   "versions": 204,
+   "repository": "https://github.com/rhanka/h2a.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 9685,
+    "2026-06": 8717,
+    "2026-07": 6106,
+    "2026-08": 4387,
+    "2026-09": 2707,
+    "2026-10": 3856,
+    "2026-11": 13747
+   },
+   "downloads": 49205
+  },
+  {
+   "name": "@sentropic/h2a-runtime",
+   "firstPublished": "2026-07-02",
+   "versions": 94,
+   "repository": "https://github.com/rhanka/h2a.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 5107,
+    "2026-08": 4079,
+    "2026-09": 2925,
+    "2026-10": 7549,
+    "2026-11": 29645
+   },
+   "downloads": 49305
+  },
+  {
+   "name": "@sentropic/harness",
+   "firstPublished": "2026-06-08",
+   "versions": 7,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 952,
+    "2026-07": 132,
+    "2026-08": 43,
+    "2026-09": 237,
+    "2026-10": 146,
+    "2026-11": 289
+   },
+   "downloads": 1799
+  },
+  {
+   "name": "@sentropic/llm-gateway",
+   "firstPublished": "2026-06-23",
+   "versions": 44,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 562,
+    "2026-07": 2972,
+    "2026-08": 8258,
+    "2026-09": 2975,
+    "2026-10": 11546,
+    "2026-11": 23349
+   },
+   "downloads": 49662
+  },
+  {
+   "name": "@sentropic/llm-mesh",
+   "firstPublished": "2026-05-12",
+   "versions": 68,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 2856,
+    "2026-06": 14691,
+    "2026-07": 24853,
+    "2026-08": 30570,
+    "2026-09": 41450,
+    "2026-10": 96188,
+    "2026-11": 71572
+   },
+   "downloads": 282180
+  },
+  {
+   "name": "@sentropic/mcp-auth",
+   "firstPublished": "2026-06-13",
+   "versions": 4,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 87,
+    "2026-07": 972,
+    "2026-08": 800,
+    "2026-09": 1931,
+    "2026-10": 6493,
+    "2026-11": 10975
+   },
+   "downloads": 21258
+  },
+  {
+   "name": "@sentropic/mcp-broker",
+   "firstPublished": "2026-10-30",
+   "versions": 2,
+   "repository": "",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": 0,
+    "2026-10": 382,
+    "2026-11": 2221
+   },
+   "downloads": 2603
+  },
+  {
+   "name": "@sentropic/mcp-platform",
+   "firstPublished": "2026-07-13",
+   "versions": 8,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 0,
+    "2026-07": 78,
+    "2026-08": 232,
+    "2026-09": 229,
+    "2026-10": 10019,
+    "2026-11": 45356
+   },
+   "downloads": 55914
+  },
+  {
+   "name": "@sentropic/oauth-verify",
+   "firstPublished": "2026-06-13",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/sentropic.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 155,
+    "2026-07": 793,
+    "2026-08": 779,
+    "2026-09": 1644,
+    "2026-10": 5490,
+    "2026-11": 12450
+   },
+   "downloads": 21311
+  },
+  {
+   "name": "@sentropic/openerp-domain",
+   "firstPublished": "2026-05-15",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/openerp.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 252,
+    "2026-06": 58,
+    "2026-07": 38,
+    "2026-08": 23,
+    "2026-09": 12,
+    "2026-10": 13,
+    "2026-11": 6
+   },
+   "downloads": 402
+  },
+  {
+   "name": "@sentropic/openerp-i18n",
+   "firstPublished": "2026-05-15",
+   "versions": 2,
+   "repository": "https://github.com/rhanka/openerp.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 244,
+    "2026-06": 57,
+    "2026-07": 28,
+    "2026-08": 21,
+    "2026-09": 18,
+    "2026-10": 13,
+    "2026-11": 9
+   },
+   "downloads": 390
+  },
+  {
+   "name": "@sentropic/remote-cli",
+   "firstPublished": "2026-06-26",
+   "versions": 7,
+   "repository": "https://github.com/rhanka/remote.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 1070,
+    "2026-07": 274,
+    "2026-08": 79,
+    "2026-09": 47,
+    "2026-10": 31,
+    "2026-11": 8
+   },
+   "downloads": 1509
+  },
+  {
+   "name": "@sentropic/track",
+   "firstPublished": "2026-06-04",
+   "versions": 141,
+   "repository": "https://github.com/rhanka/h2a.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 0,
+    "2026-05": 0,
+    "2026-06": 11392,
+    "2026-07": 18215,
+    "2026-08": 14247,
+    "2026-09": 13386,
+    "2026-10": 14785,
+    "2026-11": 30693
+   },
+   "downloads": 102718
+  },
+  {
+   "name": "faster-whisper-ts",
+   "firstPublished": "2026-04-17",
+   "versions": 1,
+   "repository": "https://github.com/rhanka/faster-whisper.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 1020,
+    "2026-05": 3331,
+    "2026-06": 2724,
+    "2026-07": 4758,
+    "2026-08": 5223,
+    "2026-09": 3464,
+    "2026-10": 5184,
+    "2026-11": 1359
+   },
+   "downloads": 27063
+  },
+  {
+   "name": "graphifyy",
+   "firstPublished": "2026-04-13",
+   "versions": 22,
+   "repository": "https://github.com/rhanka/graphify.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 2334,
+    "2026-05": 4972,
+    "2026-06": 4022,
+    "2026-07": 4500,
+    "2026-08": 3812,
+    "2026-09": 6481,
+    "2026-10": 3409,
+    "2026-11": 1517
+   },
+   "downloads": 31047
+  },
+  {
+   "name": "mistral-ocr",
+   "firstPublished": "2026-04-17",
+   "versions": 3,
+   "repository": "https://github.com/rhanka/mistral-ocr.git",
+   "downloadsByMonth": {
+    "2026-01": 0,
+    "2026-02": 0,
+    "2026-03": 0,
+    "2026-04": 1272,
+    "2026-05": 4972,
+    "2026-06": 13528,
+    "2026-07": 18755,
+    "2026-08": 21286,
+    "2026-09": 36529,
+    "2026-10": 81482,
+    "2026-11": 74612
+   },
+   "downloads": 252436
+  }
+ ],
+ "byMonth": {
+  "2025-01": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-02": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-03": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-04": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-05": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-06": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-07": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-08": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-09": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-10": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-11": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2025-12": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2026-01": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2026-02": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2026-03": {
+   "newPackages": 0,
+   "packages": 0,
+   "downloads": 0,
+   "cumulativeDownloads": 0,
+   "versions": 0
+  },
+  "2026-04": {
+   "newPackages": 3,
+   "packages": 3,
+   "downloads": 4626,
+   "cumulativeDownloads": 4626,
+   "versions": 0
+  },
+  "2026-05": {
+   "newPackages": 23,
+   "packages": 26,
+   "downloads": 47048,
+   "cumulativeDownloads": 51674,
+   "versions": 0
+  },
+  "2026-06": {
+   "newPackages": 58,
+   "packages": 84,
+   "downloads": 253811,
+   "cumulativeDownloads": 305485,
+   "versions": 0
+  },
+  "2026-07": {
+   "newPackages": 3,
+   "packages": 87,
+   "downloads": 196305,
+   "cumulativeDownloads": 501790,
+   "versions": 0
+  },
+  "2026-08": {
+   "newPackages": 2,
+   "packages": 89,
+   "downloads": 181085,
+   "cumulativeDownloads": 682875,
+   "versions": 0
+  },
+  "2026-09": {
+   "newPackages": 1,
+   "packages": 90,
+   "downloads": 253240,
+   "cumulativeDownloads": 936115,
+   "versions": 0
+  },
+  "2026-10": {
+   "newPackages": 7,
+   "packages": 97,
+   "downloads": 580882,
+   "cumulativeDownloads": 1516997,
+   "versions": 0
+  },
+  "2026-11": {
+   "newPackages": 5,
+   "packages": 102,
+   "downloads": 944685,
+   "cumulativeDownloads": 2461682,
+   "versions": 0
+  }
+ }
+}
