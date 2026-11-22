@@ -1,0 +1,414 @@
+// The drawings (parts), where each part stands in each view, the camera and the labels of each view.
+// One flat world in stage-like coordinates (px at 1920 wide, y down). The infinity sign is centred at
+// (960,600) with a = 620: knowledge lives in its left loop, processes in its right loop, the timeline of
+// 2026 above it and the people below it. Views are camera framings of that single world.
+(function () {
+  'use strict';
+  var THREE = window.THREE, TAU = Math.PI * 2;
+  var CX = 960, CY = 600, A = 620;
+  var EVENTS = window.KN_EVENTS;
+  function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function lem(t, a) { a = a || A; var s = Math.sin(t), c = Math.cos(t), d = 1 + s * s; return [CX + a * c / d, CY + a * s * c / d]; }
+  // inside the right (side = 1) or left (side = -1) loop of a lemniscate of half-width a
+  function inLobe(x, y, side, a) { var dx = (x - CX) * side, dy = y - CY, q = dx * dx + dy * dy; return dx > 6 && q * q < a * a * (dx * dx - dy * dy); }
+  var V = function (x, y, z) { return [x, y, z || 0]; };
+
+  // ---------- 2026 chart geometry (stage px; the chart sits 700 px above the sign) ----------
+  var Y26 = -700, X0 = 460, X1 = 1780, BASE = 800, STEP = 58, AXIS = 880;
+  var doy = function (iso) { return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse('2026-01-01T00:00:00Z')) / 864e5); };
+  var xDay = function (d) { return X0 + d * (X1 - X0) / 334; };
+  var orgY = function (x) { var k = (x - X0) / (X1 - X0); return BASE - 150 * Math.pow(k, 1.7); };
+  var RISERS = EVENTS.map(function (e, i) { return { id: e.id, x: xDay(doy(e.date)), y0: BASE - i * STEP, y1: BASE - (i + 1) * STEP }; });
+
+  // ---------- BPMN geometry (fictional process) ----------
+  var BP = { x0: 1165, x1: 1545, y0: 510, y1: 690, hx: 1217, ox: 1355, oy: 600 };
+  var TW = 44, TH = 26;
+  var TASKS = { t1: [1272, 540], t2: [1380, 540], t3: [1318, 600], t4: [1384, 600], t5: [1384, 660], t6: [1446, 660], t7: [1494, 540] };
+  var DELEG = ['t1', 't3', 't4', 't5', 't7'], HUMAN = ['t2', 't6'];
+  var SLOT = [1356, 601]; // the thumbnail of the field that the detailed BPMN shrinks into
+
+  // ---------- field: 3000 process sheets in the right loop, concepts in the left loop ----------
+  var N_PROC = 3000;
+  var SEEDS = [[1120, 600], [1215, 545], [1225, 665], [1320, 480], [1335, 600], [1330, 725], [1440, 535], [1450, 670], [1525, 600]];
+  var ZONES = [1, 5, 6];
+  var FIELD = (function () {
+    var r = rng(4242), pts = [], g = 8.8, x, y, row;
+    for (;;) {
+      pts = []; row = 0;
+      for (y = CY - 230; y < CY + 230; y += g * 0.76, row++) for (x = CX + (row % 2 ? g / 2 : 0); x < CX + A; x += g) if (inLobe(x, y, 1, A - 16)) pts.push([x, y]);
+      if (pts.length >= N_PROC) break; g -= 0.05;
+    }
+    while (pts.length > N_PROC) pts.splice(Math.floor(r() * pts.length), 1);
+    var cl = pts.map(function (q) { var b = 0, bd = 1e9; SEEDS.forEach(function (s, i) { var d = (q[0] - s[0]) * (q[0] - s[0]) + (q[1] - s[1]) * (q[1] - s[1]); if (d < bd) { bd = d; b = i; } }); return b; });
+    var cen = SEEDS.map(function () { return [0, 0, 0]; });
+    pts.forEach(function (q, i) { var c = cen[cl[i]]; c[0] += q[0]; c[1] += q[1]; c[2]++; });
+    cen = cen.map(function (c) { return [c[0] / c[2], c[1] / c[2]]; });
+    pts = pts.map(function (q, i) { var c = cen[cl[i]]; return [c[0] + (q[0] - c[0]) * 0.9, c[1] + (q[1] - c[1]) * 0.9]; });
+    var rad = cen.map(function (c, j) { var m = 0; pts.forEach(function (q, i) { if (cl[i] === j) m = Math.max(m, Math.hypot(q[0] - c[0], (q[1] - c[1]))); }); return m; });
+    return { pts: pts, cl: cl, cen: cen, rad: rad };
+  })();
+  var CONCEPTS = (function () {
+    var r = rng(977), n = [], tries = 0;
+    while (n.length < 62 && tries++ < 20000) {
+      var x = CX - 20 - r() * (A - 30), y = CY - 215 + r() * 430;
+      if (!inLobe(x, y, -1, A - 26)) continue;
+      if (n.some(function (q) { return Math.hypot(q[0] - x, q[1] - y) < 38; })) continue;
+      n.push([x, y, 3.2 + r() * 3.6]);
+    }
+    var e = [], seen = {};
+    n.forEach(function (q, i) {
+      n.map(function (o, j) { return [Math.hypot(o[0] - q[0], o[1] - q[1]), j]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(1, 3).forEach(function (d) {
+        var k = Math.min(i, d[1]) + '-' + Math.max(i, d[1]); if (!seen[k]) { seen[k] = 1; e.push([i, d[1]]); }
+      });
+    });
+    // concepts closest to the crossing carry the links to the process clusters
+    var near = n.map(function (q, i) { return [Math.hypot(q[0] - CX, q[1] - CY), i]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (d) { return d[1]; });
+    return { n: n, e: e, near: near };
+  })();
+
+  // ---------- ontology (public aerospace vocabulary) ----------
+  var ONTO = { aircraft: [600, 598, 14], section: [512, 556, 10], assembly: [452, 612, 10], part: [520, 668, 10], wo: [696, 556, 10], nc: [752, 618, 10], supplier: [604, 688, 10], po: [690, 674, 10] };
+  var OEDGES = [['aircraft', 'section'], ['section', 'assembly'], ['assembly', 'part'], ['aircraft', 'wo'], ['wo', 'assembly'], ['nc', 'wo'], ['nc', 'part'], ['supplier', 'part'], ['po', 'supplier'], ['po', 'part'], ['aircraft', 'nc']];
+  var OO = [600, 600];
+  var LP = [[415, 548], [415, 600], [415, 652]], LA = [[745, 552], [795, 552], [845, 552]], LD = [[745, 650], [795, 650], [845, 650]];
+
+  // ---------- people / scenarios geometry ----------
+  var PS = 0.9, SP = 68, ROW2 = 155;            // person scale, spacing, second row offset
+  var GA = [484, 1215], GB = [1436, 1215], GC = [960, 1085]; // group origin = first-row feet line, centre x
+  var slot = function (i) { return [(i % 10 - 4.5) * SP, i < 10 ? 0 : ROW2]; };
+  var KEEP = [4, 15];                            // the two positions kept in scenario A (one white, one blue collar)
+  var PLY = [1570, 1632, 1694], RBY = 1522;
+
+  // ============================ drawing helpers ============================
+  function origin(p, o) { p.m.multiply(new THREE.Matrix4().makeTranslation(-o[0], -o[1], 0)); }
+  function big(p) { p.wob = 0.9; p.sub = 22; }
+  function rect(p, x0, y0, x1, y1, o) { return p.poly([V(x0, y0), V(x1, y0), V(x1, y1), V(x0, y1)], o); }
+  function rrect(p, x0, y0, x1, y1, c, o) { return p.poly([V(x0 + c, y0), V(x1 - c, y0), V(x1, y0 + c), V(x1, y1 - c), V(x1 - c, y1), V(x0 + c, y1), V(x0, y1 - c), V(x0, y0 + c)], o); }
+  function circ(p, x, y, r, n, fill) { return p.circle([x, y, 0], r, 'xy', n || 14, fill); }
+  function disc(p, x, y, r, accent) { var w = p.w; p.width(r / 3.4 / (accent ? 1.25 : 1)); p.circle([x, y, 0], r / 2, 'xy', 24); p.width(w); } // (the engine draws accent parts 1.25x wider) // a filled dot made of one thick ring
+  function sparkle(p, x, y, r, o) { var q = r * 0.3; return p.poly([V(x, y - r), V(x + q, y - q), V(x + r, y), V(x + q, y + q), V(x, y + r), V(x - q, y + q), V(x - r, y), V(x - q, y - q)], o); }
+  function arrow(p, pts, h) { p.line(pts.map(function (q) { return V(q[0], q[1]); })); var a = pts[pts.length - 2], b = pts[pts.length - 1], d = Math.atan2(b[1] - a[1], b[0] - a[0]); h = h || 4;
+    p.line([V(b[0] - Math.cos(d - 0.45) * h, b[1] - Math.sin(d - 0.45) * h), V(b[0], b[1]), V(b[0] - Math.cos(d + 0.45) * h, b[1] - Math.sin(d + 0.45) * h)]); }
+  function dashed(p, pts, closed, dash, gap) {
+    var q = pts.slice(); if (closed) q.push(pts[0]); dash = dash || 5; gap = gap || 4; var left = dash, on = true;
+    for (var i = 0; i + 1 < q.length; i++) {
+      var a = q[i], b = q[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = 0;
+      if (L < 1e-6) continue;
+      while (t < L - 1e-9) { var e = Math.min(L, t + left);
+        if (on) p.seg(V(a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L), V(a[0] + (b[0] - a[0]) * e / L, a[1] + (b[1] - a[1]) * e / L));
+        left -= e - t; t = e; if (left < 1e-9) { on = !on; left = on ? dash : gap; } }
+    }
+  }
+  function ring(x, y, rx, ry, n, rot) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * TAU, u = Math.cos(t) * rx, v = Math.sin(t) * ry, c = Math.cos(rot || 0), s = Math.sin(rot || 0); a.push([x + u * c - v * s, y + u * s + v * c]); } return a; }
+  var P2 = function (a) { return a.map(function (q) { return V(q[0], q[1]); }); };
+
+  // ---- people: local origin at the feet, 150 high before scaling; drawn facing us ----
+  function legs(p, jeans) {
+    [-1, 1].forEach(function (s) {
+      p.poly(P2([[s * 20, -60], [s * 1, -60], [s * 3, -5], [s * 17, -5]]));
+      p.poly(P2(jeans ? [[s * 19, -7], [s * 1, -7], [s * 0, 0], [s * 24, 0], [s * 23, -4]] : [[s * 18, -5], [s * 2, -5], [s * 1, 0], [s * 23, 0]]));
+    });
+    if (jeans) { var w = p.w; p.width(w * 0.55);
+      [-1, 1].forEach(function (s) { p.line(P2([[s * 18, -58], [s * 14, -50], [s * 8, -48]])); p.line(P2([[s * 15.5, -46], [s * 14, -9]])); p.line(P2([[s * 3.2, -13], [s * 16.6, -13]])); });
+      p.line(P2([[0, -60], [0, -46]])); p.width(w); }
+  }
+  function whiteCollar(p) {
+    legs(p, false);
+    [-1, 1].forEach(function (s) { p.poly(P2([[s * 23, -115], [s * 32, -109], [s * 31, -64], [s * 24, -64]])); circ(p, s * 27.5, -59, 4.2, 8, true); });
+    p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
+    var w = p.w; p.width(w * 0.6); p.line(P2([[-9, -117], [0, -98], [9, -117]])); p.line(P2([[0, -98], [0, -60]]));
+    p.width(w * 2.6); p.seg(V(0, -108), V(0, -84)); p.width(w * 1.5); p.line(P2([[-2.4, -111], [2.4, -111]])); p.width(w); // the tie
+    circ(p, 0, -134, 13, 14, true);
+  }
+  function blueCollar(p) {
+    legs(p, true);
+    p.poly(P2([[-23, -115], [-33, -108], [-31, -64], [-24, -64]])); circ(p, -27.5, -59, 4.2, 8, true);
+    var w = p.w; // right arm raised a little, holding a torque wrench
+    p.width(w * 2.1); p.line(P2([[31, -62], [41, -106]])); p.width(w); circ(p, 42.5, -112, 7, 10, true); p.width(w * 0.6); circ(p, 42.5, -112, 2.6, 6); p.width(w);
+    p.poly(P2([[23, -115], [34, -106], [35, -66], [27, -64]])); circ(p, 31, -60, 4.4, 8, true);
+    p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
+    p.width(w * 0.6); p.line(P2([[-21.6, -92], [21.6, -92]])); p.line(P2([[-21, -84], [21, -84]])); p.line(P2([[-7, -117], [0, -110], [7, -117]])); p.width(w);
+    circ(p, 0, -132, 13, 14, true);
+    var dome = []; for (var i = 0; i <= 10; i++) { var t = Math.PI * (1 - i / 10); dome.push([Math.cos(t) * 15.5, -136 - Math.sin(t) * 17]); }
+    p.poly(P2(dome), { stroke: false }); p.line(P2(dome)); p.width(w * 1.5); p.line(P2([[-20, -136], [20, -136]])); p.width(w * 0.6); p.line(P2([[0, -153], [0, -137]])); p.width(w);
+  }
+  function ghost(p, blue) { // the same silhouette in dashes: an absence, drawn with the same care
+    p.noFill = true;
+    dashed(p, [[-24, -117], [24, -117], [31, -109], [30, -62], [21, -60], [17, -3], [22, 0], [2, 0], [0, -56], [-2, 0], [-22, 0], [-17, -3], [-21, -60], [-30, -62], [-31, -109]], true, 5.5, 4.5);
+    dashed(p, ring(0, blue ? -132 : -134, 13, 13, 14), true, 5, 4);
+    if (blue) dashed(p, [[-20, -137], [-15, -146], [0, -153], [15, -146], [20, -137]], false, 5, 4); else dashed(p, [[0, -110], [0, -84]], false, 5, 4);
+    p.noFill = false;
+  }
+  function robot(p) {
+    [-1, 1].forEach(function (s) { rect(p, s * 16, -52, s * 4, -6); p.poly(P2([[s * 19, -6], [s * 2, -6], [s * 2, 0], [s * 22, 0]])); });
+    [-1, 1].forEach(function (s) { p.line(P2([[s * 22, -98], [s * 31, -78], [s * 28, -56]])); circ(p, s * 22, -98, 4.5, 8, true); circ(p, s * 31, -78, 3.6, 8, true);
+      p.line(P2([[s * 24, -56], [s * 25, -49]])); p.line(P2([[s * 32, -56], [s * 31, -49]])); p.line(P2([[s * 24, -56], [s * 32, -56]])); });
+    rrect(p, -19, -106, 19, -52, 4); rect(p, -5, -112, 5, -106);
+    rrect(p, -13, -134, 13, -112, 3); var w = p.w; p.width(w * 0.6); p.line(P2([[-8, -124], [8, -124]])); circ(p, -5, -124, 1.6, 6); circ(p, 5, -124, 1.6, 6);
+    p.width(w); p.line(P2([[0, -134], [0, -144]])); circ(p, 0, -147, 3, 8, true);
+    p.width(w * 0.8); sparkle(p, 0, -80, 10); p.width(w);
+  }
+  function plane(p) { // side view, nose to the right, about 150 x 56
+    p.poly(P2([[-12, 3], [-36, 25], [-22, 25], [16, 3]]));                                           // wing
+    rrect(p, -20, 13, 4, 22, 3);                                                                     // engine
+    p.poly(P2([[-70, -8], [-79, -32], [-64, -32], [-48, -10]]));                                     // fin
+    p.poly(P2([[-74, -7], [-58, -10], [40, -10], [58, -7], [70, -1], [72, 3], [60, 8], [40, 10], [-46, 10], [-66, 2]]));
+    var w = p.w; p.width(w * 0.55); p.line(P2([[52, -6], [60, -3], [52, -2], [52, -6]])); dashed(p, [[-44, -3], [44, -3]], false, 3, 3.4); p.line(P2([[-66, 1], [-80, 4], [-68, 5]])); p.width(w);
+  }
+
+  // ============================ parts ============================
+  var ENG = null;
+  function build(E) {
+    ENG = E; E.count = { processes: FIELD.pts.length, concepts: CONCEPTS.n.length };
+    // ---- the sign ----
+    E.part('inf', function (p) { origin(p, [CX, CY]); p.wob = 0; var a = []; for (var i = 0; i < 200; i++) a.push(P2([lem(i / 200 * TAU)])[0]); p.line(a, true); }, { bg: true });
+    E.part('dot', function (p) { origin(p, [CX, CY]); p.wob = 0; disc(p, CX, CY, 9, true); });
+    for (var m = 0; m < 6; m++) E.part('mv' + m, function (p) { p.wob = 0; disc(p, 0, 0, 5); });
+
+    // ---- 2026: axis, the staircase of capabilities, the lagging curve of organizations ----
+    E.part('axis26', function (p) { big(p);
+      p.line(P2([[X0 - 30, AXIS + Y26], [X1 + 30, AXIS + Y26]]));
+      p.width(0.6); for (var mth = 0; mth < 12; mth++) { var x = xDay(doy('2026-' + (mth < 9 ? '0' : '') + (mth + 1) + '-01')); p.seg(V(x, AXIS + Y26), V(x, AXIS + (mth % 3 ? 9 : 16) + Y26)); }
+    }, { bg: true });
+    E.part('stairs', function (p) { big(p);
+      var a = [[X0, BASE + Y26]]; RISERS.forEach(function (r) { a.push([r.x, r.y0 + Y26], [r.x, r.y1 + Y26]); }); a.push([X1, BASE - RISERS.length * STEP + Y26]);
+      p.width(1.25); p.line(P2(a)); p.width(0.8);
+      RISERS.forEach(function (r) { circ(p, r.x, r.y1 + Y26, 7, 12, true); p.width(0.45); dashed(p, [[r.x, r.y0 + Y26 + 6], [r.x, AXIS + Y26]], false, 4, 7); p.width(0.8); });
+    }, { bg: true });
+    E.part('orgcurve', function (p) { big(p); var a = []; for (var x = X0; x <= X1; x += 30) a.push([x, orgY(x) + Y26]); p.width(1.25); dashed(p, a, false, 16, 9); }, { bg: true });
+    E.part('gap', function (p) { big(p); var x = 1742, y0 = orgY(x) + Y26 - 10, y1 = BASE - RISERS.length * STEP + Y26 + 10;
+      p.line(P2([[x, y0], [x, y1]])); p.line(P2([[x - 9, y1 + 12], [x, y1], [x + 9, y1 + 12]])); p.line(P2([[x - 9, y0 - 12], [x, y0], [x + 9, y0 - 12]])); }, { bg: true });
+
+    // ---- one fictional BPMN: pool, three lanes, events, gateways, tasks, sequence flows ----
+    E.part('bpmn', function (p) { origin(p, [BP.ox, BP.oy]);
+      p.width(0.85); rect(p, BP.x0, BP.y0, BP.x1, BP.y1); p.seg(V(BP.hx, BP.y0), V(BP.hx, BP.y1));
+      p.width(0.5); p.seg(V(BP.x0, 570), V(BP.x1, 570)); p.seg(V(BP.x0, 630), V(BP.x1, 630));
+      p.width(0.55);
+      var T = TASKS, hw = TW / 2, hh = TH / 2;
+      arrow(p, [[1239, 540], [T.t1[0] - hw, 540]]); arrow(p, [[T.t1[0] + hw, 540], [1308, 540]]);        // start -> record -> gateway
+      arrow(p, [[1328, 540], [T.t2[0] - hw, 540]]); arrow(p, [[T.t2[0] + hw, 540], [T.t7[0] - hw, 540]]); // gateway -> rework -> update
+      arrow(p, [[1318, 550], [1318, T.t3[1] - hh]]); arrow(p, [[T.t3[0] + hw, 600], [T.t4[0] - hw, 600]]); // gateway -> triage -> draft concession
+      arrow(p, [[T.t4[0], 600 + hh], [T.t5[0], 660 - hh]]); arrow(p, [[T.t5[0] + hw, 660], [T.t6[0] - hw, 660]]); // -> analyse -> decide
+      arrow(p, [[T.t6[0], 660 - hh], [T.t6[0], 610]]); arrow(p, [[1456, 600], [T.t7[0], 600], [T.t7[0], 540 + hh]]); // decide -> gateway -> update
+      arrow(p, [[T.t7[0] + hw, 540], [1525, 540]]);
+      p.width(0.7); circ(p, 1232, 540, 7, 14, true);                                                      // start event
+      p.width(1.5); circ(p, 1533, 540, 6.4, 14, true);                                                    // end event (thick)
+      p.width(0.7);
+      [[1318, 540], [1446, 600]].forEach(function (g) { p.poly(P2([[g[0], g[1] - 10], [g[0] + 10, g[1]], [g[0], g[1] + 10], [g[0] - 10, g[1]]])); p.width(0.5); p.seg(V(g[0] - 3.4, g[1] - 3.4), V(g[0] + 3.4, g[1] + 3.4)); p.seg(V(g[0] - 3.4, g[1] + 3.4), V(g[0] + 3.4, g[1] - 3.4)); p.width(0.7); });
+      Object.keys(T).forEach(function (k) { rrect(p, T[k][0] - hw, T[k][1] - hh, T[k][0] + hw, T[k][1] + hh, 3); });
+    }, { w: 1 });
+    E.part('marks', function (p) { origin(p, [BP.ox, BP.oy]); p.width(0.6); DELEG.forEach(function (k) { sparkle(p, TASKS[k][0] - TW / 2 + 1, TASKS[k][1] - TH / 2 + 1, 6.2); }); }, { grow: 0.999 });
+    E.part('humans', function (p) { origin(p, [BP.ox, BP.oy]); p.noFill = true;
+      HUMAN.forEach(function (k) { var x = TASKS[k][0], y = TASKS[k][1]; if (k === 't6') { p.width(1.25); rrect(p, x - TW / 2 - 2, y - TH / 2 - 2, x + TW / 2 + 2, y + TH / 2 + 2, 4); }
+        p.width(0.6); var ux = x - TW / 2 + 1.5, uy = y - TH / 2 + 0.5; p.noFill = false; p.poly(P2([[ux - 4.6, uy + 5.2], [ux - 2.6, uy + 0.6], [ux + 2.6, uy + 0.6], [ux + 4.6, uy + 5.2]])); circ(p, ux, uy - 2, 2.9, 8, true); p.noFill = true; });
+    });
+    E.part('ai', function (p) { p.width(0.8); circ(p, 0, 0, 17, 20, true); p.width(0.7); sparkle(p, 0, 0, 11); p.width(0.5); sparkle(p, 10.5, -10.5, 3.6); });
+    E.part('docs', function (p) { p.width(0.6);
+      [[1066, 582, -0.22], [1076, 603, 0.1], [1062, 624, 0.3]].forEach(function (d) { p.at2(d[0], d[1], d[2], 1, function (g) { rect(g, -9, -11, 9, 11); g.width(0.4); [-6, -2, 2, 6].forEach(function (y, i) { g.seg(V(-6, y), V(i === 3 ? 1 : 6, y)); }); g.width(0.6); }); });
+    });
+    E.part('aiflow', function (p) { p.width(0.6); arrow(p, [[1089, 600], [1098, 600]], 3.4); arrow(p, [[1139, 600], [1161, 600]], 3.4); });
+
+    // ---- the field: 3000 sheets, the concepts, the links through the crossing ----
+    E.part('procs', function (p) { p.wob = 0; p.noFill = true; p.width(0.34);
+      FIELD.pts.forEach(function (q) { var x = q[0] - 3.2, y = q[1] - 2.2; p.line([V(x, y), V(x + 6.4, y), V(x + 6.4, y + 4.4), V(x, y + 4.4)], true); p.seg(V(x + 1.5, y), V(x + 1.5, y + 4.4)); p.seg(V(x + 2.6, y + 2.2), V(x + 5.4, y + 2.2)); });
+    }, { bg: true });
+    E.part('concepts', function (p) { big(p); p.wob = 0.5; p.width(0.5);
+      CONCEPTS.e.forEach(function (e) { var a = CONCEPTS.n[e[0]], b = CONCEPTS.n[e[1]]; p.seg(V(a[0], a[1], -0.5), V(b[0], b[1], -0.5)); });
+      p.width(0.75); CONCEPTS.n.forEach(function (q) { circ(p, q[0], q[1], q[2], 10, true); });
+    }, { bg: true });
+    function fan(p, seeds, perSeed) {
+      seeds.forEach(function (j, k) {
+        var c = FIELD.cen[j];
+        for (var i = 0; i < perSeed; i++) { var n = CONCEPTS.n[CONCEPTS.near[(k * 3 + i * 5) % 14]];
+          var a = []; for (var t = 0; t <= 12; t++) { var u = t / 12, v = 1 - u; a.push([v * v * n[0] + 2 * u * v * CX + u * u * c[0], v * v * n[1] + 2 * u * v * CY + u * u * c[1]]); }
+          p.line(P2(a)); }
+      });
+    }
+    E.part('links', function (p) { big(p); p.wob = 0.4; p.width(0.36); fan(p, [0, 1, 2, 3, 4, 5, 6, 7, 8], 2); p.width(0.6); FIELD.cen.forEach(function (c) { circ(p, c[0], c[1], 4.5, 8, true); }); }, { bg: true });
+    E.part('zones', function (p) { big(p); p.noFill = true; p.width(1.15);
+      ZONES.forEach(function (j) { var c = FIELD.cen[j], r = FIELD.rad[j] * 0.74; dashed(p, ring(c[0], c[1], r * 1.08, r * 0.9, 40, j * 0.7), true, 10, 6); });
+    }, { bg: true });
+    E.part('zlinks', function (p) { big(p); p.wob = 0.4; p.width(0.7); fan(p, ZONES, 2); p.noFill = true; p.width(0.9);
+      ZONES.forEach(function (j, k) { for (var i = 0; i < 2; i++) { var n = CONCEPTS.n[CONCEPTS.near[(k * 3 + i * 5) % 14]]; circ(p, n[0], n[1], n[2] + 4.5, 12); } });
+    }, { bg: true });
+    E.part('airays', function (p) { big(p); p.width(0.5); dashed(p, [[925, 470], [820, 520]], false, 7, 6); dashed(p, [[995, 470], [1100, 520]], false, 7, 6); }, { bg: true });
+
+    // ---- people ----
+    function group(p, idx, fn) { p.wob = 0.5; p.sub = 14; idx.forEach(function (i) { var s = slot(i); p.at2(s[0], s[1], 0, PS, function (g) { fn(g, i); }); }); }
+    var ALL = []; for (var i = 0; i < 20; i++) ALL.push(i);
+    var GONE = ALL.filter(function (i) { return KEEP.indexOf(i) < 0; });
+    var draw = function (g, i) { g.width(0.72); if (i < 10) whiteCollar(g); else blueCollar(g); };
+    E.part('pB', function (p) { group(p, ALL, draw); });
+    E.part('pAkeep', function (p) { group(p, KEEP, draw); });
+    E.part('pAghost', function (p) { group(p, GONE, function (g, i) { g.width(0.5); ghost(g, i >= 10); }); });
+    var agentAt = function (g) { g.width(0.55); sparkle(g, 19, -150, 9); };
+    E.part('agA', function (p) { group(p, GONE, agentAt); });
+    E.part('agB', function (p) { group(p, ALL, agentAt); });
+    function planes(p, n) { p.wob = 0.5; p.sub = 14; p.width(0.7); for (var i = 0; i < n; i++) p.at2((i - (n - 1) / 2) * 172, 0, 0, 1, plane); }
+    E.part('plA', function (p) { planes(p, 4); });
+    ['plB1', 'plB2', 'plB3'].forEach(function (id) { E.part(id, function (p) { planes(p, 4); }); });
+    E.part('rbB', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.72); for (var i = 0; i < 8; i++) p.at2((i - 3.5) * 78, 0, 0, 0.8, robot); });
+    E.part('divider', function (p) { big(p); p.width(0.6); dashed(p, [[960, 1035], [960, 1730]], false, 12, 10); }, { bg: true });
+
+    // ---- ontology ----
+    E.part('onto', function (p) { origin(p, OO); p.width(0.7);
+      OEDGES.forEach(function (e) { var a = ONTO[e[0]], b = ONTO[e[1]]; p.seg(V(a[0], a[1], -0.5), V(b[0], b[1], -0.5)); });
+      p.width(0.9); Object.keys(ONTO).forEach(function (k) { var n = ONTO[k]; circ(p, n[0], n[1], n[2], 16, true); if (k === 'aircraft') { p.width(0.55); circ(p, n[0], n[1], 8.5, 12); p.width(0.9); } });
+    });
+    E.part('layerP', function (p) { p.width(0.6); LP.forEach(function (c) { rect(p, c[0] - 24, c[1] - 15, c[0] + 24, c[1] + 15); p.width(0.4); p.seg(V(c[0] - 17, c[1] - 15), V(c[0] - 17, c[1] + 15));
+      circ(p, c[0] - 11, c[1], 2.4, 8); rect(p, c[0] - 5, c[1] - 4, c[0] + 4, c[1] + 4); p.poly(P2([[c[0] + 12, c[1] - 4.5], [c[0] + 16.5, c[1]], [c[0] + 12, c[1] + 4.5], [c[0] + 7.5, c[1]]])); p.seg(V(c[0] - 8.6, c[1]), V(c[0] - 5, c[1])); p.seg(V(c[0] + 4, c[1]), V(c[0] + 7.5, c[1])); p.width(0.6); }); });
+    E.part('layerA', function (p) { p.width(0.6); LA.forEach(function (c) { rrect(p, c[0] - 21, c[1] - 14, c[0] + 21, c[1] + 14, 2.5); p.width(0.4); p.seg(V(c[0] - 21, c[1] - 8), V(c[0] + 21, c[1] - 8)); circ(p, c[0] - 17, c[1] - 11, 1.1, 6); circ(p, c[0] - 13.5, c[1] - 11, 1.1, 6); p.width(0.6); }); });
+    E.part('layerD', function (p) { p.width(0.6); LD.forEach(function (c) { var top = ring(c[0], c[1] - 9, 16, 5, 16), bot = ring(c[0], c[1] + 9, 16, 5, 16).slice(0, 9);
+      p.poly(P2([[c[0] - 16, c[1] - 9], [c[0] + 16, c[1] - 9], [c[0] + 16, c[1] + 9], [c[0] - 16, c[1] + 9]]), { stroke: false }); p.poly(P2(bot), { stroke: false }); p.line(P2(bot)); p.poly(P2(top));
+      p.seg(V(c[0] - 16, c[1] - 9), V(c[0] - 16, c[1] + 9)); p.seg(V(c[0] + 16, c[1] - 9), V(c[0] + 16, c[1] + 9)); p.width(0.4); p.line(P2(ring(c[0], c[1], 16, 5, 16).slice(0, 9))); p.width(0.6); }); });
+    E.part('layerL', function (p) { p.width(0.45);
+      var S = function (k) { var n = ONTO[k]; return [OO[0] + (n[0] - OO[0]) * 0.6, OO[1] + (n[1] - OO[1]) * 0.6]; };
+      [['section', LP[0]], ['assembly', LP[1]], ['part', LP[2]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] - 8, a[1]], [l[1][0] + 26, l[1][1]]], false, 4, 3.4); });
+      [['wo', LA[0]], ['nc', LA[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] - 5], [l[1][0] - 6, l[1][1] + 16]], false, 4, 3.4); });
+      [['po', LD[0]], ['nc', LD[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] + 5], [l[1][0] - 8, l[1][1] - 16]], false, 4, 3.4); });
+    });
+
+    // ---- the two new roles ----
+    E.part('archO', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
+      p.width(0.6); p.at2(-36, -62, -0.25, 1, function (g) { rect(g, -9, -12, 9, 12); g.width(0.4); [-7, -3, 1, 5].forEach(function (y) { g.seg(V(-6, y), V(6, y)); }); }); });
+    E.part('archA', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar); p.width(0.6); sparkle(p, 37, -64, 10); });
+    E.part('factory', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8);
+      p.poly(P2([[-60, 40], [-60, -10], [-36, -34], [-36, -10], [-12, -34], [-12, -10], [12, -34], [12, -10], [36, -34], [36, -10], [60, -10], [60, 40]]));
+      p.width(0.55); rect(p, -48, 10, -30, 40); [[-14, 6], [10, 6], [34, 6]].forEach(function (q) { rect(p, q[0], q[1], q[0] + 14, q[1] + 12); }); p.width(0.7); sparkle(p, 44, -34, 11); });
+    E.part('rolelinks', function (p) { big(p); p.width(0.6);
+      dashed(p, [[1048, 606], [1000, 604], [905, 600]], false, 7, 6); p.line(P2([[916, 594], [905, 600], [916, 607]]));
+      dashed(p, [[1332, 610], [1384, 612]], false, 7, 6); p.line(P2([[1374, 606], [1384, 612], [1374, 618]])); }, { bg: true });
+  }
+
+  // ============================ views ============================
+  // cam(x, y, span): the world point (x,y) sits at the centre of the stage (960,540); span = world width shown.
+  var cam = function (x, y, width) { return { t: [x, -y, 0], az: 0, el: 0, span: width * 9 / 16, fov: 30 }; }; // the engine's span is the height shown
+  var HOME = cam(960, 540, 1920), CBP = cam(1308, 576.7, 560), CSC = cam(960, 1262, 1900); // views that share a framing share the object
+  var ORIGINS = { inf: [CX, CY], dot: [CX, CY], bpmn: [BP.ox, BP.oy], marks: [BP.ox, BP.oy], humans: [BP.ox, BP.oy], onto: OO };
+  var CAMS = {
+    inf: HOME, fin: HOME, flat: HOME, exit: HOME, field: HOME, zones: HOME,
+    y26: cam(960, -160, 1920),
+    bpmn: CBP, bpmn2: CBP,
+    people: cam(960, 772, 2560), scen: CSC, robots: CSC,
+    onto: cam(585, 560, 660), layers: cam(600, 568, 740), roles: cam(960, 585, 1500)
+  };
+  function states(id) {
+    var st = {};
+    function put(k, e) { var o = ORIGINS[k] || [0, 0], x = o[0], y = o[1], z = 0, s = {}; if (e) for (var q in e) { if (q === 'x') x = e.x; else if (q === 'y') y = e.y; else if (q === 'z') z = e.z; else s[q] = e[q]; } s.p = [x, -y, z]; st[k] = s; return s; }
+    var has = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] === id) return true; return false; };
+    put('inf', id === 'flat' ? { s: [890 / A, 0.0001, 1] } : null);
+    if (has('inf', 'fin', 'exit', 'field', 'zones', 'people', 'roles')) put('dot', { a: 1, z: 1 });
+    if (has('inf', 'fin')) for (var m = 0; m < 6; m++) (function (m) { st['mv' + m] = { pf: function (t) { var q = lem((m / 6 + t * 0.035) * TAU), k = ENG.byId.inf.cur.s; return [CX + (q[0] - CX) * k[0], -(CY + (q[1] - CY) * k[1]), 0.5]; } }; })(m);
+    if (id === 'y26') ['axis26', 'stairs', 'orgcurve'].forEach(function (k) { put(k); }), put('gap', { a: 1 });
+    // the detailed BPMN: full size in its two views, otherwise folded into one sheet of the field
+    var b = has('bpmn', 'bpmn2');
+    put('bpmn', b ? { z: 2 } : { x: SLOT[0], y: SLOT[1], s: 0.017, o: 0, z: 2 });
+    if (id === 'bpmn2') { put('marks', { z: 3 }); put('humans', { a: 1, z: 3 }); }
+    if (b) { put('ai', { x: 1118, y: 600, z: 2 }); put('docs', { z: 2 }); put('aiflow', { z: 2 }); }
+    if (has('field', 'zones')) { put('ai', { x: 960, y: 452, s: 2, z: 2 }); put('airays'); }
+    if (has('field', 'zones', 'people')) { put('procs', { o: 0.62 }); put('concepts'); put('links', { o: 0.75 }); }
+    if (id === 'zones') { put('zones', { a: 1, z: 1 }); put('zlinks', { a: 1, z: 0.6 }); }
+    if (id === 'people') put('pB', { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 });
+    if (has('scen', 'robots')) {
+      put('pB', { x: GB[0], y: GB[1], z: 2 }); put('agB', { x: GB[0], y: GB[1], z: 2 });
+      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2 }); put('agA', { x: GA[0], y: GA[1], z: 2 });
+      var up = id === 'robots' ? 0 : -110; // the aircraft move down when the robots take their place on the line
+      put('plA', { x: GA[0], y: PLY[0] + up, z: 2 }); put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
+      put('divider');
+      if (id === 'robots') { put('rbB', { x: GB[0], y: RBY, z: 2 }); put('plB3', { x: GB[0], y: PLY[2], z: 2 }); }
+    }
+    if (has('onto', 'roles')) put('onto', { z: 2 });
+    if (id === 'layers') { put('onto', { s: 0.6, z: 2 }); ['layerP', 'layerA', 'layerD', 'layerL'].forEach(function (k) { put(k, { z: 2 }); }); }
+    if (id === 'roles') { put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks'); }
+    return { parts: st, cam: CAMS[id] };
+  }
+
+  // ---------- labels: k = term, at = world point, d = offset in stage px (or fix = stage centre) ----------
+  var L = {};
+  L.inf = [
+    { k: 'l.know', sub: 'l.refac', at: [585, 600], cls: 'zone' },
+    { k: 'l.proc', sub: 'l.refac', at: [1335, 600], cls: 'zone' },
+    { k: 'l.kg', at: [960, 612], d: [0, 150], cls: 'kw accent', nodot: true }
+  ];
+  L.fin = [
+    { k: 'l.keng', at: [585, 600], cls: 'zone' },
+    { k: 'l.deleg', at: [1335, 600], cls: 'zone' }
+  ];
+  L.y26 = EVENTS.map(function (e, i) { return { ev: e.id, at: [RISERS[i].x, (RISERS[i].y0 + RISERS[i].y1) / 2 + Y26], d: [-34, 0], cls: 'ev' }; }).concat([
+    { k: 'c.cap', at: [1700, BASE - 7 * STEP + Y26], d: [0, -44], cls: 'name' },
+    { k: 'c.org', at: [1560, orgY(1560) + Y26], d: [0, 46], cls: 'name' },
+    { k: 'c.inertia', at: [1742, 545 + Y26], d: [-34, 0], cls: 'zone accent' },
+    { k: 'm.jan', at: [xDay(0), AXIS + Y26], d: [0, 34], cls: 'tag' }, { k: 'm.apr', at: [xDay(90), AXIS + Y26], d: [0, 34], cls: 'tag' },
+    { k: 'm.jul', at: [xDay(181), AXIS + Y26], d: [0, 34], cls: 'tag' }, { k: 'm.oct', at: [xDay(273), AXIS + Y26], d: [0, 34], cls: 'tag' },
+    { k: 'c.startup', sub: 'c.startup.s', fix: [330, 400], cls: 'plain say' },
+    { k: 'c.note', fix: [1090, 968], cls: 'tag' }
+  ]);
+  var taskLabels = function (hot) { return Object.keys(TASKS).map(function (k) { return { k: 'b.' + k, at: TASKS[k], cls: 'task' + (hot && k === 't6' ? ' hot' : '') }; }); };
+  var bp = [
+    { k: 'b.pool', at: [BP.x0, BP.y0], d: [30, -30], cls: 'tag left' },
+    { k: 'b.lane1', at: [(BP.x0 + BP.hx) / 2, 540], cls: 'lane' }, { k: 'b.lane2', at: [(BP.x0 + BP.hx) / 2, 600], cls: 'lane' }, { k: 'b.lane3', at: [(BP.x0 + BP.hx) / 2, 660], cls: 'lane' },
+    { k: 'b.ai', at: [1118, 600], d: [0, 84], cls: 'name' },
+    { k: 'b.docs', at: [1068, 628], d: [10, 120], cls: 'plain wrap' }
+  ];
+  L.bpmn = bp.concat(taskLabels(false));
+  L.bpmn2 = bp.concat(taskLabels(true), [
+    { k: 'b.del', pre: '✦ ', fix: [1290, 975], cls: 'kw' },
+    { k: 'b.hum', fix: [1660, 975], cls: 'kw accent' }
+  ]);
+  L.field = [
+    { k: 'f.n', sub: 'f.n.s', at: [1420, 760], d: [60, 80], cls: 'zone' },
+    { k: 'f.concepts', at: [520, 760], d: [-60, 80], cls: 'zone' },
+    { k: 'b.ai', at: [960, 452], d: [0, -70], cls: 'name' },
+    { k: 'f.graph', at: [960, 600], d: [0, 190], cls: 'kw accent' }
+  ];
+  L.zones = [
+    { k: 'f.zone', sub: 'f.zone.s', at: [FIELD.cen[5][0], FIELD.cen[5][1] + 50], d: [0, 130], cls: 'kw accent' },
+    { k: '1', raw: true, at: FIELD.cen[1], cls: 'num' }, { k: '2', raw: true, at: FIELD.cen[5], cls: 'num' }, { k: '3', raw: true, at: FIELD.cen[6], cls: 'num' },
+    { k: 'f.concepts', at: [520, 760], d: [-60, 80], cls: 'zone' },
+    { k: 'b.ai', at: [960, 452], d: [0, -70], cls: 'name' }
+  ];
+  L.people = [
+    { k: 'p.white', at: [GC[0] - 5 * SP * 1.25 - 10, GC[1] - 30 - 80], d: [-40, 0], cls: 'name' },
+    { k: 'p.blue', at: [GC[0] - 5 * SP * 1.25 - 10, GC[1] - 30 + ROW2 * 1.25 - 80], d: [-40, 0], cls: 'name' },
+    { k: 'l.proc', at: [1335, 600], cls: 'zone' }
+  ];
+  var sc = function (up) { return [
+    { k: 'p.A', sub: 'p.A.s', fix: [484, 300], cls: 'zone head' },
+    { k: 'p.B', sub: 'p.B.s', fix: [1436, 300], cls: 'zone head' },
+    { k: 'p.agent', at: [GA[0] - 150, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 120, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.out', at: [GA[0] - 258, PLY[0] + up - 44], cls: 'tag' }
+  ]; };
+  L.scen = sc(-110);
+  L.robots = sc(0).concat([{ k: 'p.robots', sub: 'p.robots.s', at: [GB[0] - 3.5 * 78 - 26, RBY - 60], d: [-40, 0], cls: 'kw' }]);
+  L.onto = [
+    { k: 'o.aircraft', at: [600, 598], d: [0, -52], cls: 'name', noline: true }, { k: 'o.section', at: [512, 556], d: [-10, -46], cls: 'name', noline: true },
+    { k: 'o.assembly', at: [452, 612], d: [-40, 0], cls: 'name', noline: true }, { k: 'o.part', at: [520, 668], d: [-20, 46], cls: 'name', noline: true },
+    { k: 'o.wo', at: [696, 556], d: [10, -46], cls: 'name', noline: true }, { k: 'o.nc', at: [752, 618], d: [40, 0], cls: 'name', noline: true },
+    { k: 'o.supplier', at: [604, 688], d: [0, 46], cls: 'name', noline: true }, { k: 'o.po', at: [690, 674], d: [40, 14], cls: 'name', noline: true }
+  ];
+  L.layers = [
+    { k: 'o.onto', at: [600, 540], d: [0, -50], cls: 'zone accent', noline: true },
+    { k: 'o.proc', at: [415, 533], d: [0, -44], cls: 'zone', noline: true }, { k: 'o.apps', at: [795, 538], d: [0, -44], cls: 'zone', noline: true }, { k: 'o.data', at: [795, 664], d: [0, 84], cls: 'zone', noline: true },
+    { k: 'o.plm', at: [745, 555], cls: 'tag' }, { k: 'o.erp', at: [795, 555], cls: 'tag' }, { k: 'o.mes', at: [845, 555], cls: 'tag' },
+    { k: 'o.ebom', at: [745, 664], d: [0, 30], cls: 'tag' }, { k: 'o.mbom', at: [795, 664], d: [0, 30], cls: 'tag' }, { k: 'o.orders', at: [845, 664], d: [0, 30], cls: 'tag' }
+  ];
+  L.roles = [
+    { k: 'o.onto', at: [585, 600], d: [0, -150], cls: 'zone', noline: true },
+    { k: 'r.onto', sub: 'r.onto.s', at: [1095, 668], fix: [900, 925], cls: 'kw accent role' },
+    { k: 'r.ai', sub: 'r.ai.s', at: [1290, 672], fix: [1500, 925], cls: 'kw accent role' },
+    { k: 'r.factory', at: [1455, 570], d: [0, -52], cls: 'tag' }
+  ];
+  L.flat = []; L.exit = [];
+
+  // title, subtitle, status chip and whether the "illustration" badge is shown
+  var META = {
+    inf: { t: 't.inf', s: 's.inf', kind: 'view' }, y26: { t: 't.y26', s: 's.y26', kind: 'dated' },
+    bpmn: { t: 't.bpmn', s: 's.bpmn', kind: 'illus', badge: 1 }, bpmn2: { t: 't.bpmn2', s: 's.bpmn2', kind: 'illus', badge: 1 },
+    field: { t: 't.field', s: 's.field', kind: 'illus', badge: 1 }, zones: { t: 't.zones', s: 's.zones', kind: 'illus', badge: 1 },
+    people: { t: 't.people', s: 's.people', kind: 'illus', badge: 1 }, scen: { t: 't.scen', s: 's.scen', kind: 'illus', badge: 1 }, robots: { t: 't.robots', s: 's.robots', kind: 'illus', badge: 1 },
+    onto: { t: 't.onto', s: 's.onto', kind: 'view' }, layers: { t: 't.layers', s: 's.layers', kind: 'view' }, roles: { t: 't.roles', s: 's.roles', kind: 'view' },
+    fin: { quote: true, kind: 'quote' }
+  };
+  window.KnScene = { build: build, states: states, labels: L, meta: META, field: FIELD, cams: CAMS };
+})();
