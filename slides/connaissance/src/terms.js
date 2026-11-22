@@ -145,7 +145,7 @@ window.KN_TERMS = {
 
   // ---- K10 · the two new roles -------------------------------------------------------------------
   'r.onto': { use: 'a', a: { en: 'Enterprise architect · ontology', fr: 'Architecte d\'entreprise · ontologie' }, b: { en: 'Ontology architect', fr: 'Architecte ontologie' }, c: { en: 'Knowledge architect', fr: 'Architecte de la connaissance' } },
-  'r.onto.s': { en: 'turns unstructured documents into a graph', fr: 'fait des documents non structurés un graphe' },
+  'r.onto.s': { en: 'turns unstructured documents into a graph', fr: 'transforme les documents non structurés en graphe' },
   'r.ai': { use: 'a', a: { en: 'Enterprise architect · AI', fr: 'Architecte d\'entreprise · IA' }, b: { en: 'AI architect', fr: 'Architecte IA' }, c: { en: 'Agentic factory architect', fr: 'Architecte de l\'usine agentique' } },
   'r.ai.s': { en: 'designs the agentic factory for infinite refactoring', fr: 'conçoit l\'usine agentique du refactoring infini' },
   'r.factory': { en: 'Agentic factory', fr: 'Usine agentique' },

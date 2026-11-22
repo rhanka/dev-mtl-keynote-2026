@@ -287,7 +287,7 @@
   var ORIGINS = { inf: [CX, CY], dot: [CX, CY], bpmn: [BP.ox, BP.oy], marks: [BP.ox, BP.oy], humans: [BP.ox, BP.oy], onto: OO };
   var CAMS = {
     inf: HOME, fin: HOME, flat: HOME, exit: HOME, field: HOME, zones: HOME,
-    y26: cam(960, -160, 1920),
+    y26: cam(960, -168, 1920),
     bpmn: CBP, bpmn2: CBP,
     people: cam(960, 772, 2560), scen: CSC, robots: CSC,
     onto: cam(585, 560, 660), layers: cam(600, 568, 740), roles: cam(960, 585, 1500)
@@ -331,8 +331,8 @@
     { k: 'l.kg', at: [960, 612], d: [0, 150], cls: 'kw accent', nodot: true }
   ];
   L.fin = [
-    { k: 'l.keng', at: [585, 600], cls: 'zone' },
-    { k: 'l.deleg', at: [1335, 600], cls: 'zone' }
+    { k: 'l.keng', at: [650, 600], cls: 'zone fin' },
+    { k: 'l.deleg', at: [1270, 600], cls: 'zone fin' }
   ];
   L.y26 = EVENTS.map(function (e, i) { return { ev: e.id, at: [RISERS[i].x, (RISERS[i].y0 + RISERS[i].y1) / 2 + Y26], d: [-34, 0], cls: 'ev' }; }).concat([
     { k: 'c.cap', at: [1700, BASE - 7 * STEP + Y26], d: [0, -44], cls: 'name' },
@@ -375,9 +375,9 @@
   var sc = function (up) { return [
     { k: 'p.A', sub: 'p.A.s', fix: [484, 300], cls: 'zone head' },
     { k: 'p.B', sub: 'p.B.s', fix: [1436, 300], cls: 'zone head' },
-    { k: 'p.agent', at: [GA[0] - 150, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 120, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.out', at: [GA[0] - 258, PLY[0] + up - 44], cls: 'tag' }
+    { k: 'p.agent', at: [GA[0] - 60, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 190, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.out', at: [GA[0] - 275, PLY[0] + up - 46], cls: 'tag' }
   ]; };
   L.scen = sc(-110);
   L.robots = sc(0).concat([{ k: 'p.robots', sub: 'p.robots.s', at: [GB[0] - 3.5 * 78 - 26, RBY - 60], d: [-40, 0], cls: 'kw' }]);
