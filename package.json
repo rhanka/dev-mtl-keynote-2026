@@ -1,0 +1,14 @@
+{
+  "name": "dev-mtl-keynote-2026",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build-site.mjs && node tools/harden-site.mjs",
+    "check": "node tools/check-deck.mjs",
+    "check:live": "node tools/check-deck.mjs --base https://dev-mtl-keynote-2026.sent-tech.ca/",
+    "deploy": "gh workflow run pages.yml --ref main"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
