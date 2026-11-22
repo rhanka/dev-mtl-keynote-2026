@@ -1,0 +1,686 @@
+{
+ "collectedAt": "2026-11-22T21:23:27.015Z",
+ "since": "2025-01-01T00:00:00Z",
+ "repositories": [
+  {
+   "name": "agent-os",
+   "default_branch": "main",
+   "created": "2026-05-24"
+  },
+  {
+   "name": "agent-stats",
+   "default_branch": "main",
+   "created": "2026-05-18"
+  },
+  {
+   "name": "assistant",
+   "default_branch": "main",
+   "created": "2025-08-16"
+  },
+  {
+   "name": "audio-scribe-whisper-craft",
+   "default_branch": "main",
+   "created": "2025-04-28"
+  },
+  {
+   "name": "base-images",
+   "default_branch": "main",
+   "created": "2026-11-07"
+  },
+  {
+   "name": "bash",
+   "default_branch": "main",
+   "created": "2026-11-14"
+  },
+  {
+   "name": "bpmn-canvas",
+   "default_branch": "main",
+   "created": "2026-10-02"
+  },
+  {
+   "name": "bpmn-io-py",
+   "default_branch": "main",
+   "created": "2026-09-22"
+  },
+  {
+   "name": "chandra-npu",
+   "default_branch": "main",
+   "created": "2026-06-29"
+  },
+  {
+   "name": "Chat-and-scrap-to-rag",
+   "default_branch": "main",
+   "created": "2024-09-27"
+  },
+  {
+   "name": "dataviz",
+   "default_branch": "main",
+   "created": "2026-06-06"
+  },
+  {
+   "name": "engram",
+   "default_branch": "main",
+   "created": "2026-04-16"
+  },
+  {
+   "name": "faster-whisper",
+   "default_branch": "typescript",
+   "created": "2026-04-16"
+  },
+  {
+   "name": "geo",
+   "default_branch": "main",
+   "created": "2026-06-13"
+  },
+  {
+   "name": "h2a",
+   "default_branch": "main",
+   "created": "2026-05-18"
+  },
+  {
+   "name": "mcp-hono",
+   "default_branch": "main",
+   "created": "2026-05-24"
+  },
+  {
+   "name": "mcp-wave",
+   "default_branch": "main",
+   "created": "2026-05-16"
+  },
+  {
+   "name": "mistral-ocr",
+   "default_branch": "master",
+   "created": "2026-04-17"
+  },
+  {
+   "name": "nc-dataiku",
+   "default_branch": "master",
+   "created": "2024-12-21"
+  },
+  {
+   "name": "nc-fullstack",
+   "default_branch": "master",
+   "created": "2025-06-13"
+  },
+  {
+   "name": "nc-svelte-gen-ai",
+   "default_branch": "master",
+   "created": "2025-01-04"
+  },
+  {
+   "name": "nextjs-ai-chatbot",
+   "default_branch": "main",
+   "created": "2024-08-28"
+  },
+  {
+   "name": "node-playwright",
+   "default_branch": "main",
+   "created": "2025-10-09"
+  },
+  {
+   "name": "npu",
+   "default_branch": "main",
+   "created": "2026-06-26"
+  },
+  {
+   "name": "opendb",
+   "default_branch": "main",
+   "created": "2026-05-09"
+  },
+  {
+   "name": "openerp",
+   "default_branch": "main",
+   "created": "2026-05-05"
+  },
+  {
+   "name": "pokemon-cards",
+   "default_branch": "main",
+   "created": "2026-07-23"
+  },
+  {
+   "name": "public-domaine-mystery-sagas-pack",
+   "default_branch": "main",
+   "created": "2026-05-06"
+  },
+  {
+   "name": "radar-immobilier",
+   "default_branch": "main",
+   "created": "2026-05-24"
+  },
+  {
+   "name": "remote",
+   "default_branch": "main",
+   "created": "2026-05-09"
+  },
+  {
+   "name": "rhanka",
+   "default_branch": "main",
+   "created": "2021-02-26"
+  },
+  {
+   "name": "sent-tech",
+   "default_branch": "main",
+   "created": "2025-11-03"
+  },
+  {
+   "name": "sent-tech-design-system",
+   "default_branch": "main",
+   "created": "2026-05-06"
+  },
+  {
+   "name": "sentbase",
+   "default_branch": "main",
+   "created": "2026-11-07"
+  },
+  {
+   "name": "sentech-forge",
+   "default_branch": "main",
+   "created": "2025-11-09"
+  },
+  {
+   "name": "sentropic",
+   "default_branch": "main",
+   "created": "2025-09-30"
+  },
+  {
+   "name": "sentropic-a2ui-demo",
+   "default_branch": "main",
+   "created": "2026-11-21"
+  },
+  {
+   "name": "sentropic-apps",
+   "default_branch": "main",
+   "created": "2026-11-16"
+  },
+  {
+   "name": "spa-transpose-cv",
+   "default_branch": "master",
+   "created": "2026-03-23"
+  },
+  {
+   "name": "surch",
+   "default_branch": "main",
+   "created": "2026-05-05"
+  },
+  {
+   "name": "top-ai-ideas",
+   "default_branch": "main",
+   "created": "2025-04-05"
+  },
+  {
+   "name": "track",
+   "default_branch": "main",
+   "created": "2026-06-03"
+  },
+  {
+   "name": "translate-doc",
+   "default_branch": "main",
+   "created": "2025-09-23"
+  },
+  {
+   "name": "voxtral-transcribe-ts",
+   "default_branch": "main",
+   "created": "2026-04-15"
+  }
+ ],
+ "excluded": {
+  "private": 22,
+  "forks": 93,
+  "inactiveSince2025": 9
+ },
+ "duplicatesRemoved": 256,
+ "bots": 3009,
+ "otherAuthors": 869,
+ "mergeCommitsIncluded": 4426,
+ "byMonth": {
+  "2026-05": 3541,
+  "2026-11": 7588,
+  "2026-07": 3961,
+  "2026-06": 4626,
+  "2025-08": 119,
+  "2026-10": 10064,
+  "2026-09": 2723,
+  "2026-08": 2671,
+  "2026-04": 524,
+  "2025-05": 102,
+  "2025-04": 18,
+  "2025-03": 974,
+  "2025-02": 179,
+  "2025-01": 813,
+  "2025-09": 14,
+  "2025-07": 53,
+  "2025-06": 28,
+  "2025-12": 273,
+  "2025-11": 209,
+  "2026-03": 661,
+  "2026-02": 430,
+  "2026-01": 327,
+  "2025-10": 229
+ },
+ "byMonthAllAuthors": {
+  "2026-05": 3736,
+  "2026-11": 7604,
+  "2026-07": 4470,
+  "2026-06": 6015,
+  "2025-08": 124,
+  "2025-05": 105,
+  "2025-04": 227,
+  "2026-10": 10075,
+  "2026-09": 2808,
+  "2026-08": 3272,
+  "2026-04": 610,
+  "2025-11": 212,
+  "2025-10": 235,
+  "2025-06": 30,
+  "2025-03": 976,
+  "2025-01": 967,
+  "2025-02": 781,
+  "2025-09": 14,
+  "2025-07": 53,
+  "2025-12": 273,
+  "2026-03": 661,
+  "2026-02": 430,
+  "2026-01": 327
+ },
+ "year2025": 3011,
+ "year2026": 37116,
+ "perRepo": {
+  "agent-os": {
+   "total": 4,
+   "his": 4,
+   "byMonth": {
+    "2026-05": 4
+   }
+  },
+  "agent-stats": {
+   "total": 104,
+   "his": 104,
+   "byMonth": {
+    "2026-11": 12,
+    "2026-07": 6,
+    "2026-06": 31,
+    "2026-05": 55
+   }
+  },
+  "assistant": {
+   "total": 119,
+   "his": 119,
+   "byMonth": {
+    "2025-08": 119
+   }
+  },
+  "audio-scribe-whisper-craft": {
+   "total": 10,
+   "his": 0,
+   "byMonth": {}
+  },
+  "base-images": {
+   "total": 15,
+   "his": 11,
+   "byMonth": {
+    "2026-11": 11
+   }
+  },
+  "bash": {
+   "total": 338,
+   "his": 338,
+   "byMonth": {
+    "2026-11": 338
+   }
+  },
+  "bpmn-canvas": {
+   "total": 56,
+   "his": 56,
+   "byMonth": {
+    "2026-11": 3,
+    "2026-10": 53
+   }
+  },
+  "bpmn-io-py": {
+   "total": 188,
+   "his": 188,
+   "byMonth": {
+    "2026-11": 10,
+    "2026-10": 122,
+    "2026-09": 56
+   }
+  },
+  "chandra-npu": {
+   "total": 2,
+   "his": 2,
+   "byMonth": {
+    "2026-06": 2
+   }
+  },
+  "Chat-and-scrap-to-rag": {
+   "total": 0,
+   "his": 0,
+   "byMonth": {}
+  },
+  "dataviz": {
+   "total": 244,
+   "his": 244,
+   "byMonth": {
+    "2026-10": 1,
+    "2026-09": 9,
+    "2026-07": 1,
+    "2026-06": 233
+   }
+  },
+  "engram": {
+   "total": 1971,
+   "his": 1883,
+   "byMonth": {
+    "2026-11": 91,
+    "2026-10": 442,
+    "2026-09": 100,
+    "2026-08": 125,
+    "2026-07": 167,
+    "2026-06": 417,
+    "2026-05": 353,
+    "2026-04": 188
+   }
+  },
+  "faster-whisper": {
+   "total": 61,
+   "his": 42,
+   "byMonth": {
+    "2026-04": 42
+   }
+  },
+  "geo": {
+   "total": 3871,
+   "his": 3871,
+   "byMonth": {
+    "2026-11": 57,
+    "2026-10": 26,
+    "2026-09": 298,
+    "2026-08": 1185,
+    "2026-07": 1917,
+    "2026-06": 388
+   }
+  },
+  "h2a": {
+   "total": 3281,
+   "his": 3277,
+   "byMonth": {
+    "2026-11": 556,
+    "2026-10": 956,
+    "2026-07": 597,
+    "2026-09": 124,
+    "2026-08": 347,
+    "2026-06": 359,
+    "2026-05": 338
+   }
+  },
+  "mcp-hono": {
+   "total": 20,
+   "his": 20,
+   "byMonth": {
+    "2026-05": 20
+   }
+  },
+  "mcp-wave": {
+   "total": 147,
+   "his": 147,
+   "byMonth": {
+    "2026-07": 4,
+    "2026-05": 143
+   }
+  },
+  "mistral-ocr": {
+   "total": 16,
+   "his": 16,
+   "byMonth": {
+    "2026-06": 4,
+    "2026-04": 12
+   }
+  },
+  "nc-dataiku": {
+   "total": 2700,
+   "his": 1946,
+   "byMonth": {
+    "2025-05": 100,
+    "2025-04": 11,
+    "2025-03": 946,
+    "2025-02": 179,
+    "2025-01": 710
+   }
+  },
+  "nc-fullstack": {
+   "total": 254,
+   "his": 252,
+   "byMonth": {
+    "2026-07": 3,
+    "2026-04": 45,
+    "2025-09": 4,
+    "2025-07": 53,
+    "2025-06": 28,
+    "2025-05": 1,
+    "2025-04": 2,
+    "2025-03": 14,
+    "2025-01": 102
+   }
+  },
+  "nc-svelte-gen-ai": {
+   "total": 20,
+   "his": 18,
+   "byMonth": {
+    "2025-05": 1,
+    "2025-04": 2,
+    "2025-03": 14,
+    "2025-01": 1
+   }
+  },
+  "nextjs-ai-chatbot": {
+   "total": 0,
+   "his": 0,
+   "byMonth": {}
+  },
+  "node-playwright": {
+   "error": "not listed (empty repository or API error)"
+  },
+  "npu": {
+   "total": 10,
+   "his": 0,
+   "byMonth": {}
+  },
+  "opendb": {
+   "total": 163,
+   "his": 163,
+   "byMonth": {
+    "2026-06": 9,
+    "2026-05": 154
+   }
+  },
+  "openerp": {
+   "total": 371,
+   "his": 371,
+   "byMonth": {
+    "2026-11": 6,
+    "2026-09": 2,
+    "2026-07": 76,
+    "2026-06": 84,
+    "2026-05": 203
+   }
+  },
+  "pokemon-cards": {
+   "total": 37,
+   "his": 37,
+   "byMonth": {
+    "2026-11": 9,
+    "2026-09": 3,
+    "2026-07": 25
+   }
+  },
+  "public-domaine-mystery-sagas-pack": {
+   "total": 66,
+   "his": 66,
+   "byMonth": {
+    "2026-10": 1,
+    "2026-07": 3,
+    "2026-06": 29,
+    "2026-05": 33
+   }
+  },
+  "radar-immobilier": {
+   "total": 6957,
+   "his": 6949,
+   "byMonth": {
+    "2026-11": 1148,
+    "2026-10": 3079,
+    "2026-09": 989,
+    "2026-08": 310,
+    "2026-07": 408,
+    "2026-06": 779,
+    "2026-05": 236
+   }
+  },
+  "remote": {
+   "total": 520,
+   "his": 520,
+   "byMonth": {
+    "2026-07": 1,
+    "2026-06": 388,
+    "2026-05": 131
+   }
+  },
+  "rhanka": {
+   "total": 2802,
+   "his": 54,
+   "byMonth": {
+    "2026-07": 7,
+    "2026-06": 10,
+    "2026-05": 36,
+    "2025-12": 1
+   }
+  },
+  "sent-tech": {
+   "total": 1,
+   "his": 1,
+   "byMonth": {
+    "2025-11": 1
+   }
+  },
+  "sent-tech-design-system": {
+   "total": 2791,
+   "his": 2768,
+   "byMonth": {
+    "2026-11": 1412,
+    "2026-10": 59,
+    "2026-09": 146,
+    "2026-08": 4,
+    "2026-07": 42,
+    "2026-06": 723,
+    "2026-05": 382
+   }
+  },
+  "sentbase": {
+   "total": 8,
+   "his": 8,
+   "byMonth": {
+    "2026-06": 8
+   }
+  },
+  "sentech-forge": {
+   "total": 137,
+   "his": 137,
+   "byMonth": {
+    "2026-06": 1,
+    "2026-05": 25,
+    "2026-03": 1,
+    "2026-02": 37,
+    "2026-01": 1,
+    "2025-11": 72
+   }
+  },
+  "sentropic": {
+   "total": 15274,
+   "his": 15267,
+   "byMonth": {
+    "2026-11": 3853,
+    "2026-10": 5325,
+    "2026-09": 977,
+    "2026-08": 700,
+    "2026-07": 538,
+    "2026-06": 927,
+    "2026-05": 784,
+    "2026-04": 196,
+    "2026-03": 608,
+    "2026-02": 391,
+    "2026-01": 326,
+    "2025-12": 272,
+    "2025-11": 136,
+    "2025-10": 229,
+    "2025-09": 5
+   }
+  },
+  "sentropic-a2ui-demo": {
+   "total": 9,
+   "his": 9,
+   "byMonth": {
+    "2026-11": 9
+   }
+  },
+  "sentropic-apps": {
+   "total": 1,
+   "his": 1,
+   "byMonth": {
+    "2026-11": 1
+   }
+  },
+  "spa-transpose-cv": {
+   "total": 228,
+   "his": 228,
+   "byMonth": {
+    "2026-11": 3,
+    "2026-09": 19,
+    "2026-07": 11,
+    "2026-05": 142,
+    "2026-04": 1,
+    "2026-03": 52
+   }
+  },
+  "surch": {
+   "total": 840,
+   "his": 840,
+   "byMonth": {
+    "2026-11": 69,
+    "2026-07": 153,
+    "2026-06": 92,
+    "2026-05": 502,
+    "2026-04": 22,
+    "2026-02": 2
+   }
+  },
+  "top-ai-ideas": {
+   "total": 202,
+   "his": 3,
+   "byMonth": {
+    "2025-04": 3
+   }
+  },
+  "track": {
+   "total": 144,
+   "his": 144,
+   "byMonth": {
+    "2026-07": 2,
+    "2026-06": 142
+   }
+  },
+  "translate-doc": {
+   "total": 5,
+   "his": 5,
+   "byMonth": {
+    "2025-09": 5
+   }
+  },
+  "voxtral-transcribe-ts": {
+   "total": 18,
+   "his": 18,
+   "byMonth": {
+    "2026-04": 18
+   }
+  }
+ }
+}

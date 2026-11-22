@@ -1,0 +1,16 @@
+{
+ "_readme": "The keynote is treated like any other talk. Links to concepts quote the abstract published on dev-mtl.ca.",
+ "id": "keynote", "time": "08:30", "track": 0, "speakers": ["fabien-antoine"],
+ "short_fr": "Du code à la décision", "short_en": "From code to decision",
+ "links": [
+  ["craft", "EXTRACTED", 1, "Titre : « Du code à la décision »"],
+  ["autonomy", "EXTRACTED", 0.9, "« l'IA a franchi des seuils d'autonomie »"],
+  ["nhi", "EXTRACTED", 0.8, "« Identités non humaines »"],
+  ["agentready", "EXTRACTED", 0.8, "« harnais, gateways MCP »"],
+  ["graph", "EXTRACTED", 0.8, "« GraphRAG »"],
+  ["finops", "EXTRACTED", 0.8, "« FinOps »"],
+  ["observe", "INFERRED", 0.6, "« évaluation d'agents »"],
+  ["hitl", "INFERRED", 0.7, "« à leur place mais sous leur contrôle »"],
+  ["context", "INFERRED", 0.7, "« l'ingénierie de la connaissance et de la délégation »"]
+ ]
+}

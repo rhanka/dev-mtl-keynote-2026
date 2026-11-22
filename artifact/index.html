@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="fr" data-st-theme="sent-tech">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décision keynote /dev/mtl 2026</title>
+<link rel="stylesheet" href="/__artifacts/design/ds-0.36.46-r1/925139c5dad7d3f5deba7483ed5bfd5a9394671cd00bbd4bf6c02660065f892e/sent-tech.css">
+<link rel="stylesheet" href="/__artifacts/design/ds-0.36.46-r1/16db33abc8e0655c7c010b7546f97e26e32cad4fafa8718aa6b9cf84d0e3c4ea/components.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="kd-band">
+<div class="kd-band__inner">
+<h1>Décision keynote /dev/mtl 2026</h1><span class="kd-muted kd-band__sub">Trame, démarche et format des slides</span>
+<nav aria-label="Sections">
+<a href="#carte">Carte de la journée</a><a href="#parcours">Parcours</a><a href="#film">Film 3D</a><a href="#contexte">Contexte</a><a href="#q1">Q1 Trame</a><a href="#q2">Q2 Format</a><a href="#q3">Q3 Accroche</a><a href="#q4">Q4 Démarche</a><a href="#demo">Démo 3D</a><a href="#kits">Kits</a><a href="#sources">Sources</a><a href="#reponse">Réponse</a>
+</nav>
+</div>
+</header>
+
+<main class="kd-page">
+
+<section class="kd-section" aria-labelledby="lecture-h">
+<p class="kd-eyebrow">Budget de lecture</p>
+<h2 id="lecture-h">4 questions, environ 8 minutes</h2>
+<p class="kd-lede">Chaque question tient seule en 2 minutes : contexte, options, recommandation. Les kits de slides, la démo 3D et le registre des sources sont des annexes de consultation ; aucune décision ni risque matériel n'y est caché. Statuts utilisés : <span class="kd-status kd-status--fact">FAIT</span> sourcé, <span class="kd-status kd-status--judgment">JUGEMENT</span>, <span class="kd-status kd-status--gap">unverified / source-gap</span>, <span class="kd-status kd-status--no">not found</span>.</p>
+</section>
+
+<section class="kd-section" id="carte" aria-labelledby="carte-h">
+<p class="kd-eyebrow">L'élément central · la keynote ouvre l'événement</p>
+<h2 id="carte-h">Carte de la journée : 18 sessions, 16 tendances, un graphe vivant</h2>
+<p class="kd-lede">La keynote introduit la journée : son vrai sujet, ce sont les intervenants et ce qu'ils portent. Cette carte relie chaque session (visages, heure, titre) aux tendances de l'année, avec les chiffres sourcés derrière chaque tendance. Elle est rendue avec le ForceGraph du design system Sent Tech, et elle bouge : glisse un nœud, survole pour isoler ses liens, clique pour le détail, ou rejoue la journée créneau par créneau. Elle peut servir telle quelle de slide d'ouverture et de slide de clôture.</p>
+<div class="kd-controls" id="daymap-families" role="group" aria-label="Familles de tendances"></div>
+<div class="kd-controls">
+<button type="button" class="st-button st-button--sm st-button--primary" id="daymap-replay">Rejouer la journée</button>
+<label class="kd-range"><input type="checkbox" id="daymap-similar" checked> Liens entre sessions</label>
+<label class="kd-range"><input type="checkbox" id="daymap-keynote"> Fils de la keynote</label>
+<span class="kd-sep"></span>
+<button type="button" class="st-button st-button--sm st-button--ghost" id="daymap-lang">Labels in English</button>
+<button type="button" class="st-button st-button--sm st-button--ghost" id="daymap-full">Plein écran</button>
+</div>
+<div class="kd-daymap-layout">
+<div id="daymap" class="kd-daymap-host"></div>
+<aside id="daymap-panel" class="kd-card kd-daymap-panel" aria-live="polite"></aside>
+</div>
+<div class="kd-grid">
+<div class="kd-card">
+<h4>Ce que le graphe révèle <span class="kd-status kd-status--judgment">engram</span></h4>
+<p>Sans que les groupes soient imposés, engram retrouve <strong>7 communautés</strong> dans la journée : outiller l'intention (Salmon, Makhov, Benoit &amp; Khayretdinov, Gu) ; fiabilité et décisions traçables (Lamy, Islam, Madabadi, Pengele) ; mémoire et graphes (Therrien, Soichet &amp; Cailleau) ; métier et valeur (Oltra, Guida, Kada) ; délégation (Cherfaoui &amp; Pecore, Castiel) ; confiance et identités (Lapierre, McDaniel) ; coût (Charchar).</p>
+</div>
+<div class="kd-card">
+<h4>Les trois fils les plus tirés</h4>
+<p><strong>Autonomie des agents</strong>, <strong>du code à la décision</strong> et <strong>curseur humain / agents</strong> : chacun est porté par 5 sessions. La thèse de la keynote n'est donc pas une opinion du speaker : c'est le centre de gravité du programme que les organisateurs ont composé.</p>
+</div>
+<div class="kd-card">
+<h4>Méthode et statut</h4>
+<p>Liens <em>explicites</em> (lus dans la description de la session) en trait plein, liens <em>inférés</em> en pointillé avec un score de confiance. La session de G. J. Pengele n'a pas de description publiée : son lien est inféré du titre seul.</p>
+<p class="kd-muted">Engram : <code>~/src/dev-mtl/engram</code> (corpus, extraction sémantique, <code>.engram/graph.json</code> 64 nœuds / 122 liens, studio dans <code>.engram/studio</code>).</p>
+</div>
+</div>
+</section>
+
+<section class="kd-section" id="parcours" aria-labelledby="parcours-h">
+<p class="kd-eyebrow">Slide speaker · 30 secondes, après l'accroche</p>
+<h2 id="parcours-h">Slide parcours : 25 ans à gauche, la dernière année à droite</h2>
+<p class="kd-lede">Une seule slide pour dire d'où tu parles, puis revenir à la journée. À gauche, ce que publie sent-tech.ca ; à droite, l'activité mesurée dans tes dépôts publics depuis la dernière édition. Le texte de la slide est en anglais, tes mots en français dessous.</p>
+<div class="kd-career" role="img" aria-label="Slide : parcours de Fabien Antoine à gauche, sa dernière année à droite">
+<div class="kd-career__left">
+<p class="kd-career__eyebrow">25 years in AI · public service → industry</p>
+<ol class="kd-career__timeline">
+<li><span class="kd-career__year">2002</span><span><strong>Speech AI research</strong> · Sirocco</span></li>
+<li><span class="kd-career__year">2008</span><span><strong>Transcriber</strong>, then large IT programs · defense engineer, colonel</span></li>
+<li><span class="kd-career__year">2015</span><span><strong>Data &amp; AI Lab, French Ministry of the Interior</strong> · 80+ use cases · HistoVec (4M+ checks) · AI speed cameras · Previsecours (firefighters)</span></li>
+<li><span class="kd-career__year">2020</span><span><strong>matchID</strong> · open-source record matching · 15M matches / month</span></li>
+<li><span class="kd-career__year">2021</span><span><strong>Deputy CDO, Ministry of Justice</strong> · €19M data &amp; AI roadmap · Judilibre: court decisions opened with NLP anonymisation</span></li>
+<li><span class="kd-career__year">2022</span><span><strong>Montréal · VP AI Expert, CGI</strong> · aerospace scale-up, mining digital twin, public-sector AI</span></li>
+<li><span class="kd-career__year">2025</span><span><strong>Sent Tech</strong> · AI strategy for large manufacturers</span></li>
+</ol>
+<p class="kd-career__tags"><span>Signals intel</span><span>Navy</span><span>Police</span><span>Firefighters</span><span>Prefects</span><span>Judges</span></p>
+</div>
+<div class="kd-career__right">
+<p class="kd-career__eyebrow">Nov 2025 → Nov 2026 · running an agent factory</p>
+<div class="kd-career__kpis">
+<div><b>14,361</b><span>commits, public repos</span></div>
+<div><b>~24,600</b><span>agent sessions</span></div>
+<div><b>42</b><span>platform packages</span></div>
+</div>
+<svg class="kd-career__chart" viewBox="0 -4 294 88" role="img" aria-label="Commits par mois sur les dépôts publics, de novembre 2025 à novembre 2026 : pic de 4 515 en juin 2026"><title>Commits par mois, dépôts publics</title><rect class="kd-career__bar" x="0" y="68.5" width="18" height="1.5"><title>2025-11 : 57 commits</title></rect><text class="kd-career__barlab" x="9" y="82" text-anchor="middle">N</text><rect class="kd-career__bar" x="23" y="65.8" width="18" height="4.2"><title>2025-12 : 272 commits</title></rect><text class="kd-career__barlab" x="32" y="82" text-anchor="middle">D</text><rect class="kd-career__bar" x="46" y="65.0" width="18" height="5.0"><title>2026-01 : 325 commits</title></rect><text class="kd-career__barlab" x="55" y="82" text-anchor="middle">J</text><rect class="kd-career__bar" x="69" y="63.4" width="18" height="6.6"><title>2026-02 : 426 commits</title></rect><text class="kd-career__barlab" x="78" y="82" text-anchor="middle">F</text><rect class="kd-career__bar" x="92" y="59.9" width="18" height="10.1"><title>2026-03 : 650 commits</title></rect><text class="kd-career__barlab" x="101" y="82" text-anchor="middle">M</text><rect class="kd-career__bar" x="115" y="61.1" width="18" height="8.9"><title>2026-04 : 572 commits</title></rect><text class="kd-career__barlab" x="124" y="82" text-anchor="middle">A</text><rect class="kd-career__bar" x="138" y="26.0" width="18" height="44.0"><title>2026-05 : 2835 commits</title></rect><text class="kd-career__barlab" x="147" y="82" text-anchor="middle">M</text><rect class="kd-career__bar" x="161" y="0.0" width="18" height="70.0"><title>2026-06 : 4515 commits</title></rect><text class="kd-career__barlab" x="170" y="82" text-anchor="middle">J</text><rect class="kd-career__bar" x="184" y="11.1" width="18" height="58.9"><title>2026-07 : 3799 commits</title></rect><text class="kd-career__barlab" x="193" y="82" text-anchor="middle">J</text><rect class="kd-career__bar" x="207" y="61.3" width="18" height="8.7"><title>2026-08 : 562 commits</title></rect><text class="kd-career__barlab" x="216" y="82" text-anchor="middle">A</text><rect class="kd-career__bar" x="230" y="68.5" width="18" height="1.5"><title>2026-09 : 38 commits</title></rect><text class="kd-career__barlab" x="239" y="82" text-anchor="middle">S</text><rect class="kd-career__bar" x="253" y="68.5" width="18" height="1.5"><title>2026-10 : 84 commits</title></rect><text class="kd-career__barlab" x="262" y="82" text-anchor="middle">O</text><rect class="kd-career__bar" x="276" y="66.5" width="18" height="3.5"><title>2026-11 : 226 commits</title></rect><text class="kd-career__barlab" x="285" y="82" text-anchor="middle">N</text><text class="kd-career__barpeak" x="170" y="-6" text-anchor="middle"></text></svg>
+<ul class="kd-career__built">
+<li><strong>h2a</strong> · harness: humans ↔ multi-CLI agents, decisions traced</li>
+<li><strong>engram</strong> · bi-temporal graph memory</li>
+<li><strong>Sentropic</strong> · LLM mesh, MCP connectors, design system (200+ components, 130 themes)</li>
+<li><strong>Radar immobilier</strong> · Québec zoning radar, agents in production</li>
+<li><strong>surch · geo</strong> · OpenSearch in Rust, open geodata</li>
+</ul>
+</div>
+</div>
+<div class="kd-notes">
+<p class="kd-eyebrow">Ce que tu dis (FR, 30 s)</p>
+<p>« Deux mots sur d'où je parle. Vingt-cinq ans d'IA, d'abord la parole, puis le service public : un lab data et IA à l'Intérieur, l'ouverture des décisions de justice, matchID. Depuis 2022 à Montréal, chez CGI puis Sent Tech, auprès de grands industriels. Et à droite, ma dernière année : quatorze mille commits, vingt-quatre mille sessions d'agents. Je ne code presque plus à la main : je dirige une usine. C'est de ça que parle cette journée. »</p>
+<p class="kd-muted">Sources : sent-tech.ca (À propos, « Mon parcours », études de cas) ; bio publiée sur dev-mtl.ca ; décompte local des commits (dépôts publics, 21 nov. 2025 → 21 nov. 2026) et des fichiers de session Claude Code (818) et Codex (23 822). <span class="kd-status kd-status--gap">à confirmer</span> L'année 2008 regroupe Transcriber et le début des grands programmes IT ; les dates exactes des postes défense, de CDO adjoint et de CGI / Sent Tech ne sont pas publiées. Les mandats clients n'apparaissent qu'en termes génériques ; l'histogramme ne compte pas les dépôts clients, ce qui peut expliquer le creux de septembre-octobre (hypothèse).</p>
+</div>
+</section>
+
+<section class="kd-section" id="film" aria-labelledby="film-h">
+<p class="kd-eyebrow">Format signature · film 3D de 2 min 30, scénario et réalisation Claude Fable 5.2</p>
+<h2 id="film-h">L'usine logicielle : avant 2022, fin 2025, maintenant, 2027+</h2>
+<p class="kd-lede">Une seule usine, une caméra qui ne coupe jamais. Les enjeux (tokens, CPU, CI/CD, réseau, supply chain) sont des jauges permanentes ; le harnais est le manuel d'assemblage qui pilote l'essaim ; le jidoka arrête la ligne et appelle un humain ; en 2027+ l'usine prend un corps. Chapitres cliquables, barre de défilement, Espace pour pause, flèches ±5 s, F pour plein écran.</p>
+<div id="film-host" class="kd-film" tabindex="0" aria-label="Film 3D : l'usine logicielle de 2021 à 2027 et au-delà"></div>
+<div id="film-controls" class="kd-controls kd-film-controls"></div>
+<p id="film-caption" class="kd-muted" aria-live="polite"></p>
+<div class="kd-card">
+<h4>Trois scénarios proposés par Fable 5.2</h4>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Scénario</th><th>Principe</th><th>Durée</th><th>Force / faiblesse</th></tr></thead>
+<tbody>
+<tr class="kd-rec"><td><strong>A — One line, four eras</strong> (recommandé, implémenté ci-dessus)</td><td>Plan-séquence : la même usine se transforme sous nos yeux.</td><td>2 min 30</td><td>Tout s'accumule à l'écran, chaque enjeu a une place fixe, cinq chapitres coupables en direct.</td></tr>
+<tr><td><strong>B — Three factories, one ticket</strong></td><td>Écran coupé en trois ateliers (2021, 2025, 2026) qui traitent le même ticket, puis un quatrième s'ouvre.</td><td>2 min 15</td><td>Comparaison très lisible ; mais chaque atelier n'occupe qu'un tiers de l'écran, illisible en capture Meet.</td></tr>
+<tr><td><strong>C — Life of a pull request</strong></td><td>Caméra embarquée sur une pièce, trois trajets, puis la pièce sort de l'écran et devient objet.</td><td>2 min 45</td><td>La plus émotionnelle ; caméra en mouvement constant, CPU / CI / réseau hors champ.</td></tr>
+</tbody></table></div>
+</div>
+<div class="kd-film-doc">
+<h3>Scénario A — « One line, four eras » (recommandé, implémenté)</h3>
+<p><strong>Logline.</strong> Une seule usine, une seule caméra qui ne coupe jamais. La même ligne se transforme sous nos yeux : des humains à chaque poste, puis des copilotes, puis un essaim tenu par un manuel d'assemblage, puis une usine qui prend un corps.</p>
+<p><strong>Durée.</strong> 150 s (2 min 30), 5 chapitres. Chaque chapitre a son bouton : on peut sauter ou couper en direct.</p>
+<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>#</th><th>Époque</th><th>Temps</th><th>Ce qu'on voit en 3D</th><th>Cartons (anglais)</th></tr></thead><tbody><tr><td>1</td><td>Avant 2022</td><td>0:00 – 0:30</td><td>Une ligne, six postes (SPEC, CODE, REVIEW, CI/CD, DEPLOY, RUN). Deux humains par poste. Peu de pièces sur le tapis, cadence lente. La caméra glisse vers les baies serveurs : LED de charge CPU, premiers paquets réseau. À gauche, le quai d'arrivée des dépendances. Curseur « HUMAN ↔ AGENT » collé à gauche.</td><td>Before 2022 · Humans at every station · Code by hand · CI/CD · servers · network</td></tr><tr><td>2</td><td>Fin 2025</td><td>0:30 – 1:00</td><td>Un copilote lumineux apparaît à chaque poste. Le tapis accélère. Devant REVIEW, les boîtes s'empilent et quatre humains quittent leur poste pour venir relire. La caméra monte vers un nœud « MODEL API » : des jetons en sortent, le compteur TOKENS s'allume.</td><td>End 2025 · Copilots join stations · Humans review everything · Review time ×5 · Token meter appears</td></tr><tr><td>3</td><td>Nov. 2026</td><td>1:00 – 1:30</td><td>L'essaim : 96 agents autour des postes. Les humains reculent derrière un pupitre. Des baies GPU sortent du sol. Le harnais descend : un grand manuel ouvert, « HARNESS — Assembly manual », six étapes. L'étape active s'allume, un faisceau part vers le poste, les agents de ce poste s'illuminent. Puis le quai : un colis ordinaire passe le portique SCAN hachuré, se retrouve barré d'une croix, est éjecté sur une zone de quarantaine hachurée, étiquette « MALICIOUS SKILL ».</td><td>Now · Nov 2026 · Agent swarms · Harness = assembly manual · Supply chain under attack · Agents open &gt;40% PRs</td></tr><tr><td>4</td><td>Jidoka</td><td>1:30 – 1:54</td><td>Une pièce défectueuse, tracée à l'encre d'accent, arrive au portique entre CI/CD et DEPLOY. La barre tombe, le tapis s'arrête, l'essaim se fige, les compteurs CPU et CI chutent. L'andon clignote, des anneaux d'appel partent. L'étape 5 du manuel passe à l'encre d'accent. Un humain quitte le pupitre, vient à la pièce, elle repasse au trait noir, la ligne repart. Puis la lumière s'éteint quatre secondes : seuls les agents brillent, le curseur file à droite. La lumière revient.</td><td>Jidoka · Line stops itself · Andon calls a human · Human decides · Dark factory? · Your dial, your environment</td></tr><tr><td>5</td><td>2027+</td><td>1:54 – 2:30</td><td>Au bout de la ligne, un cadre blanc : le bord de l'écran. Derrière, un jumeau numérique en fil de fer (imprimante 3D, deux bras) joue le geste en premier. Une seconde plus tard, la cellule physique se matérialise dessous et refait le même geste : l'objet s'imprime, un bras le prend, un robot mobile l'emporte hors champ. Un faisceau relie le manuel à la cellule. Plan large final : l'usine écran et l'atelier, côte à côte.</td><td>2027+ · Digital twin first · Then matter · Robots · 3D printing · 5M robots at work · Factory gets a body · Who writes the manual?</td></tr></tbody></table></div>
+<h4>Ce que dit Fabien, séquence par séquence</h4>
+<p><strong>1 — Avant 2022 (30 s)</strong></p>
+<blockquote class="kd-quote">Avant 2022, une usine logicielle, c'est ça. Des humains à chaque poste : la spec, le code, la revue, le déploiement. Tout est écrit à la main, et la ligne avance au rythme des personnes. Derrière, des serveurs, du CPU, un pipeline CI/CD, du réseau. On sait ce que ça coûte, on sait qui a fait quoi. C'est lent, mais c'est lisible.</blockquote>
+<p><strong>2 — Fin 2025 (30 s)</strong></p>
+<blockquote class="kd-quote">Fin 2025, c'était la dernière édition. Un copilote arrive à chaque poste. Le code sort plus vite. Mais regardez la revue : les humains relisent tout, et la pile monte. La télémétrie de Faros mesure un temps de revue multiplié par cinq. Et un nouveau compteur s'allume dans l'usine : le token. La matière première, ce n'est plus seulement notre temps.</blockquote>
+<p><strong>3 — Novembre 2026 (30 s)</strong></p>
+<blockquote class="kd-quote">Aujourd'hui. En un an, METR mesure des agents qui tiennent quarante heures de tâche, contre cinq. Alors on ne met plus un copilote par poste : on lâche un essaim. Ce qui tient l'essaim, c'est le harnais, le manuel d'assemblage. Une étape s'allume, les agents suivent. Et regardez l'entrée de l'usine : paquets, modèles, skills. Un seul colis piégé suffit.</blockquote>
+<p><strong>4 — Jidoka (24 s)</strong></p>
+<blockquote class="kd-quote">Là, une anomalie. La ligne s'arrête toute seule, l'andon appelle un humain. C'est le jidoka de Toyota : l'automatisation avec une touche humaine. L'humain ne relit pas tout, il décide là où ça compte. L'autre option, c'est l'usine noire : plus personne. Entre les deux, le curseur, c'est votre environnement qui le règle.</blockquote>
+<p><strong>5 — 2027 et après (36 s)</strong></p>
+<blockquote class="kd-quote">Et demain ? L'usine prend un corps. Kimi 3D Make le 30 octobre, Fable 5.2 dix jours plus tard : les modèles écrivent de la 3D. On simule d'abord, dans le jumeau numérique. Chez BMW, un contrôle de collision passe de quatre semaines à trois jours. Ensuite, la matière : impression 3D, bras, robots. Cinq millions de robots tournent déjà en usine. Le même manuel pilote l'écran et l'atelier. D'où la question de la journée : qui écrit le manuel ?</blockquote>
+<h4>Enjeux rendus visibles</h4>
+<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>Enjeu</th><th>Dans le film</th></tr></thead><tbody><tr><td>Tokens</td><td>Compteur éteint jusqu'à 0:50, puis nœud « MODEL API » et jetons qui volent vers les postes. Monte jusqu'à la borne 1 000 $ par jour et par ingénieur.</td></tr><tr><td>CPU / GPU</td><td>LED des baies, baies GPU qui sortent du sol à 1:02, jauge dont le remplissage passe à l'encre d'accent au-delà de 85 %. Elle chute quand la ligne s'arrête.</td></tr><tr><td>CI/CD</td><td>Poste dédié sur la ligne, compteur de runs par jour, remis à zéro pendant l'arrêt jidoka.</td></tr><tr><td>Réseau</td><td>Paquets entre postes et baies, compteur d'appels par minute.</td></tr><tr><td>Supply chain</td><td>Quai « REGISTRY · packages · skills », portique SCAN, colis malveillant mis en quarantaine, compteur d'alertes qui clignote.</td></tr><tr><td>Harnais = manuel d'assemblage</td><td>Livre ouvert au-dessus de la ligne. Les étapes avancent avec l'horloge de la ligne, s'arrêtent avec elle, et l'étape 5 « ANOMALY — stop, call human » passe à l'encre d'accent pendant le jidoka. Page de gauche : « written by humans, run by agents ».</td></tr><tr><td>Curseur humain / agent</td><td>Jauge en haut à droite : à gauche en 2021, 70 % en 2026, retombe pendant le jidoka, bute à droite pendant l'usine noire, où le papier grise.</td></tr></tbody></table></div>
+<h4>Projection 2027+</h4>
+<p>Le jumeau numérique agit en premier, la matière suit avec une seconde de retard : c'est l'image de « simuler avant de fabriquer ». Chiffres disponibles pour l'oral : IFR 5 millions de robots, BMW 4 semaines → 3 jours, Figure BotQ de 1 robot par jour à 1 par heure (<span class="kd-status kd-status--gap">partial</span>), Fable 5.2 en simulation robotique 27,6 % → 64,9 % (benchmark de l'éditeur). Passage de relais naturel vers la session de 14 h 15, « Donner une mémoire à un robot grâce aux graphes ».</p>
+<h4>Risques sur scène</h4>
+<ul><li><strong>WebGL sur le portable + capture Google Meet.</strong> Le film tient à pixel ratio ≤ 1,5, sans ombres, avec des maillages instanciés. À vérifier sur la machine réelle, capture Meet active, au dry-run.</li><li><strong>Texte et image désynchronisés.</strong> Le film ne s'adapte pas au débit. Parade : les 5 boutons de chapitre, la barre de défilement, Espace pour pause. Répéter deux fois avec chronomètre.</li><li><strong>Compteurs pris pour des mesures.</strong> La mention « illustrative scale » est à l'écran. Le dire une fois à l'oral.</li><li><strong>Chapitre 4 dense</strong> (jidoka + usine noire en 24 s). S'il faut couper : se taire pendant l'extinction et laisser le carton « Dark factory? » faire le travail.</li><li><strong>Repli.</strong> Si WebGL échoue, un message s'affiche dans la légende. Prévoir 5 captures d'écran (une par chapitre) dans le PDF de secours.</li></ul>
+
+<h3>Recommandation : scénario A</h3>
+<ol><li><strong>La métaphore s'accumule au lieu de se répéter.</strong> Une seule usine, donc chaque élément ajouté reste à l'écran : à la fin, le plan large contient les quatre époques d'un coup. B recommence trois fois, C refait trois fois le trajet.</li><li><strong>Tous les enjeux demandés ont une place fixe dans l'espace.</strong> Tokens, CPU, CI/CD, réseau, supply chain et harnais sont chacun un objet situé, plus une jauge. Dans C, la moitié est hors champ ; dans B, tout est trop petit.</li><li><strong>Lisible à la projection et à la capture Meet.</strong> Un seul sujet par plan, mouvements de caméra lents (2 à 4 s), gros cartons.</li><li><strong>Coupable en direct.</strong> Cinq chapitres indépendants, boutons et barre de défilement. Le film est une fonction pure du temps : on peut sauter n'importe où sans état incohérent. Si le temps manque, sauter le chapitre 1 fait gagner 30 s sans casser l'arc.</li><li><strong>Le jidoka est le sommet du film</strong>, et il sert directement la thèse de la keynote : la décision humaine placée là où elle compte, le curseur réglé par l'environnement.</li></ol>
+<p>Ce que A emprunte aux deux autres : la comparaison chiffrée de B vit dans les jauges permanentes ; la pièce que l'on suit de C est la pièce défectueuse du chapitre 4.</p>
+
+<h3>Fils tendus vers la journée (à dire après le film, hors des 150 s)</h3>
+<ul><li>Le manuel d'assemblage → Thomas Salmon (10 h, context engineering) et Carl Lapierre (13 h 15, sept principes d'ingénierie agentique).</li><li>Le quai et le colis piégé → Dwayne McDaniel (13 h 15, supply chain).</li><li>Les jauges tokens et CPU → Imad-eddine Charchar (14 h 15, latence, coût, qualité).</li><li>Le poste CI/CD et la plateforme → Mathieu Benoit et A. Khayretdinov (15 h 15).</li><li>La cellule physique → D. Soichet et F. Cailleau (14 h 15, mémoire d'un robot).</li><li>Le pupitre des humains → Sébastien Castiel (16 h 15).</li></ul>
+
+<details class="kd-details"><summary>Scénario B — Three factories, one ticket (texte complet)</summary><h3>Scénario B — « Three factories, one ticket »</h3>
+<p><strong>Logline.</strong> L'écran est coupé en trois ateliers identiques, étiquetés 2021, 2025, 2026. Le même ticket entre dans les trois au même instant. On regarde qui finit, à quel prix, et qui s'arrête quand ça casse. À la fin, les cloisons tombent et un quatrième atelier s'ouvre en profondeur.</p>
+<p><strong>Durée.</strong> 135 s.</p>
+<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>#</th><th>Époque</th><th>Temps</th><th>Ce qu'on voit en 3D</th><th>Cartons</th><th>Ce que dit Fabien</th></tr></thead><tbody><tr><td>B1</td><td>Les trois</td><td>0:00 – 0:20</td><td>Trois ateliers côte à côte, vus de face. À gauche des humains, au centre humains + copilotes, à droite un essaim sous un manuel. Un même ticket lumineux tombe dans chacun.</td><td>Same ticket · Three factories</td><td>« Trois usines, le même ticket. À gauche, 2021 : tout à la main. Au centre, fin 2025 : un copilote par poste. À droite, aujourd'hui : un essaim et son manuel d'assemblage. Top départ. »</td></tr><tr><td>B2</td><td>La course</td><td>0:20 – 0:50</td><td>Le ticket avance à trois vitesses. Au centre, il bute sur la pile de revue. À droite, il file, les étapes du manuel s'allument une à une.</td><td>Code by hand · Review time ×5 · Agent swarms</td><td>« À gauche, ça avance au rythme des mains. Au centre, le code sort vite, puis tout se coince à la revue : Faros mesure un temps de revue multiplié par cinq. À droite, l'essaim suit le manuel, étape par étape. Bain le voit dans les agendas : le temps passé à diriger des agents est passé de quatre à vingt-trois pour cent. »</td></tr><tr><td>B3</td><td>La facture</td><td>0:50 – 1:20</td><td>Sous chaque atelier, cinq jauges : tokens, CPU, CI/CD, réseau, alertes. À gauche presque rien ne bouge, à droite tout monte. Un colis barré arrive au quai de droite.</td><td>Tokens · CPU · CI/CD · Network · Supply chain</td><td>« Maintenant, la facture. À gauche, des salaires et quelques serveurs. À droite, des tokens, du GPU, des pipelines qui tournent sans arrêt, du réseau partout. Certains visent mille dollars de tokens par jour et par ingénieur. Et plus l'usine avale de paquets et de skills, plus sa porte d'entrée devient une cible. »</td></tr><tr><td>B4</td><td>L'incident</td><td>1:20 – 1:45</td><td>La même anomalie dans les trois. À gauche, un humain la voit tard. Au centre, elle passe sous la pile. À droite, le portique tombe, l'andon appelle, un humain descend.</td><td>Jidoka · Andon calls a human</td><td>« Même défaut, trois réactions. À gauche, quelqu'un le voit, tard. Au centre, il passe sous la pile : incidents par PR, plus deux cent quarante-trois pour cent. À droite, la ligne s'arrête toute seule et appelle un humain. C'est le jidoka. »</td></tr><tr><td>B5</td><td>2027+</td><td>1:45 – 2:15</td><td>Les cloisons tombent. Derrière l'atelier de droite, un quatrième s'ouvre : jumeau en fil de fer, bras, imprimante 3D.</td><td>2027+ · Digital twin first · Who writes the manual?</td><td>« Et le quatrième atelier arrive. Il a un corps : jumeau numérique d'abord, robots et impression 3D ensuite. Cinq millions de robots tournent déjà. La question reste la même dans les quatre : qui écrit le manuel, et qui a le droit d'arrêter la ligne ? »</td></tr></tbody></table></div>
+<p><strong>Enjeux visibles.</strong> Très lisibles en comparaison directe : les jauges sous chaque atelier font le travail. Le harnais n'apparaît que dans l'atelier de droite, il est donc petit.</p>
+<p><strong>Projection 2027+.</strong> Un atelier de plus, en profondeur. Efficace, mais court (30 s).</p>
+<p><strong>Risques.</strong> Chaque atelier n'occupe qu'un tiers de l'écran : sur une capture Meet compressée, les personnages et les étiquettes deviennent illisibles. Trois scènes simultanées coûtent aussi trois fois plus de rendu. L'œil ne sait pas où regarder pendant que Fabien parle.</p>
+</details>
+<details class="kd-details"><summary>Scénario C — Life of a pull request (texte complet)</summary><h3>Scénario C — « Life of a pull request »</h3>
+<p><strong>Logline.</strong> La caméra s'accroche à une seule pièce sur le tapis et ne la lâche plus. On fait trois fois le même trajet, à trois époques, puis la pièce sort de l'écran et devient un objet.</p>
+<p><strong>Durée.</strong> 165 s.</p>
+<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>#</th><th>Époque</th><th>Temps</th><th>Ce qu'on voit en 3D</th><th>Cartons</th><th>Ce que dit Fabien</th></tr></thead><tbody><tr><td>C1</td><td>Avant 2022</td><td>0:00 – 0:35</td><td>Caméra embarquée, à hauteur de pièce. On passe de main en main : spec, code, revue, CI/CD, déploiement. Des visages à chaque poste.</td><td>Before 2022 · Code by hand</td><td>« Suivez cette pièce. C'est une pull request, en 2021. Elle passe de main en main : quelqu'un la spécifie, quelqu'un l'écrit, quelqu'un la relit, un pipeline la construit, quelqu'un la déploie. Elle met des jours. Mais à chaque poste, elle croise un regard. Et chacun sait ce qu'il signe. »</td></tr><tr><td>C2</td><td>Fin 2025</td><td>0:35 – 1:10</td><td>Même trajet, plus rapide. Un copilote à chaque poste. La pièce arrive devant la revue et s'arrête dans une file : on attend, les boîtes s'empilent autour. Un compteur de tokens tourne sur la pièce.</td><td>End 2025 · Humans review everything · Token meter appears</td><td>« Même trajet, fin 2025. Le copilote l'écrit en quelques minutes. Et puis elle attend. Longtemps. Parce qu'on relit tout, et qu'il y en a cinq fois plus à relire. Pendant qu'elle attend, un compteur tourne sur son dos : chaque pièce a maintenant un prix en tokens. On a déplacé le goulot, on ne l'a pas supprimé. »</td></tr><tr><td>C3</td><td>Nov. 2026</td><td>1:10 – 2:05</td><td>Troisième trajet. Un essaim travaille la pièce en vol. Au-dessus, les pages du manuel tournent à mesure qu'elle avance. On longe le quai : un colis barré est éjecté. Au portique, la pièce passe à l'encre d'accent, tout s'arrête, un humain se penche sur elle, elle repart.</td><td>Agent swarms · Harness = assembly manual · Supply chain under attack · Jidoka</td><td>« Troisième passage, aujourd'hui. Personne ne la touche : un essaim la travaille en vol, et au-dessus, les pages du manuel tournent. C'est le harnais qui dit quoi faire, dans quel ordre, avec quel budget. À côté, sur le quai, un colis piégé vient d'être écarté. Et là, elle s'arrête. La ligne a vu une anomalie et appelle un humain. Il ne relit pas l'usine entière. Il regarde cette pièce, et il décide. Elle repart. Les agents tiennent quarante heures de tâche ; lui, il a tenu dix secondes, au bon endroit. »</td></tr><tr><td>C4</td><td>2027+</td><td>2:05 – 2:45</td><td>La pièce traverse le cadre de l'écran, entre dans un jumeau en fil de fer, puis ressort imprimée en 3D, prise par un bras, posée sur un robot. La caméra s'élève enfin et montre toute l'usine.</td><td>2027+ · Digital twin first · Then matter · Who writes the manual?</td><td>« Et demain, elle ne s'arrête plus au bord de l'écran. Elle passe dans un jumeau numérique, on la simule, puis on l'imprime, un bras la prend, un robot l'emporte. Kimi et Fable écrivent déjà de la 3D. Maintenant, levez les yeux : voilà toute l'usine. Toute la journée, on va parler de ses postes. Gardez une question : qui écrit le manuel ? »</td></tr></tbody></table></div>
+<p><strong>Enjeux visibles.</strong> Tokens et jidoka très forts, parce qu'ils arrivent à « notre » pièce. CPU, CI/CD et réseau sont en revanche hors champ presque tout le temps : la caméra embarquée ne voit pas l'arrière de l'usine.</p>
+<p><strong>Projection 2027+.</strong> La meilleure des trois sur le plan émotionnel : c'est la même pièce qui devient matière.</p>
+<p><strong>Risques.</strong> Caméra embarquée en mouvement constant : inconfort visuel sur grand écran et forte compression vidéo sur YouTube. Trois fois le même trajet, c'est 2 min 45 et un risque de longueur au deuxième passage. La vue d'ensemble n'arrive qu'à la toute fin.</p>
+</details>
+<details class="kd-details"><summary>Statut des chiffres cités dans le film, règles communes</summary><p>Keynote /dev/mtl 2026, vendredi 27 novembre, 8 h 30. Un slide, une animation 3D de 2 à 3 minutes, parlée en français, mots à l'écran en anglais.</p>
+<p>Trois scénarios sont proposés. Le scénario A est recommandé et déjà implémenté dans <code>artifact/film.js</code> (150 s, 5 chapitres).</p>
+<p>Règles communes aux trois :</p>
+<ul><li>Débit visé : environ 130 mots par minute. Les textes ci-dessous sont calibrés sur cette base (30 s ≈ 65 mots).</li><li>Cartons à l'écran : 4 mots anglais au plus.</li><li>Chiffres : uniquement ceux des fichiers <code>research/A</code>, <code>B</code>, <code>C</code>. Tout le reste est marqué <span class="kd-status kd-status--gap">unverified</span>.</li><li>Les compteurs (tokens, CPU, CI/CD, réseau, alertes supply chain) sont à <strong>échelle illustrative</strong>, et l'écran le dit. Seule borne sourcée : 1 000 $ de tokens par jour et par ingénieur (charte StrongDM, via Simon Willison, février 2026).</li><li>Le film parle de l'industrie et de la salle, pas du parcours du conférencier.</li></ul>
+<p>Points de statut à connaître avant de parler :</p>
+<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>Affirmation</th><th>Statut</th></tr></thead><tbody><tr><td>METR : horizon de tâche à 50 % passé d'environ 5 h (Opus 4.5, nov. 2025) à environ 40 h (nov. 2026)</td><td><span class="kd-status kd-status--fact">verified</span> (intervalles de confiance très larges, à dire si on a le temps)</td></tr><tr><td>GitHub Octoverse : les agents ont ouvert plus de 40 % des PR en septembre 2026 (17 % en mars)</td><td><span class="kd-status kd-status--fact">verified</span>, télémétrie éditeur</td></tr><tr><td>Faros : temps de revue médian ×5, incidents par PR +243 %</td><td><span class="kd-status kd-status--fact">verified</span>, télémétrie d'un éditeur ; rapport daté T2 2026, donc le rattacher à « fin 2025 » est une approximation</td></tr><tr><td>Bain : temps passé à diriger des agents, 4 % → 23 %</td><td><span class="kd-status kd-status--fact">verified</span>, enquête n=155</td></tr><tr><td>Gartner : 71 % déploieront de l'agentique sous 12 mois, 21 % ont une gouvernance</td><td><span class="kd-status kd-status--fact">verified</span></td></tr><tr><td>StrongDM : 1 000 $ de tokens par jour et par ingénieur</td><td><span class="kd-status kd-status--fact">verified</span> via source secondaire</td></tr><tr><td>IFR : 5 millions de robots industriels en service</td><td><span class="kd-status kd-status--fact">verified</span></td></tr><tr><td>BMW : contrôle de collision, 4 semaines → 3 jours</td><td>chiffre du constructeur</td></tr><tr><td>Figure BotQ : de 1 robot par jour à 1 robot par heure</td><td><span class="kd-status kd-status--gap">partial</span></td></tr><tr><td>Kimi 3D Make (30 oct. 2026) puis Fable 5.2 (9 nov. 2026)</td><td>chronologie <span class="kd-status kd-status--fact">verified</span> ; aucun lien de causalité sourcé</td></tr><tr><td>Skills ou paquets d'agents malveillants : volume, exemples</td><td><span class="kd-status kd-status--gap">unverified</span>, <span class="kd-status kd-status--gap">source-gap</span> : aucun chiffre dans les fichiers de recherche. Le film montre le mécanisme, sans chiffre. Renvoyer à la session de Dwayne McDaniel (13 h 15)</td></tr></tbody></table></div>
+</details>
+</div>
+</section>
+
+<section class="kd-section" id="contexte" aria-labelledby="ctx-h">
+<p class="kd-eyebrow">Contexte vérifié au 21 novembre 2026</p>
+<h2 id="ctx-h">Ce qui est vendu, ce qui est fixé, ce qui reste ouvert</h2>
+
+<blockquote class="kd-quote">« je veux constuire un discours et des slides […] je crois que c'est 40 min donc prevoir pas plus de 30 et 10 supprimable. je veux différentes idées de présentation, ais respectant les themes et venant chercher des illustrations et tendances récentes de l'IA […] mais toujours avec un focus sur la notion de decision, management, et de métaphore d'usine / swarm […] il me faut des références solides statistiquement ou de grands cabinet, ou de la silicon […] je veux plusieurs option de présentation en decision dossier focus avec des kits complets de slite […] mettre carbon astra 6.2 fable 5.2 sur le sujet pour présenter une proposition de démarche […] de la video et de la 3d si possible au menu »<cite>Demande de Fabien, session Claude Code du 2026-11-21 (extraits littéraux)</cite></blockquote>
+
+<p><strong>Ce qui change pour toi :</strong> tu ouvres la journée devant toute la salle, enregistré sur YouTube. Le choix de trame fixe ce que tu peux affirmer sans te faire contredire par des développeurs ; le choix de format fixe le risque technique à 8 h 50 ; la démarche fixe ta charge de travail d'ici au dîner du jeudi 26.</p>
+
+<div class="kd-grid">
+<div class="kd-card">
+<h4>Créneau et durée <span class="kd-status kd-status--fact">FAIT</span></h4>
+<p>Vendredi 27 nov., Concordia GM-400, ouverture Track 1 à 8 h 30. « Une vingtaine de minutes d'ouverture (infos logistiques et mot des sponsors). Ta keynote suit, pour environ 40 minutes. » Bloc calendrier 8 h 30 – 9 h 30.</p>
+<p class="kd-muted">Courriel de Nicolas Carlo, 2026-10-20 ; invitation calendrier mise à jour le 2026-11-17. Cible retenue : 30 min de cœur + 10 min de modules supprimables.</p>
+</div>
+<div class="kd-card">
+<h4>Conditions de scène <span class="kd-status kd-status--fact">FAIT</span></h4>
+<ul>
+<li>Ta machine, HDMI, adaptateurs USB-C fournis, Wi-Fi disponible.</li>
+<li>Arrivée 8 h pour test de branchement.</li>
+<li>Enregistrement YouTube : tu rejoins un Google Meet depuis ta machine pour la capture d'écran.</li>
+<li>Plan B : slides déposées la veille dans le dossier Drive à ton nom.</li>
+<li>QR de feedback à afficher en fin de keynote.</li>
+</ul>
+</div>
+<div class="kd-card">
+<h4>Titre publié <span class="kd-status kd-status--fact">FAIT</span></h4>
+<p><strong>« Du code à la décision : les développeurs, éclaireurs de l'IA ? »</strong></p>
+<p class="kd-muted">Le site dev-mtl.ca affiche ce titre et un abstract différent du paquet d'envoi rév. 4 (« Software engineers, scouts of decision-making with AI? », AB-5). C'est le texte publié qui fait contrat avec la salle.</p>
+</div>
+<div class="kd-card">
+<h4>Échanges avec Cédric L'homme <span class="kd-status kd-status--gap">source-gap</span></h4>
+<p>Cédric fait partie de l'organisation (invité de l'événement calendrier de ta keynote). Vos échanges sont sur LinkedIn : trois notifications (20 févr., 22 et 25 sept. 2026), mais le texte des messages n'arrive pas par courriel.</p>
+<p class="kd-muted">Si un engagement y a été pris (durée, thème, démo), colle-le dans la session.</p>
+</div>
+</div>
+
+<details class="kd-details">
+<summary>Abstract publié sur dev-mtl.ca (contrat avec le public)</summary>
+<blockquote class="kd-quote">2026 aura été l'année la plus riche depuis l'arrivée de ChatGPT, il y a presque jour pour jour quatre ans. Entre l'emballement autour des nouveaux modèles et le yoyo des prix, l'IA a franchi des seuils d'autonomie qui transforment réellement la productivité, et déplacent les rôles comme les patterns.<br><br>Les développeurs l'ont vu venir en premier. Assistés par des outils qui architecturent, génèrent et testent à leur place mais sous leur contrôle, ils ont déjà basculé d'un métier de production de code vers un métier de gestion d'actifs numériques et d'agents : organiser, gérer la connaissance, évaluer les risques, décider.<br><br>Pendant ce temps, l'IA du quotidien et le low-code se multiplient dans les équipes métier, en concurrence permanente avec le sur-mesure, un cycle qui crée plus de besoins de gouvernance qu'il n'en règle. Identités non humaines, harnais, gateways MCP, GraphRAG, évaluation d'agents, FinOps : ces chantiers relèvent pas de la filière IA historique, mais de ceux qui savent concevoir des systèmes et raisonner sur le risque.<br><br>Cette keynote propose une lecture de ce déplacement et une question pour la journée : et si le prochain grand chantier du développement, c'était l'ingénierie de la connaissance et de la délégation ?<cite>dev-mtl.ca, fiche speaker Fabien Antoine (extrait du bundle du site, 2026-11-21)</cite></blockquote>
+<p class="kd-muted">Note : « ces chantiers relèvent pas » (sans « ne ») figure tel quel sur le site ; à signaler à Nicolas si tu veux la correction.</p>
+</details>
+
+<details class="kd-details">
+<summary>Programme de la journée : les fils à tendre depuis la keynote</summary>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Heure</th><th>Track</th><th>Speaker</th><th>Session</th><th>Fil depuis la keynote</th></tr></thead>
+<tbody>
+<tr><td>10:00</td><td>T1</td><td>Thomas Salmon</td><td>Le Context Engineering commence bien avant le prompt</td><td>Contexte</td></tr>
+<tr><td>10:00</td><td>T2</td><td>Zackary Therrien</td><td>Software is not text — it's a living hypergraph</td><td>Graphe</td></tr>
+<tr><td>10:00</td><td>T3</td><td>Hugues Lamy</td><td>De Age of Empires II aux taxis électriques : bâtir une intelligence sans IA</td><td>Décider sans LLM</td></tr>
+<tr><td>11:00</td><td>T1</td><td>Arnaud Oltra</td><td>De la mise en place au coup de feu</td><td>Préparer avant d'exécuter</td></tr>
+<tr><td>11:00</td><td>T2</td><td>David Guida</td><td>Salary Negotiation for dummies</td><td>Valeur du nouveau métier</td></tr>
+<tr><td>11:00</td><td>T3</td><td>Nurul Islam</td><td>GenServers: To serve or not to serve</td><td>État et mémoire</td></tr>
+<tr><td>13:15</td><td>T1</td><td>Carl Lapierre</td><td>7 Principes d'Ingénierie Agentique</td><td>Harnais</td></tr>
+<tr><td>13:15</td><td>T2</td><td>Dwayne McDaniel (GitGuardian)</td><td>The Laptop Is the Perimeter</td><td>Identités non humaines, secrets</td></tr>
+<tr><td>13:15</td><td>T3</td><td>A. Cherfaoui & S. Pecore</td><td>Are Devs still needed? Let's code it out</td><td>Responsabilité du résultat</td></tr>
+<tr><td>14:15</td><td>T1</td><td>D. Soichet & F. Cailleau</td><td>Donner une mémoire à un robot grâce aux graphes</td><td>Mémoire en graphe, matériel</td></tr>
+<tr><td>14:15</td><td>T2</td><td>Pavel Makhov</td><td>API Development: Code-First to Design-First</td><td>Spécifier avant de déléguer</td></tr>
+<tr><td>14:15</td><td>T3</td><td>Imad-eddine Charchar (CGI)</td><td>Latence, coût et qualité des systèmes d'IA : que sacrifier ?</td><td>FinOps, arbitrage</td></tr>
+<tr><td>15:15</td><td>T1</td><td>Dina Kada</td><td>Au-delà du code : réfléchir comme une développeuse orientée produit</td><td>Décision produit</td></tr>
+<tr><td>15:15</td><td>T2</td><td>Reza Madabadi</td><td>Your system will break. It just depends when.</td><td>Résilience</td></tr>
+<tr><td>15:15</td><td>T3</td><td>M. Benoit & A. Khayretdinov</td><td>When Agents Write the Code, Who Runs the Platform?</td><td>Plateforme</td></tr>
+<tr><td>16:15</td><td>T1</td><td>Sébastien Castiel</td><td>Si Claude écrit le code, qu'est-ce qui fait encore de moi un développeur ?</td><td>Identité du métier</td></tr>
+<tr><td>16:15</td><td>T2</td><td>Margaret Gu (Elastic)</td><td>Your CLI has a new user: the LLM</td><td>CLI</td></tr>
+<tr><td>16:15</td><td>T3</td><td>Glodie Juvenal Pengele</td><td>From User Clicks to AI Decisions: observability</td><td>Observer les décisions</td></tr>
+</tbody></table></div>
+<p class="kd-muted">Source : fichiers speakers-2026 du site dev-mtl.ca, lus le 2026-11-21.</p>
+</details>
+
+<div class="kd-card">
+<h4>Corrections à faire avant d'écrire une slide</h4>
+<ul id="corrections">
+<li><span class="kd-status kd-status--fact">FAIT</span> Ton article « management / CLI » date du <strong>27 février 2026</strong>, pas de janvier : « CLIs de code et Chat : trace éphémère d'une neurodivergence sociale numérique » (sent-tech.ca/blog/neurodivergent-society). La formule « divergence neuronale masquée » n'y figure pas.</li>
+<li><span class="kd-status kd-status--fact">FAIT</span> « Hugging Face racheté » : NVIDIA a <strong>annoncé</strong> l'acquisition le 3 sept. 2026 (12,93 G$), non conclue (examen antitrust, clôture visée au 1er semestre 2027). Écrire « a annoncé l'acquisition ».</li>
+<li><span class="kd-status kd-status--fact">FAIT</span> « Mémoires dormantes » : le terme n'existe dans aucune source ; on dit <em>sleep-time compute</em> (Letta) ou <em>dreaming</em> (Anthropic, OpenAI). Chez Meta Muse, c'est Active Memory (6 nov. 2026), sans consolidation hors ligne décrite.</li>
+<li><span class="kd-status kd-status--gap">source-gap</span> Les objets 3D de ton catalogue : aucun fichier .glb ni dépendance three.js trouvé dans tes dépôts locaux.</li>
+<li><span class="kd-status kd-status--no">not found</span> Le post « bot sitting » d'Antoine Carrière : LinkedIn bloque la lecture automatique et aucun relais indexé n'a été trouvé. Il faut l'URL ou une capture, et son titre actuel. Le terme <em>botsitting</em> vient du Glean Work AI Index 2026, repris par HBR le 5 août 2026.</li>
+</ul>
+</div>
+
+<figure class="kd-figure">
+<svg viewBox="0 0 960 250" role="img" aria-labelledby="dial-t dial-d">
+<title id="dial-t">Le curseur d'autonomie selon l'environnement</title>
+<desc id="dial-d">Axe horizontal du rôle humain, de l'opérateur à l'observateur selon les cinq niveaux du Knight Institute. Trois bandes : régulé aux niveaux 1 à 2, industriel aux niveaux 3 à 4 avec arrêt automatique jidoka, startup aux niveaux 4 à 5 sur périmètre borné. Pôle de gauche : jidoka, l'humain traite l'anomalie. Pôle de droite : dark factory, l'humain absent.</desc>
+<line class="dg-axis" x1="60" y1="190" x2="900" y2="190"/>
+<g class="dg-small">
+<text x="60" y="212">L1 Opérateur</text><text x="250" y="212">L2 Collaborateur</text><text x="450" y="212">L3 Consultant</text><text x="640" y="212">L4 Approbateur</text><text x="830" y="212">L5 Observateur</text>
+</g>
+<rect class="dg-band1" x="60" y="40" width="320" height="34" rx="6"/><text class="dg-band-text" x="72" y="62">Régulé : l'humain approuve, bouton stop</text>
+<rect class="dg-band2" x="380" y="86" width="340" height="34" rx="6"/><text class="dg-band-text" x="392" y="108">Industriel : la machine s'arrête et appelle (jidoka)</text>
+<rect class="dg-band3" x="620" y="132" width="280" height="34" rx="6"/><text class="dg-band-text" x="632" y="154">Startup : dark factory sur périmètre borné</text>
+<text class="dg-text" x="60" y="240">Le réglage dépend du coût d'une erreur irréversible, pas de la puissance du modèle.</text>
+<text class="dg-small" x="60" y="24">Rôle de l'humain</text><text class="dg-small" x="770" y="24">Autonomie des agents →</text>
+</svg>
+<figcaption>Synthèse <span class="kd-status kd-status--judgment">JUGEMENT</span> à partir de Knight Institute « Levels of Autonomy for AI Agents » (2025), Toyota (jidoka), Dan Shapiro « The Five Levels » (23 janv. 2026), AI Act art. 14. C'est la colonne vertébrale proposée pour toutes les trames.</figcaption>
+</figure>
+</section>
+
+<section class="kd-section kd-question" id="q1" aria-labelledby="q1-h">
+<p class="kd-eyebrow">Question 1 sur 4 · 2 min</p>
+<h2 id="q1-h">Quelle trame narrative pour les 30 minutes de cœur ?</h2>
+<p class="st-notification st-notification--info kd-callout"><strong>Recadrage du 21 nov. :</strong> la keynote introduit l'événement ; elle parle de la journée et de ses intervenants, pas du speaker. T1 a été recentrée en ce sens : la carte de la journée ouvre et ferme la keynote, et chaque séquence renvoie aux sessions concernées. T3, la plus personnelle, convient moins à une ouverture d'événement.</p>
+<p><strong>Contexte :</strong> trois modèles (Gemini 4 Carbon, GPT-6.2 Astra, Claude Fable 5.2) ont proposé chacun deux à trois trames, sans se concerter. Elles convergent sur un point : la ressource rare n'est plus le code mais la décision, et le curseur humain / agents se règle selon l'environnement. Les quatre options ci-dessous regroupent ces propositions. Chacune a un kit complet dans l'annexe <a href="#kits">Kits</a>.</p>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Option</th><th>Trame</th><th>Conséquence pour toi : force et faiblesse</th><th>Coût / retour arrière</th></tr></thead>
+<tbody>
+<tr class="kd-rec"><td>T1</td><td><strong>Jidoka : l'usine qui s'arrête pour appeler l'humain</strong> (Fable A + Carbon A, recadrées par la recherche)</td><td>Couvre tout l'abstract et le plus de sessions ; l'opposition jidoka / dark factory donne une thèse nette. Risque : densité, il faut tenir la règle « une idée par séquence ».</td><td>Kit prêt : 22 slides de cœur + 7 de modules. Bascule possible vers T3 jusqu'à dimanche.</td></tr>
+<tr><td>T2</td><td><strong>Qui autorise la fusion ?</strong> (Astra A) : deux fiches d'état civil fictives, un agent propose de les fusionner, la salle vote</td><td>La plus concrète et interactive, ancrée dans matchID. Faiblesse : peu de place pour l'année 2026, les chiffres des cabinets et la 3D.</td><td>Kit prêt : 14 + 4 slides. Cas fictif à écrire (1 h).</td></tr>
+<tr><td>T3</td><td><strong>Du botsitting à la direction d'usine</strong> (Fable B) : trois échelons de management</td><td>La plus personnelle (ton article de février, ton parcours) : moins adaptée à une keynote qui introduit l'événement. Dépend aussi du post d'Antoine Carrière, non trouvé à ce jour.</td><td>Kit prêt : 14 + 5 slides. Bloquée si le post n'est pas confirmé.</td></tr>
+<tr><td>T4</td><td><strong>Éclaireuses et quorum</strong> (Fable C) : l'essaim d'abeilles explore, le quorum décide</td><td>Répond littéralement au titre, très visuelle. Faiblesse : métaphore animale plus poétique que démonstrative devant des développeurs.</td><td>Kit prêt : 12 + 3 slides.</td></tr>
+</tbody></table></div>
+<p class="kd-rec"><span class="kd-status kd-status--judgment">JUGEMENT</span> Recommandation : T1. Elle sert le fil constant (décision, management, usine), elle tient sans démonstration live, et la carte de la journée la structure : chaque séquence renvoie aux sessions qui la prolongent. On y reprend deux éléments des autres trames : le vote à main levée de T2 en ouverture et en clôture, et l'image du quorum de T4 comme dernière phrase.</p>
+<p><strong>Objection la plus forte :</strong> T1 utilise beaucoup d'ingrédients et peut sonner comme un panorama. <strong>Ce qui ferait changer d'avis :</strong> si tu veux une keynote d'abord personnelle, ou si Antoine confirme son post avec un angle fort, T3 devient meilleure.</p>
+<p><strong>Scénario d'échec :</strong> à 9 h 15 la salle a vu trois chiffres et deux métaphores sans retenir de thèse. Parade : la même slide « curseur » revient à chaque séquence.</p>
+</section>
+
+<section class="kd-section kd-question" id="q2" aria-labelledby="q2-h">
+<p class="kd-eyebrow">Question 2 sur 4 · 2 min</p>
+<h2 id="q2-h">Quel format signature : la chose dont la salle se souviendra ?</h2>
+<p><strong>Contexte :</strong> les trois modèles recommandent un seul format signature, sans aucun run live dépendant du réseau. Tu as demandé de la vidéo et de la 3D. Une première version de la scène 3D tourne déjà dans cette page (<a href="#demo">Démo 3D</a>), avec un bouton qui enregistre 10 s en vidéo .webm pour la slide de repli.</p>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Option</th><th>Format</th><th>Conséquence pour toi</th><th>Coût / repli</th></tr></thead>
+<tbody>
+<tr class="kd-rec"><td>F1</td><td><strong>Film 3D « One line, four eras » (2 min 30, <a href="#film">voir</a>) + usine d'agents 3D pilotable</strong> ; dans l'usine pilotable, : tu changes l'environnement (Startup, Industriel, Régulé) et le curseur d'autonomie ; la file de décisions humaines ou les incidents montent devant la salle</td><td>La thèse devient une mécanique visible en 45 s. Risque : charge GPU avec la capture Meet, à tester mardi.</td><td>Base faite ; 4 à 6 h de finition (étiquettes de sessions, caméra par séquence). Repli : vidéo .webm enregistrée depuis la scène, puis image fixe dans le PDF.</td></tr>
+<tr><td>F2</td><td><strong>Slides typographiques et votes à main levée</strong> (méthode Takahashi : un mot anglais à l'écran pendant que tu parles français)</td><td>Zéro risque technique, très adapté au public bilingue. Faiblesse : pas de 3D ni de vidéo.</td><td>2 h. Aucun repli nécessaire.</td></tr>
+<tr><td>F3</td><td><strong>Rejeu d'un vrai run multi-agents</strong> en écran partagé : à gauche le botsitting (4 CLI qui bouclent), à droite un harnais h2a qui s'arrête sur une décision humaine</td><td>Crédibilité d'ingénieur immédiate. Faiblesse : un terminal reste peu lisible au fond de la salle et sur YouTube.</td><td>3 à 4 h (capture asciinema, police ≥ 28 pt). Repli : trois captures annotées.</td></tr>
+<tr><td>F4</td><td><strong>Objet 3D de ton catalogue</strong> qui sort de l'usine et tourne à l'écran, transition vers l'IA physique</td><td>Bonne transition vers le matériel. Faiblesse : l'objet du catalogue n'a pas été trouvé dans tes dépôts locaux.</td><td>2 à 3 h une fois le fichier .glb fourni. Repli : turntable vidéo.</td></tr>
+</tbody></table></div>
+<p class="kd-rec"><span class="kd-status kd-status--judgment">JUGEMENT</span> Recommandation : F1. Le film de Fable 5.2 est le format signature (fonction pure du temps, chapitres coupables en direct) ; l'usine pilotable sert à la séquence « curseur ». Tout tourne en local, sans réseau. Les votes à main levée de F2 ne coûtent rien et figurent dans tous les kits.</p>
+<p><strong>Objection la plus forte :</strong> une démo 3D en ouverture de journée qui saccade abîme la première impression. <strong>Ce qui ferait changer d'avis :</strong> moins de 30 images/s pendant le test HDMI + Meet de mardi : on passe alors en vidéo seule.</p>
+</section>
+
+<section class="kd-section kd-question" id="q3" aria-labelledby="q3-h">
+<p class="kd-eyebrow">Question 3 sur 4 · 2 min</p>
+<h2 id="q3-h">Quelle accroche sonore et vidéo pour les 30 premières secondes ?</h2>
+<div id="q3-body">
+<p><strong>Contexte :</strong> tu imagines ouvrir sur « Look what I can do », une vidéo virale autour de Fable 5.2. <span class="kd-status kd-status--no">not found</span> Le clip exact n'a pas été identifié : le plus proche est « Run It! (One More Prompt) — Claude Fable 5.2 » (aditazzz, YouTube, 11 nov. 2026, 6 775 vues), loin d'être viral. Les démos réellement virales de Fable 5.2 sont « The Edge » de Riley Brown (un prompt → film 3D 4K de 13 plans, 52 min, 5,75 $, 9 nov.) et la symphonie de @imjustnewatai (876 K vues).</p>
+<p>La keynote est filmée et publiée sur YouTube : Content ID repère aussi une musique jouée sous la voix, et peut bloquer ou rendre muette la vidéo des organisateurs. Les droits de ces vidéos sont <span class="kd-status kd-status--gap">unknown</span>.</p>
+</div>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Option</th><th>Accroche</th><th>Conséquence pour toi</th><th>Coût / retour arrière</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td><strong>Extrait original de 8 à 10 s, muet et sous-titré</strong>, coupe convenue avec les organisateurs pour la version YouTube</td><td>Effet maximal en salle. Risque : droits, et dépendance à l'accord de Nicolas.</td><td>1 à 2 h + un courriel à Nicolas. Repli : A2.</td></tr>
+<tr><td>A2</td><td><strong>Image fixe de la vidéo + tu dis la phrase « Look what I can do »</strong>, puis : « Très bien. Et qui a décidé qu'il fallait le faire ? »</td><td>Garde la référence sans risque de droits ; moins spectaculaire.</td><td>30 min.</td></tr>
+<tr class="kd-rec"><td>A3</td><td><strong>Ouverture de 45 s sur l'usine 3D</strong>, habillage sonore maison (bourdonnement d'usine, une note), puis la phrase dite et l'image fixe de A2</td><td>Pose la métaphore avant le premier mot et sert de vidéo d'entrée après 20 min de logistique. Aucun risque de droits.</td><td>2 h (capture depuis la démo, montage local). Repli : A2.</td></tr>
+</tbody></table></div>
+<p class="kd-rec"><span class="kd-status kd-status--judgment">JUGEMENT</span> Recommandation : A3. Tu gardes le clin d'œil à la vidéo, tu ne mets pas en jeu la publication YouTube, et l'ouverture prépare directement la scène 3D.</p>
+<p><strong>Objection la plus forte :</strong> la vidéo originale crée une complicité immédiate avec la salle que l'image fixe n'a pas. <strong>Ce qui ferait changer d'avis :</strong> un accord écrit des organisateurs pour couper ce passage au montage, ou une licence claire de la vidéo : A1 devient alors possible.</p>
+</section>
+
+<section class="kd-section kd-question" id="q4" aria-labelledby="q4-h">
+<p class="kd-eyebrow">Question 4 sur 4 · 2 min</p>
+<h2 id="q4-h">Quelle démarche pour produire les slides d'ici au jeudi 26 ?</h2>
+<p><strong>Contexte :</strong> il reste 6 jours. Les trois modèles proposent tous des portes de décision fixes, deux répétitions dont une en conditions réelles (HDMI, capture Meet, Wi-Fi coupé) et un gel avant le dîner des speakers. La recherche est déjà faite en parallèle par quatre agents ; il reste à vérifier les chiffres que tu afficheras.</p>
+<figure class="kd-figure">
+<svg viewBox="0 0 960 190" role="img" aria-labelledby="dm-t dm-d">
+<title id="dm-t">Calendrier de la démarche à quatre portes</title>
+<desc id="dm-d">Samedi 21 porte 1 choix de trame et de format ; dimanche 22 porte 2 storyboard figé ; lundi 23 deck version 1 et médias ; mardi 24 répétition 1 et porte 3 gel des chiffres ; mercredi 25 répétition 2 en conditions réelles et porte 4 gel du deck ; jeudi 26 exports et kit de secours, dîner des speakers ; vendredi 27 keynote.</desc>
+<line class="dg-line" x1="50" y1="80" x2="910" y2="80"/>
+<g>
+<circle class="dg-gate" cx="70" cy="80" r="20"/><text class="dg-gate-text" x="62" y="85">P1</text>
+<text class="dg-text" x="40" y="125">Sam. 21</text><text class="dg-small" x="20" y="143">trame + format</text>
+<circle class="dg-gate" cx="210" cy="80" r="20"/><text class="dg-gate-text" x="202" y="85">P2</text>
+<text class="dg-text" x="180" y="125">Dim. 22</text><text class="dg-small" x="168" y="143">storyboard figé</text>
+<circle class="dg-node" cx="350" cy="80" r="14"/>
+<text class="dg-text" x="322" y="125">Lun. 23</text><text class="dg-small" x="298" y="143">deck v1, médias, 3D</text>
+<circle class="dg-gate" cx="490" cy="80" r="20"/><text class="dg-gate-text" x="482" y="85">P3</text>
+<text class="dg-text" x="462" y="125">Mar. 24</text><text class="dg-small" x="430" y="143">répétition 1, gel chiffres</text><text class="dg-small" x="438" y="160">test HDMI + Meet + 3D</text>
+<circle class="dg-gate" cx="630" cy="80" r="20"/><text class="dg-gate-text" x="622" y="85">P4</text>
+<text class="dg-text" x="600" y="125">Mer. 25</text><text class="dg-small" x="570" y="143">répétition 2, Wi-Fi coupé</text><text class="dg-small" x="596" y="160">gel du deck</text>
+<circle class="dg-node" cx="770" cy="80" r="14"/>
+<text class="dg-text" x="742" y="125">Jeu. 26</text><text class="dg-small" x="712" y="143">PDF Drive, clé USB</text><text class="dg-small" x="730" y="160">dîner, plus de retouche</text>
+<circle class="dg-gate" cx="890" cy="80" r="16"/>
+<text class="dg-text" x="862" y="125">Ven. 27</text><text class="dg-small" x="858" y="143">8 h test, keynote</text>
+</g>
+<text class="dg-small" x="40" y="30">Porte = décision de Fabien. Les agents produisent entre les portes ; un agent contradicteur relit chaque chiffre contre sa source primaire.</text>
+</svg>
+<figcaption>Démarche D1 recommandée, synthèse des propositions Fable 5.2 (portes D1 à D4), Astra 6.2 (deux vitesses 30 / 40 min, générale jeudi matin) et Carbon (test GPU + Meet dès mardi).</figcaption>
+</figure>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>Option</th><th>Démarche</th><th>Conséquence pour toi</th><th>Coût / retour arrière</th></tr></thead>
+<tbody>
+<tr class="kd-rec"><td>D1</td><td><strong>Quatre portes</strong> (calendrier ci-dessus) : registre de sources unique, agent contradicteur, tout chiffre non vérifié mardi soir est coupé ; répétition à 30 min puis à 40 min</td><td>Tu décides 4 fois, environ 1 h chaque fois, plus 2 répétitions. Le contenu est stabilisé mercredi soir.</td><td>Environ 8 h de ton temps. Retour arrière simple jusqu'à mardi.</td></tr>
+<tr><td>D2</td><td><strong>Deux portes</strong> : trame et storyboard dimanche, une seule répétition mercredi</td><td>Moins de temps pour toi ; un défaut de timing découvert mercredi laisse une seule soirée pour corriger.</td><td>Environ 5 h. Peu de marge.</td></tr>
+<tr><td>D3</td><td><strong>Essaim complet</strong> : les agents génèrent tout le deck (reveal.js ou Slidev), les trois modèles relisent en contradictoire à chaque porte</td><td>Ta thèse appliquée à ta propre keynote, avec une slide « ce deck : N agents, N décisions humaines ». Risque : deck générique, ta voix diluée.</td><td>Ton temps est le même qu'en D1 ; coût en jetons plus élevé.</td></tr>
+</tbody></table></div>
+<p class="kd-rec"><span class="kd-status kd-status--judgment">JUGEMENT</span> Recommandation : D1, et on garde l'idée de D3 sous la forme d'une seule slide de preuve tirée du journal réel de production du deck.</p>
+<p><strong>Objection la plus forte :</strong> 8 h dans une semaine déjà chargée. <strong>Ce qui ferait changer d'avis :</strong> si tu ne peux pas te libérer mardi, fusionner P3 et P4 mercredi (D2) et couper d'office tous les modules M.</p>
+<details class="kd-details">
+<summary>Détail de la démarche D1 : qui fait quoi, vérification, minutage, plan B</summary>
+<ul>
+<li><strong>Thématiques compatibles avec l'abstract :</strong> chaque phrase de l'abstract publié correspond à au moins une slide du kit retenu (traçabilité dans le tableau de chaque kit). Rien de ce qui est vendu n'est abandonné : 2026 année la plus riche, seuils d'autonomie, développeurs éclaireurs, low-code métier, les six chantiers, la question finale.</li>
+<li><strong>Registre de sources :</strong> affirmation, source primaire, date, statut, slide. Le speaker ouvre lui-même la source de chaque chiffre affiché. Pied de page source + date sur chaque slide chiffrée (la vidéo reste en ligne).</li>
+<li><strong>Agent contradicteur :</strong> sans accès au storyboard, il cherche le contre-exemple de chaque chiffre.</li>
+<li><strong>Minutage :</strong> 130 mots/min, environ 3 900 mots pour le cœur. Deux portes d'horloge (12 et 22 min) : en retard, on saute le module suivant par raccourci clavier. Répétition à 30 min et à 40 min ; prévoir aussi 25 min si l'ouverture déborde.</li>
+<li><strong>Plan B :</strong> deck HTML servi en local, polices et médias embarqués, zéro requête externe (vérifié dans DevTools). PDF figé sur Drive, clé USB et téléphone, avec une image fixe pour chaque scène 3D ou vidéo et le QR de feedback. Le son ne porte jamais le sens.</li>
+<li><strong>Enregistrement :</strong> la capture Meet dépend du réseau même si le talk n'en dépend pas : lancer aussi un enregistrement local (capture d'écran GNOME).</li>
+<li><strong>Machine :</strong> sortie HDMI en 1920×1080, mode étendu avec vue présentateur, Chromium figé (<code>snap refresh --hold</code>), notifications coupées, alimentation branchée.</li>
+</ul>
+</details>
+</section>
+
+<section class="kd-section" id="demo" aria-labelledby="demo-h">
+<p class="kd-eyebrow">Annexe · Format F1 en action</p>
+<h2 id="demo-h">Usine d'agents et mémoire en graphe, en 3D</h2>
+<p class="kd-lede">Six stations (les six chantiers de l'abstract), un essaim d'agents, une porte de décision avant la mise en production et une tour de contrôle humaine. Change l'environnement ou le curseur : trop d'humain et la file d'attente bloque la ligne ; trop peu et les incidents échappés, pondérés par la criticité de l'environnement, montent. Glisser pour tourner, molette pour zoomer.</p>
+<div class="kd-stage">
+<div class="kd-controls" role="group" aria-label="Choix de la scène">
+<button type="button" class="st-button st-button--sm st-button--primary" data-scene="factory" aria-pressed="true">Usine d'agents</button>
+<button type="button" class="st-button st-button--sm st-button--secondary" data-scene="graph" aria-pressed="false">Mémoire en graphe</button>
+<span class="kd-sep"></span>
+<button type="button" class="st-button st-button--sm st-button--ghost" id="scene-pause">Pause</button>
+<button type="button" class="st-button st-button--sm st-button--ghost" id="scene-full">Plein écran</button>
+<button type="button" class="st-button st-button--sm st-button--secondary" id="scene-record">Enregistrer 10 s (.webm)</button>
+</div>
+<div class="kd-scene" id="scene-host"></div>
+<p id="scene-fallback" class="st-notification st-notification--warning" hidden>WebGL n'est pas disponible dans ce navigateur : la scène ne peut pas s'afficher.</p>
+<p id="scene-status" class="kd-muted" aria-live="polite"></p>
+
+<div id="panel-factory" class="kd-stage">
+<div class="kd-controls" role="group" aria-label="Environnement">
+<span class="kd-muted">Environnement :</span>
+<button type="button" class="st-button st-button--sm st-button--secondary" data-env="startup" aria-pressed="false">Startup</button>
+<button type="button" class="st-button st-button--sm st-button--primary" data-env="industriel" aria-pressed="true">Industriel</button>
+<button type="button" class="st-button st-button--sm st-button--secondary" data-env="regule" aria-pressed="false">Régulé</button>
+<span class="kd-sep"></span>
+<label class="kd-range" for="autonomy">Autonomie des agents <input id="autonomy" type="range" min="0" max="100" step="5" value="50"> <output id="autonomy-value" for="autonomy">50 %</output></label>
+</div>
+<div class="kd-kpis" aria-live="off">
+<div><b id="k-throughput">0</b><span>livraisons / min</span></div>
+<div><b id="k-queue">0</b><span>en attente d'un humain</span></div>
+<div><b id="k-decisions">0</b><span>décisions humaines</span></div>
+<div><b id="k-escaped">0</b><span>incidents échappés × criticité</span></div>
+<div><b id="k-actions">0</b><span>actions d'agents</span></div>
+</div>
+</div>
+
+<div id="panel-graph" class="kd-stage" hidden>
+<div class="kd-controls">
+<button type="button" class="st-button st-button--sm st-button--secondary" id="graph-replay">Rejouer une décision</button>
+<button type="button" class="st-button st-button--sm st-button--primary" id="graph-consolidate">Consolidation nocturne</button>
+<span class="kd-muted" id="graph-status" aria-live="polite">Décisions (icosaèdres), preuves (octaèdres), désaccords (cubes) ; les nœuds non consultés pâlissent : ce sont les souvenirs dormants.</span>
+</div>
+<div class="kd-kpis">
+<div><b id="g-nodes">0</b><span>nœuds</span></div>
+<div><b id="g-decisions">0</b><span>décisions</span></div>
+<div><b id="g-dissent">0</b><span>désaccords tracés</span></div>
+<div><b id="g-dormant">0</b><span>souvenirs dormants</span></div>
+<div><b id="g-consol">0</b><span>consolidations</span></div>
+</div>
+</div>
+<p class="kd-muted">Modèle illustratif <span class="kd-status kd-status--judgment">JUGEMENT</span> : les taux (8 % de défauts, 90 % détectés par l'humain, cadence humaine) sont des paramètres de démonstration, pas des mesures. Les couleurs viennent des jetons du design system Sent Tech.</p>
+</div>
+</section>
+
+<section class="kd-section" id="kits" aria-labelledby="kits-h">
+<p class="kd-eyebrow">Annexe · Kits complets de slides</p>
+<h2 id="kits-h">Kits par trame : slides anglaises, notes orales françaises, minutage</h2>
+<p class="kd-lede">Chaque kit donne, par slide, le titre anglais (6 mots maximum), le visuel, ce que tu dis en français, la durée et la source. Les slides en pointillés appartiennent aux modules supprimables. Flèches du clavier dans l'aperçu ; clic sur la barre pour sauter.</p>
+<div class="kd-tabs" id="kit-tabs" role="group" aria-label="Choix du kit"></div>
+<p><strong id="kit-thesis"></strong></p>
+<p class="kd-muted" id="kit-timing"></p>
+<div class="kd-controls">
+<label class="kd-range"><input type="checkbox" id="kit-modules" checked> Inclure les modules supprimables (version 40 min)</label>
+</div>
+<div class="kd-slidewrap">
+<div class="kd-slide" id="slide-frame" tabindex="0" aria-label="Aperçu de slide, flèches gauche et droite pour naviguer">
+<div class="kd-slide__meta"><span id="slide-meta-left"></span><span id="slide-meta-right"></span></div>
+<div class="kd-slide__main">
+<p class="kd-slide__title" id="slide-title"></p>
+<p class="kd-slide__sub" id="slide-sub"></p>
+<p class="kd-slide__visual" id="slide-visual"></p>
+</div>
+<div class="kd-slide__foot" id="slide-foot"></div>
+</div>
+<div class="kd-timebar" id="slide-bar" aria-hidden="true"></div>
+<div class="kd-nav">
+<button type="button" class="st-button st-button--sm st-button--secondary" id="slide-prev">← Précédente</button>
+<button type="button" class="st-button st-button--sm st-button--secondary" id="slide-next">Suivante →</button>
+<button type="button" class="st-button st-button--sm st-button--ghost" id="slide-full">Plein écran</button>
+<span class="kd-muted" id="slide-time"></span>
+</div>
+<div class="kd-notes">
+<p class="kd-eyebrow">Ce que tu dis (FR)</p>
+<p id="slide-notes"></p>
+<p class="kd-muted" id="slide-ing"></p>
+</div>
+</div>
+<p class="kd-muted" id="kit-handoff"></p>
+<details class="kd-details">
+<summary>Le kit complet en tableau (lecture, impression)</summary>
+<div class="kd-table-wrap"><table class="kd-table">
+<thead><tr><th>#</th><th>Début</th><th>Bloc</th><th>Slide (EN)</th><th>Ce que tu dis (FR)</th><th>Source</th></tr></thead>
+<tbody id="kit-table"></tbody>
+</table></div>
+</details>
+</section>
+
+<section class="kd-section" id="sources" aria-labelledby="src-h">
+<p class="kd-eyebrow">Annexe · Registre des sources</p>
+<h2 id="src-h">Ce que tu peux affirmer sur scène, et avec quelle solidité</h2>
+<div id="sources-body"></div>
+</section>
+
+<section class="kd-section" id="reponse" aria-labelledby="rep-h">
+<p class="kd-eyebrow">Ta réponse</p>
+<h2 id="rep-h">Préparer ta réponse (rien n'est enregistré)</h2>
+<p class="kd-muted">Ces choix restent dans ton navigateur. Le bouton copie un texte à coller dans la session ; il ne vaut pas approbation enregistrée.</p>
+<div class="kd-answer">
+<fieldset data-q="Q1 Trame"><legend>Q1 — Trame</legend>
+<label><input type="radio" name="q1" value="T1 Jidoka"> T1 Jidoka (recommandée)</label>
+<label><input type="radio" name="q1" value="T2 Qui autorise la fusion"> T2 Qui autorise la fusion ?</label>
+<label><input type="radio" name="q1" value="T3 Du botsitting à la direction d'usine"> T3 Botsitting → direction d'usine</label>
+<label><input type="radio" name="q1" value="T4 Éclaireuses et quorum"> T4 Éclaireuses et quorum</label>
+</fieldset>
+<fieldset data-q="Q2 Format"><legend>Q2 — Format signature</legend>
+<label><input type="radio" name="q2" value="F1 Usine 3D pilotée"> F1 Usine 3D (recommandé)</label>
+<label><input type="radio" name="q2" value="F2 Typographique + votes"> F2 Typographique + votes</label>
+<label><input type="radio" name="q2" value="F3 Rejeu run multi-agents"> F3 Rejeu d'un run</label>
+<label><input type="radio" name="q2" value="F4 Objet 3D du catalogue"> F4 Objet 3D du catalogue</label>
+</fieldset>
+<fieldset data-q="Q3 Accroche"><legend>Q3 — Accroche</legend>
+<label><input type="radio" name="q3" value="A1 Extrait muet sous-titré"> A1 Extrait muet</label>
+<label><input type="radio" name="q3" value="A2 Image fixe + phrase"> A2 Image fixe + phrase</label>
+<label><input type="radio" name="q3" value="A3 Ouverture usine 3D"> A3 Ouverture usine 3D (recommandée)</label>
+</fieldset>
+<fieldset data-q="Q4 Démarche"><legend>Q4 — Démarche</legend>
+<label><input type="radio" name="q4" value="D1 Quatre portes"> D1 Quatre portes (recommandée)</label>
+<label><input type="radio" name="q4" value="D2 Deux portes"> D2 Deux portes</label>
+<label><input type="radio" name="q4" value="D3 Essaim complet"> D3 Essaim complet</label>
+</fieldset>
+<label class="st-field__label" for="answer-note">Remarques (URL du post d'Antoine, fichier 3D, contraintes d'agenda…)</label>
+<textarea id="answer-note" class="st-control st-control--md" rows="3"></textarea>
+<div class="kd-nav"><button type="button" class="st-button st-button--md st-button--primary" id="answer-copy">Copier ma réponse</button><span id="answer-status" class="kd-muted" aria-live="polite"></span></div>
+<pre id="answer-preview" class="kd-notes" hidden></pre>
+</div>
+</section>
+
+<section class="kd-section" aria-labelledby="prov-h">
+<p class="kd-eyebrow">Provenance</p>
+<h2 id="prov-h">Comment ce dossier a été produit</h2>
+<ul>
+<li>Sources primaires lues : ton courriel d'envoi (dossier <code>dev-mtl</code>), les courriels de Nicolas Carlo et l'invitation calendrier, le bundle du site dev-mtl.ca (fiches speakers 2026).</li>
+<li>Démarche et trames : trois modèles lancés en parallèle sur le même brief, sans concertation — Gemini 4 Carbon (AGY, effort high), GPT-6.2 Astra (Codex, effort xhigh), Claude Fable 5.2. Le démon central h2a répondait <code>central_unavailable</code> : les trois ont été lancés directement par leurs CLI.</li>
+<li>Recherche : quatre agents en parallèle (chiffres des cabinets, paysage des modèles 2026, graphe / usine / personnes, formats de scène). Chaque fait porte son statut.</li>
+<li>Rendu : page Sent Tech design system au lieu du rendu Focus portable : la commande <code>h2a focus build</code> n'était pas accessible depuis cette session. Synthèse et recommandations : Claude Opus 5.5.</li>
+</ul>
+</section>
+
+</main>
+<script src="/daymap-data.js"></script>
+<script src="/kits.js"></script>
+<script src="/sources.js"></script>
+<script src="/app.js"></script>
+<script src="/daymap.js"></script>
+<script type="module" src="/factory.js"></script>
+<script type="module" src="/film.js"></script>
+</body>
+</html>

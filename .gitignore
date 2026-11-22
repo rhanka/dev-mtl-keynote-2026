@@ -1,0 +1,12 @@
+node_modules/
+site/
+slides/*/shots/
+slides/bio/data/raw/*.log
+brief/
+artifact-claude/
+envoi-organisateur.*
+deck/organiser.png
+engram/.engram/
+*.log
+*.err
+.env*

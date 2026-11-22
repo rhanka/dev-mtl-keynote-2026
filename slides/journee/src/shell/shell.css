@@ -1,0 +1,59 @@
+/* Slide shell: fixed 1920x1080 stage scaled to the window, dev/mtl header, panel, overlays. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+.ss-viewport {
+  --navy: #01055e; --navy-dark: #0b0d32; --navy-light: #2f338c; --orange: #ff9b62; --orange-dark: #e87432;
+  --ink: #374151; --muted: #6b7280; --line: #e5e7eb; --paper: #ffffff;
+  position: fixed; inset: 0; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: "Inter Variable", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.ss-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; overflow: hidden; background: var(--paper); }
+.ss-surface { position: absolute; inset: 0; outline: none; touch-action: none; user-select: none; }
+.ss-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.ss-overlay { position: absolute; inset: 0; pointer-events: none; }
+
+/* Header: white, soft bottom shadow, navy uppercase nav, orange for the active item (dev-mtl.ca look). */
+.ss-header { position: absolute; left: 0; top: 0; width: 100%; height: 100px; display: flex; align-items: center; gap: 40px; padding: 0 56px; background: #fff; color: var(--navy);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); z-index: 5; }
+.ss-logo { all: unset; cursor: pointer; width: 200px; height: 46px; color: var(--navy); flex: none; display: block; }
+.ss-logo svg { width: 100%; height: 100%; display: block; }
+.ss-logo text { font-family: Arial, "Inter Variable", sans-serif; }
+.ss-nav { display: flex; align-items: center; gap: 30px; flex: 1; min-width: 0; white-space: nowrap; }
+.ss-nav__item { all: unset; cursor: pointer; position: relative; font-size: 18px; line-height: 28px; font-weight: 500; text-transform: uppercase; color: var(--navy); padding: 6px 0; transition: color .2s; }
+.ss-nav__item:hover { color: var(--orange-dark); }
+.ss-nav__item::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; border-radius: 2px; transition: background .2s; }
+.ss-nav__item.is-active { color: var(--orange-dark); font-weight: 650; }
+.ss-nav__item.is-active::after { background: var(--orange); }
+.ss-nav__item--aux { padding-right: 30px; margin-right: 0; border-right: 2px solid var(--line); }
+.ss-nav__item--aux::after { right: 30px; }
+.ss-nav__item:focus-visible, .ss-lang:focus-visible, .ss-logo:focus-visible, .ss-panel__close:focus-visible, .ss-steps__dot:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 4px; }
+.ss-lang { all: unset; cursor: pointer; flex: none; display: flex; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; font-size: 16px; font-weight: 600; }
+.ss-lang span { padding: 6px 12px; color: var(--navy); }
+.ss-lang span.on { background: var(--navy); color: #fff; }
+
+/* Hover ring over a face: navy translucent overlay with a white plus, as on the site. */
+.ss-ring { position: absolute; border-radius: 50%; background: rgb(1 5 94 / .6); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .3s; }
+.ss-ring.is-on { opacity: 1; }
+.ss-ring svg { width: 30%; max-width: 44px; min-width: 16px; }
+.ss-pop { position: absolute; width: 600px; padding: 20px 24px; background: #fff; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 20px 40px -8px rgb(1 5 94 / .28), 0 6px 14px -6px rgb(1 5 94 / .2);
+  opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .22s, transform .22s; }
+.ss-pop.is-on { opacity: 1; transform: none; }
+
+/* Detail panel */
+.ss-panel { position: absolute; right: 0; top: 100px; bottom: 0; width: 620px; background: #fff; border-left: 1px solid var(--line); box-shadow: -18px 0 40px -18px rgb(1 5 94 / .25);
+  transform: translateX(104%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); z-index: 4; display: flex; flex-direction: column; }
+.ss-panel.is-open { transform: none; }
+.ss-panel__body { overflow-y: auto; padding: 30px 34px 40px; flex: 1; font-size: 17px; line-height: 1.5; overscroll-behavior: contain; }
+.ss-panel__close { all: unset; cursor: pointer; position: absolute; right: 18px; top: 14px; width: 40px; height: 40px; border-radius: 50%; text-align: center; font-size: 30px; line-height: 38px; color: var(--navy); background: #f3f4f6; z-index: 2; }
+.ss-panel__close:hover { background: var(--orange); color: #fff; }
+
+.ss-steps { position: absolute; left: 44px; bottom: 16px; padding: 8px 14px; background: rgb(255 255 255 / .86); border-radius: 999px; display: flex; align-items: center; gap: 10px; z-index: 3; }
+.ss-steps__dot { all: unset; cursor: pointer; width: 12px; height: 12px; border-radius: 50%; background: #d1d5db; transition: background .2s, width .2s; }
+.ss-steps__dot.is-on { background: var(--orange); width: 34px; border-radius: 6px; }
+.ss-steps__n { font-size: 15px; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.ss-steps.is-edge { animation: ss-edge .5s; }
+@keyframes ss-edge { 30% { transform: translateX(8px); } 60% { transform: translateX(-4px); } }
+.ss-hint { position: absolute; left: 250px; bottom: 16px; padding: 7px 14px; background: rgb(255 255 255 / .86); border-radius: 999px; font-size: 15px; color: var(--muted); z-index: 3; max-width: 1000px; }
+.ss-fps { position: absolute; right: 12px; bottom: 8px; font: 13px ui-monospace, monospace; color: var(--muted); display: none; z-index: 6; background: rgb(255 255 255 / .8); padding: 2px 6px; border-radius: 4px; }
+.ss-fps.is-on { display: block; }
+@media (prefers-reduced-motion: reduce) { .ss-panel, .ss-pop, .ss-ring, .ss-nav__item, .ss-steps__dot { transition: none; } .ss-steps.is-edge { animation: none; } }

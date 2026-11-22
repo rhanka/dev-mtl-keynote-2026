@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>host demo</title>
+<style>html,body{margin:0;height:100%;background:#0b0d32;color:#fff;font:14px system-ui}main{display:grid;grid-template-rows:auto 1fr;height:100%}
+.bar{padding:8px 12px;display:flex;gap:8px;align-items:center}iframe{border:0;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;margin:auto;display:block;background:#fff}button{font:inherit}</style></head>
+<body><main><div class="bar"><button id="p">prev</button><button id="n">next</button><button data-v="people">people</button><button data-v="bios">bios</button><button data-v="agenda">agenda</button><span id="log"></span></div>
+<iframe id="f" src="journee.html" allow="fullscreen"></iframe></main>
+<script>var f=document.getElementById('f'),log=document.getElementById('log');window.__msgs=[];
+function send(m){m.slide='journee';f.contentWindow.postMessage(m,'*');}
+document.getElementById('p').onclick=function(){send({type:'prev'})};document.getElementById('n').onclick=function(){send({type:'next'})};
+document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
+window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>

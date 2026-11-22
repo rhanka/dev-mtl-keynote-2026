@@ -1,0 +1,19 @@
+{
+ "_readme": "English wording of the facts of data/daymap.source.json (which are written in French), same order per concept. Direct quotations of English sources are restored to their original English.",
+ "autonomy": ["Tasks an agent completes one time out of two: about 5 h (Opus 4.5, Nov 2025) → about 40 h (GPT-6 Astra, Opus 5.5, Nov 2026); doubling about every 3.6 months.", "Agents opened more than 40% of GitHub pull requests in September 2026, against 17% in March."],
+ "hitl": ["Full auto-approval: about 20% of sessions (new users) → more than 40% (after 750 sessions).", "71% plan to deploy agents within 12 months; 21% have the governance for it.", "Jidoka: the machine stops by itself on an abnormality and calls the human; at the opposite end, the level-5 \"dark factory\" with no human."],
+ "context": ["\"Finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome.\""],
+ "graph": ["\"Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase.\" llm-wiki gist, more than 5,000 stars.", "Knowledge graphs on the slope of enlightenment; \"context graphs\" at the innovation trigger."],
+ "sleep": ["\"Dreaming\": Anthropic (6 May 2026), OpenAI (4 June 2026); Meta Muse Active Memory (6 Nov 2026). Origin: Letta's sleep-time compute (April 2025)."],
+ "nhi": ["Agent skill marketplaces are becoming a supply-chain attack vector (credential theft, code execution)."],
+ "finops": ["Enterprise AI spend: $177B in 2026, with code as the leading application.", "\"If you haven't spent at least $1,000 on tokens today per human engineer, your software factory has room for improvement.\""],
+ "platform": ["\"The bottleneck has moved from writing code to trusting it.\" 41% aim for risk-graded oversight; 6% for fully autonomous development."],
+ "agentready": ["66% of AI users go through coding agents; 63% almost never leave them on autopilot."],
+ "spec": ["Autonomous development \"from specification to CI\", provided one stays involved on the spec and the acceptance."],
+ "craft": ["Engineers' time spent directing agents: 4% → 23% (34% expected); time spent coding: 34% → 16%.", "47% spend more time directing AI than doing the work.", "Botsitting: 6.4 h a week, 37% of the time spent with AI."],
+ "product": ["80% say they are more productive thanks to AI; 37% see an effect on EBIT."],
+ "reliability": ["Tasks delivered +33.7%, but review time ×5, incidents per PR +243%, deployments per week −11.7%.", "Experienced developers 19% slower with AI in 2025, while believing they were 20% faster."],
+ "observe": ["68% of production agents run at most 10 steps before a human intervention; human judgment dominates evaluation (74%)."],
+ "deterministic": ["\"The more advanced a control system is, so the more crucial may be the contribution of the human operator.\""],
+ "physical": ["5 million robots in factories; 603,000 installed in 2025, 59% of them in China.", "Kimi 3D Make (30 Oct) then Claude Fable 5.2 (9 Nov): 3D comes out of tool code (Blender, CAD); simulated robotics, Fable: 27.6% → 64.9%."]
+}

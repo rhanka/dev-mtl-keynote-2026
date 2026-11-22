@@ -1,0 +1,169 @@
+{
+ "_readme": "Per concept: founding = reference/founding texts, studies = application studies and field reports. status: verified (page opened and read on 2026-11-22), secondary (page not readable directly: paywall, 403 or script-only; claim comes from a secondary reading), not found. Edit freely; run `node tools/build.mjs` afterwards.",
+ "checked": "2026-11-22",
+ "concepts": {
+  "autonomy": {
+   "founding": [
+    {"title": "Measuring AI Ability to Complete Long Tasks", "authors": "Kwa, West, Becker et al. (METR)", "year": 2025, "url": "https://arxiv.org/abs/2503.14499", "status": "verified", "en": "Defines the 50% task-completion time horizon and shows it has been doubling every few months.", "fr": "Définit l'horizon de tâche réussi une fois sur deux et montre qu'il double tous les quelques mois."},
+    {"title": "Levels of Autonomy for AI Agents", "authors": "Feng, McDonald, Zhang (Knight Institute / UW)", "year": 2025, "url": "https://arxiv.org/abs/2506.12469", "status": "verified", "en": "Five levels defined by the user's role (operator to observer): autonomy is a design decision, separate from capability.", "fr": "Cinq niveaux définis par le rôle de l'utilisateur (opérateur à observateur) : l'autonomie est un choix de conception, distinct de la capacité."}
+   ],
+   "studies": [
+    {"title": "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure", "authors": "METR", "year": 2026, "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/", "status": "verified", "en": "Q4 2026 update of the time-horizon measure; METR itself flags that long horizons are getting hard to measure.", "fr": "Mise à jour T4 2026 de l'horizon de tâche ; METR signale lui-même que les longs horizons deviennent difficiles à mesurer."},
+    {"title": "Octoverse 2026: commits, pushes reach new highs as developers build with agents", "authors": "GitHub", "year": 2026, "url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/", "status": "verified", "en": "Developers start more than 40% of pull requests with an agent in September 2026, against 17% in March (vendor telemetry).", "fr": "Plus de 40 % des pull requests démarrent avec un agent en septembre 2026, contre 17 % en mars (télémétrie de l'éditeur)."},
+    {"title": "Rakuten × Claude Code case study", "authors": "Anthropic (customer story)", "year": 2025, "url": "https://claude.com/customers/rakuten", "status": "verified", "en": "A seven-hour autonomous run in a single session on a large open-source codebase (vendor case study).", "fr": "Sept heures de travail autonome en une seule session sur une grande base de code libre (étude de cas de l'éditeur)."}
+   ]
+  },
+  "hitl": {
+   "founding": [
+    {"title": "Ironies of Automation", "authors": "Lisanne Bainbridge, Automatica 19(6)", "year": 1983, "url": "https://doi.org/10.1016/0005-1098(83)90046-8", "status": "secondary", "note": "Publisher page not readable by script; text read on a scanned copy (gwern.net) during the earlier research.", "en": "The more advanced the automation, the more crucial the human operator's contribution becomes.", "fr": "Plus l'automatisation est avancée, plus la contribution de l'opérateur humain devient cruciale."},
+    {"title": "Toyota Production System: jidoka", "authors": "Toyota Motor Corporation", "year": null, "url": "https://global.toyota/en/company/vision-and-philosophy/production-system/", "status": "verified", "en": "\"Automation with a human touch\": the machine detects the abnormality, stops, and the andon calls a human.", "fr": "« L'automatisation avec une touche humaine » : la machine détecte l'anomalie, s'arrête, et l'andon appelle un humain."},
+    {"title": "The Five Levels: from Spicy Autocomplete to the Dark Factory", "authors": "Dan Shapiro", "year": 2026, "url": "https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/", "status": "verified", "en": "Six levels (0 to 5) modelled on driving automation; level 5 is the dark factory, with no human in it.", "fr": "Six niveaux (0 à 5) calqués sur la conduite automatisée ; le niveau 5 est l'usine sans lumière, sans humain."}
+   ],
+   "studies": [
+    {"title": "Measuring AI agent autonomy in practice", "authors": "Anthropic", "year": 2026, "url": "https://www.anthropic.com/research/measuring-agent-autonomy", "status": "verified", "en": "Full auto-approve goes from about 20% of sessions (new users) to over 40% (after 750 sessions); oversight means being in a position to intervene when it matters.", "fr": "L'auto-approbation complète passe d'environ 20 % des sessions (nouveaux) à plus de 40 % (après 750 sessions) ; superviser, c'est pouvoir intervenir quand cela compte."},
+    {"title": "Measuring Agents in Production", "authors": "Pan, Arabzadeh, Cogo et al.", "year": 2025, "url": "https://arxiv.org/abs/2512.04123", "status": "verified", "en": "306 practitioners: 68% of production agents run at most 10 steps before a human steps in.", "fr": "306 praticiens : 68 % des agents en production font au plus 10 étapes avant une intervention humaine."},
+    {"title": "EU AI Act, Article 14: Human oversight", "authors": "Regulation (EU) 2024/1689", "year": 2024, "url": "https://artificialintelligenceact.eu/article/14/", "status": "verified", "en": "High-risk systems must be effectively overseeable by people, including a \"stop\" button or similar procedure.", "fr": "Les systèmes à haut risque doivent pouvoir être supervisés par des personnes, avec un bouton « stop » ou une procédure équivalente."}
+   ]
+  },
+  "context": {
+   "founding": [
+    {"title": "Effective context engineering for AI agents", "authors": "Anthropic", "year": 2025, "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "status": "verified", "en": "Find the smallest set of high-signal tokens that maximises the likelihood of the desired outcome.", "fr": "Trouver le plus petit ensemble de jetons à fort signal qui maximise le résultat voulu."},
+    {"title": "Context engineering", "authors": "Simon Willison (roundup of Lütke and Karpathy)", "year": 2025, "url": "https://simonwillison.net/2025/Jun/27/context-engineering/", "status": "verified", "en": "Records the June 2025 shift of vocabulary from prompt engineering to context engineering.", "fr": "Consigne le passage de vocabulaire, en juin 2025, du prompt engineering au context engineering."}
+   ],
+   "studies": [
+    {"title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance", "authors": "Hong, Troynikov, Huber (Chroma)", "year": 2025, "url": "https://research.trychroma.com/context-rot", "status": "verified", "en": "Models do not use context uniformly: reliability drops as the input grows.", "fr": "Les modèles n'utilisent pas le contexte uniformément : la fiabilité baisse quand l'entrée grossit."},
+    {"title": "Context Engineering for AI Agents: Lessons from Building Manus", "authors": "Yichao 'Peak' Ji (Manus)", "year": 2025, "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", "status": "verified", "en": "Field report: design around the KV-cache hit rate, which drives both latency and cost.", "fr": "Retour de terrain : concevoir autour du taux de succès du cache KV, qui pilote latence et coût."}
+   ]
+  },
+  "graph": {
+   "founding": [
+    {"title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization", "authors": "Edge, Trinh, Cheng et al. (Microsoft Research)", "year": 2024, "url": "https://arxiv.org/abs/2404.16130", "status": "verified", "en": "The GraphRAG paper: an entity graph with community summaries answers corpus-wide questions.", "fr": "L'article GraphRAG : un graphe d'entités et des résumés de communautés répondent aux questions sur tout un corpus."},
+    {"title": "LLM Wiki (llm-wiki.md)", "authors": "Andrej Karpathy", "year": 2026, "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f", "status": "verified", "en": "The LLM builds and maintains a persistent wiki: \"Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase.\"", "fr": "Le LLM construit et entretient un wiki persistant : « Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase. »"},
+    {"title": "As We May Think", "authors": "Vannevar Bush, The Atlantic", "year": 1945, "url": "https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/", "status": "secondary", "note": "The Atlantic blocks scripted reading (403); existence and content checked on the Wikipedia article of the same name.", "en": "The memex: a personal store of linked documents, the ancestor named by Karpathy's gist.", "fr": "Le memex : un fonds personnel de documents reliés, l'ancêtre cité par le gist de Karpathy."}
+   ],
+   "studies": [
+    {"title": "The evolution of GraphRAG: advancing systems and evaluation together", "authors": "Microsoft Research", "year": 2026, "url": "https://www.microsoft.com/en-us/research/story/the-evolution-of-graphrag-advancing-systems-and-evaluation-together/", "status": "verified", "en": "Retrospective: 3.9k citations since April 2024, over 36k GitHub stars, successors that cut cost and latency.", "fr": "Rétrospective : 3,9 k citations depuis avril 2024, plus de 36 k étoiles GitHub, des successeurs qui réduisent coût et latence."},
+    {"title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory", "authors": "Rasmussen, Paliychuk, Beauvais et al.", "year": 2025, "url": "https://arxiv.org/abs/2501.13956", "status": "verified", "en": "A bi-temporal knowledge graph as agent memory, evaluated on deep memory retrieval benchmarks.", "fr": "Un graphe de connaissances bi-temporel comme mémoire d'agent, évalué sur des bancs de rappel profond."},
+    {"title": "Gartner Hype Cycles 2026: What Ten Reports Say About the Layer Nobody Owns", "authors": "Atlan, Context & Chaos", "year": 2026, "url": "https://atlan.com/context-and-chaos/issue/gartner-hype-cycles-2026-nobody-owns-context/", "status": "secondary", "note": "Page read; it is a vendor's reading of Gartner reports that are themselves paywalled.", "en": "Knowledge graphs are climbing the slope; context graphs just entered at the innovation trigger.", "fr": "Les graphes de connaissances grimpent la pente ; les « context graphs » entrent tout juste au déclencheur d'innovation."}
+   ]
+  },
+  "sleep": {
+   "founding": [
+    {"title": "Sleep-time Compute: Beyond Inference Scaling at Test-time", "authors": "Lin, Snell, Wang et al. (Letta, UC Berkeley)", "year": 2025, "url": "https://arxiv.org/abs/2504.13171", "status": "verified", "en": "Let the model think about its context offline, before the question arrives, to cut test-time compute.", "fr": "Laisser le modèle réfléchir à son contexte hors ligne, avant la question, pour réduire le calcul à l'usage."},
+    {"title": "MemGPT: Towards LLMs as Operating Systems", "authors": "Packer, Wooders, Lin et al.", "year": 2023, "url": "https://arxiv.org/abs/2310.08560", "status": "verified", "en": "Virtual context management: the agent pages information in and out of its own memory tiers.", "fr": "Gestion de contexte virtuelle : l'agent fait entrer et sortir l'information de ses niveaux de mémoire."}
+   ],
+   "studies": [
+    {"title": "The components of agent memory", "authors": "Anthropic", "year": 2026, "url": "https://www.anthropic.com/engineering/components-of-agent-memory", "status": "verified", "en": "\"Dreaming\": agents reorganise memory by reflecting on logs; reports the evaluations used (vendor-internal).", "fr": "« Dreaming » : les agents réorganisent leur mémoire en relisant leurs journaux ; évaluations internes à l'éditeur."},
+    {"title": "Dreaming: Better memory for a more helpful ChatGPT", "authors": "OpenAI", "year": 2026, "url": "https://openai.com/index/chatgpt-memory-dreaming/", "status": "verified", "en": "A background process curates memories from chat history for freshness and relevance (vendor announcement).", "fr": "Un processus d'arrière-plan trie les souvenirs issus des conversations pour leur fraîcheur et leur pertinence (annonce de l'éditeur)."},
+    {"title": "Sleep-time Compute", "authors": "Letta", "year": 2025, "url": "https://www.letta.com/blog/sleep-time-compute/", "status": "verified", "en": "Product-side account: agents use idle time to rewrite their memory state.", "fr": "Côté produit : les agents utilisent leur temps d'inactivité pour réécrire leur état de mémoire."}
+   ]
+  },
+  "nhi": {
+   "founding": [
+    {"title": "OWASP Non-Human Identities Top 10 (2025)", "authors": "OWASP", "year": 2025, "url": "https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025/", "status": "verified", "en": "Ten risks for machine identities, from improper offboarding and secret leakage to long-lived secrets.", "fr": "Dix risques pour les identités machine, du mauvais retrait des accès à la fuite de secrets et aux secrets de longue durée."},
+    {"title": "SLSA v1.0: Supply-chain Levels for Software Artifacts", "authors": "OpenSSF", "year": 2023, "url": "https://slsa.dev/spec/v1.0/about", "status": "verified", "en": "A shared framework of levels and provenance to reason about supply-chain integrity.", "fr": "Un cadre commun de niveaux et de provenance pour raisonner sur l'intégrité de la chaîne d'approvisionnement."}
+   ],
+   "studies": [
+    {"title": "ToxicSkills: study of agent skills supply chain compromise", "authors": "Snyk", "year": 2026, "url": "https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/", "status": "verified", "en": "Prompt injection found in 36% of the agent skills studied, and 1,467 malicious payloads (vendor study).", "fr": "Injection de prompt dans 36 % des skills d'agents étudiés, et 1 467 charges malveillantes (étude d'un éditeur)."},
+    {"title": "The State of Secrets Sprawl 2026", "authors": "GitGuardian", "year": 2026, "url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026", "status": "verified", "note": "Landing page read; figures sit in the gated report and are not quoted here.", "en": "Annual measurement of leaked credentials in public and internal code (vendor report, figures gated).", "fr": "Mesure annuelle des identifiants exposés dans le code public et interne (rapport d'un éditeur, chiffres sous formulaire)."}
+   ]
+  },
+  "finops": {
+   "founding": [
+    {"title": "FinOps for AI Overview", "authors": "FinOps Foundation", "year": 2025, "url": "https://www.finops.org/wg/finops-for-ai-overview/", "status": "verified", "en": "AI is core FinOps work: most of the practice carries over; tokens, volatile pricing and new stakeholders change.", "fr": "L'IA relève du FinOps : l'essentiel de la pratique se transpose ; jetons, prix volatils et nouveaux acteurs changent."},
+    {"title": "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", "authors": "Chen, Zaharia, Zou", "year": 2023, "url": "https://arxiv.org/abs/2305.05176", "status": "verified", "en": "Model cascades and routing trade cost against quality: the cost/quality frontier as an engineering object.", "fr": "Cascades et routage de modèles arbitrent coût et qualité : la frontière coût/qualité devient un objet d'ingénierie."}
+   ],
+   "studies": [
+    {"title": "How StrongDM's AI team build serious software without even looking at the code", "authors": "Simon Willison", "year": 2026, "url": "https://simonwillison.net/2026/Feb/7/software-factory/", "status": "verified", "en": "A software factory spending $1,000 of tokens per engineer per day, with Willison's reservation on that budget.", "fr": "Une usine logicielle à 1 000 $ de jetons par ingénieur et par jour, avec la réserve de Willison sur ce budget."},
+    {"title": "2025: The State of Generative AI in the Enterprise", "authors": "Menlo Ventures", "year": 2025, "url": "https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/", "status": "verified", "note": "2025 edition read. The 2026 figure used elsewhere in the keynote material is secondary.", "en": "Enterprises spent $37B on generative AI in 2025, 3.2x the year before (investor's survey).", "fr": "Les entreprises ont dépensé 37 G$ en IA générative en 2025, 3,2 fois l'année précédente (enquête d'un investisseur)."}
+   ]
+  },
+  "platform": {
+   "founding": [
+    {"title": "CNCF Platforms White Paper", "authors": "CNCF TAG App Delivery", "year": 2023, "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/", "status": "verified", "en": "Defines the internal platform as a product: paved capabilities offered to application teams.", "fr": "Définit la plateforme interne comme un produit : des capacités balisées offertes aux équipes applicatives."},
+    {"title": "Score: workload specification", "authors": "Score (CNCF sandbox project)", "year": null, "url": "https://score.dev/", "status": "verified", "en": "A platform-agnostic workload spec: declare once what the workload needs, run it anywhere.", "fr": "Une spécification de workload indépendante de la plateforme : déclarer une fois le besoin, l'exécuter partout."}
+   ],
+   "studies": [
+    {"title": "The Missing Architecture for Agentic Software Development", "authors": "Bain & Company, Technology Report 2026", "year": 2026, "url": "https://www.bain.com/insights/the-missing-architecture-for-agentic-software-development-technology-report-2026/", "status": "verified", "en": "AI sped up coding and moved the bottleneck to review, governance and delivery.", "fr": "L'IA a accéléré le code et déplacé le goulot vers la revue, la gouvernance et la livraison."},
+    {"title": "State of AI-assisted Software Development 2025", "authors": "DORA (Google Cloud)", "year": 2025, "url": "https://dora.dev/research/2025/dora-report/", "status": "verified", "en": "AI acts as an amplifier of an organisation's existing strengths and weaknesses.", "fr": "L'IA agit comme un amplificateur des forces et des faiblesses existantes de l'organisation."}
+   ]
+  },
+  "agentready": {
+   "founding": [
+    {"title": "Introducing the Model Context Protocol", "authors": "Anthropic", "year": 2024, "url": "https://www.anthropic.com/news/model-context-protocol", "status": "verified", "en": "An open standard to connect assistants to the systems where data and tools live.", "fr": "Un standard ouvert pour relier les assistants aux systèmes où vivent données et outils."},
+    {"title": "Command Line Interface Guidelines", "authors": "Prasad, Firshman, Tashian, Parish", "year": 2020, "url": "https://clig.dev/", "status": "verified", "en": "Human-first CLI design rules; the baseline a CLI must now also meet for machine readers.", "fr": "Règles de conception de CLI pensées pour l'humain ; le socle qu'une CLI doit désormais tenir aussi pour des lecteurs machine."}
+   ],
+   "studies": [
+    {"title": "Writing effective tools for AI agents", "authors": "Anthropic", "year": 2025, "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "status": "verified", "en": "Field guidance: tools are contracts between deterministic systems and non-deterministic agents; evaluate them with agents.", "fr": "Conseils de terrain : un outil est un contrat entre un système déterministe et un agent qui ne l'est pas ; l'évaluer avec des agents."},
+    {"title": "Stack Overflow Developer Survey 2026", "authors": "Stack Overflow", "year": 2026, "url": "https://survey.stackoverflow.co/2026/", "status": "verified", "en": "Coding agents are mainstream among AI users; more than 87% report some level of trust in AI output.", "fr": "Les agents de code sont entrés dans l'usage courant ; plus de 87 % déclarent un certain niveau de confiance dans les sorties de l'IA."}
+   ]
+  },
+  "spec": {
+   "founding": [
+    {"title": "Documenting Architecture Decisions", "authors": "Michael Nygard", "year": 2011, "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions", "status": "verified", "en": "The architecture decision record: one short text per decision, with its context and consequences.", "fr": "L'ADR : un texte court par décision d'architecture, avec son contexte et ses conséquences."},
+    {"title": "OpenAPI Specification", "authors": "OpenAPI Initiative", "year": null, "url": "https://spec.openapis.org/oas/latest.html", "status": "verified", "en": "The machine-readable API contract behind design-first API development.", "fr": "Le contrat d'API lisible par la machine, base du développement d'API design-first."},
+    {"title": "Spec-driven development with AI: get started with a new open source toolkit", "authors": "GitHub (Spec Kit)", "year": 2025, "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/", "status": "verified", "en": "The spec becomes the source of truth that coding agents implement, check and refine.", "fr": "La spec devient la source de vérité que les agents de code implémentent, vérifient et affinent."}
+   ],
+   "studies": [
+    {"title": "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", "authors": "Birgitta Böckeler (martinfowler.com)", "year": 2025, "url": "https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html", "status": "verified", "en": "Hands-on comparison; separates spec-first, spec-anchored and spec-as-source.", "fr": "Comparaison à l'usage ; distingue spec-first, spec-anchored et spec-as-source."},
+    {"title": "Autonomie IA dans le cycle de dev", "authors": "Fabien Antoine (sent-tech.ca)", "year": 2026, "url": "https://www.sent-tech.ca/en/blog/ai-dev-autonomy/", "status": "secondary", "note": "The site is script-rendered and returned no text to a plain fetch on 2026-11-22; content taken from the earlier research notes.", "en": "Sessions can run autonomously from specification through CI, provided the human stays involved on the spec and the acceptance.", "fr": "Les sessions peuvent être autonomes de la spécification à la CI, à condition de rester impliqué sur la spec et la recette."}
+   ]
+  },
+  "craft": {
+   "founding": [
+    {"title": "Software Is Changing (Again)", "authors": "Andrej Karpathy (YC AI Startup School talk)", "year": 2025, "url": "https://www.youtube.com/watch?v=LCEmiRjPEtQ", "status": "secondary", "note": "Video page title read; the talk itself was not replayed for this slide.", "en": "Software 3.0 and the autonomy slider: humans keep the verify loop fast and hold the leash.", "fr": "Software 3.0 et le curseur d'autonomie : l'humain garde la boucle de vérification rapide et tient la laisse."}
+   ],
+   "studies": [
+    {"title": "The Half-Finished Redesign: How AI Reshapes Software Organizations", "authors": "Bain & Company, Technology Report 2026", "year": 2026, "url": "https://www.bain.com/insights/the-half-finished-redesign-how-ai-reshapes-software-organizations-technology-report-2026/", "status": "verified", "en": "People shift from doing the work to directing agents; the organisational redesign is under way but unfinished.", "fr": "Les personnes passent de faire le travail à diriger des agents ; la refonte des organisations est engagée, pas terminée."},
+    {"title": "AI at Work: Why Strategy Matters More Than Tools", "authors": "BCG", "year": 2026, "url": "https://www.bcg.com/publications/2026/ai-at-work-why-strategy-matters-more-than-tools", "status": "verified", "en": "Close to half or more spend more time reviewing and correcting AI output or managing and directing AI.", "fr": "Près de la moitié ou plus passent davantage de temps à relire et corriger l'IA, ou à la diriger."},
+    {"title": "Work AI Index 2026: botsitting, botshitting and the hidden human labor of AI at work", "authors": "Glean Work AI Institute", "year": 2026, "url": "https://www.glean.com/work-ai-institute/reports/work-ai-index", "status": "verified", "en": "Names \"botsitting\": the work needed to make AI usable (context, checking, reruns). Vendor study.", "fr": "Nomme le « botsitting » : le travail nécessaire pour rendre l'IA utilisable (contexte, vérification, relances). Étude d'un éditeur."}
+   ]
+  },
+  "product": {
+   "founding": [
+    {"title": "Product vs. Feature Teams", "authors": "Marty Cagan (SVPG)", "year": 2019, "url": "https://www.svpg.com/product-vs-feature-teams/", "status": "verified", "en": "Empowered product teams are given problems to solve and are accountable for outcomes, not output.", "fr": "Les équipes produit autonomes reçoivent des problèmes à résoudre et répondent du résultat, pas du volume livré."}
+   ],
+   "studies": [
+    {"title": "The state of AI (2026 edition)", "authors": "McKinsey / QuantumBlack", "year": 2026, "url": "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai", "status": "secondary", "note": "mckinsey.com answers 403 to scripted reading; figures come from the earlier research notes.", "en": "80% say they are more productive with AI; 37% see an effect on EBIT.", "fr": "80 % se disent plus productifs avec l'IA ; 37 % voient un effet sur l'EBIT."}
+   ]
+  },
+  "reliability": {
+   "founding": [
+    {"title": "How Complex Systems Fail", "authors": "Richard I. Cook", "year": 1998, "url": "https://how.complexsystems.fail/", "status": "verified", "en": "Eighteen short points: complex systems run in degraded mode, and failure needs several faults at once.", "fr": "Dix-huit points courts : les systèmes complexes tournent en mode dégradé, et la panne exige plusieurs défauts à la fois."},
+    {"title": "Site Reliability Engineering, ch. 3: Embracing Risk", "authors": "Google (Beyer, Jones, Petoff, Murphy, eds.)", "year": 2016, "url": "https://sre.google/sre-book/embracing-risk/", "status": "verified", "en": "Reliability is a managed risk: the error budget turns it into a shared decision rule.", "fr": "La fiabilité est un risque piloté : le budget d'erreur en fait une règle de décision partagée."}
+   ],
+   "studies": [
+    {"title": "AI Engineering Report 2026: The Acceleration Whiplash", "authors": "Faros AI", "year": 2026, "url": "https://www.faros.ai/research/ai-acceleration-whiplash", "status": "verified", "en": "PR size +51%, bugs per PR +28%, median review time 5x, incidents per PR 3x (vendor telemetry).", "fr": "Taille des PR +51 %, bogues par PR +28 %, temps de revue médian ×5, incidents par PR ×3 (télémétrie d'un éditeur)."},
+    {"title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity", "authors": "METR", "year": 2025, "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/", "status": "verified", "en": "Randomised trial: experienced developers were 19% slower with AI while believing they were faster.", "fr": "Essai randomisé : des développeurs expérimentés 19 % plus lents avec l'IA, en se croyant plus rapides."}
+   ]
+  },
+  "observe": {
+   "founding": [
+    {"title": "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure", "authors": "Sigelman, Barroso, Burrows et al. (Google)", "year": 2010, "url": "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/", "status": "verified", "en": "The paper behind distributed tracing: follow one request across every service it touches.", "fr": "L'article à l'origine du traçage distribué : suivre une requête à travers tous les services qu'elle touche."},
+    {"title": "OpenTelemetry semantic conventions for generative AI", "authors": "OpenTelemetry", "year": null, "url": "https://github.com/open-telemetry/semantic-conventions-genai", "status": "secondary", "note": "The opentelemetry.io page was read and says the conventions moved to this repository; the repository itself was not read.", "en": "Shared names for model calls, tool calls and agent spans, so that agent decisions become traceable.", "fr": "Des noms communs pour les appels de modèles, d'outils et les spans d'agents, afin de tracer les décisions des agents."}
+   ],
+   "studies": [
+    {"title": "Measuring Agents in Production", "authors": "Pan, Arabzadeh, Cogo et al.", "year": 2025, "url": "https://arxiv.org/abs/2512.04123", "status": "verified", "en": "Human judgment dominates the evaluation of production agents (74%), with LLM-as-a-judge as a complement.", "fr": "Le jugement humain domine l'évaluation des agents en production (74 %), le LLM-juge venant en complément."}
+   ]
+  },
+  "deterministic": {
+   "founding": [
+    {"title": "Decision Model and Notation (DMN)", "authors": "Object Management Group", "year": null, "url": "https://www.omg.org/dmn/", "status": "verified", "en": "A standard to model business decisions as explicit, auditable tables and rules.", "fr": "Un standard pour modéliser les décisions métier en tables et règles explicites, auditables."},
+    {"title": "Rete: A Fast Algorithm for the Many Pattern/Many Object Pattern Match Problem", "authors": "Charles L. Forgy, Artificial Intelligence 19(1)", "year": 1982, "url": "https://doi.org/10.1016/0004-3702(82)90020-0", "status": "secondary", "note": "Publisher page answers 403 to scripted reading; reference given from general knowledge of the field, not re-read.", "en": "The matching algorithm behind production rule engines.", "fr": "L'algorithme d'appariement à la base des moteurs de règles."}
+   ],
+   "studies": [
+    {"title": "De Age of Empires II aux taxis électriques (session /dev/mtl 2026)", "authors": "Hugues Lamy", "year": 2026, "url": "https://www.dev-mtl.ca/speaker/hugues-lamy", "status": "secondary", "note": "Session abstract from dev-mtl.ca data; the talk itself has not taken place yet.", "en": "Field report announced for today: a deterministic, traceable rule engine in production.", "fr": "Retour de terrain annoncé pour aujourd'hui : un moteur de règles déterministe et traçable en production."}
+   ]
+  },
+  "physical": {
+   "founding": [
+    {"title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control", "authors": "Brohan, Brown, Carbajal et al. (Google DeepMind)", "year": 2023, "url": "https://arxiv.org/abs/2307.15818", "status": "verified", "en": "Vision-language-action models: robot actions expressed as tokens, trained with web-scale data.", "fr": "Modèles vision-langage-action : les actions du robot exprimées en jetons, entraînées avec des données du web."}
+   ],
+   "studies": [
+    {"title": "Five Million Robots now Operate in Factories Globally", "authors": "International Federation of Robotics", "year": 2026, "url": "https://ifr.org/news/five-million-robots-now-operate-in-factories-globally/", "status": "verified", "en": "World Robotics 2026: five million industrial robots in operation worldwide.", "fr": "World Robotics 2026 : cinq millions de robots industriels en service dans le monde."},
+    {"title": "BMW Group Scales Virtual Factory", "authors": "BMW Group", "year": 2025, "url": "https://www.visit-bmwgroup.com/en/bmw-group-scales-virtual-factory/", "status": "verified", "en": "Collision checks for new models run in the virtual factory before the physical line changes (company figures).", "fr": "Les contrôles de collision des nouveaux modèles se font dans l'usine virtuelle avant de toucher la ligne (chiffres de l'entreprise)."},
+    {"title": "Reachy Mini: the open-source robot for today's and tomorrow's AI builders", "authors": "Wolf, Lapeyre (Hugging Face, Pollen Robotics)", "year": 2025, "url": "https://huggingface.co/blog/reachy-mini", "status": "verified", "en": "The open-source desktop robot used in today's graph-memory session.", "fr": "Le robot de bureau open source utilisé dans la session du jour sur la mémoire en graphe."}
+   ]
+  }
+ }
+}
