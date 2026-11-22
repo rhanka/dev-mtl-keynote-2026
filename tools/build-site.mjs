@@ -1,5 +1,7 @@
 // Builds the static site: node tools/build-site.mjs  ->  site/ (deck player + every built slide).
 // The chapter catalog is read from each slide's own `ready` message in a headless Chromium.
+// A slide is published under the file name given by its `file` in deck/deck-data.js (default `slides/<id>.html`),
+// taken from `slides/<id>/dist/`: `file: 'slides/usine-qa.html'` ships `slides/usine/dist/usine-qa.html` instead of `usine.html`.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), out = path.join(root, 'site');
 const deckSrc = fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'); const win = {}; new Function('window', deckSrc)(win); const D = win.DECK;
@@ -10,11 +12,11 @@ fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 's
 for (const f of ['index.html', 'deck.css', 'deck.js', 'deck-data.js']) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); const cat = {};
 for (const id of D.order) {
-  const src = path.join(root, 'slides', id, 'dist', id + '.html'); if (!fs.existsSync(src)) { console.log('skip (not built):', id); continue; }
-  fs.copyFileSync(src, path.join(out, 'slides', id + '.html'));
+  const name = path.basename((D.slides[id] || {}).file || id + '.html'), src = path.join(root, 'slides', id, 'dist', name); if (!fs.existsSync(src)) { console.log('skip (not built):', id, name); continue; }
+  fs.copyFileSync(src, path.join(out, 'slides', name));
   const media = path.join(root, 'slides', id, 'dist', 'media'); if (fs.existsSync(media)) fs.cpSync(media, path.join(out, 'slides', 'media'), { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const host = path.join(out, '.probe.html'); fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + id + '.html"></iframe>');
+  const host = path.join(out, '.probe.html'); fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + name + '"></iframe>');
   await page.goto('file://' + host); const r = await page.evaluate(() => Promise.race([window.__r, new Promise((ok) => setTimeout(() => ok(null), 20000))])); fs.rmSync(host); await page.close();
   if (!r) throw new Error('no ready message from ' + id);
   cat[id] = { views: r.views.map(String), sequence: r.sequence.map(String), labels: r.labels || {} };
