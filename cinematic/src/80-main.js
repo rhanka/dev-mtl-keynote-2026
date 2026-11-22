@@ -1,0 +1,296 @@
+// "Mode cinématique": controller. One instance per page, created by loader.js on the first request.
+const STR = {
+  fr: { help: 'ZQSD / WASD se déplacer · glisser : orbite · molette : distance · F vol libre · T visite · H heure · Échap retour', tag: 'mode cinématique', synth: 'avatar de synthèse', fly: 'vol libre', tour: 'visite', lost: 'Mode cinématique interrompu (contexte graphique perdu).', slow: 'Mode cinématique indisponible sur cette machine (GPU insuffisant).', golden: 'heure dorée', blue: 'heure bleue', night: 'nuit' },
+  en: { help: 'WASD move · drag: orbit · wheel: distance · F free flight · T tour · H time of day · Esc back', tag: 'cinematic mode', synth: 'synthetic avatar', fly: 'free flight', tour: 'tour', lost: 'Cinematic mode interrupted (graphics context lost).', slow: 'Cinematic mode is not available on this machine (not enough GPU).', golden: 'golden hour', blue: 'blue hour', night: 'night' }
+};
+const CSS = `
+.cine-root{position:fixed;inset:0;z-index:3;display:none;outline:none;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;font-family:${FONT}}
+.cine-root.is-drag{cursor:grabbing}
+.cine-root canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine-labels{position:absolute;inset:0;pointer-events:none}
+.cine-label{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-size:clamp(13px,1.25vw,24px);font-weight:560;letter-spacing:.04em;padding:.28em .7em .3em;background:rgba(8,10,22,.56);border-left:3px solid rgba(255,255,255,.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.5);will-change:transform,opacity}
+.cine-label::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:22px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0))}
+.cine-label.is-zone{font-size:clamp(14px,1.45vw,28px);font-weight:640}
+.cine-label.is-accent{border-left-color:#e87432;color:#ffd9c2}
+.cine-hud{position:absolute;left:1.2vw;bottom:1.1vw;color:rgba(255,255,255,.82);font-size:clamp(11px,.85vw,15px);letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;line-height:1.5}
+.cine-hud b{font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:#fff}
+.cine-hud .cine-help{opacity:0;transition:opacity .6s}.cine-hud.is-help .cine-help{opacity:.9}
+.cine-stats{position:absolute;right:1vw;top:1vw;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:6px 9px;white-space:pre;display:none;pointer-events:none}
+.cine-toast{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:20;background:rgba(11,13,50,.94);color:#fff;font:15px/1.4 ${FONT};padding:10px 18px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .3s}
+.cine-toast.is-on{opacity:1}
+@media (prefers-reduced-motion:reduce){.cine-hud .cine-help,.cine-toast{transition:none}}`;
+const PRESETS = {
+  factory: { avatar: [27, 13], yaw: -0.25, heading: 140, pitch: 6, dist: 23, shoulder: 7.5, lift: 7, fov: 46, day: 'golden' },
+  y27: { avatar: [6, 46], yaw: -2.4, heading: 128, pitch: 8, dist: 26, shoulder: 8, lift: 6.8, fov: 42, day: 'blue' },
+  stage: { avatar: [58, 127], yaw: -1.86, heading: 90, pitch: -3, dist: 38, shoulder: -19, lift: 14, fov: 42, day: 'blue' }
+};
+const STAGE_DAY = { bio: 'golden', connaissance: 'blue', decision: 'night', delegation: 'blue', journee: 'golden' };
+
+function createCinematic(opts) {
+  opts = opts || {};
+  const reduced = opts.reduced != null ? opts.reduced : (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const C = { active: false, tx: 0, dir: 0, mode: null, slide: null, view: null, lang: opts.lang || 'fr', quality: null, lost: false, dead: false };
+  // ---------- DOM ----------
+  if (!document.getElementById('cine-style')) { const st = document.createElement('style'); st.id = 'cine-style'; st.textContent = CSS; document.head.appendChild(st); }
+  const root = document.createElement('div'); root.className = 'cine-root'; root.tabIndex = -1; root.setAttribute('role', 'application'); root.setAttribute('aria-label', 'Mode cinématique');
+  const canvas = document.createElement('canvas'); root.appendChild(canvas);
+  const hud = document.createElement('div'); hud.className = 'cine-hud'; const stats = document.createElement('div'); stats.className = 'cine-stats';
+  (opts.host || document.body).appendChild(root);
+  // ---------- renderer ----------
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !opts.force }); }
+  catch (e) { root.remove(); const er = new Error('no WebGL2 context'); er.unavailable = true; throw er; }
+  const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'unknown';
+  const soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu), hdr = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  if ((soft && !opts.force) || !hdr) { renderer.dispose(); root.remove(); const er = new Error(soft ? 'software renderer: ' + gpu : 'no float render target'); er.unavailable = true; throw er; }
+  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+  const post = makePost(renderer), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.6, 6000);
+  C.quality = opts.quality && QUALITY[opts.quality] ? opts.quality : (soft ? 'low' : 'high');
+  // ---------- world ----------
+  const sky = makeSky(); scene.add(sky); const envScene = new THREE.Scene(), sky2 = makeSky(); envScene.add(sky2);
+  const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
+  const env = makeEnv(post, C.quality); scene.add(env.group);
+  const stage = makeStage(); scene.add(stage.group); stage.attach(opts.stageEl || null);
+  const kit = makeFactoryKit(post), factory = new THREE.Group(); scene.add(factory);
+  const key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = true; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.35; key.shadow.radius = 2.5;
+  const sc = key.shadow.camera; sc.left = -120; sc.right = 130; sc.top = 100; sc.bottom = -80; sc.near = 20; sc.far = 800; scene.add(key, key.target);
+  const hallLights = [[-4, 21, 6], [28, 21, 0], [52, 21, 6]].map((p) => { const l = new THREE.PointLight(0xffd6a6, 0, 110, 1.7); l.position.set(p[0], p[1], p[2]); scene.add(l); return l; });
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x555555, 0.0); scene.add(hemi);
+  const avatar = makeAvatar(function () { dirty = true; }, opts.avatar || null); scene.add(avatar.root);
+  const labels = makeLabels(root); root.appendChild(hud); root.appendChild(stats);
+
+  // ---------- factory parts driven by the slide's own layout ----------
+  const parts = {}; let viewParts = null, signText = '';
+  function setFactoryView(id, instant) {
+    const v = LAYOUT.views[id]; viewParts = v.parts;
+    Object.keys(v.parts).forEach(function (pid) {
+      const st = v.parts[pid]; let p = parts[pid];
+      if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5 }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
+      const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s; p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, o: 1 };
+      if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
+      if (instant) { p.o = 1; p.obj.visible = true; }
+    });
+    Object.keys(parts).forEach(function (pid) { if (!v.parts[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
+    const sign = v.labels.filter((l) => l.cls === 'sign')[0] || { text: LAYOUT.views.y26.labels[0].text }; C.signLabel = sign.text; drawSign();
+    labels.set(v.labels, function (pid) { return parts[pid] ? parts[pid].obj : null; });
+  }
+  function drawSign() { const t = C.signLabel ? (C.signLabel[C.lang] || C.signLabel.fr) : ''; if (t !== signText && kit.texts.sign) { signText = t; kit.texts.sign.set(t); } }
+  function stepParts(dt, t) {
+    for (const pid in parts) {
+      const p = parts[pid], to = p.to; if (!to) continue; p.o = damp(p.o, to.o, 5, dt); if (Math.abs(p.o - to.o) < 0.004) p.o = to.o;
+      const vis = p.o > 0.02; if (p.obj.visible !== vis) p.obj.visible = vis; if (!vis) continue;
+      const k = 1 - Math.exp(-4.5 * dt), o = p.obj;
+      if (to.loop) { const L = to.loop, a = (L[3] + t * L[4]) * TAU; o.position.set(L[0] + Math.cos(a) * 19.2 * L[2], 4.05 * L[2], L[1] + Math.sin(a) * 7.2 * L[2]); o.rotation.y = -a; }
+      else { o.position.x += (to.p[0] - o.position.x) * k; o.position.y += (to.p[1] - o.position.y) * k; o.position.z += (to.p[2] - o.position.z) * k; let dr = to.r - o.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.rotation.y += dr * k; }
+      for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k; const e = 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e);
+    }
+  }
+
+  // ---------- day parts ----------
+  let day = dayMix(DAYPARTS.golden, DAYPARTS.golden, 0), dayFrom = day, dayTo = DAYPARTS.golden, dayK = 1, dayName = 'golden', envAge = 99, dayOverride = null;
+  const sunDir = V3(1, 0, 0), keyDir = V3(0, 1, 0), moonDir = V3(-0.42, 0.78, 0.46).normalize();
+  function setDay(name, instant) { if (name === dayName && !instant) return; dayName = name; dayFrom = day; dayTo = DAYPARTS[name]; dayK = instant || reduced ? 1 : 0; envAge = 99; hudText(); if (dayK === 1) { day = dayMix(dayTo, dayTo, 0); } }
+  function applyDay(dt) {
+    if (dayK < 1) { dayK = Math.min(1, dayK + dt / 4.5); day = dayMix(dayFrom, dayTo, smooth(dayK)); envAge += dt; } else if (envAge < 90) envAge = 98; // one last refresh below
+    const el = day.sunEl * DEG, az = day.sunAz * DEG; sunDir.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+    const up = smooth((day.sunEl + 5) / 7); ATM.uSunDir.value.copy(sunDir); ATM.uSunCol.value.setRGB(1.0, 0.56, 0.26).multiplyScalar(3.2 * up);
+    ATM.uZen.value.fromArray(day.zen); ATM.uHor.value.fromArray(day.hor); ATM.uGlow.value.fromArray(day.glow); ATM.uCloud.value.fromArray(day.cloud); ATM.uStars.value = day.stars; ATM.uFogCol.value.fromArray(day.fog); ATM.uFogD.value = day.fogD; ATM.uCity.value = day.city; ATM.uLamps.value = day.lamps;
+    keyDir.copy(day.sunEl > 1 ? sunDir : moonDir); key.color.fromArray(day.sun); key.intensity = day.sunK * smooth(Math.abs(day.sunEl - 1) / 2.5);
+    key.target.position.set(20, 0, 0); key.position.copy(keyDir).multiplyScalar(380).add(key.target.position);
+    scene.environmentIntensity = day.amb; hallLights.forEach((l) => { l.intensity = 360 * Math.max(0.12, day.lamps); });
+    kit.lampMats.forEach((m) => { m[0].emissiveIntensity = m[1] * (0.35 + day.lamps); });
+    post.wet.value = 0.75;
+    if (envAge > 0.6 && !C.lost) { envAge = dayK < 1 ? 0 : -1e9; const old = envRT; ATM.uDisc.value = 0; envRT = pmrem.fromScene(envScene, 0, 1, 50); ATM.uDisc.value = 1; scene.environment = envRT.texture; if (old) old.dispose(); }
+  }
+
+  // ---------- camera ----------
+  const U = { pos: V3(0, 10, 40), target: V3(0, 6, 0), fov: 40 }, S0 = { pos: V3(0, 200, 400), target: V3(0, 0, 0), fov: 14 };
+  const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), tour: 0, tourT: 0, idle: 0 };
+  const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
+  const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
+  function preset() { return C.mode === 'stage' ? PRESETS.stage : (C.view === 'y27' ? PRESETS.y27 : PRESETS.factory); }
+  function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
+  function slideCam(out, W, H) {
+    const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
+    if (C.mode === 'stage') { const f = stage.fillCam(30); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
+    else { const c = (LAYOUT.views[C.view] || LAYOUT.views.y26).cam, dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
+    out.fov = 2 * Math.atan(Math.tan(out.fov * DEG / 2) * k) / DEG;
+  }
+  const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35], [-13.5, -0.5, 3.5, 17], [10.5, 17, -22.6, -17.5], [44.5, 47.5, 13.5, 16.5], [6.5, 17.5, 16, 18.5], [100, 122, 44, 156]];
+  function blocked(x, z) {
+    if (x < -240 || x > 118 || z < -300 || z > 300) return true;
+    for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return C.mode === 'factory' || i === 9; }
+    if (C.mode === 'factory' && parts.conveyor && parts.conveyor.o > 0.5) { const c = parts.conveyor.obj.position, s = parts.conveyor.s[0], dx = (x - c.x) / (23.6 * s), dz = (z - c.z) / (11.6 * s); if (dx * dx + dz * dz < 1) return true; }
+    return false;
+  }
+  function userCam(dt, t) {
+    const fx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), fz = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), run = keys.ShiftLeft || keys.ShiftRight;
+    L.set(Math.sin(cam.heading) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(cam.heading) * Math.cos(cam.pitch)); Rt.set(-Math.cos(cam.heading), 0, Math.sin(cam.heading));
+    if (cam.mode === 'fly') {
+      const sp = (run ? 90 : 34) * dt, uy = (keys.KeyE ? 1 : 0) - (keys.KeyC ? 1 : 0); cam.flyPos.addScaledVector(L, fz * sp).addScaledVector(Rt, fx * sp); cam.flyPos.y = clamp(cam.flyPos.y + uy * sp, 1.2, 400);
+      U.pos.copy(cam.flyPos); U.target.copy(cam.flyPos).addScaledVector(L, 40); U.fov = cam.fov; av.moving = 0; return;
+    }
+    if (cam.mode === 'tour') {
+      const st = labels.items; if (!st.length || C.mode !== 'factory') { cam.mode = 'follow'; hudText(); return; }
+      cam.tourT += dt; if (cam.tourT > 6.5) { cam.tourT = 0; cam.tour = (cam.tour + 1) % st.length; }
+      const it = st[cam.tour % st.length]; tA.set(it.l.at[0], it.l.at[1], it.l.at[2]); it.o.localToWorld(tA);
+      tB.set(26, 9, 44).sub(tA).setY(0).normalize(); tC.copy(tA).addScaledVector(tB, 30); tC.y = Math.max(7, tA.y + 4); tC.x += Math.sin(t * 0.25) * (reduced ? 0 : 2.5);
+      const k = reduced ? 1 : 1 - Math.exp(-1.6 * dt); U.pos.lerp(tC, k); U.target.lerp(tA, k); U.fov = cam.fov; av.moving = 0;
+      avatar.look.copy(tA).sub(avatar.root.position); return;
+    }
+    // third person: the avatar moves relative to where the camera looks
+    const mv = Math.hypot(fx, fz);
+    if (mv > 0) {
+      const sp = (run ? 30 : 14) * dt / mv, dx = (Math.sin(cam.heading) * fz + Rt.x * fx) * sp, dz = (Math.cos(cam.heading) * fz + Rt.z * fx) * sp;
+      if (!blocked(av.x + dx, av.z + dz)) { av.x += dx; av.z += dz; } else if (!blocked(av.x + dx, av.z)) av.x += dx; else if (!blocked(av.x, av.z + dz)) av.z += dz;
+      av.yawTo = Math.atan2(dx, dz); cam.idle = 0; avatar.speed = run ? 30 : 14;
+      cam.shoulder = damp(cam.shoulder, C.mode === 'stage' ? 5 : cam.shoulder, 1.5, dt); if (C.mode === 'stage') { cam.dist = damp(cam.dist, 30, 1.2, dt); cam.lift = damp(cam.lift, 7.5, 1.2, dt); cam.pitch = damp(cam.pitch, 4 * DEG, 1.2, dt); }
+    } else cam.idle += dt;
+    av.moving = damp(av.moving, mv > 0 ? 1 : 0, 9, dt);
+    let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-9 * dt));
+    const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
+    const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
+    tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist); if (tB.y < 1.4) tB.y = 1.4;
+    const k = reduced ? 1 : 1 - Math.exp(-7 * dt); U.pos.lerp(tB, k); U.target.lerp(tA, k); U.fov = cam.fov;
+    avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8);
+  }
+  const oS = V3(0, 0, 0), oU = V3(0, 0, 0), qS = new THREE.Quaternion(), qU = new THREE.Quaternion(), zAx = V3(0, 0, 1);
+  function blendCam(k, W, H) {
+    slideCam(S0, W, H);
+    oS.copy(S0.pos).sub(S0.target); oU.copy(U.pos).sub(U.target); const lS = oS.length(), lU = oU.length();
+    qS.setFromUnitVectors(zAx, oS.normalize()); qU.setFromUnitVectors(zAx, oU.normalize()); qS.slerp(qU, k);
+    const len = Math.exp(lerp(Math.log(lS), Math.log(lU), k)); tA.copy(S0.target).lerp(U.target, k);
+    camera.position.copy(zAx).applyQuaternion(qS).multiplyScalar(len).add(tA); camera.up.set(0, 1, 0); camera.lookAt(tA);
+    camera.fov = lerp(S0.fov, U.fov, k); camera.aspect = W / H; camera.near = clamp(len * 0.04, 0.6, 30); camera.far = 6000; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+  }
+
+  // ---------- chapter ----------
+  let pendingMode = null, dip = 0, slidePaused = false;
+  function modeFor(slide, view) { const v = slide === 'usine' && LAYOUT.views[view]; return v && v.parts.block ? 'factory' : 'stage'; }
+  function applyChapter(instant) {
+    const m = modeFor(C.slide, C.view), changed = m !== C.mode || (m === 'factory' && (C.view === 'y27') !== (C.lastView === 'y27'));
+    C.mode = m; C.lastView = C.view;
+    if (m === 'factory') setFactoryView(C.view, instant || changed); else if (!Object.keys(parts).length) setFactoryView('y26', true);
+    if (changed || instant) applyPreset();
+    if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : preset().day, instant && C.tx === 0);
+    if (m === 'stage') labels.set([], () => null);
+  }
+  C.setChapter = function (slide, view) {
+    if (slide === C.slide && view === C.view) return; const before = C.mode; C.slide = slide; C.view = view;
+    if (!C.active && C.tx === 0) return;
+    const m = modeFor(slide, view), hard = m !== before || (m === 'factory' && (view === 'y27') !== (C.lastView === 'y27'));
+    if (hard && !reduced) { pendingMode = true; if (dip === 0) dip = 0.001; } else applyChapter(false);
+    kick();
+  };
+  C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); drawSign(); hudText(); kick(); };
+  function hudText() { const s = STR[C.lang]; hud.innerHTML = '<b>' + s.tag + '</b> · ' + s[dayName] + (cam.mode !== 'follow' ? ' · ' + s[cam.mode] : '') + ' · ' + s.synth + '<br><span class="cine-help">' + s.help + '</span>'; }
+  let helpT = 0; function showHelp() { hud.classList.add('is-help'); clearTimeout(helpT); helpT = setTimeout(function () { hud.classList.remove('is-help'); }, 6000); }
+
+  // ---------- size, quality ----------
+  let W = 2, H = 2;
+  function resize() { W = Math.max(2, root.clientWidth || window.innerWidth); H = Math.max(2, root.clientHeight || window.innerHeight); renderer.setSize(W, H, false); post.resize(W, H, QUALITY[C.quality]); dirty = true; }
+  C.setQuality = function (q) { if (!QUALITY[q]) return; C.quality = q; const s = QUALITY[q].shadow; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } resize(); fpsWin = []; };
+  key.shadow.mapSize.set(QUALITY[C.quality].shadow, QUALITY[C.quality].shadow);
+
+  // ---------- loop ----------
+  let raf = 0, last = 0, time = 0, dirty = true, fps = 60, fpsWin = [], slowWins = 0, frames = 0, statsOn = false, disposeT = 0;
+  const ENTER = 3.6, EXIT = 2.0; let warm = 3; // first frames compile the shaders and upload the textures: the transition clock starts after them
+  function kick() { if (!raf && !C.dead && !C.lost) { last = 0; raf = requestAnimationFrame(frame); } }
+  function frame() {
+    const now = performance.now(); raf = 0; if (C.dead || C.lost) return;
+    const rawDt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; const dt = rawDt; if (!reduced) time += dt; frames++;
+    // transition scalar
+    if (warm > 0) { warm--; } else if (C.dir) { C.tx = clamp(C.tx + C.dir * dt / (reduced ? 0.35 : (C.dir > 0 ? ENTER : EXIT)), 0, 1); if (C.tx === 1 && C.dir > 0) C.dir = 0; if (C.tx === 0 && C.dir < 0) { hide(); return; } }
+    const tx = C.tx, fac = C.mode === 'factory', fade = warm > 0 ? 0 : reduced ? tx : smooth(tx / 0.1), ink = fac && !reduced ? 1 - smooth((tx - 0.1) / 0.32) : 0, camK = reduced ? 1 : smooth((tx - 0.36) / 0.64);
+    // chapter switch through a short dip to black
+    let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
+    applyDay(dt); ATM.uTime.value = time;
+    stepParts(dt, time); for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
+    if (kit.hall) kit.hall.visible = ink < 0.5;
+    userCam(dt, time);
+    avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
+    blendCam(camK, W, H);
+    sky.scale.setScalar(1); sky.position.copy(camera.position);
+    env.update(time, camera, day, H, fac ? 1 : camK);
+    const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
+    // the slide under an opaque factory picture does not need to draw
+    const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
+    labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, cam.mode === 'tour' ? 3 : 7, avatar.root.position);
+    post.ink = ink; post.focus = cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : cam.mode === 'tour' ? camera.position.distanceTo(U.target) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? 1 : 0.55) * camK;
+    renderer.info.reset();
+    post.render(scene, camera, env.hideInMirror.concat(kit.mirrorHide), { expo: day.expo * dipK, fade: fade, tint: day.tint, rays: 0.3 * (1 - ink), still: reduced, refl: ink < 0.9 });
+    // frame rate watch: step the quality down, never up; give up below the lowest level
+    if (tx === 1 && dip === 0 && document.visibilityState === 'visible') {
+      fpsWin.push(rawDt); if (fpsWin.length >= 90) { const avg = fpsWin.reduce((a, b) => a + b, 0) / fpsWin.length; fps = 1 / avg; fpsWin = [];
+        if (!opts.fixedQuality) { if (fps < 42) slowWins++; else slowWins = 0; if (slowWins >= 2) { slowWins = 0; if (C.quality === 'high') C.setQuality('medium'); else if (C.quality === 'medium') C.setQuality('low'); else if (fps < 16 && !opts.force) { toast(STR[C.lang].slow); C.exit(); C.unavailable = true; } } } }
+    }
+    if (statsOn) stats.textContent = fps.toFixed(0) + ' fps · ' + C.quality + ' · ' + post.w + '×' + post.h + '\n' + renderer.info.render.calls + ' calls · ' + (renderer.info.render.triangles / 1000).toFixed(0) + 'k tris\n' + gpu.slice(0, 70) + '\n' + C.mode + ' ' + (C.slide || '') + '/' + (C.view || '') + ' ' + dayName;
+    dirty = false;
+    const moving = C.dir || dip > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow';
+    if (C.dir > 0 && C.tx === 0) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
+  }
+  function partsBusy() { for (const k in parts) { const p = parts[k]; if (p.to && Math.abs(p.o - p.to.o) > 0.004) return true; } return false; }
+  function keysDown() { for (const k in keys) if (keys[k]) return true; return false; }
+  let idleTimer = 0; function idleWait() { clearTimeout(idleTimer); idleTimer = setTimeout(function () { if (dirty) kick(); else idleWait(); }, 120); } // reduced motion: draw on demand only
+
+  // ---------- enter / exit ----------
+  function toast(text) { let t = document.querySelector('.cine-toast'); if (!t) { t = document.createElement('div'); t.className = 'cine-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = text; t.classList.add('is-on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('is-on'); }, 4200); }
+  C.toast = toast;
+  C.enter = function () {
+    if (C.dead || C.lost) return false; clearTimeout(disposeT);
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); C.mode = null; root.style.display = 'block'; resize(); applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
+  };
+  C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } kick(); if (opts.onChange) opts.onChange(false); };
+  C.toggle = function () { if (C.active) C.exit(); else C.enter(); return C.active; };
+  function hide() {
+    C.tx = 0; C.dir = 0; root.style.display = 'none'; stage.restoreStyle(); if (slidePaused && opts.send) { slidePaused = false; opts.send('resume'); }
+    try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(true); } catch (e) { /* optional */ }
+    if (opts.onHidden) opts.onHidden();
+    clearTimeout(disposeT); if (opts.releaseAfter !== 0) disposeT = setTimeout(function () { if (!C.active && C.tx === 0 && opts.onRelease) opts.onRelease(); }, (opts.releaseAfter || 120) * 1000);
+  }
+
+  // ---------- input ----------
+  function onKey(e) {
+    if (C.tx === 0) return; const down = e.type === 'keydown';
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^Key[WASDEC]$|^Shift/.test(e.code)) { keys[e.code] = down; if (down) { if (cam.mode === 'tour') { cam.mode = 'follow'; hudText(); } kick(); } e.stopPropagation(); if (/^Key/.test(e.code)) e.preventDefault(); return; }
+    if (!down || e.repeat) return; let used = true;
+    if (e.code === 'Escape') { const pn = document.getElementById('panel'); if (pn && !pn.hidden) return; C.exit(); }
+    else if (e.code === 'KeyF') { if (cam.mode === 'fly') cam.mode = 'follow'; else { cam.mode = 'fly'; cam.flyPos.copy(camera.position); } hudText(); }
+    else if (e.code === 'KeyT') { cam.mode = cam.mode === 'tour' ? 'follow' : 'tour'; cam.tour = 0; cam.tourT = 0; hudText(); }
+    else if (e.code === 'KeyH') { const o = ['golden', 'blue', 'night']; dayOverride = o[(o.indexOf(dayName) + 1) % 3]; setDay(dayOverride); hudText(); }
+    else if (e.code === 'KeyQ') { const o = ['high', 'medium', 'low']; opts.fixedQuality = true; C.setQuality(o[(o.indexOf(C.quality) + 1) % 3]); }
+    else if (e.code === 'KeyP') { statsOn = !statsOn; stats.style.display = statsOn ? 'block' : 'none'; }
+    else if (e.code === 'KeyR') { applyPreset(); }
+    else if (e.key === '?' || e.code === 'F1') showHelp();
+    else used = false;
+    if (used) { e.preventDefault(); e.stopPropagation(); kick(); dirty = true; }
+  }
+  let drag = null;
+  function onDown(e) { if (C.tx < 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); }
+  function onMove(e) { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.heading -= dx * 0.0042; cam.pitch = clamp(cam.pitch + dy * 0.0035, cam.mode === 'fly' ? -1.3 : -0.5, 1.3); cam.idle = 0; if (cam.mode === 'tour') { cam.mode = 'follow'; hudText(); } dirty = true; kick(); }
+  function onUp() { drag = null; root.classList.remove('is-drag'); }
+  function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; dirty = true; kick(); }
+  function onLost(e) { e.preventDefault(); C.lost = true; cancelAnimationFrame(raf); raf = 0; C.active = false; hide(); toast(STR[C.lang].lost); if (opts.onChange) opts.onChange(false); setTimeout(function () { if (opts.onRelease) opts.onRelease(); else C.destroy(); }, 0); } // a fresh instance (new context) is built at the next request
+  function onVis() { if (document.visibilityState === 'visible' && C.tx > 0) kick(); }
+  root.addEventListener('keydown', onKey); root.addEventListener('keyup', onKey); root.addEventListener('pointerdown', onDown); root.addEventListener('pointermove', onMove); root.addEventListener('pointerup', onUp); root.addEventListener('pointercancel', onUp);
+  root.addEventListener('wheel', onWheel, { passive: false }); root.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });
+  canvas.addEventListener('webglcontextlost', onLost); window.addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
+
+  // ---------- presenter clock (docs/avatar-contract.md) ----------
+  C.presenter = function (m) { if (!m) return; if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
+  C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
+  C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: cam.mode, avatar: avatar.info, mapped: stage.shown, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
+  C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
+  C.destroy = function () {
+    if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
+    window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis);
+    labels.dispose(); disposeTree(scene); disposeTree(envScene); if (envRT) envRT.dispose(); pmrem.dispose(); post.dispose(); for (const k in SURF) { const s = SURF[k]; s.map.dispose(); s.normalMap.dispose(); s.roughnessMap.dispose(); delete SURF[k]; }
+    renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* ignore */ } root.remove();
+  };
+  resize(); applyDay(0);
+  return C;
+}
+window.__CinematicModule = { create: createCinematic, version: 1, views: Object.keys(LAYOUT.views).filter((v) => LAYOUT.views[v].parts.block), textVisemes: textVisemes };
