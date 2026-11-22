@@ -14,7 +14,7 @@ if (mode === 'views') {
   for (const lang of ['en', 'fr']) {
     const p = await open(FILE + '?motion=reduce#lang=' + lang);
     const views = only.length ? only : await p.eval('DecisionSlide.views');
-    for (const v of views) { await p.eval(`DecisionSlide.go(${JSON.stringify(v)}, true)`); await p.sleep(1600); await p.shot(out(`view-${lang}-${v}`)); const ov = await p.eval(OVERLAP); if (ov) console.log('OVERLAP', lang, v, ov); }
+    for (const v of views) { await p.eval(`DecisionSlide.go(${JSON.stringify(v)}, true)`); await p.sleep(1600); await p.shot(out(`view-${lang}-${v}`)); if (v === 'decide') { await p.eval('DecisionSlide.next()'); await p.sleep(900); await p.shot(out(`view-${lang}-decide-ticked`)); if ((await p.eval('JSON.stringify(DecisionSlide.state())')).indexOf('"sub":1') < 0) console.log('SUB-STEP not applied'); } const ov = await p.eval(OVERLAP); if (ov) console.log('OVERLAP', lang, v, ov); }
     report(p, 'views ' + lang); await p.close();
   }
 }
@@ -106,7 +106,7 @@ if (mode === 'clip') {
   for (const [name, url] of [['file-webm', FILE + '?clip=media/test-clip.webm&from=2&to=6&intro=0'], ['http-webm', HTTP + '?clip=media/test-clip.webm&from=2&to=6&intro=0'], ['file-gif', FILE + '?clip=media/test-clip.gif&intro=0'], ['file-missing', FILE + '?clip=media/none.webm&intro=0'], ['file-webm-intro-fr', FILE + '?clip=media/test-clip.webm&from=2&to=6#lang=fr']]) {
     const p = await open(url); const times = [];
     for (let i = 0; i < 6; i++) { await p.sleep(1000); times.push(+(await p.eval('DecisionSlide.clipTime()')).toFixed(1)); if (i === 1 || i === 4) await p.shot(out(`clip-${name}-${i}`)); }
-    const st = JSON.parse(await p.eval('JSON.stringify({s: DecisionSlide.stats(), on: document.querySelector(".dc-clip").classList.contains("is-on"), bubble: document.querySelector(".dc-bubble").classList.contains("is-on") ? document.querySelector(".dc-bubble").textContent : null, gag: !!DecisionSlide.engine.byId.gdesk.obj.visible, log: window.__decisionLog.filter(function(m){return m.type==="clip-error"}).length})'));
+    const st = JSON.parse(await p.eval('JSON.stringify({s: DecisionSlide.stats(), on: document.querySelector(".dc-clip").classList.contains("is-on"), bubble: document.querySelector(".dc-bubble").classList.contains("is-on") ? document.querySelector(".dc-bubble").textContent : null, gag: !!DecisionSlide.engine.byId.ganchor.obj.visible, log: window.__decisionLog.filter(function(m){return m.type==="clip-error"}).length})'));
     await p.eval("DecisionSlide.go('decide')"); await p.sleep(1700); const off = await p.eval('JSON.stringify({on: document.querySelector(".dc-clip").classList.contains("is-on"), paused: (document.querySelector(".dc-clip video")||{paused:true}).paused})');
     console.log(name, 'clip seconds since start:', times.join(' '), '| clip', st.s.clip, 'shown', st.on, 'bubble', JSON.stringify(st.bubble), 'gag drawn', st.gag, 'clip-error', st.log, '| after leaving the chapter', off, '| console', JSON.stringify(p.errors.splice(0)));
     await p.close();

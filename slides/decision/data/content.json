@@ -60,7 +60,7 @@
       "fr": "Choisir à l'aveugle"
     },
     "decide": {
-      "en": "Decide: the question, asked then presented",
+      "en": "Decide: the question, as asked then as presented",
       "fr": "Décider : la question, posée puis présentée"
     },
     "arch": {
@@ -141,10 +141,6 @@
       "en": "Illustration",
       "fr": "Illustration"
     },
-    "st.placeholder": {
-      "en": "Placeholder example",
-      "fr": "Exemple provisoire"
-    },
     "st.redrawn": {
       "en": "Redrawn example",
       "fr": "Exemple redessiné"
@@ -194,36 +190,32 @@
       "fr": "Résultat jeté"
     },
     "b.ai.k": {
-      "en": "As the AI asks it",
-      "fr": "Telle que l'IA la pose"
+      "en": "As the AI asked it · verbatim, hashes shortened",
+      "fr": "Telle que l’IA l’a posée · mot pour mot, empreintes abrégées"
     },
     "b.ai.text": {
-      "en": "Before I proceed: given the PreCompact hook ceiling, do you want (a) hook-only handoff injection at compaction time, (b) per-adapter tool-result rewriting with early thresholds and per-request context rebuild, no respawn, or (c) full short-context mode with session respawn on the graph view at threshold, accepting a TUI reset on every relaunch? Note that (c) is gated on the proof step of question 9; blast radius: six adapters, prompt-cache invalidation, shadow-model drift on pinned requests. Default if you do not answer: (b).",
-      "fr": "Avant de continuer : vu le plafond du hook PreCompact, voulez-vous (a) une injection de relève par hook seul au moment du compactage, (b) une réécriture des tool-results par adaptateur avec seuils anticipés et reconstruction du contexte à chaque requête, sans respawn, ou (c) un mode short-context complet avec respawn de session sur la vue du graphe au seuil, en acceptant un reset de la TUI à chaque relance ? Notez que (c) dépend de l'étape de preuve de la question 9 ; blast radius : six adaptateurs, invalidation du prompt-cache, dérive du shadow-model sur les requêtes épinglées. Par défaut sans réponse : (b)."
+      "en": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. La révision 12 du plan pages est SOLID en seconde revue Carbon. Elle cite chaque règle WET-2.1 utilisée et accepte explicitement la synchro d’état et les quotas de la r11 (clauses 18-19, §7.2, plafond cat.snapshot). Je viens de recalculer moi-même les deux empreintes à l’identique : §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) — J’inscris les deux empreintes et votre acceptation dans Track. Je commite les specs pages r12 et remote dans une PR docs, je débloque (g) dans RM-0, puis je lance RM-C et RM-E côté libs. h-cond reçoit le wet2TextHash réel.\n2  Pas encore — Le verrou (g) reste fermé : RM-E et le gel de RM-C attendent.\n    Autre chose\n    Passer",
+      "fr": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. La révision 12 du plan pages est SOLID en seconde revue Carbon. Elle cite chaque règle WET-2.1 utilisée et accepte explicitement la synchro d’état et les quotas de la r11 (clauses 18-19, §7.2, plafond cat.snapshot). Je viens de recalculer moi-même les deux empreintes à l’identique : §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) — J’inscris les deux empreintes et votre acceptation dans Track. Je commite les specs pages r12 et remote dans une PR docs, je débloque (g) dans RM-0, puis je lance RM-C et RM-E côté libs. h-cond reçoit le wet2TextHash réel.\n2  Pas encore — Le verrou (g) reste fermé : RM-E et le gel de RM-C attendent.\n    Autre chose\n    Passer"
     },
     "b.ok.k": {
-      "en": "The same question, presented",
-      "fr": "La même question, présentée"
+      "en": "What the decision meant · speaker’s reading",
+      "fr": "Ce que la décision voulait dire · lecture de l’orateur"
     },
     "b.q": {
-      "en": "In the other tools, how far do we go?",
-      "fr": "Dans les autres outils, jusqu'où va-t-on ?"
+      "en": "Do you accept re-enrolling with two-factor authentication every 8 hours for your own remote control?",
+      "fr": "Acceptes-tu de te ré-enrôler en double authentification toutes les 8 h pour ton propre remote control ?"
     },
     "b.oa": {
-      "en": "Only when the tool compacts",
-      "fr": "Seulement quand l'outil compacte"
+      "en": "Yes, every 8 hours",
+      "fr": "Oui, toutes les 8 h"
     },
     "b.ob": {
-      "en": "As far as each tool allows",
-      "fr": "Aussi loin que chaque outil le permet"
+      "en": "No, once per device",
+      "fr": "Non, une fois par appareil"
     },
     "b.oc": {
-      "en": "Everywhere: restart on the graph",
-      "fr": "Partout : relancer sur le graphe"
-    },
-    "b.reco": {
-      "en": "recommended",
-      "fr": "recommandée"
+      "en": "Another duration",
+      "fr": "Une autre durée"
     },
     "b.time.k": {
       "en": "Time",
@@ -287,7 +279,7 @@
     },
     "c.session": {
       "en": "Another session",
-      "fr": "Une autre session"
+      "fr": "Autre session"
     },
     "c.session.s": {
       "en": "same state",
@@ -338,8 +330,8 @@
       "fr": "Le plan"
     },
     "ui.hint": {
-      "en": "→ next · click a chapter or a keyword · I: about · M: zoom on the diagram · L: language",
-      "fr": "→ suivant · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · L : langue"
+      "en": "→ next (in Decide: tick, then next) · click a chapter or a keyword · I: about · M: zoom on the diagram · L: language",
+      "fr": "→ suivant (dans Décider : cocher, puis suivant) · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · L : langue"
     },
     "ui.nowebgl": {
       "en": "WebGL not available: simplified rendering",
@@ -364,6 +356,50 @@
     "ui.abstract": {
       "en": "The question of the keynote",
       "fr": "La question de la keynote"
+    },
+    "b.oa.s": {
+      "en": "I enter my second factor several times a day.",
+      "fr": "Je ressaisis mon second facteur plusieurs fois par jour."
+    },
+    "b.ob.s": {
+      "en": "Like the original tool, which does not require it.",
+      "fr": "Comme l’outil d’origine, qui ne le demande pas."
+    },
+    "b.oc.s": {
+      "en": "To be set: a day, a week…",
+      "fr": "À fixer : un jour, une semaine…"
+    },
+    "q.phone": {
+      "en": "Phone",
+      "fr": "Téléphone"
+    },
+    "q.remote": {
+      "en": "Remote control",
+      "fr": "Remote control"
+    },
+    "q.session": {
+      "en": "Agent session",
+      "fr": "Session d’agent"
+    },
+    "q.2fa": {
+      "en": "2FA",
+      "fr": "2FA"
+    },
+    "q.8h": {
+      "en": "again every 8 h",
+      "fr": "à refaire toutes les 8 h"
+    },
+    "st.reading": {
+      "en": "Real question · speaker’s reading",
+      "fr": "Question réelle · lecture de l’orateur"
+    },
+    "p.asked": {
+      "en": "The question as asked",
+      "fr": "La question telle que posée"
+    },
+    "p.reading": {
+      "en": "The question as it should be presented",
+      "fr": "La question telle qu’il fallait la présenter"
     }
   },
   "views": {
@@ -378,21 +414,23 @@
       "fr": "On s'est tous pris au jeu : laisser l'assistant proposer, choisir A ou B sans lire, regarder le résultat, le jeter, redemander. Le dessin de gauche est un gag original fait pour cette présentation : un dirigeant choisit l'un de deux dossiers fermés, le tamponne, puis prend la paire suivante. Il fait écho à une scène de film connue (voir les sources) sans la reproduire."
     },
     "decide": {
-      "kind": "placeholder",
+      "kind": "reading",
       "sources": [
-        "placeholder",
-        "dossier"
+        "screen",
+        "reading",
+        "r7kit"
       ],
-      "en": "Left: a question as an assistant asks it in the middle of the work, in its own jargon. Right: the same question prepared for a human: plain words, one diagram, three options, one recommendation. Below: what the human brings: a time budget, attention on one question, and a posture (decide, defer, ask for more, delegate). Both texts are placeholders written for the slide; the real exchange will replace them.",
-      "fr": "À gauche : une question telle qu'un assistant la pose en plein travail, dans son jargon. À droite : la même question préparée pour un humain : des mots simples, un schéma, trois options, une recommandation. En bas : ce que l'humain apporte : un budget de temps, l'attention sur une seule question, et une posture (décider, reporter, demander plus, déléguer). Les deux textes sont provisoires, écrits pour la diapositive ; l'échange réel les remplacera."
+      "en": "Left: a question an assistant asked the speaker in the middle of the work, word for word (French, hashes shortened). Right: what that decision meant, as the speaker reads it, presented for a human: one plain question, one diagram, three options with their consequence, no recommendation imposed. Below: what the human brings: a time budget, attention on one question, and a posture (decide, defer, ask for more, delegate). The first \"next\" lets the developer tick an option; the second one moves on.",
+      "fr": "À gauche : une question qu’un assistant a posée à l’orateur en plein travail, mot pour mot (empreintes abrégées). À droite : ce que cette décision voulait dire, selon la lecture de l’orateur, présenté pour un humain : une question simple, un schéma, trois options avec leur conséquence, aucune recommandation imposée. En bas : ce que l’humain apporte : un budget de temps, l’attention sur une seule question, et une posture (décider, reporter, demander plus, déléguer). Le premier « suivant » fait cocher une option au développeur ; le second passe à la suite."
     },
     "arch": {
       "kind": "redrawn",
       "sources": [
-        "dossier"
+        "dossier",
+        "r7kit"
       ],
-      "en": "The diagram of the question, enlarged. Agent memory with engram: each step of a tool goes to the graph, a second model keeps the state up to date, and the model receives a short prompt (the request and the state) instead of the whole growing thread. Another session starts from the same state. Simplified and redrawn from a decision dossier of the speaker.",
-      "fr": "Le schéma de la question, agrandi. Mémoire d'agent avec engram : chaque étape d'un outil part au graphe, un second modèle tient l'état à jour, et le modèle reçoit un prompt court (la demande et l'état) au lieu de tout le fil qui grossit. Une autre session repart du même état. Simplifié et redessiné d'après un dossier de décision de l'orateur."
+      "en": "A decision diagram, enlarged. Agent memory with engram: each step of a tool goes to the graph, a second model keeps the state up to date, and the model receives a short prompt (the request and the state) instead of the whole growing thread. Another session starts from the same state. Simplified and redrawn from revision 7 of the speaker’s engram memory dossier, the one that founded the \"r7\" diagram style.",
+      "fr": "Un schéma de décision, agrandi. Mémoire d’agent avec engram : chaque étape d’un outil part au graphe, un second modèle tient l’état à jour, et le modèle reçoit un prompt court (la demande et l’état) au lieu de tout le fil qui grossit. Une autre session repart du même état. Simplifié et redessiné d’après la révision 7 du dossier mémoire engram de l’orateur, celle qui a fondé le style de schéma « r7 »."
     },
     "spec": {
       "kind": "view",
@@ -439,7 +477,7 @@
       "term": "b.posture.k",
       "status": "view",
       "sources": [
-        "dossier"
+        "reading"
       ],
       "en": "A decision needs three things from the human: time (a stated reading budget), focus (one question at a time), and a posture: decide now, defer, ask for more, or delegate the choice.",
       "fr": "Une décision demande trois choses à l'humain : du temps (un budget de lecture annoncé), du focus (une question à la fois) et une posture : décider maintenant, reporter, demander plus, ou déléguer le choix."
@@ -472,6 +510,25 @@
       "en": "The closing sentence of the keynote abstract (dev-mtl.ca), in its original language.",
       "fr": "La dernière phrase du résumé de la keynote (dev-mtl.ca).",
       "quote": "Cette keynote propose une lecture de ce déplacement et une question pour la journée : et si le prochain grand chantier du développement, c'était l'ingénierie de la connaissance et de la délégation ?"
+    },
+    "asked": {
+      "term": "p.asked",
+      "status": "reading",
+      "sources": [
+        "screen"
+      ],
+      "en": "Transcribed from the speaker’s Claude Code screen (22 Nov 2026). Every identifier is the assistant’s own working vocabulary; nothing in it says what the human commits to. The two hashes are shortened.",
+      "fr": "Transcrite depuis l’écran Claude Code de l’orateur (22/11/2026). Chaque identifiant est le vocabulaire de travail de l’assistant ; rien n’y dit à quoi l’humain s’engage. Les deux empreintes sont abrégées."
+    },
+    "reading": {
+      "term": "p.reading",
+      "status": "reading",
+      "sources": [
+        "reading",
+        "r7kit"
+      ],
+      "en": "The speaker’s reading of the same decision: accepting it meant re-enrolling with two-factor authentication every 8 hours on his own remote control, which the original tool does not require. One question, one diagram, the consequence of each option in one line.",
+      "fr": "La lecture de l’orateur de la même décision : l’accepter revenait à se ré-enrôler en double authentification toutes les 8 heures sur son propre remote control, ce que l’outil d’origine ne demande pas. Une question, un schéma, la conséquence de chaque option en une ligne."
     }
   },
   "sources": {
@@ -489,13 +546,9 @@
       "status": "own",
       "label": "Drawing: original gag made for this slide (anonymous leader, two closed folders A and B, a stamp). No frame, character or style of the film is used."
     },
-    "placeholder": {
-      "status": "placeholder",
-      "label": "Both versions of the question are placeholders written for the slide, on the theme of the dossier below. To be replaced by the real exchange supplied by the speaker."
-    },
     "dossier": {
-      "status": "private",
-      "label": "Speaker's decision dossier \"engram, relay of a short context\" (r7, 15 Nov 2026), not published. Architecture simplified and redrawn; question and options reworded; reading time per question as stated in the dossier."
+      "status": "owner",
+      "label": "Speaker’s decision dossier \"engram, relay of a short context\", revision 7 (15 Nov 2026), the founder of the r7 dossier type. Architecture simplified and redrawn."
     },
     "h2aspec": {
       "status": "verified",
@@ -522,6 +575,20 @@
       "status": "verified",
       "label": "Keynote abstract, dev-mtl.ca (speakers-2026.json).",
       "url": "https://dev-mtl.ca"
+    },
+    "screen": {
+      "status": "owner",
+      "label": "Question displayed on the speaker’s Claude Code screen, 22 Nov 2026, supplied by the speaker and transcribed word for word; hashes shortened."
+    },
+    "reading": {
+      "status": "owner",
+      "label": "Speaker’s statement: this decision amounted to re-enrolling with two-factor authentication every 8 hours for his custom remote control, where the original tool does not require it. The link with the rule named in the question was not found in the public files searched (h2a, sentropic) on 2026-11-22."
+    },
+    "r7kit": {
+      "status": "verified",
+      "label": "\"r7\" diagram conventions (cards with a thick left edge, orthogonal arrows, bordered edge labels): diagram kit of revision 7 of the engram memory dossier (15 Nov 2026), now the default static renderer of Focus in h2a (packages/h2a/focus-kit/src/r7-diagram-kit.js, pull request 522).",
+      "url": "https://github.com/rhanka/h2a/pull/522"
     }
-  }
+  },
+  "tick": "b"
 }

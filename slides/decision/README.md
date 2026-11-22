@@ -17,7 +17,8 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
 
 - Double-click `dist/decision.html`, or `<iframe src="decision.html">` (`dist/host-demo.html` is a tiny test host).
 - Walk: **Choosing blind** (the gag or the supplied clip; the developer and Claude; result thrown away)
-  → **Decide** (the same question as the AI asks it and as it should be presented; time, focus, posture)
+  → **Decide** (a real question as the AI asked it, and what it meant, presented for a human; time, focus,
+  posture; the first `next` makes the developer tick an option, the second moves on; `state` carries `sub`)
   → **Spec & plan** (decision → spec → plan, each validated by the human)
   → **Agents build** (agents appear along the line, a conductor relaunches the one that stalls, a human
   decision point stays on the line). One more view outside the walk: `arch`, the diagram enlarged (key `M`).
@@ -91,7 +92,8 @@ Inside the page: `window.DecisionSlide` (`go(view)`, `next()`, `prev()`, `setSeq
 
 WebGL through three.js r170 (inlined) with the line engine of `slides/usine` (`src/engine.js` is a copy; one
 line differs, marked in the file: animations also run on a software WebGL renderer). Ink lines on white, white
-hidden-surface fills, one accent ink (#e87432) for the human who decides. Every part and the camera chase their
+hidden-surface fills (the stroke depth bias follows the camera, `setBias` in `src/main.js`), one accent ink
+(#e87432). Humans are flat drawn characters on a 2D canvas above the WebGL canvas (`src/people.js`). Every part and the camera chase their
 target from wherever they are, so any click during a transition is safe. Rendering stops when the page or the
 iframe is hidden. Without WebGL (`?renderer=2d`) the same drawing is rendered on a 2D canvas, without idle
 motion. `prefers-reduced-motion`: views switch without animation and nothing moves at rest.
@@ -103,6 +105,8 @@ data/content.json   every word shown (EN / FR), the walk, the chapters, panel te
 data/speakers-2026.json   copy of slides/journee/data (the abstract quotes are checked against it at build time)
 src/scene.js        the drawings (parts) and where each one stands in each view; entry / exit numbers
 src/views.js        per view: headline, status chip, labels and what they point at
+src/people.js       drawn characters as a flat layer over the line scene: the developer (bio character) and the gag
+src/art.js, src/gfx.js   unmodified copies of slides/bio/src (character drawing and its 2D layer)
 src/main.js         stage, header, labels, bubble, media slot, entry and exit frames, panel, keys, host API
 src/engine.js       copy of slides/usine/src/engine.js (line renderer, tweening, camera, Canvas2D fallback)
 src/decision.base.css   shell and label rules copied from slides/usine/src/usine.css; src/decision.css: this slide
@@ -116,5 +120,5 @@ decisions-decision.md   wording alternatives, facts to confirm, storyboard, shor
 shots/              screenshots taken during verification
 ```
 
-`src/scene.js` also keeps spare geometry that this slide does not show any more (far views of the whole
-factory, `bgraph`): the Graph and Manage chapters moved to `slides/delegation`.
+The Graph and Manage chapters live in `slides/delegation`. In `data/content.json`, `"tick"` (`a`, `b` or `c`)
+is the option the developer ticks in Decide.
