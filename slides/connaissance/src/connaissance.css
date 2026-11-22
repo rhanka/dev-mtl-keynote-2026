@@ -106,6 +106,7 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .ss-hint { left: auto; right: 44px; max-width: 800px; opacity: 0; transition: opacity .3s; }
 .ss-hint.is-on, .ss-hint.is-fallback { opacity: .95; }
 .ss-hint { z-index: 4; }
+.ss-stage.has-badge .ss-hint { bottom: 70px; }
 
 /* panel content */
 .ss-panel__body h2 { margin: 2px 0 12px; font-size: 36px; line-height: 1.1; color: var(--navy); font-weight: 800; }
@@ -134,3 +135,4 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-title, .kn-labels, .kn-badge, .ss-steps { transition: opacity .35s; }
 .ss-stage.is-leaving .kn-title, .ss-stage.is-leaving .kn-labels, .ss-stage.is-leaving .kn-leaders, .ss-stage.is-leaving .kn-badge, .ss-stage.is-leaving .ss-steps, .ss-stage.is-leaving .ss-hint { opacity: 0; pointer-events: none; transition: opacity .35s; }
 @media (prefers-reduced-motion: reduce) { .kn-layer, .kn-leaders.is-on, .kn-badge { animation: none; transition: none; } }
+.kn-label.kn-label--fin { font-size: 26px; }

@@ -111,6 +111,7 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .ss-hint { left: auto; right: 44px; max-width: 800px; opacity: 0; transition: opacity .3s; }
 .ss-hint.is-on, .ss-hint.is-fallback { opacity: .95; }
 .ss-hint { z-index: 4; }
+.ss-stage.has-badge .ss-hint { bottom: 70px; }
 
 /* panel content */
 .ss-panel__body h2 { margin: 2px 0 12px; font-size: 36px; line-height: 1.1; color: var(--navy); font-weight: 800; }
@@ -139,6 +140,7 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-title, .kn-labels, .kn-badge, .ss-steps { transition: opacity .35s; }
 .ss-stage.is-leaving .kn-title, .ss-stage.is-leaving .kn-labels, .ss-stage.is-leaving .kn-leaders, .ss-stage.is-leaving .kn-badge, .ss-stage.is-leaving .ss-steps, .ss-stage.is-leaving .ss-hint { opacity: 0; pointer-events: none; transition: opacity .35s; }
 @media (prefers-reduced-motion: reduce) { .kn-layer, .kn-leaders.is-on, .kn-badge { animation: none; transition: none; } }
+.kn-label.kn-label--fin { font-size: 26px; }
 </style></head>
 <body><div id="connaissance"></div>
 <script>(function(){/**
@@ -295,7 +297,7 @@ window.KN_TERMS = {
 
   // ---- K10 · the two new roles -------------------------------------------------------------------
   'r.onto': { use: 'a', a: { en: 'Enterprise architect · ontology', fr: 'Architecte d\'entreprise · ontologie' }, b: { en: 'Ontology architect', fr: 'Architecte ontologie' }, c: { en: 'Knowledge architect', fr: 'Architecte de la connaissance' } },
-  'r.onto.s': { en: 'turns unstructured documents into a graph', fr: 'fait des documents non structurés un graphe' },
+  'r.onto.s': { en: 'turns unstructured documents into a graph', fr: 'transforme les documents non structurés en graphe' },
   'r.ai': { use: 'a', a: { en: 'Enterprise architect · AI', fr: 'Architecte d\'entreprise · IA' }, b: { en: 'AI architect', fr: 'Architecte IA' }, c: { en: 'Agentic factory architect', fr: 'Architecte de l\'usine agentique' } },
   'r.ai.s': { en: 'designs the agentic factory for infinite refactoring', fr: 'conçoit l\'usine agentique du refactoring infini' },
   'r.factory': { en: 'Agentic factory', fr: 'Usine agentique' },
@@ -722,9 +724,13 @@ window.KN_WALKS = {
         for (i = 0; i < T.length; i += 18) if (pr(T, i, pts, 0) && pr(T, i + 6, pts, 2) && pr(T, i + 12, pts, 4)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.lineTo(pts[4], pts[5]); g.closePath(); }
         g.fill();
         col.copy(INK).lerp(ACC, p.cur.a); col.lerp(PAPER, 1 - p.cur.o);
-        g.strokeStyle = '#' + col.getHexString(); g.lineWidth = LW * scale * p.w * 0.9 * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)); g.beginPath();
-        for (i = 0; i < S.length; i += 7) if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
-        g.stroke();
+        g.strokeStyle = '#' + col.getHexString();
+        var base = LW * scale * p.w * (1 + 0.25 * p.cur.a) * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)), cw0 = -1; // per-segment widths, as in the WebGL path
+        for (i = 0; i < S.length; i += 7) {
+          if (S[i + 6] !== cw0) { if (cw0 >= 0) g.stroke(); cw0 = S[i + 6]; g.lineWidth = Math.max(0.6, base * cw0 * 0.95); g.lineCap = cw0 > 2 ? 'butt' : 'round'; g.beginPath(); }
+          if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
+        }
+        if (cw0 >= 0) g.stroke();
       });
     }
 
@@ -1059,7 +1065,7 @@ window.KN_WALKS = {
   var ORIGINS = { inf: [CX, CY], dot: [CX, CY], bpmn: [BP.ox, BP.oy], marks: [BP.ox, BP.oy], humans: [BP.ox, BP.oy], onto: OO };
   var CAMS = {
     inf: HOME, fin: HOME, flat: HOME, exit: HOME, field: HOME, zones: HOME,
-    y26: cam(960, -160, 1920),
+    y26: cam(960, -168, 1920),
     bpmn: CBP, bpmn2: CBP,
     people: cam(960, 772, 2560), scen: CSC, robots: CSC,
     onto: cam(585, 560, 660), layers: cam(600, 568, 740), roles: cam(960, 585, 1500)
@@ -1103,8 +1109,8 @@ window.KN_WALKS = {
     { k: 'l.kg', at: [960, 612], d: [0, 150], cls: 'kw accent', nodot: true }
   ];
   L.fin = [
-    { k: 'l.keng', at: [585, 600], cls: 'zone' },
-    { k: 'l.deleg', at: [1335, 600], cls: 'zone' }
+    { k: 'l.keng', at: [650, 600], cls: 'zone fin' },
+    { k: 'l.deleg', at: [1270, 600], cls: 'zone fin' }
   ];
   L.y26 = EVENTS.map(function (e, i) { return { ev: e.id, at: [RISERS[i].x, (RISERS[i].y0 + RISERS[i].y1) / 2 + Y26], d: [-34, 0], cls: 'ev' }; }).concat([
     { k: 'c.cap', at: [1700, BASE - 7 * STEP + Y26], d: [0, -44], cls: 'name' },
@@ -1147,9 +1153,9 @@ window.KN_WALKS = {
   var sc = function (up) { return [
     { k: 'p.A', sub: 'p.A.s', fix: [484, 300], cls: 'zone head' },
     { k: 'p.B', sub: 'p.B.s', fix: [1436, 300], cls: 'zone head' },
-    { k: 'p.agent', at: [GA[0] - 150, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 120, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.out', at: [GA[0] - 258, PLY[0] + up - 44], cls: 'tag' }
+    { k: 'p.agent', at: [GA[0] - 60, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 190, GA[1] + ROW2 + 34], cls: 'tag' },
+    { k: 'p.out', at: [GA[0] - 275, PLY[0] + up - 46], cls: 'tag' }
   ]; };
   L.scen = sc(-110);
   L.robots = sc(0).concat([{ k: 'p.robots', sub: 'p.robots.s', at: [GB[0] - 3.5 * 78 - 26, RBY - 60], d: [-40, 0], cls: 'kw' }]);
@@ -1258,7 +1264,7 @@ window.KN_WALKS = {
       SEQ.forEach(function (id, i) { var d = el('button', 'ss-steps__dot' + (id === S.view ? ' is-on' : '')); d.title = (i + 1) + ' / ' + SEQ.length + ' · ' + T('view.' + id); d.addEventListener('click', function () { go(id); }); steps.appendChild(d); });
       var si = SEQ.indexOf(S.view);
       steps.appendChild(el('span', 'ss-steps__n', si >= 0 ? (si + 1) + ' / ' + SEQ.length : '· / ' + SEQ.length));
-      hint.textContent = (E.webgl ? '' : T('ui.nowebgl') + ' · ') + T('ui.hint');
+      hint.textContent = hint.classList.contains('is-on') || E.webgl ? T('ui.hint') : T('ui.nowebgl');
     }
 
     // ---------- labels and leader lines ----------
@@ -1398,7 +1404,7 @@ window.KN_WALKS = {
       else if (k === 'e' || k === 'E') toggle('events');
       else if (k === 'a' || k === 'A') toggle('abstract');
       else if (k === 'p' || k === 'P') { fpsBox.classList.toggle('is-on'); E.kick(); }
-      else if (k === 'h' || k === 'H' || k === '?') hint.classList.toggle('is-on');
+      else if (k === 'h' || k === 'H' || k === '?') { hint.classList.toggle('is-on'); mark(); }
       else if (k === 'Escape') closePanel();
     }
     window.addEventListener('keydown', onKey);
@@ -1425,7 +1431,8 @@ window.KN_WALKS = {
     function viewLabels() { var o = {}; VIEWS.forEach(function (id) { o[id] = { en: term('view.' + id, 'en'), fr: term('view.' + id, 'fr') }; }); return o; }
     function stateMsg(type) { var i = SEQ.indexOf(S.view); return { type: type, view: S.view, leaving: !!S.leaving, step: i, steps: SEQ.length, chapter: CHAPTERS[chapterOf(S.view)].id, lang: S.lang }; }
     function post(m) { m.source = NS; m.slide = ID; try { if (window.parent && window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } if (window.__knLog) window.__knLog.push(m); }
-    function postState() { post(stateMsg('state')); }
+    var booted = false; // nothing is posted before `ready`
+    function postState() { if (booted) post(stateMsg('state')); }
     function readyMsg() { var r = stateMsg('ready'); r.views = VIEWS.slice(); r.sequence = SEQ.slice(); r.defaultSequence = DEFAULT_SEQ.slice(); r.labels = viewLabels(); r.chapters = CHAPTERS.map(function (c) { return { id: c.id, views: c.views.slice(), en: term('nav.' + c.id, 'en'), fr: term('nav.' + c.id, 'fr') }; }); return r; }
     function onMsg(ev) {
       var m = ev.data; if (!m || typeof m !== 'object' || (m.slide && m.slide !== ID) || m.source === NS) return;
@@ -1459,7 +1466,7 @@ window.KN_WALKS = {
       state: function () { return stateMsg('state'); }, stats: function () { return { fps: E.fps, renderer: E.rendererName, webgl: E.webgl, software: E.software, frames: E.drawn, busy: E.busy(), paused: E.isPaused(), reduced: reduced, processes: E.count.processes }; },
       engine: E, views: VIEWS.slice(), sequence: function () { return SEQ.slice(); }, dispose: function () { window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMsg); E.dispose(); } };
     window.ConnaissanceSlide = api;
-    post(readyMsg());
+    booted = true; post(readyMsg());
     return api;
   }
   window.KnMain = { start: start };

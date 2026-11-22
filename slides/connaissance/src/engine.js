@@ -279,9 +279,13 @@
         for (i = 0; i < T.length; i += 18) if (pr(T, i, pts, 0) && pr(T, i + 6, pts, 2) && pr(T, i + 12, pts, 4)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.lineTo(pts[4], pts[5]); g.closePath(); }
         g.fill();
         col.copy(INK).lerp(ACC, p.cur.a); col.lerp(PAPER, 1 - p.cur.o);
-        g.strokeStyle = '#' + col.getHexString(); g.lineWidth = LW * scale * p.w * 0.9 * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)); g.beginPath();
-        for (i = 0; i < S.length; i += 7) if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
-        g.stroke();
+        g.strokeStyle = '#' + col.getHexString();
+        var base = LW * scale * p.w * (1 + 0.25 * p.cur.a) * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)), cw0 = -1; // per-segment widths, as in the WebGL path
+        for (i = 0; i < S.length; i += 7) {
+          if (S[i + 6] !== cw0) { if (cw0 >= 0) g.stroke(); cw0 = S[i + 6]; g.lineWidth = Math.max(0.6, base * cw0 * 0.95); g.lineCap = cw0 > 2 ? 'butt' : 'round'; g.beginPath(); }
+          if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
+        }
+        if (cw0 >= 0) g.stroke();
       });
     }
 
