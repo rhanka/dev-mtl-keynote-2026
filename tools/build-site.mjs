@@ -14,6 +14,8 @@ const browser = await chromium.launch({ executablePath: exe, args: ['--enable-un
 for (const id of D.order) {
   const name = path.basename((D.slides[id] || {}).file || id + '.html'), src = path.join(root, 'slides', id, 'dist', name); if (!fs.existsSync(src)) { console.log('skip (not built):', id, name); continue; }
   fs.copyFileSync(src, path.join(out, 'slides', name));
+  // A proposed variant is published next to the default one, for comparison, without entering the deck.
+  const qa = path.join(path.dirname(src), id + '-qa.html'); if (name !== id + '-qa.html' && fs.existsSync(qa)) fs.copyFileSync(qa, path.join(out, 'slides', id + '-qa.html'));
   const media = path.join(root, 'slides', id, 'dist', 'media'); if (fs.existsSync(media)) fs.cpSync(media, path.join(out, 'slides', 'media'), { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const host = path.join(out, '.probe.html'); fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + name + '"></iframe>');

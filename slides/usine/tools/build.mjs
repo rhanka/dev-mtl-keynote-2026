@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+// --variant <name>: also load src/variants/<name>.js (and .css if present) and write dist/usine-<name>.html.
+// Without it the output is the default slide, unchanged.
+const vi = process.argv.indexOf('--variant'), variant = vi > 0 ? process.argv[vi + 1] : '';
+if (variant && !/^[a-z0-9-]+$/.test(variant)) throw new Error('bad variant name');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const json = (p) => JSON.parse(rd(p));
 
@@ -49,13 +53,14 @@ three = '(function(){' + three.slice(0, ex) + ';window.THREE={' + names.join(','
 
 const escS = (s) => s.replace(/<\/script/gi, '<\\/script');
 const font = fs.readFileSync(path.join(root, 'assets/inter-latin-wght-normal.woff2')).toString('base64');
-const js = ['src/terms.js', 'src/content.js', 'src/views.js', 'src/engine.js', 'src/scene.js', 'src/main.js'].map(rd).join('\n');
+const js = ['src/terms.js', 'src/content.js', 'src/views.js', 'src/engine.js', 'src/scene.js'].concat(variant ? ['src/variants/' + variant + '.js'] : [], ['src/main.js']).map(rd).join('\n');
+const vcss = variant && fs.existsSync(path.join(root, 'src/variants/' + variant + '.css')) ? '\n' + rd('src/variants/' + variant + '.css') : '';
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The agentic factory — /dev/mtl 2026 keynote</title>
 <style>@font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${font}) format("woff2");}
-${rd('src/usine.css')}</style></head>
+${rd('src/usine.css')}${vcss}</style></head>
 <body><div id="usine"></div>
 <script>${escS(three)}</script>
 <script>window.USINE_DATA=${escS(JSON.stringify(DATA))};</script>
@@ -68,7 +73,9 @@ const BAN = new RegExp('honn[êe]te', 'i');
 if (BAN.test(html)) throw new Error('banned word family found in the output');
 if (/src=["']https?:|href=["']https?:[^"']*\.(css|js)/i.test(html.replace(three, ''))) throw new Error('external resource reference found');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(root, 'dist/usine.html'), html);
+const outName = variant ? 'usine-' + variant + '.html' : 'usine.html';
+fs.writeFileSync(path.join(root, 'dist', outName), html);
+if (variant) { console.log('dist/' + outName, (html.length / 1024).toFixed(0) + ' kB (variant ' + variant + ')'); process.exit(0); }
 fs.writeFileSync(path.join(root, 'dist/host-demo.html'), `<!doctype html><html><head><meta charset="utf-8"><title>host demo</title>
 <style>html,body{margin:0;height:100%;background:#0b0d32;color:#fff;font:14px system-ui}main{display:grid;grid-template-rows:auto 1fr;height:100%}
 .bar{padding:8px 12px;display:flex;gap:8px;align-items:center}iframe{border:0;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;margin:auto;display:block;background:#fff}button{font:inherit}</style></head>
