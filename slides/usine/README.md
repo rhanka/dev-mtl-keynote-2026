@@ -100,3 +100,21 @@ tools/gpu-shell.sh  runs those modes in a throwaway headless Chrome with the har
 decisions-vocabulaire.md   vocabulary decisions (French)
 shots/           screenshots taken during verification
 ```
+
+## Variant "qa" (proposed, not the default)
+
+`node tools/build.mjs` builds the default slide (`dist/usine.html`), unchanged.
+`node tools/build.mjs --variant qa` builds `dist/usine-qa.html`: same slide id, views and API, plus the code in
+`src/variants/qa.js` and `src/variants/qa.css`. Nothing else differs.
+
+What the variant changes: a readability pass on the late-2026 factory (lighter harness rail, server cabinet out of
+the loop, agents on the visible side of the belt only, dial and identity board moved clear, dock without roof,
+graph on the wall thinner and lighter, labels re-placed so that no leader crosses another), small fixes on the
+semantic graph and the assembly sheet, and French as the starting language (the URL `#lang=en` or the host's
+`lang` message still switch).
+
+One-line option inside the variant, off: `shipNextToRamp` at the top of `src/variants/qa.js` (the shipping dock
+stands at the end of the CI/CD ramp). `?ship=1` turns it on for one page load, for comparison.
+
+`node tools/qa-shots.mjs` writes the before / after images in `avant-apres/` and checks every view, French first:
+label overlaps, crossing leaders, random navigation.
