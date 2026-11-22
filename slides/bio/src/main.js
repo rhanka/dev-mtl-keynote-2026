@@ -165,7 +165,6 @@
       g.begin(reduced ? 0 : Math.floor(wall * 7), false);
       scenes.draw(g, S.anim, S.t, { wall: wall, reduced: reduced });
       g.end(false);
-      header.classList.toggle('is-dim', S.t < 0.05 && !S.playing && !S.scrub);
       barFill.style.width = (S.t / a.total * 100) + '%';
       clock.textContent = Math.floor(S.t) + ' / ' + Math.round(a.total) + ' s';
       frames++; fpsN++; if (dt * 1000 > worst) worst = dt * 1000;
