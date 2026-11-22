@@ -1,0 +1,697 @@
+WEBVTT
+
+NOTE bio/1994
+
+1
+00:00:00.400 --> 00:00:03.321 line:88% align:center
+It all starts with a book.
+
+2
+00:00:03.421 --> 00:00:09.609 line:88% align:center
+1994, I am seventeen, and this book:
+Simon Haykin, Neural Networks.
+
+3
+00:00:09.709 --> 00:00:14.036 line:88% align:center
+Inside, handwritten digits
+that a machine learns to read.
+
+4
+00:00:14.136 --> 00:00:17.057 line:88% align:center
+That is where it lights up.
+
+NOTE bio/2002
+
+5
+00:00:17.907 --> 00:00:22.140 line:88% align:center
+2002: a master's in AI, armament engineer.
+
+6
+00:00:22.240 --> 00:00:25.281 line:88% align:center
+A lab, where I meet Cédric.
+
+7
+00:00:25.381 --> 00:00:29.829 line:88% align:center
+First development: Transcriber,
+to feed AI with speech data.
+
+8
+00:00:29.929 --> 00:00:33.746 line:88% align:center
+We fund early machine-learning
+work on translation;
+
+9
+00:00:33.746 --> 00:00:39.210 line:88% align:center
+an Aachen alumnus, Franz Josef Och,
+will go on to build Google Translate.
+
+NOTE bio/2008
+
+10
+00:00:40.060 --> 00:00:45.484 line:88% align:center
+I switch to IT: operations, architecture,
+programme management. With a tie.
+
+11
+00:00:45.584 --> 00:00:49.054 line:88% align:center
+The Navy's information
+system, the fire brigades.
+
+12
+00:00:49.154 --> 00:00:52.624 line:88% align:center
+And the border police, during the attacks.
+
+NOTE bio/2016
+
+13
+00:00:53.474 --> 00:00:58.873 line:88% align:center
+2016: the AI lab of the
+Ministry of the Interior.
+
+14
+00:00:58.973 --> 00:01:02.443 line:88% align:center
+TensorFlow has just been
+released, PyTorch arrives.
+
+15
+00:01:02.543 --> 00:01:08.156 line:88% align:center
+First thrills with transformers: not yet
+mature enough to draft internal memos.
+
+16
+00:01:08.256 --> 00:01:13.989 line:88% align:center
+Then Justice: more language processing,
+and court decisions released as open data.
+
+NOTE bio/2022
+
+17
+00:01:14.839 --> 00:01:19.809 line:88% align:center
+2022: I cross the Atlantic
+and settle in Montréal.
+
+18
+00:01:19.909 --> 00:01:26.070 line:88% align:center
+Architecture for the Bombardier /
+Airbus M&A, and I pivot to AI, again.
+
+NOTE bio/2025
+
+19
+00:01:26.920 --> 00:01:30.724 line:88% align:center
+Mid-2025, I go freelance: Sent Tech.
+
+20
+00:01:30.824 --> 00:01:34.603 line:88% align:center
+I was at three thousand commits a year.
+
+NOTE bio/2026
+
+21
+00:01:35.453 --> 00:01:38.374 line:88% align:center
+And then I changed my method.
+
+22
+00:01:38.474 --> 00:01:41.396 line:88% align:center
+Watch what happens in one year.
+
+23
+00:01:41.496 --> 00:01:46.560 line:88% align:center
+The commits under my name include
+those written by my agents.
+
+24
+00:01:46.660 --> 00:01:50.249 line:88% align:center
+All of that in my spare time. Full time:
+
+25
+00:01:50.249 --> 00:01:53.210 line:88% align:center
+an agentic framework and factory,
+
+26
+00:01:53.210 --> 00:01:54.107 line:88% align:center
+at Airbus.
+
+27
+00:01:54.207 --> 00:01:57.986 line:88% align:center
+How? With a factory. Humans
+decide. Agents build.
+
+NOTE usine/y22
+
+28
+00:01:58.836 --> 00:02:06.069 line:88% align:center
+2022. Software is built by hand: humans at
+every station, from spec to deployment.
+
+29
+00:02:06.169 --> 00:02:11.901 line:88% align:center
+It is slow, but it is readable:
+we know who did what.
+
+NOTE usine/y25
+
+30
+00:02:12.751 --> 00:02:18.270 line:88% align:center
+Late 2025, the last edition:
+a copilot at every station.
+
+31
+00:02:18.370 --> 00:02:21.291 line:88% align:center
+Code gets faster. Review piles up.
+
+NOTE usine/y26
+
+32
+00:02:22.141 --> 00:02:24.969 line:88% align:center
+2026: the agentic factory.
+
+33
+00:02:25.069 --> 00:02:29.824 line:88% align:center
+Humans set the intent and
+govern; agents run the loop.
+
+34
+00:02:29.924 --> 00:02:36.394 line:88% align:center
+What holds the agents is the harness:
+the rail each one is hooked to.
+
+35
+00:02:36.494 --> 00:02:42.844 line:88% align:center
+And this factory does not look the
+same from one company to the next.
+
+NOTE usine/small26
+
+36
+00:02:43.694 --> 00:02:47.713 line:88% align:center
+In small businesses: one
+assistant, wired into everything.
+
+NOTE usine/startup26
+
+37
+00:02:48.563 --> 00:02:54.844 line:88% align:center
+In new startups: a product owner, AI
+builders, and a very autonomous factory.
+
+NOTE usine/svc26
+
+38
+00:02:55.694 --> 00:03:01.856 line:88% align:center
+In service companies, every business line
+runs on AI, and IT goes spec-driven.
+
+NOTE usine/svc27
+
+39
+00:03:02.706 --> 00:03:08.533 line:88% align:center
+A projection for 2027: screens
+and data in one semantic graph.
+
+NOTE usine/mfg26
+
+40
+00:03:09.383 --> 00:03:14.687 line:88% align:center
+At manufacturers, IT builds agentic
+platforms, and the business serves itself.
+
+NOTE usine/mfg27
+
+41
+00:03:15.537 --> 00:03:21.150 line:88% align:center
+And in 2027? The aero
+assembly manual, in 3D.
+
+42
+00:03:21.250 --> 00:03:23.314 line:88% align:center
+The part is fictional.
+
+NOTE usine/mfg27b
+
+43
+00:03:24.164 --> 00:03:28.826 line:88% align:center
+The same parts, flat:
+the 2D assembly sheet.
+
+NOTE usine/mfg27c
+
+44
+00:03:29.676 --> 00:03:33.026 line:88% align:center
+And the same manual guides the hands.
+
+NOTE usine/y27
+
+45
+00:03:33.876 --> 00:03:37.560 line:88% align:center
+2027: the factory gets a body.
+
+46
+00:03:37.660 --> 00:03:42.201 line:88% align:center
+3D, augmented reality and
+robots join the line.
+
+47
+00:03:42.301 --> 00:03:45.771 line:88% align:center
+This is a projection, not an observation.
+
+NOTE usine/small27
+
+48
+00:03:46.621 --> 00:03:50.713 line:88% align:center
+Small businesses generate
+parts with 3D models from
+
+49
+00:03:50.713 --> 00:03:54.163 line:88% align:center
+Hugging Face, print
+them and assemble them.
+
+NOTE usine/brk
+
+50
+00:03:55.013 --> 00:03:57.626 line:88% align:center
+And here, the line breaks.
+
+51
+00:03:57.726 --> 00:04:00.650 line:88% align:center
+Agent-drawn interfaces, A2UI, ui://,
+
+52
+00:04:00.650 --> 00:04:05.199 line:88% align:center
+cut the user experience from
+the development life cycle.
+
+53
+00:04:05.299 --> 00:04:08.769 line:88% align:center
+This is my reading, not a measurement.
+
+NOTE usine/seg
+
+54
+00:04:09.619 --> 00:04:15.351 line:88% align:center
+Two segments remain to be aligned: IT's
+application cores, and business autonomy.
+
+55
+00:04:15.451 --> 00:04:18.373 line:88% align:center
+Agent-drawn interfaces
+stitch the two together.
+
+56
+00:04:18.473 --> 00:04:22.680 line:88% align:center
+And the human who decides
+stands on the seam.
+
+NOTE connaissance/inf
+
+57
+00:04:23.530 --> 00:04:24.737 line:88% align:center
+Infinite refactoring.
+
+58
+00:04:24.837 --> 00:04:30.021 line:88% align:center
+Knowledge and processes are refactored
+together, and the loop never closes.
+
+NOTE connaissance/y26
+
+59
+00:04:30.871 --> 00:04:34.556 line:88% align:center
+2026: one step per new capability.
+
+60
+00:04:34.656 --> 00:04:36.840 line:88% align:center
+Organizations follow, with inertia.
+
+61
+00:04:36.940 --> 00:04:42.124 line:88% align:center
+The dates are real; the heights
+of the sketch measure nothing.
+
+NOTE connaissance/bpmn
+
+62
+00:04:42.974 --> 00:04:46.873 line:88% align:center
+In a large company, inertia
+comes from disorganization.
+
+63
+00:04:46.973 --> 00:04:53.134 line:88% align:center
+First step at a large manufacturer: an
+AI re-documents the processes, in BPMN.
+
+64
+00:04:53.234 --> 00:04:55.299 line:88% align:center
+This one is fictional.
+
+NOTE connaissance/bpmn2
+
+65
+00:04:56.149 --> 00:05:00.047 line:88% align:center
+One notch further: what goes to an agent?
+
+66
+00:05:00.147 --> 00:05:04.046 line:88% align:center
+Each task is marked; the
+decision stays human.
+
+NOTE connaissance/field
+
+67
+00:05:04.896 --> 00:05:08.914 line:88% align:center
+Zoom out: three thousand
+processes, re-documented by AI.
+
+68
+00:05:09.014 --> 00:05:11.936 line:88% align:center
+A graph links processes and concepts.
+
+69
+00:05:12.036 --> 00:05:15.934 line:88% align:center
+This is an illustration,
+not a company's plan.
+
+NOTE connaissance/zones
+
+70
+00:05:16.784 --> 00:05:22.517 line:88% align:center
+Refactoring zones appear, one at a time:
+where processes and concepts cluster.
+
+NOTE connaissance/people
+
+71
+00:05:23.367 --> 00:05:26.837 line:88% align:center
+Under the processes, there are the people.
+
+72
+00:05:26.937 --> 00:05:31.693 line:88% align:center
+The same question for every
+task: who does it tomorrow?
+
+NOTE connaissance/scen
+
+73
+00:05:32.543 --> 00:05:33.750 line:88% align:center
+Two scenarios.
+
+74
+00:05:33.850 --> 00:05:36.034 line:88% align:center
+Same technology, two choices.
+
+NOTE connaissance/robots
+
+75
+00:05:36.884 --> 00:05:41.331 line:88% align:center
+Scenario B, one step later:
+robots piloted by AI.
+
+NOTE connaissance/onto
+
+76
+00:05:42.181 --> 00:05:44.794 line:88% align:center
+At the core: the ontology.
+
+77
+00:05:44.894 --> 00:05:49.650 line:88% align:center
+The concepts of the business,
+shared by people and agents.
+
+NOTE connaissance/layers
+
+78
+00:05:50.500 --> 00:05:54.639 line:88% align:center
+Processes, applications, data:
+the ontology ties them together.
+
+NOTE connaissance/roles
+
+79
+00:05:55.489 --> 00:05:58.959 line:88% align:center
+Hence two new roles, in large companies.
+
+80
+00:05:59.059 --> 00:06:04.123 line:88% align:center
+The enterprise architect for ontology
+turns unstructured documents into a graph.
+
+81
+00:06:04.223 --> 00:06:07.035 line:88% align:center
+The enterprise architect
+for AI designs the
+
+82
+00:06:07.035 --> 00:06:09.716 line:88% align:center
+agentic factory for infinite refactoring.
+
+NOTE connaissance/fin
+
+83
+00:06:10.566 --> 00:06:13.487 line:88% align:center
+Hence the question for the day.
+
+84
+00:06:13.587 --> 00:06:17.494 line:88% align:center
+What if the next great undertaking
+of software development
+
+85
+00:06:17.494 --> 00:06:20.794 line:88% align:center
+were the engineering of
+knowledge and delegation?
+
+NOTE decision/blind
+
+86
+00:06:21.644 --> 00:06:25.851 line:88% align:center
+We have all been caught up in the game.
+
+87
+00:06:25.951 --> 00:06:30.887 line:88% align:center
+Let the assistant propose,
+pick A or B without reading,
+
+88
+00:06:30.887 --> 00:06:34.924 line:88% align:center
+look at the result, throw
+it away, ask again.
+
+89
+00:06:35.024 --> 00:06:37.089 line:88% align:center
+That is deciding blind.
+
+NOTE decision/decide
+
+90
+00:06:37.939 --> 00:06:40.551 line:88% align:center
+The same question, two ways.
+
+91
+00:06:40.651 --> 00:06:48.527 line:88% align:center
+On the left, as the AI asks it in the
+middle of its work, in its jargon.
+
+92
+00:06:48.627 --> 00:06:51.497 line:88% align:center
+On the right, prepared for a human:
+
+93
+00:06:51.497 --> 00:06:54.612 line:88% align:center
+plain words, a diagram, three options,
+
+94
+00:06:54.612 --> 00:06:56.006 line:88% align:center
+a recommendation.
+
+95
+00:06:56.106 --> 00:07:00.673 line:88% align:center
+No decision in a vacuum:
+time, focus, a posture.
+
+NOTE decision/spec
+
+96
+00:07:01.523 --> 00:07:08.541 line:88% align:center
+Once the direction is decided, it becomes
+a spec, then a plan cut into lots.
+
+97
+00:07:08.641 --> 00:07:11.134 line:88% align:center
+A human validates each one.
+
+NOTE decision/build
+
+98
+00:07:11.984 --> 00:07:14.597 line:88% align:center
+Then agents build, for weeks.
+
+99
+00:07:14.697 --> 00:07:17.879 line:88% align:center
+A conductor, a program, not a person,
+
+100
+00:07:17.879 --> 00:07:22.264 line:88% align:center
+runs the plan and relaunches
+the agents that stall.
+
+101
+00:07:22.364 --> 00:07:25.714 line:88% align:center
+The human stays at the decision points.
+
+102
+00:07:25.814 --> 00:07:30.450 line:88% align:center
+The number of agents and the
+duration are an illustration.
+
+NOTE delegation/graph
+
+103
+00:07:31.300 --> 00:07:35.319 line:88% align:center
+This architecture, read
+as data, is a graph.
+
+104
+00:07:35.419 --> 00:07:37.465 line:88% align:center
+Entities: libraries, repositories,
+
+105
+00:07:37.465 --> 00:07:40.534 line:88% align:center
+specs, decisions. And typed
+relations between them.
+
+NOTE delegation/two
+
+106
+00:07:41.384 --> 00:07:48.617 line:88% align:center
+Two contributions, after two texts by Andrej
+Karpathy in 2026; this is my reading.
+
+107
+00:07:48.717 --> 00:07:54.879 line:88% align:center
+On one side, ontologies: a knowledge base
+that the model writes and maintains.
+
+108
+00:07:54.979 --> 00:07:58.510 line:88% align:center
+On the other, decisions:
+a controlled vocabulary,
+
+109
+00:07:58.510 --> 00:08:02.906 line:88% align:center
+diagrams, HTML, video, to
+understand what the model produces.
+
+NOTE delegation/manage
+
+110
+00:08:03.756 --> 00:08:08.940 line:88% align:center
+Seen from far, this graph is
+one board in the factory.
+
+111
+00:08:09.040 --> 00:08:13.023 line:88% align:center
+The developer structures knowledge,
+co-designs with a model,
+
+112
+00:08:13.023 --> 00:08:16.607 line:88% align:center
+decides the directions, then
+delegates to a conductor.
+
+NOTE delegation/dry
+
+113
+00:08:17.457 --> 00:08:23.001 line:88% align:center
+With dozens of agents, the developer manages
+resources: tokens, compute, network.
+
+114
+00:08:23.101 --> 00:08:25.166 line:88% align:center
+And they run dry.
+
+115
+00:08:25.266 --> 00:08:29.164 line:88% align:center
+The gauges are an illustration,
+not a measurement.
+
+NOTE delegation/org
+
+116
+00:08:30.014 --> 00:08:34.030 line:88% align:center
+The developer is the first
+to manage these limits in
+
+117
+00:08:34.030 --> 00:08:37.581 line:88% align:center
+an organized way: budgets,
+queues, priorities.
+
+118
+00:08:37.681 --> 00:08:42.009 line:88% align:center
+The productivity gain is my
+view, not a measurement.
+
+NOTE journee/timeline
+
+119
+00:08:42.859 --> 00:08:44.614 line:88% align:center
+Now, the day.
+
+120
+00:08:44.714 --> 00:08:52.899 line:88% align:center
+On this timeline, key texts from 1994 to
+2026. Their density is not a measurement.
+
+121
+00:08:52.999 --> 00:08:55.183 line:88% align:center
+Below, two measured series.
+
+122
+00:08:55.283 --> 00:09:01.753 line:88% align:center
+The notable models listed by Epoch AI:
+their number per year is not accelerating.
+
+123
+00:09:01.853 --> 00:09:05.667 line:88% align:center
+And the task horizon measured by METR:
+
+124
+00:09:05.667 --> 00:09:10.586 line:88% align:center
+its doubling time shortens,
+from 218 to 114 days.
+
+NOTE journee/concepts
+
+125
+00:09:11.436 --> 00:09:14.786 line:88% align:center
+Out of these texts come sixteen concepts.
+
+NOTE journee/graph
+
+126
+00:09:15.636 --> 00:09:20.940 line:88% align:center
+Linked together, they form a
+graph: the graph of the day.
+
+NOTE journee/talks
+
+127
+00:09:21.790 --> 00:09:24.711 line:88% align:center
+Every talk today hooks onto it.
+
+NOTE journee/agenda
+
+128
+00:09:25.790 --> 00:09:27.854 line:88% align:center
+Here is the agenda.
+
+129
+00:09:27.954 --> 00:09:33.687 line:88% align:center
+Keep the question in mind: who
+writes the manual, and who decides?
+
+130
+00:09:33.787 --> 00:09:36.280 line:88% align:center
+Enjoy the day at /dev/mtl.
+
