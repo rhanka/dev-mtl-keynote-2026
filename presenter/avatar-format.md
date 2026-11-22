@@ -1,8 +1,8 @@
 # Avatar asset and timing format
 
 Shared by the drawn presenter (`presenter/`, default avatar of the deck) and the realistic avatar of the cinematic
-mode (`cinematic/`, Ctrl+Shift+X). Proposed by the cinematic-mode agent, amended and accepted by the presenter agent on
-2026-11-22; status on the cinematic side: see `cinematic/docs/avatar-contract.md`.
+mode (`cinematic/`, Ctrl+Shift+X). Agreed by the cinematic-mode agent and the presenter agent on 2026-11-22 (`cinematic/docs/avatar-contract.md`): this
+file wins for the track and the runtime, the cinematic document for the `.glb`.
 
 Speech is authored once (`presenter/script.json`, optional recordings); both avatars read the same track.
 
@@ -49,7 +49,8 @@ An avatar ignores what it cannot do (the drawn character shows `count*` as a rai
 The host page (`presenter.js`) owns the audio element and the clock; an avatar never plays audio.
 
 - Same document: `Presenter.state()` → `{ id, t, playing, rate, voice, subs, track, … }`, `Presenter.on(fn)`.
-- Other frame or window, after `Presenter.pipe(targetWindow)`: messages with `source: 'presenter'`:
+- Window messages with `source: 'presenter'`, always posted to the deck page itself (the cinematic loader listens
+  there) and to any window registered with `Presenter.pipe(targetWindow)`:
   `{ type: 'speak', track, t }` at each chapter start and after each seek, `{ type: 'clock', id, t, playing, rate }`
   about ten times per second, `{ type: 'stop' }` at the end of the run.
 - One avatar at a time: a mode that shows its own avatar calls `Presenter.avatar(false)` and `Presenter.avatar(true)`
@@ -63,7 +64,10 @@ The host page (`presenter.js`) owns the audio element and the clock; an avatar n
 - Morph targets: `viseme_sil` … `viseme_U` (the 15 ids above), plus the 52 ARKit names when available; minimum
   `jawOpen`, `eyeBlinkLeft`, `eyeBlinkRight`, `mouthSmileLeft`, `mouthSmileRight`, `browInnerUp`.
 - Optional clips: `Idle`, `Walk`, `Talk`.
-- Budget: ≤ 60k triangles, ≤ 2 textures of 2048 px (KTX2 not required), ≤ 8 MB.
+- Budget: ≤ 60k triangles, ≤ 2 textures of 2048 px, ≤ 8 MB. No Draco, no meshopt, no KTX2 (decoders are not bundled).
+  T- or A-pose; Mixamo bone names are mapped. Check with `cinematic/tools/check-avatar.mjs <file.glb>`.
+- Today the cinematic mode reads `visemes`, `duration`, `text` and `point` gestures; `mouth`, `sentences`, gaze and
+  emotion cues are ignored there.
 - `asset.extras`: `{ "subject": "…", "consent": "owner-validated <date>" | "pending", "source": "…", "licence": "…", "synthetic": true }`.
 
 ## 4. Where files live, and what is public
