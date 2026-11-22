@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>host demo</title>
+<style>html,body{margin:0;height:100%;background:#0b0d32;color:#fff;font:14px system-ui}main{display:grid;grid-template-rows:auto 1fr;height:100%}
+.bar{padding:8px 12px;display:flex;gap:8px;align-items:center}iframe{border:0;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;margin:auto;display:block;background:#fff}button{font:inherit}</style></head>
+<body><main><div class="bar"><button id="p">prev</button><button id="n">next</button><button data-v="2008">2008</button><button data-v="2026">2026</button><button id="e0">enter start</button><button id="e1">enter end</button><button id="sq">seq 2016,1994,2026</button><button id="sq0">seq default</button><span id="log"></span></div>
+<iframe id="f" src="bio.html" allow="fullscreen; autoplay"></iframe></main>
+<script>var f=document.getElementById('f'),log=document.getElementById('log');window.__msgs=[];
+function send(m){m.slide='bio';f.contentWindow.postMessage(m,'*');}
+document.getElementById('p').onclick=function(){send({type:'prev'})};document.getElementById('n').onclick=function(){send({type:'next'})};
+document.getElementById('e0').onclick=function(){send({type:'enter',from:'start'})};document.getElementById('e1').onclick=function(){send({type:'enter',from:'end'})};document.getElementById('sq').onclick=function(){send({type:'sequence',views:['2016','1994','2026']})};document.getElementById('sq0').onclick=function(){send({type:'sequence',views:[]})};
+document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
+window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>

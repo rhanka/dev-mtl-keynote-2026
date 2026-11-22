@@ -1,0 +1,27 @@
+// Drives dist/host-demo.html through its own buttons and checks what the embedded slide reports.
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const here = path.dirname(new URL(import.meta.url).pathname);
+const exe = fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
+const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1600, height: 944 } });
+const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+const ext = []; p.on('request', (r) => { if (!/^(file:|data:|blob:|about:)/.test(r.url())) ext.push(r.url()); });
+await p.goto('file://' + path.join(here, '../dist/host-demo.html')); await p.waitForTimeout(3500);
+const msgs = () => p.evaluate(() => window.__msgs.map((m) => m.type + (m.direction ? ':' + m.direction : '') + (m.view ? ':' + m.view : '') + (m.playing != null ? (m.playing ? ':play' : ':stop') : '')).join(' | '));
+const clear = () => p.evaluate(() => { window.__msgs.length = 0; });
+const step = async (label, sel, wait = 1400) => { await clear(); await p.click(sel); await p.waitForTimeout(wait); console.log(label.padEnd(22), await msgs()); };
+console.log('start'.padEnd(22), await msgs());
+await step('prev at t=0', '#p');
+await step('next (starts playing)', '#n');
+await step('next (skips to 2002)', '#n');
+await step('goto 2026', '[data-v="2026"]', 1800);
+await step('enter end', '#e1');
+await step('next at the end', '#n');
+await step('prev from the end', '#p', 1800);
+await step('enter start', '#e0');
+for (let i = 0; i < 40; i++) await p.click(['#n', '#p', '[data-v="2008"]', '[data-v="2026"]', '#n'][i * 7 % 5]);
+await p.waitForTimeout(1500); await p.screenshot({ path: path.join(here, '../shots/hostcheck.png') });
+console.log('after burst'.padEnd(22), await p.evaluate(() => JSON.stringify(window.__msgs.slice(-1)[0])));
+console.log('errors', JSON.stringify(errs), 'external', JSON.stringify(ext)); await b.close();

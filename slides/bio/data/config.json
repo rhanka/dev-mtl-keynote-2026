@@ -1,0 +1,11 @@
+{
+  "_note": "Owner-editable switches. Rebuild after a change: node tools/build.mjs",
+  "spark": "bulb",
+  "_spark": "bulb | heart : the light that turns on when the passion is born (1994) and at each pivot back to AI",
+  "cover": "assets/haykin-1994-cover.jpg",
+  "_cover": "Image slot for the book. Drop a photo of your own copy in assets/ and put its path here; null = the drawn cover.",
+  "audio": { "file": null, "beatOffset": 0, "startAt": 0, "volume": 0.8 },
+  "_audio": "file: path of an audio file YOU own the rights to (assets/…mp3|ogg), embedded at build. beatOffset: seconds into the file of the beat that must land on the first box of 2025. startAt: animation time (s) where the file starts. null = the built-in original WebAudio score.",
+  "bpm": 120,
+  "papers": true
+}
