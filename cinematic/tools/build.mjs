@@ -1,0 +1,36 @@
+// Builds dist/cinematic.js: one classic script (works on https and on file://, where module scripts are refused).
+// No dependency: three.js r170, GLTFLoader and BufferGeometryUtils are wrapped as they are (vendor/), the
+// sources of src/ are concatenated in name order inside one closure, the factory layout and the placeholder
+// avatar are inlined.   node cinematic/tools/build.mjs
+import fs from 'node:fs'; import path from 'node:path';
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const rd = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+// three.module.min.js ends with one `export{a as B,...};`
+let three = rd('vendor/three.module.min.js');
+const ex = three.lastIndexOf('export{'); if (ex < 0) throw new Error('three: export list not found');
+const list = three.slice(ex + 7, three.lastIndexOf('}')).split(',').map((s) => { const m = /^(\S+) as (\S+)$/.exec(s.trim()); return m ? m[2] + ':' + m[1] : s.trim(); });
+three = 'const THREE=(function(){' + three.slice(0, ex) + 'return{' + list.join(',') + '};})();';
+
+const unImport = (src, from, to) => src.replace(new RegExp('import\\s*\\{([^}]*)\\}\\s*from\\s*\'' + from.replace(/[.\/]/g, '\\$&') + '\';'), (all, names) => 'const {' + names + '} = ' + to + ';');
+let bgu = unImport(rd('vendor/BufferGeometryUtils.js'), 'three', 'THREE').replace(/^export function/gm, 'function');
+bgu = bgu.replace(/export\s*\{([^}]*)\};?\s*$/, (all, names) => 'return {' + names + ', deepCloneAttribute, deinterleaveAttribute, deinterleaveGeometry};');
+if (/^(import|export)\b/m.test(bgu)) throw new Error('BufferGeometryUtils: module syntax left');
+let gltf = unImport(unImport(rd('vendor/GLTFLoader.js'), 'three', 'THREE'), '../utils/BufferGeometryUtils.js', 'BGU').replace(/export\s*\{\s*GLTFLoader\s*\};?/, 'return GLTFLoader;');
+if (/^(import|export)\b/m.test(gltf)) throw new Error('GLTFLoader: module syntax left');
+
+const srcs = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
+const glb = path.join(root, 'assets/avatar-placeholder.glb');
+const banned = new RegExp('honn' + '[eê]t', 'i');
+let out = '/* mode cinematique - /dev/mtl 2026 keynote. Built by cinematic/tools/build.mjs.\n' +
+  ' * Contains three.js r170, GLTFLoader and BufferGeometryUtils (MIT, Copyright 2010-2024 Three.js Authors, see cinematic/vendor/LICENSE-three.txt).\n' +
+  ' * Everything else is procedural and original to this project. No network request at run time. */\n' +
+  '(function(){\n"use strict";\n' + three + '\nconst BGU=(function(){' + bgu + '})();\nconst GLTFLoader=(function(){' + gltf + '})();\n' +
+  'const LAYOUT=' + rd('data/usine-layout.json') + ';\n' +
+  'const AVATAR_B64="' + (fs.existsSync(glb) ? fs.readFileSync(glb).toString('base64') : '') + '";\n';
+for (const f of srcs) { const s = rd('src/' + f); if (banned.test(s)) throw new Error('banned word in ' + f); out += '\n// ---- src/' + f + ' ----\n' + s + '\n'; }
+out += '\n})();\n';
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist/cinematic.js'), out);
+try { new Function(out); } catch (e) { console.error('SYNTAX', e.message); process.exit(1); }
+console.log('dist/cinematic.js', (out.length / 1024).toFixed(0) + ' KB', srcs.join(' '));
