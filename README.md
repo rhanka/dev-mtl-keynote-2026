@@ -28,7 +28,10 @@ Only `site/` is published; sources, `research/`, `engram/`, `brief/` and `shots/
 - **Check the published site**: `npm run check:live` (certificate, every file 200 with its content type and the same bytes
   as the local `site/`, robots, deck walk, no console error, no external request). Run `npm run build` on the same commit first.
 - **Roll back**: `git revert <commit> && git push`, or re-run the last good run: `gh run list --workflow pages.yml` then `gh run rerun <id>`.
-- **Take it offline**: `gh api -X DELETE repos/rhanka/dev-mtl-keynote-2026/pages`.
+- **Take it offline**: tell the k8s/DNS operator BEFORE deleting the Pages site, so that the `CNAME` record is removed first and
+  never left pointing at an unclaimed GitHub Pages name; then `gh api -X DELETE repos/rhanka/dev-mtl-keynote-2026/pages`.
+- Several pushes in a row: a newer push cancels the older build, the latest commit always ends deployed (about 5 minutes,
+  most of it the deck walk). A cancelled run in the list is expected; a failed one means the previous version stays live.
 - **Local**: `npm ci && npx playwright-core install --only-shell chromium`, or point `PLAYWRIGHT_CORE` to an existing install.
 - **Variant of a slide**: set `file: 'slides/usine-qa.html'` on the slide in `deck/deck-data.js`; the build then ships
   `slides/usine/dist/usine-qa.html` instead of `usine.html`.
