@@ -26,7 +26,7 @@ three = '(function(){' + three.slice(0, ex) + ';window.THREE={' + names.join(','
 
 const escS = (s) => s.replace(/<\/script/gi, '<\\/script');
 const font = fs.readFileSync(path.join(root, 'assets/inter-latin-wght-normal.woff2')).toString('base64');
-const js = ['src/engine.js', 'src/factory.js', 'src/main.js'].map(rd).join('\n');
+const js = ['src/engine.js', 'src/factory.js', 'src/hero.js', 'src/main.js'].map(rd).join('\n');
 const html = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
