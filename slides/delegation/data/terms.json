@@ -1,0 +1,920 @@
+{
+  "_about": "Every word shown by the delegation slide, in English and French, the graph (classes, instances, relations) and the sources with their status. Edit here, then run: node tools/build.mjs",
+  "checked": "2026-11-22",
+  "sequence": [
+    "graph",
+    "two",
+    "manage",
+    "dry",
+    "org"
+  ],
+  "chapters": [
+    {
+      "id": "graph",
+      "views": [
+        "graph"
+      ]
+    },
+    {
+      "id": "two",
+      "views": [
+        "two"
+      ]
+    },
+    {
+      "id": "manage",
+      "views": [
+        "manage",
+        "dry",
+        "org"
+      ]
+    }
+  ],
+  "terms": {
+    "nav.graph": {
+      "en": "Graph",
+      "fr": "Graphe"
+    },
+    "nav.two": {
+      "en": "Two contributions",
+      "fr": "Deux apports"
+    },
+    "nav.manage": {
+      "en": "Manage",
+      "fr": "Piloter"
+    },
+    "view.graph": {
+      "en": "The architecture is a graph",
+      "fr": "L'architecture est un graphe"
+    },
+    "view.two": {
+      "en": "Two contributions",
+      "fr": "Deux apports"
+    },
+    "view.manage": {
+      "en": "The developer manages the factory",
+      "fr": "Le développeur pilote son usine"
+    },
+    "view.dry": {
+      "en": "Dozens of agents: resources run dry",
+      "fr": "Des dizaines d'agents : les ressources s'épuisent"
+    },
+    "view.org": {
+      "en": "Organized management, real gain",
+      "fr": "Gestion organisée, gain réel"
+    },
+    "g.title": {
+      "en": "The architecture is a graph",
+      "fr": "L'architecture est un graphe"
+    },
+    "g.sub": {
+      "en": "entities and typed relations",
+      "fr": "des entités et des relations typées"
+    },
+    "g.hint": {
+      "en": "click a node: details · click a class: fold / unfold · F: all · wheel: zoom · drag: move",
+      "fr": "clic sur un nœud : détails · clic sur une classe : plier / déplier · F : tout · molette : zoom · glisser : déplacer"
+    },
+    "two.kicker": {
+      "en": "After Andrej Karpathy, 2026",
+      "fr": "D'après Andrej Karpathy, 2026"
+    },
+    "two.l.title": {
+      "en": "Ontologies",
+      "fr": "Ontologies"
+    },
+    "two.l.eq": {
+      "en": "LLM Wiki",
+      "fr": "LLM Wiki"
+    },
+    "two.l.src": {
+      "en": "A. Karpathy, “LLM Wiki”, GitHub gist, 4 April 2026",
+      "fr": "A. Karpathy, « LLM Wiki », gist GitHub, 4 avril 2026"
+    },
+    "two.r.title": {
+      "en": "Decisions",
+      "fr": "Décisions"
+    },
+    "two.r.eq": {
+      "en": "ASD-STE100",
+      "fr": "ASD-STE100"
+    },
+    "two.r.src": {
+      "en": "A. Karpathy, post on X, 1 or 2 October 2026 · reported by Search Engine Journal (secondary)",
+      "fr": "A. Karpathy, message sur X, 1er ou 2 octobre 2026 · rapporté par Search Engine Journal (source secondaire)"
+    },
+    "two.f1": {
+      "en": "Controlled vocabulary",
+      "fr": "Vocabulaire contrôlé"
+    },
+    "two.f1s": {
+      "en": "ASD-STE100: the controlled English of aircraft maintenance manuals",
+      "fr": "ASD-STE100 : l'anglais contrôlé des manuels de maintenance aéronautique"
+    },
+    "two.f2": {
+      "en": "Diagrams",
+      "fr": "Diagrammes"
+    },
+    "two.f2s": {
+      "en": "a drawing instead of text",
+      "fr": "un dessin plutôt que du texte"
+    },
+    "two.f3": {
+      "en": "HTML",
+      "fr": "HTML"
+    },
+    "two.f3s": {
+      "en": "a page you open and use",
+      "fr": "une page que l'on ouvre et que l'on manipule"
+    },
+    "two.f4": {
+      "en": "Video",
+      "fr": "Vidéo"
+    },
+    "two.f4s": {
+      "en": "a custom explainer",
+      "fr": "une explication sur mesure"
+    },
+    "two.lib": {
+      "en": "my library",
+      "fr": "ma librairie"
+    },
+    "two.view": {
+      "en": "Speaker's reading",
+      "fr": "Lecture de l'orateur"
+    },
+    "m.title": {
+      "en": "The developer manages the factory",
+      "fr": "Le développeur pilote son usine"
+    },
+    "m.know": {
+      "en": "structures knowledge",
+      "fr": "structure sa connaissance"
+    },
+    "m.design": {
+      "en": "co-designs",
+      "fr": "co-conçoit"
+    },
+    "m.decide": {
+      "en": "decides the orientations",
+      "fr": "décide les orientations"
+    },
+    "m.delegate": {
+      "en": "delegates",
+      "fr": "délègue"
+    },
+    "m.dev": {
+      "en": "the developer",
+      "fr": "le développeur"
+    },
+    "d.title": {
+      "en": "Dozens of agents: resources run dry",
+      "fr": "Des dizaines d'agents : les ressources s'épuisent"
+    },
+    "o.title": {
+      "en": "Organized management, real gain",
+      "fr": "Gestion organisée, gain réel"
+    },
+    "o.first": {
+      "en": "The developer meets these limits first",
+      "fr": "Le développeur est le premier confronté à ces limites"
+    },
+    "o.gain": {
+      "en": "A real productivity gain",
+      "fr": "Un vrai gain de productivité"
+    },
+    "o.b1": {
+      "en": "budgets",
+      "fr": "budgets"
+    },
+    "o.b2": {
+      "en": "queues",
+      "fr": "files d'attente"
+    },
+    "o.b3": {
+      "en": "priorities",
+      "fr": "priorités"
+    },
+    "ga.tokens": {
+      "en": "Tokens",
+      "fr": "Tokens"
+    },
+    "ga.compute": {
+      "en": "Compute",
+      "fr": "Calcul"
+    },
+    "ga.network": {
+      "en": "Network",
+      "fr": "Réseau"
+    },
+    "ga.agents": {
+      "en": "agents",
+      "fr": "agents"
+    },
+    "ga.short": {
+      "en": "shortage",
+      "fr": "pénurie"
+    },
+    "ga.note": {
+      "en": "illustration, not a measurement",
+      "fr": "illustration, pas une mesure"
+    },
+    "st.view": {
+      "en": "Speaker's view",
+      "fr": "Point de vue de l'orateur"
+    },
+    "st.verified": {
+      "en": "verified",
+      "fr": "vérifié"
+    },
+    "st.research": {
+      "en": "verified in the research files (21 Nov 2026)",
+      "fr": "vérifié dans les fichiers de recherche (21 nov. 2026)"
+    },
+    "st.secondary": {
+      "en": "secondary",
+      "fr": "source secondaire"
+    },
+    "st.illustrative": {
+      "en": "illustrative",
+      "fr": "illustratif"
+    },
+    "st.public": {
+      "en": "public registry data",
+      "fr": "donnée publique du registre"
+    },
+    "ui.sources": {
+      "en": "Sources",
+      "fr": "Sources"
+    },
+    "ui.relations": {
+      "en": "Relations",
+      "fr": "Relations"
+    },
+    "ui.members": {
+      "en": "Entities",
+      "fr": "Entités"
+    },
+    "ui.class": {
+      "en": "Class",
+      "fr": "Classe"
+    },
+    "ui.about": {
+      "en": "About this step",
+      "fr": "À propos de cette étape"
+    },
+    "ui.nowebgl": {
+      "en": "no WebGL: 2D drawing",
+      "fr": "sans WebGL : dessin 2D"
+    },
+    "ui.hint": {
+      "en": "→ next · ← previous · I about · L language",
+      "fr": "→ suite · ← retour · I à propos · L langue"
+    },
+    "ui.fold": {
+      "en": "fold / unfold",
+      "fr": "plier / déplier"
+    }
+  },
+  "about": {
+    "graph": {
+      "kind": "view",
+      "en": "The decision board showed an architecture: five boxes and four arrows. Read as data, it is a graph: entities (libraries, repositories, commits, specifications, user stories, cloud services, decisions) and typed relations between them. Library and repository names are public names from npm and GitHub. The dependency relations between libraries come from the public npm registry. Commits are aggregates. The user stories, cloud services, specifications and decisions shown are generic examples.",
+      "fr": "Le tableau de décision montrait une architecture : cinq boîtes et quatre flèches. Lue comme une donnée, c'est un graphe : des entités (librairies, dépôts, commits, spécifications, user stories, services cloud, décisions) et des relations typées. Les noms de librairies et de dépôts sont des noms publics de npm et GitHub. Les relations de dépendance entre librairies viennent du registre public npm. Les commits sont des agrégats. Les user stories, services cloud, spécifications et décisions affichés sont des exemples génériques.",
+      "sources": [
+        "npm",
+        "figures"
+      ]
+    },
+    "two": {
+      "kind": "view",
+      "en": "Two texts by Andrej Karpathy in 2026, read by the speaker as two halves of the same practice. Left: the LLM Wiki, a knowledge base that the model writes and maintains; the speaker reads it as an ontology and publishes engram for it. Right: one post that names four formats to understand what a model produces: text in ASD-STE100 controlled English, a diagram, an HTML page, a custom explainer video. The speaker applies them to decision dossiers and publishes focus for it. The words “ontologies” and “decisions”, and the count “four”, are not Karpathy's words.",
+      "fr": "Deux textes d'Andrej Karpathy en 2026, lus par l'orateur comme les deux moitiés d'une même pratique. À gauche : le LLM Wiki, une base de connaissance que le modèle écrit et entretient ; l'orateur la lit comme une ontologie et publie engram pour cela. À droite : un message qui nomme quatre formats pour comprendre ce qu'un modèle produit : du texte en anglais contrôlé ASD-STE100, un diagramme, une page HTML, une vidéo explicative sur mesure. L'orateur les applique aux dossiers de décision et publie focus pour cela. Les mots « ontologies » et « décisions », et le compte « quatre », ne sont pas de Karpathy.",
+      "sources": [
+        "wiki",
+        "kste",
+        "ste",
+        "engram",
+        "focus",
+        "artifacts"
+      ]
+    },
+    "manage": {
+      "kind": "view",
+      "en": "Seen from far, the graph is one board in the factory. The developer structures knowledge, co-designs with a model, decides the orientations, then delegates to a conductor that runs the plan and relaunches the agents.",
+      "fr": "Vu de loin, le graphe est un tableau dans l'usine. Le développeur structure sa connaissance, co-conçoit avec un modèle, décide les orientations, puis délègue à un chef d'orchestre qui exécute le plan et relance les agents.",
+      "sources": []
+    },
+    "dry": {
+      "kind": "view",
+      "en": "With dozens of agents, the developer manages resources: tokens, compute, network. They run dry. The gauges are an illustration, not a measurement.",
+      "fr": "Avec des dizaines d'agents, le développeur gère des ressources : tokens, calcul, réseau. Elles s'épuisent. Les jauges sont une illustration, pas une mesure.",
+      "sources": []
+    },
+    "org": {
+      "kind": "view",
+      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The productivity gain is the speaker's view. Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
+      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. Le gain de productivité est le point de vue de l'orateur. Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
+      "sources": [
+        "bain",
+        "faros"
+      ]
+    }
+  },
+  "sources": {
+    "wiki": {
+      "status": "verified",
+      "label": "Andrej Karpathy, “LLM Wiki” (llm-wiki.md), GitHub gist, created 2026-04-04",
+      "quote": "the wiki is a persistent, compounding artifact.",
+      "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+      "note": "status taken from slides/journee/data/timeline.json and research/C-graph-factory-people.md"
+    },
+    "kste": {
+      "status": "secondary",
+      "label": "Andrej Karpathy, post on X (status 2105819303471976479), 1 or 2 October 2026; not read directly. Read on 2026-11-22: Search Engine Journal, 2 Oct 2026, which quotes fragments and counts four formats (ASD-STE100 text, diagram, HTML, explainer video)",
+      "quote": "80% of the way to ASD-STE100.",
+      "url": "https://www.searchenginejournal.com/karpathy-llm-aircraft-manual-writing/591813/",
+      "note": "X post: https://x.com/karpathy/status/2105819303471976479 · the count “four” is the article's"
+    },
+    "ste": {
+      "status": "verified",
+      "label": "ASD (AeroSpace, Security and Defence Industries Association of Europe, Brussels), Simplified Technical English, ASD-STE100; maintained by the ASD STE Maintenance Group; page read 2026-11-22. Issue 9 dated 15 January 2025: secondary (tcworld)",
+      "quote": "STE was created in the 1980s by the European aerospace industry under the former AECMA (now ASD).",
+      "url": "https://asd-europe.org/standards-specifications/simplified-technical-english"
+    },
+    "engram": {
+      "status": "verified",
+      "label": "@sentropic/engram 0.28.0, MIT, npm registry read 2026-11-22",
+      "quote": "Engram turns a corpus into a reconciled, ontology-typed knowledge graph.",
+      "url": "https://www.npmjs.com/package/@sentropic/engram"
+    },
+    "focus": {
+      "status": "verified",
+      "label": "@sentropic/focus 0.6.0, MIT, npm registry read 2026-11-22",
+      "quote": "the concrete decision-dossier document model + deterministic terminal/MD/HTML renderers",
+      "url": "https://www.npmjs.com/package/@sentropic/focus"
+    },
+    "artifacts": {
+      "status": "verified",
+      "label": "@sentropic/artifacts 0.2.28, MIT, npm registry read 2026-11-22",
+      "quote": "Generic configurable artifacts MCP and artifact service",
+      "url": "https://www.npmjs.com/package/@sentropic/artifacts"
+    },
+    "npm": {
+      "status": "verified",
+      "label": "npm registry, packages of the @sentropic scope: names, repository fields and dependencies of the latest versions, read 2026-11-22",
+      "url": "https://www.npmjs.com/org/sentropic"
+    },
+    "figures": {
+      "status": "verified",
+      "label": "slides/bio/data/figures.json (collected 2026-11-22): commits on the default branches of the public repositories since January 2025, cumulated; includes commits written by agents; not a productivity measure"
+    },
+    "bain": {
+      "status": "research",
+      "label": "Bain & Company, “The Missing Architecture for Agentic Software Development” (Technology Report 2026), 2026-09-29; survey of 293 senior technology leaders, April 2026. As recorded in research/A-stats-cabinets.md: organisations capture 20–27% gains today; developers manage 47% more concurrent workstreams",
+      "url": "https://www.bain.com/insights/the-missing-architecture-for-agentic-software-development-technology-report-2026/"
+    },
+    "faros": {
+      "status": "research",
+      "label": "Faros AI, “AI Engineering Report 2026: The Acceleration Whiplash” (vendor telemetry, 22,000 developers). As recorded in research/A-stats-cabinets.md: task throughput +33.7%, deployments per week −11.7%, median review time about 5x",
+      "url": "https://www.faros.ai/research/ai-acceleration-whiplash"
+    }
+  },
+  "classes": [
+    {
+      "id": "story",
+      "card": 3,
+      "en": "User story",
+      "fr": "User story",
+      "p": [
+        330,
+        300
+      ],
+      "q": [
+        200,
+        330
+      ],
+      "def": {
+        "en": "What a user needs, in one sentence. Generic examples.",
+        "fr": "Ce dont un utilisateur a besoin, en une phrase. Exemples génériques."
+      }
+    },
+    {
+      "id": "spec",
+      "card": 1,
+      "en": "Specification",
+      "fr": "Spécification",
+      "p": [
+        860,
+        280
+      ],
+      "q": [
+        470,
+        455
+      ],
+      "def": {
+        "en": "What will be built and how it is accepted: spec, plan, acceptance. Generic examples; @sentropic/track describes itself as a “spec/plan/UAT system of record”.",
+        "fr": "Ce qui sera construit et comment c'est accepté : spec, plan, recette. Exemples génériques ; @sentropic/track se décrit comme un « spec/plan/UAT system of record »."
+      }
+    },
+    {
+      "id": "decision",
+      "card": 1,
+      "en": "Decision",
+      "fr": "Décision",
+      "p": [
+        1480,
+        290
+      ],
+      "q": [
+        740,
+        330
+      ],
+      "def": {
+        "en": "A choice made by a human from a dossier, and its trace. Generic examples.",
+        "fr": "Un choix fait par un humain à partir d'un dossier, et sa trace. Exemples génériques."
+      }
+    },
+    {
+      "id": "commit",
+      "card": 0,
+      "en": "Commit",
+      "fr": "Commit",
+      "p": [
+        330,
+        600
+      ],
+      "q": [
+        200,
+        580
+      ],
+      "def": {
+        "en": "A recorded change. Shown as aggregates only.",
+        "fr": "Un changement enregistré. Affiché uniquement en agrégats."
+      }
+    },
+    {
+      "id": "repo",
+      "card": 2,
+      "en": "Repository",
+      "fr": "Dépôt",
+      "p": [
+        890,
+        600
+      ],
+      "q": [
+        470,
+        705
+      ],
+      "def": {
+        "en": "Where the code and its history live. Public GitHub repositories.",
+        "fr": "Où vivent le code et son historique. Dépôts GitHub publics."
+      }
+    },
+    {
+      "id": "lib",
+      "card": 2,
+      "en": "Library",
+      "fr": "Librairie",
+      "p": [
+        1500,
+        600
+      ],
+      "q": [
+        740,
+        580
+      ],
+      "def": {
+        "en": "A published package. Public npm names.",
+        "fr": "Un paquet publié. Noms publics npm."
+      }
+    },
+    {
+      "id": "cloud",
+      "card": 4,
+      "en": "Cloud service",
+      "fr": "Service cloud",
+      "p": [
+        330,
+        890
+      ],
+      "q": [
+        470,
+        850
+      ],
+      "def": {
+        "en": "Where the software runs. Generic examples.",
+        "fr": "Où tourne le logiciel. Exemples génériques."
+      }
+    }
+  ],
+  "classRelations": [
+    {
+      "a": "spec",
+      "b": "story",
+      "en": "refines",
+      "fr": "précise"
+    },
+    {
+      "a": "spec",
+      "b": "decision",
+      "en": "decided by",
+      "fr": "décidée par"
+    },
+    {
+      "a": "commit",
+      "b": "spec",
+      "en": "implements",
+      "fr": "implémente"
+    },
+    {
+      "a": "repo",
+      "b": "commit",
+      "en": "contains",
+      "fr": "contient"
+    },
+    {
+      "a": "lib",
+      "b": "repo",
+      "en": "published from",
+      "fr": "publiée depuis"
+    },
+    {
+      "a": "repo",
+      "b": "cloud",
+      "en": "deployed on",
+      "fr": "déployé sur"
+    },
+    {
+      "a": "lib",
+      "b": "lib",
+      "en": "depends on",
+      "fr": "dépend de"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "us1",
+      "c": "story",
+      "label": "US-1",
+      "status": "illustrative"
+    },
+    {
+      "id": "us2",
+      "c": "story",
+      "label": "US-2",
+      "status": "illustrative"
+    },
+    {
+      "id": "us3",
+      "c": "story",
+      "label": "US-3",
+      "status": "illustrative"
+    },
+    {
+      "id": "s.spec",
+      "c": "spec",
+      "label": "spec",
+      "status": "illustrative"
+    },
+    {
+      "id": "s.plan",
+      "c": "spec",
+      "label": "plan",
+      "status": "illustrative"
+    },
+    {
+      "id": "s.uat",
+      "c": "spec",
+      "label": "UAT",
+      "status": "illustrative",
+      "en": "User acceptance test.",
+      "fr": "Recette utilisateur."
+    },
+    {
+      "id": "d.dossier",
+      "c": "decision",
+      "label": {
+        "en": "decision dossier",
+        "fr": "dossier de décision"
+      },
+      "status": "illustrative"
+    },
+    {
+      "id": "d.choice",
+      "c": "decision",
+      "label": {
+        "en": "chosen option",
+        "fr": "option retenue"
+      },
+      "status": "illustrative"
+    },
+    {
+      "id": "c.all",
+      "c": "commit",
+      "label": {
+        "en": "40,127 commits",
+        "fr": "40 127 commits"
+      },
+      "status": "verified",
+      "en": "Commits on the default branches of the public repositories, January 2025 to 22 November 2026. Includes commits written by agents. Not a productivity measure.",
+      "fr": "Commits sur les branches par défaut des dépôts publics, de janvier 2025 au 22 novembre 2026. Inclut des commits écrits par des agents. Ce n'est pas une mesure de productivité.",
+      "sources": [
+        "figures"
+      ]
+    },
+    {
+      "id": "c.nov",
+      "c": "commit",
+      "label": {
+        "en": "7,588 in Nov 2026",
+        "fr": "7 588 en nov. 2026"
+      },
+      "status": "verified",
+      "en": "Same count for November 2026, up to the 22nd. Includes commits written by agents.",
+      "fr": "Même comptage pour novembre 2026, jusqu'au 22. Inclut des commits écrits par des agents.",
+      "sources": [
+        "figures"
+      ]
+    },
+    {
+      "id": "r.engram",
+      "c": "repo",
+      "label": "rhanka/engram",
+      "url": "https://github.com/rhanka/engram",
+      "status": "verified"
+    },
+    {
+      "id": "r.h2a",
+      "c": "repo",
+      "label": "rhanka/h2a",
+      "url": "https://github.com/rhanka/h2a",
+      "status": "verified"
+    },
+    {
+      "id": "r.sentropic",
+      "c": "repo",
+      "label": "rhanka/sentropic",
+      "url": "https://github.com/rhanka/sentropic",
+      "status": "verified"
+    },
+    {
+      "id": "r.ds",
+      "c": "repo",
+      "label": "rhanka/sent-tech-design-system",
+      "url": "https://github.com/rhanka/sent-tech-design-system",
+      "status": "verified"
+    },
+    {
+      "id": "l.engram",
+      "c": "lib",
+      "label": "engram",
+      "name": "@sentropic/engram",
+      "desc": "Engram turns a corpus into a reconciled, ontology-typed knowledge graph.",
+      "url": "https://www.npmjs.com/package/@sentropic/engram",
+      "status": "verified"
+    },
+    {
+      "id": "l.focus",
+      "c": "lib",
+      "label": "focus",
+      "name": "@sentropic/focus",
+      "desc": "Focused-session document runtime (FocusSnapshot): the concrete decision-dossier document model + deterministic terminal/MD/HTML renderers",
+      "url": "https://www.npmjs.com/package/@sentropic/focus",
+      "status": "verified"
+    },
+    {
+      "id": "l.track",
+      "c": "lib",
+      "label": "track",
+      "name": "@sentropic/track",
+      "desc": "Typed product-backlog and spec/plan/UAT system of record for the sentropic ecosystem (record-only MVP).",
+      "url": "https://www.npmjs.com/package/@sentropic/track",
+      "status": "verified"
+    },
+    {
+      "id": "l.h2a",
+      "c": "lib",
+      "label": "h2a",
+      "name": "@sentropic/h2a",
+      "desc": "h2a — the unified CLI + core for human-to-agent coordination.",
+      "url": "https://www.npmjs.com/package/@sentropic/h2a",
+      "status": "verified"
+    },
+    {
+      "id": "l.graph",
+      "c": "lib",
+      "label": "graph",
+      "name": "@sentropic/graph",
+      "desc": "Fast WebGL-oriented graph rendering primitives for known-position graphs.",
+      "url": "https://www.npmjs.com/package/@sentropic/graph",
+      "status": "verified"
+    },
+    {
+      "id": "l.harness",
+      "c": "lib",
+      "label": "harness",
+      "name": "@sentropic/harness",
+      "desc": "Neutral, host-agnostic code-work / PR-workflow tooling for AI dev",
+      "url": "https://www.npmjs.com/package/@sentropic/harness",
+      "status": "verified"
+    },
+    {
+      "id": "l.artifacts",
+      "c": "lib",
+      "label": "artifacts",
+      "name": "@sentropic/artifacts",
+      "desc": "Generic configurable artifacts MCP and artifact service",
+      "url": "https://www.npmjs.com/package/@sentropic/artifacts",
+      "status": "verified"
+    },
+    {
+      "id": "l.ds",
+      "c": "lib",
+      "label": "design-system-svelte",
+      "name": "@sentropic/design-system-svelte",
+      "desc": "Svelte implementation of the Sentropic design-system component catalog.",
+      "url": "https://www.npmjs.com/package/@sentropic/design-system-svelte",
+      "status": "verified"
+    },
+    {
+      "id": "k.cluster",
+      "c": "cloud",
+      "label": {
+        "en": "container cluster",
+        "fr": "cluster de conteneurs"
+      },
+      "status": "illustrative"
+    },
+    {
+      "id": "k.db",
+      "c": "cloud",
+      "label": {
+        "en": "database",
+        "fr": "base de données"
+      },
+      "status": "illustrative"
+    },
+    {
+      "id": "k.store",
+      "c": "cloud",
+      "label": {
+        "en": "object storage",
+        "fr": "stockage objet"
+      },
+      "status": "illustrative"
+    }
+  ],
+  "relations": [
+    {
+      "a": "l.h2a",
+      "b": "l.focus",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.h2a",
+      "b": "l.track",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.h2a",
+      "b": "l.engram",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.h2a",
+      "b": "l.graph",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.focus",
+      "b": "l.track",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.engram",
+      "b": "l.graph",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.ds",
+      "b": "l.graph",
+      "t": "lib-lib",
+      "status": "public"
+    },
+    {
+      "a": "l.engram",
+      "b": "r.engram",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.focus",
+      "b": "r.h2a",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.track",
+      "b": "r.h2a",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.h2a",
+      "b": "r.h2a",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.harness",
+      "b": "r.sentropic",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.artifacts",
+      "b": "r.sentropic",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.graph",
+      "b": "r.ds",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "l.ds",
+      "b": "r.ds",
+      "t": "lib-repo",
+      "status": "public"
+    },
+    {
+      "a": "s.spec",
+      "b": "us1",
+      "t": "spec-story",
+      "status": "illustrative"
+    },
+    {
+      "a": "s.spec",
+      "b": "us2",
+      "t": "spec-story",
+      "status": "illustrative"
+    },
+    {
+      "a": "s.plan",
+      "b": "us3",
+      "t": "spec-story",
+      "status": "illustrative"
+    },
+    {
+      "a": "s.spec",
+      "b": "d.dossier",
+      "t": "spec-decision",
+      "status": "illustrative"
+    },
+    {
+      "a": "s.plan",
+      "b": "d.choice",
+      "t": "spec-decision",
+      "status": "illustrative"
+    },
+    {
+      "a": "c.all",
+      "b": "s.plan",
+      "t": "commit-spec",
+      "status": "illustrative"
+    },
+    {
+      "a": "c.nov",
+      "b": "s.uat",
+      "t": "commit-spec",
+      "status": "illustrative"
+    },
+    {
+      "a": "r.sentropic",
+      "b": "k.cluster",
+      "t": "repo-cloud",
+      "status": "illustrative"
+    },
+    {
+      "a": "r.engram",
+      "b": "k.store",
+      "t": "repo-cloud",
+      "status": "illustrative"
+    },
+    {
+      "a": "r.h2a",
+      "b": "k.db",
+      "t": "repo-cloud",
+      "status": "illustrative"
+    }
+  ]
+}

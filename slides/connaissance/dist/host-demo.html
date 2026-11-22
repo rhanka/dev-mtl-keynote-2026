@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>host demo</title>
+<style>html,body{margin:0;height:100%;background:#0b0d32;color:#fff;font:14px system-ui}main{display:grid;grid-template-rows:auto 1fr;height:100%}
+.bar{padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}iframe{border:0;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;margin:auto;display:block;background:#fff}button{font:inherit}</style></head>
+<body><main><div class="bar"><button id="p">prev</button><button id="n">next</button><button data-v="inf">inf</button><button data-v="y26">y26</button><button data-v="bpmn">bpmn</button><button data-v="bpmn2">bpmn2</button><button data-v="field">field</button><button data-v="zones">zones</button><button data-v="people">people</button><button data-v="scen">scen</button><button data-v="robots">robots</button><button data-v="onto">onto</button><button data-v="layers">layers</button><button data-v="roles">roles</button><button data-v="fin">fin</button><button id="short">sequence: short</button><button id="def">sequence: default</button><span id="log"></span></div>
+<iframe id="f" src="connaissance.html" allow="fullscreen"></iframe></main>
+<script>var f=document.getElementById('f'),log=document.getElementById('log');window.__msgs=[];
+function send(m){m.slide='connaissance';f.contentWindow.postMessage(m,'*');}
+document.getElementById('p').onclick=function(){send({type:'prev'})};document.getElementById('n').onclick=function(){send({type:'next'})};
+document.getElementById('short').onclick=function(){send({type:'sequence',views:["inf","y26","bpmn2","zones","scen","robots","layers","roles","fin"]})};document.getElementById('def').onclick=function(){send({type:'sequence',views:[]})};
+document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
+window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>
