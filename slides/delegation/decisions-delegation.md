@@ -41,7 +41,7 @@ Outils : `node tools/build.mjs` ; `node tools/shots.mjs all` (captures et contr�
 | # | Vue | À l'écran | Ce que dit l'orateur | Durée |
 |---|---|---|---|---|
 | 0 | `frame` → `graph` | Les cinq cartes et quatre flèches du tableau de décision deviennent sept classes, puis les entités sortent des classes (1,7 s, automatique) | « Cette architecture, c'est un graphe. » | 10 s |
-| 1 | `graph` | Classes : User story, Spécification, Décision, Commit, Dépôt, Librairie, Service cloud ; relations typées : précise, décidée par, implémente, contient, publiée depuis, déployé sur, dépend de. Clic possible sur `engram`, `focus`… | « Des entités et des relations : librairies, dépôts, commits, spécifications, user stories, services cloud. » | 45 s |
+| 1 | `graph` | Classes : User story, Spécification, Décision, Commit, Dépôt, Librairie, Service cloud ; relations typées : précise, décidée par, implémente, contient, publiée depuis, déployé sur, dépend de. Le graphe vit : simulation de forces, dérive lente, arêtes fines courbées autour des libellés. Clic possible sur `engram`, `focus`… | « Des entités et des relations : librairies, dépôts, commits, spécifications, user stories, services cloud. » | 45 s |
 | 2 | `two` | Le graphe se replie à gauche : **Ontologies = LLM Wiki** → `@sentropic/engram`. À droite : **Décisions = ASD-STE100** + diagrammes, HTML, vidéo → `@sentropic/focus`, `@sentropic/artifacts` | « Deux apports de Karpathy en 2026 : le wiki entretenu par le modèle, et quatre formats pour comprendre ce qu'il produit. Je publie une librairie pour chacun. » | 50 s |
 | 3 | `manage` | Recul de caméra (2,3 s) : le graphe devient un tableau dans l'usine ; 1 structure sa connaissance, 2 co-conçoit, 3 décide les orientations, 4 délègue ; 12 agents, jauges pleines | « Le développeur structure, co-conçoit, décide, puis délègue. Il pilote son usine. » | 35 s |
 | 4 | `dry` | 12 → 40 agents en 5 s ; les jauges Tokens, Calcul, Réseau se vident, « pénurie », des agents s'affaissent | « À force de déléguer à des dizaines d'agents, il gère des ressources, et il arrive à des pénuries. » | 30 s |
@@ -57,8 +57,8 @@ vers l'usine organisée. Version très courte (40 s) : `['two','org']`.
 |---|---|---|
 | Karpathy, « LLM Wiki » (`llm-wiki.md`), gist GitHub, 4 avril 2026 | `verified` (repris de `slides/journee/data/timeline.json` et `research/C-graph-factory-people.md` ; non relu par moi) | https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f — citation : « the wiki is a persistent, compounding artifact. » |
 | Prénom | corrigé | **Andrej** Karpathy (et non Andreas) |
-| Karpathy et ASD-STE100 | `secondary` | Message sur X, statut 2105819303471976479, daté du 1er ou du 2 octobre 2026 selon les sources (Search Engine Journal, article du 2 oct., écrit « Thursday » = 1er oct. ; un blog écrit 2 oct.). **Le message lui-même n'a pas été lu** (X non consulté). Lu le 22 nov. 2026 : https://www.searchenginejournal.com/karpathy-llm-aircraft-manual-writing/591813/ ; fragments cités : « heavy constraints on clean writing style », « 80% of the way to ASD-STE100. », « a lot easier to process, parse, and understand. », « in HTML », « 3b1b style ». |
-| « Quatre recommandations » | `partial` | Les quatre formats existent dans la couverture, dans cet ordre : 1 texte en ASD-STE100, 2 diagramme, 3 page HTML, 4 vidéo explicative sur mesure. **Le compte « quatre » vient des articles, pas d'un mot cité de Karpathy.** La slide suit cet ordre (l'owner les avait cités dans l'ordre vocabulaire, HTML, diagrammes, vidéo). |
+| Karpathy et ASD-STE100 | `verified` (texte complet, 1 816 caractères, vérifié le 22 nov. 2026 sur la copie enregistrée dans la recherche de l'owner, `h2a/tmp/h-cond/ste100/fable/` ; X lui-même non ouvert) | Message sur X du **2 octobre 2026, 00:37 UTC** (soir du 1er octobre, heure du Pacifique) : https://x.com/karpathy/status/2105819303471976479 — phrase citée sur scène, exacte : « We'll be spending a lot more time trying to understand the outputs of language models. » La mention « 80% of the way to ASD-STE100 » adoucit une consigne ; ce n'est pas une mesure et elle n'est pas affichée comme un chiffre (elle figure seulement dans le panneau, avec cette précision). |
+| Quatre formats | `verified` (même source) | Quatre rubriques dans le message, dans cet ordre : *Writing* (ASD-STE100), *Diagrams / images*, *Web pages* (« in HTML »), *Explainer videos* (« 3b1b style », « audio narration »). La slide suit cet ordre : Écriture contrôlée, Diagrammes et images, Pages web en HTML, Vidéos explicatives. |
 | « Ontologies = LLM Wiki », « Décisions = ASD-STE100 » | lecture de l'orateur | Affiché avec la pastille « Lecture de l'orateur » ; aucune citation attribuée. Karpathy ne parle ni d'« ontologie » ni de « dossier de décision ». |
 | ASD-STE100 | `verified` (page ASD lue le 22 nov. 2026) | Simplified Technical English, langue naturelle contrôlée ; « STE was created in the 1980s by the European aerospace industry under the former AECMA (now ASD) » ; maintenu par l'ASD STE Maintenance Group. https://asd-europe.org/standards-specifications/simplified-technical-english — Édition 9 du 15 janv. 2025, gratuit depuis l'édition 6 (2013) : `secondary` (tcworld, Wikipédia ; asd-ste100.org a répondu 403). C'est une norme pour l'**anglais** : la slide ne qualifie aucun texte français de STE. |
 | `@sentropic/engram` 0.28.0 | `verified` (registre npm, 22 nov. 2026) | MIT, dépôt https://github.com/rhanka/engram ; « Engram turns a corpus into a reconciled, ontology-typed knowledge graph. » |
@@ -89,7 +89,7 @@ vers l'usine organisée. Version très courte (40 s) : `['two','org']`.
 | Deux apports / Two contributions | « Deux apports de Karpathy » ; « Deux idées de 2026 » |
 | Ontologies = LLM Wiki | « Connaissance = LLM Wiki » ; « Mémoire = LLM Wiki » |
 | Décisions = ASD-STE100 | « Décider = lire clair » ; « Dossiers de décision = ASD-STE100 + 3 formats » |
-| Vocabulaire contrôlé | « Anglais contrôlé » ; « Langue contrôlée » |
+| Écriture contrôlée | « Vocabulaire contrôlé » ; « Anglais contrôlé » |
 | Piloter / Manage | « Manager » (mot de l'owner : « il manage son usine ») ; « Diriger » |
 | Le développeur pilote son usine | « Le développeur manage son usine » |
 | décide les orientations | « décide » ; « tranche » |
@@ -101,9 +101,9 @@ vers l'usine organisée. Version très courte (40 s) : `['two','org']`.
 
 ## 6. Points à confirmer par l'owner
 
-1. Lire le message X de Karpathy (statut 2105819303471976479) pour fixer la date (1er ou 2 oct. 2026) et, si souhaité, citer une phrase exacte ; aujourd'hui rien n'est attribué comme citation sur scène.
+1. (Réglé) Message de Karpathy vérifié sur la recherche de l'owner ; date fixée au 2 octobre 2026 ; une phrase exacte est citée.
 2. « artefact/focus » : un lien ou deux (voir §4.1) ; lien npm ou GitHub.
 3. « Librairie » ou « Bibliothèque ».
-4. Garder ou non les agrégats de commits dans le graphe (ils sont exacts, mais peuvent être lus comme de la productivité).
+4. (Réglé) Agrégats de commits conservés dans le graphe : accepté par l'owner. Logiciels open source et site public : liens publics assumés.
 5. Services cloud génériques : les remplacer par des noms réels si l'owner veut les montrer.
 6. Souhaite-t-on un chiffre sourcé (Bain) sur scène à l'étape `org`, ou seulement dans le panneau ?

@@ -131,12 +131,11 @@
     for (k = 0; k < nb; k++) (function (k) { var bz = BZ[k % belts], off = Math.floor(k / belts) / per; st['b' + k] = { pf: function (t) { var u = (off + t * speed / 60) % 1; return [BX0 + 1.5 + u * (BX1 - BX0 - 3), 4.05, bz]; } }; })(k);
     if (id === 'manage') st.flag = { pf: function (t) { var q = slot(stall(t).k); return [q.x, 8.6, q.z]; }, a: 1, s: 1.1 };
     put('console', 40, 0, 15, { r: 0.3 });
-    put('dev', 41, 0, 20, { r: 2.6, s: 1.5, a: 1 });
-    put('claude', 47.5, 0, 21, { r: 2.9, s: 1.3 });
+    put('claude', 49, 0, 21, { r: 2.9, s: 1.3 });
     return { parts: st, cam: CAMS.far, count: count };
   }
   // world anchors of the labels of the far view
-  var ANCHORS = { know: [16, 22.5, -9], design: [46.5, 14.5, -9], decide: [60, 14.5, -9], delegate: [69.5, 11.5, 1], dev: [41, 10.5, 20] };
+  var ANCHORS = { know: [16, 22.5, -9], design: [46.5, 14.5, -9], decide: [60, 14.5, -9], delegate: [69.5, 5, 1], dev: [38, 9, 22], hero: [38, 0, 22] };
 
   window.DelegationFactory = { build: build, states: states, SC: SC, CAMS: CAMS, DRY: DRY, BD: BD, ANCHORS: ANCHORS };
 })();
