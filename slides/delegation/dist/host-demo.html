@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>host demo</title>
+<style>html,body{margin:0;height:100%;background:#0b0d32;color:#fff;font:14px system-ui}main{display:grid;grid-template-rows:auto 1fr;height:100%}
+.bar{padding:8px 12px;display:flex;gap:8px;align-items:center}iframe{border:0;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;margin:auto;display:block;background:#fff}button{font:inherit}</style></head>
+<body><main><div class="bar"><button id="p">prev</button><button id="n">next</button><button id="e">enter</button><button data-v="frame">frame</button><button data-v="graph">graph</button><button data-v="two">two</button><button data-v="manage">manage</button><button data-v="dry">dry</button><button data-v="org">org</button><button id="s">sequence org,graph</button><button id="s0">sequence default</button><span id="log"></span></div>
+<iframe id="f" src="delegation.html" allow="fullscreen"></iframe></main>
+<script>var f=document.getElementById('f'),log=document.getElementById('log');window.__msgs=[];
+function send(m){m.slide='delegation';f.contentWindow.postMessage(m,'*');}
+document.getElementById('p').onclick=function(){send({type:'prev'})};document.getElementById('n').onclick=function(){send({type:'next'})};document.getElementById('e').onclick=function(){send({type:'enter',from:'start'})};
+document.getElementById('s').onclick=function(){send({type:'sequence',views:['org','graph']})};document.getElementById('s0').onclick=function(){send({type:'sequence',views:[]})};
+document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
+window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>

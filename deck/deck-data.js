@@ -2,6 +2,7 @@
 // `items`: 'auto' (every chapter, slides in `order`) or one line per chapter, in order. `on: false` keeps the chapter in the list but skips it.
 window.DECK = {
   version: 1,
+  lang: 'fr', // language at start: 'fr' or 'en'; the button of the player switches every slide
   title: 'Du code à la décision · /dev/mtl 2026',
   order: ['bio', 'usine', 'connaissance', 'decision', 'delegation', 'journee'],
   slides: {

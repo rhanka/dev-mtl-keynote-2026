@@ -32,6 +32,7 @@
   function runs(list, all) { var out = []; list.forEach(function (it, i) { if (!all && !it.on) return; var r = out[out.length - 1]; if (!r || r.s !== it.s) { r = { s: it.s, items: [], at: [] }; out.push(r); } r.items.push(it); r.at.push(i); }); return out; }
   var items = fromHash() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
   var RUNS = runs(items), cur = 0, view = null;
+  var lang = (/[#&]lang=(fr|en)/.exec(location.hash) || [])[1] || saved.lang || D.lang || 'fr';
 
   // ---------- slides ----------
   var frames = {}; // slide id -> { el, ready, queue }
@@ -63,7 +64,7 @@
     var m = ev.data; if (!m || m.source !== 'slide') return;
     var s = Object.keys(frames).filter(function (k) { return frames[k].el.contentWindow === ev.source; })[0]; if (!s) return;
     var f = frames[s];
-    if (m.type === 'ready') { f.ready = true; f.queue.splice(0).forEach(function (q) { f.el.contentWindow.postMessage(q, '*'); }); if (!RUNS[cur] || RUNS[cur].s !== s) f.el.contentWindow.postMessage({ slide: s, type: 'pause' }, '*'); return; }
+    if (m.type === 'ready') { f.ready = true; f.el.contentWindow.postMessage({ slide: s, type: 'lang', lang: lang }, '*'); f.queue.splice(0).forEach(function (q) { f.el.contentWindow.postMessage(q, '*'); }); if (!RUNS[cur] || RUNS[cur].s !== s) f.el.contentWindow.postMessage({ slide: s, type: 'pause' }, '*'); return; }
     if (!RUNS[cur] || RUNS[cur].s !== s) return;
     if (m.type === 'state' && m.view != null) { view = String(m.view); label(); }
     if (m.type === 'edge') {
@@ -71,7 +72,7 @@
       var token = moving; setTimeout(function () { if (token === moving) show(n, m.direction === 'next' ? 'start' : 'end'); }, m.direction === 'next' ? D.slides[s].exitMs || 0 : 0);
     }
   });
-  function lab(it) { var l = (CAT[it.s].labels || {})[it.v]; return l ? (typeof l === 'string' ? l : l.fr || l.en || it.v) : it.v; }
+  function lab(it) { var l = (CAT[it.s].labels || {})[it.v]; return l ? (typeof l === 'string' ? l : l[lang] || l.fr || l.en || it.v) : it.v; }
   function flat() { var r = RUNS[cur]; if (!r) return -1; var k = r.items.findIndex(function (it) { return it.v === view; }); return k < 0 ? -1 : r.at[k]; }
   function label() {
     var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]);
@@ -143,6 +144,8 @@
   function nav(d) { if (RUNS[cur]) send(RUNS[cur].s, { type: d }); }
   $('prev').addEventListener('click', function () { nav('prev'); }); $('next').addEventListener('click', function () { nav('next'); });
   $('org').addEventListener('click', toggle);
+  function setLang(l) { lang = l; saved.lang = l; store(); document.documentElement.lang = l; $('lang').textContent = l === 'fr' ? 'EN' : 'FR'; Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); if (!panel.hidden) draw(); }
+  $('lang').addEventListener('click', function () { setLang(lang === 'fr' ? 'en' : 'fr'); });
   $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
   window.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName) && (e.key === ' ' || e.key === 'Enter')) return;
@@ -154,5 +157,6 @@
   document.body.classList.add('hint'); setTimeout(function () { document.body.classList.remove('hint'); }, 4000);
 
   if (!RUNS.length) stage.innerHTML = '<div class="miss">Aucun chapitre dans l’ordre.</div>'; else show(0, 'start');
+  document.documentElement.lang = lang; $('lang').textContent = lang === 'fr' ? 'EN' : 'FR';
   window.Deck = { state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length }; }, encode: function () { return encode(items); }, items: function () { return items; } };
 })();

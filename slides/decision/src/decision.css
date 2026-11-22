@@ -1,0 +1,68 @@
+/* ---- Decision slide ---- */
+.us-title { left: 200px; right: 200px; }
+.us-title__t { font-size: 60px; }
+.us-chip--placeholder, .us-chip--illustration { border-color: var(--accent); color: var(--accent); border-style: dashed; }
+.us-chip--redrawn { border-color: var(--navy); color: var(--navy); border-style: dashed; }
+.ss-stage.is-compact .us-title__t { font-size: 44px; }
+.ss-stage.is-compact .us-title__s { font-size: 26px; }
+.ss-nav { gap: 44px; }
+.ss-nav__item { font-size: 19px; }
+.ss-hint { left: auto; right: 44px; max-width: 900px; }
+
+/* labels on the board: no pill, no background */
+.us-label--card { background: none; padding: 0; font-size: 17px; font-weight: 750; text-align: center; white-space: nowrap; line-height: 1.1; }
+.us-label--card-big { font-size: 40px; font-weight: 800; }
+.us-label--card-big small { font-size: 25px; margin-top: 8px; color: var(--ink); font-weight: 500; }
+.us-label--block { background: none; padding: 0; white-space: normal; border-radius: 0; }
+.dc-kick { display: block; font-style: normal; font-size: 18px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.us-label--jargon p { margin: 0; font: 500 23px/1.36 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: var(--ink); letter-spacing: -.02em; hyphens: auto; }
+.us-label--ok .dc-kick { color: var(--accent); }
+.dc-q { display: block; font-size: 31px; line-height: 1.12; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+.us-label--opt { background: none; padding: 0; font-size: 25px; font-weight: 550; white-space: nowrap; }
+.us-label--opt b { font-weight: 800; }
+.us-label--opt em { font-style: normal; font-size: 15px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border: 2px dashed var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; position: relative; top: -2px; }
+.us-label--opt-on { color: var(--navy); font-weight: 750; }
+.us-label--cell { background: none; padding: 2px 6px; white-space: nowrap; border-radius: 8px; }
+.us-label--cell .dc-kick { font-size: 16px; margin-bottom: 1px; }
+.us-label--cell b { font-size: 24px; font-weight: 750; color: var(--accent); }
+button.us-label--cell:hover b, button.us-label--cell:hover .dc-kick { color: #fff; }
+.us-label--plain { font-size: 26px; }
+.us-label--name small { font-size: 20px; text-align: center; }
+.us-label--name { text-align: center; }
+
+/* the gag bubble (also the caption of a supplied clip) */
+.dc-bubble { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: 10px 22px 12px; border: 3.4px solid var(--ink-line); border-radius: 26px; background: #fff; color: var(--navy-dark); font-size: 30px; font-weight: 750; white-space: nowrap; opacity: 0; transition: opacity .3s; will-change: transform; }
+.dc-bubble.is-on { opacity: 1; }
+.dc-bubble::after { content: ""; position: absolute; left: 50%; bottom: -15px; width: 22px; height: 22px; margin-left: -11px; background: #fff; border-right: 3.4px solid var(--ink-line); border-bottom: 3.4px solid var(--ink-line); transform: rotate(45deg) skew(12deg, 12deg); }
+
+/* media slot: a local muted clip in a drawn frame, left half of the first chapter */
+.dc-clip { position: absolute; left: 96px; top: 372px; width: 760px; height: 428px; z-index: 1; border: 3.4px solid var(--ink-line); border-radius: 14px 10px 16px 9px; overflow: hidden; background: #0b0d32; opacity: 0; pointer-events: none; transition: opacity .45s; }
+.dc-clip.is-on { opacity: 1; }
+.dc-clip video, .dc-clip img { width: 100%; height: 100%; object-fit: contain; display: block; background: #0b0d32; }
+.dc-clip__credit { position: absolute; right: 10px; bottom: 6px; font-size: 13px; color: rgb(255 255 255 / .75); }
+
+/* entry frame (agreed with slides/connaissance) and exit frame (agreed with slides/delegation) */
+.dc-intro, .dc-frame { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }
+.dc-intro { opacity: 0; }
+.dc-intro g { transform-box: view-box; transform-origin: 960px 600px; }
+.ss-stage.is-intro .dc-intro { opacity: 1; }
+.ss-stage.is-intro .ss-canvas, .ss-stage.is-intro .us-title, .ss-stage.is-intro .us-labels, .ss-stage.is-intro .us-leaders, .ss-stage.is-intro .dc-bubble, .ss-stage.is-intro .dc-clip, .ss-stage.is-intro .ss-steps, .ss-stage.is-intro .ss-hint { opacity: 0 !important; transition: none !important; animation: none !important; }
+.dc-intro.is-out { opacity: 0; transition: opacity .5s .65s; }
+.dc-intro.is-out g { transition: transform 1.15s cubic-bezier(.5, 0, .2, 1); }
+.ss-canvas, .us-title, .us-labels, .dc-bubble { transition: opacity .6s; }
+.dc-frame { opacity: 0; z-index: 1; }
+.dc-frame rect, .dc-frame polyline { fill: none; stroke: var(--ink-line); stroke-linejoin: round; stroke-linecap: round; }
+.dc-frame .bar { fill: var(--ink-line); stroke: none; }
+.ss-stage.is-leaving .dc-frame { opacity: 1; transition: opacity .3s 1.05s; }
+.ss-stage.is-leaving .ss-canvas { opacity: 0; transition: opacity .3s 1.15s; }
+.ss-stage.is-leaving .dc-bubble, .ss-stage.is-leaving .dc-clip { opacity: 0; transition: opacity .3s; }
+@media (prefers-reduced-motion: reduce) { .ss-stage.is-leaving .dc-frame, .ss-stage.is-leaving .ss-canvas, .dc-intro.is-out, .dc-intro.is-out g { transition: none; } }
+.ss-stage.is-reduced .ss-stage.is-leaving .dc-frame { transition: none; }
+
+/* panel additions */
+.us-st--private, .us-st--placeholder { background: #fff; color: var(--orange-dark); border: 1.5px dashed var(--orange-dark); }
+.us-st--own { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.us-src a { word-break: break-all; }
+
+/* leaving the slide: everything but the header fades, the diagram stays and becomes the flat exit frame */
+.ss-stage.is-leaving .us-title, .ss-stage.is-leaving .us-labels, .ss-stage.is-leaving .us-leaders, .ss-stage.is-leaving .ss-steps, .ss-stage.is-leaving .ss-hint { opacity: 0; pointer-events: none; transition: opacity .35s; }

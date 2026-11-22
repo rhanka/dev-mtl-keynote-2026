@@ -1,0 +1,527 @@
+{
+  "clip": {
+    "src": "",
+    "start": 0,
+    "end": 8,
+    "loop": true,
+    "duration": 8,
+    "captions": [
+      {
+        "from": 0,
+        "to": 3.5,
+        "en": "Five options. He reads none.",
+        "fr": "Cinq options. Il n'en lit aucune."
+      },
+      {
+        "from": 3.5,
+        "to": 8,
+        "en": "He picks a number.",
+        "fr": "Il choisit un numéro."
+      }
+    ]
+  },
+  "introHoldMs": 450,
+  "sequence": [
+    "blind",
+    "decide",
+    "spec",
+    "build"
+  ],
+  "chapters": [
+    {
+      "id": "blind",
+      "views": [
+        "blind"
+      ]
+    },
+    {
+      "id": "decide",
+      "views": [
+        "decide",
+        "arch"
+      ]
+    },
+    {
+      "id": "spec",
+      "views": [
+        "spec"
+      ]
+    },
+    {
+      "id": "build",
+      "views": [
+        "build"
+      ]
+    }
+  ],
+  "viewLabels": {
+    "blind": {
+      "en": "Choosing blind",
+      "fr": "Choisir à l'aveugle"
+    },
+    "decide": {
+      "en": "Decide: the question, asked then presented",
+      "fr": "Décider : la question, posée puis présentée"
+    },
+    "arch": {
+      "en": "Decide: the proposed architecture (zoom)",
+      "fr": "Décider : l'architecture proposée (zoom)"
+    },
+    "spec": {
+      "en": "Spec and plan",
+      "fr": "Spec et plan"
+    },
+    "build": {
+      "en": "Agents build for weeks",
+      "fr": "Les agents construisent pendant des semaines"
+    }
+  },
+  "terms": {
+    "nav.blind": {
+      "en": "Choosing blind",
+      "fr": "À l'aveugle"
+    },
+    "nav.decide": {
+      "en": "Decide",
+      "fr": "Décider"
+    },
+    "nav.spec": {
+      "en": "Spec & plan",
+      "fr": "Spec et plan"
+    },
+    "nav.build": {
+      "en": "Agents build",
+      "fr": "Agents au travail"
+    },
+    "t.blind": {
+      "en": "Deciding blind",
+      "fr": "Décider à l'aveugle"
+    },
+    "s.blind": {
+      "en": "Pick A or B. Throw the result away.",
+      "fr": "Choisir A ou B. Jeter le résultat."
+    },
+    "t.decide": {
+      "en": "Same question, two ways",
+      "fr": "La même question, deux façons"
+    },
+    "s.decide": {
+      "en": "No decision in a vacuum.",
+      "fr": "Pas de décision dans le vide."
+    },
+    "t.arch": {
+      "en": "A proposed architecture",
+      "fr": "Une architecture proposée"
+    },
+    "s.arch": {
+      "en": "Agent memory: the graph holds the state.",
+      "fr": "Mémoire d'agent : le graphe tient l'état."
+    },
+    "t.spec": {
+      "en": "Then a spec, then a plan",
+      "fr": "Puis une spec, puis un plan"
+    },
+    "s.spec": {
+      "en": "A human validates each step.",
+      "fr": "Un humain valide chaque étape."
+    },
+    "t.build": {
+      "en": "Agents build for weeks",
+      "fr": "Des agents construisent pendant des semaines"
+    },
+    "s.build": {
+      "en": "A conductor runs the plan and relaunches.",
+      "fr": "Un conductor exécute le plan et relance."
+    },
+    "st.view": {
+      "en": "Speaker's view",
+      "fr": "Point de vue de l'orateur"
+    },
+    "st.illustration": {
+      "en": "Illustration",
+      "fr": "Illustration"
+    },
+    "st.placeholder": {
+      "en": "Placeholder example",
+      "fr": "Exemple provisoire"
+    },
+    "st.redrawn": {
+      "en": "Redrawn example",
+      "fr": "Exemple redessiné"
+    },
+    "gag.think": {
+      "en": "No time to read.",
+      "fr": "Pas le temps de lire."
+    },
+    "gag.A": {
+      "en": "A!",
+      "fr": "A !"
+    },
+    "gag.B": {
+      "en": "B!",
+      "fr": "B !"
+    },
+    "gag.next": {
+      "en": "Next!",
+      "fr": "Suivant !"
+    },
+    "gag.closed": {
+      "en": "Never opened",
+      "fr": "Jamais ouverts"
+    },
+    "gag.clipcredit": {
+      "en": "Clip supplied by the speaker",
+      "fr": "Extrait fourni par l'orateur"
+    },
+    "l.dev": {
+      "en": "The developer",
+      "fr": "Le développeur"
+    },
+    "l.devsub": {
+      "en": "from coder to decider",
+      "fr": "de codeur à décideur"
+    },
+    "l.claude": {
+      "en": "Claude",
+      "fr": "Claude"
+    },
+    "l.options": {
+      "en": "Two options, unread",
+      "fr": "Deux options, non lues"
+    },
+    "l.thrown": {
+      "en": "Result thrown away",
+      "fr": "Résultat jeté"
+    },
+    "b.ai.k": {
+      "en": "As the AI asks it",
+      "fr": "Telle que l'IA la pose"
+    },
+    "b.ai.text": {
+      "en": "Before I proceed: given the PreCompact hook ceiling, do you want (a) hook-only handoff injection at compaction time, (b) per-adapter tool-result rewriting with early thresholds and per-request context rebuild, no respawn, or (c) full short-context mode with session respawn on the graph view at threshold, accepting a TUI reset on every relaunch? Note that (c) is gated on the proof step of question 9; blast radius: six adapters, prompt-cache invalidation, shadow-model drift on pinned requests. Default if you do not answer: (b).",
+      "fr": "Avant de continuer : vu le plafond du hook PreCompact, voulez-vous (a) une injection de relève par hook seul au moment du compactage, (b) une réécriture des tool-results par adaptateur avec seuils anticipés et reconstruction du contexte à chaque requête, sans respawn, ou (c) un mode short-context complet avec respawn de session sur la vue du graphe au seuil, en acceptant un reset de la TUI à chaque relance ? Notez que (c) dépend de l'étape de preuve de la question 9 ; blast radius : six adaptateurs, invalidation du prompt-cache, dérive du shadow-model sur les requêtes épinglées. Par défaut sans réponse : (b)."
+    },
+    "b.ok.k": {
+      "en": "The same question, presented",
+      "fr": "La même question, présentée"
+    },
+    "b.q": {
+      "en": "In the other tools, how far do we go?",
+      "fr": "Dans les autres outils, jusqu'où va-t-on ?"
+    },
+    "b.oa": {
+      "en": "Only when the tool compacts",
+      "fr": "Seulement quand l'outil compacte"
+    },
+    "b.ob": {
+      "en": "As far as each tool allows",
+      "fr": "Aussi loin que chaque outil le permet"
+    },
+    "b.oc": {
+      "en": "Everywhere: restart on the graph",
+      "fr": "Partout : relancer sur le graphe"
+    },
+    "b.reco": {
+      "en": "recommended",
+      "fr": "recommandée"
+    },
+    "b.time.k": {
+      "en": "Time",
+      "fr": "Temps"
+    },
+    "b.time": {
+      "en": "2 minutes",
+      "fr": "2 minutes"
+    },
+    "b.focus.k": {
+      "en": "Focus",
+      "fr": "Focus"
+    },
+    "b.focus": {
+      "en": "one question at a time",
+      "fr": "une question à la fois"
+    },
+    "b.posture.k": {
+      "en": "Posture",
+      "fr": "Posture"
+    },
+    "b.posture": {
+      "en": "decide · defer · ask · delegate",
+      "fr": "décider · reporter · demander · déléguer"
+    },
+    "l.decides": {
+      "en": "decides",
+      "fr": "décide"
+    },
+    "c.step": {
+      "en": "Each step",
+      "fr": "Chaque étape"
+    },
+    "c.step.s": {
+      "en": "of any tool",
+      "fr": "de tout outil"
+    },
+    "c.shadow": {
+      "en": "Second model",
+      "fr": "Second modèle"
+    },
+    "c.shadow.s": {
+      "en": "keeps the state",
+      "fr": "tient l'état"
+    },
+    "c.graph": {
+      "en": "The graph",
+      "fr": "Le graphe"
+    },
+    "c.graph.s": {
+      "en": "engram · holds the state",
+      "fr": "engram · porte l'état"
+    },
+    "c.prompt": {
+      "en": "The prompt",
+      "fr": "Le prompt"
+    },
+    "c.prompt.s": {
+      "en": "request + state",
+      "fr": "demande + état"
+    },
+    "c.session": {
+      "en": "Another session",
+      "fr": "Une autre session"
+    },
+    "c.session.s": {
+      "en": "same state",
+      "fr": "même état"
+    },
+    "z.decision": {
+      "en": "① Decision",
+      "fr": "① Décision"
+    },
+    "z.spec": {
+      "en": "② Spec",
+      "fr": "② Spec"
+    },
+    "z.plan": {
+      "en": "③ Plan · lots",
+      "fr": "③ Plan · lots"
+    },
+    "l.validated": {
+      "en": "validated by the human",
+      "fr": "validés par l'humain"
+    },
+    "l.conductor": {
+      "en": "Conductor",
+      "fr": "Conductor"
+    },
+    "l.conductor.s": {
+      "en": "runs the plan, relaunches",
+      "fr": "exécute le plan, relance"
+    },
+    "l.stalled": {
+      "en": "stalled, then relaunched",
+      "fr": "bloqué, puis relancé"
+    },
+    "l.agents": {
+      "en": "Agents",
+      "fr": "Agents"
+    },
+    "l.gate": {
+      "en": "Human decision point",
+      "fr": "Point de décision humain"
+    },
+    "l.software": {
+      "en": "Software",
+      "fr": "Logiciel"
+    },
+    "l.plan": {
+      "en": "The plan",
+      "fr": "Le plan"
+    },
+    "ui.hint": {
+      "en": "→ next · click a chapter or a keyword · I: about · M: zoom on the diagram · L: language",
+      "fr": "→ suivant · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · L : langue"
+    },
+    "ui.nowebgl": {
+      "en": "WebGL not available: simplified rendering",
+      "fr": "WebGL indisponible : rendu simplifié"
+    },
+    "ui.about": {
+      "en": "About this view",
+      "fr": "À propos de cette vue"
+    },
+    "ui.sources": {
+      "en": "Sources and status",
+      "fr": "Sources et statut"
+    },
+    "ui.zoom": {
+      "en": "Zoom on the diagram",
+      "fr": "Zoom sur le schéma"
+    },
+    "ui.back": {
+      "en": "Back to the question",
+      "fr": "Retour à la question"
+    },
+    "ui.abstract": {
+      "en": "The question of the keynote",
+      "fr": "La question de la keynote"
+    }
+  },
+  "views": {
+    "blind": {
+      "kind": "view",
+      "sources": [
+        "film",
+        "filmpage",
+        "gagown"
+      ],
+      "en": "We all played the game: let the assistant propose, pick A or B without reading, look at the result, throw it away, ask again. The drawing on the left is an original gag made for this talk: a leader picks one of two closed folders, stamps it, and takes the next pair. It echoes a well-known film scene (see the sources) without reproducing it.",
+      "fr": "On s'est tous pris au jeu : laisser l'assistant proposer, choisir A ou B sans lire, regarder le résultat, le jeter, redemander. Le dessin de gauche est un gag original fait pour cette présentation : un dirigeant choisit l'un de deux dossiers fermés, le tamponne, puis prend la paire suivante. Il fait écho à une scène de film connue (voir les sources) sans la reproduire."
+    },
+    "decide": {
+      "kind": "placeholder",
+      "sources": [
+        "placeholder",
+        "dossier"
+      ],
+      "en": "Left: a question as an assistant asks it in the middle of the work, in its own jargon. Right: the same question prepared for a human: plain words, one diagram, three options, one recommendation. Below: what the human brings: a time budget, attention on one question, and a posture (decide, defer, ask for more, delegate). Both texts are placeholders written for the slide; the real exchange will replace them.",
+      "fr": "À gauche : une question telle qu'un assistant la pose en plein travail, dans son jargon. À droite : la même question préparée pour un humain : des mots simples, un schéma, trois options, une recommandation. En bas : ce que l'humain apporte : un budget de temps, l'attention sur une seule question, et une posture (décider, reporter, demander plus, déléguer). Les deux textes sont provisoires, écrits pour la diapositive ; l'échange réel les remplacera."
+    },
+    "arch": {
+      "kind": "redrawn",
+      "sources": [
+        "dossier"
+      ],
+      "en": "The diagram of the question, enlarged. Agent memory with engram: each step of a tool goes to the graph, a second model keeps the state up to date, and the model receives a short prompt (the request and the state) instead of the whole growing thread. Another session starts from the same state. Simplified and redrawn from a decision dossier of the speaker.",
+      "fr": "Le schéma de la question, agrandi. Mémoire d'agent avec engram : chaque étape d'un outil part au graphe, un second modèle tient l'état à jour, et le modèle reçoit un prompt court (la demande et l'état) au lieu de tout le fil qui grossit. Une autre session repart du même état. Simplifié et redessiné d'après un dossier de décision de l'orateur."
+    },
+    "spec": {
+      "kind": "view",
+      "sources": [
+        "h2aspec",
+        "engramspec"
+      ],
+      "en": "Once the direction is decided, it becomes a specification, then a plan cut into lots. The human validates each document before the next one starts (the orange marks).",
+      "fr": "Une fois l'orientation décidée, elle devient une spécification, puis un plan découpé en lots. L'humain valide chaque document avant de lancer le suivant (les marques orange)."
+    },
+    "build": {
+      "kind": "illustration",
+      "sources": [
+        "h2arepo",
+        "practitioners"
+      ],
+      "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human stays at the decision points. The number of agents and the duration are an illustration, not a measurement.",
+      "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. L'humain reste aux points de décision. Le nombre d'agents et la durée sont une illustration, pas une mesure."
+    }
+  },
+  "panels": {
+    "gag": {
+      "term": "gag.closed",
+      "status": "view",
+      "sources": [
+        "film",
+        "filmpage",
+        "gagown"
+      ],
+      "en": "Two closed folders, a stamp, the next pile: the leader decides without opening anything. In the film scene this gag echoes, the options are five and numbered, and the character picks a number without reading them.",
+      "fr": "Deux dossiers fermés, un tampon, la pile suivante : le dirigeant décide sans rien ouvrir. Dans la scène de film à laquelle ce gag fait écho, les options sont cinq et numérotées, et le personnage choisit un numéro sans les lire."
+    },
+    "dev": {
+      "term": "l.dev",
+      "status": "view",
+      "sources": [
+        "abstract"
+      ],
+      "en": "The developer moved from writing code to deciding: organise, manage knowledge, assess risk, decide.",
+      "fr": "Le développeur est passé de l'écriture du code à la décision : organiser, gérer la connaissance, évaluer les risques, décider.",
+      "quote": "ils ont déjà basculé d'un métier de production de code vers un métier de gestion d'actifs numériques et d'agents : organiser, gérer la connaissance, évaluer les risques, décider."
+    },
+    "posture": {
+      "term": "b.posture.k",
+      "status": "view",
+      "sources": [
+        "dossier"
+      ],
+      "en": "A decision needs three things from the human: time (a stated reading budget), focus (one question at a time), and a posture: decide now, defer, ask for more, or delegate the choice.",
+      "fr": "Une décision demande trois choses à l'humain : du temps (un budget de lecture annoncé), du focus (une question à la fois) et une posture : décider maintenant, reporter, demander plus, ou déléguer le choix."
+    },
+    "conductor": {
+      "term": "l.conductor",
+      "status": "view",
+      "sources": [
+        "h2arepo",
+        "engramspec"
+      ],
+      "en": "The conductor is the program that executes the plan: it launches agents on the lots, watches them, and relaunches the ones that stall. It does not decide in place of the human.",
+      "fr": "Le conductor est le programme qui exécute le plan : il lance des agents sur les lots, les surveille et relance ceux qui se bloquent. Il ne décide pas à la place de l'humain."
+    },
+    "gate": {
+      "term": "l.gate",
+      "status": "sourced",
+      "sources": [
+        "practitioners"
+      ],
+      "en": "Human decision points stay on the line. In a 2026 survey of teams running agents in production, most agents execute only a few steps before a human steps in.",
+      "fr": "Les points de décision humains restent sur la ligne. Dans une enquête de 2026 auprès d'équipes qui exploitent des agents en production, la plupart des agents n'exécutent que quelques étapes avant qu'un humain intervienne."
+    },
+    "abstract": {
+      "term": "ui.abstract",
+      "status": "sourced",
+      "sources": [
+        "abstract"
+      ],
+      "en": "The closing sentence of the keynote abstract (dev-mtl.ca), in its original language.",
+      "fr": "La dernière phrase du résumé de la keynote (dev-mtl.ca).",
+      "quote": "Cette keynote propose une lecture de ce déplacement et une question pour la journée : et si le prochain grand chantier du développement, c'était l'ingénierie de la connaissance et de la délégation ?"
+    }
+  },
+  "sources": {
+    "film": {
+      "status": "secondary",
+      "label": "The Simpsons Movie (2007, 20th Century Fox): Oval Office scene. Five numbered options are presented; the President picks number 3 without reading them. Transcript read on Wikiquote, 2026-11-22; film not viewed.",
+      "url": "https://en.wikiquote.org/wiki/The_Simpsons_Movie"
+    },
+    "filmpage": {
+      "status": "secondary",
+      "label": "Licensed streaming page of the film (Disney+), found by search on 2026-11-22; page not opened, availability varies by country.",
+      "url": "https://www.disneyplus.com/movies/the-simpsons-movie/jfibFuFryQWc"
+    },
+    "gagown": {
+      "status": "own",
+      "label": "Drawing: original gag made for this slide (anonymous leader, two closed folders A and B, a stamp). No frame, character or style of the film is used."
+    },
+    "placeholder": {
+      "status": "placeholder",
+      "label": "Both versions of the question are placeholders written for the slide, on the theme of the dossier below. To be replaced by the real exchange supplied by the speaker."
+    },
+    "dossier": {
+      "status": "private",
+      "label": "Speaker's decision dossier \"engram, relay of a short context\" (r7, 15 Nov 2026), not published. Architecture simplified and redrawn; question and options reworded; reading time per question as stated in the dossier."
+    },
+    "h2aspec": {
+      "status": "verified",
+      "label": "Public specification in the h2a repository: docs/specs/2026-07-25-h2a-agent-memory-merged-design.md (file present in the public tree, 2026-11-22).",
+      "url": "https://github.com/rhanka/h2a"
+    },
+    "engramspec": {
+      "status": "verified",
+      "label": "Public specification in the engram repository: spec/SPEC_CONDUCTOR_HARNESS.md (file present in the public tree, 2026-11-22).",
+      "url": "https://github.com/rhanka/engram"
+    },
+    "h2arepo": {
+      "status": "verified",
+      "label": "h2a, the speaker's public agent-coordination framework (conductor, plans, human decisions).",
+      "url": "https://github.com/rhanka/h2a"
+    },
+    "practitioners": {
+      "status": "research",
+      "label": "Pan, Arabzadeh, Cogo et al., \"Measuring Agents in Production\", arXiv 2512.04123 (306 practitioners, 20 case studies).",
+      "quote": "68% execute at most 10 steps before human intervention",
+      "url": "https://arxiv.org/abs/2512.04123"
+    },
+    "abstract": {
+      "status": "verified",
+      "label": "Keynote abstract, dev-mtl.ca (speakers-2026.json).",
+      "url": "https://dev-mtl.ca"
+    }
+  }
+}
