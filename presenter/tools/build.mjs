@@ -1,0 +1,112 @@
+// Builds the presenter:  node presenter/tools/build.mjs [--out dir] [--audio none|test|private] [--publish-voice]
+//   presenter.js (timing + avatar + player), presenter.css, script-data.js, vtt/, tracks/, timing.json, audio/ (if any).
+// Node >= 22 and ffmpeg/ffprobe only. Nothing is fetched, nothing leaves the machine.
+//   --audio none     (default) no sound: the autopilot runs on its clock
+//   --audio test     synthetic test voice (ffmpeg flite filter, a stock English voice) for a few chapters, labelled as a test
+//   --audio private  the speaker's recordings from presenter/private/voice/<lang>/ (see kit-enregistrement.md).
+//                    Refused into presenter/dist unless --publish-voice is given: dist/ is what gets published.
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
+const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
+const T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true; };
+const out = path.resolve(arg('out', path.join(P, 'dist'))), audioMode = arg('audio', 'none'), testChapters = String(arg('test-chapters', 'bio/1994,bio/2002,usine/y22')).split(',');
+if (audioMode === 'private' && out === path.join(P, 'dist') && !arg('publish-voice', false)) { console.error('Refused: --audio private into presenter/dist would publish the voice. Use --out presenter/private/build (or another private folder), or add --publish-voice once the speaker has validated the files.'); process.exit(2); }
+const SC = JSON.parse(fs.readFileSync(path.join(P, 'script.json'), 'utf8')); let bad = 0; const warn = (m) => { console.log('WARN', m); }; const fail = (m) => { console.log('FAIL', m); bad++; };
+
+// ---------- checks ----------
+const seen = new Set(), BANNED = new RegExp(String.fromCharCode(104, 111, 110, 110) + "[\\u00eae]te", "i"); // owner rule: one French word family is not used anywhere
+for (const c of SC.chapters) {
+  if (seen.has(c.id)) fail('duplicate chapter ' + c.id); seen.add(c.id);
+  if ((c.fr || []).length !== (c.en || []).length) fail(c.id + ': fr has ' + (c.fr || []).length + ' sentences, en has ' + (c.en || []).length);
+  for (const l of ['fr', 'en']) for (const s of c[l] || []) { if (T.blocks(s).some((b) => b.length > T.LINE * T.LINES)) warn(c.id + ' ' + l + ': a subtitle block exceeds ' + T.LINE * T.LINES + ' characters'); if (BANNED.test(s)) fail(c.id + ': banned word'); }
+}
+// ---------- deck order (deck-data.js + catalog, when present) ----------
+const win = {}; let D = null, CAT = null;
+try { new Function('window', fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'))(win); D = win.DECK; } catch (e) { warn('deck/deck-data.js not read: script order used'); }
+const catFile = arg('catalog', path.join(root, 'site/deck-catalog.js'));
+try { new Function('window', fs.readFileSync(catFile, 'utf8'))(win); CAT = win.DECK_CATALOG; } catch (e) { warn('no deck catalog at ' + catFile + ': script order used'); }
+let orderAll = SC.chapters.map((c) => c.id), views = null;
+if (D && CAT) {
+  orderAll = []; views = [];
+  for (const s of D.order) { if (!CAT[s]) continue; const seq = CAT[s].sequence, rest = CAT[s].views.filter((v) => !seq.includes(v)); seq.forEach((v) => { orderAll.push(s + '/' + v); views.push({ s, v, on: true }); }); rest.forEach((v) => views.push({ s, v, on: false })); }
+  for (const k of orderAll) if (!seen.has(k)) warn('chapter without narration: ' + k);
+  for (const c of SC.chapters) if (!orderAll.includes(c.id)) warn('narration for a chapter that is not in the default order: ' + c.id);
+}
+const byId = Object.fromEntries(SC.chapters.map((c) => [c.id, c])), chap = (k) => byId[k] || { id: k, fr: [], en: [] };
+
+// ---------- audio ----------
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'vtt'), { recursive: true }); fs.mkdirSync(path.join(out, 'tracks'), { recursive: true });
+const run = (cmd, args, opt) => spawnSync(cmd, args, { maxBuffer: 1 << 30, ...opt });
+function analyse(file, sents, lang) {
+  const r = run('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-']); if (r.status !== 0) throw new Error('ffmpeg cannot read ' + file);
+  const pcm = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1), N = 640, fps = 25, n = Math.floor(pcm.length / N), rms = new Float32Array(n), zc = new Float32Array(n);
+  for (let f = 0; f < n; f++) { let s = 0, z = 0; for (let i = f * N; i < f * N + N; i++) { const v = pcm[i] / 32768; s += v * v; if (i > f * N && (pcm[i] >= 0) !== (pcm[i - 1] >= 0)) z++; } rms[f] = Math.sqrt(s / N); zc[f] = z / N; }
+  const sorted = Float32Array.from(rms).sort(), p95 = sorted[Math.floor(n * 0.95)] || 1e-6, floor = sorted[Math.floor(n * 0.05)] || 0, thr = Math.max(p95 * 0.07, floor * 2.5);
+  let o = '', w = ''; const sil = [];
+  for (let f = 0; f < n; f++) { const op = rms[f] < thr ? 0 : Math.min(1, Math.pow(rms[f] / p95, 0.6)); sil.push(op === 0); o += String(Math.round(op * 9)); w += String(Math.round(Math.max(0, Math.min(1, 1 - (zc[f] - 0.04) / 0.2)) * 9)); }
+  // pauses of at least 0.24 s
+  const pauses = []; let a = -1; for (let f = 0; f <= n; f++) { if (f < n && sil[f]) { if (a < 0) a = f; } else if (a >= 0) { if (f - a >= 6) pauses.push([a / fps, f / fps]); a = -1; } }
+  const dur = pcm.length / 16000, first = sil.indexOf(false) / fps, last = (sil.lastIndexOf(false) + 1) / fps, inner = pauses.filter((p) => p[0] > first && p[1] < last);
+  // sentence boundaries: estimated share of the speech span, snapped to the nearest real pause
+  const est = sents.map((s) => T.say(s, lang) + T.GAP), sum = est.reduce((x, y) => x + y, 0); let acc = 0, snapped = 0; const cuts = [], used = new Set();
+  for (let i = 0; i < sents.length - 1; i++) { acc += est[i]; const guess = first + (last - first) * acc / sum; let best = -1; inner.forEach((p, k) => { const c = (p[0] + p[1]) / 2; if (!used.has(k) && Math.abs(c - guess) < 2.5 && (best < 0 || Math.abs(c - guess) < Math.abs((inner[best][0] + inner[best][1]) / 2 - guess))) best = k; }); if (best >= 0) { used.add(best); cuts.push(inner[best]); snapped++; } else cuts.push([guess - 0.1, guess + 0.1]); }
+  cuts.sort((x, y) => x[0] - y[0]);
+  const segs = sents.map((_, i) => [+(i ? cuts[i - 1][1] : first).toFixed(2), +(i < sents.length - 1 ? cuts[i][0] : last).toFixed(2)]);
+  return { dur: +dur.toFixed(2), segs, lip: { fps, o, w }, snapped, cuts: sents.length - 1, peak: Math.max(...rms) };
+}
+function findPrivate(id, lang) { // highest take wins: <slide>-<view>.<lang>[.syn].t<N>.<ext>
+  const dir = path.join(P, 'private/voice', lang); if (!fs.existsSync(dir)) return null; const base = id.replace('/', '-') + '.' + lang;
+  const c = fs.readdirSync(dir).filter((f) => f.startsWith(base + '.') && /\.(wav|flac|m4a|mp3|ogg|opus)$/i.test(f)).map((f) => ({ f, t: +(/\.t(\d+)\./.exec(f) || [0, 0])[1] })).sort((x, y) => y.t - x.t)[0];
+  return c ? { file: path.join(dir, c.f), kind: /\.syn\./.test(c.f) ? 'synthetic' : 'recorded' } : null;
+}
+function testVoice(id, lang, sents) { // stock flite voice reading the text; French text is read with English rules: a timing signal, not French speech
+  const tmp = path.join(out, 'audio', '.t.txt'), wav = path.join(out, 'audio', id.replace('/', '-') + '.' + lang + '.test.wav'); fs.mkdirSync(path.dirname(wav), { recursive: true });
+  fs.writeFileSync(tmp, sents.map((s) => s.replace(/[«»:'’]/g, ' ').replace(/[;—–]/g, ',')).join('\n\n'));
+  const r = run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'flite=textfile=' + tmp + ':voice=slt', '-ar', '22050', wav]); fs.rmSync(tmp, { force: true }); if (r.status !== 0) { warn('flite test voice unavailable: ' + String(r.stderr).slice(0, 120)); return null; }
+  return { file: wav, kind: 'test', temp: true };
+}
+let nAudio = 0;
+if (audioMode !== 'none') for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
+  const sents = T.sentences(c, lang); if (!sents.length) continue;
+  const src = audioMode === 'private' ? findPrivate(c.id, lang) : testChapters.includes(c.id) ? testVoice(c.id, lang, sents) : null; if (!src) continue;
+  const a = analyse(src.file, sents, lang), name = 'audio/' + c.id.replace('/', '-') + '.' + lang + (src.kind === 'recorded' ? '' : '.' + src.kind) + '.m4a';
+  fs.mkdirSync(path.join(out, 'audio'), { recursive: true });
+  const r = run('ffmpeg', ['-v', 'error', '-y', '-i', src.file, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', '-map_metadata', '-1', path.join(out, name)]); if (r.status !== 0) { fail('cannot encode ' + src.file); continue; }
+  if (src.temp) fs.rmSync(src.file);
+  (c.audio = c.audio || {})[lang] = { src: name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind }; nAudio++;
+  console.log('audio', c.id, lang, src.kind, a.dur + ' s', a.snapped + '/' + a.cuts + ' sentence boundaries on a real pause', a.peak > 0.98 ? 'CLIPPING' : '');
+  if (a.snapped < a.cuts) warn(c.id + ' ' + lang + ': ' + (a.cuts - a.snapped) + ' sentence boundaries estimated (no clear pause): check the subtitles of this chapter');
+}
+
+// ---------- outputs ----------
+const strip = (c) => { const o = { ...c }; delete o.check; return o; };
+const data = { version: SC.version, status: SC.status, budget: SC.budget, defaults: SC.defaults, built: new Date().toISOString().slice(0, 10), chapters: SC.chapters.map(strip) };
+fs.writeFileSync(path.join(out, 'script-data.js'), '// Generated by presenter/tools/build.mjs from presenter/script.json. Do not edit.\nwindow.PRESENTER_SCRIPT = ' + JSON.stringify(data) + ';\n');
+fs.writeFileSync(path.join(out, 'presenter.js'), ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(P, 'src', f), 'utf8')).join('\n'));
+fs.copyFileSync(path.join(P, 'src/presenter.css'), path.join(out, 'presenter.css'));
+const list = (short) => orderAll.map(chap).filter((c) => !short || c.short !== false);
+for (const v of ['fr', 'en']) for (const s of ['fr', 'en']) fs.writeFileSync(path.join(out, 'vtt', 'deck.voice-' + v + '.subs-' + s + '.vtt'), T.vtt(list(false), v, s) + '\n');
+for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
+  const tl = T.chapter(c, lang), au = c.audio && c.audio[lang];
+  const track = { version: 1, id: c.id.replace('/', '.'), lang, audio: au ? '../' + au.src : null, voice: au ? au.kind : null, duration: +tl.dur.toFixed(2), text: T.sentences(c, lang).join(' '),
+    sentences: tl.segs.map((g, i) => ({ t: +g.s.toFixed(2), d: +(g.e - g.s).toFixed(2), text: T.sentences(c, lang)[i], i })), visemes: T.visemes(c, lang, tl), visemeSource: au ? 'text+marks' : 'text', mouth: au ? au.lip : null,
+    cues: (c.cues || []).filter((q) => q.gesture || q.gaze || q.emotion).map((q) => { const t = typeof q.at === 'number' ? q.at : q.at === 'end' ? tl.narr : (() => { const m = /^s(\d+)([+-][\d.]+)?$/.exec(String(q.at)); return m && tl.segs[+m[1]] ? tl.segs[+m[1]].s + (+m[2] || 0) : 0; })(); return q.gesture ? { t: +t.toFixed(2), type: 'gesture', name: q.gesture, target: q.target } : q.gaze ? { t: +t.toFixed(2), type: 'gaze', target: q.gaze } : { t: +t.toFixed(2), type: 'emotion', name: q.emotion }; }) };
+  fs.writeFileSync(path.join(out, 'tracks', track.id + '.' + lang + '.json'), JSON.stringify(track));
+  if (au) fs.writeFileSync(path.join(out, 'vtt', track.id + '.voice-' + lang + '.subs-' + (lang === 'fr' ? 'en' : 'fr') + '.vtt'), T.vtt([c], lang, lang === 'fr' ? 'en' : 'fr') + '\n');
+}
+// ---------- timing report ----------
+const exit = (ids) => { let ms = 0; for (let i = 1; i < ids.length; i++) { const a = ids[i - 1].split('/')[0], b = ids[i].split('/')[0]; if (a !== b && D && D.slides[a]) ms += D.slides[a].exitMs || 0; } return ms / 1000; };
+const total = (short, lang) => { const l = list(short); return l.reduce((s, c) => s + T.chapter(c, lang).dur, 0) + exit(l.map((c) => c.id)); };
+const words = (short, lang) => list(short).reduce((s, c) => s + T.sentences(c, lang).reduce((x, y) => x + T.words(y), 0), 0);
+const rep = { status: SC.status, budgetSec: SC.budget.talkMin * 60, qaSec: SC.budget.qaMin * 60, wpm: T.WPM, chapters: orderAll.length, full: {}, short: {}, perSlide: {}, cut: SC.chapters.filter((c) => c.short === false).map((c) => c.id), overflow: [] };
+for (const lang of ['fr', 'en']) { rep.full[lang] = { sec: Math.round(total(false, lang)), words: words(false, lang) }; rep.short[lang] = { sec: Math.round(total(true, lang)), words: words(true, lang) }; }
+for (const c of list(false)) { const s = c.id.split('/')[0]; rep.perSlide[s] = rep.perSlide[s] || { chapters: 0, fr: 0, en: 0 }; rep.perSlide[s].chapters++; rep.perSlide[s].fr += T.chapter(c, 'fr').dur; rep.perSlide[s].en += T.chapter(c, 'en').dur; }
+for (const s in rep.perSlide) { rep.perSlide[s].fr = Math.round(rep.perSlide[s].fr); rep.perSlide[s].en = Math.round(rep.perSlide[s].en); }
+if (views) { const enc = (short) => { const runs = []; views.forEach((it) => { let r = runs[runs.length - 1]; if (!r || r.s !== it.s) runs.push(r = { s: it.s, v: [] }); const on = it.on && !(short && chap(it.s + '/' + it.v).short === false); r.v.push((on ? '' : '-') + it.v); }); return runs.map((r) => r.s + ':' + r.v.join(',')).join(';'); }; rep.shortDeckHash = '#deck=' + encodeURIComponent(enc(true)); }
+fs.writeFileSync(path.join(out, 'timing.json'), JSON.stringify(rep, null, 1) + '\n');
+const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+console.log('\nscript: ' + SC.status + ' · ' + orderAll.length + ' chapters in the default order · ' + nAudio + ' audio files (' + audioMode + ')');
+console.log('full   fr ' + mmss(rep.full.fr.sec) + ' (' + rep.full.fr.words + ' words)   en ' + mmss(rep.full.en.sec) + ' (' + rep.full.en.words + ' words)   slot ' + mmss(rep.budgetSec) + ' + ' + mmss(rep.qaSec) + ' Q&A');
+console.log('short  fr ' + mmss(rep.short.fr.sec) + '   en ' + mmss(rep.short.en.sec) + '   cut: ' + rep.cut.join(' '));
+for (const s in rep.perSlide) console.log('  ' + s.padEnd(13) + String(rep.perSlide[s].chapters).padStart(2) + ' ch   fr ' + mmss(rep.perSlide[s].fr) + '   en ' + mmss(rep.perSlide[s].en));
+console.log('out: ' + out); if (bad) { console.error(bad + ' error(s)'); process.exit(1); }
