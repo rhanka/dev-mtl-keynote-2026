@@ -9,62 +9,69 @@ pilotage (ressources, pénuries, gain) sont dans `slides/delegation`.
 
 | # | Point | Proposition | Autre choix |
 |---|---|---|---|
-| D1 | **Dossier r7 privé.** Le dossier retenu, « engram relais d'un contexte court » (`h2a/tmp/h-cond/mem7-dossier`, r7 du 15/11), est dans un dossier `tmp/` ignoré par git : il n'est publié nulle part. | Garder le schéma redessiné et générique (5 cartes, 4 flèches, 2 mots par carte), sans chiffre ni nom d'outil. | Publier le dossier, ou retirer l'exemple engram. |
-| D2 | **Question de l'exemple « Décider ».** Les deux textes (jargon de l'IA à gauche, question présentée à droite) sont provisoires, écrits pour la diapositive, étiquetés « Exemple provisoire ». | Les remplacer par l'échange réel (capture de la question de l'IA et reformulation) dès que la transcription est disponible : 5 clés dans `content.json` (`b.ai.text`, `b.q`, `b.oa`, `b.ob`, `b.oc`). | Garder l'exemple engram et retirer l'étiquette. |
-| D3 | **Extrait du film.** Par défaut : gag dessiné original. L'extrait est un emplacement à remplir par toi. | Garder le gag dessiné pour la captation YouTube. | Fournir l'extrait (voir § 5) et assumer le risque de réclamation. |
-| D4 | **A/B ou cinq options.** La scène du film contient cinq options numérotées ; le personnage choisit le numéro 3 sans lire. Ta demande parlait de « dossier A et B ». | Gag dessiné en A/B (ton récit), et la fiche du gag dit ce que contient la scène. | Passer le gag à cinq dossiers numérotés. |
-| D5 | **« 2 minutes »** dans le bandeau Temps. Vient du dossier privé (temps de lecture annoncé par question). | Le garder comme exemple. | Mettre ton propre chiffre, ou « temps annoncé ». |
-| D6 | **Mot « Conductor ».** | Garder le terme de h2a, non traduit. | « Chef d'orchestre » / « Orchestrateur ». |
-| D7 | **Entrée automatique.** Le signe infini reste 450 ms puis se transforme sans clic. | Automatique. | Une étape de plus (un clic pour quitter le signe) : à demander. |
-| D8 | **Vue « arch » (zoom sur le schéma).** Hors parcours, accessible par `M`. | Hors parcours. | L'ajouter au parcours entre « Décider » et « Spec et plan » (message `sequence`). |
+| D1 | **Option cochée dans « Décider ».** Les cases restent vides ; au premier « suivant » le développeur en coche une. La recommandation est laissée ouverte. | Coche B, « Non, une fois par appareil » (ta phrase : l'outil d'origine ne le demande pas). Réglage : `"tick": "b"` dans `content.json`. | `"a"` ou `"c"`. |
+| D2 | **Conséquences des options.** Écrites à partir de ta lecture ; le lien entre la règle nommée dans la question (WET-2.1) et le ré-enrôlement toutes les 8 h n'a pas été trouvé dans les fichiers publics cherchés (h2a, sentropic). | Garder l'étiquette « lecture de l'orateur ». | Me donner la spec pour préciser les conséquences. |
+| D3 | **Texte de gauche.** Mot pour mot, en français dans les deux langues ; les deux empreintes sont abrégées ; identifiants internes visibles (RM-0, RM-C, RM-E, h-cond, Track). | Tel quel (tu as dit que c'est public). | Masquer des identifiants. |
+| D4 | **Extrait du film.** Par défaut : gag dessiné original. | Garder le gag dessiné pour la captation YouTube. | Fournir l'extrait (voir § 5) et assumer le risque de réclamation. |
+| D5 | **A/B ou cinq options.** La scène du film contient cinq options numérotées ; le personnage choisit le n° 3 sans lire. | Gag en A/B (ton récit) ; la fiche du gag dit ce que contient la scène. | Cinq dossiers numérotés. |
+| D6 | **« 2 minutes »** dans le bandeau Temps : repris du dossier engram r7 (temps de lecture par question). | Le garder comme exemple. | Ton propre chiffre. |
+| D7 | **Mot « Conductor ».** | Terme de h2a, non traduit. | « Orchestrateur ». |
+| D8 | **Entrée automatique.** Le signe infini reste 450 ms puis se transforme sans clic. | Automatique. | Un clic de plus. |
+| D9 | **Vue « arch »** (zoom sur le schéma engram), hors parcours, touche `M`. | Hors parcours. | L'ajouter par `sequence`. |
 
 ## 2. Alternatives de formulation
 
-| Clé | Affiché (EN / FR) | Alternatives |
+| Clé | Affiché (FR / EN) | Alternatives |
 |---|---|---|
-| Titre 1 | Deciding blind / Décider à l'aveugle | Choosing blind · A or B? / A ou B ? |
-| Sous-titre 1 | Pick A or B. Throw the result away. / Choisir A ou B. Jeter le résultat. | We all played the game. / On s'est tous pris au jeu. |
-| Bulle du gag | No time to read. · A! · Next! / Pas le temps de lire. · A ! · Suivant ! | I decide, I don't read. / Je décide, je ne lis pas. (plus proche du film : écarté) |
-| Étiquette développeur | The developer, from coder to decider / Le développeur, de codeur à décideur | from writing code to deciding |
-| Titre 2 | Same question, two ways / La même question, deux façons | Deciding with a dossier / Décider sur dossier |
-| Sous-titre 2 | No decision in a vacuum. / Pas de décision dans le vide. | (ta phrase, gardée) |
-| Colonnes | As the AI asks it · The same question, presented / Telle que l'IA la pose · La même question, présentée | AI jargon · Plain words / Jargon IA · Mots simples |
-| Bandeau | Time · Focus · Posture : decide · defer · ask · delegate / décider · reporter · demander · déléguer | trancher · différer · questionner · déléguer |
-| Titre 3 | Then a spec, then a plan / Puis une spec, puis un plan | From decision to plan |
-| Titre 4 | Agents build for weeks / Des agents construisent pendant des semaines | The factory runs / L'usine tourne |
-| Sous-titre 4 | A conductor runs the plan and relaunches. / Un conductor exécute le plan et relance. | |
-| En-tête | Choosing blind · Decide · Spec & plan · Agents build / À l'aveugle · Décider · Spec et plan · Agents au travail | |
+| Titre 1 | Décider à l'aveugle / Deciding blind | A ou B ? |
+| Sous-titre 1 | Choisir A ou B. Jeter le résultat. | On s'est tous pris au jeu. |
+| Bulle du gag | Pas le temps de lire. · A ! · Suivant ! | Je décide, je ne lis pas. (plus proche du film : écarté) |
+| Étiquette | Le développeur, de codeur à décideur | |
+| Titre 2 | La même question, deux façons / Same question, two ways | Décider sur dossier |
+| Sous-titre 2 | Pas de décision dans le vide. | (ta phrase) |
+| Colonne gauche | Telle que l'IA l'a posée · mot pour mot, empreintes abrégées | Le jargon de l'IA |
+| Colonne droite | Ce que la décision voulait dire · lecture de l'orateur | La même question, présentée |
+| Question | Acceptes-tu de te ré-enrôler en double authentification toutes les 8 h pour ton propre remote control ? | … de te ré-authentifier en deux facteurs toutes les 8 h … |
+| Options | Oui, toutes les 8 h · Non, une fois par appareil · Une autre durée | |
+| Schéma | Téléphone → (2FA) → Remote control → Session d'agent ; retour « à refaire toutes les 8 h » | |
+| Bandeau | Temps · Focus · Posture : décider · reporter · demander · déléguer | trancher · différer · questionner · déléguer |
+| Titre 3 | Puis une spec, puis un plan · Un humain valide chaque étape. | |
+| Titre 4 | Des agents construisent pendant des semaines · Un conductor exécute le plan et relance. | L'usine tourne |
+
+Rien n'est appelé « STE » à droite : le texte français suit les mêmes principes, sans en porter le nom.
 
 ## 3. Interprétations faites
 
-- « Le développeur et Claude » : un personnage orange (l'humain qui décide, même code couleur que l'usine) et une
-  figure d'agent neutre, étiquetée « Claude » en texte, sans logo. Le personnage de la bio est un dessin 2D en
-  aplats ; ici tout est en trait dans le moteur de l'usine, donc le développeur est redessiné en trait
-  (capuche, poche), pas copié.
-- « Jeter le résultat de la décision » : une boîte part du bureau et vole dans la corbeille, en boucle.
-- « Décider » : suite au message du 22/11, l'exemple est un avant / après de la même question, avec le temps,
-  le focus et la posture en bandeau. L'architecture engram reste le schéma de la question et la vue `arch`.
-- « IA qui codent pendant des semaines » : les agents apparaissent deux par deux le long de la ligne ; toutes les
-  6,5 s un agent se bloque (point d'exclamation orange), le conductor le relance. Le conductor est dessiné comme
-  un programme (figure d'agent sur un pupitre), pas comme une personne. Aucun nombre n'est affiché ; la vue porte
-  l'étiquette « Illustration ».
-- « Points de décision humains » : marques orange sur la spec et le plan, et un humain orange à un portique
-  sur la ligne.
-- Sortie : le schéma du tableau devient l'image fixe convenue avec `slides/delegation` (l'architecture qui
-  devient un graphe).
+- Personnages : le développeur est le personnage de la bio (code de `slides/bio/src/art.js` copié tel quel, sweat orange),
+  posé en calque plat sur la scène en trait ; il suit une ancre de la scène. L'humain du portique est le même.
+  Le dirigeant du gag est un dessin original de la même famille : adulte anonyme en costume-cravate, yeux fermés
+  (il ne lit pas), sans ressemblance recherchée avec une personne ou un personnage.
+- Gag : deux dossiers fermés par une sangle, A et B ; les mains hésitent, le tampon tombe sur l'un, il part dans
+  la bannette, l'autre à la corbeille, la paire suivante arrive.
+- « Claude » : figure d'agent neutre en trait, nom en texte, sans logo ; il présente deux feuilles A et B sur
+  chevalets, le développeur en désigne une sans lire, le résultat vole à la corbeille.
+- « Décider » : à gauche la question réelle de l'IA, à droite ta lecture, présentée ; cases vides, puis un clic
+  pour cocher (sous-étape interne : le nombre d'étapes du parcours ne change pas ; `state` porte `sub`).
+- Le schéma de droite suit les conventions r7 (cartes à bord gauche épais, flèches orthogonales, étiquettes en
+  cartouche bordé), redessinées dans le moteur de la diapositive.
+- L'architecture engram reste le schéma du tableau dans « Spec et plan » et « Agents », la vue `arch`, et
+  l'image de sortie vers `slides/delegation`.
+- « IA qui codent pendant des semaines » : les agents apparaissent deux par deux ; toutes les 6,5 s un agent se
+  bloque (point d'exclamation orange), le conductor le relance. Aucun nombre affiché ; étiquette « Illustration ».
 
 ## 4. Faits et contenus à confirmer
 
 | Élément | Statut | Détail |
 |---|---|---|
+| Question de l'IA | déclaration de l'orateur | Transcription fournie le 22/11/2026 ; empreintes abrégées par « … ». |
+| Lecture « 2FA toutes les 8 h » | déclaration de l'orateur | Tes mots ; lien avec WET-2.1 **non trouvé** dans les fichiers suivis de h2a et sentropic (recherche du 22/11). |
+| Origine du r7 | `verified` | Révision 7 du dossier mémoire engram (15/11/2026, `h2a/tmp/h-cond/mem7-dossier`) ; son kit est devenu le rendu statique par défaut de Focus : `packages/h2a/focus-kit/src/r7-diagram-kit.js`, commit `e9786d7020` (PR h2a n° 522). Le fichier est sur des branches locales ; il n'est pas dans le HEAD de mon checkout. |
+| Schéma engram | déclaration de l'orateur | Structure du schéma n° 1 « Avant / après » du dossier r7, simplifiée et redessinée. |
 | Scène du film | `secondary` | The Simpsons Movie (2007) : cinq options numérotées, choix du n° 3 sans lecture. Lu sur Wikiquote le 22/11/2026 ; film non visionné. |
-| Page officielle | `secondary` | Page Disney+ du film trouvée par recherche (`disneyplus.com/movies/the-simpsons-movie/jfibFuFryQWc`), non ouverte ; disponibilité selon le pays. |
-| Dossier r7 | `private` | `/home/antoinefa/src/h2a/tmp/h-cond/mem7-dossier/source/DOSSIER-CONTENU-r7.fr.md` et schéma n° 1 « Avant / après » (`diagrams.mjs`), dépôt h2a à `229573e3ab`, fichiers ignorés par git ; sha256 de `dossier.json` : `230f8993b921fe9c…`. |
-| Ce qui est repris du dossier | à approuver | (1) la structure du schéma « après » : chaque étape → le graphe ← second modèle ; le graphe → le prompt ; le graphe → une autre session ; (2) le sens de la question 4 et de ses trois options, reformulés ; (3) « 2 minutes » ; (4) dans le texte « jargon » : crochet de compactage, adaptateurs, relance, étape de preuve. Aucun verbatim, aucun nom de personne, aucun chiffre de coût. |
-| Specs publiques citées | `verified` | `rhanka/h2a` : `docs/specs/2026-07-25-h2a-agent-memory-merged-design.md` ; `rhanka/engram` : `spec/SPEC_CONDUCTOR_HARNESS.md` (présents dans l'arbre suivi, dépôts publics au 22/11). |
-| Enquête « agents en production » | `verified · research` | arXiv 2512.04123, citation reprise de `research/C-graph-factory-people.md`. |
-| Phrase du résumé | `verified` | Citée telle quelle depuis `speakers-2026.json` (touche `A`), vérifiée au build. |
-| Productivité | non couvert ici | Aucun chiffre de gain sur cette diapositive (chapitre déplacé vers `slides/delegation`). |
+| Page officielle | `secondary` | Page Disney+ trouvée par recherche, non ouverte. |
+| Specs publiques citées | `verified` | `rhanka/h2a` : `docs/specs/2026-07-25-h2a-agent-memory-merged-design.md` ; `rhanka/engram` : `spec/SPEC_CONDUCTOR_HARNESS.md`. |
+| Enquête « agents en production » | `verified · research` | arXiv 2512.04123, repris de `research/C-graph-factory-people.md`. |
+| Phrase du résumé | `verified` | Citée depuis `speakers-2026.json` (touche `A`), vérifiée au build. |
 
 ## 5. Extrait du film : droits et mode d'emploi
 
@@ -96,7 +103,7 @@ Durée cible : 4 min pour cette diapositive (keynote de 30 min, cinq autres diap
 |---|---|---|---|
 | Entrée | 2 s | Le signe infini de la diapositive précédente ; ses deux boucles rejoignent les options A et B. | « Le frein des refactorings, c'est de savoir décider. » |
 | 1. À l'aveugle | 50 s | À gauche le gag (ou l'extrait) : A, B, tampon, suivant. À droite le développeur et Claude : deux options non lues, le résultat part à la corbeille. | « On s'est tous pris au jeu : décider à l'aveugle, puis jeter le résultat. Le développeur est passé d'un rôle de codeur à un rôle de décideur. » |
-| 2. Décider | 80 s | Le tableau : la question telle que l'IA la pose (jargon) et la même question présentée (mots simples, un schéma, trois options, une recommandation). En bas : temps, focus, posture. | « Pas de décision dans le vide. La même question, deux façons. Ce que j'apporte : du temps, une question à la fois, une posture. » |
+| 2. Décider | 80 s | Le tableau : la question que l'IA m'a posée (mot pour mot) et ce qu'elle voulait dire (une question, un schéma, trois options). En bas : temps, focus, posture. **Un clic : le développeur coche.** | « Pas de décision dans le vide. Voilà ce qu'on m'a demandé ce matin… et voilà ce que ça voulait dire. Il y a encore du progrès à faire sur la présentation des questions. » |
 | (2 bis. Zoom, `M`) | 20 s | Le schéma agrandi : chaque étape, le graphe, le second modèle, le prompt, une autre session. | « L'exemple : la mémoire d'agent avec engram. Les graphes de connaissance aident à mieux décider. » |
 | 3. Spec et plan | 30 s | Décision → spec → plan, deux marques orange. | « On a restructuré ce qu'il faut pour déléguer : une orientation décidée, une spec, un plan. Je valide chacun. » |
 | 4. Agents | 50 s | Les agents apparaissent sur la ligne, un agent se bloque, le conductor le relance, un humain reste au portique. | « Puis des IA codent pendant des semaines. Un conductor exécute le plan et relance. L'usine tourne. » |

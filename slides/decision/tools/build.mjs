@@ -46,7 +46,7 @@ three = '(function(){' + three.slice(0, ex) + ';window.THREE={' + names.join(','
 const DATA = { logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''), content };
 const escS = (s) => s.replace(/<\/script/gi, '<\\/script');
 const font = fs.readFileSync(path.join(root, 'assets/inter-latin-wght-normal.woff2')).toString('base64');
-const js = ['src/engine.js', 'src/scene.js', 'src/views.js', 'src/main.js'].map(rd).join('\n');
+const js = ['src/engine.js', 'src/gfx.js', 'src/art.js', 'src/scene.js', 'src/people.js', 'src/views.js', 'src/main.js'].map(rd).join('\n');
 const html = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
