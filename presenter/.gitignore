@@ -1,0 +1,5 @@
+# Biometric material (voice, face, body) and everything derived from it: never in git, never published.
+private/
+# Local preview copy of the site and verification screenshots
+preview/
+shots/
