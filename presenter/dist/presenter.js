@@ -273,7 +273,8 @@
   // ---------- state ----------
   var S = { mode: 'stopped', key: null, ch: null, tl: null, t: 0, fired: {}, expect: null, waitFrom: 0, tries: 0, held: null, frozen: null, offSince: 0, started: 0, msg: '', audio: null, audioKey: '', cueI: -1 };
   var listeners = [], pipes = [];
-  function emit(m) { m.source = 'presenter'; listeners.forEach(function (f) { try { f(m); } catch (e) { /* listener error */ } }); pipes.forEach(function (w) { try { w.postMessage(m, '*'); } catch (e) { /* closed */ } }); }
+  function emit(m) { m.source = 'presenter'; listeners.forEach(function (f) { try { f(m); } catch (e) { /* listener error */ } }); pipes.forEach(function (w) { try { w.postMessage(m, '*'); } catch (e) { /* closed */ } });
+    try { window.postMessage(m, '*'); } catch (e) { /* ignore */ } } // the deck page itself always gets them (the cinematic loader listens there)
   function track() {
     var ch = S.ch, tl = S.tl, au = O.sound && ch.audio && ch.audio[O.voice];
     return { version: 1, id: ch.id.replace('/', '.'), lang: O.voice, audio: au ? au.src : null, voice: au ? au.kind || 'recorded' : null, duration: tl.dur, text: T.sentences(ch, O.voice).join(' '),
