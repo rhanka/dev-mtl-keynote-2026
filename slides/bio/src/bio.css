@@ -70,9 +70,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
 .bio-papers p { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .bio-papers, .bio-btn { transition: none; } .bio-bar.is-edge { animation: none; } }
 
-/* first frame: the book fills the stage, the header steps back until playback starts or the pointer comes */
-.ss-header { transition: opacity .35s, background .35s, box-shadow .35s; }
-.ss-header.is-dim { background: transparent; box-shadow: none; opacity: .16; }
-.ss-header.is-dim:hover, .ss-header.is-dim:focus-within { opacity: 1; background: #fff; }
 .ss-nav__item.is-off { opacity: .35; }
-@media (prefers-reduced-motion: reduce) { .ss-header { transition: none; } }

@@ -29,7 +29,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | Temps | À l'écran | Ce que tu dis |
 |---|---|---|
 | 0 s (arrêt) | Couverture du Haykin plein écran | « Tout commence par un livre. » |
-| 0-3 s | Le livre rétrécit et atterrit dans les mains du garçon de 17 ans ; « 1994 · A book, at 17 » | « 1994, j'ai 17 ans, et ce livre : Simon Haykin, Neural Networks. » |
+| 0-3 s | Le livre rétrécit et atterrit dans les mains du garçon de 17 ans ; « 1994 · An inspiring book, at 17 » | « 1994, j'ai 17 ans, et ce livre : Simon Haykin, Neural Networks. » |
 | 3-7 s | Le livre s'ouvre, trois chiffres manuscrits montent dans la bulle de pensée, le réseau s'allume, reconnaît le 7 | « Dedans, des chiffres écrits à la main qu'une machine apprend à lire. » |
 | 7-9 s | L'ampoule s'allume, « A passion is born », première caisse sur la pile | « C'est là que ça s'allume. » |
 | 9-12 s | 2002 : toque de diplômé, « MSc in AI », « Armament engineer » | « 2002 : master IA, ingénieur de l'armement. » |
@@ -40,7 +40,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 26-31 s | 2016 : la cravate s'envole ; caisses TensorFlow (2015) et PyTorch (2016), feuille « Transformers, 2017 » qui se gribouille | « Lab IA de l'Intérieur. TensorFlow est libéré, PyTorch arrive. Premiers émois sur les transformeurs : pas assez mûrs pour rédiger les notes de service. » |
 | 31-36 s | « Open source · code in the open », puis balance de la justice, feuilles qui s'envolent vers « Court decisions, released as open data » | « Puis la Justice : encore du NLP, et on libère en open data les décisions de justice. » |
 | 36-39 s | 2022 : debout sur l'avion, de la France à Montréal (feuille d'érable) | « 2022 : je traverse l'Atlantique et je m'installe à Montréal. » |
-| 39-43 s | Deux pièces de puzzle s'assemblent : « Architecture · M&A Bombardier / Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour le M&A Bombardier / Airbus, et je pivote à nouveau vers l'IA. » |
+| 39-43 s | Trois boîtes : Bombardier, A220, Airbus ; la boîte A220 se détache de Bombardier et rejoint Airbus (aucune fusion) : « Architecture · A220 carve-out, Bombardier → Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA. » |
 | 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion, compteur qui monte à 3 011 commits en 2025, premières boîtes | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. J'étais à 3 000 commits par an. » |
 | 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. Regardez ce qui se passe en un an. » (laisser tourner) |
 | 58-60 s | « In my spare time. Full time: agentic framework & factory, Airbus », titre final « How? A factory. » | « Sur mon temps libre. Comment ? C'est le sujet de ce matin. » |
@@ -99,7 +99,7 @@ dans le fichier : le choix peut se faire sur scène.
 
 | Sujet | Sur le slide | Variante | Pourquoi |
 |---|---|---|---|
-| MNIST en 1994 | « handwritten digits » | « MNIST » | Anachronisme probable aux yeux de la salle : le jeu MNIST a été assemblé « avant l'été 1994 » (Yadav & Bottou 2019, cité par Wikipédia) mais publié sous ce nom en 1998 (LeCun, Bottou, Bengio, Haffner). Les chiffres postaux USPS datent de 1988-1989 (LeCun et al.). Le texte de l'édition 1994 n'a pas été lu. L'image demandée (chiffres dans la bulle) est conservée telle quelle. |
+| MNIST en 1994 | « handwritten digits · Yann LeCun, 1989 » (LeCun et al., « Backpropagation Applied to Handwritten Zip Code Recognition », Neural Computation, déc. 1989 : vrai en 1994) | « MNIST » | Anachronisme probable aux yeux de la salle : le jeu MNIST a été assemblé « avant l'été 1994 » (Yadav & Bottou 2019, cité par Wikipédia) mais publié sous ce nom en 1998 (LeCun, Bottou, Bengio, Haffner). Les chiffres postaux USPS datent de 1988-1989 (LeCun et al.). Le texte de l'édition 1994 n'a pas été lu. L'image demandée (chiffres dans la bulle) est conservée telle quelle. |
 | Google et Aix-la-Chapelle | « Aachen's F. J. Och → Google Translate » | « Google hires from Aachen → Google Translate » | Aucune source ne documente un rachat du laboratoire. Documenté : Franz Josef Och, doctorat RWTH Aachen 2002, ISI/USC 2002-2004, puis Google, architecte en chef de Google Translate (système statistique en ligne en 2006). |
 | Financement | « We fund early ML for translation » | retirer la ligne | Qui finance et quoi : déclaration du propriétaire, non vérifiée. |
 | Transcriber | « Transcriber: speech → data » | « TranscriberAG » | Transcriber existe depuis 1998 (DGA + LDC, Barras, Geoffrois, Wu, Liberman, LREC 1998). « Premier dév Transcriber » en 2002 : ton rôle exact est à préciser. |
@@ -131,7 +131,7 @@ dans le fichier : le choix peut se faire sur scène.
 | Transformeurs | vérifié | « Attention Is All You Need », 12 juin 2017 : https://arxiv.org/abs/1706.03762 |
 | Passage à la Justice, open data des décisions de justice | déclaration du propriétaire + vérifié pour le fait public | Judilibre, 30 septembre 2021 : https://www.data.gouv.fr/datasets/api-judilibre ; année de ton arrivée et de ton départ : à confirmer |
 | 2022 : installation au Canada | déclaration du propriétaire | concorde avec la bio dev/mtl |
-| Architecture pour le M&A Bombardier / Airbus | déclaration du propriétaire | mots repris tels quels, rien d'autre affiché |
+| Architecture pour la séparation / le transfert de l'A220, de Bombardier vers Airbus | déclaration du propriétaire (date : la sienne, 2022) | c'est une séparation avec transfert, pas une union : trois boîtes, l'A220 passe de Bombardier à Airbus. Histoire publique : Airbus prend le contrôle du programme CSeries le 1er juillet 2018, renommé A220 le 10 juillet 2018 (https://en.wikipedia.org/wiki/Airbus_A220, https://www.cbc.ca/1.4740345) ; sortie complète de Bombardier annoncée en février 2020 (date non confirmée mot pour mot par les sources lues). Aucun détail sur son travail. |
 | Freelance mi-2025, Sent Tech | déclaration du propriétaire | sent-tech.ca |
 | Framework et usine agentique d'Airbus, à temps plein | déclaration du propriétaire | mention seule, confirmée par toi ; aucun dépôt, document ou compte Airbus n'a été ouvert |
 | Ancienneté en IA | écart à signaler | sent-tech.ca : « 23 ans d'expertise » ; bio dev/mtl : « il y a 25 ans ». Rien n'est affiché sur le slide. |
