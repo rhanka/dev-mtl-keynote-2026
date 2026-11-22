@@ -22,7 +22,7 @@
       draw: function (g, u, h) {
         var sc = g.k(), bc = g.tp(740, -350), tagP = g.tp(740, -150), capP = g.tp(250, 48);
         var hm = [(h.hl[0] + h.hr[0]) / 2, (h.hl[1] + h.hr[1]) / 2 - 4 * sc], k = K(u, 1.2, 2.8);
-        var bx = mix(960, hm[0], k), by = mix(540, hm[1], k) - Math.sin(k * Math.PI) * 120, bh = mix(1030, 118 * sc, k), open = K(u, 2.9, 3.6);
+        var bx = mix(960, hm[0], k), by = mix(590, hm[1], k) - Math.sin(k * Math.PI) * 120, bh = mix(930, 118 * sc, k), open = K(u, 2.9, 3.6);
         g.save(); g.m = [1, 0, 0, 1, 0, 0];
         A.bubble(g, bc[0], bc[1], 540 * sc, 340 * sc, pop(u, 3.3), h.head[0] + 50 * sc, h.head[1] + 40 * sc);
         var ds = [3, 4, 7];
@@ -101,7 +101,7 @@
           g.restore(); }
       },
     };
-    // 2022: he rides the plane across the ocean; M&A architecture; back to AI.
+    // 2022: he rides the plane across the ocean; the A220 carve-out (three boxes, one moves); back to AI.
     V[4] = {
       pose: function (u) { var k = K(u, 0.4, 2.6); return P({ x: mix(170, 1010, k), y: -Math.sin(k * Math.PI) * 330, look: 4, tilt: Math.cos(k * Math.PI) * -0.1 * (k > 0 && k < 1 ? 1 : 0), aL: 0.12 + 1.4 * Math.sin(k * Math.PI), aR: 0.12 + 1.4 * Math.sin(k * Math.PI), face: k < 1 ? 1 : -1, mood: u > 4.6 && u < 5.2 ? 2 : 1 }); },
       draw: function (g, u, h) {
@@ -110,12 +110,14 @@
           A.at(g, 150, 0, pop(u, 0.05), function () { A.tower(g); }); tg(g, 'v22.from', 150, 46, pop(u, 0.2), { size: 30 });
           var w = []; for (var i = 0; i <= 22; i++) w.push(290 + i * 26, (i % 2 ? -10 : 4) + Math.sin(e.wall * 2 + i) * 3); g.line(w, { stroke: '#2f338c', lw: 4 });
           g.restore(); }
-        var lk = pop(u, 1.2); if (lk > 0.01) { g.line([820, 0, 820, -200 * Math.min(lk, 1)], { stroke: INK, lw: 6 }); A.leaf(g, 820, -236, lk * 0.5); } tg(g, 'v22.to', 1000, 46, pop(u, 2.4), { size: 32, fill: C.YEL });
+        var lk = pop(u, 1.2); if (lk > 0.01) { g.line([880, 0, 880, -200 * Math.min(lk, 1)], { stroke: INK, lw: 6 }); A.leaf(g, 880, -236, lk * 0.5); } tg(g, 'v22.to', 1000, 46, pop(u, 2.4), { size: 32, fill: C.YEL });
         var pa = 1 - K(u, 2.7, 3.1); if (pa > 0.01 && u > 0.2) { g.save(); g.alpha(pa * K(u, 0.2, 0.5)); A.plane(g, mix(170, 1010, k), -Math.sin(k * Math.PI) * 330 + 14, -Math.cos(k * Math.PI) * 0.22 * (k < 1 ? 1 : 0), 1.25); g.restore(); }
-        A.at(g, 520, -40, pop(u, 3.0), function () { A.puzzle(g, K(u, 3.4, 4.2)); });
-        tg(g, 'v22.ma', 540, -250, pop(u, 3.2), { size: 32 });
+        A.at(g, 470, -40, pop(u, 3.0), function () { var mv = K(u, 3.5, 4.4), bx = function (x, w, str, fill) { g.rect(x, -100, w, 90, { fill: fill, stroke: INK, lw: 4.5, r: 10 }); g.text(str, x + w / 2, -45, { size: 27, w: 700, al: 'c' }); };
+          bx(-330, 190, T('v22.bbd'), C.BL); bx(140, 190, T('v22.abus'), OR);
+          g.line([-136 + mv * 20, -55, 136, -55], { stroke: GREY, lw: 3, a: 0.5 * (1 - mv) }); bx(mix(-136, 26, mv), 110, T('v22.a220'), C.YEL); });
+        tg(g, 'v22.ma', 500, -250, pop(u, 3.2), { size: 30 });
         g.save(); g.m = [1, 0, 0, 1, 0, 0]; A.spark(g, D.cfg.spark, h.head[0], h.head[1] - 70, pop(u, 4.6) * 0.9, K(u, 4.9, 5.1)); g.restore();
-        tg(g, 'v22.pivot', 540, -340, pop(u, 4.9), { size: 32, fill: OR });
+        tg(g, 'v22.pivot', 500, -340, pop(u, 4.9), { size: 32, fill: OR });
       },
     };
     // 2025: freelance; enterprise architecture and AI around aircraft; a first trickle of boxes.
@@ -208,10 +210,11 @@
         var q = K(t, un.t - 0.4, un.t), col = i % cols, row = Math.floor(i / cols), ux = -bw / 2 + col * uw + 2, uy = top - (row + 1) * uh - (1 - q * q) * 560;
         A.unit(g, ux, uy + 3, uw - 4, uh - 5, un.m % 2 ? PALE : WH, (1 - q) * ((i * 37 % 7) - 3) * 0.12);
         // month marker on the left: the month, and the npm packages published that month as "+N" (a count, not a height)
-        if (o.months && un.j === 0 && un.m >= 12 && row !== lastRow && (an.mb[un.m] >= 2 || F.newPkgs[un.m] > 0)) {
-          lastRow = row; var by = top - row * uh - 9, pk = F.newPkgs[un.m] ? '+' + F.newPkgs[un.m] : '', pw = pk ? g.measure(pk, 30, 800) + 10 : 0;
-          if (pk) g.text(pk, -bw / 2 - 14, by, { size: 30, w: 800, c: ORD, al: 'r', a: q });
-          g.text(T('months')[+F.months[un.m].slice(5) - 1], -bw / 2 - 14 - pw, by, { size: 28, w: 600, c: MUTE, al: 'r', a: q });
+        if (o.months && un.j === 0 && un.m >= 12 && (an.mb[un.m] >= 2 || F.newPkgs[un.m] > 0)) {
+          var lr = Math.max(row, lastRow + 1), last = Math.floor((i + an.mb[un.m] - 1) / cols);
+          if (lr <= last) { lastRow = lr; var by = top - lr * uh - 9, pk = F.newPkgs[un.m] ? '+' + F.newPkgs[un.m] : '', pw = pk ? g.measure(pk, 30, 800) + 10 : 0, la = K(t, un.t, un.t + 0.3);
+            if (pk) g.text(pk, -bw / 2 - 14, by, { size: 30, w: 800, c: ORD, al: 'r', a: la });
+            g.text(T('months')[+F.months[un.m].slice(5) - 1], -bw / 2 - 14 - pw, by, { size: 28, w: 600, c: MUTE, al: 'r', a: la }); }
         }
       }
       g.restore();
