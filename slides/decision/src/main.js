@@ -13,7 +13,7 @@
   function start(root) {
     var params = new URLSearchParams(location.search);
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || params.get('motion') === 'reduce';
-    var S = { lang: 'fr', view: null, panel: null, k: 1, leaving: false, intro: false, phase: null };
+    var S = { lang: 'fr', view: null, panel: null, k: 1, leaving: false, intro: false, phase: null, sub: 0 };
     var SEQ = DEFAULT_SEQ.slice();
     function T(key) { var t = TERMS[key]; if (!t) return key; return t[S.lang] != null ? t[S.lang] : t.en; }
     var tr = function (o) { return o == null ? '' : typeof o === 'string' ? o : (o[S.lang] != null ? o[S.lang] : o.en); };
@@ -23,6 +23,7 @@
     var stage = el('div', 'ss-stage' + (reduced ? ' is-reduced' : ''));
     var surface = el('div', 'ss-surface'); surface.setAttribute('tabindex', '0'); surface.setAttribute('aria-label', 'Interactive scene');
     var canvas = el('canvas', 'ss-canvas'); surface.appendChild(canvas);
+    var pcanvas = el('canvas', 'dc-people'); surface.appendChild(pcanvas);   // drawn characters, over the line scene
     var svg = sv('svg', { 'class': 'us-leaders', viewBox: '0 0 ' + W + ' ' + H });
     var labels = el('div', 'us-labels');
     var title = el('button', 'us-title');
@@ -62,7 +63,9 @@
     // ---------- engine ----------
     var E = window.UsineEngine.create({ canvas: canvas, reduced: reduced, force2d: params.get('renderer') === '2d', onFrame: onFrame, lineWidth: 3.4 });
     E.idleSoftware = true;
+    var TICK = /^[abc]$/.test(C.tick || '') ? C.tick : 'b'; SC.tick = 'abc'.indexOf(TICK); SC.reduced = reduced;   // the option the developer ticks in Decide
     SCN.build(E);
+    var PG = window.DecisionPeople.create(pcanvas), bossPt = null;
     if (!E.webgl) hint.classList.add('is-fallback');
     var chapterOf = function (id) { return VIEWS[id].chapter; };
 
@@ -94,9 +97,9 @@
     // ---------- labels and leader lines ----------
     var live = [];
     function labelHtml(l) {
-      if (l.html === 'jargon') return '<i class="dc-kick">' + esc(T('b.ai.k')) + '</i><p lang="' + S.lang + '">' + esc(T('b.ai.text')) + '</p>';
+      if (l.html === 'jargon') return '<i class="dc-kick">' + esc(T('b.ai.k')) + '</i><p lang="fr">' + esc(T('b.ai.text')) + '</p>';
       if (l.html === 'ok') return '<i class="dc-kick">' + esc(T('b.ok.k')) + '</i><b class="dc-q">' + esc(T('b.q')) + '</b>';
-      if (l.html === 'opt') return '<b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (l.o === 'c' ? '<em>' + esc(T('b.reco')) + '</em>' : '');
+      if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + '</span><small>' + esc(T('b.o' + l.o + '.s')) + '</small>';
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
       return '<span>' + esc(T(l.k)) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
     }
@@ -155,12 +158,20 @@
     function updateBubble() {
       if (S.view !== 'blind' || S.leaving || S.intro) { setBubble(null); return; }
       if (SC.clip) { var cap = clipCaption(); if (cap) setBubble(cap, 96 + 380, 372 - 6); else setBubble(null); return; }
-      var p = E.projectLocal('gboss', [-1.2, 8.1, -3.2]);
+      var p = bossPt;
       if (!p) { setBubble(null); return; }
       var ph = SCN.gagPhase(E.clock());
       setBubble(reduced ? T('gag.think') + ' ' + T('gag.' + SCN.gagPhase(2.5)) : T('gag.' + ph), p[0], p[1]);
     }
+    // Hidden lines: the engine pulls every stroke towards the eye by a fixed depth bias; here the bias is set
+    // from the camera so that it is always about 0.1 world unit (strokes behind a face stay hidden).
+    function setBias() {
+      var c = E.cam(), dist = (c.span / 2) / Math.tan(c.fov * Math.PI / 360), n = Math.max(2, dist - 400), f = dist + 600, b = 0.1 * 2 * n * f / ((f - n) * dist * dist);
+      for (var i = 0; i < E.parts.length; i++) if (E.parts[i].mat) E.parts[i].mat.uniforms.uBias.value = b;
+    }
     function onFrame() {
+      setBias();
+      bossPt = window.DecisionPeople.draw(PG, E, E.clock(), { reduced: reduced }).boss;
       updateLeaders(); updateBubble();
       if (fpsBox.classList.contains('is-on')) fpsBox.textContent = E.fps + ' fps · ' + E.rendererName;
     }
@@ -229,7 +240,7 @@
     }
     function go(id, instant) {
       if (!VIEWS[id]) return false;
-      var changed = id !== S.view || S.leaving; S.view = id;
+      var changed = id !== S.view || S.leaving || S.sub > 0; S.view = id; S.sub = SC.sub = 0;
       if (S.leaving) { S.leaving = false; stage.classList.remove('is-leaving'); }
       if (S.intro) endIntro(true);
       applyView(instant);
@@ -244,7 +255,15 @@
       SEQ.forEach(function (id, j) { if (ORDER.indexOf(id) < me) best = Math.max(best, j); });
       return best + 0.5;
     }
-    function next() { var n = Math.floor(pos()) + 1; if (S.leaving || n >= SEQ.length) { leave(); return; } go(SEQ[n]); }
+    function setSub(n) { // a click inside a view (Decide: the developer ticks an option)
+      S.sub = SC.sub = n; var st = SCN.states(S.view); E.setTargets(st.parts, st.cam, 450);
+      live.forEach(function (q) { if (q.l.o === TICK) q.n.classList.toggle('us-label--opt-on', n > 0); });
+      postState();
+    }
+    function next() {
+      if (!S.leaving && (VIEWS[S.view].subs || 0) > S.sub) { setSub(S.sub + 1); return; }
+      var n = Math.floor(pos()) + 1; if (S.leaving || n >= SEQ.length) { leave(); return; } go(SEQ[n]);
+    }
     function prev() { if (S.leaving) { go(S.view); return; } var n = Math.ceil(pos()) - 1; if (n < 0) { edge('prev'); return; } go(SEQ[n]); }
     function edge(dir) { steps.classList.remove('is-edge'); void steps.offsetWidth; steps.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
     function setLang(l) { if (l !== 'en' && l !== 'fr') return; S.lang = l; document.documentElement.lang = l; buildNav(); mark(); buildLabels(); bubbleKey = null; if (S.panel) openPanel(S.panel); writeHash(); E.kick(); postState(); }
@@ -266,7 +285,7 @@
       if (!S.intro) return; S.intro = false; clearTimeout(introTimer);
       stage.classList.remove('is-intro');
       if (cut) { intro.classList.remove('is-out'); introG.style.transform = ''; syncClip(); return; }
-      var a = E.project(SCN.GREST[0][0], 5, 0.2), b = E.project(SCN.GREST[1][0], 5, 0.2), tx, ty, sc;
+      var a = E.projectLocal('ganchor', [-5, 7, 0]), b = E.projectLocal('ganchor', [5, 7, 0]), tx, ty, sc;
       if (SC.clip || !a || !b) { tx = 96 + 380; ty = 372 + 214; sc = 0.5; } else { tx = (a[0] + b[0]) / 2; ty = (a[1] + b[1]) / 2; sc = Math.abs(b[0] - a[0]) / 790; }
       void intro.getBoundingClientRect(); intro.classList.add('is-out');
       introG.style.transform = 'translate(' + (tx - 960).toFixed(1) + 'px,' + (ty - 600).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
@@ -274,8 +293,8 @@
     }
 
     // ---------- panel ----------
-    var STATUS_L = { en: { verified: 'verified', research: 'verified · research files', secondary: 'secondary', 'private': 'private · redrawn', placeholder: 'placeholder', own: 'original drawing' },
-      fr: { verified: 'vérifié', research: 'vérifié · fichiers de recherche', secondary: 'secondaire', 'private': 'privé · redessiné', placeholder: 'provisoire', own: 'dessin original' } };
+    var STATUS_L = { en: { verified: 'verified', research: 'verified · research files', secondary: 'secondary', 'private': 'private · redrawn', placeholder: 'placeholder', own: 'original drawing', owner: 'speaker statement' },
+      fr: { verified: 'vérifié', research: 'vérifié · fichiers de recherche', secondary: 'secondaire', 'private': 'privé · redessiné', placeholder: 'provisoire', own: 'dessin original', owner: 'déclaration de l’orateur' } };
     function srcList(ids) {
       if (!ids || !ids.length) return '';
       var STATUS = STATUS_L[S.lang];
@@ -288,7 +307,7 @@
       S.panel = what; var h = '';
       if (what.type === 'kw' && C.panels[what.id]) {
         var k = C.panels[what.id];
-        h += '<p class="us-eyebrow">' + esc(T('st.' + (k.status === 'sourced' ? 'view' : k.status))) + '</p>';
+        h += '<p class="us-eyebrow">' + esc(T('st.' + (TERMS['st.' + k.status] ? k.status : 'view'))) + '</p>';
         h += '<h2>' + esc(T(k.term)) + '</h2><p class="us-def">' + esc(tr(k)) + '</p>';
         if (k.quote) h += '<blockquote lang="fr">« ' + esc(k.quote) + ' »<cite>F. Antoine, dev-mtl.ca</cite></blockquote>';
         h += srcList(k.sources);
@@ -345,7 +364,7 @@
     window.addEventListener('resize', fit);
 
     // ---------- host API ----------
-    function stateMsg(type) { var i = SEQ.indexOf(S.view); return { type: type, view: S.view, chapter: chapterOf(S.view), leaving: !!S.leaving, step: i, steps: SEQ.length, lang: S.lang, sequence: SEQ.slice() }; }
+    function stateMsg(type) { var i = SEQ.indexOf(S.view); return { type: type, view: S.view, chapter: chapterOf(S.view), leaving: !!S.leaving, sub: S.sub, step: i, steps: SEQ.length, lang: S.lang, sequence: SEQ.slice() }; }
     function post(m) { m.source = NS; m.slide = ID; try { if (window.parent && window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } if (window.__decisionLog) window.__decisionLog.push(m); }
     function postState() { if (S.booted) post(stateMsg('state')); }
     function pause() { E.pause(); syncClip(); }

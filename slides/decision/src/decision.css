@@ -10,15 +10,15 @@
 .ss-hint { left: auto; right: 44px; max-width: 900px; }
 
 /* labels on the board: no pill, no background */
-.us-label--card { background: none; padding: 0; font-size: 17px; font-weight: 750; text-align: center; white-space: nowrap; line-height: 1.1; }
+.us-label--card { background: none; padding: 0; font-size: 23px; font-weight: 750; text-align: center; white-space: nowrap; line-height: 1.1; }
 .us-label--card-big { font-size: 40px; font-weight: 800; }
 .us-label--card-big small { font-size: 25px; margin-top: 8px; color: var(--ink); font-weight: 500; }
 .us-label--block { background: none; padding: 0; white-space: normal; border-radius: 0; }
 .dc-kick { display: block; font-style: normal; font-size: 18px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.us-label--jargon p { margin: 0; font: 500 23px/1.36 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: var(--ink); letter-spacing: -.02em; hyphens: auto; }
+.us-label--jargon p { margin: 0; white-space: pre-wrap; font: 500 17px/1.36 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: var(--ink); letter-spacing: -.02em; }
 .us-label--ok .dc-kick { color: var(--accent); }
 .dc-q { display: block; font-size: 31px; line-height: 1.12; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
-.us-label--opt { background: none; padding: 0; font-size: 25px; font-weight: 550; white-space: nowrap; }
+.us-label--opt { background: none; padding: 0; font-size: 26px; font-weight: 550; white-space: nowrap; }
 .us-label--opt b { font-weight: 800; }
 .us-label--opt em { font-style: normal; font-size: 15px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border: 2px dashed var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; position: relative; top: -2px; }
 .us-label--opt-on { color: var(--navy); font-weight: 750; }
@@ -66,3 +66,16 @@ button.us-label--cell:hover b, button.us-label--cell:hover .dc-kick { color: #ff
 
 /* leaving the slide: everything but the header fades, the diagram stays and becomes the flat exit frame */
 .ss-stage.is-leaving .us-title, .ss-stage.is-leaving .us-labels, .ss-stage.is-leaving .us-leaders, .ss-stage.is-leaving .ss-steps, .ss-stage.is-leaving .ss-hint { opacity: 0; pointer-events: none; transition: opacity .35s; }
+
+/* drawn characters (flat layer over the line scene) */
+.dc-people { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; pointer-events: none; transition: opacity .6s; }
+.ss-stage.is-intro .dc-people { opacity: 0 !important; transition: none !important; }
+.ss-stage.is-leaving .dc-people { opacity: 0; transition: opacity .35s; }
+.us-label--block.us-label--jargon, .us-label--block.us-label--ok { text-align: left; }
+button.us-label--block:hover { background: none; color: inherit; }
+.us-label--opt small { font-size: 19.5px; font-weight: 500; color: var(--ink); margin: 0 0 0 2px; }
+.us-label--opt-on span { color: var(--accent); font-weight: 800; }
+.us-label--pill { background: #fff; border: 2.4px solid var(--ink-line); border-radius: 999px; padding: 0 9px; font-size: 18px; font-weight: 750; white-space: nowrap; }
+.us-label--pill.us-label--accent { border-color: var(--accent); }
+.us-chip--reading { border-color: var(--accent); color: var(--accent); }
+.us-st--owner { background: #fff; color: var(--orange-dark); border: 1.5px solid var(--orange-dark); }

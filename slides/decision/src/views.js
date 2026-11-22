@@ -13,31 +13,37 @@
     });
   }
   var oy = SC.optY;
+  var ox = SC.optX + 0.9, sx = SC.split + 0.5, QC = SC.Q.cards;
   var VIEWS = {
     blind: {
       title: 't.blind', sub: 's.blind', chip: 'view', chapter: 'blind',
       labels: [
-        { k: 'gag.closed', cls: 'kw', part: 'gdesk', at: [0, 0, 3.8], d: [0, 62], kw: 'gag', gag: true },
-        { k: 'l.dev', sub: 'l.devsub', cls: 'zone accent', part: 'devs', at: [0, 6.9, 0], d: [70, -120], kw: 'dev' },
+        { k: 'gag.closed', cls: 'kw', part: 'ganchor', at: [0, 0, 0], d: [0, 40], kw: 'gag', lead: false },
+        { k: 'l.dev', sub: 'l.devsub', cls: 'zone accent', part: 'dev', at: [0, 7.5, 0], d: [40, -50], ax: 0.5, ay: 1, kw: 'dev', lead: false },
         { k: 'l.claude', cls: 'name', part: 'claude', at: [0, 0, 0], d: [0, 44], lead: false },
-        { k: 'l.options', cls: 'plain', part: 'shb', at: [-1.8, 2.2, 0], d: [0, -52] },
-        { k: 'l.thrown', cls: 'plain', part: 'dbin', at: [0, 0, 1.9], d: [-40, 92] }
+        { k: 'l.options', cls: 'plain', part: 'sha', at: [0.4, 2.1, 0], d: [0, -46] },
+        { k: 'l.thrown', cls: 'plain', part: 'dbin', at: [0, 0, 1.9], d: [0, 48], lead: false }
       ]
     },
     decide: {
-      title: 't.decide', sub: 's.decide', chip: 'placeholder', chapter: 'decide',
+      title: 't.decide', sub: 's.decide', chip: 'reading', chapter: 'decide', subs: 1,
       labels: [
-        { html: 'jargon', cls: 'block jargon fix', part: 'board', at: [-18.1, 21.1, 0.2], d: [0, 0], ax: 0, ay: 0, w: 618, lead: false },
-        { html: 'ok', cls: 'block ok fix', part: 'board', at: [0.3, 21.1, 0.2], d: [0, 0], ax: 0, ay: 0, w: 640, lead: false },
-        { html: 'opt', o: 'a', cls: 'opt fix', part: 'board', at: [1.9, oy[0], 0.2], d: [0, 0], ax: 0, lead: false },
-        { html: 'opt', o: 'b', cls: 'opt fix', part: 'board', at: [1.9, oy[1], 0.2], d: [0, 0], ax: 0, lead: false },
-        { html: 'opt', o: 'c', cls: 'opt opt-on fix', part: 'board', at: [1.9, oy[2], 0.2], d: [0, 0], ax: 0, lead: false },
+        { html: 'jargon', cls: 'block jargon fix', part: 'board', at: [-18.3, 21.2, 0.2], d: [0, 0], ax: 0, ay: 0, w: 548, lead: false, kw: 'asked' },
+        { html: 'ok', cls: 'block ok fix', part: 'board', at: [sx, 21.2, 0.2], d: [0, 0], ax: 0, ay: 0, w: 730, lead: false, kw: 'reading' },
+        { k: 'q.phone', cls: 'card fix', part: 'bq', at: [QC[0][0] + 0.05, QC[0][1], 0.2], d: [0, 0], lead: false },
+        { k: 'q.remote', cls: 'card fix', part: 'bq', at: [QC[1][0] + 0.05, QC[1][1], 0.2], d: [0, 0], lead: false },
+        { k: 'q.session', cls: 'card fix', part: 'bq', at: [QC[2][0] + 0.05, QC[2][1], 0.2], d: [0, 0], lead: false },
+        { k: 'q.2fa', cls: 'pill fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, QC[0][1] + 0.85, 0.2], d: [0, 0], lead: false },
+        { k: 'q.8h', cls: 'pill accent fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, SC.Q.loopY, 0.2], d: [0, 0], lead: false },
+        { html: 'opt', o: 'a', cls: 'opt fix', part: 'board', at: [ox, oy[0], 0.2], d: [0, 0], ax: 0, lead: false },
+        { html: 'opt', o: 'b', cls: 'opt fix', part: 'board', at: [ox, oy[1], 0.2], d: [0, 0], ax: 0, lead: false },
+        { html: 'opt', o: 'c', cls: 'opt fix', part: 'board', at: [ox, oy[2], 0.2], d: [0, 0], ax: 0, lead: false },
         { html: 'cell', c: 'time', cls: 'cell fix', part: 'board', at: [-17.9, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
         { html: 'cell', c: 'focus', cls: 'cell fix', part: 'board', at: [-6.8, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
         { html: 'cell', c: 'posture', cls: 'cell fix', part: 'board', at: [4.6, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
-        { k: 'l.dev', sub: 'l.decides', cls: 'name accent fix', part: 'dev', at: [0, 7.6, 0], d: [0, -40], lead: false },
+        { k: 'l.dev', sub: 'l.decides', cls: 'name accent fix', part: 'dev', at: [0, 7.6, 0], d: [0, -34], lead: false },
         { k: 'l.claude', cls: 'name fix', part: 'claude', at: [0, 7.9, 0], d: [0, -30], lead: false }
-      ].concat(cards(false))
+      ]
     },
     arch: {
       title: 't.arch', sub: 's.arch', chip: 'redrawn', chapter: 'decide', compact: true,
@@ -50,7 +56,7 @@
         { k: 'z.spec', cls: 'zone', part: 'spec', at: [0, 13.6, 0], d: [0, -40], lead: false },
         { k: 'z.plan', cls: 'zone', part: 'plan', at: [0, 13.6, 0], d: [0, -40], lead: false },
         { k: 'l.validated', cls: 'plain accent', part: 'stamp0', at: [0.9, -0.9, 0], d: [150, 150] },
-        { k: 'l.dev', cls: 'name accent fix', part: 'dev', at: [0, 0, 0], d: [-70, 42], lead: false },
+        { k: 'l.dev', cls: 'name accent fix', part: 'dev', at: [0, 0, 0], d: [-60, 42], lead: false },
         { k: 'l.claude', cls: 'name fix', part: 'claude', at: [0, 0, 0], d: [60, 40], lead: false },
         { k: 'l.conductor', cls: 'kw', part: 'cond', at: [0, 7.6, 0], d: [0, -64], kw: 'conductor' }
       ]
@@ -59,10 +65,10 @@
       title: 't.build', sub: 's.build', chip: 'illustration', chapter: 'build',
       labels: [
         { k: 'l.plan', cls: 'zone', part: 'plan', at: [0, 13.6, 0], d: [0, -40], lead: false },
-        { k: 'l.conductor', sub: 'l.conductor.s', cls: 'kw', part: 'podium', at: [0, 0, 3.4], d: [-30, 120], kw: 'conductor' },
+        { k: 'l.conductor', sub: 'l.conductor.s', cls: 'kw', part: 'podium', at: [0, 0, 3.6], d: [0, 56], kw: 'conductor', lead: false },
         { k: 'l.stalled', cls: 'plain accent', part: 'flag', at: [0, 3.9, 0], d: [0, -46], live: 'stall' },
-        { k: 'l.agents', cls: 'zone', part: 'belt0', at: [-6, 0, 7.5], d: [0, 74] },
-        { k: 'l.gate', cls: 'kw accent', part: 'hg', at: [0, 0, 1], d: [40, 110], kw: 'gate' },
+        { k: 'l.agents', cls: 'zone', part: 'belt0', at: [-4, 0, 7.4], d: [0, 70] },
+        { k: 'l.gate', cls: 'kw accent', part: 'hg', at: [0, 0, 0], d: [0, 52], kw: 'gate', lead: false },
         { k: 'l.software', cls: 'zone', part: 'ship', at: [1.5, 6.6, 0], d: [0, -70] }
       ]
     }
