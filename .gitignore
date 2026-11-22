@@ -10,3 +10,6 @@ engram/.engram/
 *.log
 *.err
 .env*
+presenter/private/
+presenter/shots/
+cinematic/shots/
