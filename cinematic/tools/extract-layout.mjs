@@ -1,6 +1,7 @@
 // Reads the factory slide's own sources (read-only) and writes data/usine-layout.json:
 // per view the camera, where every part stands, the labels (FR/EN) with their anchor points, and the stops of the
-// guided camera (one per label, in the slide's order) with the text of the slide's detail panel.
+// guided camera (one per label, in the slide's order) with the text of the slide's detail panel and, per keyword,
+// the sessions of the day that echo it (speakers, title, small photos inlined), read from slides/journee/data.
 // The deck publishes one variant of the slide (deck/deck-data.js: slides/usine-<variant>.html): the same variant
 // file is loaded here, so positions, replaced drawings and moved labels are the published ones.
 // Nothing is retyped: titles come from terms.js, descriptions, quotes and statuses from content.js, the wire
@@ -99,14 +100,34 @@ export function extractLayout() {
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
 
   // ---- text of the slide's detail panel, per keyword ----
-  const cite = (/<cite>([^<]+)<\/cite>/.exec(fs.readFileSync(path.join(src, 'main.js'), 'utf8')) || [])[1] || '';
   const kws = {};
   for (const [id, k] of Object.entries(CONTENT.keywords)) {
     const from = T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay'), st = T('st.' + k.status);
     kws[id] = { title: T(k.term), names: names(k.term), eyebrow: { fr: from.fr + ' · ' + st.fr, en: from.en + ' · ' + st.en }, def: k.def, quote: k.quote || null };
   }
 
-  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + ', main.js)', variant, sequence: win.USINE_SEQUENCE, cite, kw: {}, wire, solid, views: {} };
+  // ---- the sessions of the day a keyword echoes (at most two per keyword) ----
+  // Two ties, both written elsewhere and only read here: keyword -> concepts of the day (content.js, in the slide's
+  // order) and session -> concepts (slides/journee/data/daymap.source.json). A session is kept only when its own
+  // tie to the concept is EXTRACTED (the concept is in its title or abstract), never on an inferred one. Order: the
+  // keyword's concepts as the slide lists them, then the weight of the session's tie, then the time of the session.
+  // The keynote is not in daymap's sessions, and its speaker is never shown on his own stage.
+  const day = path.join(root, 'slides/journee/data'), rj = (f) => JSON.parse(fs.readFileSync(path.join(day, f), 'utf8'));
+  const daymap = rj('daymap.source.json'), own = rj('keynote.json').speakers, people = {};
+  for (const p of rj('speakers-2026.json')) people[path.basename(p.image).replace(/\.[a-z]+$/i, '')] = p;
+  const sessions = daymap.talks.filter((t) => !t.speakers.some((sp) => own.includes(sp)));
+  for (const [id, k] of Object.entries(CONTENT.keywords)) {
+    const found = [];
+    (k.concepts || []).forEach(([c], ci) => { for (const t of sessions) for (const [tc, conf, w] of t.links) if (tc === c && conf === 'EXTRACTED') found.push({ t, ci, w }); });
+    found.sort((a, b) => a.ci - b.ci || b.w - a.w || (a.t.time < b.t.time ? -1 : a.t.time > b.t.time ? 1 : 0) || a.t.track - b.t.track);
+    const ids = []; for (const x of found) if (!ids.includes(x.t.id) && ids.length < 2) ids.push(x.t.id);
+    if (ids.length) kws[id].talks = ids;
+  }
+  const talkOf = (id) => { const t = sessions.find((x) => x.id === id), ps = t.speakers.map((sp) => { if (!people[sp]) throw new Error('unknown speaker ' + sp); return people[sp]; });
+    return { time: t.time, title: ps[0].title, who: t.speakers.map((sp, i) => ({ face: sp, name: ps[i].name })) }; };
+  const faceOf = (sp) => { const file = path.join(here, '../assets/faces', sp + '.jpg'); if (!fs.existsSync(file)) throw new Error('no small photo for ' + sp + ': run node cinematic/tools/make-faces.mjs'); return 'data:image/jpeg;base64,' + fs.readFileSync(file).toString('base64'); };
+
+  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + '), slides/journee/data (daymap.source.json, speakers-2026.json, keynote.json)', variant, sequence: win.USINE_SEQUENCE, kw: {}, talksLabel: T('ui.talks'), talks: {}, faces: {}, wire, solid, views: {} };
   for (const id of Object.keys(win.USINE_VIEWS)) {
     const v = win.USINE_VIEWS[id], st = win.UsineScene.states(id), parts = {};
     const conv = st.parts.conveyor;
@@ -129,10 +150,12 @@ export function extractLayout() {
     });
     out.views[id] = { year: v.year, vision: v.vision || null, title: T(v.title), cam: st.cam, parts, labels, focus };
   }
+  // only the sessions and the photos that a stop of some view shows
+  for (const k of Object.values(out.kw)) for (const id of k.talks || []) if (!out.talks[id]) { out.talks[id] = talkOf(id); for (const w of out.talks[id].who) out.faces[w.face] = out.faces[w.face] || faceOf(w.face); }
   return out;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const out = extractLayout(); fs.writeFileSync(path.join(here, '../data/usine-layout.json'), JSON.stringify(out));
-  console.log('variant', out.variant, 'views', Object.keys(out.views).length, 'wire ops', (out.wire.kgraph || []).length, 'links', (out.wire.links || []).length, 'keywords', Object.keys(out.kw).length, 'solids', Object.keys(out.solid).join(' '), 'bytes', JSON.stringify(out).length);
+  console.log('variant', out.variant, 'views', Object.keys(out.views).length, 'wire ops', (out.wire.kgraph || []).length, 'links', (out.wire.links || []).length, 'keywords', Object.keys(out.kw).length, 'sessions', Object.keys(out.talks).length, 'photos', Object.keys(out.faces).length, 'solids', Object.keys(out.solid).join(' '), 'bytes', JSON.stringify(out).length);
 }
