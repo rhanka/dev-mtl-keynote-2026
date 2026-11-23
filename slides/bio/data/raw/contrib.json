@@ -1,0 +1,521 @@
+{
+ "collectedAt": "2026-11-22T23:55:46.834Z",
+ "source": "GitHub GraphQL contributionsCollection.commitContributionsByRepository, login rhanka, public repositories only",
+ "byMonth": {
+  "2017-01": 0,
+  "2017-02": 0,
+  "2017-03": 0,
+  "2017-04": 0,
+  "2017-05": 0,
+  "2017-06": 0,
+  "2017-07": 0,
+  "2017-08": 7,
+  "2017-09": 73,
+  "2017-10": 198,
+  "2017-11": 98,
+  "2017-12": 141,
+  "2018-01": 134,
+  "2018-02": 442,
+  "2018-03": 192,
+  "2018-04": 444,
+  "2018-05": 215,
+  "2018-06": 187,
+  "2018-07": 20,
+  "2018-08": 6,
+  "2018-09": 24,
+  "2018-10": 23,
+  "2018-11": 78,
+  "2018-12": 73,
+  "2019-01": 96,
+  "2019-02": 63,
+  "2019-03": 105,
+  "2019-04": 94,
+  "2019-05": 180,
+  "2019-06": 289,
+  "2019-07": 65,
+  "2019-08": 46,
+  "2019-09": 6,
+  "2019-10": 0,
+  "2019-11": 0,
+  "2019-12": 89,
+  "2020-01": 764,
+  "2020-02": 242,
+  "2020-03": 368,
+  "2020-04": 562,
+  "2020-05": 317,
+  "2020-06": 112,
+  "2020-07": 52,
+  "2020-08": 108,
+  "2020-09": 82,
+  "2020-10": 362,
+  "2020-11": 328,
+  "2020-12": 560,
+  "2021-01": 186,
+  "2021-02": 330,
+  "2021-03": 284,
+  "2021-04": 441,
+  "2021-05": 94,
+  "2021-06": 176,
+  "2021-07": 74,
+  "2021-08": 65,
+  "2021-09": 143,
+  "2021-10": 251,
+  "2021-11": 214,
+  "2021-12": 375,
+  "2022-01": 140,
+  "2022-02": 69,
+  "2022-03": 85,
+  "2022-04": 34,
+  "2022-05": 85,
+  "2022-06": 27,
+  "2022-07": 22,
+  "2022-08": 222,
+  "2022-09": 44,
+  "2022-10": 14,
+  "2022-11": 8,
+  "2022-12": 136,
+  "2023-01": 160,
+  "2023-02": 28,
+  "2023-03": 29,
+  "2023-04": 14,
+  "2023-05": 11,
+  "2023-06": 28,
+  "2023-07": 63,
+  "2023-08": 58,
+  "2023-09": 64,
+  "2023-10": 32,
+  "2023-11": 60,
+  "2023-12": 66,
+  "2024-01": 38,
+  "2024-02": 26,
+  "2024-03": 28,
+  "2024-04": 46,
+  "2024-05": 36,
+  "2024-06": 9,
+  "2024-07": 58,
+  "2024-08": 13,
+  "2024-09": 12,
+  "2024-10": 56,
+  "2024-11": 14,
+  "2024-12": 1124,
+  "2025-01": 932,
+  "2025-02": 196,
+  "2025-03": 1000,
+  "2025-04": 42,
+  "2025-05": 206,
+  "2025-06": 135,
+  "2025-07": 117,
+  "2025-08": 148,
+  "2025-09": 29,
+  "2025-10": 230,
+  "2025-11": 223,
+  "2025-12": 283,
+  "2026-01": 342,
+  "2026-02": 491,
+  "2026-03": 719,
+  "2026-04": 1190,
+  "2026-05": 5924,
+  "2026-06": 5732,
+  "2026-07": 6240,
+  "2026-08": 6659,
+  "2026-09": 3346,
+  "2026-10": 5095,
+  "2026-11": 12207
+ },
+ "byYear": {
+  "2017": 517,
+  "2018": 1838,
+  "2019": 1033,
+  "2020": 3857,
+  "2021": 2633,
+  "2022": 886,
+  "2023": 613,
+  "2024": 1460,
+  "2025": 3541,
+  "2026": 47945
+ },
+ "privateDroppedByMonth": {
+  "2017-01": 0,
+  "2017-02": 0,
+  "2017-03": 0,
+  "2017-04": 0,
+  "2017-05": 0,
+  "2017-06": 0,
+  "2017-07": 0,
+  "2017-08": 0,
+  "2017-09": 0,
+  "2017-10": 0,
+  "2017-11": 0,
+  "2017-12": 0,
+  "2018-01": 0,
+  "2018-02": 0,
+  "2018-03": 0,
+  "2018-04": 0,
+  "2018-05": 0,
+  "2018-06": 0,
+  "2018-07": 0,
+  "2018-08": 0,
+  "2018-09": 0,
+  "2018-10": 0,
+  "2018-11": 0,
+  "2018-12": 0,
+  "2019-01": 0,
+  "2019-02": 0,
+  "2019-03": 0,
+  "2019-04": 0,
+  "2019-05": 0,
+  "2019-06": 0,
+  "2019-07": 0,
+  "2019-08": 0,
+  "2019-09": 0,
+  "2019-10": 0,
+  "2019-11": 0,
+  "2019-12": 0,
+  "2020-01": 0,
+  "2020-02": 0,
+  "2020-03": 0,
+  "2020-04": 0,
+  "2020-05": 0,
+  "2020-06": 0,
+  "2020-07": 0,
+  "2020-08": 0,
+  "2020-09": 0,
+  "2020-10": 0,
+  "2020-11": 0,
+  "2020-12": 0,
+  "2021-01": 0,
+  "2021-02": 0,
+  "2021-03": 0,
+  "2021-04": 0,
+  "2021-05": 0,
+  "2021-06": 0,
+  "2021-07": 0,
+  "2021-08": 0,
+  "2021-09": 0,
+  "2021-10": 0,
+  "2021-11": 0,
+  "2021-12": 0,
+  "2022-01": 0,
+  "2022-02": 0,
+  "2022-03": 0,
+  "2022-04": 0,
+  "2022-05": 0,
+  "2022-06": 0,
+  "2022-07": 0,
+  "2022-08": 0,
+  "2022-09": 0,
+  "2022-10": 0,
+  "2022-11": 0,
+  "2022-12": 0,
+  "2023-01": 0,
+  "2023-02": 0,
+  "2023-03": 0,
+  "2023-04": 0,
+  "2023-05": 0,
+  "2023-06": 0,
+  "2023-07": 0,
+  "2023-08": 0,
+  "2023-09": 0,
+  "2023-10": 0,
+  "2023-11": 0,
+  "2023-12": 0,
+  "2024-01": 0,
+  "2024-02": 0,
+  "2024-03": 0,
+  "2024-04": 0,
+  "2024-05": 0,
+  "2024-06": 0,
+  "2024-07": 0,
+  "2024-08": 0,
+  "2024-09": 0,
+  "2024-10": 0,
+  "2024-11": 0,
+  "2024-12": 0,
+  "2025-01": 0,
+  "2025-02": 0,
+  "2025-03": 0,
+  "2025-04": 0,
+  "2025-05": 6,
+  "2025-06": 0,
+  "2025-07": 0,
+  "2025-08": 0,
+  "2025-09": 0,
+  "2025-10": 0,
+  "2025-11": 0,
+  "2025-12": 0,
+  "2026-01": 0,
+  "2026-02": 0,
+  "2026-03": 0,
+  "2026-04": 62,
+  "2026-05": 164,
+  "2026-06": 217,
+  "2026-07": 171,
+  "2026-08": 16,
+  "2026-09": 516,
+  "2026-10": 377,
+  "2026-11": 26
+ },
+ "monthsAtRepositoryCap": [],
+ "topPublicReposByYear": {
+  "2017": [
+   {
+    "name": "matchID-project/matchID",
+    "commits": 227
+   },
+   {
+    "name": "matchID-project/backend",
+    "commits": 171
+   },
+   {
+    "name": "matchID-project/frontend",
+    "commits": 34
+   },
+   {
+    "name": "matchID-project/matchID-project.github.io",
+    "commits": 22
+   },
+   {
+    "name": "matchID-project/examples",
+    "commits": 19
+   },
+   {
+    "name": "matchID-project/rnipp",
+    "commits": 12
+   }
+  ],
+  "2018": [
+   {
+    "name": "histovec/histovec-beta",
+    "commits": 598
+   },
+   {
+    "name": "matchID-project/matchID",
+    "commits": 536
+   },
+   {
+    "name": "matchID-project/backend",
+    "commits": 237
+   },
+   {
+    "name": "matchID-project/matchID-project.github.io",
+    "commits": 218
+   },
+   {
+    "name": "matchID-project/frontend",
+    "commits": 81
+   },
+   {
+    "name": "rhanka/vue-lll-2018",
+    "commits": 49
+   }
+  ],
+  "2019": [
+   {
+    "name": "histovec/histovec-beta",
+    "commits": 732
+   },
+   {
+    "name": "matchID-project/matchID",
+    "commits": 100
+   },
+   {
+    "name": "matchID-project/backend",
+    "commits": 62
+   },
+   {
+    "name": "matchID-project/personnes-decedees_search-ui",
+    "commits": 41
+   },
+   {
+    "name": "CartAV/cartav",
+    "commits": 24
+   },
+   {
+    "name": "matchID-project/frontend",
+    "commits": 19
+   }
+  ],
+  "2020": [
+   {
+    "name": "matchID-project/matchID",
+    "commits": 1859
+   },
+   {
+    "name": "matchID-project/deces-ui",
+    "commits": 1018
+   },
+   {
+    "name": "matchID-project/backend",
+    "commits": 234
+   },
+   {
+    "name": "matchID-project/deces-dataprep",
+    "commits": 157
+   },
+   {
+    "name": "matchID-project/deces-backend",
+    "commits": 157
+   },
+   {
+    "name": "matchID-project/tools",
+    "commits": 132
+   }
+  ],
+  "2021": [
+   {
+    "name": "matchID-project/matchID",
+    "commits": 919
+   },
+   {
+    "name": "matchID-project/deces-ui",
+    "commits": 464
+   },
+   {
+    "name": "Cour-de-cassation/judilibre-admin",
+    "commits": 316
+   },
+   {
+    "name": "matchID-project/deces-backend",
+    "commits": 192
+   },
+   {
+    "name": "Cour-de-cassation/judilibre-search",
+    "commits": 114
+   },
+   {
+    "name": "Cour-de-cassation/judilibre-stats",
+    "commits": 108
+   }
+  ],
+  "2022": [
+   {
+    "name": "matchID-project/matchID",
+    "commits": 253
+   },
+   {
+    "name": "matchID-project/deces-ui",
+    "commits": 172
+   },
+   {
+    "name": "matchID-project/dashlord",
+    "commits": 103
+   },
+   {
+    "name": "Cour-de-cassation/judilibre-monitor",
+    "commits": 72
+   },
+   {
+    "name": "Cour-de-cassation/judilibre-admin",
+    "commits": 63
+   },
+   {
+    "name": "Cour-de-cassation/judifiltre",
+    "commits": 40
+   }
+  ],
+  "2023": [
+   {
+    "name": "matchID-project/matchID",
+    "commits": 256
+   },
+   {
+    "name": "matchID-project/deces-ui",
+    "commits": 114
+   },
+   {
+    "name": "matchID-project/dashlord",
+    "commits": 101
+   },
+   {
+    "name": "matchID-project/deces-dataprep",
+    "commits": 37
+   },
+   {
+    "name": "matchID-project/matchID-project.github.io",
+    "commits": 36
+   },
+   {
+    "name": "matchID-project/deces-backend",
+    "commits": 34
+   }
+  ],
+  "2024": [
+   {
+    "name": "rhanka/nc-dataiku",
+    "commits": 1113
+   },
+   {
+    "name": "matchID-project/matchID",
+    "commits": 117
+   },
+   {
+    "name": "matchID-project/dashlord",
+    "commits": 95
+   },
+   {
+    "name": "matchID-project/deces-ui",
+    "commits": 54
+   },
+   {
+    "name": "matchID-project/deces-backend",
+    "commits": 24
+   },
+   {
+    "name": "matchID-project/backend",
+    "commits": 22
+   }
+  ],
+  "2025": [
+   {
+    "name": "rhanka/nc-dataiku",
+    "commits": 1946
+   },
+   {
+    "name": "rhanka/sentropic",
+    "commits": 644
+   },
+   {
+    "name": "rhanka/nc-fullstack",
+    "commits": 310
+   },
+   {
+    "name": "matchID-project/matchID",
+    "commits": 149
+   },
+   {
+    "name": "rhanka/nc-svelte-gen-ai",
+    "commits": 120
+   },
+   {
+    "name": "rhanka/assistant",
+    "commits": 119
+   }
+  ],
+  "2026": [
+   {
+    "name": "rhanka/geo",
+    "commits": 9409
+   },
+   {
+    "name": "rhanka/radar-immobilier",
+    "commits": 9316
+   },
+   {
+    "name": "rhanka/h2a",
+    "commits": 7529
+   },
+   {
+    "name": "rhanka/sentropic",
+    "commits": 6066
+   },
+   {
+    "name": "rhanka/sent-tech-design-system",
+    "commits": 5745
+   },
+   {
+    "name": "rhanka/engram",
+    "commits": 4117
+   }
+  ]
+ }
+}

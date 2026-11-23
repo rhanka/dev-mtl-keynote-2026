@@ -12,9 +12,9 @@ on stage:
 
 | # | id | Duration | Idea |
 |---|---|---|---|
-| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; 2025–2026 piles unit boxes on top |
+| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; the shown years and the months of 2026 pile unit boxes on top |
 | 2 | `walk` | 75 s | he walks from period to period pulling a cart; the stack rides on the cart |
-| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right, monthly columns at the end |
+| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; four separate year columns, then monthly columns for 2026 |
 
 ## Open and drive
 
@@ -80,7 +80,10 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
 - **Music**: the built-in score is original (WebAudio, 120 bpm, generated live, nothing sampled). To use his own
   file: put it in `assets/`, set `audio.file`; the file position is `animation time − startAt + beatOffset`.
   Only a file he has the rights to: the talk is recorded for YouTube.
-- **Figures**: `node data/collect.mjs` then `node tools/build.mjs`.
+- **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
+  contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
+  The slide shows only the years listed in `SHOWN` (`tools/build.mjs`: 2020, 2021, 2024, 2025) from `contrib.json`,
+  and 2026 by month from `data/raw/commits.json` (git); the two sources are never summed.
 
 ## Status of what is shown
 

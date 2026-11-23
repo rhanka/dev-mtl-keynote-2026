@@ -15,18 +15,26 @@ const shared = path.join(root, '../journee/data/timeline.json');
 if (fs.existsSync(shared)) fs.copyFileSync(shared, path.join(root, 'data/timeline.json'));
 
 const terms = json('data/terms.json'), story = json('data/story.json'), cfg = json('data/config.json'), ach = json('data/achievements.json');
+const contrib = json('data/raw/contrib.json');
 const commits = json('data/raw/commits.json'), sloc = json('data/raw/sloc.json'), npm = json('data/raw/npm.json');
 for (const k of Object.keys(terms)) if (k.startsWith('_')) delete terms[k];
 for (const k of Object.keys(cfg)) if (k.startsWith('_')) delete cfg[k];
 
 // ---------- figures: one value per month boundary, Jan 2025 .. Nov 2026 ----------
 const months = Object.keys(sloc.byMonth).sort();
-const c = months.map((m) => commits.byMonth[m] || 0), np = months.map((m) => npm.byMonth[m].newPackages), dl = months.map((m) => npm.byMonth[m].downloads);
+// one counting method for the whole commit series: GitHub contributions, public repositories (data/raw/contrib.json)
+const SHOWN = [2020, 2021, 2024, 2025]; // owner's choice: the years shown as his pace before AI (2022 and 2023 are not shown)
+const yearsAll = SHOWN.map((y) => ({ y, n: contrib.byYear[y] }));
+const before2025 = yearsAll.filter((q) => q.y < 2025).reduce((a, q) => a + q.n, 0);
+// 2025 months: GitHub contributions (same source as the annual bars). 2026 months: git (data/raw/commits.json: default
+// branches of rhanka's public repositories, author date, de-duplicated by SHA). GitHub's 2026 attribution disagrees with
+// git after histories were rewritten around 21 Nov 2026 (cause not established), so the two series are never summed.
+const c = months.map((m) => (m < '2026' ? contrib.byMonth[m] : commits.byMonth[m]) || 0), np = months.map((m) => npm.byMonth[m].newPackages), dl = months.map((m) => npm.byMonth[m].downloads);
 const cum = (a) => a.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]);
 const fig = {
-  months, commits: c, newPkgs: np, commitsCum: cum(c), pkgs: cum(np), dl: cum(dl),
+  months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), pkgs: cum(np), dl: cum(dl),
   sloc: [sloc.byMonth[months[0]].code, ...months.map((m) => sloc.byMonth[m].code)],
-  y2025: commits.year2025, y2026: commits.year2026,
+  y2025: contrib.byYear['2025'], y2026: commits.year2026,
   ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.components, dsFrameworks: ach.designSystem.frameworks, dsThemes: ach.designSystem.themes },
   collectedAt: commits.collectedAt.slice(0, 10),
 };
@@ -87,4 +95,4 @@ document.getElementById('e0').onclick=function(){send({type:'enter',from:'start'
 document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
 window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>
 `);
-console.log(`dist/bio.html ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB · ${months.length} months · commits 2025 ${fig.y2025}, 2026 ${fig.y2026} · SLOC ${fig.sloc[fig.sloc.length - 1]} · ${fig.pkgs[fig.pkgs.length - 1]} packages · ${fig.dl[fig.dl.length - 1]} downloads`);
+console.log(`dist/bio.html ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB · ${months.length} months · commits 2025 ${fig.y2025} (GitHub), 2026 ${fig.y2026} (git) · SLOC ${fig.sloc[fig.sloc.length - 1]} · ${fig.pkgs[fig.pkgs.length - 1]} packages · ${fig.dl[fig.dl.length - 1]} downloads`);
