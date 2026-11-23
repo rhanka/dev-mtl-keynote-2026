@@ -75,7 +75,7 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 .hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .lf,.hd:is([data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"],[data-lv="8"]) .lf{display:none}
 .hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .ls,.hd:is([data-lv="4"],[data-lv="5"],[data-lv="6"]) .ls,.hd:is([data-lv="7"],[data-lv="8"]) .sec.open .ls{display:inline}
 .hd:is([data-lv="7"],[data-lv="8"]) .sec:not(.open) .num{display:inline-block}
-.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]){gap:24px}.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]) .hd-logo{width:50px}
+.hd:is([data-lv="4"],[data-lv="5"]){gap:26px}.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]){gap:24px}.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]) .hd-logo{width:50px}
 .hd[data-lv="8"]{--pad:24px;gap:18px;--gap:10px}
 .hd[data-lv="8"] .sec.open{flex:0 1 auto;min-width:0}.hd[data-lv="8"] .sec.open .sub{min-width:0}.hd[data-lv="8"] .sec.open .sub-in{overflow-x:auto;scrollbar-width:none}
 .hd[data-lv="8"] .hd-tools{gap:2px}.hd[data-lv="8"] .tg{margin-left:2px}.hd[data-lv="8"] .hd-lang span{padding:6px 8px}.hd[data-lv="8"] .hd-tp .tl{width:28px}

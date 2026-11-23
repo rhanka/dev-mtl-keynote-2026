@@ -149,9 +149,9 @@
   function hinge(on, r, state) {
     tr.className = on ? 'on' + (state ? ' ' + state : '') : '';
     if (!on || !r) return;
-    var k = RUNS.indexOf(r);
-    tr.querySelector('b').textContent = secName(r.s) + (k < 0 ? '' : suffix(sectionOrdinal(k)));
-    tr.querySelector('small').textContent = k < 0 ? '' : (k + 1) + ' / ' + RUNS.length;
+    var x = secs[openAt]; // the section of the menu the deck is going to (the header is drawn before the transition starts)
+    tr.querySelector('b').textContent = x ? x.b.querySelector('.lf').textContent : secName(r.s);
+    tr.querySelector('small').textContent = x ? (openAt + 1) + ' / ' + secs.length : '';
   }
   function anim(t, el, frames_, opt) { opt.fill = 'both'; var a = el.animate(frames_, opt); t.anims.push(a); return a; }
   function clearFx(s) { var f = frames[s]; if (f) { f.el.style.opacity = ''; f.el.style.transformOrigin = ''; f.el.classList.remove('keep'); } }
@@ -222,23 +222,45 @@
 
   // ---------- header ----------
   function tx(o) { return !o ? '' : typeof o === 'string' ? o : o[lang] || o.fr || o.en || ''; }
-  function secName(s, short) { var d = D.slides[s]; return tx((short && d.short) || d.nav) || tx(d.short) || d.title || s; }
-  function sectionOrdinal(k) { var n = 0; for (var i = 0; i <= k; i++) if (RUNS[i].s === RUNS[k].s) n++; return n; }
   // A slide cut in two by the organiser shows twice in the header: the second part says so.
   function suffix(n) { return n < 2 ? '' : ' (' + (lang === 'en' ? 'cont.' : 'suite') + (n > 2 ? ' ' + (n - 1) : '') + ')'; }
   function entries(s) { // the header entries of a slide, as its own header lists them (catalog), else one per chapter
     var c = CAT[s]; if (c.nav && c.navOf) return { list: c.nav.map(function (n) { return { label: n[lang] || n.fr || n.en, title: n['t' + lang] || '' }; }), of: c.navOf };
     var of = {}; return { list: c.views.map(function (v, i) { of[v] = i; var l = lab({ s: s, v: v }); return { label: l.split(' · ')[0].slice(0, 22), title: l }; }), of: of };
   }
+  // The section of the menu a chapter belongs to: its slide, unless deck-data.js says otherwise (`section` on the slide,
+  // or `sections: { view: id }` for single views). Consecutive chapters of one section make one entry of the first
+  // level, even across two slides: "Qui je suis" = the last view of the opening slide + the years of the bio.
+  function secOf(s, v) { var d = D.slides[s] || {}, id = (d.sections && d.sections[v]) || d.section || s; return D.slides[id] || (D.sections && D.sections[id]) ? id : s; }
+  function secName(id, short) { var d = (D.sections && D.sections[id]) || D.slides[id] || {}; return tx((short && d.short) || d.nav) || tx(d.short) || d.title || id; }
   function model() {
-    var used = {}; RUNS.forEach(function (r) { var e = entries(r.s); used[r.s] = used[r.s] || {}; r.items.forEach(function (it) { if (e.of[it.v] != null) used[r.s][e.of[it.v]] = 1; }); });
-    return RUNS.map(function (r, k) {
-      var e = entries(r.s), seen = {}, subs = [], more = [];
-      r.items.forEach(function (it) { var j = e.of[it.v]; if (j == null || seen[j]) return; seen[j] = 1; subs.push({ j: j, v: it.v, label: e.list[j].label, title: e.list[j].title }); });
-      // Entries of the slide that are not in the running order: free access, in the "Explorer" menu.
-      e.list.forEach(function (x, j) { if (used[r.s][j]) return; var v = CAT[r.s].views.filter(function (w) { return e.of[w] === j; })[0]; if (v != null) more.push({ j: j, v: v, label: x.label, title: x.title }); });
-      return { s: r.s, name: secName(r.s) + suffix(sectionOrdinal(k)), short: secName(r.s, true) + suffix(sectionOrdinal(k)), title: D.slides[r.s].title, subs: subs, more: more };
+    var used = {}, groups = [], count = {}, moreDone = {};
+    RUNS.forEach(function (r) { var e = entries(r.s); used[r.s] = used[r.s] || {}; r.items.forEach(function (it) { if (e.of[it.v] != null) used[r.s][e.of[it.v]] = 1; }); });
+    RUNS.forEach(function (r, k) {
+      var e = entries(r.s);
+      r.items.forEach(function (it, n) {
+        var id = secOf(it.s, it.v), g = groups[groups.length - 1];
+        if (!g || g.s !== id) { count[id] = (count[id] || 0) + 1; g = { s: id, name: secName(id) + suffix(count[id]), short: secName(id, true) + suffix(count[id]), title: ((D.sections && D.sections[id]) || D.slides[id]).title || secName(id), subs: [], more: [], at: [], seen: {}, k: k, v: n ? it.v : null }; groups.push(g); }
+        g.at.push(k + '/' + it.v);
+        var j = e.of[it.v]; if (j == null || g.seen[k + ':' + j]) return; g.seen[k + ':' + j] = 1; g.subs.push({ k: k, s: r.s, j: j, v: it.v, label: e.list[j].label, title: e.list[j].title });
+      });
     });
+    // Entries of a slide that are not in the running order: free access, in the "Explorer" menu of its (last) section.
+    RUNS.forEach(function (r, k) {
+      if (moreDone[r.s]) return; moreDone[r.s] = 1; var e = entries(r.s), g = null; groups.forEach(function (x) { if (x.subs.some(function (i) { return i.s === r.s; })) g = x; }); if (!g) return;
+      var kk = k; g.subs.forEach(function (i) { if (i.s === r.s) kk = i.k; });
+      e.list.forEach(function (x, j) { if (used[r.s][j]) return; var v = CAT[r.s].views.filter(function (w) { return e.of[w] === j; })[0]; if (v != null) g.more.push({ k: kk, s: r.s, j: j, v: v, label: x.label, title: x.title }); });
+    });
+    groups.forEach(function (g) { delete g.seen; }); return groups;
+  }
+  // The section that is open: the one that holds the chapter on screen; a view outside the running order stays in the
+  // section it was opened from, else goes to the first section of its slide.
+  var openAt = 0;
+  function openSection(m) {
+    var key = cur + '/' + view, i = m.findIndex(function (g) { return g.at.indexOf(key) >= 0; });
+    if (i < 0 && m[openAt] && m[openAt].at.some(function (a) { return a.split('/')[0] === String(cur); })) i = openAt;
+    if (i < 0) i = m.findIndex(function (g) { return g.at.some(function (a) { return a.split('/')[0] === String(cur); }); });
+    return openAt = Math.max(0, i);
   }
   var hdSig = '', secs = [], fitKey = '';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -250,10 +272,12 @@
       m.forEach(function (x, k) {
         var sec = el('div', 'sec'), b = el('button', 'sec-b'), sub = el('div', 'sub'), inn = el('div', 'sub-in'), its = [];
         b.append(el('span', 'num', String(k + 1)), el('span', 'lf', x.name), el('span', 'ls', x.short)); b.title = x.title; b.setAttribute('aria-label', x.name);
-        b.addEventListener('click', function (e) { show(k, 'start'); if (byMouse(e)) focusSlide(); });
-        x.subs.forEach(function (it) {
+        b.addEventListener('click', function (e) { show(x.k, 'start', x.v); if (byMouse(e)) focusSlide(); });
+        x.subs.forEach(function (it, n) {
+          // A first entry named like its section ("Qui je suis") is the section title itself: the title lights up there.
+          if (!n && it.label.trim().toLowerCase() === x.name.trim().toLowerCase()) { b.classList.add('hi'); its.push({ el: b, j: it.j, k: it.k, s: it.s, label: it.label }); return; }
           var i = el('button', 'hi', it.label); i.title = it.title || it.label; if (it.title && it.title !== it.label) i.setAttribute('aria-label', it.title);
-          i.addEventListener('click', function (e) { show(k, 'start', it.v); if (byMouse(e)) focusSlide(); }); inn.appendChild(i); its.push({ el: i, j: it.j });
+          i.addEventListener('click', function (e) { show(it.k, 'start', it.v); if (byMouse(e)) focusSlide(); }); inn.appendChild(i); its.push({ el: i, j: it.j, k: it.k, s: it.s });
         });
         var mb = null;
         if (x.more.length) {
@@ -264,11 +288,11 @@
         sub.appendChild(inn); sec.append(b, sub); navEl.appendChild(sec); secs.push({ sec: sec, b: b, its: its, more: x.more, mb: mb, s: x.s });
       });
     }
-    var e = RUNS[cur] ? entries(RUNS[cur].s) : null, j = e ? e.of[view] : null;
+    var e = RUNS[cur] ? entries(RUNS[cur].s) : null, j = e ? e.of[view] : null, at = openSection(m);
     secs.forEach(function (x, k) {
-      var open = k === cur; x.sec.classList.toggle('open', open); x.b.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) x.b.setAttribute('aria-current', 'true'); else x.b.removeAttribute('aria-current');
-      var hit = false; x.its.forEach(function (i) { var on = open && i.j === j; hit = hit || on; i.el.classList.toggle('on', on); if (on) i.el.setAttribute('aria-current', 'true'); else i.el.removeAttribute('aria-current'); i.el.tabIndex = open ? 0 : -1; });
-      if (x.mb) { var free = open && !hit ? x.more.filter(function (i) { return i.j === j; })[0] : null; x.mb.classList.toggle('on', !!free); x.mb.firstChild.textContent = free ? free.label : (lang === 'en' ? 'Explore' : 'Explorer'); x.mb.tabIndex = open ? 0 : -1; }
+      var open = k === at; x.sec.classList.toggle('open', open); x.b.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) x.b.setAttribute('aria-current', 'true'); else x.b.removeAttribute('aria-current');
+      var hit = false; x.its.forEach(function (i) { var on = open && i.k === cur && i.j === j; hit = hit || on; i.el.classList.toggle('on', on); if (i.el === x.b) return; if (on) i.el.setAttribute('aria-current', 'true'); else i.el.removeAttribute('aria-current'); i.el.tabIndex = open ? 0 : -1; });
+      if (x.mb) { var free = open && !hit ? x.more.filter(function (i) { return i.j === j && RUNS[cur] && i.s === RUNS[cur].s; })[0] : null; x.mb.classList.toggle('on', !!free); x.mb.firstChild.textContent = free ? free.label : (lang === 'en' ? 'Explore' : 'Explorer'); x.mb.tabIndex = open ? 0 : -1; }
     });
     fit();
     var act = navEl.querySelector('.sec.open .hi.on'); if (act && hd.dataset.lv === String(LEVELS - 1)) { var box = act.parentElement; box.scrollLeft = Math.max(0, act.offsetLeft - box.offsetLeft - 40); } // dense level: the entries scroll
@@ -320,7 +344,7 @@
   function openMenu(k, list, b, keys) {
     if (!menu.hidden && menu._for === b) return closeMenu();
     closeMenu(); menu.textContent = '';
-    list.forEach(function (it) { var i = el('button', 'mi', it.label); i.setAttribute('role', 'menuitem'); i.title = it.title || it.label; i.addEventListener('click', function (e) { closeMenu(); show(k, 'start', it.v); if (byMouse(e)) focusSlide(); }); menu.appendChild(i); });
+    list.forEach(function (it) { var i = el('button', 'mi', it.label); i.setAttribute('role', 'menuitem'); i.title = it.title || it.label; i.addEventListener('click', function (e) { closeMenu(); show(it.k == null ? k : it.k, 'start', it.v); if (byMouse(e)) focusSlide(); }); menu.appendChild(i); });
     menu.hidden = false; menu._for = b; b.setAttribute('aria-expanded', 'true');
     var r = b.getBoundingClientRect(), h = hd.getBoundingClientRect(), sc = h.width / hd.offsetWidth || 1;
     menu.style.left = Math.max(8, Math.min((r.left - h.left) / sc - 14, hd.offsetWidth - menu.offsetWidth - 8)) + 'px';
@@ -443,7 +467,7 @@
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
     b.title = l === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)'; b.setAttribute('aria-label', b.title);
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');
-    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r) tr.querySelector('b').textContent = secName(T.r.s); if (!panel.hidden) draw(); drawPlay(); emit({ type: 'lang', lang: l });
+    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r && secs[openAt]) tr.querySelector('b').textContent = secs[openAt].b.querySelector('.lf').textContent; if (!panel.hidden) draw(); drawPlay(); emit({ type: 'lang', lang: l });
   }
   $('lang').addEventListener('click', function (e) { setLang(lang === 'fr' ? 'en' : 'fr'); if (byMouse(e)) focusSlide(); });
   $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
@@ -467,12 +491,12 @@
     on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
     // Expected length (ms) of the transition played when "next" leaves slide `a` for slide `b`.
     transitionMs: function (a, b) { var A = D.slides[a] || {}, B = D.slides[b] || {}; if (a === b) return 0; if (still.matches) return 0; return A.exit && A.exit === B.entry ? (A.exitMs || 0) + (B.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD; },
-    state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '' }; },
+    state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '', section: secs[openAt] && secs[openAt].s }; },
     encode: function () { return encode(items); }, items: function () { return items; },
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     // Deck.go('usine') or Deck.go('usine', 'y26'): the first run of the running order that holds it.
     go: function (s, v, step) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
     // What the header shows: one section per run, the open one with its entries.
-    header: function () { return { level: +hd.dataset.lv, sections: secs.map(function (x, k) { return { slide: x.s, label: x.b.querySelector('.lf').textContent, open: k === cur, items: x.its.map(function (i) { return { label: i.el.textContent, on: i.el.classList.contains('on') }; }), more: x.more.map(function (i) { return i.label; }) }; }), tools: toolEls.length }; }
+    header: function () { return { level: +hd.dataset.lv, sections: secs.map(function (x, k) { return { slide: x.s, label: x.b.querySelector('.lf').textContent, open: k === openAt, items: x.its.map(function (i) { return { label: i.label || i.el.textContent, on: i.el.classList.contains('on'), slide: i.s }; }), more: x.more.map(function (i) { return i.label; }) }; }), tools: toolEls.length }; }
   };
 })();
