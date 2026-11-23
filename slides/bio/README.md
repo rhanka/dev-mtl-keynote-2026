@@ -113,8 +113,10 @@ tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a c
   2022–2024 as one stack on the 2022 crate (1 box), then 2025 (5 boxes) and 2026 (127 boxes) as one continuous stack on
   the 2025 crate, rows of `boxesPerRow` boxes (`data/story.json`). The boxes of 2026 do not follow the real monthly
   production: they are spread along the exponential fitted on the monthly index (log-linear least squares, complete
-  months Dec 2025 → Oct 2026: doubling time 1.9 months, R² 0.78), at a constant time per month, so the stack rises
-  along the curve. Marks beside it: "2026" where its first box lands, then the month names. Legend:
+  months Dec 2025 → Oct 2026: doubling time 1.9 months, R² 0.78). Pace of the fall (owner, 23 Nov: the constant
+  time per month was too abrupt, 46 boxes a second at the end): a month lasts half an equal share of the window and
+  half a share in proportion to its boxes, so the fall goes from about 3 to 26 boxes a second, the peak of the first
+  version; the last box lands 8.0 s into the period (`PACE` and `w6` in `src/scenes.js`); the zoom is continuous. Marks beside it: "2026" where its first box lands, then the month names. Legend:
   "▭ = 1 year of my pre-AI output · agents included" (`v26.legend.y`).
   One line of text gives the effort equivalent (`v26.cocomo`), for the real-estate app alone: its 414,675 code lines
   (the "415 kSLOC" of its achievement box) through COCOMO II (post-architecture, nominal: PM = 2.94 × KSLOC^1.0997)
