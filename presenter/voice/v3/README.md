@@ -47,3 +47,10 @@ studio recording of v1 and v2), and the pace is faster. Per chapter: `measures.j
 
 Nobody listened to v3 before the owner. A host's short reaction under the speaker's words cannot be excluded by the
 measures; the two passages were taken inside monologues to avoid it.
+
+## Update, 23 Nov 2026: four chapters regenerated after a text change
+
+connaissance/scen, connaissance/robots, connaissance/field, connaissance/onto (script commit 4c8964c): same reference and
+checks, text from a fresh build (`clone-v2.mjs --takes`). All four: no hesitation event, first and last words as in the new
+script, timbre distance 6.4 / 7.6 / 11.2 / 13.2 (limit 15.0). Set totals after the change: 13 hesitation events (7 filled),
+934 s (186 wpm), pitch range 7.8 st. `measures.json` holds the current values; the table above is the state before.
