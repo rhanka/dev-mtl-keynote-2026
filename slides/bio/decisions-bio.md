@@ -107,11 +107,13 @@ un panneau annonce le millésime suivant, la pile voyage sur le chariot (millés
 ### Animation 3 : « The ledger » (45 s)
 
 Version courte et factuelle : une ligne par période à gauche (millésime + intitulé), petit théâtre à droite où se
-jouent les mêmes saynètes sans étiquettes ; à partir de 2025 le théâtre laisse place à des colonnes de boîtes de commits : une
-colonne par année de 2017 à 2025 (valeur sous l'année, dernière boîte partielle), avec dessous « Mon rythme avant
-l'IA, les bonnes années : environ 3 000 commits par an » et la ligne « 2020, 2021, 2025 : moyenne 3 344 · source :
-GitHub, dépôts publics », puis une colonne par mois de 2026 (valeur au-dessus, paquets npm du mois en « +N » sous
-l'axe), les quatre réalisations et les compteurs. Les étiquettes de publications sont dans les lignes de gauche.
+jouent les mêmes saynètes sans étiquettes ; à partir de 2025 le théâtre laisse place à des colonnes de boîtes dans
+l'unité de l'indice (une boîte = une année de sa production avant l'IA, décision du 23 nov., 4 ter) : une colonne par
+année de 2017 à 2025 (indice sous l'année, dernière boîte partielle), avec dessous « Mon rythme avant l'IA : 1 = une
+année de production » et la ligne « moyenne 2017–2024 · source : git, tout mon code hors clients », puis une colonne
+par mois de 2026 (valeur au-dessus, paquets npm du mois en « +N » sous l'axe), les quatre réalisations et les
+compteurs. Les étiquettes de publications sont dans les lignes de gauche. Jusqu'au 23 nov. ces colonnes comptaient
+des commits (une boîte = 500 commits).
 
 | Temps | Période |
 |---|---|
@@ -340,10 +342,81 @@ Indice mensuel (périmètre « tous », valeur du mois × 12 ÷ référence annu
 - Appliquée aux lignes de code écrites en 2026 et encore en place (documentation exclue) : 3 970 KSLOC, soit 26 666
   mois-personne, affiché « ~27 000 mois-personne » (environ 2 200 années-personne). Périmètre « publics » : 26 353.
   Avec la documentation Markdown : 4 450 KSLOC, 30 229 mois-personne.
-- Variante non affichée : l'application immobilière seule, 414,7 KSLOC, soit 2 224 mois-personne (environ 185
-  années-personne), à rapprocher de « 30 h facturées ».
+- Variante : l'application immobilière seule, 414,7 KSLOC, soit 2 224 mois-personne (environ 185
+  années-personne), à rapprocher de « 30 h facturées ». Depuis le 23 nov. c'est elle qui est affichée (4 ter).
 - C'est un ordre de grandeur : le modèle date de 2000, suppose une équipe humaine, et ses lignes sont des lignes
   logiques alors que celles-ci sont des lignes physiques non vides (tests compris).
+
+## 4 ter. Décisions du 23 novembre 2026 (« 3 ok ») : tout le slide parle dans l'unité de l'indice
+
+Le propriétaire a validé les trois points ouverts du point 12 par « 3 ok ». Ce qui a été fait :
+
+**1. Vue 2025 : le texte parle dans l'unité de l'indice.**
+
+| Texte | Avant | Après (français) | Après (anglais) |
+|---|---|---|---|
+| `v25.code` | « Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an » | « Mon rythme avant l'IA : 1 = une année de production » | « My pace before AI: 1 = one year of output » |
+| `v25.src` | « 2020, 2021, 2025 : moyenne 3 344 · source : GitHub, dépôts publics » | « moyenne 2017–2024 · source : git, tout mon code hors clients » | « 2017–2024 average · source: git, all my code outside client work » |
+| `v26.asof` | « avant 2026 : GitHub ; 2026 : git, dépôts publics, au … · agents inclus » | « git, tout mon code hors clients, au 23 nov. 2026 · agents inclus » | « git, all my code outside client work, as of 23 Nov 2026 · agents included » |
+| `s.2026` (sous-titre de 2026) | « Dépôts publics, mois par mois » | « Mon code, mois par mois » | « My code, month by month » |
+
+- Périmètre nommé : « tout mon code hors clients », c'est-à-dire le périmètre « tous » de l'indice (106 dépôts publics
+  et 8 dépôts privés non clients). Aucun nom de dépôt privé n'apparaît, ni sur le slide ni dans les données.
+- Le graphique de la vue 2025 suit le texte : une barre par année 2017-2025 à la hauteur de son indice, un trait
+  pointillé à 1 (la moyenne 2017-2024), et un seul nombre, « ×5 » sur 2025 (indice 4,77). Les nombres de commits
+  par année ont disparu ; la notion de « bonnes années » (2020, 2021, 2025) aussi.
+- Le sous-titre de 2026 n'était pas dans la liste des trois textes ; il disait « Dépôts publics » au-dessus d'un
+  compteur désormais calculé sur le périmètre « tous » : il a été aligné dans le même geste.
+
+**2. Ligne COCOMO : l'application immobilière seule.**
+
+- Affiché : « L'application immobilière : l'équivalent de ~2 200 mois-personne (COCOMO II), pour 30 h facturées » ;
+  en anglais « The real-estate app: the equivalent of ~2 200 person-months (COCOMO II), for 30 billed hours ».
+- Calcul : 414 675 lignes de code (le « 415 kSLOC » de l'encadré de la même vue ; `data/raw/sloc.json`, dépôt
+  `rhanka/radar-immobilier`, public, branche par défaut, lignes non vides, tests compris, documentation exclue),
+  soit 2,94 × 414,675^1,0997 = **2 224 mois-personne** (environ 185 années-personne), arrondi à la centaine.
+- Contrôle par la méthode de l'indice (lignes encore en place selon `git blame`, lui et ses agents, fichiers
+  tiers, générés ou en double exclus) : 401 215 lignes, soit 2 144 mois-personne. Les deux mesures donnent le même
+  ordre de grandeur ; celle du slide est celle de l'encadré, pour que les deux nombres de la vue se répondent.
+- « 30 h facturées » : déclaration du propriétaire (tableau du point 4, `data/achievements.json` →
+  `immo.billedHours`, statut « owner statement »), non vérifiable depuis le code. Si cette valeur est retirée des
+  données, la ligne s'affiche sans les heures (`v26.cocomo.nh`).
+- Chiffre, source, contrôle et statut des heures sont dans `data/productivity.json` → `cocomo.realEstateApp`
+  (écrit par `tools/productivity.mjs`). L'ancien chiffre sur tout le code de 2026 (26 666 mois-personne) y reste,
+  non affiché.
+- Limite inchangée : ordre de grandeur, modèle de 2000 pour une équipe humaine, lignes physiques et non logiques.
+
+**3. Registre (animation 3) : il compte dans l'unité de l'indice.**
+
+- Une boîte = une unité = une année de sa production avant l'IA, comme dans la tour et la route. Une colonne par
+  année 2017-2025 (indice de l'année, valeur sous la colonne : 0,3 · 1,5 · 0,6 · 2,5 · 1,3 · 0,3 · 0,2 · 1,0 · 4,8),
+  puis une colonne par mois de 2026 (valeur au-dessus). La dernière boîte d'une colonne est partielle.
+- Mois de 2026 : l'indice de l'année (127,1) est réparti entre les mois au prorata de leur indice mensuel, pour que
+  la somme des colonnes soit l'indice de l'année : 0,7 · 1,3 · 1,6 · 2,8 · 13 · 22 · 14 · 6,1 · 9,0 · 29 · 28
+  (janvier à novembre, novembre sur 23 jours). L'écart avec la somme brute des indices mensuels ÷ 12 (125,3) est de
+  1,4 % : la moyenne géométrique n'est pas additive. Le registre montre les mois réels ; la tour et la route gardent
+  la courbe lissée.
+- Légende du registre : « ▭ = 1 an de ma production avant l'IA · agents inclus » (la même que la tour) ; les
+  « +N » paquets npm restent sous les mois. `ledgerCommitsPerBox` et la légende « = 500 commits » sont supprimés.
+- Compteur : le premier des quatre compteurs de 2025-2026 n'affiche plus un nombre de commits mais l'indice de
+  l'année en cours, libellé « années pré-IA, en 2025 » puis « années pré-IA, en 2026 » (« pre-AI years, in 2026 ») :
+  0 à 4,8 puis 0 à 127. Il est commun aux trois animations ; dans la tour et la route il suit les boîtes de la pile
+  (5 puis 127), dans le registre les mois réels. Conséquence : plus aucun nombre de commits sur le slide.
+- Écart connu, laissé tel quel : les compteurs « lignes de code », « paquets npm » et « téléch. npm » restent mesurés
+  sur les dépôts publics et le registre npm (`data/collect.mjs`, au 22 nov.) : 3,99 M de lignes contre 3,97 M de
+  lignes de code de 2026 encore en place sur le périmètre « tous ». La ligne de source au-dessus des compteurs décrit
+  le périmètre de l'indice.
+
+**Narration** (`presenter/script.json`, chapitre `bio/2025`, phrase 3) : « Mon unité de mesure : une année de
+production avant l'IA. » ; en anglais « My unit of measure: one year of output before AI. ». Aucun chiffre n'est dit.
+Une première formulation (« Mon rythme avant l'IA, c'est mon unité : une année de production. ») a été écartée : la
+voix de synthèse y marquait une hésitation sur 11 candidats sur 11. Audio v3 régénéré dans les deux langues (français :
+14 candidats, aucune hésitation, distance de timbre 8,6 pour une limite de 15,0 ; anglais : 6 candidats, aucune
+hésitation, distance de timbre 18,6 pour une limite de 18,4, donc en limite haute du jeu), courbes du visage
+recalculées pour ce chapitre. Les notes « check » de `bio/2025` et `bio/2026` sont à jour.
+
+Non fait, hors périmètre de ce lot : `presenter/script-11min.json`, `presenter/script-a-valider.md` et les aperçus
+`presenter/preview*` contiennent encore l'ancienne phrase « environ 3 000 commits par an ».
 
 ## 5. À confirmer par toi
 
@@ -365,8 +438,7 @@ Indice mensuel (périmètre « tous », valeur du mois × 12 ÷ référence annu
     droits (blocage, coupure du son ou démonétisation). La partition intégrée est originale ; un fichier audio
     dont tu détiens les droits peut être branché (`config.json`, clé `audio`).
 12. Indice de production (4 bis) : périmètre « tous » ou « publics » (125 boîtes au lieu de 127) ; dépôts clients
-    (`airbus-*`) à garder hors du calcul ou non ; phrase « les bonnes années : environ 3 000 commits par an » de 2025 à
-    garder telle quelle ou à rapprocher de la référence de l'indice ; registre (animation 3) à laisser en commits ou à
-    passer à l'indice ; ligne COCOMO sur les lignes de 2026 (~27 000 mois-personne) ou sur l'application immobilière
-    (~2 200 mois-personne) ; sous-titre de 2026 « Dépôts publics, mois par mois » à garder (il décrit le panneau de
-    chiffres, l'indice ajoute 8 dépôts privés non clients).
+    (`airbus-*`) à garder hors du calcul ou non. Réglé le 23 nov. (« 3 ok », détail en 4 ter) : la phrase de 2025
+    parle dans l'unité de l'indice, le registre (animation 3) compte dans l'unité de l'indice, la ligne COCOMO porte
+    sur l'application immobilière (~2 200 mois-personne pour 30 h facturées), le sous-titre de 2026 devient
+    « Mon code, mois par mois ».

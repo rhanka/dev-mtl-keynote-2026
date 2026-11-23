@@ -224,14 +224,14 @@
    "fr": [
     "Mi-2025, freelance.",
     "Archi d'entreprise, IA autour des avions.",
-    "Mon rythme avant l'IA : environ 3 000 commits par an."
+    "Mon unité de mesure : une année de production avant l'IA."
    ],
    "en": [
     "Mid-2025, freelance.",
     "Enterprise architecture, AI around aircraft.",
-    "My pace before AI: about 3,000 commits a year."
+    "My unit of measure: one year of output before AI."
    ],
-   "check": "Final wording given for the bio (2026-11-22); shown on the slide (\"Mon rythme avant l'IA : environ 3 000 commits par an\"; years shown: 2020, 2021, 2024, 2025, GitHub, public repositories)."
+   "check": "Sentence 3 changed on 2026-11-23 (owner: \"3 ok\"): the slide no longer gives a commit count; it shows the production index (\"Mon rythme avant l'IA : 1 = une année de production\"), 1 = the yearly mean 2017-2024 of commits and surviving lines, git, all his code outside client work (public and private non-client repositories), slides/bio/data/productivity.json. No figure is said. Sentences 1 and 2: final wording given for the bio (2026-11-22)."
   },
   {
    "id": "bio/2026",
@@ -257,7 +257,7 @@
     "In my spare time.",
     "How? That is this morning's subject."
    ],
-   "check": "Sentence 2 changed on 2026-11-23 (owner: \"ma production double tous les N mois\"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said \"tous les deux mois\". The commit count (37,116 in 2026 to 22 Nov, git, public repositories) stays on the slide and is no longer said; no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
+   "check": "Sentence 2 changed on 2026-11-23 (owner: \"ma production double tous les N mois\"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said \"tous les deux mois\". Since 2026-11-23 the first counter of the slide is the production index (127 units in 2026 to 23 Nov), no longer a commit count; neither is said; no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
   },
   {
    "id": "usine/y22",

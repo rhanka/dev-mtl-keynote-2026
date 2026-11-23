@@ -14,7 +14,7 @@ on stage:
 |---|---|---|---|
 | 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; symbolic stacks of boxes, as wide as the crates, pile on top (2017–2021, 2022–2024, then 2025–2026); one box = one year of his production before AI |
 | 2 | `walk` | 75 s | he walks from period to period pulling a cart; the stack rides on the cart |
-| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; exact commit columns: one per year 2017–2025, then one per month of 2026 |
+| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; exact columns of the same boxes (one box = one year of his production before AI): one per year 2017–2025, then one per month of 2026 |
 
 ## Open and drive
 
@@ -86,9 +86,9 @@ tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a c
   Only a file he has the rights to: the talk is recorded for YouTube.
 - **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
   contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
-  The ledger keeps its exact commit columns and values (`ledgerCommitsPerBox`, one column per year and per month of
-  2026, "+N" packages). `GOOD` in `tools/build.mjs` lists the years behind the phrase "about 3,000 commits a year"
-  (`v25.code` in `data/terms.json`); their mean is shown next to it.
+  These files feed the counters "lines of code", "npm packages", "npm downloads" and the "+N" packages of the ledger
+  (public repositories and the npm registry). No commit count is shown any more: the first counter, the bars of the
+  2025 view and the columns of the ledger are in units of the production index (next item).
 - **Production index (the stacks of tower and road)**: `PROD_CACHE=/some/scratch/dir node tools/productivity.mjs`
   (steps `list`, `clone`, `scan`, `derive`; Node, git and an authenticated `gh`; about 1.6 GB of bare clones in the
   cache directory, a few minutes), then `node tools/build.mjs`. Method, in the header of the tool and in
@@ -102,6 +102,13 @@ tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a c
   - repositories: 114 measured (106 public, 8 private non-client; names of private repositories are never stored).
     Client repositories are never opened. `scopeShown` in `data/productivity.json` picks `all` or `public`
     (2026: 127 or 125 boxes).
+  The 2025 view speaks in the same unit (`v25.code`: "My pace before AI: 1 = one year of output"): one bar per year
+  2017–2025, a dashed line at 1, "×5" on 2025; under it `v25.src`, "2017–2024 average · source: git, all my code outside
+  client work" (the scope of the index: public and private non-client repositories; no private name anywhere).
+  The first counter of the 2025 and 2026 views is the index of the year so far ("pre-AI years, in 2026"): in tower and
+  road it follows the boxes of the stack, in the ledger the real months. The ledger draws the index in exact columns:
+  the yearly index 2017–2025 (value under the column), then the months of 2026, where the index of the year is shared
+  between the months in proportion to their monthly index (value above the column; the months add up to the year).
   The stacks show no number: one box = one unit of the index. 2017–2021 as one stack on the 2016 crate (6 boxes),
   2022–2024 as one stack on the 2022 crate (1 box), then 2025 (5 boxes) and 2026 (127 boxes) as one continuous stack on
   the 2025 crate, rows of `boxesPerRow` boxes (`data/story.json`). The boxes of 2026 do not follow the real monthly
@@ -109,8 +116,11 @@ tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a c
   months Dec 2025 → Oct 2026: doubling time 1.9 months, R² 0.78), at a constant time per month, so the stack rises
   along the curve. Marks beside it: "2026" where its first box lands, then the month names. Legend:
   "▭ = 1 year of my pre-AI output · agents included" (`v26.legend.y`).
-  One line of text gives the effort equivalent (`v26.cocomo`): the code lines of 2026 still in place through COCOMO II
-  (post-architecture, nominal: PM = 2.94 × KSLOC^1.0997), rounded to the thousand, an order of magnitude.
+  One line of text gives the effort equivalent (`v26.cocomo`), for the real-estate app alone: its 414,675 code lines
+  (the "415 kSLOC" of its achievement box) through COCOMO II (post-architecture, nominal: PM = 2.94 × KSLOC^1.0997)
+  = 2,224 person-months, shown as "~2 200", an order of magnitude, next to the 30 billed hours (owner statement).
+  Figure, source and cross-check (401,215 lines by the blame of the index tool → 2,144) are in
+  `data/productivity.json` → `cocomo.realEstateApp`; without a billed-hours value the line drops the hours (`v26.cocomo.nh`).
 - **Open-source project tags** (name only, no count, all the same size, smaller than a crate): the `pub.*` terms and
   `o.pubs` in `src/scenes.js`: Transcriber (2002), matchID, HistoVec, Judilibre (2016), Sentropic, Engram, h2a, Canevas
   (the design system) on the 2025 crate.
