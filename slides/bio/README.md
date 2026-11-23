@@ -12,9 +12,9 @@ on stage:
 
 | # | id | Duration | Idea |
 |---|---|---|---|
-| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; the shown years and the months of 2026 pile unit boxes on top |
+| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; one row of commit boxes per year 2017–2025 and per month of 2026 piles on top |
 | 2 | `walk` | 75 s | he walks from period to period pulling a cart; the stack rides on the cart |
-| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; four separate year columns, then monthly columns for 2026 |
+| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; one column per year 2017–2025, then one per month of 2026 |
 
 ## Open and drive
 
@@ -82,8 +82,11 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
   Only a file he has the rights to: the talk is recorded for YouTube.
 - **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
   contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
-  The slide shows only the years listed in `SHOWN` (`tools/build.mjs`: 2020, 2021, 2024, 2025) from `contrib.json`,
-  and 2026 by month from `data/raw/commits.json` (git); the two sources are never summed.
+  The slide shows every year 2017–2025 from `contrib.json` and 2026 by month from `data/raw/commits.json` (git);
+  the two sources are never summed. One box = `commitsPerBox` commits (`data/story.json`), the last box of a row is
+  partial and the exact value is written beside it. `GOOD` in `tools/build.mjs` lists the years behind the phrase
+  "about 3,000 commits a year" (`v25.code` in `data/terms.json`); their mean is shown next to it.
+- **Open-source publication tags** (name only, no count): the `pub.*` terms and `o.pubs` in `src/scenes.js`.
 
 ## Status of what is shown
 
