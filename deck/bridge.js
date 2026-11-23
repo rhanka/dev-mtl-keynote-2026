@@ -4,6 +4,8 @@
 //   deck -> slide   { type: 'chrome', header: false, space }   hide the slide's own header (its 100 px stay reserved);
 //                                                       space: true = Space is the deck's play / pause, not the slide's "next"
 //                   { type: 'tool', index }             click the nth header control (play, sound, ...)
+//                   { type: 'mode', paused, stop }          deck paused / playing, for a slide whose page API was named in
+//                                                       'chrome' (api: 'BioSlide'): step mode on (setHold); stop: playback halts now
 //                   { type: 'nav', index }              click the nth header entry
 //   slide -> deck   { source: 'slide', bridge: 1, type: 'bridge' }                       the bridge is listening
 //                   { ..., type: 'header', nav: [...], active, tools: [...] }             after every header change
@@ -13,7 +15,7 @@
 (function () {
   'use strict';
   if (window.parent === window || window.__deckBridge) return; window.__deckBridge = 1;
-  var hosted = false, space = false, last = '', timer = 0, seen = null, mo = null;
+  var hosted = false, space = false, apiName = '', last = '', timer = 0, seen = null, mo = null;
   function post(m) { m.source = 'slide'; m.bridge = 1; try { window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } }
   function header() { return document.querySelector('.ss-header') || document.querySelector('body header'); }
   function navItems(h) { return Array.prototype.slice.call(h.querySelectorAll('nav button, nav a')); }
@@ -45,8 +47,9 @@
   }
   window.addEventListener('message', function (ev) {
     var m = ev.data; if (!m || typeof m !== 'object' || ev.source !== window.parent) return;
-    if (m.type === 'chrome' && m.header === false) { space = !!m.space; host(); }
+    if (m.type === 'chrome' && m.header === false) { space = !!m.space; apiName = typeof m.api === 'string' ? m.api : ''; host(); }
     else if (!hosted) return;
+    else if (m.type === 'mode') { var a = apiName && window[apiName]; try { if (a && a.setHold) a.setHold(!!m.paused); if (a && m.paused && m.stop && a.pause) a.pause(); } catch (e) { /* slide not started yet */ } }
     else if (m.type === 'tool' || m.type === 'nav') { var h = header(), b = h && (m.type === 'tool' ? tools(h) : navItems(h))[m.index]; if (b) b.click(); soon(); }
   });
   // Keys. Capture phase: the language, organiser and play / pause keys (L, O, K) belong to the deck (a slide switching its language alone

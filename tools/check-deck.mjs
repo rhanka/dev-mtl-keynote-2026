@@ -11,6 +11,40 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url === '/
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
 const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
+// ---- the deck's own pause (site built without the presenter): the button is always there, pause lasts across slides, the deck steps ----
+async function pause(url, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(url + '#auto=0'); await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+  ok(await p.locator('#tplay').isVisible() && await p.locator('#tprev').isVisible() && await p.locator('#tnext').isVisible(), 'previous, play / pause and next are in the header');
+  if (await p.evaluate(() => !!window.Presenter)) { console.log('     presenter hosted: the deck\'s own pause is not used'); return ctx.close(); }
+  const st = () => p.evaluate(() => Deck.state()), idle = async (ms = 400) => { await p.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await p.waitForTimeout(ms); };
+  const at = async () => { const s = await st(); return s.slide + '/' + s.view; }, mid = async () => { const r = await p.locator('#stage').boundingBox(); await p.mouse.click(r.x + r.width * 0.5, r.y + r.height * 0.6); };
+  const seq = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v));
+  // a click on the stage is one step forward, never a restart
+  await p.evaluate(() => Deck.go('usine')); await idle(1500); const u0 = await at(); await mid(); await p.waitForTimeout(1800); const u1 = await at(); await mid(); await p.waitForTimeout(1800); const u2 = await at();
+  ok(seq.indexOf(u1) === seq.indexOf(u0) + 1 && seq.indexOf(u2) === seq.indexOf(u0) + 2, 'a click on the stage goes one step forward (' + [u0, u1, u2].join(' → ') + ')');
+  // pause: a click on the stage does nothing, the deck steps, and it lasts across slides and menu clicks
+  await p.click('#tplay'); await p.waitForTimeout(400); const s1 = await st(); await mid(); await p.waitForTimeout(1500); const u3 = await at();
+  ok(s1.paused && (await p.getAttribute('#tplay', 'aria-pressed')) === 'false' && u3 === u2, 'paused: a click on the stage does nothing (' + u3 + ')');
+  await p.click('#tnext'); await p.waitForTimeout(1800); const u4 = await at(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1800); const u5 = await at(); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(1800); const u6 = await at();
+  ok(seq.indexOf(u4) === seq.indexOf(u2) + 1 && seq.indexOf(u5) === seq.indexOf(u4) + 1 && u6 === u4 && (await st()).paused, 'paused: next and previous go one chapter at a time (' + [u2, u4, u5, u6].join(' → ') + ')');
+  const k = await p.evaluate(() => Deck.header().sections.findIndex((x) => x.slide === 'connaissance')); if (k >= 0) { await p.locator('#nav .sec-b').nth(k).click(); await idle(800); await p.locator('#nav .sec.open .hi:not(.more)').nth(1).click(); await idle(800); }
+  ok((await st()).paused && (await st()).slide === 'connaissance', 'pause survives a section click and an entry click');
+  // bio: nothing runs by itself; while paused "next" plays one period and stops (step by step)
+  if (seq.some((x) => x.startsWith('bio/'))) {
+    await p.evaluate(() => Deck.go('bio')); await idle(3000); const b0 = await st();
+    ok(b0.paused && !b0.playing && b0.view === seq.find((x) => x.startsWith('bio/')).split('/')[1], 'bio does not run by itself when opened from the menu (' + b0.view + ', playing ' + b0.playing + ')');
+    const fr = p.frames().find((f) => /slides\/bio/.test(f.url())); await p.click('#tnext'); let ran = false;
+    for (const end = Date.now() + 25000; Date.now() < end;) { const now = await fr.evaluate(() => window.BioSlide.state().playing); if (now) ran = true; else if (ran) break; await p.waitForTimeout(200); }
+    await p.waitForTimeout(1500); const bs = await fr.evaluate(() => { const s = window.BioSlide.state(); return { playing: s.playing, hold: s.hold, seg: s.seg, t: Math.round(s.t) }; }), b1 = await st();
+    ok(ran && !bs.playing && bs.hold && bs.t > 0 && bs.t < 20 && b1.paused, 'paused bio: next plays one period and stops (' + JSON.stringify(bs) + ')');
+    ok((await p.locator('#tools button').count()) === 5 && (await p.evaluate(() => Deck.header().tools)) === 5, 'the bio keeps its controls, its play button is the deck\'s (one play button)');
+    await p.evaluate(() => document.getElementById('stage').focus()); await p.keyboard.press('Space'); await p.waitForTimeout(1200); const b2 = await st(), bp = await fr.evaluate(() => { const s = window.BioSlide.state(); return { playing: s.playing, hold: s.hold }; });
+    ok(!b2.paused && bp.playing && !bp.hold && (await p.getAttribute('#tplay', 'aria-pressed')) === 'true', 'Space plays again: the bio runs, step mode off');
+    await p.keyboard.press('Space'); await p.waitForTimeout(800); const b3 = await st(), bq = await fr.evaluate(() => window.BioSlide.state().playing); ok(b3.paused && !bq, 'Space pauses the bio where it is');
+  }
+  await ctx.close();
+}
 // ---- automatic run (presenter module, when the site hosts it): starts by itself, the header never moves, Space pauses ----
 async function play(url, errs) {
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -49,6 +83,7 @@ if (live) {
 }
 // CHECK_HTTP_ONLY=1 (CI): the site is served over https, the file:// pass stays a local check.
 for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
+  if (process.env.CHECK_ONLY === 'pause') { const e = []; await pause(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=pause: that part alone
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
   await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
@@ -110,6 +145,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   const enc3 = await p.evaluate(() => Deck.encode());
   await p.reload(); await p.waitForTimeout(2500); ok((await p.evaluate(() => Deck.encode())) === enc3, 'order kept after reload');
   const p2 = await (await b.newContext()).newPage(); await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link');
+  await pause(url, errs);
   await play(url, errs);
   ok(errs.length === 0, 'no console error ' + errs.join(' | ')); ok(ext.length === 0, 'no external request ' + ext.join(' ')); await ctx.close();
 }
