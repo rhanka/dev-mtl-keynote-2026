@@ -323,20 +323,141 @@
    },
    "cues": [
     {
+     "at": 0,
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s1",
+     "send": {
+      "type": "station",
+      "id": "context",
+      "view": "y26"
+     }
+    },
+    {
      "at": "s2",
      "gesture": "point",
      "target": "slide"
     },
     {
-     "at": "s15",
+     "at": "s2",
+     "send": {
+      "type": "station",
+      "id": "inputs",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s3",
+     "send": {
+      "type": "station",
+      "id": "cyber",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s4",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s5",
+     "send": {
+      "type": "station",
+      "id": "harness",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s8",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s11",
+     "send": {
+      "type": "station",
+      "id": "graphrag",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s12",
+     "send": {
+      "type": "station",
+      "id": "evals",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s13",
+     "send": {
+      "type": "station",
+      "id": "finops",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s14",
+     "send": {
+      "type": "station",
+      "id": "cicd",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s16",
+     "send": {
+      "type": "station",
+      "id": "prod",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s18",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s20",
      "gesture": "point",
      "target": "slide"
+    },
+    {
+     "at": "s20",
+     "send": {
+      "type": "station",
+      "id": "decision",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s22",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "y26"
+     }
     }
    ],
    "fr": [
     "Et maintenant, 2026. On va passer un peu de temps ici, parce que c'est là que nous sommes.",
     "Le principe tient en une phrase : l'humain fixe l'intention et gouverne, les agents tiennent la boucle.",
     "Regardez à gauche : ce qui entre, ce sont des intentions, des specs.",
+    "À l'entrée, un poste de garde : la cyber contrôle ce qui entre.",
     "Au centre, la boucle de production : des agents écrivent, testent, relisent, recommencent.",
     "Qu'est-ce qui les tient sur la ligne ? Le harnais.",
     "Le harnais, pour moi, c'est le manuel d'assemblage de l'usine.",
@@ -347,6 +468,10 @@
     "Du GraphRAG : la mémoire de l'usine, affichée au mur.",
     "De l'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas.",
     "Et du FinOps, parce que le token est devenu une matière première.",
+    "À la sortie, la rampe : intégration et déploiement continus.",
+    "Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous.",
+    "Et au bout, la production.",
+    "Là, ce sont les vulnérabilités qui explosent : plus de deux par semaine pour un système en production.",
     "Aucun de ces chantiers ne relève de la filière IA historique.",
     "Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc.",
     "Et là, en orange : c'est le seul accent de tout le dessin, et ce n'est pas un hasard.",
@@ -363,6 +488,7 @@
     "And now, 2026. We will spend a little time here, because this is where we are.",
     "The principle fits in one sentence: humans set the intent and govern, agents run the loop.",
     "Look on the left: what comes in is intent, specs.",
+    "At the entrance, a guard post: cyber checks everything that comes through.",
     "In the centre, the production loop: agents write, test, review, start again.",
     "What keeps them on the line? The harness.",
     "The harness, to me, is the assembly manual of the factory.",
@@ -373,6 +499,10 @@
     "GraphRAG: the memory of the factory, up on the wall.",
     "Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough.",
     "And FinOps, because the token has become a raw material.",
+    "At the exit, the ramp: continuous integration and deployment.",
+    "There, tests explode: agents write far more of them than we do.",
+    "And at the end, production.",
+    "There, vulnerabilities explode: more than two a week for a system in production.",
     "None of these undertakings belongs to the historical AI track.",
     "They belong to those who know how to design systems and reason about risk. You, that is.",
     "And there, in orange: the only accent in the whole drawing, and that is no accident.",
@@ -385,7 +515,7 @@
     "A fifty-point gap. That is our subject.",
     "Now, this factory does not look the same from one company to the next. Four quick visits."
    ],
-   "check": "His words: \"on va passer un peu de temps\", \"le harnais comme manuel d'assemblage\" (brief/owner-verbatims.json), and the six undertakings of his abstract (\"ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque\"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. \"Le seul accent du dessin\": panel text of the human decision; check against the final drawing."
+   "check": "His words: \"on va passer un peu de temps\", \"le harnais comme manuel d'assemblage\" (brief/owner-verbatims.json), and the six undertakings of his abstract (\"ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque\"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. \"Le seul accent du dessin\": panel text of the human decision; check against the final drawing. Stations and talks of the day: slides/usine/data/talks-y26.json (owner-validated, 23 Nov 2026); each `station` cue lights on the slide the station that the sentence names, with the window of its talks. Guard post \"la cyber\", ramp \"intégration et déploiement continus\" (the label says CI/CD) and \"la production\" are the three stations added to the drawing. \"Les tests qui explosent, les agents en écrivent bien plus que nous\": the speaker's own statement, no figure, no source. \"Plus de deux [vulnérabilités] par semaine pour un système en production\": the speaker's own figure; no public source gives a count per system in production. Public context for the trend, across all products and not per system: 48,185 CVE records published in 2025, a record, about 132 a day (count by Jerry Gamblin, reported by The Stack, 5 Jan 2026, https://www.thestack.technology/cves-in-2025-analysis/); 245 vulnerabilities added in 2025 to the CISA Known Exploited Vulnerabilities catalogue, about 4.7 a week, against 185 in 2024 (count by Cyble, reported by SecurityWeek, 5 Jan 2026, https://www.securityweek.com/cisa-kev-catalog-expanded-20-in-2025-topping-1480-entries/; the catalogue: https://www.cisa.gov/known-exploited-vulnerabilities-catalog). 2026 volumes: not checked."
   },
   {
    "id": "usine/small26",
@@ -429,6 +559,40 @@
     "A product owner, a few AI builders, and a very autonomous factory.",
     "They are the ones telling you everything has stabilized.",
     "We will come back to that."
+   ],
+   "cues": [
+    {
+     "at": 0,
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "startup26"
+     }
+    },
+    {
+     "at": "s1",
+     "send": {
+      "type": "station",
+      "id": "harness",
+      "view": "startup26"
+     }
+    },
+    {
+     "at": "s2",
+     "send": {
+      "type": "station",
+      "id": "evals",
+      "view": "startup26"
+     }
+    },
+    {
+     "at": "s3",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "startup26"
+     }
+    }
    ]
   },
   {
@@ -449,6 +613,24 @@
     "Third visit: service companies.",
     "A legacy core, and AI in every business line.",
     "IT, for its part, goes spec-driven: we no longer write the code first, we write what we want."
+   ],
+   "cues": [
+    {
+     "at": 0,
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "svc26"
+     }
+    },
+    {
+     "at": "s2",
+     "send": {
+      "type": "station",
+      "id": "decision",
+      "view": "svc26"
+     }
+    }
    ]
   },
   {
@@ -649,6 +831,32 @@
     "And on the seam, there is someone: the human who decides.",
     "Aligning these two segments is not done. It is the work ahead.",
     "And to carry it out, we need to talk about knowledge."
+   ],
+   "cues": [
+    {
+     "at": 0,
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "seg"
+     }
+    },
+    {
+     "at": "s1",
+     "send": {
+      "type": "station",
+      "id": "harness",
+      "view": "seg"
+     }
+    },
+    {
+     "at": "s2",
+     "send": {
+      "type": "station",
+      "id": "",
+      "view": "seg"
+     }
+    }
    ]
   },
   {
