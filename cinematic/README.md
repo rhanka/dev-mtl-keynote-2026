@@ -26,6 +26,9 @@ same stations at the same places as the drawn slide.
     bars, plates and strokes (`solid` in the layout). Pulses along the links and the fastener held over its place
     move as in the slide (sampled from its position functions). On the assembly manual the callouts 1 to 5 and the
     captions of the sheet are shown too.
+- The agents of the factory are humanoid robots, not drawn by hand: two existing robot descriptions (Unitree H1 and
+  G1 from MuJoCo Menagerie, BSD-3-Clause, see `LICENSES.md`), each standing where the slide draws its articulated arm
+  and facing the same way (see "Humanoid robots" below). The people of the factory and the avatar are unchanged.
 - Guided camera on those views: the camera eases to the part the talk is about, a small panel unfolds beside it with
   the title, description and source of the slide's detail panel, then folds when the talk moves on (see below).
 - Every other chapter of the deck: the live slide (the deck's own iframe, still running) is shown on a LED wall inside
@@ -141,6 +144,53 @@ Labels: French by default, English when the deck is in English; at most seven on
   starts by itself (`T` still works). Quality `low`: no backdrop blur behind the panel and the labels.
 - `Cinematic.stats().focus` says which stop is on, why (`narration` or `tour`) and what the panel shows.
 
+## Humanoid robots (the agents)
+
+- **Which**: every `r` part of the slide (the agent: 63 placements over the 11 views of the deck that have agents, up
+  to 10 at once). A part scaled 0.85 or more gets the tall robot (1.80 m), a smaller one the small robot (1.32 m,
+  with hands); both keep their real size whatever the scale of the part. Around a conveyor the robot steps up to the
+  belt; an arm the slide mounts behind a counter (the agentic platform) becomes a robot standing beside that counter;
+  elsewhere (desk, hub, bench, printer) it stands where the arm stood.
+- **Source**: `unitree_h1/` and `unitree_g1/` of `google-deepmind/mujoco_menagerie` at commit `370c4396` (MJCF and
+  STL). `node tools/make-robots.mjs <menagerie checkout> <meshopt_simplifier.js>` writes `assets/robots.json`: the
+  kinematic tree (20 and 30 bones, one per joint: position, orientation, axis, range) and two levels of detail per
+  robot (about 10 000 and 3 000 triangles, from 283 500 and 624 472). Node only; the simplifier is the MIT
+  `meshoptimizer` npm package (WebAssembly), used at conversion time and not shipped. `assets/robots.sources.json`
+  holds the SHA-256 of the 72 files read. The build inlines `assets/robots.json` and needs nothing else.
+- **No marking**: the `logo_link` meshes are left out, the name engraved in the chest and back plates of the tall
+  robot is filled in by the converter, there is no texture. Surfaces are the dark steel and the white paint of the
+  scene; the open head shells get a dark face shield and the thin teal light of the agents.
+- **At run time** (`src/42-robots.js`): nothing is decoded before a robot is first shown. One skinned mesh per robot
+  (rigid weights, two materials) on its own skeleton, so a robot is 2 draw calls plus 2 for the face (the arm it
+  replaces was 11). The full mesh is used within 46 units of the camera (about 11 m, scaled with the field of view),
+  the light one beyond, and always on quality `low`. Work cycle: one hand reaches into the work while the other
+  waits, the body leans about the hips and turns towards the working hand, the knees give a little, and now and then
+  the robot glances aside; pace and phase are those of the arm it replaces. Joint angles are clamped to the ranges
+  of the description. `prefers-reduced-motion`: they stand still, like the rest.
+- **Comparison switch**: `#cine-arms` in the address builds the six-axis arms instead (the fallback when
+  `assets/robots.json` is absent). `Cinematic.stats().robots` counts the robots shown at each level of detail.
+
+Measured on 2026-11-23 (headless Chromium, same GPU as below, 1920×1080, frame-rate limit off). The machine was busy
+with other jobs (load average 4 to 15), so arms and robots were measured in the same session, same build, two tabs
+taking turns (`#cine-arms` against the default), median of five windows of 3 s per tab; the absolute figures are lower
+than in the table below for that reason and only the pairs compare:
+
+| View | Six-axis arms (before) | Humanoid robots (after) |
+|---|---|---|
+| factory `y26`, 6 agents | high 132, medium 153, low 234 fps; 503 / 501 / 340 draw calls; 203 000 triangles | high 132, medium 144, low 223 fps; 412 / 410 / 271 draw calls; 278 000 triangles |
+| LED wall in the hall (`bio`), 4 agents in sight | high 158, medium 157, low 251 fps; 287 draw calls | high 159, medium 183, low 290 fps; 260 draw calls |
+| shed `svc26`, 10 agents | high 116, medium 146, low 166 fps (second run of seven windows: high 103, low 173); 510 draw calls | high 119, medium 124, low 132 fps (second run: high 115, low 162); 372 draw calls |
+
+The differences are inside the spread between windows of one tab (up to ±25 % on that day): no change of frame rate
+that this method can show. Draw calls go down, triangles go up by a third.
+Size: `assets/robots.json` 193 KB (122 KB gzipped); `dist/cinematic.js` goes from 1.99 MB to 2.20 MB (441 KB to 568 KB
+gzipped).
+Other checks with the robots in (`tools/verify.mjs toggles reduced lost`): 100 toggles, 0 wrong state, JS heap 19.9 MB
+before and 21.3 MB after, 229 geometries at both points; reduced motion: no frame drawn at rest; context loss: deck
+restored, next request works. Every stop of the 11 views with agents opened in French by `tools/tour.mjs` (78 pictures,
+no console error but the 404 the local deck already logged before); before / after contact sheet in
+`shots/robots/robots-avant-apres-fr.jpg` (git-ignored).
+
 ## What it does on the machine
 
 - Quality levels `high` (full resolution, MSAA 4, 4096 shadow map, planar reflections, depth of field, light shafts),
@@ -172,6 +222,7 @@ node tools/make-faces.mjs                           96 px copies of the speakers
 CDP=... node tools/sheet.mjs out.jpg 4 a.jpg b.jpg  a contact sheet of pictures (laid out by the browser)
 node tools/focus-map.mjs [track.json ...]           which words select which stop; the zoom plan of a track
 node tools/check-avatar.mjs [file.glb]              the avatar contract, without rendering
+node tools/make-robots.mjs <menagerie> <simplifier> the two humanoid robots, from their MJCF and STL (only when they change)
 ```
 
 Last run (2026-11-23, headless Chromium 153, `ANGLE (AMD, Radeon 8060S, radeonsi, OpenGL ES 3.2)`, 1920×1080, frame-rate limit off,
@@ -207,17 +258,20 @@ src/10-sky.js        day parts, sky, shared atmosphere uniforms
 src/20-post.js       render pipeline: HDR, planar reflection, haze, depth of field, bloom, shafts, grade, ink mix
 src/30-env.js        quay, river, city, bridge, silos, containers, crane, barge, lamps, light rain (none under the roof
                      of the factory or of the shed)
-src/40-factory.js    one builder per part id of the slide (building, stations, robots, people, 2027 cell), the mirror
+src/40-factory.js    one builder per part id of the slide (building, stations, agents, people, 2027 cell), the mirror
                      of the factory (GraphRAG), the stations recorded from the slide, the slab and the shed
+src/42-robots.js     the agents: two humanoid robots decoded from assets/robots.json, skeleton, levels of detail,
+                     work cycle
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
 src/60-stage.js      the LED wall on the back wall of the hall, showing the live slide (CSS matrix3d behind a
                      transparent window), labels
 src/70-focus.js      guided camera: which stop a sentence is about, the plan of a chapter, the panel
 src/80-main.js       controller: transition, cameras, chapters, quality, input, lifecycle
-tools/               build, layout extraction, placeholder avatar, demo, checks
-vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence
+tools/               build, layout extraction, placeholder avatar, robot conversion (make-robots.mjs), demo, checks
+vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence; the licence of the
+                     two robot descriptions (BSD-3-Clause)
 data/, assets/       generated: factory layout (with the sessions of the day per keyword), placeholder avatar,
-                     small photos of the day's speakers
+                     small photos of the day's speakers, the two robots (robots.json) and the record of their sources
 docs/avatar-contract.md   what the realistic avatar file must be; agreed with presenter/
 LICENSES.md          every asset, its source and licence
 ```

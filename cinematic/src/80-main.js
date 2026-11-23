@@ -97,6 +97,8 @@ function createCinematic(opts) {
       if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
       if (instant) { p.o = 1; p.obj.visible = true; }
     });
+    // an agent placed around a conveyor (the slide puts it on the ellipse 26 x 13.8 of the loop) is told how far the belt is: a humanoid steps up to it (-1: mounted above the floor, behind a counter)
+    const cv = vp.conveyor; Object.keys(vp).forEach(function (pid) { if (!/^r\d+$/.test(pid) || !parts[pid]) return; const st = vp[pid], cs = cv ? (typeof cv.s === 'number' ? cv.s : cv.s[0]) : 0, e = cv ? Math.hypot((st.p[0] - cv.p[0]) / (26 * cs), (st.p[2] - cv.p[2]) / (13.8 * cs)) : 0; parts[pid].obj.userData.gap = e > 0.85 && e < 1.2 ? 4 * cs : st.p[1] > 0.5 ? -1 : 0; });
     Object.keys(parts).forEach(function (pid) { if (!vp[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
     const sign = v.labels.filter((l) => l.cls === 'sign')[0] || { text: LAYOUT.views.y26.labels[0].text }; C.signLabel = sign.text; drawSign();
     labels.small = /^mfg27/.test(id); labels.set(staged ? [] : v.labels, function (pid) { return parts[pid] ? parts[pid].obj.userData.anchor || parts[pid].obj : null; }); focus.setView(staged ? null : id);
@@ -110,7 +112,7 @@ function createCinematic(opts) {
       if (to.loop) { const L = to.loop, a = (L[3] + t * L[4]) * TAU, lx = Math.cos(a) * 19.2 * L[2], lz = Math.sin(a) * 7.2 * L[2], yw = L[5] || 0, cy = Math.cos(yw), sy = Math.sin(yw); o.position.set(L[0] + lx * cy + lz * sy, 4.05 * L[2], L[1] - lx * sy + lz * cy); o.rotation.y = yw - a; }
       else if (to.path && p.o > 0.9) { const P = to.path, u = P.saw ? (P.u0 + t * P.f) % 1 : 0.5 + 0.5 * Math.cos(TAU * t / P.per + P.ph); o.position.set(lerp(P.a[0], P.b[0], u), lerp(P.a[1], P.b[1], u), lerp(P.a[2], P.b[2], u)); }   // a pulse along a link, a part held over its place
       else { o.position.x += (to.p[0] - o.position.x) * k; o.position.y += (to.p[1] - o.position.y) * k; o.position.z += (to.p[2] - o.position.z) * k; let dr = to.r - o.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.rotation.y += dr * k; }
-      for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k; const e = 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e);
+      for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k; const e = 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e); o.userData.ps = p.s[0];
     }
   }
 
@@ -262,7 +264,7 @@ function createCinematic(opts) {
     // chapter switch through a short dip to black
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
     applyDay(dt); ATM.uTime.value = time;
-    stepParts(dt, time); for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
+    stepParts(dt, time); kit.camPos = camera.position; kit.camFov = camera.fov; kit.quality = C.quality; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
@@ -350,8 +352,8 @@ function createCinematic(opts) {
   C.presenter = function (m) { if (!m) return; heard = performance.now(); if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
-  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
-  C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
+  C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, kit: kit, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
   C.destroy = function () {
     if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
     window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis);
