@@ -2,4 +2,5 @@
 private/
 # Local preview copy of the site and verification screenshots
 preview/
+preview-v*/
 shots/
