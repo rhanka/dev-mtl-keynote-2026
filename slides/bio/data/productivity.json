@@ -1,5 +1,5 @@
 {
- "computedAt": "2026-11-23T15:55:47.052Z",
+ "computedAt": "2026-11-23T18:15:20.649Z",
  "tool": "tools/productivity.mjs",
  "method": {
   "index": "geometric mean of (commits / baseline commits) and (surviving SLOC / baseline SLOC); 1 = one year of his production before AI (yearly mean 2017-2024)",
@@ -1005,10 +1005,31 @@
    "personYears": 2196
   },
   "realEstateApp": {
+   "repository": "rhanka/radar-immobilier",
+   "visibility": "public",
+   "lines": 414675,
    "ksloc": 414.7,
    "exponent": 1.0997,
    "personMonths": 2224,
-   "personYears": 185.3
-  }
+   "personYears": 185.3,
+   "source": "code lines of the default branch at the latest month, as shown on the slide (\"415 kSLOC\"): data/figures.json ach.immoSloc = data/raw/sloc.json perRepo[\"radar-immobilier\"] (data/collect.mjs: non-blank lines, comments included, tests included, docs excluded)",
+   "crossCheck": {
+    "method": "tools/productivity.mjs scan: surviving non-doc lines of the default branch HEAD by git blame, him and his agents, vendored / generated / duplicate files excluded",
+    "lines": 401215,
+    "head": "0003ac20c1ad47ca9a19101379b36c02cdaeccdf",
+    "scannedAt": "2026-11-23T15:54:38.411Z",
+    "ksloc": 401.2,
+    "exponent": 1.0997,
+    "personMonths": 2144,
+    "personYears": 178.7
+   },
+   "billedHours": {
+    "value": 30,
+    "status": "owner statement",
+    "source": "data/achievements.json immo.billedHours (not verifiable from code)"
+   },
+   "shown": "v26.cocomo: person-months rounded to the hundred"
+  },
+  "shownOnSlide": "realEstateApp"
  }
 }

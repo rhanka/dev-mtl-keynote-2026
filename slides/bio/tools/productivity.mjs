@@ -32,6 +32,9 @@
 // - Effort equivalent: COCOMO II post-architecture, nominal: PM = 2.94 x KSLOC^E, E = 0.91 + 0.01 x sum(SF),
 //   nominal scale factors sum to 18.97 so E = 1.0997, all effort multipliers = 1 (Boehm et al., Software Cost
 //   Estimation with COCOMO II, 2000). Applied to code lines only (docs excluded).
+//   The slide shows it for ONE application, the real-estate app (APP, a public repository): code lines of its default
+//   branch as shown on the slide (data/figures.json ach.immoSloc, from data/raw/sloc.json), with the blame-based count
+//   of this tool (surviving non-doc lines, him and his agents) stored beside it as a cross-check.
 import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -44,6 +47,7 @@ const OUT = path.join(here, '../data/productivity.json');
 const CACHE = process.env.PROD_CACHE || path.join(os.tmpdir(), 'bio-productivity');
 const JOBS = +(process.env.PROD_JOBS || 16);
 const OWNER = 'rhanka';
+const APP = OWNER + '/radar-immobilier'; // the real-estate app (public): the effort line of the slide is computed on it alone
 const CLIENT = /^(client-a-|client-b-|client-c|client-d$)/; // client work: never cloned, never counted
 const HIS = { names: new Set(['Fabien Antoine', 'antoinefa', 'rhanka', 'Fabien ANTOINE', 'Antoine Fabien']), mail: /^(fabien\.antoine(\.[a-z]+)?@|(\d+\+)?rhanka@|antoinefa@)/i };
 // coding agents committing under their own identity in a repository he owns: counted as his production
@@ -203,6 +207,15 @@ if (want('derive')) {
   const all = compute(L.list), pub = compute(L.list.filter((r) => !r.private));
   const y26 = all.years.find((q) => q.year === curYear);
   let immo = null; try { immo = JSON.parse(fs.readFileSync(path.join(here, '../data/figures.json'), 'utf8')).ach.immoSloc; } catch {}
+  // cross-check with this tool's own method: surviving non-doc lines of the app's default branch HEAD, him and his agents
+  let appBlame = null; try { const r = L.list.find((x) => x.full === APP), s = rj(path.join(CACHE, 'scan', APP.replace('/', '__') + '.json')), who = new Map(s.commits.map((c) => [c[0], mine(r, c[2], c[3])])); let n = 0;
+    for (const [k, v] of Object.entries(s.blame)) { const [sha, cls] = k.split('\t'); if (cls !== 'docs' && who.get(sha)) n += v; } appBlame = { lines: n, head: s.head, scannedAt: s.scannedAt }; } catch {}
+  let billed = null; try { billed = JSON.parse(fs.readFileSync(path.join(here, '../data/achievements.json'), 'utf8')).immo.billedHours; } catch {}
+  const realEstateApp = immo ? { repository: APP, visibility: 'public', lines: immo, ...cocomo(immo),
+    source: 'code lines of the default branch at the latest month, as shown on the slide ("415 kSLOC"): data/figures.json ach.immoSloc = data/raw/sloc.json perRepo["radar-immobilier"] (data/collect.mjs: non-blank lines, comments included, tests included, docs excluded)',
+    crossCheck: appBlame ? { method: 'tools/productivity.mjs scan: surviving non-doc lines of the default branch HEAD by git blame, him and his agents, vendored / generated / duplicate files excluded', ...appBlame, ...cocomo(appBlame.lines) } : null,
+    billedHours: billed ? { value: billed.value, status: billed.status, source: 'data/achievements.json immo.billedHours (' + billed.why + ')' } : null,
+    shown: 'v26.cocomo: person-months rounded to the hundred' } : null;
   const out = {
     computedAt: now.toISOString(), tool: 'tools/productivity.mjs',
     method: {
@@ -216,7 +229,7 @@ if (want('derive')) {
     },
     excludedRepositories: L.skipped, restrictedContributionsByYear: L.restrictedContributionsByYear,
     scopeShown: 'all', all, public: pub,
-    cocomo: { model: 'COCOMO II post-architecture, nominal: PM = 2.94 x KSLOC^E, E = 0.91 + 0.01 x 18.97 = 1.0997, effort multipliers = 1', source: 'Boehm et al., Software Cost Estimation with COCOMO II, Prentice Hall, 2000', year: curYear, codeLinesOfYear: cocomo(y26.code), allLinesOfYear: cocomo(y26.sloc), publicCodeLinesOfYear: cocomo(pub.years.find((q) => q.year === curYear).code), realEstateApp: immo ? cocomo(immo) : null },
+    cocomo: { model: 'COCOMO II post-architecture, nominal: PM = 2.94 x KSLOC^E, E = 0.91 + 0.01 x 18.97 = 1.0997, effort multipliers = 1', source: 'Boehm et al., Software Cost Estimation with COCOMO II, Prentice Hall, 2000', year: curYear, codeLinesOfYear: cocomo(y26.code), allLinesOfYear: cocomo(y26.sloc), publicCodeLinesOfYear: cocomo(pub.years.find((q) => q.year === curYear).code), realEstateApp, shownOnSlide: 'realEstateApp' },
   };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
   const tab = (s) => s.years.map((q) => `${q.year}\t${q.commits}\t${q.sloc}\t${q.index}`).join('\n');
