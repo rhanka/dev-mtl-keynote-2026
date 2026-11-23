@@ -90,7 +90,7 @@
           A.at(g, 1030, 0, pop(u, 2.4), function () { A.sheet(g, 180, 220, 9, u > 3.3); });
           tg(g, 'v16.transformer', 1000, -268, pop(u, 2.6), { size: 30 });
           tg(g, 'v16.notyet', 690, -350, pop(u, 3.4), { size: 30, fill: PALE });
-          tg(g, 'v16.oss', 620, -190, pop(u, 4.4), { size: 30, fill: C.BL });
+          tg(g, 'v16.oss', 690, -432, pop(u, 4.4), { size: 30, fill: C.BL });
           g.restore(); }
         if (jus > 0.01) { g.save(); g.alpha(jus);
           A.at(g, 520, 0, pop(u, 5.6), function () { A.scales(g); });
@@ -115,9 +115,9 @@
         A.at(g, 470, -40, pop(u, 3.0), function () { var mv = K(u, 3.5, 4.4), bx = function (x, w, str, fill) { g.rect(x, -100, w, 90, { fill: fill, stroke: INK, lw: 4.5, r: 10 }); g.text(str, x + w / 2, -45, { size: 27, w: 700, al: 'c' }); };
           bx(-330, 190, T('v22.bbd'), C.BL); bx(140, 190, T('v22.abus'), OR);
           g.line([-136 + mv * 20, -55, 136, -55], { stroke: GREY, lw: 3, a: 0.5 * (1 - mv) }); bx(mix(-136, 26, mv), 110, T('v22.a220'), C.YEL); });
-        tg(g, 'v22.ma', 500, -250, pop(u, 3.2), { size: 30 });
+        tg(g, 'v22.ma', 410, -186, pop(u, 3.2), { size: 28 });
         g.save(); g.m = [1, 0, 0, 1, 0, 0]; A.spark(g, D.cfg.spark, h.head[0], h.head[1] - 70, pop(u, 4.6) * 0.9, K(u, 4.9, 5.1)); g.restore();
-        tg(g, 'v22.pivot', 500, -340, pop(u, 4.9), { size: 32, fill: OR });
+        tg(g, 'v22.pivot', 410, -262, pop(u, 4.9), { size: 32, fill: OR });
       },
     };
     // 2025: freelance; enterprise architecture and AI around aircraft; a first trickle of boxes.
@@ -128,9 +128,19 @@
         tg(g, 'v25.free', 560, -250, pop(u, 0.8), { size: 32, fill: C.YEL });
         A.at(g, 930, 0, pop(u, 1.8), function () { A.laptop(g, Math.max(0, u - 1.8)); });
         if (u > 2.2) A.plane(g, 930 + Math.sin(e.wall * 1.3) * 12, -250 + Math.cos(e.wall * 1.7) * 8, -0.08, 0.9 * Math.min(1.05, pop(u, 2.2)));
-        tg(g, 'v25.arch', 690, -385, pop(u, 2.6), { size: 30 });
-        var ck = K(u, 3.3, 5.6);
-        if (u > 3.2 && !e.notags) { g.save(); g.alpha(K(u, 3.2, 3.5)); var w = g.text(fmt(F.y2025 * ck), 300, -470, { size: 84, w: 800, c: ORD, tab: true }); g.text(T('v25.commits'), 300 + Math.max(w, g.measure(fmt(F.y2025), 84, 800)) + 22, -470, { size: 38, w: 600 }); g.restore(); }
+        tg(g, 'v25.arch', 690, -376, pop(u, 2.6), { size: 30 });
+        if (!e.notags) { // his pace before AI: four separate labelled boxes (the years he chose), no continuous axis
+          g.save(); g.alpha(K(u, 2.0, 2.4));
+          g.text(T('v25.code'), 300, -610, { size: 32, w: 800, c: ORD });
+          var X0 = 300, B = -462, bx = 0;
+          F.yearsAll.forEach(function (yr, yi) { if (yi && yr.y - F.yearsAll[yi - 1].y > 1) bx += 44; // a visible gap where years are left out
+            var hh = Math.max(2, Math.round(90 * yr.n / F.yearMax * K(u, 2.2 + yi * 0.15, 2.9 + yi * 0.15)));
+            g.rect(X0 + bx, B - hh, 112, hh, { fill: yr.y === 2025 ? OR : C.BL, stroke: INK, lw: 3.5, r: 4 });
+            g.text(String(yr.y), X0 + bx + 56, B + 28, { size: 24, w: 700, al: 'c', c: MUTE });
+            g.text(fmt(yr.n), X0 + bx + 56, B - hh - 8, { size: 22, w: 700, al: 'c', a: K(u, 3 + yi * 0.15, 3.3 + yi * 0.15) });
+            bx += 132; });
+          g.para(T('v25.src'), X0 + bx + 16, B - 52, 250, { size: 21, w: 500, c: MUTE });
+          g.restore(); }
       },
     };
     // 2026: counters by month, the four achievements, and the handover line.
@@ -146,13 +156,15 @@
       var m = e.clock, i = Math.min(F.months.length - 1, Math.floor(m)), f = clamp(m - i, 0, 1), mo = F.months[Math.min(i, F.months.length - 1)];
       var val = function (arr) { return mix(arr[i], arr[i + 1], f); };
       g.save(); g.alpha(a);
-      g.text(T('months')[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), x, y + 50, { size: 54, w: 800, c: ORD }); g.text(asOf(), x + w, y + 46, { size: 21, w: 500, c: MUTE, al: 'r' });
-      var rows = [[fmt(val(F.commitsCum)), 'v26.commits'], [fmtBig(val(F.sloc)), 'v26.sloc'], [fmt(val(F.pkgs)), 'v26.pkgs'], [fmtBig(val(F.dl)), 'v26.dl']];
+      g.text(T('months')[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), x, y + 50, { size: 54, w: 800, c: ORD }); g.text(asOf(), x + w, y - 2, { size: 21, w: 500, c: MUTE, al: 'r' });
+      var rows = [commitCounter(i, f), [fmtBig(val(F.sloc)), 'v26.sloc'], [fmt(val(F.pkgs)), 'v26.pkgs'], [fmtBig(val(F.dl)), 'v26.dl']];
       for (var r = 0; r < 4; r++) { var cx = x + (r % 2) * w / 2, cy = y + 140 + Math.floor(r / 2) * 134;
         g.text(rows[r][0], cx, cy, { size: 74, w: 800, tab: true }); g.text(T(rows[r][1]), cx, cy + 40, { size: 30, w: 500, c: MUTE }); }
       g.restore();
     }
     function asOf() { var d = F.collectedAt; return T('v26.asof', { d: +d.slice(8, 10) + ' ' + T('months')[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) }); }
+    // never one counter over the two sources: commits of 2025 (GitHub) while the clock is in 2025, then commits of 2026 (git)
+    function commitCounter(i, f) { return i < 12 ? [fmt(mix(F.c25[i], F.c25[i + 1], f)), 'v26.c25'] : [fmt(mix(F.c26[i - 12], F.c26[i - 11], f)), 'v26.commits']; }
     function achievements(g, u, x, y, w, two) {
       if (e.notags) return; var a = F.ach, items = [
         [T('ach.immo', { sloc: Math.round(a.immoSloc / 1000) }), T('ach.immo.s')], [T('ach.ds', { n: a.dsComponents }), T('ach.ds.s', { fw: a.dsFrameworks, th: a.dsThemes })],
@@ -167,6 +179,7 @@
 
     // ---------- timing ----------
     var anims = {};
+    var COLS = 8, UH = 34, BH = 84, GAP = 8;
     ST.anims.forEach(function (a) {
       var st = [0]; a.durations.forEach(function (d) { st.push(st[st.length - 1] + d); });
       var o = anims[a.id] = { id: a.id, dur: a.durations, start: st, total: st[N], units: [], mb: [] };
@@ -174,14 +187,36 @@
       var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = [st[6] + a.durations[6] * 0.06, st[6] + a.durations[6] * 0.86];
       o.clockAt = function (t) { return t <= w5[0] ? 0 : t < w5[1] ? (t - w5[0]) / (w5[1] - w5[0]) * 12 : t < w6[0] ? 12 : Math.min(F.months.length, 12 + (t - w6[0]) / (w6[1] - w6[0]) * (F.months.length - 12)); };
       var timeAt = function (c) { return c <= 12 ? mix(w5[0], w5[1], c / 12) : mix(w6[0], w6[1], (c - 12) / (F.months.length - 12)); };
-      var per = a.id === 'ledger' ? ST.ledgerCommitsPerBox : ST.commitsPerBox, carry = 0, grid = 60 / D.cfg.bpm / 4;
-      F.months.forEach(function (mo, mi) {
-        var c = F.commits[mi] + carry, nb = Math.floor(c / per); carry = c - nb * per; var list = [];
-        for (var j = 0; j < nb; j++) list.push('c'); o.mb[mi] = nb;
-        list.forEach(function (kind, j) { o.units.push({ t: Math.round(timeAt(mi + (j + 0.5) / list.length) / grid) * grid, kind: kind, m: mi, j: j }); });
+      var per = ST.commitsPerBox, carry = 0, grid = 60 / D.cfg.bpm / 4;
+      var push = function (t, u) { u.t = Math.round(t / grid) * grid; o.units.push(u); };
+      // shown years before 2025: one row of boxes per year, as long as that year's commits; they land during the 2016 and 2022 periods
+      var yearCol = function (y) { for (var q = 0; q < F.yearsAll.length; q++) if (F.yearsAll[q].y === y) return q; return 0; };
+      F.years.forEach(function (yr) {
+        var early = yr.y <= 2021, s = early ? 3 : 4, t0 = st[s] + a.durations[s] * (early ? 0.3 : 0.45), t1 = st[s + 1] - 1.2;
+        var list = F.years.filter(function (q) { return (q.y <= 2021) === early; }), k = list.indexOf(yr), nb = Math.max(1, Math.round(yr.n / per));
+        for (var j = 0; j < nb; j++) push(mix(t0, t1, (k + (j + 0.5) / nb) / list.length), { y: yr.y, m: -1, j: j, nr: j === 0, fy: j === 0, col: yearCol(yr.y) });
       });
-      o.careerAt = a.durations.map(function (d, i) { return i === 5 ? st[5] + Math.min(1.6, d * 0.3) : st[i + 1] - 0.9; }); // landing time of each career box (the last period has none)
-      o.t2025 = w5[0];
+      // 2025 and 2026: month by month
+      var seen = {};
+      F.months.forEach(function (mo, mi) {
+        var c = F.commits[mi] + carry, nb = Math.floor(c / per), y = +mo.slice(0, 4); carry = c - nb * per; o.mb[mi] = nb;
+        for (var j = 0; j < nb; j++) { push(timeAt(mi + (j + 0.5) / nb), { y: y, m: mi, j: j, nr: !seen[y], fy: !seen[y] && y === 2025, col: mi < 12 ? F.yearsAll.length - 1 : F.yearsAll.length + mi - 12 }); seen[y] = 1; }
+      });
+      // each period drops its career box near its start; the commit boxes of that period then pile on top of it
+      o.careerAt = a.durations.map(function (d, i) { return st[i] + (i === 0 ? d * 0.36 : Math.min(1.1, d * 0.16)); });
+      var items = o.units.map(function (u) { return { t: u.t, u: u }; }); for (var ci = 0; ci < 6; ci++) items.push({ t: o.careerAt[ci], c: ci });
+      items.sort(function (p, q) { return p.t - q.t || (p.c != null ? -1 : 1); });
+      var cur = 0, row = 0, col = 0, open = false, lastLab = -1;
+      items.forEach(function (it) {
+        if (it.c != null) { if (open) { cur += (row + (col > 0 ? 1 : 0)) * UH + GAP; open = false; } it.y0 = cur; it.h = BH; cur += BH + GAP; return; }
+        if (!open) { open = true; row = 0; col = 0; lastLab = -1; }
+        var u = it.u; if (u.nr && col > 0) { row++; col = 0; }
+        u.y0 = cur + row * UH; u.cx = col; it.y0 = u.y0; it.h = UH;
+        if (u.m < 12) { if (u.fy) { u.labY = cur + row * UH; lastLab = row; } }
+        else if (u.j === 0 && (o.mb[u.m] >= 2 || F.newPkgs[u.m] > 0)) { var lr = Math.max(row, lastLab + 1), last = row + Math.floor((col + o.mb[u.m] - 1) / COLS); if (lr <= last + 1) { u.labY = cur + lr * UH; lastLab = lr; } }
+        col++; if (col === COLS) { row++; col = 0; }
+      });
+      o.items = items; o.tFirst = o.units[0].t;
     });
     function locate(an, t) { var i = 0; while (i < N - 1 && t >= an.start[i + 1]) i++; return i; }
 
@@ -189,32 +224,28 @@
     var CAREER = ['1994', '2002', '2008', '2016', '2022', '2025'];
     // The stack: six career boxes, then unit boxes on top. Anchored bottom-center, zooms out to fit maxH.
     function stack(g, an, t, o) {
-      var bw = o.w, bh = 84, gap = 8, cols = o.cols || 5, uw = bw / cols, uh = 38, i, landedC = 0, landedU = 0;
-      for (i = 0; i < 6; i++) landedC += K(t, an.careerAt[i] - 0.5, an.careerAt[i]);
-      for (i = 0; i < an.units.length; i++) { if (an.units[i].t - 0.4 > t) break; landedU += K(t, an.units[i].t - 0.4, an.units[i].t); }
-      var hgt = landedC * (bh + gap) + Math.ceil(landedU / cols) * uh + 30, sc = Math.min(1, o.maxH / hgt);
+      var bw = o.w, uw = bw / COLS, i, hgt = 30, its = an.items, it, k;
+      for (i = 0; i < its.length; i++) { it = its[i]; if (it.t - 0.5 > t) break; k = K(t, it.t - (it.c != null ? 0.5 : 0.4), it.t); hgt = Math.max(hgt, (it.y0 + it.h) * k + 30); }
+      var sc = Math.min(1, o.maxH / hgt);
       g.save(); g.translate(o.x, o.y); g.scale(sc);
       if (!o.cart) g.line([-bw / 2 - 30, 4, bw / 2 + 30, 4], { stroke: INK, lw: 6 });
-      for (i = 0; i < 6; i++) {
-        var k = K(t, an.careerAt[i] - 0.5, an.careerAt[i]); if (k <= 0) continue;
-        var y = -(i + 1) * (bh + gap) + gap - (1 - k * k) * 700, sq = t > an.careerAt[i] ? 1 - 0.12 * Math.max(0, 1 - (t - an.careerAt[i]) * 5) : 1;
-        g.save(); g.translate(0, y + bh); g.scale(2 - sq, sq);
-        g.rect(-bw / 2, -bh, bw, bh, { fill: i === 5 ? OR : i % 2 ? PALE : WH, stroke: INK, lw: 4.5, r: 10 });
-        if (o.labels) { g.text(CAREER[i], -bw / 2 + 18, -bh / 2 + 13, { size: 36, w: 800, c: i === 5 ? INK : ORD }); g.text(T('box.' + CAREER[i]), -bw / 2 + 34 + g.measure('0000', 36, 800), -bh / 2 + 11, { size: 28, w: 600 }); }
-        else g.text(CAREER[i], 0, -bh / 2 + 17, { size: 50, w: 800, al: 'c', c: i === 5 ? INK : ORD });
-        g.restore();
-      }
-      var top = -6 * (bh + gap) + gap, lastRow = -1;
-      for (i = 0; i < an.units.length; i++) {
-        var un = an.units[i]; if (un.t - 0.4 > t) break;
-        var q = K(t, un.t - 0.4, un.t), col = i % cols, row = Math.floor(i / cols), ux = -bw / 2 + col * uw + 2, uy = top - (row + 1) * uh - (1 - q * q) * 560;
-        A.unit(g, ux, uy + 3, uw - 4, uh - 5, un.m % 2 ? PALE : WH, (1 - q) * ((i * 37 % 7) - 3) * 0.12);
-        // month marker on the left: the month, and the npm packages published that month as "+N" (a count, not a height)
-        if (o.months && un.j === 0 && un.m >= 12 && (an.mb[un.m] >= 2 || F.newPkgs[un.m] > 0)) {
-          var lr = Math.max(row, lastRow + 1), last = Math.floor((i + an.mb[un.m] - 1) / cols);
-          if (lr <= last) { lastRow = lr; var by = top - lr * uh - 9, pk = F.newPkgs[un.m] ? '+' + F.newPkgs[un.m] : '', pw = pk ? g.measure(pk, 30, 800) + 10 : 0, la = K(t, un.t, un.t + 0.3);
-            if (pk) g.text(pk, -bw / 2 - 14, by, { size: 30, w: 800, c: ORD, al: 'r', a: la });
-            g.text(T('months')[+F.months[un.m].slice(5) - 1], -bw / 2 - 14 - pw, by, { size: 28, w: 600, c: MUTE, al: 'r', a: la }); }
+      for (i = 0; i < its.length; i++) {
+        it = its[i]; if (it.t - 0.5 > t) break;
+        if (it.c != null) {
+          k = K(t, it.t - 0.5, it.t); if (k <= 0) continue; var ci = it.c, sq = t > it.t ? 1 - 0.12 * Math.max(0, 1 - (t - it.t) * 5) : 1;
+          g.save(); g.translate(0, -it.y0 - (1 - k * k) * 700); g.scale(2 - sq, sq);
+          g.rect(-bw / 2, -BH, bw, BH, { fill: ci === 5 ? OR : ci % 2 ? PALE : WH, stroke: INK, lw: 4.5, r: 10 });
+          if (o.labels) { g.text(CAREER[ci], -bw / 2 + 18, -BH / 2 + 13, { size: 36, w: 800, c: ci === 5 ? INK : ORD }); g.text(T('box.' + CAREER[ci]), -bw / 2 + 34 + g.measure('0000', 36, 800), -BH / 2 + 11, { size: 28, w: 600 }); }
+          else g.text(CAREER[ci], 0, -BH / 2 + 17, { size: 50, w: 800, al: 'c', c: ci === 5 ? INK : ORD });
+          g.restore(); continue;
+        }
+        var un = it.u, q = K(t, un.t - 0.4, un.t); if (q <= 0) continue;
+        A.unit(g, -bw / 2 + un.cx * uw + 2, -(un.y0 + UH) - (1 - q * q) * 560 + 3, uw - 4, UH - 5, (un.m < 0 ? un.y : un.m) % 2 ? PALE : WH, (1 - q) * ((i * 37 % 7) - 3) * 0.12);
+        // marker on the left: the year (one row per year before 2026), then the months of 2026 with the npm packages published that month as "+N"
+        if (o.months && un.labY != null) {
+          var by = -un.labY - 8, la = K(t, un.t, un.t + 0.3), pk = un.m >= 12 && F.newPkgs[un.m] ? '+' + F.newPkgs[un.m] : '', pw = pk ? g.measure(pk, 30, 800) + 10 : 0;
+          if (pk) g.text(pk, -bw / 2 - 14, by, { size: 30, w: 800, c: ORD, al: 'r', a: la });
+          g.text(un.m >= 12 ? T('months')[+F.months[un.m].slice(5) - 1] : String(un.y), -bw / 2 - 14 - pw, by, { size: 28, w: un.m >= 12 ? 600 : 700, c: MUTE, al: 'r', a: la });
         }
       }
       g.restore();
@@ -266,7 +297,7 @@
       title(g, an, t, i, 70, 290, 790, 1);
       ground(g, 50, 1250, 944);
       stack(g, an, t, { x: 1640, y: 944, w: 480, maxH: 810, labels: true, months: true });
-      legend(g, 1262, 1012, K(t, an.t2025, an.t2025 + 0.6), ST.commitsPerBox, true);
+      legend(g, 1262, 1012, K(t, an.tFirst, an.tFirst + 0.6), ST.commitsPerBox, true);
       g.restore();
       var a = (i < N - 1 ? clamp(d / 0.45, 0, 1) : 1) * (i ? K(t - an.start[i], 0, 0.3) : 1);
       g.save(); g.alpha(intro); var h = hero(g, an, t, i, u, 70, 944, 1, 0.45, 0.35); g.restore();
@@ -288,7 +319,7 @@
       var roll = trav * 1700 / 34, cs = stack(g, an, t, { x: 220, y: 944 - 70, w: 330, maxH: 730, labels: false, cols: 3, cart: true }).sc, half = 165 * cs + 26;
       g.line([220 - half, 944 - 65, 220 + half + 40, 944 - 65], { stroke: INK, lw: 8 }); g.line([220 + half + 40, 944 - 65, 470, 944 - 130], { stroke: INK, lw: 6 });
       for (j = 0; j < 2; j++) { g.save(); g.translate(220 + (j ? 1 : -1) * (half - 50), 944 - 31); g.rotate(roll); g.circle(0, 0, 30, { fill: WH, stroke: INK, lw: 6 }); g.line([-28, 0, 28, 0], { stroke: INK, lw: 4 }); g.line([0, -28, 0, 28], { stroke: INK, lw: 4 }); g.restore(); }
-      legend(g, 60, 1050, K(t, an.t2025, an.t2025 + 0.6), ST.commitsPerBox, false);
+      legend(g, 60, 1050, K(t, an.tFirst, an.tFirst + 0.6), ST.commitsPerBox, false);
       g.restore();
       g.save(); g.alpha(intro); var h = hero(g, an, t, i, u, 470, 944, 1, 1.3, 0.9); g.restore();
       vignette(g, i, u, 470 - out * 1700 + inn * 1200, 944, 1, (1 - K(out, 0.05, 0.45)) * (1 - inn), h);
@@ -316,29 +347,31 @@
         vignette(g, i, u, 1140, 944, 0.62, th * (i < N - 1 ? clamp(d / 0.4, 0, 1) : 1) * (i ? K(t - an.start[i], 0, 0.3) : 1), h); }
       e.notags = false;
       if (late > 0.01) { g.save(); g.alpha(late);
-        // monthly columns since Jan 2025: one box per unit of commits; npm packages published that month as "+N" under the axis
-        var x0 = 860, base = 900, cw = 43, uh = 20, cnt = {}, per = ST.ledgerCommitsPerBox;
-        ground(g, x0 - 16, x0 + 23 * cw + 6, base + 2);
-        for (j = 0; j < an.units.length; j++) { var un = an.units[j]; if (un.t - 0.4 > t) break; var q = K(t, un.t - 0.4, un.t), n = cnt[un.m] = (cnt[un.m] || 0) + 1;
-          A.unit(g, x0 + un.m * cw + 4, base - n * uh - (1 - q * q) * 420, cw - 8, uh - 3, un.m % 2 ? PALE : WH, 0); }
-        for (j = 0; j < F.months.length; j++) {
-          if (j % 3 === 0) g.text(T('months')[+F.months[j].slice(5) - 1] + (j % 12 === 0 ? ' ' + F.months[j].slice(0, 4) : ''), x0 + j * cw + cw / 2, base + 34, { size: 24, w: 600, al: 'c', c: MUTE });
-          if (F.newPkgs[j]) g.text('+' + F.newPkgs[j], x0 + j * cw + cw / 2, base + 64, { size: 19, w: 800, al: 'c', c: ORD, a: K(e.clock, j, j + 0.6) });
-        }
+        // columns of commit boxes on ONE vertical scale: one separate column per shown year, then one per month of 2026; npm packages as "+N" under the months
+        var x0 = 870, base = 900, cw = 48, uh = 18, cnt = {}, per = ST.commitsPerBox, mk = T('months');
+        var ny = F.yearsAll.length, colX = function (c) { var x = x0, k; for (k = 1; k <= Math.min(c, ny - 1); k++) x += cw + 26 + (F.yearsAll[k].y - F.yearsAll[k - 1].y > 1 ? 40 : 0); return c < ny ? x : x + 110 + (c - ny + 1) * cw; };
+        ground(g, colX(ny) - 12, colX(ny + 10) + cw + 6, base + 2);
+        for (j = 0; j < ny; j++) g.line([colX(j) - 4, base + 2, colX(j) + cw + 4, base + 2], { stroke: INK, lw: 5 });
+        for (j = 0; j < an.units.length; j++) { var un = an.units[j]; if (un.t - 0.4 > t) break; var q = K(t, un.t - 0.4, un.t), n = cnt[un.col] = (cnt[un.col] || 0) + 1;
+          A.unit(g, colX(un.col) + 5, base - n * uh - (1 - q * q) * 420, cw - 10, uh - 3, un.col % 2 ? PALE : WH, 0); }
+        for (j = 0; j < ny; j++) { g.text(String(F.yearsAll[j].y), colX(j) + cw / 2, base + 30, { size: 22, w: 700, al: 'c', c: MUTE }); g.text(fmt(F.yearsAll[j].n), colX(j) + cw / 2, base + 54, { size: 19, w: 800, al: 'c', c: INK }); }
+        for (j = 12; j < F.months.length; j++) { var mx = colX(ny + j - 12) + cw / 2; g.text(mk[+F.months[j].slice(5) - 1].charAt(0).toUpperCase(), mx, base + 32, { size: 22, w: 600, al: 'c', c: MUTE });
+          if (F.newPkgs[j]) g.text('+' + F.newPkgs[j], mx, base + 62, { size: 19, w: 800, al: 'c', c: ORD, a: K(e.clock, j, j + 0.6) }); }
+        var ycx = (colX(0) + colX(ny - 1) + cw) / 2; g.text(T('v25.code'), ycx, base + 88, { size: 22, w: 800, al: 'c', c: ORD }); g.text(T('v25.src'), ycx, base + 111, { size: 17, w: 500, al: 'c', c: MUTE }); g.text(T('v26.permonth'), (colX(ny) + colX(ny + 10) + cw) / 2, base + 92, { size: 22, w: 700, al: 'c', c: INK });
         legend(g, 1090, 1046, 1, per, true);
         counters2(g, 1200, 140, 1);
-        achievements(g, i === 6 ? u : -1, 860, 452, 560, true);
+        achievements(g, i === 6 ? u : -1, 860, 426, 540, true);
         g.save(); g.alpha(K(late, 0.6, 1)); hero(g, an, t, i, u, 610, 944, 0.62, 0.4, 0.3); g.restore();
         g.restore();
-        if (i === 6) { g.save(); g.translate(70, 1040); A.tag(g, T('v26.spare'), 0, 0, pop(u, 8.6), { size: 27, fill: C.YEL, al: 'l' }); g.restore(); }
+        if (i === 6) { g.save(); g.translate(70, 1039); A.tag(g, T('v26.spare'), 0, 0, pop(u, 8.6), { size: 26, fill: C.YEL, al: 'l' }); g.restore(); }
       }
     }
 
     function counters2(g, x, y, a) { // compact counters for the ledger
       var m = e.clock, i = Math.min(F.months.length - 1, Math.floor(m)), f = clamp(m - i, 0, 1), mo = F.months[i];
       var val = function (arr) { return mix(arr[i], arr[i + 1], f); };
-      g.text(T('months')[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), x, y + 40, { size: 46, w: 800, c: ORD, a: a }); g.text(asOf(), x, y + 68, { size: 21, w: 500, c: MUTE, a: a });
-      var rows = [[fmt(val(F.commitsCum)), 'v26.commits'], [fmtBig(val(F.sloc)), 'v26.sloc'], [fmt(val(F.pkgs)), 'v26.pkgs'], [fmtBig(val(F.dl)), 'v26.dl']];
+      g.text(T('months')[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), x, y + 40, { size: 46, w: 800, c: ORD, a: a }); g.text(asOf(), x, y - 12, { size: 17, w: 500, c: MUTE, a: a });
+      var rows = [commitCounter(i, f), [fmtBig(val(F.sloc)), 'v26.sloc'], [fmt(val(F.pkgs)), 'v26.pkgs'], [fmtBig(val(F.dl)), 'v26.dl']];
       for (var r = 0; r < 4; r++) { var cx = x + (r % 2) * 330, cy = y + 140 + Math.floor(r / 2) * 100; g.text(rows[r][0], cx, cy, { size: 60, w: 800, tab: true, a: a }); g.text(T(rows[r][1]), cx, cy + 32, { size: 24, w: 500, c: MUTE, a: a }); }
     }
 

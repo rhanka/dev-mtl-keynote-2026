@@ -172,3 +172,30 @@ if (want('npm')) {
   save('npm.json', { collectedAt: new Date().toISOString(), note: 'downloads include mirrors, bots and CI', packages: pkgs, byMonth });
   console.log('packages', pkgs.length, 'downloads', cumD);
 }
+
+// ---------- contributions (one method for the whole commit series, 2017 .. today) ----------
+// GitHub GraphQL contributionsCollection for the login `rhanka`, one query per month (so that the 100-repository
+// cap of commitContributionsByRepository cannot truncate a month). Only repositories with isPrivate = false are
+// kept; private ones are dropped and only their monthly total is stored, without any name. This is GitHub's own
+// count of commit contributions: commits authored with an e-mail linked to the account, on the default branch
+// (or gh-pages) of non-fork repositories, other people's public repositories and organisations included.
+// Agent-written commits made under his identity are included. Run: node data/collect.mjs contrib
+if (process.argv.includes('contrib')) {
+  const q = 'query($from:DateTime!,$to:DateTime!){user(login:"rhanka"){contributionsCollection(from:$from,to:$to){totalCommitContributions restrictedContributionsCount commitContributionsByRepository(maxRepositories:100){repository{nameWithOwner isPrivate} contributions{totalCount}}}}}';
+  const byMonth = {}, privateByMonth = {}, repoYear = {}, truncated = [];
+  const now = new Date();
+  for (let y = 2017; y <= now.getUTCFullYear(); y++) for (let m = 0; m < 12; m++) {
+    const from = new Date(Date.UTC(y, m, 1)), to = new Date(Date.UTC(y, m + 1, 1) - 1000); if (from > now) break;
+    const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const r = JSON.parse(execFileSync('gh', ['api', 'graphql', '-f', 'query=' + q, '-F', 'from=' + from.toISOString(), '-F', 'to=' + to.toISOString()], { encoding: 'utf8' })).data.user.contributionsCollection;
+    const list = r.commitContributionsByRepository; if (list.length >= 100) truncated.push(key);
+    let pub = 0, priv = 0;
+    for (const e of list) { const n = e.contributions.totalCount; if (e.repository.isPrivate) { priv += n; continue; } pub += n; const yy = repoYear[y] = repoYear[y] || {}; yy[e.repository.nameWithOwner] = (yy[e.repository.nameWithOwner] || 0) + n; }
+    byMonth[key] = pub; privateByMonth[key] = priv;
+    console.log(key, pub, '(private dropped: ' + priv + ')');
+  }
+  const byYear = {}; for (const [k, v] of Object.entries(byMonth)) byYear[k.slice(0, 4)] = (byYear[k.slice(0, 4)] || 0) + v;
+  const topPublicReposByYear = {}; for (const [y, o] of Object.entries(repoYear)) topPublicReposByYear[y] = Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, commits]) => ({ name, commits }));
+  save('contrib.json', { collectedAt: new Date().toISOString(), source: 'GitHub GraphQL contributionsCollection.commitContributionsByRepository, login rhanka, public repositories only', byMonth, byYear, privateDroppedByMonth: privateByMonth, monthsAtRepositoryCap: truncated, topPublicReposByYear });
+  console.log(JSON.stringify(byYear), 'truncated', truncated);
+}
