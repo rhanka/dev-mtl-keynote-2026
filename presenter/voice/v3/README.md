@@ -1,0 +1,49 @@
+# Narration v3 — speaker's cloned voice (French): more dynamics and intonation
+
+52 chapters, same tools and text as v2 (`../v2/README.md`), other reference. Made at the owner's request to compare with
+v2: "l'objectif de la v3 c'est de meilleurs dynamismes / intonations dans la voix". The owner chooses between v2 and v3
+by ear. Synthetic voice: any public use shows the mention "voix de synthèse d'après la voix de l'orateur". Not published.
+
+## Reference
+
+Source: a public podcast interview of the speaker (video given by the owner, kept in `presenter/private/source-video/`,
+git-ignored). Audio extracted locally. The full audio track (three voices) was sent once to Mistral transcription with
+speaker diarization; nothing else of the two hosts was sent or reused. The speaker is `speaker_3` (1523 s of 2902 s):
+the hosts address him by his first name, he speaks about his own career, and his segments are close to his studio
+recording (mean cepstrum distance to his own centroid 3 to 8, to each host 17 to 35). Spot-check list for the owner:
+`presenter/private/voice/v3src/speaker-check.txt`.
+
+His passages were ranked by pitch range, energy variation and speaking rate. `private/voice/work/ref-fr-v3g.wav` (19.5 s)
+= 04:16–04:28 and 23:22–23:36 of the recording, both in the middle of a monologue; `build-ref.mjs` keeps only the runs of
+words (word timestamps), so every gap with an "euh", a false start or any other sound is dropped (8 runs, short fades,
+level -18 LUFS). Pitch range of the reference: 9.4 semitones (v2 reference: 6.2).
+Also tested: `ref-fr-v3h.wav` (40:00 area, pitch range 7.0, 4 hesitations on 5 chapters), `ref-fr-v3i.wav` (16 hesitations).
+
+## Generation
+
+`clone-v2.mjs --ref ref-fr-v3g.wav --tries 5 --timbre`, one request per chapter, one-off `ref_audio`, no tag (with
+`[pace=slow]` this reference gave more hesitations). 267 candidates for 52 chapters; 14 chapters redone for voice consistency.
+
+## Measures (same tools)
+
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| filled pauses | 136 | 3 | 7 |
+| all hesitation events | 165 | 9 | 14 |
+| sustained sounds | 119 | 6 | 1 |
+| duration | 1146 s (149 wpm) | 1058 s (161 wpm) | 924 s (185 wpm) |
+| pitch range, mean of chapters | 5.4 st | 7.4 st | 7.9 st |
+| pitch standard deviation | 2.33 st | 2.94 st | 3.16 st |
+| energy standard deviation | 5.56 dB | 5.41 dB | 5.55 dB |
+| loudness range (LRA) | 3.5 LU | 3.0 LU | 5.3 LU |
+| timbre distance to the set's median: median / max | 7.3 / 23.1 | 5.7 / 11.7 | 8.6 / 16.5 (bio/2022) |
+
+v3 has more pitch range than v2 in 30 chapters of 52 (largest gains: connaissance/roles, decision/blind, journee/talks,
+connaissance/y26). Limits: more hesitation events than v2 (14 against 9: bio/2022 3, decision/decide 2, decision/spec 2),
+the voice varies more from one chapter to the next than in v2, the microphone is the podcast's (other colour than the
+studio recording of v1 and v2), and the pace is faster. Per chapter: `measures.json`.
+
+## Not verified
+
+Nobody listened to v3 before the owner. A host's short reaction under the speaker's words cannot be excluded by the
+measures; the two passages were taken inside monologues to avoid it.
