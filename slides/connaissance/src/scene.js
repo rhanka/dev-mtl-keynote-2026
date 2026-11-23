@@ -252,7 +252,10 @@
     E.part('pAkeep', function (p) { group(p, KEEP, draw); });
     E.part('pAghost', function (p) { group(p, GONE, function (g, i) { g.width(0.5); ghost(g, i >= 10); }); });
     var agentAt = function (g) { g.width(0.5); sparkle(g, 25, -166, 8); };
-    E.part('agA', function (p) { group(p, ALL, agentAt); });
+    E.part('agA', function (p) { group(p, KEEP, agentAt); });   // kept post: a small outline star beside the person
+    // removed post: the AI badge (a ringed star, the same glyph as the AI elsewhere) sits in the empty outline:
+    // the agent takes over the work. No solid cross shape on purpose.
+    E.part('agAtake', function (p) { group(p, GONE, function (g) { g.width(0.75); circ(g, 0, -90, 15.5, 18, true); g.width(0.6); sparkle(g, 0, -90, 10.5); }); });
     E.part('agB', function (p) { group(p, ALL, agentAt); });
     function planes(p, n) { p.wob = 0.5; p.sub = 14; p.width(0.7); for (var i = 0; i < n; i++) p.at2((i - (n - 1) / 2) * 172, 0, 0, 1, plane); }
     E.part('plA', function (p) { planes(p, 4); });
@@ -321,7 +324,7 @@
     if (id === 'people') put('pB', { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 });
     if (has('scen', 'robots')) {
       put('pB', { x: GB[0], y: GB[1], z: 2 }); put('agB', { x: GB[0], y: GB[1], z: 2 });
-      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2, o: 0.5 }); put('agA', { x: GA[0], y: GA[1], z: 2 });
+      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2, o: 0.5 }); put('agA', { x: GA[0], y: GA[1], z: 2 }); put('agAtake', { x: GA[0], y: GA[1], z: 3 });
       var up = id === 'robots' ? 0 : PUP; // step 2: the aircraft move down and the robots take their place on the line, on both sides
       put('plA', { x: GA[0], y: id === 'robots' ? PLY[1] : PLY[0] + up + 29, z: 2 }); // A: one row, level with the middle of B's rows
       put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
@@ -387,7 +390,7 @@
     { k: 'p.A', sub: 'p.A.s', fix: [484, 303], cls: 'zone head' },
     { k: 'p.B', sub: 'p.B.s', fix: [1436, 303], cls: 'zone head' },
     { k: step === 1 ? 'p.step1' : 'p.step2', fix: [960, 245], cls: 'kw step' },
-    { k: 'p.legend', fix: [484, 978], cls: 'tag' }
+    { k: 'p.legend', fix: [484, 966], cls: 'tag legend' }
   ]; };
   L.scen = sc(1);
   L.robots = sc(2).concat([
