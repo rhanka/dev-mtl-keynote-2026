@@ -47,7 +47,8 @@ if (live) {
   const rb = await fetch(live + 'robots.txt').then((r) => r.text()).catch(() => ''); ok(/Disallow: \/\s*$/m.test(rb), 'robots.txt disallows everything');
   const plain = await fetch(live.replace('https://', 'http://'), { redirect: 'manual' }).catch(() => null); ok(plain && plain.status >= 301 && plain.status <= 308 && (plain.headers.get('location') || '').startsWith('https://'), 'http redirects to https (' + (plain ? plain.status : 'no answer') + ')');
 }
-for (const url of live ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
+// CHECK_HTTP_ONLY=1 (CI): the site is served over https, the file:// pass stays a local check.
+for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
   await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
