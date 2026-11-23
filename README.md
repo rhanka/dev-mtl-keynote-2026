@@ -7,7 +7,7 @@ Static, offline-capable presentation. Every slide is one self-contained HTML fil
 - `tools/build-site.mjs` builds `site/` (needs `playwright-core` and a Chromium, see the `PLAYWRIGHT_CORE` and `CHROMIUM` variables)
 - `tools/harden-site.mjs` adds the noindex and Content-Security-Policy metas to every page of `site/`
 - `tools/check-deck.mjs` end-to-end check of the player over http and file://, or of the published site with `--base <url>`
-- `review/` local review server: comments anchored on slide elements, text editing (see "Review" below)
+- `review/` the one local server: deck with narration and avatar, voices, comments, text editing (see "Local: one server")
 - `research/`, `engram/` sources and speaker data; `artifact/` earlier 3D film and factory
 
 ## Header, transitions, automatic run
@@ -41,30 +41,55 @@ Press `O` (or "Organiser", bottom right). Drag a chapter, or a whole slide by it
 The order is kept in the browser. "Copier le lien" gives a link that carries it; "Exporter" downloads `deck-data.js`:
 replace `deck/deck-data.js` with it and publish to make it the default for everyone.
 
-## Review: comment on a slide, edit a text (local)
+## Local: one server
 
-`npm run review` (comments) or `npm run review:edit` (comments + text editing), then open http://127.0.0.1:8790/ .
-The first run installs `review/`'s own dependencies and builds `site/` if it is missing. Loopback only; `PORT` changes the port.
+`npm run local` (same as `npm run review:edit`), then open **http://127.0.0.1:8790/** . It is the only local server to
+run: one URL, one comment store. `npm run review` is the same without text editing. Loopback only.
 
-- Two icon buttons in the deck header, left of the language switch (speech bubble, pencil): they take 46 px of the
-  1920 px header, so the sections keep their density; the mode on shows its name in a bar at the bottom.
+What it serves, all at request time on top of `site/` (the same build as the online one, never modified by it):
+
+| | |
+|---|---|
+| `/` | the full deck: slides from `slides/<id>/dist/`, the presenter with the chosen private narration, the cinematic mode, comments and text editing |
+| `/?avatar=<name>` | avatar of the cinematic mode (`Ctrl+Shift+X`): `v1`, `real`, `real-v3`, `toon`, `toon-hoodie`, ... or `none`. The names are the files `presenter/private/avatar/web/avatar-<name>.js`, read at every request: a new file is available at once. Default: the latest realistic one (`real-v3` over `real`) |
+| `/?set=v1\|v2\|v3` | the deck with another voice set of the comparator instead of the chosen one |
+| `/#voice=en&subs=en` | the presenter's own options (narration language, subtitles, `auto=0`, ...), see `presenter/README.md` |
+| `/voix/` (or `/voices/`) | the voice comparator (`presenter/preview-voices/`, built by `presenter/tools/preview-voices.mjs`): every chapter, one player per set |
+| `/local/` | every switch above as links, and the comment files |
+
+- **Narration**: `presenter/voice/selected.json` names the set per language (v3 today). The presenter is built with it by
+  `presenter/tools/build.mjs --audio private` into `presenter/private/local/` (git-ignored) at start, and again only when
+  the script, the presenter sources, the choice or the takes changed (about 40 s). `LOCAL_PRESENTER=0` leaves it out.
+- **Single instance**: `review/.server.json` (git-ignored) holds the pid and the URL. A second launch prints the running
+  URL and exits; a lock left by a process that is gone is removed. `PORT` moves the server; a port taken by another
+  program is an error, never a second copy on the next port.
+- **Comments** are stored in `review/comments/<slide>.json` and nowhere else.
+- The first run installs `review/`'s own dependencies and builds `site/` if it is missing (`REVIEW_BUILD=1` rebuilds it).
+- The recording studio (`presenter/recorder/recorder.mjs`, port 8765) writes takes and is not part of it: start it only to record.
+
+### Comment on a slide, edit a text
+
+One icon in the deck header, right of the language switch (a speech bubble, in the header's own margin: the sections keep
+their density). It opens a menu: **Commenter** (`C`), **Modifier un texte** (`E`), the mode that is on ticked, and a
+link to `/local/`. Choosing a mode pauses the talk; playing again leaves the mode.
+
 - **Commenter** (bubble, or `C`): the deck pauses; click any element of the slide, or drag a rectangle (a click on
   the picture itself, canvas or background, makes a small box around the point), write, `Ctrl+Enter`. Markers come back on
   that view at every visit; the panel on the right lists the threads of the view (reply, edit, delete, close / reopen),
   "Tous les commentaires" lists the threads of the whole deck and jumps to them. Arrows and the header still navigate.
-- **Éditer** (pencil, or `E`; only with `EDIT=1`, never with the presenter): click a text; the panel shows the source string(s) it
+- **Modifier un texte** (`E`; only with `npm run local` / `EDIT=1`): click a text; the panel shows the source string(s) it
   comes from (`slides/<id>/data/*.json` or a string literal of `slides/<id>/src/**/*.js`), or search one; change it, look
   at the exact source line before / after, confirm. Only then the file is written (that string only), the slide rebuilt
   (`tools/build.mjs`, plus `--variant <x>` when the deck ships a variant) and reloaded on the same view. A build that fails
   restores the file. The result is a plain `git diff` to review and commit. The labels of the deck header come from the site
   catalog: `npm run build` refreshes them.
 - UI in French or English, following the deck's language switch. `Esc` or "Quitter" leaves the mode (the deck stays paused).
-- Check: with `npm run review:edit` running, `PLAYWRIGHT_CORE=<path> node review/e2e.mjs` (headless; screenshots in `review/shots/`).
+- Check: with `npm run local` running, `PLAYWRIGHT_CORE=<path> node review/e2e.mjs` (headless; screenshots in `review/shots/`).
 
 How it is made:
 
-- `review/server.mjs` serves `site/` and injects the review script into `index.html` on the fly; slides are served from
-  `slides/<id>/dist/`. Nothing in `deck/`, `tools/` or `site/` knows about it: the published site holds no byte of it.
+- `review/server.mjs` serves `site/` and injects the local modules (presenter, avatar, review script) into `index.html`
+  on the fly. Nothing in `deck/`, `tools/` or `site/` knows about it: the published site holds no byte of it.
 - Contract: `@sentropic/comments` 0.3.3 (npm). A thread is a set of `Comment` rows anchored on
   `CommentTarget { kind: 'artifact', id: '<slide>:<view>', sectionKey }`, state `open | closed`. The HTTP API under
   `/__review/api` is the package's own `createArtifactCommentsRouter` (`@sentropic/comments/artifact-hono`).

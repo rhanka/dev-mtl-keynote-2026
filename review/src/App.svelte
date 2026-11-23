@@ -33,7 +33,8 @@
   const L = $derived(UI[lang]);
   const target = $derived({ kind: 'artifact', id: slide + ':' + view });
   const version = $derived(versions[slide] || 'dev');
-  const canEdit = cfg.edit && !window.Presenter;
+  const canEdit = !!cfg.edit;
+  let menuOpen = $state(false), menuAt = $state({ right: 8, top: 90, k: 1 }), menuEl = $state(), menuBtn = null, quiet = 0; // quiet: the presenter needs a moment to stop after a mode is chosen
   const openCount = $derived(deckThreads.filter((t) => t.status === 'open').length);
   const movedHere = $derived(Object.values(moved).filter((h) => h === 'rect').length);
 
@@ -41,7 +42,8 @@
   function frameOf() { return document.querySelector('#view iframe.on'); }
   function sync() {
     const s = Deck.state(); slide = s.slide || ''; view = s.view == null ? '' : String(s.view);
-    playing = document.body.classList.contains('pz-play'); if (playing && mode !== 'off') setMode('off');
+    // The presenter playing again (its own button, Space) ends the mode: nothing is commented or edited over a running talk.
+    playing = document.body.classList.contains('pz-play'); if (playing && mode !== 'off' && performance.now() > quiet) setMode('off');
     let st = null; try { const f = frameOf(), d = f && f.contentDocument; st = d && d.readyState !== 'loading' ? d.querySelector('.ss-stage') : null; } catch (e) { st = null; }
     if (st !== stage) stage = st;
   }
@@ -51,43 +53,44 @@
     if (pending) pending = null;
     mode = m; hover = band = editPick = null; activeThread = null; listOpen = false; error = '';
     document.body.classList.toggle('rv-on', m !== 'off'); document.body.dataset.rv = m;
-    if (m !== 'off') { try { Deck.pause(); } catch (e) { /* no slide yet */ } if (m === 'comment') panelOpen = true; }
-  }
-  // The deck sizes its header by measuring a clone of it (deck.js fit()) and caches the answer: the toggles are added after
-  // its first measure, so the same measure is run once more here (read-only on the deck: only the density level is set).
-  function refit() {
-    const hd = document.getElementById('hd'), c = hd.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
-    c.classList.add('meas'); c.setAttribute('aria-hidden', 'true'); document.getElementById('stage').appendChild(c);
-    const n = c.querySelector('.hd-nav'); let lv = 0; for (; lv < 8; lv++) { c.dataset.lv = lv; if (n.scrollWidth <= n.clientWidth + 1) break; }
-    c.remove(); hd.dataset.lv = lv;
+    menuOpen = false;
+    if (m !== 'off') { quiet = performance.now() + 1500; try { Deck.pause(); } catch (e) { /* no slide yet */ } if (m === 'comment') panelOpen = true; }
   }
   async function loadConfig() { try { const c = await (await fetch(api + '/config')).json(); versions = c.versions || {}; } catch (e) { /* server gone */ } }
   async function loadDeckThreads() { try { deckThreads = (await (await fetch(api + '/deck/threads')).json()).items || []; } catch (e) { deckThreads = []; } }
 
   onMount(() => {
-    // The two toggles sit in the deck header, before the language switch.
-    const box = document.createElement('div'); box.className = 'hd-rv';
-    const ICON = { comment: 'M4 5h16v11H9l-5 4z', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4' };
-    const mk = (m) => { const b = document.createElement('button'); b.className = 'rv-tg'; b.dataset.m = m; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[m] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="rv-l"></span>'; b.addEventListener('click', () => { setMode(m); b.blur(); }); box.appendChild(b); return b; };
-    const bc = mk('comment'), be = canEdit ? mk('edit') : null; const lbl = bc.querySelector('.rv-l'), cnt = document.createElement('i'); cnt.className = 'rv-n'; bc.append(cnt);
-    document.getElementById('hd').insertBefore(box, document.getElementById('lang')); refit(); setTimeout(refit, 600);
+    // One icon in the deck header, in the free strip right of the language switch (the header's own padding: it takes no
+    // room from the sections), same box as the header's other icons (.tl: 40 x 40, 24 px drawing). It opens a small menu:
+    // Commenter (C) / Modifier un texte (E, with EDIT=1), the mode that is on ticked, and the page of the local switches.
+    const hd = document.getElementById('hd'), box = document.createElement('div'); box.className = 'hd-rv';
+    box.innerHTML = '<button class="tl rv-tg" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><i class="rv-n"></i></button>';
+    const bt = box.firstChild, cnt = bt.querySelector('.rv-n');
+    // The menu itself is drawn by this module (below), over the panels: the header lives inside the deck's stage layer.
+    bt.addEventListener('click', () => { const r = bt.getBoundingClientRect(); menuAt = { right: Math.max(8, window.innerWidth - r.right), top: r.bottom + 6, k: r.height / 40 }; menuOpen = !menuOpen; if (menuOpen) tick().then(() => { const f = menuEl && menuEl.querySelector('.on, .rv-mi'); if (f) f.focus(); }); });
+    box.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); }); // not the deck's play / pause
+    const away = (e) => { if (menuOpen && !box.contains(e.target) && !(menuEl && menuEl.contains(e.target))) menuOpen = false; };
+    const blur = () => { menuOpen = false; };
+    document.addEventListener('pointerdown', away, true); window.addEventListener('blur', blur); window.addEventListener('resize', blur);
+    hd.appendChild(box);
     const paint = $effect.root(() => { $effect(() => {
-      lbl.textContent = L.comment; bc.title = L.commentTip; bc.setAttribute('aria-label', L.comment); bc.setAttribute('aria-pressed', String(mode === 'comment')); bc.classList.toggle('on', mode === 'comment');
-      cnt.textContent = openCount; cnt.style.visibility = openCount ? '' : 'hidden';
-      if (be) { be.querySelector('.rv-l').textContent = L.edit; be.title = L.editTip; be.setAttribute('aria-label', L.edit); be.setAttribute('aria-pressed', String(mode === 'edit')); be.classList.toggle('on', mode === 'edit'); }
+      bt.title = L.menuTip; bt.setAttribute('aria-label', L.menuTip); bt.classList.toggle('on', mode !== 'off'); bt.dataset.mode = mode; bt.setAttribute('aria-expanded', String(menuOpen));
+      cnt.textContent = openCount; cnt.hidden = !openCount;
     }); });
+    menuBtn = bt;
     const off = Deck.on((ev) => { if (ev.type === 'lang') lang = ev.lang === 'en' ? 'en' : 'fr'; sync(); });
     const poll = setInterval(sync, 350);
     const key = (e) => { // C / E toggle the modes, Escape leaves (outside the review UI, which keeps its own keys)
-      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || playing) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === 'c' || e.key === 'C') { setMode('comment'); e.preventDefault(); e.stopImmediatePropagation(); }
       else if ((e.key === 'e' || e.key === 'E') && canEdit) { setMode('edit'); e.preventDefault(); e.stopImmediatePropagation(); }
+      else if (e.key === 'Escape' && menuOpen) { menuOpen = false; }
       else if (e.key === 'Escape' && mode !== 'off' && !pending) { setMode('off'); }
     };
     window.addEventListener('keydown', key, true);
     const loc = localize(rootEl, () => lang); const relang = $effect.root(() => { $effect(() => { void lang; loc.refresh(); }); });
     sync(); loadConfig(); loadDeckThreads();
-    return () => { off(); clearInterval(poll); window.removeEventListener('keydown', key, true); paint(); relang(); loc.stop(); box.remove(); };
+    return () => { off(); clearInterval(poll); window.removeEventListener('keydown', key, true); paint(); relang(); loc.stop(); document.removeEventListener('pointerdown', away, true); window.removeEventListener('blur', blur); window.removeEventListener('resize', blur); box.remove(); };
   });
 
   // ---------- comments of the view on screen ----------
@@ -155,9 +158,18 @@
 </script>
 
 <div class="rv" bind:this={rootEl} data-mode={mode}>
+  {#if menuOpen}
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
+    <div class="rv-menu" role="menu" aria-label={L.menuTip} bind:this={menuEl} style={`right:${menuAt.right}px;top:${menuAt.top}px;transform:scale(${menuAt.k})`}
+      onkeydown={(e) => { const l = [...menuEl.querySelectorAll('.rv-mi')], k = l.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { l[(k + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); e.preventDefault(); } else if (e.key === 'Escape') { menuOpen = false; if (menuBtn) menuBtn.focus(); e.preventDefault(); } }}>
+      <button type="button" class="rv-mi" class:on={mode === 'comment'} role="menuitemradio" aria-checked={mode === 'comment'} data-m="comment" onclick={() => setMode('comment')}><span class="rv-ck" aria-hidden="true">{mode === 'comment' ? '✓' : ''}</span><span>{L.comment}</span><kbd>C</kbd></button>
+      {#if canEdit}<button type="button" class="rv-mi" class:on={mode === 'edit'} role="menuitemradio" aria-checked={mode === 'edit'} data-m="edit" onclick={() => setMode('edit')}><span class="rv-ck" aria-hidden="true">{mode === 'edit' ? '✓' : ''}</span><span>{L.editText}</span><kbd>E</kbd></button>{/if}
+      {#if cfg.hub}<a class="rv-mi rv-hub" role="menuitem" data-m="hub" href={cfg.hub} target="_blank" rel="noopener" onclick={() => { menuOpen = false; }}><span class="rv-ck" aria-hidden="true"></span><span>{L.hub}</span><kbd>↗</kbd></a>{/if}
+    </div>
+  {/if}
   {#if mode !== 'off'}
     <div class="rv-bar" role="status">
-      <b>{mode === 'comment' ? L.comment : L.edit}</b><span>{mode === 'comment' ? L.hintComment : L.hintEdit}</span>
+      <b>{mode === 'comment' ? L.comment : L.editText}</b><span>{mode === 'comment' ? L.hintComment : L.hintEdit}</span>
       {#if mode === 'comment'}
         <button type="button" class="rv-link" onclick={() => { listOpen = !listOpen; if (listOpen) loadDeckThreads(); }} aria-expanded={listOpen}>{L.all} · {deckThreads.length}</button>
         {#if !panelOpen}<button type="button" class="rv-link" onclick={() => { panelOpen = true; }}>{L.panel}</button>{/if}
@@ -205,14 +217,21 @@
 
 <style>
   :global(body.rv-on #shield) { display: none !important; }
-  /* The two toggles: icons, stacked, 46 px of the 1920 px header in all (labels are the tooltips and the bar below). */
-  :global(.hd-rv) { flex: none; display: flex; flex-direction: column; gap: 4px; margin-left: -28px; }
-  :global(body.pz-play .hd-rv) { display: none; }
-  :global(.hd .rv-tg) { position: relative; display: grid; place-items: center; width: 34px; height: 30px; border: 2px solid var(--navy, #0b0d32); border-radius: 8px; color: var(--navy, #0b0d32); }
-  :global(.hd .rv-tg svg) { width: 18px; height: 18px; }
-  :global(.hd .rv-tg .rv-l) { display: none; }
-  :global(.hd .rv-tg.on) { background: var(--orange, #ff6a00); border-color: var(--orange, #ff6a00); color: #fff; }
-  :global(.hd .rv-tg .rv-n) { position: absolute; right: -10px; top: -8px; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 3px; border-radius: 9px; background: var(--navy, #0b0d32); color: #fff; text-align: center; }
+  /* The presenter's own controls (toolbar, "Reprendre") leave the bottom of the window to the bar of the mode. */
+  :global(body.rv-on #pz-bar), :global(body.rv-on #pz-resume) { display: none !important; }
+  /* The one icon of the header: in the header's right padding (56 px, 24 px at the densest level), out of the flow. */
+  :global(.hd-rv) { position: absolute; right: 8px; top: 0; height: 100%; display: flex; align-items: center; }
+  :global(.hd[data-lv="8"] .hd-rv) { right: 0; } :global(.hd[data-lv="8"] .rv-tg) { width: 24px; }
+  :global(.hd .rv-tg) { position: relative; }
+  :global(.hd .rv-tg.on) { opacity: 1; background: var(--orange, #ff6a00); color: #fff; }
+  :global(.hd .rv-tg .rv-n) { position: absolute; right: -2px; top: -2px; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; background: var(--navy, #0b0d32); color: #fff; text-align: center; }
+  :global(.hd .rv-tg .rv-n[hidden]) { display: none; }
+  .rv-menu { position: fixed; z-index: 60; transform-origin: 100% 0; min-width: 280px; padding: 8px; display: flex; flex-direction: column; background: #fff; border: 1px solid #d5dae3; border-radius: 12px; box-shadow: 0 12px 32px -8px rgb(1 5 94 / 0.28), 0 2px 6px rgb(0 0 0 / 0.08); }
+  .rv-mi { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; font-size: 17px; line-height: 28px; font-weight: 500; color: #01055e; padding: 8px 14px; border-radius: 8px; }
+  .rv-mi:hover, .rv-mi:focus-visible { background: #eef0fb; color: #e8702a; } .rv-mi.on { font-weight: 650; }
+  .rv-ck { color: #e8702a; font-weight: 700; }
+  .rv-mi kbd { font: 600 12px ui-monospace, monospace; color: #6b7280; border: 1px solid #d5dae3; border-radius: 4px; padding: 0 6px; line-height: 20px; }
+  .rv-hub { margin-top: 4px; border-top: 1px solid #d5dae3; border-radius: 0 0 8px 8px; font-size: 15px; color: #4a4f8f; }
   .rv { font-family: "Inter Variable", system-ui, sans-serif; font-size: 14px; color: #14141a; }
   .rv-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; max-width: min(1100px, calc(100vw - 420px)); padding: 8px 14px; border-radius: 10px; background: #14141af2; color: #fff; box-shadow: 0 4px 18px #0005; }
   .rv-bar b { color: #ffc21a; } .rv-bar em { flex-basis: 100%; text-align: center; font-style: normal; font-size: 12px; color: #ffd98a; } .rv-bar em.rv-err { color: #ffb4a8; }

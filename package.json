@@ -8,7 +8,8 @@
     "check:live": "node tools/check-deck.mjs --base https://dev-mtl-keynote-2026.sent-tech.ca/",
     "deploy": "gh workflow run pages.yml --ref main",
     "review": "node review/run.mjs",
-    "review:edit": "EDIT=1 node review/run.mjs"
+    "review:edit": "EDIT=1 node review/run.mjs",
+    "local": "EDIT=1 node review/run.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.63.0"
