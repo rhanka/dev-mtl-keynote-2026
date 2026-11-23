@@ -73,11 +73,11 @@
   var LP = [[415, 548], [415, 600], [415, 652]], LA = [[745, 552], [795, 552], [845, 552]], LD = [[745, 650], [795, 650], [845, 650]];
 
   // ---------- people / scenarios geometry ----------
-  var PS = 0.9, SP = 68, ROW2 = 155;            // person scale, spacing, second row offset
-  var GA = [484, 1215], GB = [1436, 1215], GC = [960, 1085]; // group origin = first-row feet line, centre x
+  var PS = 0.9, SP = 72, ROW2 = 170;            // person scale, spacing, second row offset
+  var GA = [484, 1225], GB = [1436, 1225], GC = [960, 1085]; // group origin = first-row feet line, centre x
   var slot = function (i) { return [(i % 10 - 4.5) * SP, i < 10 ? 0 : ROW2]; };
-  var KEEP = [4, 15];                            // the two positions kept in scenario A (one white, one blue collar)
-  var PLY = [1570, 1632, 1694], RBY = 1522;
+  var KEEP = [0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16]; // scenario A, step 1: 5 of 10 white collars and 7 of 10 blue collars stay
+  var PLY = [1568, 1626, 1684], RBY = 1530, NRB = 6, RSP = 84, PUP = -116;
 
   // ============================ drawing helpers ============================
   function origin(p, o) { p.m.multiply(new THREE.Matrix4().makeTranslation(-o[0], -o[1], 0)); }
@@ -103,34 +103,42 @@
   var P2 = function (a) { return a.map(function (q) { return V(q[0], q[1]); }); };
 
   // ---- people: local origin at the feet, 150 high before scaling; drawn facing us ----
+  // Layers: each later element sits a little closer to the viewer, so its white fill hides what is behind it
+  // and every outline stays whole (legs < arms < torso < head < helmet / tool).
+  function Z(p, z, fn) { p.stack.push(p.m.clone()); p.m.multiply(new THREE.Matrix4().makeTranslation(0, 0, z)); fn(); p.m = p.stack.pop(); }
   function legs(p, jeans) {
     [-1, 1].forEach(function (s) {
-      p.poly(P2([[s * 20, -60], [s * 1, -60], [s * 3, -5], [s * 17, -5]]));
-      p.poly(P2(jeans ? [[s * 19, -7], [s * 1, -7], [s * 0, 0], [s * 24, 0], [s * 23, -4]] : [[s * 18, -5], [s * 2, -5], [s * 1, 0], [s * 23, 0]]));
+      p.poly(P2([[s * 20, -62], [s * 1, -62], [s * 3, -5], [s * 17, -5]]));
+      Z(p, 0.6, function () { p.poly(P2(jeans ? [[s * 19, -7], [s * 1, -7], [s * 0, 0], [s * 24, 0], [s * 23, -4]] : [[s * 18, -5], [s * 2, -5], [s * 1, 0], [s * 23, 0]])); });
     });
     if (jeans) { var w = p.w; p.width(w * 0.55);
-      [-1, 1].forEach(function (s) { p.line(P2([[s * 18, -58], [s * 14, -50], [s * 8, -48]])); p.line(P2([[s * 15.5, -46], [s * 14, -9]])); p.line(P2([[s * 3.2, -13], [s * 16.6, -13]])); });
-      p.line(P2([[0, -60], [0, -46]])); p.width(w); }
+      [-1, 1].forEach(function (s) { p.line(P2([[s * 18, -56], [s * 14, -50], [s * 8, -48]])); p.line(P2([[s * 15.5, -46], [s * 14, -9]])); p.line(P2([[s * 3.2, -13], [s * 16.6, -13]])); });
+      p.width(w); }
   }
+  function arm(p, s) { p.poly(P2([[s * 22, -116], [s * 32, -110], [s * 31, -66], [s * 23.5, -66]])); Z(p, 0.6, function () { circ(p, s * 27.5, -61, 4.4, 10, true); }); }
   function whiteCollar(p) {
     legs(p, false);
-    [-1, 1].forEach(function (s) { p.poly(P2([[s * 23, -115], [s * 32, -109], [s * 31, -64], [s * 24, -64]])); circ(p, s * 27.5, -59, 4.2, 8, true); });
-    p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
-    var w = p.w; p.width(w * 0.6); p.line(P2([[-9, -117], [0, -98], [9, -117]])); p.line(P2([[0, -98], [0, -60]]));
-    p.width(w * 2.6); p.seg(V(0, -108), V(0, -84)); p.width(w * 1.5); p.line(P2([[-2.4, -111], [2.4, -111]])); p.width(w); // the tie
-    circ(p, 0, -134, 13, 14, true);
+    Z(p, 1.5, function () { arm(p, -1); arm(p, 1); });
+    Z(p, 3, function () {
+      p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
+      var w = p.w; p.width(w * 0.6); p.line(P2([[-9, -116], [0, -99], [9, -116]])); p.line(P2([[0, -99], [0, -60]]));
+      p.width(w * 2.6); p.seg(V(0, -108), V(0, -84)); p.width(w * 1.5); p.line(P2([[-2.4, -111], [2.4, -111]])); p.width(w); // the tie
+    });
+    Z(p, 4.5, function () { circ(p, 0, -134, 13, 16, true); });
   }
   function blueCollar(p) {
     legs(p, true);
-    p.poly(P2([[-23, -115], [-33, -108], [-31, -64], [-24, -64]])); circ(p, -27.5, -59, 4.2, 8, true);
-    var w = p.w; // right arm raised a little, holding a torque wrench
-    p.width(w * 2.1); p.line(P2([[31, -62], [41, -106]])); p.width(w); circ(p, 42.5, -112, 7, 10, true); p.width(w * 0.6); circ(p, 42.5, -112, 2.6, 6); p.width(w);
-    p.poly(P2([[23, -115], [34, -106], [35, -66], [27, -64]])); circ(p, 31, -60, 4.4, 8, true);
-    p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
-    p.width(w * 0.6); p.line(P2([[-21.6, -92], [21.6, -92]])); p.line(P2([[-21, -84], [21, -84]])); p.line(P2([[-7, -117], [0, -110], [7, -117]])); p.width(w);
-    circ(p, 0, -132, 13, 14, true);
-    var dome = []; for (var i = 0; i <= 10; i++) { var t = Math.PI * (1 - i / 10); dome.push([Math.cos(t) * 15.5, -136 - Math.sin(t) * 17]); }
-    p.poly(P2(dome), { stroke: false }); p.line(P2(dome)); p.width(w * 1.5); p.line(P2([[-20, -136], [20, -136]])); p.width(w * 0.6); p.line(P2([[0, -153], [0, -137]])); p.width(w);
+    Z(p, 1.5, function () { arm(p, -1); arm(p, 1); });
+    Z(p, 3, function () {
+      p.poly(P2([[-24, -117], [24, -117], [20.5, -58], [-20.5, -58]]));
+      var w = p.w; p.width(w * 0.6); p.line(P2([[-21.6, -92], [21.6, -92]])); p.line(P2([[-21, -84], [21, -84]])); p.line(P2([[-7, -116], [0, -110], [7, -116]])); p.width(w);
+    });
+    Z(p, 4.5, function () { circ(p, 0, -132, 13, 16, true); });
+    Z(p, 6, function () { // helmet, and the torque wrench held upright against the shoulder (inside the person's own width)
+      var w = p.w, dome = []; for (var i = 0; i <= 10; i++) { var t = Math.PI * (1 - i / 10); dome.push([Math.cos(t) * 15.5, -136 - Math.sin(t) * 16]); }
+      p.poly(P2(dome), { stroke: false }); p.line(P2(dome)); p.width(w * 1.5); p.line(P2([[-19, -136], [19, -136]])); p.width(w);
+      p.width(w * 2.1); p.line(P2([[28, -58], [29.5, -103]])); p.width(w); circ(p, 29.7, -109, 6, 10, true); p.width(w * 0.6); circ(p, 29.7, -109, 2.3, 6); p.width(w);
+    });
   }
   function ghost(p, blue) { // the same silhouette in dashes: an absence, drawn with the same care
     p.noFill = true;
@@ -143,10 +151,12 @@
     [-1, 1].forEach(function (s) { rect(p, s * 16, -52, s * 4, -6); p.poly(P2([[s * 19, -6], [s * 2, -6], [s * 2, 0], [s * 22, 0]])); });
     [-1, 1].forEach(function (s) { p.line(P2([[s * 22, -98], [s * 31, -78], [s * 28, -56]])); circ(p, s * 22, -98, 4.5, 8, true); circ(p, s * 31, -78, 3.6, 8, true);
       p.line(P2([[s * 24, -56], [s * 25, -49]])); p.line(P2([[s * 32, -56], [s * 31, -49]])); p.line(P2([[s * 24, -56], [s * 32, -56]])); });
-    rrect(p, -19, -106, 19, -52, 4); rect(p, -5, -112, 5, -106);
-    rrect(p, -13, -134, 13, -112, 3); var w = p.w; p.width(w * 0.6); p.line(P2([[-8, -124], [8, -124]])); circ(p, -5, -124, 1.6, 6); circ(p, 5, -124, 1.6, 6);
-    p.width(w); p.line(P2([[0, -134], [0, -144]])); circ(p, 0, -147, 3, 8, true);
-    p.width(w * 0.8); sparkle(p, 0, -80, 10); p.width(w);
+    Z(p, 2, function () {
+      rrect(p, -19, -106, 19, -52, 4); rect(p, -5, -112, 5, -106);
+      rrect(p, -13, -134, 13, -112, 3); var w = p.w; p.width(w * 0.6); p.line(P2([[-8, -124], [8, -124]])); circ(p, -5, -124, 1.6, 6); circ(p, 5, -124, 1.6, 6);
+      p.width(w); p.line(P2([[0, -134], [0, -144]])); circ(p, 0, -147, 3, 8, true);
+      p.width(w * 0.8); sparkle(p, 0, -80, 10); p.width(w);
+    });
   }
   function plane(p) { // side view, nose to the right, about 150 x 56
     p.poly(P2([[-12, 3], [-36, 25], [-22, 25], [16, 3]]));                                           // wing
@@ -241,14 +251,14 @@
     E.part('pB', function (p) { group(p, ALL, draw); });
     E.part('pAkeep', function (p) { group(p, KEEP, draw); });
     E.part('pAghost', function (p) { group(p, GONE, function (g, i) { g.width(0.5); ghost(g, i >= 10); }); });
-    var agentAt = function (g) { g.width(0.55); sparkle(g, 19, -150, 9); };
-    E.part('agA', function (p) { group(p, GONE, agentAt); });
+    var agentAt = function (g) { g.width(0.5); sparkle(g, 25, -166, 8); };
+    E.part('agA', function (p) { group(p, ALL, agentAt); });
     E.part('agB', function (p) { group(p, ALL, agentAt); });
     function planes(p, n) { p.wob = 0.5; p.sub = 14; p.width(0.7); for (var i = 0; i < n; i++) p.at2((i - (n - 1) / 2) * 172, 0, 0, 1, plane); }
     E.part('plA', function (p) { planes(p, 4); });
     ['plB1', 'plB2', 'plB3'].forEach(function (id) { E.part(id, function (p) { planes(p, 4); }); });
-    E.part('rbB', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.72); for (var i = 0; i < 8; i++) p.at2((i - 3.5) * 78, 0, 0, 0.8, robot); });
-    E.part('divider', function (p) { big(p); p.width(0.6); dashed(p, [[960, 1035], [960, 1730]], false, 12, 10); }, { bg: true });
+    ['rbA', 'rbB'].forEach(function (id) { E.part(id, function (p) { p.wob = 0.5; p.sub = 14; p.width(0.72); for (var i = 0; i < NRB; i++) p.at2((i - (NRB - 1) / 2) * RSP, 0, 0, 0.8, robot); }); }); // same drawing on both sides
+    E.part('divider', function (p) { big(p); p.width(0.6); dashed(p, [[960, 1052], [960, 1712]], false, 12, 10); }, { bg: true });
 
     // ---- ontology ----
     E.part('onto', function (p) { origin(p, OO); p.width(0.7);
@@ -311,11 +321,12 @@
     if (id === 'people') put('pB', { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 });
     if (has('scen', 'robots')) {
       put('pB', { x: GB[0], y: GB[1], z: 2 }); put('agB', { x: GB[0], y: GB[1], z: 2 });
-      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2 }); put('agA', { x: GA[0], y: GA[1], z: 2 });
-      var up = id === 'robots' ? 0 : -110; // the aircraft move down when the robots take their place on the line
-      put('plA', { x: GA[0], y: PLY[0] + up, z: 2 }); put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
+      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2, o: 0.5 }); put('agA', { x: GA[0], y: GA[1], z: 2 });
+      var up = id === 'robots' ? 0 : PUP; // step 2: the aircraft move down and the robots take their place on the line, on both sides
+      put('plA', { x: GA[0], y: id === 'robots' ? PLY[1] : PLY[0] + up + 29, z: 2 }); // A: one row, level with the middle of B's rows
+      put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
       put('divider');
-      if (id === 'robots') { put('rbB', { x: GB[0], y: RBY, z: 2 }); put('plB3', { x: GB[0], y: PLY[2], z: 2 }); }
+      if (id === 'robots') { put('rbA', { x: GA[0], y: RBY, z: 2 }); put('rbB', { x: GB[0], y: RBY, z: 2 }); put('plB3', { x: GB[0], y: PLY[2], z: 2 }); }
     }
     if (has('onto', 'roles')) put('onto', { z: 2 });
     if (id === 'layers') { put('onto', { s: 0.6, z: 2 }); ['layerP', 'layerA', 'layerD', 'layerL'].forEach(function (k) { put(k, { z: 2 }); }); }
@@ -372,15 +383,17 @@
     { k: 'p.blue', at: [GC[0] - 5 * SP * 1.25 - 10, GC[1] - 30 + ROW2 * 1.25 - 80], d: [-40, 0], cls: 'name' },
     { k: 'l.proc', at: [1335, 600], cls: 'zone' }
   ];
-  var sc = function (up) { return [
-    { k: 'p.A', sub: 'p.A.s', fix: [484, 300], cls: 'zone head' },
-    { k: 'p.B', sub: 'p.B.s', fix: [1436, 300], cls: 'zone head' },
-    { k: 'p.agent', at: [GA[0] - 60, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.gone', pre: '┄┄ ', at: [GA[0] + 190, GA[1] + ROW2 + 34], cls: 'tag' },
-    { k: 'p.out', at: [GA[0] - 275, PLY[0] + up - 46], cls: 'tag' }
+  var sc = function (step) { return [
+    { k: 'p.A', sub: 'p.A.s', fix: [484, 303], cls: 'zone head' },
+    { k: 'p.B', sub: 'p.B.s', fix: [1436, 303], cls: 'zone head' },
+    { k: step === 1 ? 'p.step1' : 'p.step2', fix: [960, 245], cls: 'kw step' },
+    { k: 'p.legend', fix: [484, 978], cls: 'tag' }
   ]; };
-  L.scen = sc(-110);
-  L.robots = sc(0).concat([{ k: 'p.robots', sub: 'p.robots.s', at: [GB[0] - 3.5 * 78 - 26, RBY - 60], d: [-40, 0], cls: 'kw' }]);
+  L.scen = sc(1);
+  L.robots = sc(2).concat([
+    { k: 'p.robots', at: [GA[0] + (NRB - 1) / 2 * RSP + 34, RBY - 56], d: [30, 0], cls: 'rob left' },
+    { k: 'p.robots', at: [GB[0] - (NRB - 1) / 2 * RSP - 34, RBY - 56], d: [-30, 0], cls: 'rob right' }
+  ]);
   L.onto = [
     { k: 'o.aircraft', at: [600, 598], d: [0, -52], cls: 'name', noline: true }, { k: 'o.section', at: [512, 556], d: [-10, -46], cls: 'name', noline: true },
     { k: 'o.assembly', at: [452, 612], d: [-40, 0], cls: 'name', noline: true }, { k: 'o.part', at: [520, 668], d: [-20, 46], cls: 'name', noline: true },
