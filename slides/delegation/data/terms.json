@@ -44,8 +44,8 @@
       "fr": "Piloter"
     },
     "view.graph": {
-      "en": "The architecture is a graph",
-      "fr": "L'architecture est un graphe"
+      "en": "Software development as a graph",
+      "fr": "L'activité de développement comme graphe"
     },
     "view.two": {
       "en": "Two contributions",
@@ -64,8 +64,8 @@
       "fr": "Gestion organisée, gain réel"
     },
     "g.title": {
-      "en": "The architecture is a graph",
-      "fr": "L'architecture est un graphe"
+      "en": "Software development as a graph",
+      "fr": "L'activité de développement comme graphe"
     },
     "g.sub": {
       "en": "entities and typed relations",

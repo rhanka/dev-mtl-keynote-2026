@@ -137,7 +137,7 @@
     var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]);
     pos.textContent = (n < 0 ? '·' : n + 1) + ' / ' + on.length; $('pos').title = i < 0 ? '' : lab(items[i]);
     Array.prototype.forEach.call(panel.querySelectorAll('.it'), function (e) { e.classList.toggle('cur', +e.dataset.i === i); });
-    drawHeader(); emitNav(); progress();
+    drawHeader(); emitNav(); progress(); wipAt();
   }
 
   // ---------- transition between two slides ----------
@@ -227,6 +227,7 @@
   // A slide cut in two by the organiser shows twice in the header: the second part says so.
   function suffix(n) { return n < 2 ? '' : ' (' + (lang === 'en' ? 'cont.' : 'suite') + (n > 2 ? ' ' + (n - 1) : '') + ')'; }
   function entries(s) { // the header entries of a slide, as its own header lists them (catalog), else one per chapter
+    var t = (D.slides[s] || {}).tabs; if (t) { var o = {}; return { list: t.map(function (x, i) { x.views.forEach(function (v) { o[v] = i; }); return { label: tx(x), title: x.views.map(function (v) { return lab({ s: s, v: v }); }).join(' / ') }; }), of: o }; }
     var c = CAT[s]; if (c.nav && c.navOf) return { list: c.nav.map(function (n) { return { label: n[lang] || n.fr || n.en, title: n['t' + lang] || '' }; }), of: c.navOf };
     var of = {}; return { list: c.views.map(function (v, i) { of[v] = i; var l = lab({ s: s, v: v }); return { label: l.split(' · ')[0].slice(0, 22), title: l }; }), of: of };
   }
@@ -510,6 +511,17 @@
   var hintT; window.addEventListener('mousemove', function () { document.body.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(function () { document.body.classList.remove('hint'); }, 1800); });
   document.body.classList.add('hint'); setTimeout(function () { document.body.classList.remove('hint'); }, 4000);
 
+
+  // Work-in-progress badge of the online draft, turned on by the build flag WIP=1 (tools/build-site.mjs): a construction sign
+  // with a worker, on the left of the stage where it hides the least (deck-data.js `wip: 'top' | 'mid' | 'bottom'` per slide),
+  // never while the presenter plays. Remove the flag to remove it.
+  var wipEl = null;
+  if (window.DECK_WIP) {
+    wipEl = document.createElement('div'); wipEl.id = 'wip'; wipEl.setAttribute('role', 'note');
+    wipEl.innerHTML = '<svg viewBox="0 0 120 104" aria-hidden="true" focusable="false"><path d="M60 5 L115 98 H5 Z" fill="#FFC21A" stroke="#14141a" stroke-width="7" stroke-linejoin="round"/><path d="M20 89 H100" stroke="#14141a" stroke-width="5" stroke-linecap="round"/><path d="M74 89 q8 -14 18 0 Z" fill="#14141a"/><g class="wip-man"><circle cx="50" cy="45" r="6.5" fill="#14141a"/><path d="M41.5 44 a8.5 8.5 0 0 1 17 0 h3 v3 h-23 v-3 Z" fill="#14141a"/><path d="M50 53 L47 72" stroke="#14141a" stroke-width="8" stroke-linecap="round"/><path d="M47 72 L40 88 M47 72 L56 87" stroke="#14141a" stroke-width="6" stroke-linecap="round"/><g class="wip-arm"><path d="M50 57 L64 64" stroke="#14141a" stroke-width="5" stroke-linecap="round"/><path d="M63 64 L72 54" stroke="#14141a" stroke-width="3.5" stroke-linecap="round"/><rect x="67" y="47" width="12" height="7" rx="1.5" transform="rotate(42 73 50.5)" fill="#14141a"/></g></g></svg><span class="wip-t"><b>WIP</b><i class="fr">en chantier</i><i class="en">work in progress</i></span>';
+    document.getElementById('stage').appendChild(wipEl);
+  }
+  function wipAt() { if (wipEl) { var r = RUNS[cur]; wipEl.dataset.at = (r && (D.slides[r.s] || {}).wip) || 'bottom'; } }
   place(); setLang(lang);
   if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.')); else show(0, 'start', null, { api: true });
   drawPlay();
