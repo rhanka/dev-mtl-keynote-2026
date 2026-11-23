@@ -117,6 +117,11 @@ if (scenario === 'extra') {
   p = await pagePos('p:glodie-juvenal-pengele'); await page.mouse.move(p[0], p[1]); await settle(800); await shot(tag + 'x-hover-full-bio');
   p = await pagePos('p:zackary-therrien'); await page.mouse.move(p[0], p[1]); await settle(800); await shot(tag + 'x-hover-corner');
 }
+if (scenario === 'zack') {
+  await S(() => window.JourneeSlide.setLang('fr')); await S(() => window.JourneeSlide.go('companies')); await settle(); await shot(tag + 'z-companies-fr');
+  const p = await pagePos('p:zackary-therrien'); await page.mouse.click(p[0], p[1]); await settle(1500);
+  await S(() => { const b = document.querySelector('.ss-panel__body'); b.scrollTop = b.scrollHeight; }); await settle(300); await shot(tag + 'z-panel-fr');
+}
 if (scenario === 'one') { await S((v) => window.JourneeSlide.go(v), opt('--view', 'concepts')); await settle(); await shot(tag + 'one-' + opt('--view', 'concepts')); }
 console.log('final', JSON.stringify(await S(() => window.JourneeSlide.stats())));
 console.log('console errors/warnings:', errors.length ? errors.join('\n  ') : 'none');

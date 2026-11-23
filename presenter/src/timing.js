@@ -40,24 +40,34 @@
     return { dur: dur, narr: narr, segs: segs, source: src };
   };
 
-  // Splits a sentence into subtitle blocks of at most LINES × LINE characters, cutting at punctuation first.
+  // Greedy word wrap at LINE characters. A text "fits" a subtitle block when it wraps into at most LINES lines.
+  T.wrap = function (text) {
+    var out = [], cur = ''; String(text).trim().split(/\s+/).forEach(function (w) { var next = cur ? cur + ' ' + w : w; if (cur && next.length > T.LINE) { out.push(cur); cur = w; } else cur = next; });
+    if (cur) out.push(cur); return out;
+  };
+  T.fits = function (text) { return T.wrap(text).length <= T.LINES; };
+  // Splits a sentence into subtitle blocks that each fit LINES lines of LINE characters, cutting at punctuation first.
   T.blocks = function (text) {
-    var max = T.LINE * T.LINES, words = String(text).trim().split(/\s+/), out = [], cur = '';
-    if (String(text).trim().length <= max) return [String(text).trim()];
-    var n = Math.ceil(String(text).length / max), target = String(text).length / n;
-    words.forEach(function (w, i) {
+    var s = String(text).trim(), max = T.LINE * T.LINES, words = s.split(/\s+/), out = [], cur = '';
+    if (T.fits(s)) return [s];
+    var n = Math.max(2, Math.ceil(s.length / max)), target = s.length / n;
+    words.forEach(function (w) {
       var next = cur ? cur + ' ' + w : w;
-      var soft = cur.length >= target * 0.7 && /[,;:.!?»]$/.test(cur), hard = next.length > max, even = cur.length >= target && out.length < n - 1;
-      if (cur && (hard || soft || even) && i < words.length) { out.push(cur); cur = w; } else cur = next;
+      var soft = cur.length >= target * 0.7 && /[,;:.!?»]$/.test(cur), hard = !T.fits(next), even = cur.length >= target && out.length < n - 1;
+      if (cur && (hard || soft || even)) { out.push(cur); cur = w; } else cur = next;
     });
     if (cur) out.push(cur);
+    // a very short last block reads badly: give it the end of the previous one when both still fit
+    for (var k = out.length - 1; k > 0; k--) { var a = out[k - 1].split(' '); while (out[k].length < 16 && a.length > 2 && T.fits(a[a.length - 1] + ' ' + out[k])) { out[k] = a.pop() + ' ' + out[k]; } out[k - 1] = a.join(' '); }
     return out;
   };
-  // Balanced two-line layout of one block (for WebVTT; the player lets CSS balance the lines).
+  // Two-line layout of one block (for WebVTT; the player lets CSS balance the lines): the most balanced cut that
+  // keeps both lines within LINE characters.
   T.lines = function (block) {
     if (block.length <= T.LINE) return [block];
-    var mid = block.length / 2, best = -1, sp = -1; while ((sp = block.indexOf(' ', sp + 1)) >= 0) if (best < 0 || Math.abs(sp - mid) < Math.abs(best - mid)) best = sp;
-    return best < 0 ? [block] : [block.slice(0, best), block.slice(best + 1)];
+    var best = -1, sp = -1, d = function (i) { return Math.abs(2 * i - block.length); };
+    while ((sp = block.indexOf(' ', sp + 1)) >= 0) if (sp <= T.LINE && block.length - sp - 1 <= T.LINE && (best < 0 || d(sp) < d(best))) best = sp;
+    return best < 0 ? T.wrap(block) : [block.slice(0, best), block.slice(best + 1)];
   };
   // Subtitle cues of one chapter: the windows come from the narration language, the words from the subtitle language.
   //   → [{ s, e, text, i }]   (i = sentence index)
@@ -116,6 +126,47 @@
     });
     push(at, tl.dur - at, 'sil');
     return out;
+  };
+
+  // Time of a cue inside a chapter: seconds, 'end', or 's<i>[+x]' = x seconds after the start of sentence i.
+  T.cueTime = function (c, tl) { var a = c.at; if (typeof a === 'number') return a; if (a === 'end') return tl.narr; var m = /^s(\d+)([+-][\d.]+)?$/.exec(String(a)); if (m && tl.segs[+m[1]]) return tl.segs[+m[1]].s + (+m[2] || 0); return 0; };
+  // Where a time falls in the text: { sentence, offset (s after its start), word (words of it already said) }.
+  T.anchor = function (ch, voice, tl, t) {
+    var i = -1; tl.segs.forEach(function (g, k) { if (t >= g.s - 1e-6) i = k; }); if (i < 0) return { sentence: -1, offset: +t.toFixed(2), word: 0 };
+    var g = tl.segs[i], n = T.words(T.sentences(ch, voice)[i]), f = Math.max(0, Math.min(1, (t - g.s) / Math.max(0.01, g.e - g.s)));
+    return { sentence: i, offset: +(t - g.s).toFixed(2), word: Math.round(f * n), words: n };
+  };
+  // What a self-playing chapter (advance: 'slide') still needs after its narration: the slide runs from its freeze
+  // point to the end of its own period (sync), or the autopilot waits slideWait seconds and presses next.
+  T.after = function (ch, tl) {
+    if (ch.advance !== 'slide') return 0;
+    var play = 0; (ch.cues || []).forEach(function (c) { if (c.send && c.send.type === 'play') play = T.cueTime(c, tl); });
+    if (ch.sync == null || ch.hold == null) return ch.slideWait || 3;
+    var hold = T.cueTime({ at: ch.hold }, tl), end = play + ch.sync;
+    return tl.dur - hold > 0.7 && tl.dur > hold ? Math.max(0, end - hold) : Math.max(0, end - tl.dur);
+  };
+  // Click track of a running order: every action that advances the slides, in order, tied to the text.
+  //   chapters: in running order · opt.gap(prev, next) → seconds the deck needs between two chapters (slide transition)
+  //   → { voice, total, chapters: [{ id, start, dur, narr, after, gap, clicks: [{ t, rel, type, ... }] }] }   (seconds, speed 1)
+  //   types: goto (the chapter appears: 'start', 'next' pressed by the autopilot, or 'slide' when the slide moved by itself),
+  //          send (a message to the slide: play, next = sub-step, anim...), freeze / release (self-playing slide held while
+  //          the sentence ends), next (the autopilot presses next), slide (the slide reaches the end of its period by itself).
+  T.clicks = function (chapters, voice, opt) {
+    opt = opt || {}; var at = 0, out = [], prev = null;
+    chapters.forEach(function (ch, n) {
+      var tl = T.chapter(ch, voice, opt), p = ch.id.split('/'), cl = [], gap = n && opt.gap ? opt.gap(prev, ch) || 0 : 0; at += gap;
+      var push = function (rel, type, x) { var o = { t: +(at + rel).toFixed(2), rel: +rel.toFixed(2), type: type }, k, an = T.anchor(ch, voice, tl, rel); for (k in x || {}) o[k] = x[k]; if (type !== 'goto') { o.sentence = an.sentence; o.offset = an.offset; o.word = an.word; } cl.push(o); };
+      push(0, 'goto', { slide: p[0], view: p[1], by: !n ? 'start' : prev.advance === 'slide' && prev.id.split('/')[0] === p[0] ? 'slide' : 'next' });
+      (ch.cues || []).forEach(function (c) { if (c.send) push(T.cueTime(c, tl), 'send', { msg: c.send, sub: c.sub }); });
+      var hold = ch.hold != null ? T.cueTime({ at: ch.hold }, tl) : -1, frozen = hold >= 0 && tl.dur - hold > 0.7, after = T.after(ch, tl);
+      if (frozen) { push(hold, 'freeze'); push(tl.dur, 'release'); }
+      cl.sort(function (a, b) { return a.rel - b.rel; });
+      var last = n === chapters.length - 1, self = ch.advance === 'slide' && chapters[n + 1] && chapters[n + 1].id.split('/')[0] === p[0];
+      if (!last) push(tl.dur + after, self ? 'slide' : 'next'); else push(tl.dur, 'end');
+      out.push({ id: ch.id, start: +at.toFixed(2), dur: +tl.dur.toFixed(2), narr: +tl.narr.toFixed(2), after: +after.toFixed(2), gap: +gap.toFixed(2), clicks: cl });
+      at += tl.dur + after; prev = ch;
+    });
+    return { voice: voice, total: +at.toFixed(2), chapters: out };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.PZTiming = T;
