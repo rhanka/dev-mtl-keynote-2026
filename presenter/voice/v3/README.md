@@ -54,3 +54,5 @@ connaissance/scen, connaissance/robots, connaissance/field, connaissance/onto (s
 checks, text from a fresh build (`clone-v2.mjs --takes`). All four: no hesitation event, first and last words as in the new
 script, timbre distance 6.4 / 7.6 / 11.2 / 13.2 (limit 15.0). Set totals after the change: 13 hesitation events (7 filled),
 934 s (186 wpm), pitch range 7.8 st. `measures.json` holds the current values; the table above is the state before.
+bio/2026 regenerated the same day after a second text change (script commit 8363c05): no hesitation event (7 candidates),
+timbre distance 7.5; English: no hesitation event, timbre distance 15.1 (limit 17).
