@@ -13,6 +13,8 @@
   var lerp = function (a, b, k) { return a + (b - a) * k; };
   var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var DEG = Math.PI / 180;
+  var sstep = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  var bell = function (k) { return sstep(0.04, 0.24, k) * (1 - sstep(0.7, 0.98, k)); }; // seen on the way, absent at both ends
 
   // ---------- pen: builds segments (lines) and triangles (white fills) in part-local space ----------
   function Pen(seed) {
@@ -170,7 +172,7 @@
     function mkPart(id, geo, o) {
       o = o || {};
       var obj = new THREE.Object3D(); obj.visible = false; scene.add(obj);
-      var p = { id: id, geo: geo, obj: obj, bg: !!o.bg, w: o.w || 1, anim: o.anim || null, grow: o.grow || 1, accentable: true,
+      var p = { id: id, geo: geo, obj: obj, bg: !!o.bg, w: o.w || 1, anim: o.anim || null, grow: o.grow || 1, nolag: !!o.nolag, accentable: true,
         cur: { p: [0, 0, 0], r: 0, s: [1, 1, 1], o: 0, a: 0 }, from: null, to: null, t0: 0, dur: 0, i: E.parts.length };
       if (renderer) {
         if (geo.fill) { p.fillMesh = new THREE.Mesh(geo.fill, fillMat); p.fillMesh.frustumCulled = false; p.fillMesh.renderOrder = 0; obj.add(p.fillMesh); }
@@ -185,15 +187,17 @@
 
     // ---------- state / tween ----------
     var cam = { t: [0, 8, 0], az: 28, el: 30, span: 110, fov: 30 };
-    var camFrom = null, camTo = null, camT0 = 0, camDur = 0, camBump = 0;
+    var camFrom = null, camTo = null, camT0 = 0, camDur = 0, camBump = 0, easing = ease;
     var clock = 0, running = false, raf = 0, paused = false, dirty = true, lastNow = 0;
     function norm(st) {
       var s = st.s == null ? 1 : st.s;
-      return { p: st.p || null, pf: st.pf || null, r: st.r || 0, s: typeof s === 'number' ? [s, s, s] : s, o: st.o == null ? 1 : st.o, a: st.a || 0 };
+      return { p: st.p || null, pf: st.pf || null, r: st.r || 0, s: typeof s === 'number' ? [s, s, s] : s, o: st.o == null ? 1 : st.o, a: st.a || 0, via: st.via || null };
     }
     // Set the target of every part and of the camera. dur in ms (0 = instant).
-    E.setTargets = function (states, camSpec, dur, now) {
+    // soft: a slower middle (smoothstep), for a transition whose way matters as much as its ends.
+    E.setTargets = function (states, camSpec, dur, now, soft) {
       if (reduced) dur = 0;
+      easing = soft ? function (t) { return sstep(0, 1, t); } : ease;
       now = now == null ? performance.now() : now;
       E.parts.forEach(function (p) {
         var st = states[p.id], to = st ? norm(st) : { p: null, pf: null, r: p.cur.r, s: p.cur.s.slice(), o: 0, a: p.cur.a };
@@ -203,8 +207,11 @@
           var tp = to.pf ? to.pf(clock) : to.p, g = p.grow || 1;
           c.p = tp.slice(); c.r = to.r; c.s = [to.s[0] * g, to.s[1] * g, to.s[2] * g]; c.a = to.a;
         }
+        // via: { s, o }: this transition starts from the scale s (if given, whatever the part was doing) and adds the opacity o on
+        // the way, so that a part can be seen during a transition only. WebGL only: too many strokes for the 2D fallback.
+        if (to.via && dur && renderer) { if (to.via.s != null) { c.p = to.p.slice(); c.r = to.r; c.s = [to.via.s, to.via.s, to.via.s]; c.o = 0; c.a = to.a; } } else to.via = null;
         p.from = { p: c.p.slice(), r: c.r, s: c.s.slice(), o: c.o, a: c.a }; p.to = to;
-        p.t0 = now + (dur ? (p.i * 37 % 9) * 22 : 0); p.dur = dur;
+        p.t0 = now + (dur && !p.nolag ? (p.i * 37 % 9) * 22 : 0); p.dur = dur;
         if (!dur) { c.p = (to.pf ? to.pf(clock) : to.p).slice(); c.r = to.r; c.s = to.s.slice(); c.o = to.o; c.a = to.a; }
       });
       var ct = { t: camSpec.t.slice(), az: camSpec.az, el: camSpec.el, span: camSpec.span, fov: camSpec.fov || 30 };
@@ -228,7 +235,7 @@
     function step(now) {
       var active = false, k, e;
       if (camTo) {
-        k = clamp((now - camT0) / camDur, 0, 1); e = ease(k);
+        k = clamp((now - camT0) / camDur, 0, 1); e = easing(k);
         cam.t = [lerp(camFrom.t[0], camTo.t[0], e), lerp(camFrom.t[1], camTo.t[1], e), lerp(camFrom.t[2], camTo.t[2], e)];
         cam.az = lerp(camFrom.az, camTo.az, e); cam.el = lerp(camFrom.el, camTo.el, e); cam.span = lerp(camFrom.span, camTo.span, e) + camBump * Math.sin(Math.PI * e); cam.fov = lerp(camFrom.fov, camTo.fov, e);
         if (k >= 1) camTo = null; else active = true;
@@ -236,12 +243,12 @@
       for (var i = 0; i < E.parts.length; i++) {
         var p = E.parts[i], c = p.cur, to = p.to;
         if (!to) continue;
-        k = p.dur ? clamp((now - p.t0) / p.dur, 0, 1) : 1; e = ease(k);
+        k = p.dur ? clamp((now - p.t0) / p.dur, 0, 1) : 1; e = easing(k);
         if (k < 1) active = true;
         var tp = to.pf ? to.pf(clock) : to.p, f = p.from;
         if (k < 1 || to.pf) { c.p[0] = lerp(f.p[0], tp[0], e); c.p[1] = lerp(f.p[1], tp[1], e); c.p[2] = lerp(f.p[2], tp[2], e); }
         if (k < 1 || !p.settled) {
-          c.r = lerp(f.r, to.r, e); c.o = lerp(f.o, to.o, e); c.a = lerp(f.a, to.a, e);
+          c.r = lerp(f.r, to.r, e); c.o = Math.min(1, lerp(f.o, to.o, e) + (to.via ? to.via.o * bell(k) : 0)); c.a = lerp(f.a, to.a, e);
           c.s[0] = lerp(f.s[0], to.s[0], e); c.s[1] = lerp(f.s[1], to.s[1], e); c.s[2] = lerp(f.s[2], to.s[2], e);
           if (k >= 1 && !to.pf) { c.p = tp.slice(); }
         }

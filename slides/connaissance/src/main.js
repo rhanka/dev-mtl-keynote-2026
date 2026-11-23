@@ -78,14 +78,15 @@
     // A label follows a world point at a fixed stage offset (d), or sits at a fixed stage position (fix)
     // with a leader line to its world point when it has one.
     var live = [];
-    function buildLabels(fast) {
+    function buildLabels(fast, late) { // late: the words wait for the end of a long zoom
       Array.prototype.forEach.call(labels.querySelectorAll('.kn-layer'), function (n) { n.classList.add('is-out'); setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 260); });
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      var layer = el('div', 'kn-layer' + (fast ? ' is-fast' : '')); live = [];
+      late = late && !fast && !reduced; var layer = el('div', 'kn-layer' + (fast ? ' is-fast' : late ? ' is-late' : '')); live = [];
       (LABELS[S.view] || []).forEach(function (l) {
         var cls = (l.cls || 'plain'), n = el(l.ev ? 'button' : 'div', 'kn-label kn-label--' + cls.split(' ').join(' kn-label--'));
         if (l.ev) { var e = EV[l.ev]; n.innerHTML = '<span><b>' + esc(tr(e.day)) + '</b> · ' + esc(tr(e.label)) + '</span>'; n.title = T('ui.what'); n.addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'ev', id: l.ev }); }); }
-        else n.innerHTML = '<span>' + esc((l.pre || '') + (l.raw ? l.k : T(l.k))) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
+        else if (/legend/.test(cls)) n.innerHTML = T(l.k).split('\n').map(function (s, i) { return '<span class="kn-lg' + (i ? '' : ' kn-lg--hot') + '">' + esc(s) + '</span>'; }).join(''); // first line: the accent ink
+        else n.innerHTML = '<span>' + esc((l.pre || '') + (l.raw ? l.k : T(l.k))) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + (l.hot ? ' · <b class="kn-hot">' + esc(T(l.hot)) + '</b>' : '') + '</small>' : '');
         layer.appendChild(n);
         var line = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         dot.setAttribute('r', '5'); var acc = /accent/.test(cls);
@@ -94,7 +95,7 @@
         live.push({ l: l, n: n, line: line, dot: dot, w: 0, h: 0, free: /task|lane|tag|num|ev|rob/.test(cls) });
       });
       labels.appendChild(layer);
-      svg.classList.remove('is-on'); svg.classList.toggle('is-fast', !!fast); void svg.getBoundingClientRect(); svg.classList.add('is-on');
+      svg.classList.remove('is-on'); svg.classList.toggle('is-fast', !!fast); svg.classList.toggle('is-late', !!late); void svg.getBoundingClientRect(); svg.classList.add('is-on');
       live.forEach(function (q) { q.w = q.n.offsetWidth; q.h = q.n.offsetHeight; });
     }
     function hide(q) { q.line.style.display = 'none'; q.dot.style.display = 'none'; }
@@ -129,12 +130,12 @@
     }
     function go(id, instant, intro) {
       if (!META[id]) return false;
-      var changed = id !== S.view || S.leaving, sameCam = S.view && !S.leaving && SC.cams[S.view] === SC.cams[id]; S.view = id;
+      var changed = id !== S.view || S.leaving, sameCam = S.view && !S.leaving && SC.cams[S.view] === SC.cams[id], from = S.leaving ? null : S.view; S.view = id;
       if (S.leaving) { S.leaving = false; stage.classList.remove('is-leaving'); }
-      var st = SC.states(id);
+      var st = SC.states(id, from);
       if (intro && !reduced) { var f = SC.states('flat'); E.setTargets(f.parts, f.cam, 0); E.setTargets(st.parts, st.cam, 1900); } // the sign grows out of the usine exit line
-      else E.setTargets(st.parts, st.cam, instant ? 0 : 1500);
-      mark(); buildLabels(sameCam); // same framing: the words swap at once instead of waiting for the camera
+      else E.setTargets(st.parts, st.cam, instant ? 0 : st.dur || 1500, null, !!st.dur);
+      mark(); buildLabels(sameCam, !instant && st.late); // same framing: the words swap at once instead of waiting for the camera
       if (S.panel && S.panel.type === 'view') openPanel({ type: 'view' });
       if (changed) { writeHash(); postState(); }
       return true;
