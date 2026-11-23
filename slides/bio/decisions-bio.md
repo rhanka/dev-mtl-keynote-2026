@@ -12,15 +12,21 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
 - Un seul personnage dessiné (inspiré de la photo dev/mtl : cheveux bruns courts, sourcils marqués, barbe de
   trois jours à partir de 2016), six tenues : t-shirt orange à 17 ans, chemise claire 2002, costume et
   cravate 2008, pull 2016, blazer marine et chemise bleue 2022, hoodie orange 2025-2026.
-- Chaque période dépose une caisse sur la pile. Le code ouvert depuis 2017 est dit en texte dans la période 2016
-  (« matchID, HistoVec, Judilibre »). Choix du propriétaire : seules les années 2020, 2021, 2024 et 2025 sont
-  montrées, comme son rythme « avant l'IA » (une rangée de boîtes par année, posée sur la caisse de sa
-  période ; dans la période 2025, quatre boîtes séparées avec leur valeur) ; 2022 et 2023 ne sont ni montrées ni
-  mentionnées sur le slide. Puis l'accélération de 2026 mois par mois. Les boîtes tombent sur le tempo :
-  une boîte = 500 commits (seule grandeur représentée en hauteur) ; les paquets npm publiés dans le mois sont
-  affichés en nombre (« +58 »), jamais empilés avec les commits ; date de collecte affichée (« avant 2026 : GitHub ; 2026 : git, dépôts publics, au 22 nov. 2026 ·
-  agents inclus ») ; au rythme des vrais chiffres mensuels
-  (lent en 2025, emballement mai-juillet 2026, creux août-septembre, pic en octobre, novembre partiel).
+- Chaque période dépose une caisse sur la pile. Demande du propriétaire (« tu mets pas mes commit 2016 2018 2019 ni
+  2022 2023 », qui remplace sa demande précédente de taire 2022-2023) : toutes les années ayant des commits publics
+  sont dans la pile, une rangée par année posée sur la caisse de sa période : 2017 (517), 2018 (1 838), 2019 (1 033),
+  2020 (3 857), 2021 (2 633) sur la caisse 2016 ; 2022 (886), 2023 (613), 2024 (1 460) sur la caisse 2022 ; 2025
+  (3 541) sur la caisse 2025. 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette
+  année-là : pas de rangée, la caisse 2016 reste. Puis 2026 mois par mois, chaque mois formant son propre groupe
+  étiqueté avec sa valeur.
+- Échelle : une boîte = 500 commits, la dernière boîte d'une rangée est partielle (largeur proportionnelle), si bien
+  que chaque rangée a exactement la longueur de sa valeur ; la valeur est écrite au bout de la rangée (« mais
+  clairement pas 500 commits ! » : plus aucun arrondi à la boîte). Les paquets npm publiés dans le mois sont affichés
+  en nombre (« +58 »), jamais empilés avec les commits. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 : git,
+  dépôts publics, au 22 nov. 2026 · agents inclus »).
+- Publications open source : petites étiquettes jaunes pointues (forme différente des boîtes, aucun nombre), le nom
+  seul, accrochées à la caisse de leur période : Transcriber (2002), matchID, HistoVec, Judilibre (2016), libs npm
+  (2025, apparaît en 2026). Légende : « ▭ = 500 commits · +N = paquets npm / mois · étiquette = open source ».
 - Image finale : titre « How? A factory. / Humans decide. Agents build. » pour passer la main au slide usine.
 - Musique : partition originale générée en direct (WebAudio, 120 bpm), coupée par défaut, touche `M`.
 - Articles clés de l'époque : touche `K`, coupé par défaut, liens cliquables, liste issue de
@@ -37,15 +43,15 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 3-7 s | Le livre s'ouvre, trois chiffres manuscrits montent dans la bulle de pensée, le réseau s'allume, reconnaît le 7 | « Dedans, des chiffres écrits à la main qu'une machine apprend à lire. » |
 | 7-9 s | L'ampoule s'allume, « A passion is born », première caisse sur la pile | « C'est là que ça s'allume. » |
 | 9-12 s | 2002 : toque de diplômé, « MSc in AI », « Armament engineer » | « 2002 : master IA, ingénieur de l'armement. » |
-| 12-15 s | Bureau, écran avec forme d'onde : « Transcriber: speech → data » ; Cédric entre (silhouette générique, étiquette de nom) | « Un labo, où je rencontre Cédric. Premier dév : Transcriber, pour nourrir l'IA. » |
+| 12-15 s | Bureau, écran avec forme d'onde : « Transcriber · open source » ; Cédric entre (silhouette générique, étiquette de nom) | « Un labo, où je rencontre Cédric. Premier dév : Transcriber, pour nourrir l'IA. » |
 | 15-18 s | « Bonjour ! » / « Hello! », puis « We fund early ML for translation », « Aachen's F. J. Och → Google Translate » | « On finance les premiers ML sur la trad ; un ancien d'Aix-la-Chapelle ira faire Google Trad. » |
 | 18-23 s | 2008 : cravate ; baie de serveurs, plan d'architecture, planning ; bateau (SI de la Marine), camion de pompiers | « Je bascule dans l'IT : la prod, l'architecture, le pilotage de programme. Avec une cravate. » |
 | 23-26 s | Poste frontière, sans rebond, gris, « during the attacks » ; le personnage reste immobile | « Et les policiers aux frontières, pendant les attentats. » (ton posé) |
 | 26-31 s | 2016 : la cravate s'envole ; caisses TensorFlow (2015) et PyTorch (2016), feuille « Transformers, 2017 » qui se gribouille | « Lab IA de l'Intérieur. TensorFlow est libéré, PyTorch arrive. Premiers émois sur les transformeurs : pas assez mûrs pour rédiger les notes de service. » |
-| 31-36 s | « Open code since 2017: matchID, HistoVec, Judilibre », puis balance de la justice, feuilles qui s'envolent vers « Court decisions · open data · Judilibre » ; les rangées de commits 2020 et 2021 se posent sur la caisse 2016 | « Du code ouvert dès 2017 : matchID, HistoVec. Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre. » |
+| 31-36 s | « Open code since 2017: matchID, HistoVec, Judilibre », puis balance de la justice, feuilles qui s'envolent vers « Court decisions · open data · Judilibre » ; les rangées de commits 2017 à 2021 se posent sur la caisse 2016, les étiquettes matchID, HistoVec, Judilibre s'y accrochent | « Du code ouvert dès 2017 : matchID, HistoVec. Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre. » |
 | 36-39 s | 2022 : debout sur l'avion, de la France à Montréal (feuille d'érable) | « 2022 : je traverse l'Atlantique et je m'installe à Montréal. » |
 | 39-43 s | Trois boîtes : Bombardier, A220, Airbus ; la boîte A220 se détache de Bombardier et rejoint Airbus (aucune fusion) : « Architecture · A220 carve-out, Bombardier → Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA. » |
-| 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion ; quatre boîtes séparées et étiquetées (2020 : 3 857, 2021 : 2 633, 2024 : 1 460, 2025 : 3 541), sans axe continu, avec « Mon rythme avant l'IA : environ 3 000 commits par an » (formulation du propriétaire) et en petit « 2020, 2021, 2024, 2025 · source : GitHub, dépôts publics » | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA : environ 3 000 commits par an. » |
+| 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion ; neuf barres étiquetées, 2017 à 2025, les bonnes années (2020, 2021, 2025) en orange, avec « Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an » et en petit « 2020, 2021, 2025 : moyenne 3 344 · source : GitHub, dépôts publics » | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an. » |
 | 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs (« 37 116 commits en 2026 », jamais additionnés aux années précédentes) ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. En 2026 : plus de 37 000 commits, agents inclus. » (laisser tourner) |
 | 58-60 s | « In my spare time. Full time: agentic framework & factory, Airbus », titre final « How? A factory. » | « Sur mon temps libre. Comment ? C'est le sujet de ce matin. » |
 
@@ -75,11 +81,11 @@ un panneau annonce le millésime suivant, la pile voyage sur le chariot (millés
 ### Animation 3 : « The ledger » (45 s)
 
 Version courte et factuelle : une ligne par période à gauche (millésime + intitulé), petit théâtre à droite où se
-jouent les mêmes saynètes sans étiquettes ; à partir de 2025 le théâtre laisse place à des colonnes de boîtes de commits : quatre
-colonnes séparées et étiquetées (2020 : 3 857, 2021 : 2 633, 2024 : 1 460, 2025 : 3 541, un écart visible entre
-2021 et 2024, pas d'axe continu) avec dessous « Mon rythme avant l'IA : environ 3 000 commits par an » et la
-ligne de source, puis une colonne par mois de 2026 (paquets npm du mois en « +N » sous l'axe), les quatre
-réalisations et les compteurs.
+jouent les mêmes saynètes sans étiquettes ; à partir de 2025 le théâtre laisse place à des colonnes de boîtes de commits : une
+colonne par année de 2017 à 2025 (valeur sous l'année, dernière boîte partielle), avec dessous « Mon rythme avant
+l'IA, les bonnes années : environ 3 000 commits par an » et la ligne « 2020, 2021, 2025 : moyenne 3 344 · source :
+GitHub, dépôts publics », puis une colonne par mois de 2026 (valeur au-dessus, paquets npm du mois en « +N » sous
+l'axe), les quatre réalisations et les compteurs. Les étiquettes de publications sont dans les lignes de gauche.
 
 | Temps | Période |
 |---|---|
@@ -107,7 +113,7 @@ sélecteur `1 2 3` ou touche `V` sur scène, message `anim` depuis le deck. Par 
 | MNIST en 1994 | « handwritten digits · Yann LeCun, 1989 » (LeCun et al., « Backpropagation Applied to Handwritten Zip Code Recognition », Neural Computation, déc. 1989 : vrai en 1994) | « MNIST » | Anachronisme probable aux yeux de la salle : le jeu MNIST a été assemblé « avant l'été 1994 » (Yadav & Bottou 2019, cité par Wikipédia) mais publié sous ce nom en 1998 (LeCun, Bottou, Bengio, Haffner). Les chiffres postaux USPS datent de 1988-1989 (LeCun et al.). Le texte de l'édition 1994 n'a pas été lu. L'image demandée (chiffres dans la bulle) est conservée telle quelle. |
 | Google et Aix-la-Chapelle | « Aachen's F. J. Och → Google Translate » | « Google hires from Aachen → Google Translate » | Aucune source ne documente un rachat du laboratoire. Documenté : Franz Josef Och, doctorat RWTH Aachen 2002, ISI/USC 2002-2004, puis Google, architecte en chef de Google Translate (système statistique en ligne en 2006). |
 | Financement | « We fund early ML for translation » | retirer la ligne | Qui finance et quoi : déclaration du propriétaire, non vérifiée. |
-| Transcriber | « Transcriber: speech → data » | « TranscriberAG » | Transcriber existe depuis 1998 (DGA + LDC, Barras, Geoffrois, Wu, Liberman, LREC 1998). « Premier dév Transcriber » en 2002 : ton rôle exact est à préciser. |
+| Transcriber | « Transcriber · open source » | « TranscriberAG » | Transcriber existe depuis 1998 (DGA + LDC, Barras, Geoffrois, Wu, Liberman, LREC 1998). « Premier dév Transcriber » en 2002 : ton rôle exact est à préciser. |
 | Frontière | « Border police » + « during the attacks », gris, sans rebond | retirer « during the attacks » | Passage sobre ; aucune date ni détail. |
 | Open data justice | « Court decisions, released as open data » | ajouter « Judilibre, 2021 » | Lancement de Judilibre le 30 septembre 2021 (décisions de la Cour de cassation). Année non affichée tant que tu ne confirmes pas ta présence à cette date. |
 | 2022 | « I settle in Montréal » | ajouter « VP, AI expert · CGI » | Figure dans ta bio dev/mtl, pas dans ta demande. |
@@ -151,7 +157,7 @@ Collecte du 22 novembre 2026, script `data/collect.mjs`, résultats bruts dans `
 
 | Indicateur | Ton chiffre | Mesuré | Remarque |
 |---|---|---|---|
-| Commits par an, 2017 à 2025 | « 3 000 / an entre 2018 et 2025 » | 517 · 1 838 · 1 033 · 3 857 · 2 633 · 886 · 613 · 1 460 · 3 541 | moyenne 2018-2025 : 1 983 / an ; au-dessus de 3 000 en 2020 et 2025 seulement ; pause 2022-2023. Choix du propriétaire (« passe sous silence 2022 et 2023 […] mon rythme de publication normal, 3000 c'est bien comme affichage », puis « Mon rythme normal : environ 3 000 commits par an = mon rythme "avant l'IA" ») : seules 2020, 2021, 2024 et 2025 sont affichées (moyenne 2 873, arrondie à « environ 3 000 »), en boîtes séparées, sans « chaque année » ni axe continu ; ce tableau garde la série complète |
+| Commits par an, 2017 à 2025 | « 3 000 / an entre 2018 et 2025 » | 517 · 1 838 · 1 033 · 3 857 · 2 633 · 886 · 613 · 1 460 · 3 541 (2016 : 0, compte créé le 5 déc. 2016) | moyenne 2018-2025 : 1 983 / an ; au-dessus de 3 000 en 2020 et 2025 seulement. Historique des choix du propriétaire : d'abord « passe sous silence 2022 et 2023 […] 3000 c'est bien comme affichage », puis « Mon rythme normal […] = mon rythme "avant l'IA" », puis « tu mets pas mes commit 2016 2018 2019 ni 2022 2023 » : toutes les années 2017-2025 sont désormais affichées. Avec toutes les barres visibles, « environ 3 000 par an » comme constante contredirait l'image : la phrase porte le qualificatif « les bonnes années » et la petite ligne donne la moyenne de 2020, 2021 et 2025 (3 344). La phrase est dans `data/terms.json` (`v25.code`), les années de référence dans `tools/build.mjs` (`GOOD`) |
 | Commits 2026 (au 22 nov.) | — | 37 116 (git) | par mois : 327 · 430 · 661 · 524 · 3 541 · 4 626 · 3 961 · 2 671 · 2 723 · 10 064 · 7 588 (novembre partiel) : accélération en mai-juin, ralentissement de juillet à septembre, puis une vague plus haute en octobre. Affiché « 37 116 commits en 2026 », « agents inclus », sans somme avec les années précédentes |
 | Écart entre les deux sources en 2026 | — | GitHub : 47 945 (octobre 5 095, novembre 12 207) ; git : 37 116 (octobre 10 064, novembre 7 588) | cause non établie : des historiques ont été réécrits et poussés en force vers le 21 novembre 2026, l'attribution GitHub de 2026 est suspecte. Les deux fichiers bruts sont conservés (`data/raw/contrib.json`, `data/raw/commits.json`) |
 | Lignes de code, fin déc. 2025 | — | 61 988 | dépôts publics clonés localement |
@@ -178,7 +184,7 @@ Méthode :
   Exclus : 22 dépôts privés (dont tous les dépôts clients, jamais ouverts), 93 forks, 9 dépôts inactifs
   depuis 2025, les dépôts d'organisations.
 - Commits, deux sources jamais additionnées, dites à l'écran en petit (« avant 2026 : GitHub ; 2026 : git, dépôts
-  publics, au 22 nov. 2026 · agents inclus ») : les quatre années affichées (2020, 2021, 2024, 2025) viennent de GitHub ; les mois de 2026
+  publics, au 22 nov. 2026 · agents inclus ») : les années 2017 à 2025 viennent de GitHub ; les mois de 2026
   viennent de git (branches par défaut des dépôts publics de `rhanka`, date d'auteur, dédoublonnés par SHA,
   noms d'auteur « Fabien Antoine », « antoinefa », « rhanka » ou compte `rhanka`, robots exclus).
 - Méthode GitHub pour 2017-2025 : (GraphQL `contributionsCollection`,
@@ -202,7 +208,7 @@ Méthode :
 1. Animation : décidé par le propriétaire (« pour l'animation on va garder les 3 ») ; les trois restent dans le fichier, le choix se fait sur scène ou par le deck (`anim`).
 2. Chiffres manuscrits : décidé par le propriétaire (« mets pas MNIST mais mets le cun ») ; libellé « chiffres manuscrits · Yann LeCun, 1989 », le mot MNIST n'apparaît pas sur le slide.
 3. La reformulation « Aachen's F. J. Och → Google Translate » et la ligne « We fund early ML for translation ».
-4. Ton rôle exact sur Transcriber (ou TranscriberAG).
+4. Ton rôle exact sur Transcriber (ou TranscriberAG) et son histoire publique (libre depuis 1998, DGA et LDC) : l'étiquette de la pile dit seulement « Transcriber », sans nombre de commits ; le libellé de la saynète dit « Transcriber · open source ».
 5. Les années 2008 et 2016 comme années de bascule ; l'année de l'open data justice (afficher 2021 ou non).
 6. Graphie « Cédric L'Homme » et accord de Cédric pour apparaître en silhouette nommée.
 7. Chiffres affichés : 415 kSLOC et 216 composants / 5 frameworks / 151 thèmes (mesurés) plutôt que 500 kSLOC et

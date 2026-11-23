@@ -23,8 +23,10 @@ for (const k of Object.keys(cfg)) if (k.startsWith('_')) delete cfg[k];
 // ---------- figures: one value per month boundary, Jan 2025 .. Nov 2026 ----------
 const months = Object.keys(sloc.byMonth).sort();
 // one counting method for the whole commit series: GitHub contributions, public repositories (data/raw/contrib.json)
-const SHOWN = [2020, 2021, 2024, 2025]; // owner's choice: the years shown as his pace before AI (2022 and 2023 are not shown)
-const yearsAll = SHOWN.map((y) => ({ y, n: contrib.byYear[y] }));
+// Every year with public commits is shown (the account dates from 5 Dec 2016 and has none in 2016).
+const yearsAll = Object.keys(contrib.byYear).filter((y) => y >= '2017' && y <= '2025').map((y) => ({ y: +y, n: contrib.byYear[y] }));
+const GOOD = [2020, 2021, 2025]; // the years his phrase "about 3,000 commits a year" refers to; their mean is shown beside it
+const goodMean = Math.round(GOOD.reduce((a, y) => a + contrib.byYear[y], 0) / GOOD.length);
 const before2025 = yearsAll.filter((q) => q.y < 2025).reduce((a, q) => a + q.n, 0);
 // 2025 months: GitHub contributions (same source as the annual bars). 2026 months: git (data/raw/commits.json: default
 // branches of rhanka's public repositories, author date, de-duplicated by SHA). GitHub's 2026 attribution disagrees with
@@ -32,7 +34,7 @@ const before2025 = yearsAll.filter((q) => q.y < 2025).reduce((a, q) => a + q.n, 
 const c = months.map((m) => (m < '2026' ? contrib.byMonth[m] : commits.byMonth[m]) || 0), np = months.map((m) => npm.byMonth[m].newPackages), dl = months.map((m) => npm.byMonth[m].downloads);
 const cum = (a) => a.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]);
 const fig = {
-  months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), pkgs: cum(np), dl: cum(dl),
+  months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), goodYears: GOOD, goodMean, pkgs: cum(np), dl: cum(dl),
   sloc: [sloc.byMonth[months[0]].code, ...months.map((m) => sloc.byMonth[m].code)],
   y2025: contrib.byYear['2025'], y2026: commits.year2026,
   ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.components, dsFrameworks: ach.designSystem.frameworks, dsThemes: ach.designSystem.themes },
