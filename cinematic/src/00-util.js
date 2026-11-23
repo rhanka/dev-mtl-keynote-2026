@@ -63,10 +63,6 @@ function surfaces() {
     height: (u, v) => 0.5 + 0.5 * Math.sin(u * TAU * 16) + 0.08 * f(n1, u, v, 12, 3),
     color: (h, u, v) => { const s = 0.8 + 0.25 * f(n2, u, v, 5, 4); return [s, s, s]; },
     rough: (h, u, v) => 0.5 + 0.3 * f(n3, u, v, 8, 3) });
-  SURF.snow = surface(256, { bump: 1.6,
-    height: (u, v) => f(n1, u, v, 6, 5),
-    color: (h) => { const s = 0.82 + h * 0.16; return [s, s * 1.0, s * 1.02]; },
-    rough: (h, u, v) => 0.75 + 0.2 * n2(u * 60, v * 60) });
   return SURF;
 }
 // A standard material on one of the surfaces. rep: texture repeats per world unit (triplanar is not needed:

@@ -1,9 +1,10 @@
 # Mode cinématique — hidden alternative rendering of the /dev/mtl 2026 keynote deck
 
 `Ctrl+Shift+X` morphs the chapter on screen into a third-person 3D world and back (`Esc` also returns).
-The world is original: an invented industrial quay on a wide river in winter, an invented city and bridge on the far
-bank, and the subject of the keynote as a real building: the agentic factory, with the same stations at the same
-places as the drawn slide.
+The world is original: an invented industrial quay on a wide river under the light rain of late November (the talk
+is on 27 November in Montréal: no snow, wet ground, a grey river, and no rain under the factory roof), an invented
+city and bridge on the far bank, and the subject of the keynote as a real building: the agentic factory, with the
+same stations at the same places as the drawn slide.
 
 - Factory views of the `usine` slide (`y22`, `y25`, `y26`, `y27`): the ink drawing becomes the building, same camera,
   then the camera glides down to the avatar standing on the shop floor. Parts, positions, camera and labels (FR/EN)
@@ -90,7 +91,7 @@ Labels: French by default, English when the deck is in English; at most seven on
   deck shows "Mode cinématique indisponible sur cette machine." (`#cine-force` in the URL overrides the software test).
 - WebGL context lost: the mode leaves at once, restores the deck and says so; the next request builds a new context.
 - `prefers-reduced-motion`: a 0.35 s cross-fade instead of the camera travel, no idle camera drift, belts, robots,
-  water and snow stand still, and frames are drawn only on input.
+  water and rain stand still, and frames are drawn only on input.
 - Two minutes after leaving, the instance is destroyed and the GPU memory released; the next request rebuilds it.
 - The mode never requests another origin: every texture, model and shader is generated or inlined.
 
@@ -134,7 +135,7 @@ slide-bridge.js      optional 5 lines for slides opened from file://
 src/00-util.js       helpers, procedural surfaces (albedo, normal, roughness from one height function)
 src/10-sky.js        day parts, sky, shared atmosphere uniforms
 src/20-post.js       render pipeline: HDR, planar reflection, haze, depth of field, bloom, shafts, grade, ink mix
-src/30-env.js        quay, river, ice, city, bridge, silos, containers, crane, barge, lamps, snow
+src/30-env.js        quay, river, city, bridge, silos, containers, crane, barge, lamps, light rain (none under the factory roof)
 src/40-factory.js    one builder per part id of the slide (building, stations, robots, people, 2027 cell)
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
 src/60-stage.js      the LED wall showing the live slide (CSS matrix3d behind a transparent window), labels

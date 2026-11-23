@@ -1,7 +1,7 @@
 // The stage for every chapter that is not a factory view: a large LED wall on the quay edge, the river and the
 // city behind it. The wall shows the LIVE slide: the canvas has a transparent window where the wall is, and the
 // deck's own stage element is transformed (CSS matrix3d) to sit exactly behind that window. Anything in front of
-// the wall (the avatar, snow, haze) is drawn by the canvas and so stays in front of the slide.
+// the wall (the avatar, rain, haze) is drawn by the canvas and so stays in front of the slide.
 const SCREEN = { x: 112, y0: 6, y1: 51, z0: 60, z1: 140 };
 function makeStage() {
   const g = new THREE.Group(), steelD = flat(0x1c1f25, 0.45, 0.85), cz = (SCREEN.z0 + SCREEN.z1) / 2, w = SCREEN.z1 - SCREEN.z0, h = SCREEN.y1 - SCREEN.y0;
@@ -45,7 +45,7 @@ function makeStage() {
       else if (on) { el.style.transform = ST.saved.transform; el.style.visibility = 'hidden'; }
       else ST.restoreStyle();
     }
-    hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 5200 * lamps * k : 0; ST.shown = ok; return ok;
+    hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 900 * lamps * k : 0; ST.shown = ok; return ok;
   };
   ST.restoreStyle = function () { const el = ST.el, s = ST.saved; if (!el || !s) return; el.style.transform = s.transform; el.style.transformOrigin = s.origin; el.style.filter = s.filter; el.style.willChange = s.will; el.style.visibility = s.vis; };
   ST.release = function () { ST.restoreStyle(); ST.el = null; ST.saved = null; };

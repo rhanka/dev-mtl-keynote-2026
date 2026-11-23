@@ -99,7 +99,7 @@ function createCinematic(opts) {
     key.target.position.set(20, 0, 0); key.position.copy(keyDir).multiplyScalar(380).add(key.target.position);
     scene.environmentIntensity = day.amb; hallLights.forEach((l) => { l.intensity = 360 * Math.max(0.12, day.lamps); });
     kit.lampMats.forEach((m) => { m[0].emissiveIntensity = m[1] * (0.35 + day.lamps); });
-    post.wet.value = 0.75;
+    post.wet.value = 0.9;
     if (envAge > 0.6 && !C.lost) { envAge = dayK < 1 ? 0 : -1e9; const old = envRT; ATM.uDisc.value = 0; envRT = pmrem.fromScene(envScene, 0, 1, 50); ATM.uDisc.value = 1; scene.environment = envRT.texture; if (old) old.dispose(); }
   }
 
@@ -211,7 +211,7 @@ function createCinematic(opts) {
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
-    env.update(time, camera, day, H, fac ? 1 : camK);
+    env.update(time, camera, day, post.h, fac ? 1 : camK);
     const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
     // the slide under an opaque factory picture does not need to draw
     const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
