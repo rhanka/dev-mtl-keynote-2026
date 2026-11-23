@@ -140,3 +140,4 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-label--head small { font-size: 23px; }
 .kn-label--rob { background: none; padding: 0; white-space: normal; width: 150px; font-size: 22px; font-weight: 700; line-height: 1.08; }
 .kn-label--right { text-align: right; }
+.kn-label--legend { white-space: pre-line; text-transform: none; letter-spacing: 0; font-size: 21px; line-height: 1.35; text-align: left; }
