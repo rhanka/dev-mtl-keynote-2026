@@ -112,7 +112,7 @@ Labels: French by default, English when the deck is in English; at most seven on
   eleven: human intent, production loop, govern, GraphRAG, agent evaluation, harness, MCP gateway, non-human
   identities, FinOps, deploy, inputs. The GraphRAG stop is seen from above the forecourt, as the drawing shows it:
   the stations and their nodes in one picture. The other views have their own (3 to 9 each; `mfg27b`, the flat
-  sheet, has none). A stop on a large part (the services graph, a lane, the sheet) frames the label's own point.
+  sheet, has none). A stop on a large part (the services graph, the sheet) frames the label's own point; a lane is seen whole.
 - **With narration**: the presenter posts `speak` (the track, with its sentences and their start times) and `clock`
   messages; `loader.js` already forwards them. On `speak` the whole chapter is planned from the sentences
   (`focusPlan` in `src/70-focus.js`). A sentence that names a stop zooms on it; the names are every wording of the
@@ -163,25 +163,27 @@ node tools/check-avatar.mjs [file.glb]              the avatar contract, without
 ```
 
 Last run (2026-11-23, headless Chromium 153, `ANGLE (AMD, Radeon 8060S, radeonsi, OpenGL ES 3.2)`, 1920×1080, frame-rate limit off,
-load average 3 to 4; the factory figures are taken while the guided tour moves the camera):
+load average 2 to 4, served by the local deck with the presenter and the real avatar; the factory figures are taken while the
+guided tour moves the camera):
 
 | Check | Result |
 |---|---|
-| fps, factory `y26` | high 163, medium 244, low 461 (463 / 591 / 240 draw calls at the moment of the reading). Same run on the build before the guided camera: 171 / 272 / 500 |
-| fps, LED wall (`bio`) | high 240, medium 386, low 603 (before: 241 / 386 / 592) |
-| 100 toggles at 60 to 460 ms, chapter changes in between | 0 wrong state; JS heap 18.7 MB after 50, 18.9 MB after 100; 275 geometries and 43 textures at both points |
+| fps, factory `y26` | high 159, medium 227, low 440 (485 / 611 / 245 draw calls). Build before the other views, same session (two runs each, averaged): 158 / 227 / 436 |
+| fps, LED wall (`bio`) | high 202, medium 265, low 437. Before, with the wall on the quay: 231 / 345 / 516. The wall is now inside the hall: its lights, glass roof, stations and polished floor are in the picture |
+| fps, a view under the shed (`svc26`) | high 210, medium 347, low 557 |
+| 100 toggles at 60 to 460 ms, chapter changes in between | 0 wrong state; JS heap 23.4 MB after 50, 23.7 MB after 100 (deck with the presenter and the real avatar); 275 geometries at both points, 47 textures |
 | deck never toggled | one extra request (`loader.js`, 7.6 KB); no module, no canvas, no WebGL context in the deck page |
 | requests of a session using the mode | 10, all same-origin; `dist/cinematic.js` 1.87 MB (0.39 MB gzipped) |
 | first request of the mode | script loaded and world built in 0.2 s, first frame at 0.4 s |
 | every chapter with `→` inside the mode (real key events) | 52 of 52 reached, same chapter in the deck and in the mode, `Esc` restores the deck (the six chapters where the tool takes a shot report the focus outside the mode's layer just after the shot; the same six did before this change) |
 | guided camera, narration (`tools/focus.mjs` with the `usine.y26` tracks, FR and EN) | camera on the stop the sentence names, panel in the language of the deck, folded when a movement key is pressed |
-| guided camera, no narration | tour through the 11 stops of `y26` in the slide's order; `y22`, `y25`, `y27`: 5 stops each |
+| guided camera, no narration | tour through the 11 stops of `y26` in the slide's order; `y22`, `y25`, `y27`: 5 stops each. Every stop of the 15 views of the deck opened by `tools/tour.mjs`, FR and EN: panel shown on each (84 stops per language) |
 | `prefers-reduced-motion` | cut, no frame drawn at rest, no tour by itself; with narration the camera cuts to the stop and the panel is shown at once |
 | context loss | deck restored, message shown, next request works |
 | software renderer, `file://` with the hardened CSP meta | not run again (results of 2026-11-22: message shown and deck unaffected; bridge and corner clicks work) |
 | console | no error, no WebGL warning in the runs above (the context-loss check logs three.js's own "WEBGL_lose_context extension not supported" warning) |
 
-Screenshots in `shots/`.
+Screenshots in `shots/` (git-ignored): `shots/sheets/` holds one 2D / 3D contact sheet per view of the factory slide.
 
 ## Layout
 
