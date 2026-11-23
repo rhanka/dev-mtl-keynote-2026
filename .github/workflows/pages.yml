@@ -49,6 +49,7 @@ jobs:
         run: npm run build
         env:
           PRESENTER: '0' # narration script not validated by the owner yet
+          WIP: '1' # work-in-progress badge of the online draft; remove before 27 November
 
       - name: Check the deck (http; file:// is checked locally)
         run: npm run check
