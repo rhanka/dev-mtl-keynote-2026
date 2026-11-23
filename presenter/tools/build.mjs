@@ -6,7 +6,7 @@
 //   --audio test     synthetic test voice (ffmpeg flite filter, a stock English voice) for a few chapters, labelled as a test
 //   --audio private  the speaker's recordings from presenter/private/voice/<lang>/ (see kit-enregistrement.md).
 //                    Refused into presenter/dist unless --publish-voice is given: dist/ is what gets published.
-//   --voice-dir dir  with --audio private: read the takes from this folder instead (e.g. presenter/private/voice/fr-v2)
+//   --voice-dir dir  with --audio private: read the takes from this folder instead (e.g. presenter/private/voice/fr-v2; {lang} is replaced by fr or en)
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
 const T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
@@ -61,7 +61,7 @@ function selectedVoiceDir(lang) { // presenter/voice/selected.json names the cho
   const d = set ? path.join(P, 'private/voice', lang + '-' + set) : null; return d && fs.existsSync(d) ? d : path.join(P, 'private/voice', lang);
 }
 function findPrivate(id, lang) { // highest take wins: <slide>-<view>.<lang>[.syn].t<N>.<ext>
-  const dir = arg('voice-dir', false) ? path.resolve(String(arg('voice-dir'))) : selectedVoiceDir(lang); if (!fs.existsSync(dir)) return null; const base = id.replace('/', '-') + '.' + lang;
+  const dir = arg('voice-dir', false) ? path.resolve(String(arg('voice-dir')).replace('{lang}', lang)) : selectedVoiceDir(lang); if (!fs.existsSync(dir)) return null; const base = id.replace('/', '-') + '.' + lang;
   const c = fs.readdirSync(dir).filter((f) => f.startsWith(base + '.') && /\.(wav|flac|m4a|mp3|ogg|opus)$/i.test(f)).map((f) => ({ f, t: +(/\.t(\d+)\./.exec(f) || [0, 0])[1] })).sort((x, y) => y.t - x.t)[0];
   return c ? { file: path.join(dir, c.f), kind: /\.syn\./.test(c.f) ? 'synthetic' : 'recorded' } : null;
 }
