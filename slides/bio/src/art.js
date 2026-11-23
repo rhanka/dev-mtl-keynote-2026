@@ -76,7 +76,7 @@
     return out;
   }
   // Generic figure for any other real person: no facial likeness, only a name tag.
-  var FACE_CROP = [0.494, 0.285, 0.27]; // centre x, centre y, radius of the head in the portrait, as fractions of its size
+  var FACE_CROP = [0.494, 0.31, 0.205]; // centre x, centre y, radius of the head in the portrait, as fractions of its size
   function person(g, x, y, s, name, wave) {
     g.save(); g.translate(x, y); g.scale(s);
     var HOOD = '#2e6b4f';
