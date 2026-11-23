@@ -523,6 +523,7 @@
     var au = O.sound && S.ch && S.ch.audio && S.ch.audio[O.voice], parts = [];
     var showAv = O.avatar && !avBox.hidden; if (showAv) parts.push(tr('nAvatar'));
     if (au) parts.push(au.kind === 'synthetic' ? tr('nSyn') : au.kind === 'test' ? tr('nTest') : tr('nRec')); else if (showAv) parts.push(tr('nMute'));
+    if (S.mode !== 'playing') return ''; // paused or stopped: no voice and no avatar, so no notice (it also kept the frame's narrow box)
     return showAv || (au && au.kind && au.kind !== 'recorded') ? parts.join(' · ') : '';
   }
   function paint() {

@@ -3,27 +3,36 @@ WEBVTT
 NOTE connaissance/layers
 
 1
-00:00:00.040 --> 00:00:05.430 line:88% align:center
-Et c'est elle qui relie trois
-couches que l'on gère séparément.
+00:00:00.040 --> 00:00:01.764 line:88% align:center
+Et c'est elle qui relie le produit,
 
 2
-00:00:05.640 --> 00:00:07.720 line:88% align:center
-Les processus. Les applications :
-le PLM, l'ERP, le MES. Les données.
+00:00:01.764 --> 00:00:04.080 line:88% align:center
+les processus, les
+applications et les données.
 
 3
-00:00:07.800 --> 00:00:12.280 line:88% align:center
+00:00:04.160 --> 00:00:06.741 line:88% align:center
+Prenez une aile : c'est
+un article dans le PLM,
+
+4
+00:00:06.741 --> 00:00:10.200 line:88% align:center
+une commande dans l'ERP et un
+ordre de fabrication dans le MES.
+
+5
+00:00:10.280 --> 00:00:13.510 line:88% align:center
 Quand l'ontologie tient, un
 agent sait de quoi on parle.
 
-4
-00:00:12.360 --> 00:00:17.480 line:88% align:center
+6
+00:00:13.600 --> 00:00:15.120 line:88% align:center
 C'est moins spectaculaire
 qu'un nouveau modèle.
 
-5
-00:00:17.560 --> 00:00:19.550 line:88% align:center
+7
+00:00:15.200 --> 00:00:17.470 line:88% align:center
 C'est ce qui fait qu'il
 sert à quelque chose.
 

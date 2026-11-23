@@ -10,21 +10,21 @@
  "full": {
   "fr": {
    "sec": 982,
-   "words": 2896
+   "words": 2909
   },
   "en": {
-   "sec": 1154,
-   "words": 2800
+   "sec": 1152,
+   "words": 2816
   }
  },
  "short": {
   "fr": {
-   "sec": 866,
-   "words": 2563
+   "sec": 865,
+   "words": 2576
   },
   "en": {
-   "sec": 1015,
-   "words": 2479
+   "sec": 1013,
+   "words": 2495
   }
  },
  "perSlide": {
@@ -45,8 +45,8 @@
   },
   "connaissance": {
    "chapters": 13,
-   "fr": 244,
-   "en": 313
+   "fr": 243,
+   "en": 311
   },
   "decision": {
    "chapters": 4,
