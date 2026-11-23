@@ -29,6 +29,7 @@ presenter/private/
 ```
 
 - Voix : `<slide>-<chapitre>.<langue>.t<prise>.wav`. Les identifiants de chapitre sont ceux de `presenter/script.json` (ex. `bio/1994` → `bio-1994`). La prise la plus haute numérotée est celle utilisée, sauf indication.
+- Liste des prises de narration : `presenter/dist/narration-takes.json`, écrit par `node presenter/tools/build.mjs`. Une entrée par chapitre, dans l'ordre du deck : `id`, `file` (nom du fichier attendu, avant `.t<prise>.wav`), le texte `fr` et `en` (et phrase par phrase dans `sentences`), `targetSec` (durée visée de la prise française à 130 mots par minute, pauses comprises), `targetSecAt140` (le même texte à 140) et `targetSecEn`. Le studio local peut la lire telle quelle ; elle ne contient aucun enregistrement.
 - Pas de retouche, pas de filtre, pas de réduction de bruit, pas de « beauté » : je pars du brut.
 - Ce qui reste privé pour toujours : captures brutes, photos sources, données d'entraînement, tout modèle de voix. Ce qui peut devenir public sur ton site, après ta validation fichier par fichier : l'audio final de la narration et l'avatar rendu.
 
@@ -76,7 +77,7 @@ Ils couvrent les sons de chaque langue, des questions, des chiffres et le vocabu
 
 > Bonjour à toutes et à tous, et bienvenue à Montréal. Ce matin, je voudrais vous raconter comment un métier change de nature en moins de quatre ans.
 >
-> En mille neuf cent quatre-vingt-quatorze, j'avais dix-sept ans, et un gros livre bleu sur les réseaux de neurones. Je n'y comprenais pas tout, mais quelque chose s'est allumé.
+> En mille neuf cent quatre-vingt-quatorze, j'avais dix-sept ans, et un gros livre bleu sur les réseaux de neurones. Un neurone, des poids, une descente de gradient : à dix-sept ans, ça se comprend très bien. Et quelque chose s'est allumé.
 >
 > Aujourd'hui, une usine logicielle ne ressemble plus à ce que nous connaissions. Des agents écrivent, testent, relisent ; des humains fixent l'intention, évaluent le risque et décident. Qui écrit le manuel ? Qui a le droit d'arrêter la ligne ? Ce sont des questions d'ingénieur, pas des questions de magie.
 >
@@ -92,7 +93,7 @@ Ils couvrent les sons de chaque langue, des questions, des chiffres et le vocabu
 
 > Good morning everyone, and welcome to Montréal. This morning I would like to show you how a craft changes its nature in less than four years.
 >
-> In nineteen ninety-four I was seventeen, with a thick blue book about neural networks. I did not understand all of it, but something switched on.
+> In nineteen ninety-four I was seventeen, with a thick blue book about neural networks. A neuron, some weights, gradient descent: at seventeen, you get it very well. And something switched on.
 >
 > Today a software factory no longer looks like the one we knew. Agents write, test and review; humans set the intent, weigh the risk and decide. Who writes the manual? Who is allowed to stop the line? These are engineering questions, not magic.
 >
@@ -148,7 +149,7 @@ Si tu n'as pas d'iPhone avec Face ID : ignore Live Link Face, la vidéo du § 5.
 | | (a) Tu enregistres tout, FR et EN | (b) Tu enregistres le FR ; un clone local de ta voix dit l'EN | (c) Clone local pour les deux, tu corriges par des prises |
 |---|---|---|---|
 | Ce que tu fournis | script complet deux fois | script FR + références § 4 | références § 4 + prises de correction |
-| Ton temps (brouillon actuel : 49 chapitres, environ 1 100 mots et 9 min de parole par langue) | 1 h 30 (deux séances de 45 min) | 45 min | 10 min + 20 min de corrections |
+| Ton temps (version 25 min : 52 chapitres, environ 2 840 mots en français, 2 750 en anglais) | 3 h (deux séances de 1 h 30) | 1 h 30 | 10 min + 30 à 40 min de corrections |
 | Temps de préparation ensuite | 2 h (découpe, calage) | 3 à 5 h (installation, génération, écoute) | 4 à 6 h |
 | Qualité attendue | la meilleure : c'est toi, avec ton intention | FR : la meilleure. EN : timbre proche, prosodie plus plate, accent qui peut dériver | timbre proche, intonation moins vivante, erreurs sur chiffres, sigles et noms propres |
 | Modifier une phrase après coup | nouvelle prise | FR : nouvelle prise ; EN : régénération en une minute | régénération en une minute |
@@ -165,14 +166,14 @@ Dans tous les cas le lecteur affiche une mention dès qu'une voix de synthèse o
 | Quand | Quoi | Durée pour toi |
 |---|---|---|
 | Dimanche 22 ou lundi 23 | version minimale (§ 2) | 10 min |
-| Lundi 23 | tu relis `presenter/script.json` (brouillon), tu corriges le texte | 30 à 45 min |
-| Mardi 24 au soir, au plus tard | narration française complète, un fichier par chapitre, 2 prises | 45 min |
+| Lundi 23 | tu relis `presenter/script-a-valider.md` (brouillon de 25 min, durée par chapitre), tu corriges le texte | 45 min à 1 h |
+| Mardi 24 au soir, au plus tard | narration française complète (version 25 min, texte validé dans `presenter/script-a-valider.md`), un fichier par chapitre, 2 prises | 1 h 30 |
 | Mardi 24 ou mercredi 25 | vidéo « je parle » (§ 5.3), séries complètes visage et corps (§ 5.1, 5.4), expressions (§ 5.2) | 45 min |
-| Mercredi 25 midi | si option (a) : narration anglaise complète | 45 min |
+| Mercredi 25 midi | si option (a) : narration anglaise complète | 1 h 30 |
 | Mercredi 25 soir | écoute et validation de l'audio final, des sous-titres, de l'avatar | 30 min |
 | Jeudi 26 | répétition sur la machine de scène ; plus aucun changement après | — |
 
-Passé mardi soir sans narration française : le 27, le repli est le personnage dessiné en muet sous-titré (tu parles en direct) ; statut : vérifié le 22 novembre sur une copie du deck (49 chapitres enchaînés), pas encore intégré au deck publié ni essayé sur le projecteur.
+Passé mardi soir sans narration française : le 27, le repli est le personnage dessiné en muet sous-titré (tu parles en direct) ; statut : vérifié le 22 novembre sur une copie du deck (52 chapitres enchaînés), pas encore intégré au deck publié ni essayé sur le projecteur.
 
 ## 8. Liste de contrôle avant de déposer
 
