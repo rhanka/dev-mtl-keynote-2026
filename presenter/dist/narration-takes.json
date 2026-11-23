@@ -10,9 +10,9 @@
  "naming": "presenter/private/voice/<lang>/<file>.t<N>.wav",
  "targetSec": "French voice at 130 wpm with 0.45 s between sentences; targetSecAt140 = same text at 140 wpm; targetSecEn = English voice at 140 wpm",
  "totalSec": {
-  "fr": 1533.4,
-  "frAt140": 1435.8,
-  "en": 1391.3
+  "fr": 1539.5,
+  "frAt140": 1441.5,
+  "en": 1398.5
  },
  "takes": [
   {
@@ -1234,26 +1234,26 @@
     "fr": "connaissance-layers.fr",
     "en": "connaissance-layers.en"
    },
-   "fr": "Et c'est elle qui relie trois couches que l'on gère séparément. Les processus. Les applications : le PLM, l'ERP, le MES. Les données. Quand l'ontologie tient, un agent sait de quoi on parle. C'est moins spectaculaire qu'un nouveau modèle. C'est ce qui fait qu'il sert à quelque chose.",
-   "en": "And it is what ties together three layers that we manage separately. Processes. Applications: PLM, ERP, MES. Data. When the ontology holds, an agent knows what we are talking about. It is less spectacular than a new model. It is what makes the model useful.",
-   "targetSec": 24.4,
-   "targetSecEn": 22,
-   "targetSecAt140": 22.8,
+   "fr": "Et c'est elle qui relie le produit, les processus, les applications et les données. Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES. Quand l'ontologie tient, un agent sait de quoi on parle. C'est moins spectaculaire qu'un nouveau modèle. C'est ce qui fait qu'il sert à quelque chose.",
+   "en": "And it is what ties together the product, the processes, the applications, the data. Take a wing: an item in the PLM, a purchase order in the ERP, a work order in the MES. When the ontology holds, an agent knows what we are talking about. It is less spectacular than a new model. It is what makes the model useful.",
+   "targetSec": 30.5,
+   "targetSecEn": 29.2,
+   "targetSecAt140": 28.5,
    "words": {
-    "fr": 47,
-    "en": 45
+    "fr": 60,
+    "en": 61
    },
    "sentences": {
     "fr": [
-     "Et c'est elle qui relie trois couches que l'on gère séparément.",
-     "Les processus. Les applications : le PLM, l'ERP, le MES. Les données.",
+     "Et c'est elle qui relie le produit, les processus, les applications et les données.",
+     "Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES.",
      "Quand l'ontologie tient, un agent sait de quoi on parle.",
      "C'est moins spectaculaire qu'un nouveau modèle.",
      "C'est ce qui fait qu'il sert à quelque chose."
     ],
     "en": [
-     "And it is what ties together three layers that we manage separately.",
-     "Processes. Applications: PLM, ERP, MES. Data.",
+     "And it is what ties together the product, the processes, the applications, the data.",
+     "Take a wing: an item in the PLM, a purchase order in the ERP, a work order in the MES.",
      "When the ontology holds, an agent knows what we are talking about.",
      "It is less spectacular than a new model.",
      "It is what makes the model useful."

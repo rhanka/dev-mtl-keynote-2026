@@ -990,630 +990,634 @@ the same vocabulary for all.
 NOTE connaissance/layers
 
 198
-00:14:38.487 --> 00:14:43.980 line:88% align:center
-And it is what ties together three
-layers that we manage separately.
+00:14:38.487 --> 00:14:45.197 line:88% align:center
+And it is what ties together the product,
+the processes, the applications, the data.
 
 199
-00:14:44.080 --> 00:14:47.361 line:88% align:center
-Processes. Applications:
-PLM, ERP, MES. Data.
+00:14:45.297 --> 00:14:48.791 line:88% align:center
+Take a wing: an item in the PLM,
 
 200
-00:14:47.461 --> 00:14:53.074 line:88% align:center
+00:14:48.791 --> 00:14:54.579 line:88% align:center
+a purchase order in the ERP,
+a work order in the MES.
+
+201
+00:14:54.679 --> 00:15:00.291 line:88% align:center
 When the ontology holds, an agent
 knows what we are talking about.
 
-201
-00:14:53.174 --> 00:14:56.953 line:88% align:center
+202
+00:15:00.391 --> 00:15:04.170 line:88% align:center
 It is less spectacular than a new model.
 
-202
-00:14:57.053 --> 00:15:00.403 line:88% align:center
+203
+00:15:04.270 --> 00:15:07.620 line:88% align:center
 It is what makes the model useful.
 
 NOTE connaissance/roles
 
-203
-00:15:01.253 --> 00:15:04.723 line:88% align:center
+204
+00:15:08.470 --> 00:15:11.940 line:88% align:center
 Hence two new roles, in large companies.
 
-204
-00:15:04.823 --> 00:15:07.225 line:88% align:center
+205
+00:15:12.040 --> 00:15:14.442 line:88% align:center
 The enterprise architect for ontology:
 
-205
-00:15:07.225 --> 00:15:10.007 line:88% align:center
+206
+00:15:14.442 --> 00:15:17.224 line:88% align:center
 turning unstructured
 documents into a graph.
 
-206
-00:15:10.107 --> 00:15:12.497 line:88% align:center
+207
+00:15:17.324 --> 00:15:19.714 line:88% align:center
 And the enterprise architect for AI:
 
-207
-00:15:12.497 --> 00:15:16.149 line:88% align:center
+208
+00:15:19.714 --> 00:15:23.366 line:88% align:center
 designing the agentic factory
 for infinite refactoring.
 
-208
-00:15:16.249 --> 00:15:19.719 line:88% align:center
+209
+00:15:23.466 --> 00:15:26.936 line:88% align:center
 Two architects. Conveniently,
 that is my trade.
 
 NOTE connaissance/fin
 
-209
-00:15:20.569 --> 00:15:27.467 line:88% align:center
+210
+00:15:27.786 --> 00:15:34.684 line:88% align:center
 We come back to infinity, and to the
 question I leave you for the day.
 
-210
-00:15:27.567 --> 00:15:31.474 line:88% align:center
+211
+00:15:34.784 --> 00:15:38.691 line:88% align:center
 What if the next great undertaking
 of software development
 
-211
-00:15:31.474 --> 00:15:34.774 line:88% align:center
+212
+00:15:38.691 --> 00:15:41.991 line:88% align:center
 were the engineering of
 knowledge and delegation?
 
-212
-00:15:34.874 --> 00:15:37.916 line:88% align:center
+213
+00:15:42.091 --> 00:15:45.133 line:88% align:center
 Knowledge, we have just talked about.
 
-213
-00:15:38.016 --> 00:15:41.914 line:88% align:center
+214
+00:15:45.233 --> 00:15:49.131 line:88% align:center
 Delegation requires one
 thing: knowing how to decide.
 
 NOTE decision/blind
 
-214
-00:15:42.764 --> 00:15:47.829 line:88% align:center
+215
+00:15:49.981 --> 00:15:55.046 line:88% align:center
 What slows down all this refactoring
 is knowing how to decide.
 
-215
-00:15:47.929 --> 00:15:53.113 line:88% align:center
+216
+00:15:55.146 --> 00:16:00.330 line:88% align:center
 And here, we have all been
 caught up in the game.
 
-216
-00:15:53.213 --> 00:15:56.134 line:88% align:center
+217
+00:16:00.430 --> 00:16:03.351 line:88% align:center
 The assistant proposes A or B.
 
-217
-00:15:56.234 --> 00:15:59.584 line:88% align:center
+218
+00:16:03.451 --> 00:16:06.801 line:88% align:center
 No time to read. We pick A.
 
-218
-00:15:59.684 --> 00:16:04.560 line:88% align:center
+219
+00:16:06.901 --> 00:16:11.777 line:88% align:center
 We look at the result,
 throw it away, ask again.
 
-219
-00:16:04.660 --> 00:16:05.459 line:88% align:center
+220
+00:16:11.877 --> 00:16:12.676 line:88% align:center
 Next!
 
-220
-00:16:05.539 --> 00:16:08.601 line:88% align:center
+221
+00:16:12.756 --> 00:16:15.819 line:88% align:center
 Look at the executive on the left:
 
-221
-00:16:08.601 --> 00:16:13.106 line:88% align:center
+222
+00:16:15.819 --> 00:16:20.323 line:88% align:center
 two closed folders, a stamp,
 and he opens neither.
 
-222
-00:16:13.206 --> 00:16:16.127 line:88% align:center
+223
+00:16:20.423 --> 00:16:23.344 line:88% align:center
 Who here has never done that?
 
-223
-00:16:16.227 --> 00:16:18.840 line:88% align:center
+224
+00:16:23.444 --> 00:16:26.057 line:88% align:center
 I did, first of all.
 
-224
-00:16:18.940 --> 00:16:24.913 line:88% align:center
+225
+00:16:26.157 --> 00:16:32.130 line:88% align:center
 And yet our trade has changed: organize,
 manage knowledge, weigh risks, decide.
 
-225
-00:16:25.013 --> 00:16:28.363 line:88% align:center
+226
+00:16:32.230 --> 00:16:35.580 line:88% align:center
 The developer went from coder to decider.
 
-226
-00:16:28.463 --> 00:16:30.956 line:88% align:center
+227
+00:16:35.680 --> 00:16:38.173 line:88% align:center
 Provided the deciding is real.
 
 NOTE decision/decide
 
-227
-00:16:31.806 --> 00:16:34.299 line:88% align:center
+228
+00:16:39.023 --> 00:16:41.516 line:88% align:center
 No decision in a vacuum.
 
-228
-00:16:34.399 --> 00:16:42.154 line:88% align:center
+229
+00:16:41.616 --> 00:16:49.371 line:88% align:center
 Let me show you a real question, asked
 by an agent in the middle of its work.
 
-229
-00:16:42.254 --> 00:16:47.130 line:88% align:center
+230
+00:16:49.471 --> 00:16:54.347 line:88% align:center
 On the left, as it was
 asked, word for word.
 
-230
-00:16:47.230 --> 00:16:50.940 line:88% align:center
+231
+00:16:54.447 --> 00:16:58.157 line:88% align:center
 A countersignature, identifiers,
 revisions, two recomputed hashes.
 
-231
-00:16:51.040 --> 00:16:58.581 line:88% align:center
+232
+00:16:58.257 --> 00:17:05.799 line:88% align:center
 And at the end: "Do you accept this pair
 as the countersigned WET-2.1 contract?"
 
-232
-00:16:58.681 --> 00:17:03.249 line:88% align:center
+233
+00:17:05.899 --> 00:17:10.466 line:88% align:center
 With a recommended option, of
 course: yes, I countersign.
 
-233
-00:17:03.349 --> 00:17:09.390 line:88% align:center
+234
+00:17:10.566 --> 00:17:16.607 line:88% align:center
 Who feels like reading that? And
 above all: what am I committing to?
 
-234
-00:17:09.490 --> 00:17:14.366 line:88% align:center
+235
+00:17:16.707 --> 00:17:21.583 line:88% align:center
 On the right, what the
 decision meant, in my reading.
 
-235
-00:17:14.466 --> 00:17:18.383 line:88% align:center
+236
+00:17:21.683 --> 00:17:25.600 line:88% align:center
 Do you accept to re-enrol in
 two-factor authentication
 
-236
-00:17:18.383 --> 00:17:21.793 line:88% align:center
+237
+00:17:25.600 --> 00:17:29.010 line:88% align:center
 every eight hours, for
 your own remote control?
 
-237
-00:17:21.893 --> 00:17:26.889 line:88% align:center
+238
+00:17:29.110 --> 00:17:34.106 line:88% align:center
 A diagram: the phone, the remote
 control, the agent session.
 
-238
-00:17:26.989 --> 00:17:33.510 line:88% align:center
+239
+00:17:34.206 --> 00:17:40.727 line:88% align:center
 Three options: yes, every eight hours;
 no, once per device; or another duration.
 
-239
-00:17:33.610 --> 00:17:35.674 line:88% align:center
+240
+00:17:40.827 --> 00:17:42.891 line:88% align:center
 Now I can answer.
 
-240
-00:17:35.774 --> 00:17:39.673 line:88% align:center
+241
+00:17:42.991 --> 00:17:46.890 line:88% align:center
 And at the bottom, what the human brings.
 
-241
-00:17:39.773 --> 00:17:42.077 line:88% align:center
+242
+00:17:46.990 --> 00:17:49.294 line:88% align:center
 Time: two minutes, announced.
 
-242
-00:17:42.177 --> 00:17:45.219 line:88% align:center
+243
+00:17:49.394 --> 00:17:52.436 line:88% align:center
 Focus: one question at a time.
 
-243
-00:17:45.319 --> 00:17:49.577 line:88% align:center
+244
+00:17:52.536 --> 00:17:56.794 line:88% align:center
 And a posture: decide,
 postpone, ask, or delegate.
 
-244
-00:17:49.677 --> 00:17:55.599 line:88% align:center
+245
+00:17:56.894 --> 00:18:02.816 line:88% align:center
 There is still progress to make
 in the way AIs ask us questions.
 
-245
-00:17:55.699 --> 00:18:01.860 line:88% align:center
+246
+00:18:02.916 --> 00:18:09.077 line:88% align:center
 It is, I believe, one of the real
 subjects of the coming year.
 
 NOTE decision/spec
 
-246
-00:18:02.710 --> 00:18:08.751 line:88% align:center
+247
+00:18:09.927 --> 00:18:15.969 line:88% align:center
 Once the direction is decided, we have
 restructured what is needed to delegate.
 
-247
-00:18:08.851 --> 00:18:11.344 line:88% align:center
+248
+00:18:16.069 --> 00:18:18.561 line:88% align:center
 The decision becomes a spec.
 
-248
-00:18:11.444 --> 00:18:15.343 line:88% align:center
+249
+00:18:18.661 --> 00:18:22.560 line:88% align:center
 The spec becomes a plan, cut into lots.
 
-249
-00:18:15.443 --> 00:18:20.199 line:88% align:center
+250
+00:18:22.660 --> 00:18:27.416 line:88% align:center
 And I validate each step:
 those are the orange marks.
 
-250
-00:18:20.299 --> 00:18:22.791 line:88% align:center
+251
+00:18:27.516 --> 00:18:30.009 line:88% align:center
 Some call it spec-driven development.
 
-251
-00:18:22.891 --> 00:18:27.527 line:88% align:center
+252
+00:18:30.109 --> 00:18:34.744 line:88% align:center
 I call it knowing what we
 decided before building it.
 
 NOTE decision/build
 
-252
-00:18:28.377 --> 00:18:31.299 line:88% align:center
+253
+00:18:35.594 --> 00:18:38.516 line:88% align:center
 Then the agents build. For weeks.
 
-253
-00:18:31.399 --> 00:18:37.131 line:88% align:center
+254
+00:18:38.616 --> 00:18:44.349 line:88% align:center
 A conductor runs the plan: it
 is a program, not a person.
 
-254
-00:18:37.231 --> 00:18:43.821 line:88% align:center
+255
+00:18:44.449 --> 00:18:51.039 line:88% align:center
 It launches the agents lot after lot,
 spots the one that stalls, relaunches it.
 
-255
-00:18:43.921 --> 00:18:47.700 line:88% align:center
+256
+00:18:51.139 --> 00:18:54.917 line:88% align:center
 And the human stays at
 the decision points.
 
-256
-00:18:47.800 --> 00:18:54.390 line:88% align:center
+257
+00:18:55.017 --> 00:19:01.607 line:88% align:center
 When it goes wrong, we go back to
 the decision, not to the code.
 
-257
-00:18:54.490 --> 00:18:59.794 line:88% align:center
+258
+00:19:01.707 --> 00:19:07.011 line:88% align:center
 The number of agents and the
 duration, here, are an illustration.
 
-258
-00:18:59.894 --> 00:19:03.863 line:88% align:center
+259
+00:19:07.111 --> 00:19:11.080 line:88% align:center
 One marker, from a survey
 of teams in production:
 
-259
-00:19:03.863 --> 00:19:10.341 line:88% align:center
+260
+00:19:11.080 --> 00:19:17.559 line:88% align:center
 sixty-eight percent of agents execute at
 most ten steps before a human steps in.
 
-260
-00:19:10.441 --> 00:19:14.220 line:88% align:center
+261
+00:19:17.659 --> 00:19:21.437 line:88% align:center
 The factory runs. But we watch it run.
 
-261
-00:19:14.320 --> 00:19:19.933 line:88% align:center
+262
+00:19:21.537 --> 00:19:27.150 line:88% align:center
 Now let us take that architecture
 again, the one on the board.
 
 NOTE delegation/graph
 
-262
-00:19:20.783 --> 00:19:23.276 line:88% align:center
+263
+00:19:28.000 --> 00:19:30.493 line:88% align:center
 This architecture is a graph.
 
-263
-00:19:23.376 --> 00:19:25.468 line:88% align:center
+264
+00:19:30.593 --> 00:19:32.685 line:88% align:center
 Entities: libraries, repositories,
 
-264
-00:19:25.468 --> 00:19:27.621 line:88% align:center
+265
+00:19:32.685 --> 00:19:34.838 line:88% align:center
 commits, specs, user stories, cloud
 
-265
-00:19:27.621 --> 00:19:28.851 line:88% align:center
+266
+00:19:34.838 --> 00:19:36.069 line:88% align:center
 services, decisions.
 
-266
-00:19:28.951 --> 00:19:33.639 line:88% align:center
+267
+00:19:36.169 --> 00:19:40.856 line:88% align:center
 And typed relations: specifies,
 implements, depends on, decided by.
 
-267
-00:19:33.739 --> 00:19:40.757 line:88% align:center
+268
+00:19:40.956 --> 00:19:47.974 line:88% align:center
 The names you see are public: they are
 my libraries, on npm and on GitHub.
 
 NOTE delegation/two
 
-268
-00:19:41.607 --> 00:19:45.439 line:88% align:center
+269
+00:19:48.824 --> 00:19:52.657 line:88% align:center
 Two contributions, this
 year, from Andrej Karpathy.
 
-269
-00:19:45.439 --> 00:19:47.468 line:88% align:center
+270
+00:19:52.657 --> 00:19:54.685 line:88% align:center
 Putting them together is my
 
-270
-00:19:47.468 --> 00:19:48.746 line:88% align:center
+271
+00:19:54.685 --> 00:19:55.963 line:88% align:center
 reading, not his.
 
-271
-00:19:48.846 --> 00:19:55.436 line:88% align:center
+272
+00:19:56.063 --> 00:20:02.653 line:88% align:center
 In April, the LLM Wiki: a knowledge base
 that the model writes and maintains.
 
-272
-00:19:55.536 --> 00:19:59.983 line:88% align:center
+273
+00:20:02.753 --> 00:20:07.200 line:88% align:center
 He writes: "the wiki is a
 persistent, compounding artifact".
 
-273
-00:20:00.083 --> 00:20:06.553 line:88% align:center
+274
+00:20:07.300 --> 00:20:13.770 line:88% align:center
 I read an ontology in it. And I
 publish a library for that: engram.
 
-274
-00:20:06.653 --> 00:20:11.690 line:88% align:center
+275
+00:20:13.870 --> 00:20:18.907 line:88% align:center
 On 2 October, a post: "We'll
 be spending a lot more time
 
-275
-00:20:11.690 --> 00:20:16.457 line:88% align:center
+276
+00:20:18.907 --> 00:20:23.674 line:88% align:center
 trying to understand the
 outputs of language models."
 
-276
-00:20:16.557 --> 00:20:23.027 line:88% align:center
+277
+00:20:23.774 --> 00:20:30.244 line:88% align:center
 In other words: understanding what models
 produce becomes a large part of the job.
 
-277
-00:20:23.127 --> 00:20:26.360 line:88% align:center
+278
+00:20:30.344 --> 00:20:33.577 line:88% align:center
 And he names four formats:
 controlled writing,
 
-278
-00:20:26.360 --> 00:20:29.100 line:88% align:center
+279
+00:20:33.577 --> 00:20:36.317 line:88% align:center
 diagrams, HTML pages, explainer videos.
 
-279
-00:20:29.200 --> 00:20:33.010 line:88% align:center
+280
+00:20:36.417 --> 00:20:40.228 line:88% align:center
 Controlled writing is ASD-STE100:
 the simplified English
 
-280
-00:20:33.010 --> 00:20:36.004 line:88% align:center
+281
+00:20:40.228 --> 00:20:43.221 line:88% align:center
 of aerospace, born in
 the nineteen-eighties.
 
-281
-00:20:36.104 --> 00:20:38.717 line:88% align:center
+282
+00:20:43.321 --> 00:20:45.934 line:88% align:center
 The assembly manual, once again.
 
-282
-00:20:38.817 --> 00:20:43.384 line:88% align:center
+283
+00:20:46.034 --> 00:20:50.601 line:88% align:center
 For that too, I publish:
 focus, for decision dossiers.
 
 NOTE delegation/manage
 
-283
-00:20:44.234 --> 00:20:46.299 line:88% align:center
+284
+00:20:51.451 --> 00:20:53.516 line:88% align:center
 Let us step back.
 
-284
-00:20:46.399 --> 00:20:52.011 line:88% align:center
+285
+00:20:53.616 --> 00:20:59.229 line:88% align:center
 Seen from far, this graph is
 just one board in the factory.
 
-285
-00:20:52.111 --> 00:20:54.176 line:88% align:center
+286
+00:20:59.329 --> 00:21:01.393 line:88% align:center
 The developer structures knowledge.
 
-286
-00:20:54.276 --> 00:20:56.340 line:88% align:center
+287
+00:21:01.493 --> 00:21:03.557 line:88% align:center
 Co-designs with a model.
 
-287
-00:20:56.440 --> 00:20:58.076 line:88% align:center
+288
+00:21:03.657 --> 00:21:05.293 line:88% align:center
 Decides the directions.
 
-288
-00:20:58.176 --> 00:21:00.669 line:88% align:center
+289
+00:21:05.393 --> 00:21:07.886 line:88% align:center
 Then delegates to a conductor.
 
-289
-00:21:00.769 --> 00:21:05.953 line:88% align:center
+290
+00:21:07.986 --> 00:21:13.170 line:88% align:center
 The developer no longer codes the
 factory: the developer runs it.
 
-290
-00:21:06.053 --> 00:21:11.237 line:88% align:center
+291
+00:21:13.270 --> 00:21:18.454 line:88% align:center
 It is a change of trade,
 not a change of tool.
 
 NOTE delegation/dry
 
-291
-00:21:12.087 --> 00:21:18.129 line:88% align:center
+292
+00:21:19.304 --> 00:21:25.346 line:88% align:center
 And by delegating to dozens of agents,
 the developer discovers a manager's job.
 
-292
-00:21:18.229 --> 00:21:20.104 line:88% align:center
+293
+00:21:25.446 --> 00:21:27.321 line:88% align:center
 Tokens, compute, network.
 
-293
-00:21:20.204 --> 00:21:22.817 line:88% align:center
+294
+00:21:27.421 --> 00:21:30.034 line:88% align:center
 And it runs dry: shortage.
 
-294
-00:21:22.917 --> 00:21:26.816 line:88% align:center
+295
+00:21:30.134 --> 00:21:34.033 line:88% align:center
 These gauges are an
 illustration, not a measurement.
 
-295
-00:21:26.916 --> 00:21:31.551 line:88% align:center
+296
+00:21:34.133 --> 00:21:38.769 line:88% align:center
 But ask around you who
 hit a quota this week.
 
 NOTE delegation/org
 
-296
-00:21:32.401 --> 00:21:36.540 line:88% align:center
+297
+00:21:39.619 --> 00:21:43.757 line:88% align:center
 So the developer gets organized:
 budgets, queues, priorities.
 
-297
-00:21:36.640 --> 00:21:41.704 line:88% align:center
+298
+00:21:43.857 --> 00:21:48.921 line:88% align:center
 The developer is the first to
 face that kind of management.
 
-298
-00:21:41.804 --> 00:21:49.371 line:88% align:center
+299
+00:21:49.021 --> 00:21:56.589 line:88% align:center
 And when it is organized, the gain is
 real: that is my view, not a figure.
 
-299
-00:21:49.471 --> 00:21:53.370 line:88% align:center
+300
+00:21:56.689 --> 00:22:00.587 line:88% align:center
 So much for my reading. Now, the day.
 
 NOTE journee/timeline
 
-300
-00:21:54.220 --> 00:21:56.284 line:88% align:center
+301
+00:22:01.437 --> 00:22:03.501 line:88% align:center
 This line is time.
 
-301
-00:21:56.384 --> 00:22:03.214 line:88% align:center
+302
+00:22:03.601 --> 00:22:10.431 line:88% align:center
 From 1994, my book, to November
 2026: key texts, a selection.
 
-302
-00:22:03.314 --> 00:22:08.070 line:88% align:center
+303
+00:22:10.531 --> 00:22:15.287 line:88% align:center
 Their density is not a
 measurement: it is my choice.
 
-303
-00:22:08.170 --> 00:22:10.354 line:88% align:center
+304
+00:22:15.387 --> 00:22:17.571 line:88% align:center
 Below, two measured series.
 
-304
-00:22:10.454 --> 00:22:14.193 line:88% align:center
+305
+00:22:17.671 --> 00:22:21.410 line:88% align:center
 The notable models listed by Epoch AI:
 
-305
-00:22:14.193 --> 00:22:18.424 line:88% align:center
+306
+00:22:21.410 --> 00:22:25.641 line:88% align:center
 around a hundred and
 ten a year since 2023.
 
-306
-00:22:18.524 --> 00:22:24.137 line:88% align:center
+307
+00:22:25.741 --> 00:22:31.354 line:88% align:center
 No acceleration. So no, there
 are not more and more of them.
 
-307
-00:22:24.237 --> 00:22:30.707 line:88% align:center
+308
+00:22:31.454 --> 00:22:37.924 line:88% align:center
 What accelerates is their autonomy: what
 an agent can carry through on its own.
 
-308
-00:22:30.807 --> 00:22:39.326 line:88% align:center
+309
+00:22:38.024 --> 00:22:46.543 line:88% align:center
 The task horizon measured by METR
 doubles in 218 days, then 150, then 114.
 
-309
-00:22:39.426 --> 00:22:43.204 line:88% align:center
+310
+00:22:46.643 --> 00:22:50.421 line:88% align:center
 That is the curve that moves our jobs.
 
 NOTE journee/concepts
 
-310
-00:22:44.054 --> 00:22:47.404 line:88% align:center
+311
+00:22:51.271 --> 00:22:54.621 line:88% align:center
 Out of these texts come sixteen concepts.
 
-311
-00:22:47.504 --> 00:22:50.426 line:88% align:center
+312
+00:22:54.721 --> 00:22:57.643 line:88% align:center
 You will hear them all day.
 
 NOTE journee/graph
 
-312
-00:22:51.276 --> 00:22:56.580 line:88% align:center
+313
+00:22:58.493 --> 00:23:03.797 line:88% align:center
 Linked together, they form a
 graph: the graph of the day.
 
-313
-00:22:56.680 --> 00:23:01.436 line:88% align:center
+314
+00:23:03.897 --> 00:23:08.653 line:88% align:center
 Another one: you will have
 gathered that I like them.
 
 NOTE journee/talks
 
-314
-00:23:02.286 --> 00:23:05.636 line:88% align:center
+315
+00:23:09.503 --> 00:23:12.853 line:88% align:center
 And every talk today hooks onto it.
 
-315
-00:23:05.736 --> 00:23:09.326 line:88% align:center
+316
+00:23:12.953 --> 00:23:16.543 line:88% align:center
 At ten, context engineering,
 with Thomas Salmon.
 
-316
-00:23:09.426 --> 00:23:14.189 line:88% align:center
+317
+00:23:16.643 --> 00:23:21.406 line:88% align:center
 At a quarter past one, Carl Lapierre's
 seven principles of agentic
 
-317
-00:23:14.189 --> 00:23:18.159 line:88% align:center
+318
+00:23:21.406 --> 00:23:25.376 line:88% align:center
 engineering, and the supply
 chain with Dwayne McDaniel.
 
-318
-00:23:18.259 --> 00:23:23.871 line:88% align:center
+319
+00:23:25.476 --> 00:23:31.089 line:88% align:center
 And at a quarter past four, Sébastien
 Castiel asks the awkward question.
 
-319
-00:23:23.971 --> 00:23:30.013 line:88% align:center
+320
+00:23:31.189 --> 00:23:37.230 line:88% align:center
 If an AI agent writes the code,
 what still makes me a developer?
 
 NOTE journee/agenda
 
-320
-00:23:30.863 --> 00:23:33.356 line:88% align:center
+321
+00:23:38.080 --> 00:23:40.573 line:88% align:center
 Here is the full agenda.
 
-321
-00:23:33.456 --> 00:23:36.377 line:88% align:center
+322
+00:23:40.673 --> 00:23:43.594 line:88% align:center
 I leave you with two questions.
 
-322
-00:23:36.477 --> 00:23:38.541 line:88% align:center
+323
+00:23:43.694 --> 00:23:45.759 line:88% align:center
 Who writes the manual?
 
-323
-00:23:38.641 --> 00:23:40.277 line:88% align:center
+324
+00:23:45.859 --> 00:23:47.494 line:88% align:center
 And who decides?
 
-324
-00:23:40.377 --> 00:23:42.013 line:88% align:center
+325
+00:23:47.594 --> 00:23:49.230 line:88% align:center
 Ask every speaker.
 
-325
-00:23:42.113 --> 00:23:46.869 line:88% align:center
+326
+00:23:49.330 --> 00:23:54.086 line:88% align:center
 You are developers: you saw
 it coming before the others.
 
-326
-00:23:46.969 --> 00:23:48.604 line:88% align:center
+327
+00:23:54.186 --> 00:23:55.821 line:88% align:center
 Be the scouts.
 
-327
-00:23:48.704 --> 00:23:52.603 line:88% align:center
+328
+00:23:55.921 --> 00:23:59.820 line:88% align:center
 Thank you, and enjoy the day at /dev/mtl.
 
