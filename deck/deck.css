@@ -95,3 +95,21 @@ body.pz-play #bar{bottom:auto;top:calc(var(--hd-h,100px) + 12px)}
 #tr.bare .ttl{visibility:hidden}
 #tr.wait .dot{opacity:1;animation:tr-wait 1.4s cubic-bezier(.5,0,.5,1) infinite alternate}@keyframes tr-wait{from{transform:translateX(0)}to{transform:translateX(1780px)}}
 @media (prefers-reduced-motion:reduce){#bar,.hd *,.sub,#view{transition:none!important}#tr.wait .dot{animation:none}}
+
+/* Work-in-progress badge (build flag WIP=1): left side of the stage, above the slides, below the header and its menus. */
+#wip{position:fixed;left:14px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(58px,5.2vw,96px);pointer-events:none;filter:drop-shadow(0 2px 4px #0003)}
+#wip[data-at=bottom]{bottom:14px}#wip[data-at=top]{top:calc(var(--hd-h,100px) + 14px)}#wip[data-at=mid]{top:50%;transform:translateY(-50%)}
+#wip[data-at=corner]{bottom:3px;left:5px;width:32px}#wip[data-at=corner] .wip-t{display:none}
+#wip svg{width:100%;height:auto;display:block}
+#wip .wip-t{display:flex;flex-direction:column;align-items:center;background:#14141a;color:#FFC21A;border-radius:6px;padding:2px 7px 3px;line-height:1.05;font-family:inherit}
+#wip .wip-t b{font-size:clamp(12px,1vw,17px);letter-spacing:.08em}#wip .wip-t i{font-style:normal;font-size:clamp(8px,.62vw,11px);letter-spacing:.04em;white-space:nowrap;color:#fff}
+html[lang=en] #wip .fr,html:not([lang=en]) #wip .en{display:none}
+#wip .wip-arm{transform-origin:50px 57px;animation:wip-hit .9s ease-in-out infinite}
+#wip .wip-man{transform-origin:47px 88px;animation:wip-bob .9s ease-in-out infinite}
+@keyframes wip-hit{0%,100%{transform:rotate(-38deg)}55%{transform:rotate(18deg)}65%{transform:rotate(12deg)}}
+@keyframes wip-bob{0%,100%{transform:translateY(0)}55%{transform:translateY(1.5px)}}
+body.pz-play #wip{display:none}
+@media (prefers-reduced-motion:reduce){#wip .wip-arm,#wip .wip-man{animation:none}}
+/* Densest level (a slide with a dozen short header labels, e.g. Connaissance): a smaller type, so every label shows. */
+.hd[data-lv="8"]{--fs:13px;--gap:9px}
+.hd[data-lv="8"] .hi{letter-spacing:0}
