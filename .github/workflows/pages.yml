@@ -50,8 +50,10 @@ jobs:
         env:
           PRESENTER: '0' # narration script not validated by the owner yet
 
-      - name: Check the deck
+      - name: Check the deck (http; file:// is checked locally)
         run: npm run check
+        env:
+          CHECK_HTTP_ONLY: '1'
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
