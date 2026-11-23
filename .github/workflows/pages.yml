@@ -8,6 +8,8 @@ on:
     paths:
       - "deck/**"
       - "slides/*/dist/**"
+      - "cinematic/loader.js"
+      - "cinematic/dist/**"
       - "tools/build-site.mjs"
       - "tools/harden-site.mjs"
       - "tools/check-deck.mjs"
