@@ -2,6 +2,8 @@
 // per view the camera, where every part stands, the labels (FR/EN) with their anchor points, and the stops of the
 // guided camera (one per label, in the slide's order) with the text of the slide's detail panel and, per keyword,
 // the sessions of the day that echo it (speakers, title, small photos inlined), read from slides/journee/data.
+// In y26 the sessions of a stop are the owner's list (slides/usine/data/talks-y26.json); data/stations.json holds the
+// line of the stations that have no keyword in the slide, and the rules that prune the other views.
 // The deck publishes one variant of the slide (deck/deck-data.js: slides/usine-<variant>.html): the same variant
 // file is loaded here, so positions, replaced drawings and moved labels are the published ones.
 // Nothing is retyped: titles come from terms.js, descriptions, quotes and statuses from content.js, the wire
@@ -64,7 +66,7 @@ export function extractLayout() {
   }
 
   // ---- solids: the high-level calls of a drawing function (boxes, cylinders, prisms, bars), its plates and its strokes ----
-  const HAND = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|meter|nhi|conveyor|evalst|harness|table|rack|printer|catalog3d|product|pad|h|hl|hw|hs|arworker|r|b|arview|man|manM|glink|gstill|gring)\d*$/;
+  const HAND = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|meter|nhi|conveyor|evalst|harness|table|rack|printer|catalog3d|product|pad|h|hl|hw|hs|arworker|r|b|arview|man|manM|glink|gstill|gring|prod|cyber)\d*$/;
   function solidOf(id) {
     const ops = []; let w = 1, M = null;   // M: the local frame of p.at (translation, yaw, uniform scale)
     const tp = (p) => { if (!M) return p.map(r3); const c = Math.cos(M.r), s = Math.sin(M.r), x = p[0] * M.s, y = p[1] * M.s, z = p[2] * M.s; return [r3(M.x + x * c + z * s), r3(M.y + y), r3(M.z - x * s + z * c)]; };
@@ -123,11 +125,26 @@ export function extractLayout() {
     const ids = []; for (const x of found) if (!ids.includes(x.t.id) && ids.length < 2) ids.push(x.t.id);
     if (ids.length) kws[id].talks = ids;
   }
+  // ---- the owner's own list, and the rules for the other views ----
+  // slides/usine/data/talks-y26.json (owner-validated): per station of the 2026 factory, the sessions of the day, by
+  // speaker. In y26 it replaces the automatic match: a stop shows exactly its station's sessions, nothing when the
+  // list is empty or the stop is no station of the file. In the other views a keyword that is a station of that
+  // file takes the same list; for the others the automatic match is pruned by data/stations.json (otherViews):
+  // speakers never shown, keywords that get no session, sessions with no real relation to the keyword.
+  const ST = JSON.parse(fs.readFileSync(path.join(here, '../data/stations.json'), 'utf8')), ownerFile = path.join(root, 'slides/usine/data/talks-y26.json'), OWN = fs.existsSync(ownerFile) ? JSON.parse(fs.readFileSync(ownerFile, 'utf8')) : null;
+  const sessionOf = (slugs) => { const t = sessions.find((x) => x.speakers.includes(slugs[0])); if (!t) throw new Error('talks-y26.json: no session of the day for ' + slugs.join(' + ')); return t.id; };
+  const owner = {}, ownerLabel = {}; if (OWN) for (const st of OWN.stations) { owner[st.id] = st.talks.map(sessionOf); ownerLabel[st.id] = st.label; }
+  const stationOf = (stopId) => { for (const k in ST.map) if (ST.map[k] === stopId) return k; return stopId; };
+  if (OWN) for (const id of Object.keys(kws)) {
+    const R = ST.otherViews, never = (tid) => sessions.find((x) => x.id === tid).speakers.some((sp) => R.never.includes(sp));
+    const list = R.none.includes(id) ? [] : owner[id] ? owner[id] : (kws[id].talks || []).filter((tid) => !(R.drop[id] || []).includes(tid));
+    kws[id].talks = list.filter((tid) => !never(tid)); if (!kws[id].talks.length) delete kws[id].talks;
+  }
   const talkOf = (id) => { const t = sessions.find((x) => x.id === id), ps = t.speakers.map((sp) => { if (!people[sp]) throw new Error('unknown speaker ' + sp); return people[sp]; });
     return { time: t.time, title: ps[0].title, who: t.speakers.map((sp, i) => ({ face: sp, name: ps[i].name })) }; };
   const faceOf = (sp) => { const file = path.join(here, '../assets/faces', sp + '.jpg'); if (!fs.existsSync(file)) throw new Error('no small photo for ' + sp + ': run node cinematic/tools/make-faces.mjs'); return 'data:image/jpeg;base64,' + fs.readFileSync(file).toString('base64'); };
 
-  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + '), slides/journee/data (daymap.source.json, speakers-2026.json, keynote.json)', variant, sequence: win.USINE_SEQUENCE, kw: {}, talksLabel: T('ui.talks'), talks: {}, faces: {}, wire, solid, views: {} };
+  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + '), slides/usine/data/talks-y26.json, cinematic/data/stations.json, slides/journee/data (daymap.source.json, speakers-2026.json, keynote.json)', variant, sequence: win.USINE_SEQUENCE, kw: {}, talksLabel: T('ui.talks'), talks: {}, faces: {}, wire, solid, views: {} };
   for (const id of Object.keys(win.USINE_VIEWS)) {
     const v = win.USINE_VIEWS[id], st = win.UsineScene.states(id), parts = {};
     const conv = st.parts.conveyor;
@@ -148,10 +165,18 @@ export function extractLayout() {
       if (l.kw && kws[l.kw]) out.kw[l.kw] = kws[l.kw];
       return { id: l.kw || l.k, k: l.k, part: l.part, at: l.at.map(r3), label: T(l.k), names: names(l.k), kw: l.kw && kws[l.kw] ? l.kw : null };
     });
+    if (id === 'y26' && OWN) {
+      // the walk ends on the way out and the way in: the ramp, production past it, the inputs, the guard post beside them
+      const rank = (f) => ['l.deploy', 'l.prod', 'l.inputs', 'l.cyber'].indexOf(f.id); focus.sort((x, y) => rank(x) - rank(y));   // stable: the slide's order, then these four
+      // exactly the owner's sessions per station; a station without a card in the slide gets its line from stations.json
+      for (const f of focus) { const sid = stationOf(f.id), card = ST.cards[sid]; f.talks = owner[sid] || [];
+        if (card) { if (!f.kw && card.def) f.def = card.def; if (card.at) f.at = card.at; if (card.names) f.names = { fr: f.names.fr.concat(card.names.fr), en: f.names.en.concat(card.names.en) }; } }
+    }
     out.views[id] = { year: v.year, vision: v.vision || null, title: T(v.title), cam: st.cam, parts, labels, focus };
   }
   // only the sessions and the photos that a stop of some view shows
-  for (const k of Object.values(out.kw)) for (const id of k.talks || []) if (!out.talks[id]) { out.talks[id] = talkOf(id); for (const w of out.talks[id].who) out.faces[w.face] = out.faces[w.face] || faceOf(w.face); }
+  const shown = [].concat.apply([], Object.values(out.kw).map((k) => k.talks || []).concat(Object.values(out.views).map((v) => [].concat.apply([], v.focus.map((f) => f.talks || [])))));
+  for (const id of shown) if (!out.talks[id]) { out.talks[id] = talkOf(id); for (const w of out.talks[id].who) out.faces[w.face] = out.faces[w.face] || faceOf(w.face); }
   return out;
 }
 

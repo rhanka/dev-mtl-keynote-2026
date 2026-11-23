@@ -112,8 +112,11 @@ Labels: French by default, English when the deck is in English; at most seven on
 ## Guided camera and panel (factory views)
 
 - **Stops**: one per label of the view, in the slide's order (`views.js`, as edited by the variant). Late 2026 has
-  eleven: human intent, production loop, govern, GraphRAG, agent evaluation, harness, MCP gateway, non-human
-  identities, FinOps, deploy, inputs. The GraphRAG stop is seen from above the forecourt, as the drawing shows it:
+  thirteen: human intent, production loop, govern, GraphRAG, agent evaluation, harness, MCP gateway, non-human
+  identities, FinOps, then the way out and the way in: deploy, in production (the console and its three supervision
+  screens past the foot of the ramp, on the quay side), inputs, cyber (the guard post at the entrance, between the
+  inputs pipe and the door). Both new stations are parts of the slide (`prod`, `cyber`), modelled in
+  `src/40-factory.js` around the slide's own drawing; they stand in the 2027 building too, where the slide keeps them. The GraphRAG stop is seen from above the forecourt, as the drawing shows it:
   the stations and their nodes in one picture. The other views have their own (3 to 9 each; `mfg27b`, the flat
   sheet, has none). A stop on a large part (the services graph, the sheet) frames the label's own point; a lane is seen whole.
 - **With narration**: the presenter posts `speak` (the track, with its sentences and their start times) and `clock`
@@ -131,15 +134,26 @@ Labels: French by default, English when the deck is in English; at most seven on
   0.3 s to unfold). Title and description are the slide's (`terms.js`, `content.js`), copied into the layout at build
   time; the origin line is shown for concepts of the day only, and the speaker's own abstract is not quoted on his own
   stage. A label without a keyword shows its title only. The station labels step aside while a panel is up.
-- **Sessions of the day in the panel**: under the description, at most two sessions of the day that echo the keyword:
-  round photo of each speaker, names, time, title as published. The match is made at build time
+- **Sessions of the day in the panel**: under the description, the sessions of the day that echo the stop: round photo
+  of each speaker, names, time, title as published.
+  - `y26`: exactly the owner's list per station (`slides/usine/data/talks-y26.json`, validated 2026-11-23), up to
+    three, and no block for a station whose list is empty (production loop, MCP gateway, non-human identities). The
+    four stations without a keyword in the slide (inputs, deploy, in production, cyber) get their one-line
+    description, the extra words by which the narration names them and, where needed, the point the panel's leader
+    lands on from `data/stations.json` (hand-written).
+  - Other views: a keyword that is a station of that list takes the owner's sessions (decision, harness, agent
+    evaluation, FinOps; none for the swarm and the MCP gateway). For the other keywords the automatic match below
+    is pruned by the rules of `data/stations.json` (`otherViews`): Margaret Gu is never shown, A2UI, ui://,
+    non-human identities, the old core, low-code, 3D and AR / VR get no session, and a session with no real relation
+    to the keyword is dropped. When in doubt, nothing is shown.
+  - The automatic match (at most two per keyword) is made at build time
   (`tools/extract-layout.mjs`) from two ties written elsewhere: keyword → concepts of the day (`content.js`, in the
   slide's order) and session → concepts (`slides/journee/data/daymap.source.json`). A session is kept only when its own
   tie to the concept is `EXTRACTED` (the concept is in its title or abstract), never on an inferred one; order: the
   keyword's concepts as listed, then the weight of the session's tie, then its time. No session, no block. The keynote
   and its speaker are never shown. The photos are 96 px copies of `slides/journee/assets/faces/` kept in
   `assets/faces/` (`node tools/make-faces.mjs`, needs ffmpeg, only when the speakers change) and inlined in the layout
-  as data URIs, only those a panel shows (16 photos, 57 KB more in `dist/cinematic.js`, 41 KB gzipped).
+  as data URIs, only those a panel shows (16 photos).
 - `prefers-reduced-motion`: cuts instead of camera moves, the panel appears without animation, and the tour never
   starts by itself (`T` still works). Quality `low`: no backdrop blur behind the panel and the labels.
 - `Cinematic.stats().focus` says which stop is on, why (`narration` or `tour`) and what the panel shows.
@@ -240,7 +254,7 @@ guided tour moves the camera):
 | first request of the mode | script loaded and world built in 0.2 s, first frame at 0.4 s |
 | every chapter with `→` inside the mode (real key events) | 52 of 52 reached, same chapter in the deck and in the mode, `Esc` restores the deck (the six chapters where the tool takes a shot report the focus outside the mode's layer just after the shot; the same six did before this change) |
 | guided camera, narration (`tools/focus.mjs` with the `usine.y26` tracks, FR and EN) | camera on the stop the sentence names, panel in the language of the deck, folded when a movement key is pressed |
-| guided camera, no narration | tour through the 11 stops of `y26` in the slide's order; `y22`, `y25`, `y27`: 5 stops each. Every stop of the 15 views of the deck opened by `tools/tour.mjs`, FR and EN: panel shown on each (84 stops per language) |
+| guided camera, no narration | tour through the 13 stops of `y26` (11 before the stations "in production" and "cyber"; with the two stations shown or hidden in the same session, uncapped, the frame rate of `y26` is the same within the noise of the run: high 137 / 133, medium 180 / 186, low 303 / 304, for 26, 21 and 17 more draw calls and about 8 000 more triangles); `y22`, `y25`, `y27`: 5 stops each. Every stop of the 15 views of the deck opened by `tools/tour.mjs`, FR and EN: panel shown on each (84 stops per language) |
 | `prefers-reduced-motion` | cut, no frame drawn at rest, no tour by itself; with narration the camera cuts to the stop and the panel is shown at once |
 | context loss | deck restored, message shown, next request works |
 | software renderer, `file://` with the hardened CSP meta | not run again (results of 2026-11-22: message shown and deck unaffected; bridge and corner clicks work) |
@@ -270,6 +284,8 @@ src/80-main.js       controller: transition, cameras, chapters, quality, input, 
 tools/               build, layout extraction, placeholder avatar, robot conversion (make-robots.mjs), demo, checks
 vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence; the licence of the
                      two robot descriptions (BSD-3-Clause)
+data/stations.json   hand-written: the line and the narration words of the stations of talks-y26.json that have no
+                     keyword in the slide, and the rules for the sessions shown in the other views
 data/, assets/       generated: factory layout (with the sessions of the day per keyword), placeholder avatar,
                      small photos of the day's speakers, the two robots (robots.json) and the record of their sources
 docs/avatar-contract.md   what the realistic avatar file must be; agreed with presenter/
