@@ -827,10 +827,18 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       var st = [0]; a.durations.forEach(function (d) { st.push(st[st.length - 1] + d); });
       var o = anims[a.id] = { id: a.id, dur: a.durations, start: st, total: st[N], units: [], marks: [], cols: a.boxesPerRow || ST.boxesPerRow || 15 };
       // month clock: 2025 months run during the 2025 period, 2026 months during the 2026 period
-      var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = [st[6] + a.durations[6] * 0.06, st[6] + a.durations[6] * 0.86];
-      o.clockAt = function (t) { return t <= w5[0] ? 0 : t < w5[1] ? (t - w5[0]) / (w5[1] - w5[0]) * 12 : t < w6[0] ? 12 : Math.min(F.months.length, 12 + (t - w6[0]) / (w6[1] - w6[0]) * (F.months.length - 12)); };
-      var timeAt = function (c) { return c <= 12 ? mix(w5[0], w5[1], c / 12) : mix(w6[0], w6[1], (c - 12) / (F.months.length - 12)); };
-      var symbolic = a.id !== 'ledger', grid = 60 / D.cfg.bpm / 4, PR = F.prod, ny = PR.years.length;
+      var symbolic = a.id !== 'ledger', grid = 60 / D.cfg.bpm / 4, PR = F.prod, ny = PR.years.length, n26 = F.months.length - 12;
+      var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = symbolic ? [st[6] + a.durations[6] * 0.05, st[6] + Math.min(8.03, a.durations[6] * 0.73) /* the last box lands before the narration of the period ends (8.4 s in French) */] : [st[6] + a.durations[6] * 0.06, st[6] + a.durations[6] * 0.86];
+      // tb: the time at which each month of 2026 starts (tb[n26] = end of the window). Ledger: equal time per month.
+      // Tower and road: the 2026 boxes keep their place (spread along the fitted exponential), but a month no longer lasts a constant time,
+      // which made the last months dump 40 boxes a second. A month lasts half an equal share of the window and half a share in proportion
+      // to its boxes: the fall goes from about 3 to about 25 boxes a second (the first version peaked at 26), and it ends inside the narration.
+      var tb = [w6[0]], PACE = 0.5, b26 = PR.cum26[PR.cum26.length - 1] - PR.cum26[0];
+      for (var mb = 0; mb < n26; mb++) { var sh = 1 / n26; if (symbolic && b26 > 0) sh = PACE / n26 + (1 - PACE) * (PR.cum26[Math.min(mb + 1, PR.cum26.length - 1)] - PR.cum26[Math.min(mb, PR.cum26.length - 1)]) / b26; tb.push(tb[mb] + (w6[1] - w6[0]) * sh); }
+      var t26 = function (c) { var k = Math.max(0, Math.min(n26 - 1, Math.floor(c))); return mix(tb[k], tb[k + 1], clamp(c - k, 0, 1)); };
+      o.clockAt = function (t) { if (t <= w5[0]) return 0; if (t < w5[1]) return (t - w5[0]) / (w5[1] - w5[0]) * 12; if (t < w6[0]) return 12; if (t >= tb[n26]) return F.months.length;
+        var k = 0; while (k < n26 - 1 && t >= tb[k + 1]) k++; return 12 + k + (t - tb[k]) / (tb[k + 1] - tb[k]); };
+      var timeAt = function (c) { return c <= 12 ? mix(w5[0], w5[1], c / 12) : t26(c - 12); };
       var push = function (t, u) { u.t = Math.round(t / grid) * grid; o.units.push(u); };
       // the two windows of the years before 2025: 2017-2021 land during the 2016 period, 2022-2024 during the 2022 period
       var e1 = [st[3] + a.durations[3] * 0.3, st[4] - 1.2], e2 = [st[4] + a.durations[4] * 0.45, st[5] - 1.2];
@@ -839,12 +847,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         // one year of his production before AI (commits and surviving lines, agents included). F.prod is computed at build.
         // g = 0: 2017-2021 as ONE stack on the 2016 crate; g = 1: 2022-2024 as ONE stack on the 2022 crate (boxes at an even pace over the window);
         // g = 2: 2025 (even pace) then 2026 on the 2025 crate, one continuous stack. 2026 does NOT follow the real monthly production:
-        // its boxes are spread along the smoothed exponential fitted on the monthly index (each month lasts the same time, so the stack rises along the curve).
+        // the number of boxes of each month comes from the smoothed exponential fitted on the monthly index; they fall at an even pace inside their month (tb above).
         var era = function (gi, nb, w) { for (var j = 0; j < nb; j++) push(mix(w[0], w[1], (j + 0.5) / nb), { g: gi, m: -1, j: j }); };
         era(0, PR.era[0], e1); era(1, PR.era[1], e2);
         for (var j5 = 0; j5 < PR.y25; j5++) { var c5 = 12 * (j5 + 0.5) / PR.y25; push(timeAt(c5), { g: 2, m: Math.floor(c5), j: j5 }); }
         for (var mi6 = 12; mi6 < F.months.length; mi6++) { var nb6 = PR.cum26[mi6 - 11] - PR.cum26[mi6 - 12];
-          for (var j6 = 0; j6 < nb6; j6++) push(timeAt(mi6 + PR.frac26[mi6 - 12] * (j6 + 0.5) / nb6), { g: 2, m: mi6, j: j6 }); }
+          for (var j6 = 0; j6 < nb6; j6++) push(timeAt(mi6 + (j6 + 0.5) / nb6), { g: 2, m: mi6, j: j6 }); }
       } else {
         // Ledger: exact columns, in units of the same production index (one box = one unit = one year of his production before AI).
         // A group is one year 2017-2025 or one month of 2026 (the year's index shared between its real months): full boxes, then one partial box (fr = fraction of a box).
@@ -900,10 +908,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     // The stack: six career boxes, each followed by the symbolic stack of commit boxes of its period, as wide as the crates.
     // Anchored bottom-center, zooms out to fit maxH. No number: the volume of boxes is the figure.
+    // The zoom is continuous: the height makes room for a row while its first box falls (first version: one step per row, when the row started).
     var TFS = 21, TPITCH = 32; // project tags: one size for all of them, smaller than a crate
     function stack(g, an, t, o) {
       var bw = o.w, uw = bw / an.cols, i, hgt = 30, its = an.items, it, k;
-      for (i = 0; i < its.length; i++) { it = its[i]; if (it.t - 0.5 > t) break; k = K(t, it.t - (it.c != null ? 0.5 : 0.4), it.t); hgt = Math.max(hgt, (it.y0 + it.h) * k + 30); }
+      for (i = 0; i < its.length; i++) { it = its[i]; if (it.t - 0.5 > t) break; k = K(t, it.t - (it.c != null ? 0.5 : 0.4), it.t); if (k > 0) hgt = Math.max(hgt, it.y0 + it.h * A.ease(k) + 30); }
       var sc = Math.min(1, o.maxH / hgt), pi;
       g.save(); g.translate(o.x, o.y); g.scale(sc);
       if (!o.cart) g.line([-bw / 2 - 30, 4, bw / 2 + 30, 4], { stroke: INK, lw: 6 });

@@ -27,13 +27,13 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
   - 2022-2024 : un seul empilement sur la caisse 2022 : 1 boîte (somme des indices 1,49).
   - 2025 puis 2026 : un seul empilement continu sur la caisse 2025 : 5 boîtes (indice 4,77) puis 127 boîtes (indice
     127,1 au 23 novembre). Les boîtes de 2026 ne suivent pas la production réelle de chaque mois : elles sont réparties
-    le long de l'exponentielle lissée (ajustement log-linéaire de l'indice mensuel), à durée égale par mois, donc la
-    pile monte de plus en plus vite : 1, 2, 2, 3, 5, 7, 10, 14, 20, 30 puis 33 boîtes de janvier à novembre (novembre
+    le long de l'exponentielle lissée (ajustement log-linéaire de l'indice mensuel) ; la cadence de chute est décrite
+    en section 4 quater (elle n'est plus à durée égale par mois) : 1, 2, 2, 3, 5, 7, 10, 14, 20, 30 puis 33 boîtes de janvier à novembre (novembre
     compté pour 23 jours sur 30). À gauche : « 2026 » là où tombe sa première boîte, puis le nom des mois qui ouvrent
     une rangée (mars, mai à novembre).
   - Rangées de 8 boîtes dans la tour et sur le chariot (`boxesPerRow` dans `data/story.json`). Les fenêtres de temps par
     période sont inchangées (tour : 2017-2021 de 29,0 à 34,75 s, 2022-2024 de 39,25 à 41,75 s, 2025 de 45,75 à 48,75 s,
-    2026 de 49,9 à 58,5 s).
+    2026 de 49,9 à 58,5 s ; depuis la section 4 quater, 2026 va de 49,75 à 57,0 s).
   - Historique : « 200 commits » par boîte (49 + 15 + 18 + 186 boîtes), et avant cela une unité à 1 000 commits pour 2026,
     retirée (« tu as abandonné le côté stacking qui montrait bien le changement d'échelle »).
   - Une ligne de texte, pas un graphique, donne l'équivalent en effort : « 4.0 M de lignes de code de 2026 en place :
@@ -417,6 +417,52 @@ recalculées pour ce chapitre. Les notes « check » de `bio/2025` et `bio/2026`
 
 Non fait, hors périmètre de ce lot : `presenter/script-11min.json`, `presenter/script-a-valider.md` et les aperçus
 `presenter/preview*` contiennent encore l'ancienne phrase « environ 3 000 commits par an ».
+
+## 4 quater. Décision du 23 novembre 2026 : cadence de l'empilement 2026 (tour et route)
+
+Retour du propriétaire, avec une capture de la tour 2026 : « le mode empilement exponentiel est brutal. la toute
+première version avait la bonne vélocité ».
+
+Ce que faisait la première version (commit `89ee01e`) : une boîte = 500 commits, 74 boîtes en 2026, rangées de 5,
+chaque mois durant le même temps (0,8 s). Chute d'une boîte : 0,4 s, depuis 560 px au-dessus, accélération
+quadratique, légère rotation, pose sur la grille de la double croche (0,125 s). Cadence : environ 10 boîtes par
+seconde pendant l'essentiel de la période, 26 par seconde au plus (octobre et novembre), 4 boîtes au plus sur un
+même temps de la grille. Le dézoom avançait d'un cran par rangée, dès que la première boîte de la rangée commençait
+à tomber.
+
+Ce qui avait changé : la chute d'une boîte est restée la même dans tous les commits (`a591f03` à `beb028b`). C'est
+le nombre de boîtes par seconde qui a changé : 186 boîtes à 200 commits (`d837467`, `278fb87`), puis 127 boîtes le
+long de l'exponentielle à durée égale par mois (`8363c05`) : 85 boîtes dans les deux dernières secondes, jusqu'à
+46 par seconde, 7 sur un même temps de la grille, soit presque une rangée entière d'un coup. Depuis `1a2eb30`, le
+dézoom sautait d'un cran à la fin de la chute de chaque rangée.
+
+Ce qui est fait (tour et route ; le registre n'est pas modifié) :
+
+- Contenu inchangé : 127 boîtes, rangées de 8, répartition par mois le long de l'exponentielle (1, 2, 2, 3, 5, 7, 10,
+  14, 20, 30, 33), repères « 2026 » et mois, étiquettes, ligne COCOMO, légende, compteurs.
+- Cadence : un mois ne dure plus un temps constant. Il dure pour moitié une part égale de la fenêtre et pour moitié
+  une part proportionnelle à son nombre de boîtes (`PACE = 0.5` dans `src/scenes.js`). La chute passe d'environ
+  3 boîtes par seconde (janvier) à 26 par seconde (octobre, novembre), le maximum de la première version ; 4 boîtes au
+  plus sur un même temps de la grille. La pile accélère encore, sans décharge finale.
+- L'horloge des mois (mois affiché, compteurs) suit la même déformation : le premier compteur reste égal au nombre
+  de boîtes posées. Les étiquettes Sentropic, Engram, h2a, Canevas restent accrochées à mai, juin, juillet, août.
+- Dézoom continu : la hauteur fait de la place à une rangée pendant la chute de sa première boîte (comme la première
+  version, mais sans cran).
+- Empilements 2017-2021, 2022-2024 et 2025 : inchangés, apparition progressive (une boîte par seconde de 29,5 à
+  34,4 s ; une boîte à 40,5 s ; cinq boîtes de 46,0 à 48,5 s).
+
+Durées (tour, période 2026 de 11 s, temps comptés depuis le début de la période) :
+
+| | Avant | Après |
+|---|---|---|
+| Première boîte 2026 | 1,0 s | 0,75 s |
+| Dernière boîte 2026 | 9,25 s | 8,0 s |
+| Maximum de boîtes par seconde | 46 | 26 |
+| Narration `bio/2026`, français | 8,40 s | 8,40 s (la pile finit 0,4 s avant) |
+| Narration `bio/2026`, anglais | 12,16 s | 12,16 s |
+
+Sur la route (période de 13 s), la fenêtre est bornée de la même façon : dernière boîte à 8,0 s.
+Le registre (animation 3) garde ses colonnes par mois réel et sa fenêtre (0,66 à 9,46 s) : non couvert par ce lot.
 
 ## 5. À confirmer par toi
 
