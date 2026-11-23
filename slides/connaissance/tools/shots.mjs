@@ -136,4 +136,16 @@ if (mode === 'net') { // any request other than the file itself is a failure
   console.log('resource entries:', ent, '| processes drawn:', await p.eval(`${S}.stats().processes`));
   report(p, 'net'); await p.close();
 }
+
+if (mode === 'scen') { // people -> scen -> robots, FR then EN, 1920 and 1280, plus mid-transitions
+  for (const lang of ['fr', 'en']) for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+    const p = await open(FILE + '?motion=reduce#lang=' + lang, { w, h });
+    for (const v of ['people', 'scen', 'robots']) { await p.eval(`${S}.go('${v}', true)`); await p.sleep(900); await p.eval(S + '.engine.renderNow()'); await p.sleep(250); await p.shot(out(`scen-${lang}-${w}-${v}`)); const ov = await p.eval(OVERLAP); if (ov) console.log('OVERLAP', lang, w, v, ov); }
+    report(p, 'scen ' + lang + w); await p.close();
+  }
+  const q = await open(FILE);
+  await q.sleep(2500);
+  for (const [a, b] of [['people', 'scen'], ['scen', 'robots'], ['robots', 'scen']]) { await q.eval(`${S}.go('${a}', true)`); await q.sleep(400); await q.eval(`${S}.go('${b}')`); await q.sleep(500); await q.shot(out(`scen-mid-${a}-${b}-1`)); await q.sleep(450); await q.shot(out(`scen-mid-${a}-${b}-2`)); }
+  report(q, 'scen mid'); await q.close();
+}
 console.log(bad ? 'console errors: ' + bad : 'no console errors');

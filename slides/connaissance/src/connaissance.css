@@ -136,3 +136,7 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .ss-stage.is-leaving .kn-title, .ss-stage.is-leaving .kn-labels, .ss-stage.is-leaving .kn-leaders, .ss-stage.is-leaving .kn-badge, .ss-stage.is-leaving .ss-steps, .ss-stage.is-leaving .ss-hint { opacity: 0; pointer-events: none; transition: opacity .35s; }
 @media (prefers-reduced-motion: reduce) { .kn-layer, .kn-leaders.is-on, .kn-badge { animation: none; transition: none; } }
 .kn-label.kn-label--fin { font-size: 26px; }
+.kn-label.kn-label--step { font-size: 22px; padding: 5px 16px; border-width: 2.5px; text-transform: uppercase; letter-spacing: .04em; }
+.kn-label--head small { font-size: 23px; }
+.kn-label--rob { background: none; padding: 0; white-space: normal; width: 150px; font-size: 22px; font-weight: 700; line-height: 1.08; }
+.kn-label--right { text-align: right; }
