@@ -90,6 +90,8 @@ window.USINE_TERMS = {
   'l.intent': { en: '① Human intent', fr: '① Intention humaine' },
   'l.loop': { en: '② Production loop · agents', fr: '② Boucle de production · agents' },
   'l.deploy': { en: 'Deploy · CI/CD', fr: 'Déploiement · CI/CD' },
+  'l.prod': { en: 'In production', fr: 'En production' },
+  'l.cyber': { en: 'Cyber', fr: 'Cyber' },
   'l.ship': { en: 'Shipping · apps', fr: 'Expédition · apps' },
   'l.byhand': { en: 'Code by hand', fr: 'Code à la main' },
   'l.design': { en: 'Design', fr: 'Conception' },
@@ -161,6 +163,7 @@ window.USINE_TERMS = {
   // ---- interface --------------------------------------------------------------------------------
   'ui.abstract': { en: 'The paragraph this slide echoes', fr: 'Le paragraphe auquel ce slide fait écho' },
   'ui.talks': { en: 'Echoes in today\'s talks', fr: 'Échos dans les sessions du jour' },
+  'ui.today': { en: 'Today\'s talks', fr: 'Sessions du jour' },
   'ui.sources': { en: 'Sources', fr: 'Sources' },
   'ui.concept': { en: 'Concept of the day', fr: 'Concept de la journée' },
   'ui.extracted': { en: 'EXTRACTED', fr: 'EXTRAIT' },

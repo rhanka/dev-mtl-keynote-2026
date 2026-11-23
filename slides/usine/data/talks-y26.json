@@ -1,0 +1,20 @@
+{
+  "note": "Owner-validated mapping (2026-11-23) between the stations of the 2026 factory (view y26) and the talks of the day. Talks are dev-mtl.ca speaker slugs (slides/usine/data/speakers-2026.json, faces in slides/journee/assets/faces). Stations with an empty list keep their card without a talks block. Replaces the automatic concept matching for y26.",
+  "url": "https://www.dev-mtl.ca/speaker/{slug}",
+  "stations": [
+    { "id": "inputs", "label": { "fr": "Entrées · specs", "en": "Inputs · specs" }, "talks": [["thomas-salmon"], ["pavel-makhov"], ["dina-kada"]] },
+    { "id": "context", "label": { "fr": "① Intention humaine", "en": "① Human intent" }, "talks": [["carl-lapierre"]] },
+    { "id": "swarm", "label": { "fr": "② Boucle de production · agents", "en": "② Production loop · agents" }, "talks": [] },
+    { "id": "decision", "label": { "fr": "③ Gouverner", "en": "③ Govern" }, "talks": [["sebastien-castiel"], ["carl-lapierre"]] },
+    { "id": "graphrag", "label": { "fr": "GraphRAG", "en": "GraphRAG" }, "talks": [["zackary-therrien"], ["damien-soichet", "francois-cailleau"]] },
+    { "id": "evals", "label": { "fr": "Évaluation d'agents", "en": "Agent evaluation" }, "talks": [["abdelmadjid-cherfaoui", "stefania-pecore"]] },
+    { "id": "harness", "label": { "fr": "Harnais", "en": "Harness" }, "talks": [["carl-lapierre"]] },
+    { "id": "mcp", "label": { "fr": "Gateway MCP", "en": "MCP gateway" }, "talks": [] },
+    { "id": "nhi", "label": { "fr": "Identités non humaines", "en": "Non-human identities" }, "talks": [] },
+    { "id": "finops", "label": { "fr": "FinOps", "en": "FinOps" }, "talks": [["imad-eddine-charchar"]] },
+    { "id": "cicd", "label": { "fr": "Déploiement · CI/CD", "en": "Deployment · CI/CD" }, "talks": [["mathieu-benoit", "ayrat-khayretdinov"]], "narration": "mention the explosion of tests (agents write far more tests; CI load explodes)", "new": "station card (exists in the drawing, had no card)" },
+    { "id": "prod", "label": { "fr": "En production", "en": "In production" }, "talks": [["reza-madabadi"], ["glodie-juvenal-pengele"]], "narration": "mention the explosion of vulnerabilities: more than two a week for systems in production (owner statement; find a public source and cite it, else mark as the speaker's own figure)", "new": "new station after the CI/CD ramp, quay side, supervision screens" },
+    { "id": "cyber", "label": { "fr": "Cyber", "en": "Cyber" }, "talks": [["dwayne-mcdaniel"]], "new": "new station: guard post at the factory entrance, near inputs/specs" }
+  ],
+  "uncovered": ["hugues-lamy", "arnaud-oltra", "margaret-gu", "david-guida", "nurul-islam"]
+}

@@ -28,6 +28,20 @@ const talks = [keynote, ...daymap.talks].map((t) => {
 const concepts = Object.fromEntries(daymap.trends.map((t) => [t.id, { en: t.en, fr: t.fr }]));
 const DATA = { logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''), concepts, talks, abstract: { title: kn.title, echo } };
 
+// Stations of the 2026 factory -> talks of the day: the owner-validated mapping (data/talks-y26.json), read only for a
+// variant that draws the stations (window.USINE_STATIONS). Faces: 96 px copies of slides/journee/assets/faces
+// (assets/faces/<slug>.jpg, made once with ffmpeg: -vf scale=96:96 -q:v 6), inlined once per speaker.
+if (variant && /USINE_STATIONS/.test(rd('src/variants/' + variant + '.js'))) {
+  const map = json('data/talks-y26.json'); DATA.stations = {}; DATA.faces = {};
+  for (const s of map.stations) DATA.stations[s.id] = s.talks.map((g) => {
+    const ps = g.map((k) => { const p = bySlug.get(k); if (!p) throw new Error('talks-y26: unknown speaker ' + k); return p; });
+    if (ps.some((p) => p.title !== ps[0].title || p.time !== ps[0].time)) throw new Error('talks-y26: ' + g.join(' + ') + ' are not the same talk');
+    for (const k of g) { const f = path.join(root, 'assets/faces', k + '.jpg'); if (!fs.existsSync(f)) throw new Error('talks-y26: no face for ' + k + ' (assets/faces)'); DATA.faces[k] = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64'); }
+    return { names: ps.map((p) => p.name).join(' & '), time: ps[0].time.slice(11, 16), title: ps[0].title, faces: g };
+  });
+  if ((map.uncovered || []).some((k) => DATA.faces[k])) throw new Error('talks-y26: a speaker is both mapped and listed as uncovered');
+}
+
 // ---------- consistency checks ----------
 const ctx = {}; const win = { window: ctx };
 for (const f of ['src/terms.js', 'src/content.js']) new Function('window', rd(f))(ctx);

@@ -99,9 +99,12 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var layer = el('div', 'us-layer'); live = [];
       VIEWS[S.view].labels.forEach(function (l) {
-        var n = el(l.kw ? 'button' : 'div', 'us-label us-label--' + (l.cls || 'plain').split(' ').join(' us-label--'));
+        var st = stOf(l), n = el(l.kw || st ? 'button' : 'div', 'us-label us-label--' + (l.cls || 'plain').split(' ').join(' us-label--') + (st ? ' us-label--st' : ''));
         n.innerHTML = '<span>' + esc(l.raw ? l.k : T(l.k)) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
-        if (l.kw) { n.addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: l.kw }); }); n.title = T(C.keywords[l.kw].term); }
+        if (l.kw) n.title = T(C.keywords[l.kw].term);
+        // a station with talks: the first click shows its window, a second one goes on to the detail panel (or closes it)
+        if (st) n.addEventListener('click', function (ev) { ev.stopPropagation(); if (Q.mode === 'pin' && Q.cur === st) { stStop(); if (l.kw) openPanel({ type: 'kw', id: l.kw }); } else stPin(st); });
+        else if (l.kw) n.addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: l.kw }); });
         layer.appendChild(n);
         var line = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         dot.setAttribute('r', '5'); var acc = /accent/.test(l.cls || '');
@@ -112,6 +115,7 @@
       labels.appendChild(layer);
       svg.classList.remove('is-on'); void svg.getBoundingClientRect(); svg.classList.add('is-on');
       live.forEach(function (q) { q.w = q.n.offsetWidth; q.h = q.n.offsetHeight; });
+      if (Q.cur) { if (stList().indexOf(Q.cur) < 0) stHide(); else stShow(Q.cur); } // language change: same station, new nodes
     }
     function hide(q) { q.line.style.display = 'none'; q.dot.style.display = 'none'; }
     function updateLeaders() {
@@ -132,10 +136,100 @@
       if (fpsBox.classList.contains('is-on')) fpsBox.textContent = E.fps + ' fps · ' + E.rendererName;
     }
 
+    // ---------- stations and the talks of the day ----------
+    // Data: window.USINE_STATIONS (a variant: which labels are stations, which parts are drawn for them) and
+    // USINE_DATA.stations (the build: talks per station, from data/talks-y26.json). Without them nothing here runs.
+    // A station lights up (its strokes and its label in the accent ink) and a small window lists its talks, placed
+    // beside it and never over it. Three ways in: the narration (host message { type: 'station', id, view }), a
+    // self-running pass when nothing drives the slide, a click on the label.
+    var STN = window.USINE_STATIONS || null, SD = DATA.stations || {}, FACES = DATA.faces || {};
+    var talksOpt = params.get('talks') || ''; // ?talks=0: no self-running pass · ?talks=loop: it repeats
+    var tw = el('div', 'us-talks'); stage.appendChild(tw);
+    var tsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tlink = document.createElementNS('http://www.w3.org/2000/svg', 'line'); // the tie between the window and its label
+    tsvg.setAttribute('class', 'us-tlink'); tsvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); tsvg.appendChild(tlink); stage.insertBefore(tsvg, tw);
+    var Q = { cur: null, mode: 'idle', timer: 0, fix: [], i: 0, pend: null };
+    function stOf(l) { return STN && l.st && SD[l.st] && SD[l.st].length ? l.st : null; }
+    function stList() { var have = {}; live.forEach(function (q) { var id = stOf(q.l); if (id) have[id] = 1; }); return STN ? STN.order.filter(function (id) { return have[id]; }) : []; }
+    function stParts(id) { var o = STN.partsIn && STN.partsIn[S.view] && STN.partsIn[S.view][id]; return o || STN.parts[id] || []; }
+    function rectOf(n) { var a = n.getBoundingClientRect(), b = stage.getBoundingClientRect(), k = S.k || 1; return [(a.left - b.left) / k, (a.top - b.top) / k, (a.right - b.left) / k, (a.bottom - b.top) / k]; }
+    function ov(a, b) { var w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); return w > 0 && h > 0 ? w * h : 0; }
+    // Where the window goes: around the label or around the whole station, the spot that covers nothing of the station
+    // (weight 1000 per px²), then as little as possible of the cards, the headline, the other labels and the other
+    // drawings, and stays close to the label.
+    function stPlace() {
+      var id = Q.cur, lab = null, hard = [], soft = [];
+      if (!id) return;
+      live.forEach(function (q) { if (q.n.style.visibility === 'hidden') return; var r = rectOf(q.n); if (q.l.st === id) { lab = lab || r; hard.push(r); } else if (!/tag|num/.test(q.l.cls || '')) soft.push([r, /sign/.test(q.l.cls || '') ? 10 : 45]); });
+      if (!lab) return;
+      var mine = stParts(id);
+      E.parts.forEach(function (p) { if (p.bg && mine.indexOf(p.id) < 0) return; var b = E.bounds(p.id); if (!b) return; if (mine.indexOf(p.id) >= 0) hard.push(b); else soft.push([b, 0.25]); });
+      if (cards.classList.contains('is-on')) Array.prototype.forEach.call(cards.children, function (c) { soft.push([rectOf(c), 60]); });
+      Array.prototype.forEach.call(title.querySelectorAll('.us-title__t, .us-title__s'), function (s) { soft.push([rectOf(s), 40]); });
+      var w = tw.offsetWidth, h = tw.offsetHeight, g = 18, best = null, bs = Infinity;
+      var U = hard.reduce(function (a, b) { return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; });
+      var cl = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, lcx = (lab[0] + lab[2]) / 2, lcy = (lab[1] + lab[3]) / 2;
+      function tie(x, y) { var ax = cl(lcx, x, x + w), ay = cl(lcy, y, y + h), bx = cl(ax, lab[0], lab[2]), by = cl(ay, lab[1], lab[3]); return [cl(bx, x, x + w), cl(by, y, y + h), bx, by]; }
+      var cand = [], gx, gy;
+      [lab, U].forEach(function (R) { // beside the label, beside the whole station
+        var cx = (R[0] + R[2]) / 2 - w / 2, cy = (R[1] + R[3]) / 2 - h / 2;
+        cand.push([R[2] + g, cy], [R[2] + g, R[1]], [R[2] + g, R[3] - h], [R[0] - g - w, cy], [R[0] - g - w, R[1]], [R[0] - g - w, R[3] - h],
+          [cx, R[1] - g - h], [R[0], R[1] - g - h], [R[2] - w, R[1] - g - h], [cx, R[3] + g], [R[0], R[3] + g], [R[2] - w, R[3] + g]);
+      });
+      for (gy = 112; gy <= H - 58 - h; gy += 36) for (gx = 20; gx <= W - 20 - w; gx += 36) cand.push([gx, gy]); // and anywhere else on the stage
+      cand.forEach(function (c) {
+        var x = Math.min(W - 20 - w, Math.max(20, c[0])), y = Math.min(H - 58 - h, Math.max(112, c[1])), r = [x, y, x + w, y + h], s = 0;
+        hard.forEach(function (q) { s += ov(r, [q[0] - 8, q[1] - 8, q[2] + 8, q[3] + 8]) * 1000; });
+        soft.forEach(function (q) { s += ov(r, q[0]) * q[1]; });
+        // distance from the window's edge to the label, so that the two read as one
+        var dx = Math.max(x - lab[2], lab[0] - (x + w), 0), dy = Math.max(y - lab[3], lab[1] - (y + h), 0);
+        s += Math.sqrt(dx * dx + dy * dy) * 420;
+        if (s < bs) { var L = tie(x, y), i, px, py; // the tie must not run through another label, a card or the headline
+          for (i = 1; i < 12 && s < bs; i++) { px = L[0] + (L[2] - L[0]) * i / 12; py = L[1] + (L[3] - L[1]) * i / 12; soft.forEach(function (q) { if (q[1] >= 40 && px > q[0][0] - 6 && px < q[0][2] + 6 && py > q[0][1] - 6 && py < q[0][3] + 6) s += 60000; }); } }
+        if (s < bs) { bs = s; best = [x, y]; }
+      });
+      tw.style.transform = 'translate(' + best[0].toFixed(1) + 'px,' + best[1].toFixed(1) + 'px)';
+      var L = tie(best[0], best[1]); ['x1', 'y1', 'x2', 'y2'].forEach(function (a, i) { tlink.setAttribute(a, L[i].toFixed(1)); });
+    }
+    function stMark() { live.forEach(function (q) { var on = !!Q.cur && q.l.st === Q.cur; q.n.classList.toggle('is-hl', on); q.line.classList.toggle('is-hl', on); q.dot.classList.toggle('is-hl', on); }); }
+    function stShow(id) {
+      Q.cur = id; E.tint(stParts(id)); stMark();
+      var rows = SD[id].slice(0, 3);
+      tw.className = 'us-talks us-talks--n' + rows.length; tw.dataset.st = id;
+      tw.innerHTML = '<p class="us-talks__h">' + esc(T('ui.today')) + '</p>' + rows.map(function (t) {
+        return '<div class="us-talk"><span class="us-talk__f">' + t.faces.map(function (f) { return '<img alt="" width="60" height="60" src="' + FACES[f] + '">'; }).join('') + '</span><span class="us-talk__b"><b>' + esc(t.names) + '</b><span><i>' + esc(t.time) + '</i> ' + esc(t.title) + '</span></span></div>';
+      }).join('');
+      stPlace(); void tw.offsetWidth; tw.classList.add('is-on'); tsvg.classList.add('is-on');
+      Q.fix.forEach(clearTimeout); Q.fix = [350, 1700].map(function (ms) { return setTimeout(function () { if (Q.cur === id) stPlace(); }, ms); }); // again once the drawing has settled
+    }
+    function stHide() { if (!Q.cur) return; Q.cur = null; Q.fix.forEach(clearTimeout); E.tint(null); stMark(); tw.classList.remove('is-on'); tsvg.classList.remove('is-on'); }
+    function stStop() { clearTimeout(Q.timer); Q.mode = 'idle'; stHide(); }
+    function stPin(id) { if (stList().indexOf(id) < 0) return false; clearTimeout(Q.timer); Q.mode = 'pin'; stShow(id); return true; }
+    // The self-running pass: once through the stations of the view, in the order of the work. Not with reduced motion.
+    function stAuto(delay, asked) { clearTimeout(Q.timer); Q.mode = 'idle'; if (!STN || talksOpt === '0' || (reduced && !asked)) return; Q.mode = 'auto'; Q.i = 0; Q.timer = setTimeout(stStep, delay); }
+    function stStep() {
+      if (Q.mode !== 'auto') return;
+      if (E.isPaused() || E.busy() || S.panel || S.leaving) { Q.timer = setTimeout(stStep, 400); return; }
+      var list = stList();
+      if (Q.i >= list.length) { if (talksOpt === 'loop' && list.length) { Q.i = 0; Q.timer = setTimeout(stStep, 3000); } else Q.mode = 'idle'; return; }
+      var id = list[Q.i++]; stShow(id);
+      Q.timer = setTimeout(function () { stHide(); Q.timer = setTimeout(stStep, 450); }, 3000 + 900 * Math.min(3, SD[id].length));
+    }
+    // The narration drives it: { type: 'station', id: 'cicd' | '' (none), view: 'y26' }. From the first message on a
+    // view the self-running pass is off there; a message for a view that is not on screen yet is kept for its arrival.
+    function stMsg(m) {
+      if (!STN) return;
+      if (m.view && m.view !== S.view) { Q.pend = String(m.view); return; }
+      clearTimeout(Q.timer); Q.mode = 'driven';
+      if (m.id && stList().indexOf(String(m.id)) >= 0) stShow(String(m.id)); else stHide();
+    }
+    function stEnter(id, instant) { stStop(); if (Q.pend === id) { Q.pend = null; Q.mode = 'driven'; } else { Q.pend = null; stAuto(instant ? 1300 : 2600); } }
+    tw.addEventListener('click', function (ev) { ev.stopPropagation(); stStop(); });
+
     // ---------- navigation ----------
     // Leaving the slide: the camera pulls back, the drawing shrinks to a few lines and fades to white.
     // Only the header stays, so that the cut to the next file is white-on-white.
     function leave() {
+      stStop();
       if (!S.leaving) { S.leaving = true; stage.classList.add('is-leaving'); var st = window.UsineScene.states(S.view), c = st.cam; E.setTargets(st.parts, { t: [c.t[0], c.t[1] - c.span * 0.2, c.t[2]], az: c.az, el: c.el, span: c.span * 7, fov: c.fov }, 1300); }
       edge('next');
     }
@@ -145,7 +239,7 @@
       if (S.leaving) { S.leaving = false; stage.classList.remove('is-leaving'); }
       var st = window.UsineScene.states(id);
       E.setTargets(st.parts, st.cam, instant ? 0 : 1500);
-      mark(); buildLabels();
+      stStop(); mark(); buildLabels(); stEnter(id, instant);
       if (S.panel && S.panel.type === 'view') openPanel({ type: 'view' });
       if (changed) { writeHash(); postState(); }
       return true;
@@ -174,7 +268,7 @@
       return '<blockquote lang="fr">' + p + '</blockquote>';
     }
     function openPanel(what) {
-      S.panel = what; var h = '';
+      stStop(); S.panel = what; var h = '';
       if (what.type === 'kw') {
         var k = C.keywords[what.id];
         h += '<p class="us-eyebrow">' + esc(T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay')) + ' · ' + esc(T('st.' + k.status)) + '</p>';
@@ -226,7 +320,8 @@
       else if (k === 'a' || k === 'A') { if (S.panel && S.panel.type === 'abstract') closePanel(); else openPanel({ type: 'abstract' }); }
       else if (k === 'm' || k === 'M') { var g = VIEWS[S.view].group; if (g) go(g[(g.indexOf(S.view) + 1) % g.length]); }
       else if (k === 'p' || k === 'P') { fpsBox.classList.toggle('is-on'); E.kick(); }
-      else if (k === 'Escape') closePanel();
+      else if (k === 't' || k === 'T') { if (Q.mode === 'idle') stAuto(100, true); else stStop(); }
+      else if (k === 'Escape') { if (Q.cur) stStop(); else closePanel(); }
     }
     window.addEventListener('keydown', onKey);
     langBtn.addEventListener('click', function () { setLang(S.lang === 'en' ? 'fr' : 'en'); });
@@ -237,6 +332,7 @@
     surface.addEventListener('pointerup', function (ev) {
       if (!down) return; var dx = ev.clientX - down.x, dy = ev.clientY - down.y; down = null;
       if (S.panel) { closePanel(); return; }
+      if (Q.mode === 'pin') { stStop(); return; } // a window opened by a click closes on the next click
       if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (dx < 0) next(); else prev(); } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) next();
     });
     surface.addEventListener('pointercancel', function () { down = null; });
@@ -260,6 +356,7 @@
       else if (m.type === 'sequence') setSequence(m.views);
       else if (m.type === 'lang') setLang(m.lang);
       else if (m.type === 'pause') E.pause(); else if (m.type === 'resume') E.resume();
+      else if (m.type === 'station') stMsg(m);
       else if (m.type === 'state') postState();
     }
     window.addEventListener('message', onMsg);
@@ -282,6 +379,7 @@
     if (params.get('fps')) fpsBox.classList.add('is-on');
     go(init.view || SEQ[0], true);
     var api = { go: go, next: next, prev: prev, goYear: goYear, goVision: goVision, setLang: setLang, pause: E.pause, resume: E.resume, openPanel: openPanel, closePanel: closePanel,
+      station: function (id) { if (id) return stPin(String(id)); stStop(); return true; }, stations: stList, talks: function () { return { mode: Q.mode, station: Q.cur, list: stList() }; }, playStations: function () { stAuto(100, true); }, stationMsg: stMsg,
       state: function () { return stateMsg('state'); }, stats: function () { return { fps: E.fps, renderer: E.rendererName, webgl: E.webgl, software: E.software, frames: E.drawn, busy: E.busy(), paused: E.isPaused(), reduced: reduced }; },
       engine: E, views: Object.keys(VIEWS), sequence: SEQ.slice(), dispose: function () { window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMsg); E.dispose(); } };
     window.UsineSlide = api;
