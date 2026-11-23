@@ -17,7 +17,8 @@ function focusIndex(stops, kws, lang) {
   const idx = stops.map(function (st) {
     const kw = st.kw ? kws[st.kw] : null, raw = (st.names[lang] || []).concat(kw ? kw.names[lang] || [] : [], kw && kw.quote && lang === 'fr' ? [kw.quote] : []), seen = {}, phrases = [];
     raw.forEach((n) => String(n).split('·').forEach(function (part) { const t = focusTokens(part), key = t.join(' '); if (t.length && t.length <= 4 && !seen[key]) { seen[key] = 1; phrases.push(t); } }));
-    return { phrases: phrases, def: kw ? focusTokens(kw.def[lang]).filter((w) => w.length >= 5) : [] };
+    const def = kw ? kw.def : st.def;   // a station without a keyword may carry its own line (data/stations.json)
+    return { phrases: phrases, def: def ? focusTokens(def[lang]).filter((w) => w.length >= 5) : [] };
   });
   const others = (i, w, withDef) => idx.some((o, j) => j !== i && (o.phrases.some((p) => p.some((q) => focusSame(q, w))) || (withDef && o.def.some((q) => focusSame(q, w)))));
   idx.forEach(function (o, i) {
@@ -74,7 +75,8 @@ function focusPlan(track, stops, kws) {
 // ---- the panel
 // A thin frame beside the stop, a leader line anchored on it: the title and the description of the slide's own
 // detail panel (LAYOUT.kw, extracted from the slide at build time), in the language of the deck, then the sessions
-// of the day that echo the keyword (LAYOUT.talks: photo, speakers, time, title as published; at most two).
+// of the day that echo it (LAYOUT.talks: photo, speakers, time, title as published): the stop's own list when it has
+// one (y26: the owner's list per station, up to three, possibly none), else the keyword's (at most two).
 // The speaker's own abstract is not quoted on his own stage, and the origin line is kept for concepts of the day only.
 const FOCUS_CSS = `
 .cine-ar{position:absolute;inset:0;pointer-events:none;display:none}
@@ -129,8 +131,9 @@ function makeFocus(host, reduced) {
     const st = F.stops[i], kw = st.kw ? LAYOUT.kw[st.kw] : null, L = F.lang, label = clean(st.label[L] || st.label.fr), title = kw ? clean(kw.title[L] || kw.title.fr) : label;
     const day = kw && /^Concept/.test(kw.eyebrow.fr || ''); eEye.textContent = day ? kw.eyebrow[L] || kw.eyebrow.fr : ''; eEye.hidden = !day;
     eZone.textContent = label; eZone.hidden = !kw || label === title; eTitle.textContent = title;
-    eDef.textContent = kw ? kw.def[L] || kw.def.fr : ''; eDef.hidden = !kw;
-    const talks = kw && kw.talks ? kw.talks.map((id) => LAYOUT.talks[id]).filter(Boolean) : []; eTalks.textContent = ''; eTalks.hidden = !talks.length; F.talks = talks.map((t) => t.who.map((w) => w.name).join(' & '));
+    const def = kw ? kw.def : st.def || null; eDef.textContent = def ? def[L] || def.fr : ''; eDef.hidden = !def;
+    const talks = (st.talks || (kw && kw.talks) || []).map((id) => LAYOUT.talks[id]).filter(Boolean);   // the stop's own list (y26: the owner's) before the keyword's
+    eTalks.textContent = ''; eTalks.hidden = !talks.length; F.talks = talks.map((t) => t.who.map((w) => w.name).join(' & '));
     if (talks.length) mk('p', 'cine-ar-th', eTalks).textContent = LAYOUT.talksLabel[L] || LAYOUT.talksLabel.fr;
     talks.forEach(function (t) {
       const row = mk('div', 'cine-ar-talk', eTalks), faces = mk('span', 'cine-ar-faces', row), tx = mk('div', 'cine-ar-tx', row), who = mk('p', 'cine-ar-who', tx);

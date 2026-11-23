@@ -220,6 +220,48 @@ function makeFactoryKit(post) {
     return g;
   };
 
+  // ---------- the two stations the 2026 factory gained (slides/usine/data/talks-y26.json) ----------
+  // Modelled around their own origin, as the slide draws them (variants/qa.js), facing +z.
+  // In production, past the foot of the deployment ramp, on the quay side: the slide's console and its three
+  // supervision screens (a rising curve, a pulse, a count that climbs), on a low platform, with an operator beside the
+  // console and an alert light that never quite goes out.
+  B.prod = function () {
+    const g = grp(), alarm = glow(ACCENT, 2.2);
+    sh(box(g, concrete, 0, -0.2, 0.9, 13, 0.3, 8.2, { tile: 0.05 })); box(g, paintY, 0, 0.1, 4.8, 13, 0.04, 0.35, { noShadow: true });
+    sh(box(g, steelD, 0, 0, 0, 8.6, 2.4, 2.6)); box(g, paintW, 0, 2.4, 0.35, 8.2, 0.12, 1.7, { noShadow: true }); box(g, teal, 0, 2.52, 0.75, 6.4, 0.04, 0.5, { noShadow: true });
+    const scr = screenMat(768, 312, function (x, w, h) {
+      const W = w / 3, line = (k, pts, col) => { x.strokeStyle = col; x.lineWidth = 9; x.beginPath(); pts.forEach((p, i) => { const px = W * (k + 0.5 + p[0] * 0.37), py = h * (0.9 - p[1] * 0.27); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); };
+      x.fillStyle = '#060b13'; x.fillRect(0, 0, w, h); x.lineJoin = 'round'; x.lineCap = 'round'; x.textBaseline = 'alphabetic'; x.font = '650 40px ' + FONT;
+      x.strokeStyle = 'rgba(159,230,255,.16)'; x.lineWidth = 2; for (let k = 0; k < 3; k++) for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(W * k + 18, h * (0.2 + i * 0.19)); x.lineTo(W * (k + 1) - 18, h * (0.2 + i * 0.19)); x.stroke(); }
+      x.fillStyle = '#9fe6ff'; x.fillText('PROD', 22, 54); line(0, [[-1, 0.9], [-0.3, 1.9], [0.3, 1.3], [1, 2.5]], '#58d6ff');                                    // the three curves of the drawing
+      x.fillStyle = '#6dffa0'; x.beginPath(); x.arc(W + 38, 40, 13, 0, TAU); x.fill(); line(1, [[-1, 1.6], [-0.4, 1.6], [-0.1, 2.6], [0.2, 0.7], [0.5, 1.6], [1, 1.6]], '#6dffa0');
+      x.fillStyle = '#ff9d5c'; x.fillText('CVE', W * 2 + 22, 54); [0.14, 0.2, 0.3, 0.44, 0.64, 0.9].forEach((v, i) => x.fillRect(W * 2 + 26 + i * 36, h * 0.9 - v * h * 0.62, 26, v * h * 0.62));
+      x.strokeStyle = '#ff9d5c'; x.lineWidth = 7; x.beginPath(); x.moveTo(W * 3 - 52, 18); x.lineTo(W * 3 - 22, 66); x.lineTo(W * 3 - 82, 66); x.closePath(); x.stroke(); x.fillRect(W * 3 - 55, 34, 6, 16); x.fillRect(W * 3 - 55, 54, 6, 6);
+    }, 1.5);
+    [[-3, 4], [0, 4.7], [3, 4]].forEach(function (q, k) {
+      const ge = new THREE.PlaneGeometry(2.7, 3.3), uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (k + uv.getX(i)) / 3);
+      const m = new THREE.Mesh(ge, scr); m.position.set(q[0], q[1] + 1.65, 0.16); g.add(m); sh(box(g, steelD, q[0], q[1] - 0.1, 0.02, 2.95, 3.5, 0.22)); box(g, steelD, q[0], 2.4, -0.1, 0.3, q[1] - 2.4, 0.3);
+    });
+    const op = person('stand', 9); op.position.set(5.9, 0.1, 1.5); op.rotation.y = -1.9; op.userData.dyn = true; g.add(op);
+    box(g, steelD, -5.7, 0.1, -0.9, 0.3, 9.4, 0.3); const lamp = cyl(g, alarm, -5.7, 9.5, -0.9, 0.42, 0.75, 12); lamp.castShadow = false;
+    K.anim.push(function (t) { alarm.emissiveIntensity = 0.9 + 2.4 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.4), 3); });
+    return g;
+  };
+  // Cyber, the guard post at the entrance of the factory, between the inputs pipe and the door: the slide's booth with
+  // its shield (taller here, so that a guard fits), a lit window on each side, its striped barrier across the way in,
+  // and a guard.
+  B.cyber = function () {
+    const g = grp();
+    sh(box(g, paintW, 0, -0.15, 0, 4, 8.5, 4)); box(g, steelD, 0, -0.15, 0, 4.2, 0.9, 4.2, { noShadow: true }); sh(box(g, steelD, 0, 8.35, 0.3, 5.4, 0.4, 5.8));
+    plane(g, warmWin, 2.02, 5.6, 0, 2.9, 2.3, Math.PI / 2); plane(g, warmWin, -2.02, 5.6, 0, 2.9, 2.3, -Math.PI / 2);
+    const badge = screenMat(128, 128, function (x, w, h) { x.fillStyle = '#07111a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7fe3ff'; x.lineWidth = 9; x.lineJoin = 'round'; x.beginPath(); x.moveTo(64, 14); x.lineTo(106, 30); x.lineTo(106, 64); x.quadraticCurveTo(104, 98, 64, 116); x.quadraticCurveTo(24, 98, 22, 64); x.lineTo(22, 30); x.closePath(); x.stroke(); x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(45, 64); x.lineTo(59, 79); x.lineTo(84, 49); x.stroke(); }, 1.6);
+    plane(g, badge, 0, 5.4, 2.03, 2.9, 2.9);
+    sh(box(g, paintY, 3.4, -0.15, 2.2, 0.8, 3.75, 0.8)); box(g, steelD, 16.8, -0.15, 2.2, 0.45, 3.95, 0.45); box(g, teal, 3.4, 3.62, 2.2, 0.5, 0.3, 0.86, { noShadow: true });
+    for (let i = 0; i < 8; i++) { const u = (i + 0.5) / 8, m = box(g, i % 2 ? accent : paintW, 3.6 + u * 13, 3.12 + u * 0.7, 2.2, 13 / 8 + 0.02, 0.42, 0.34); m.rotation.z = 0.053; }
+    const guard = person('stand', 14); guard.position.set(7.2, -0.12, 5.6); guard.rotation.y = 0.3; guard.userData.dyn = true; g.add(guard);
+    return g;
+  };
+
   // ---------- movable equipment ----------
   B.conveyor = function () {
     const g = grp(), beltT = textTex(512, 64, function (x, w, h) { x.fillStyle = '#17181c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2b2d33'; x.lineWidth = 3; for (let i = 0; i < 32; i++) { x.beginPath(); x.moveTo(i * 16, 8); x.lineTo(i * 16 + 8, h / 2); x.lineTo(i * 16, h - 8); x.stroke(); } }); beltT.set(); beltT.tex.wrapS = THREE.RepeatWrapping;
@@ -283,7 +325,7 @@ function makeFactoryKit(post) {
     K.anim.push(function (t) { const a = t * sp + ph, k = 0.5 + 0.5 * Math.sin(a * 0.5); j1.rotation.y = Math.sin(a) * 0.32; j2.rotation.x = -0.307 + Math.sin(a * 0.5 + 1) * 0.14; j3.rotation.x = 2.12 + k * 0.32 - 0.1; j4.rotation.x = -0.25 - k * 0.3; });
     j2.rotation.x = -0.307; j3.rotation.x = 2.12;
     return g;
-  };
+  }
   // people of the factory: plain figures in work clothes and a helmet, no face
   const personMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   function person(pose, i, accentK) {
@@ -322,7 +364,7 @@ function makeFactoryKit(post) {
     const bar = box(g, steel, 0, 9, 0, 11.4, 0.5, 0.6), head = box(g, paintW, 0, 8, 0, 1.4, 1.4, 1.4), tip = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), glow(0xffa24a, 5)); tip.position.set(0, -0.8, 0); head.add(tip); head.userData.dyn = true; bar.userData.dyn = true;
     K.anim.push(function (t) { head.position.x = Math.sin(t * 1.3) * 3.4; head.position.z = Math.cos(t * 0.9) * 2.2; bar.position.z = head.position.z; });
     return g;
-  }
+  };
   B.product = function () { const g = grp(); sh(cyl(g, white, 0, 1.4, 0, 2.2, 2.6, 20)); const d = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 10, 0, TAU, 0, Math.PI / 2), accent); d.position.y = 4; sh(d); g.add(d); [0, 1, 2].forEach((k) => strut(g, steelD, [Math.cos(k * 2.09) * 1.6, 1.6, Math.sin(k * 2.09) * 1.6], [Math.cos(k * 2.09) * 2.6, 0, Math.sin(k * 2.09) * 2.6], 0.2)); return g; };
   B.arworker = function (i, a) { const g = person('fwd', 3, a); box(g, flat(0x0c0d10, 0.3, 0.5), 0, 6.42, 0.52, 1.5, 0.55, 0.5, { noShadow: true }); box(g, teal, 0, 6.52, 0.78, 1.3, 0.3, 0.03, { noShadow: true }); return g; };
   B.arview = function () { const g = grp(), m = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.z = 7; g.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 6, 30), teal); r.position.z = 14; g.add(r); return g; };
