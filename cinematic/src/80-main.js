@@ -187,27 +187,28 @@ function createCinematic(opts) {
     avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8);
   }
   // ---------- guided camera: where to stand to look at a stop of the view (src/70-focus.js decides which stop) ----------
-  const WIDE = /^(semgraph|mpage|laneA|laneB|links|slab)$/;
-  let stopI = -1; const FP = { pos: V3(0, 0, 0), target: V3(0, 0, 0), anchor: V3(0, 0, 0), c: V3(0, 0, 0), r: 8, fov: 36, dist: 30, thin: 0, ok: false, arrived: false, obj: null, at: null }, fbox = new THREE.Box3(), fsz = V3(0, 0, 0);
+  const WIDE = /^(semgraph|mpage|links|slab)$/;
+  let stopI = -1; const FP = { pos: V3(0, 0, 0), target: V3(0, 0, 0), anchor: V3(0, 0, 0), cw: V3(0, 0, 0), c: V3(0, 0, 0), r: 8, fov: 36, dist: 30, thin: 0, ok: false, arrived: false, obj: null, at: null }, fbox = new THREE.Box3(), fsz = V3(0, 0, 0);
   function focusPose(i) {
     const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj, ao = o.userData.anchor || o, wide = WIDE.test(st.part); FP.fov = 36;
     if (st.part === 'kgraph' && kit.mirror) { // the mirror on the roof: from above the forecourt, as the drawing shows it, so that the stations and their nodes are in one picture
       o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.set(50, 62, 96); o.localToWorld(FP.pos); FP.target.set(30, 14, 0); o.localToWorld(FP.target);
-      if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.dist = FP.pos.distanceTo(FP.target); FP.fov = 44; FP.ok = true; return true;
+      if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.cw.copy(FP.anchor); FP.dist = FP.pos.distanceTo(FP.target); FP.fov = 44; FP.ok = true; return true;
     }
     if (FP.obj !== o || FP.at !== st) { // the part's own size and centre, kept in its own space: it may ride the belt
       o.updateMatrixWorld(true); fbox.setFromObject(o); if (fbox.isEmpty()) return false; fbox.getCenter(FP.c); fbox.getSize(fsz); FP.r = clamp(fsz.length() / 2, 4.5, 30); FP.thin = fsz.x * 2.2 < fsz.z ? 1 : fsz.z * 2.2 < fsz.x ? 2 : 0; o.worldToLocal(FP.c); FP.obj = o; FP.at = st; FP.arrived = false;
     }
     o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); tC.copy(FP.c); o.localToWorld(tC);
-    const R = wide ? 13 : FP.r, thin = wide ? 0 : FP.thin, pr = preset(); if (wide) tC.copy(FP.anchor);   // a stop on a large thing (the services graph, a lane, the sheet): around the label's own point
+    const R = wide ? 13 : FP.r, thin = wide ? 0 : FP.thin, pr = preset(); if (wide) tC.copy(FP.anchor);
+    if (/^lane/.test(st.part)) FP.anchor.lerp(tC, 0.85).setY(0.5);   // a lane is seen whole: its label points at the lane, not at its far end   // a stop on a large thing (the services graph, the sheet, the bridges): around the label's own point
     // from the open front of the hall, a little towards its middle; a flat thing (a board, a gantry) is looked at face on,
     // from the side nearer to that front; higher for large things, and from above for what floats over the roof
     const px = C.pkey === 'y27' ? 6 : C.pkey === 'factory' ? 26 : pr.avatar[0], pz = C.pkey === 'y27' ? 64 : C.pkey === 'factory' ? 46 : pr.avatar[1] + 14; let dx = px - tC.x, dz = pz - tC.z; const l = Math.hypot(dx, dz); if (l < 10) { dx = 0; dz = 1; } else { dx = dx / l * 0.6; dz = dz / l * 0.6 + 0.4; }
     if (thin === 1) { dx = dx * 0.25 + (px - tC.x < -6 ? -1 : 1); dz *= 0.25; } else if (thin === 2) { dz = dz * 0.25 + (pz - tC.z < -6 ? -1 : 1); dx *= 0.25; }
-    const flatSheet = st.part === 'mpage' && p.s[0] > 0.5, n = Math.hypot(dx, dz), el = (flatSheet ? 52 : tC.y > 28 && !wide ? 31 : wide && tC.y > 20 ? -4 : clamp(8 + R * 0.7, 11, 24)) * DEG, d = C.shell && C.shell[0] === 'S' ? clamp(R * 2.2 + 8, 16, 70) : clamp(R * 2.6 + 10, 20, 86); dx /= n; dz /= n;   // under the shed the stations stand closer to one another: nearer
+    const flatSheet = st.part === 'mpage' && p.s[0] > 0.5, n = Math.hypot(dx, dz), el = (flatSheet ? 52 : tC.y > 28 && !wide ? 31 : wide && tC.y > 20 ? -4 : clamp(8 + R * 0.7, 11, 24)) * DEG, d = C.shell && C.shell[0] === 'S' ? clamp(R * 2.2 + 8, 20, 70) : clamp(R * 2.6 + 10, 20, 86); dx /= n; dz /= n;   // under the shed the stations stand closer to one another: nearer
     FP.pos.set(tC.x + dx * Math.cos(el) * d, Math.max(3.2, tC.y + Math.sin(el) * d), tC.z + dz * Math.cos(el) * d);
     const sh = Math.min(d * 0.17, R * 0.5 + 3); FP.target.set(tC.x + dz * sh, tC.y, tC.z - dx * sh);   // the stop sits left of the middle: the panel unfolds on its right
-    FP.dist = d; FP.ok = true; return true;
+    FP.cw.copy(tC); FP.dist = d; FP.ok = true; return true;
   }
   const oS = V3(0, 0, 0), oU = V3(0, 0, 0), qS = new THREE.Quaternion(), qU = new THREE.Quaternion(), zAx = V3(0, 0, 1);
   function blendCam(k, W, H) {
@@ -279,7 +280,9 @@ function createCinematic(opts) {
     // the slide under an opaque factory picture does not need to draw
     const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
     labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, stopI >= 0 ? 0 : 7, avatar.root.position);
-    if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8; } focus.draw(W, H, sx, sy, vis, FP.ok && FP.arrived); }
+    if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
+      // the label's own point is out of the picture: the panel points at the middle of the part
+      if (!vis && FP.arrived) { tA.copy(FP.cw).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8; } } focus.draw(W, H, sx, sy, vis, FP.ok && FP.arrived); }
     post.ink = ink; post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? 1 : 0.55) * camK;
     renderer.info.reset();
     post.render(scene, camera, env.hideInMirror.concat(kit.mirrorHide), { expo: day.expo * dipK, fade: fade, tint: day.tint, rays: 0.3 * (1 - ink), still: reduced, refl: ink < 0.9 });
