@@ -7,31 +7,31 @@
   "tag": "",
   "ref": "private/voice/work/ref-fr-v3g.wav",
   "voiceId": null,
-  "tries": 8,
+  "tries": 10,
   "raw": false
  },
  "total": {
   "chapters": 52,
-  "sec": 934.4,
-  "wpm": 186,
-  "filled": 7,
+  "sec": 933.9,
+  "wpm": 187,
+  "filled": 8,
   "longpause": 2,
   "stretched": 4,
   "repeat": 0,
-  "hesitations": 13,
+  "hesitations": 14,
   "sustained": 1,
   "wordMismatch": 0.04,
-  "candidates": 261,
-  "pitchRangeSt": 7.88,
-  "pitchSdSt": 3.15,
+  "candidates": 269,
+  "pitchRangeSt": 7.86,
+  "pitchSdSt": 3.14,
   "energySdDb": 5.57,
-  "lra": 5.52,
+  "lra": 5.54,
   "lufs": -18.54,
   "timbre": {
-   "median": 8.58,
-   "mad": 1.8399999999999999,
-   "limit": 15.02,
-   "max": 16.28,
+   "median": 8.71,
+   "mad": 1.660000000000001,
+   "limit": 14.52,
+   "max": 15.86,
    "outliers": [
     "ouverture/qui",
     "bio/2022"
@@ -61,7 +61,7 @@
    "lra": 2.2,
    "lufs": -18,
    "peakDb": -0.9,
-   "timbreDist": 11.64,
+   "timbreDist": 12.02,
    "pitchVsMedianSt": 2.04
   },
   {
@@ -86,7 +86,7 @@
    "lra": 1.3,
    "lufs": -18,
    "peakDb": -0.8,
-   "timbreDist": 13.92,
+   "timbreDist": 13.53,
    "pitchVsMedianSt": 0
   },
   {
@@ -111,7 +111,7 @@
    "lra": 20,
    "lufs": -18,
    "peakDb": -1,
-   "timbreDist": 15.08,
+   "timbreDist": 14.83,
    "pitchVsMedianSt": 0
   },
   {
@@ -136,7 +136,7 @@
    "lra": 4.3,
    "lufs": -18.1,
    "peakDb": -0.7,
-   "timbreDist": 8.58,
+   "timbreDist": 8.59,
    "pitchVsMedianSt": 0.37
   },
   {
@@ -161,7 +161,7 @@
    "lra": 6.8,
    "lufs": -18.2,
    "peakDb": -0.6,
-   "timbreDist": 9.26,
+   "timbreDist": 8.91,
    "pitchVsMedianSt": -0.59
   },
   {
@@ -186,7 +186,7 @@
    "lra": 3.9,
    "lufs": -18.1,
    "peakDb": -0.8,
-   "timbreDist": 14.17,
+   "timbreDist": 13.82,
    "pitchVsMedianSt": -1.04
   },
   {
@@ -211,7 +211,7 @@
    "lra": 2.9,
    "lufs": -18,
    "peakDb": -0.9,
-   "timbreDist": 8.77,
+   "timbreDist": 9.03,
    "pitchVsMedianSt": 2.18
   },
   {
@@ -236,7 +236,7 @@
    "lra": 4.7,
    "lufs": -18.4,
    "peakDb": -0.7,
-   "timbreDist": 16.28,
+   "timbreDist": 15.86,
    "pitchVsMedianSt": -0.7
   },
   {
@@ -261,7 +261,7 @@
    "lra": 0.8,
    "lufs": -18.1,
    "peakDb": -0.7,
-   "timbreDist": 8.57,
+   "timbreDist": 8.87,
    "pitchVsMedianSt": 0.98
   },
   {
@@ -286,7 +286,7 @@
    "lra": 2.5,
    "lufs": -18.1,
    "peakDb": -0.5,
-   "timbreDist": 7.46,
+   "timbreDist": 7.31,
    "pitchVsMedianSt": 1.51
   },
   {
@@ -311,7 +311,7 @@
    "lra": 3.9,
    "lufs": -18.4,
    "peakDb": -0.7,
-   "timbreDist": 3.76,
+   "timbreDist": 3.95,
    "pitchVsMedianSt": -0.13
   },
   {
@@ -336,7 +336,7 @@
    "lra": 15,
    "lufs": -19.7,
    "peakDb": -0.6,
-   "timbreDist": 6.57,
+   "timbreDist": 6.18,
    "pitchVsMedianSt": -0.47
   },
   {
@@ -361,7 +361,7 @@
    "lra": 7.9,
    "lufs": -18.8,
    "peakDb": -0.6,
-   "timbreDist": 5.62,
+   "timbreDist": 5.89,
    "pitchVsMedianSt": 0.37
   },
   {
@@ -386,7 +386,7 @@
    "lra": 2.7,
    "lufs": -18,
    "peakDb": -0.9,
-   "timbreDist": 11.92,
+   "timbreDist": 12.29,
    "pitchVsMedianSt": 0.73
   },
   {
@@ -411,7 +411,7 @@
    "lra": 4,
    "lufs": -18.4,
    "peakDb": -0.7,
-   "timbreDist": 9.49,
+   "timbreDist": 9.74,
    "pitchVsMedianSt": -0.7
   },
   {
@@ -436,7 +436,7 @@
    "lra": 2.4,
    "lufs": -18.1,
    "peakDb": -0.7,
-   "timbreDist": 9.91,
+   "timbreDist": 10.18,
    "pitchVsMedianSt": 2.18
   },
   {
@@ -461,7 +461,7 @@
    "lra": 2.1,
    "lufs": -18.1,
    "peakDb": -0.7,
-   "timbreDist": 6.74,
+   "timbreDist": 7.05,
    "pitchVsMedianSt": 0.49
   },
   {
@@ -486,7 +486,7 @@
    "lra": 4,
    "lufs": -18.9,
    "peakDb": -0.6,
-   "timbreDist": 7.54,
+   "timbreDist": 7.42,
    "pitchVsMedianSt": -1.5
   },
   {
@@ -511,7 +511,7 @@
    "lra": 3.5,
    "lufs": -18.1,
    "peakDb": -0.8,
-   "timbreDist": 7.99,
+   "timbreDist": 7.84,
    "pitchVsMedianSt": 0
   },
   {
@@ -536,7 +536,7 @@
    "lra": 0.8,
    "lufs": -18,
    "peakDb": -0.9,
-   "timbreDist": 12.18,
+   "timbreDist": 12.06,
    "pitchVsMedianSt": 0.37
   },
   {
@@ -561,7 +561,7 @@
    "lra": 0.9,
    "lufs": -18,
    "peakDb": -0.9,
-   "timbreDist": 10.55,
+   "timbreDist": 10.35,
    "pitchVsMedianSt": 0.37
   },
   {
@@ -586,7 +586,7 @@
    "lra": 8.1,
    "lufs": -18.6,
    "peakDb": -0.6,
-   "timbreDist": 3.97,
+   "timbreDist": 4.29,
    "pitchVsMedianSt": 1.12
   },
   {
@@ -611,7 +611,7 @@
    "lra": 4,
    "lufs": -19.3,
    "peakDb": -0.7,
-   "timbreDist": 13.18,
+   "timbreDist": 13.4,
    "pitchVsMedianSt": -1.16
   },
   {
@@ -636,7 +636,7 @@
    "lra": 6.2,
    "lufs": -18.7,
    "peakDb": -0.7,
-   "timbreDist": 8.24,
+   "timbreDist": 8.02,
    "pitchVsMedianSt": -1.72
   },
   {
@@ -661,7 +661,7 @@
    "lra": 5.6,
    "lufs": -18.4,
    "peakDb": -0.7,
-   "timbreDist": 8.97,
+   "timbreDist": 9.3,
    "pitchVsMedianSt": 0.61
   },
   {
@@ -686,7 +686,7 @@
    "lra": 8.2,
    "lufs": -19.2,
    "peakDb": -0.4,
-   "timbreDist": 8.75,
+   "timbreDist": 8.94,
    "pitchVsMedianSt": 0.25
   },
   {
@@ -711,7 +711,7 @@
    "lra": 6,
    "lufs": -18.7,
    "peakDb": -0.6,
-   "timbreDist": 8.57,
+   "timbreDist": 8.98,
    "pitchVsMedianSt": -0.13
   },
   {
@@ -736,7 +736,7 @@
    "lra": 4.9,
    "lufs": -18.4,
    "peakDb": -0.4,
-   "timbreDist": 4.11,
+   "timbreDist": 4.19,
    "pitchVsMedianSt": 0.25
   },
   {
@@ -761,7 +761,7 @@
    "lra": 2.2,
    "lufs": -18.9,
    "peakDb": -0.6,
-   "timbreDist": 7.86,
+   "timbreDist": 7.48,
    "pitchVsMedianSt": 0.49
   },
   {
@@ -786,7 +786,7 @@
    "lra": 4.5,
    "lufs": -18.4,
    "peakDb": -0.5,
-   "timbreDist": 10.77,
+   "timbreDist": 11.1,
    "pitchVsMedianSt": 0.87
   },
   {
@@ -811,7 +811,7 @@
    "lra": 2.9,
    "lufs": -18.2,
    "peakDb": -0.8,
-   "timbreDist": 5.6,
+   "timbreDist": 5.72,
    "pitchVsMedianSt": 0.61
   },
   {
@@ -836,7 +836,7 @@
    "lra": 3.5,
    "lufs": -18.4,
    "peakDb": -0.7,
-   "timbreDist": 9.08,
+   "timbreDist": 9.12,
    "pitchVsMedianSt": -0.59
   },
   {
@@ -861,7 +861,7 @@
    "lra": 9.1,
    "lufs": -19.4,
    "peakDb": -0.7,
-   "timbreDist": 6.05,
+   "timbreDist": 5.77,
    "pitchVsMedianSt": -0.36
   },
   {
@@ -886,7 +886,7 @@
    "lra": 5.3,
    "lufs": -18.7,
    "peakDb": -0.7,
-   "timbreDist": 7.84,
+   "timbreDist": 8.07,
    "pitchVsMedianSt": 1.9
   },
   {
@@ -911,32 +911,32 @@
    "lra": 12.2,
    "lufs": -19.4,
    "peakDb": -0.7,
-   "timbreDist": 12.46,
+   "timbreDist": 12.3,
    "pitchVsMedianSt": -1.82
   },
   {
    "id": "connaissance/layers",
    "file": "connaissance-layers.fr.synthetic.m4a",
-   "sec": 16.8,
-   "wpm": 168,
-   "filled": 0,
+   "sec": 16.32,
+   "wpm": 221,
+   "filled": 1,
    "longpause": 0,
    "stretched": 0,
    "repeat": 0,
-   "hesitations": 0,
+   "hesitations": 1,
    "sustained": 0,
-   "wordMismatch": 0.036,
-   "candidates": 2,
-   "pick": 1,
+   "wordMismatch": 0.029,
+   "candidates": 10,
+   "pick": 4,
    "timbreRedo": false,
    "f0Median": 117.6,
-   "pitchRangeSt": 11.47,
-   "pitchSdSt": 4.27,
-   "energySdDb": 5.44,
-   "lra": 2.3,
-   "lufs": -18.2,
+   "pitchRangeSt": 10.72,
+   "pitchSdSt": 3.94,
+   "energySdDb": 5.37,
+   "lra": 3.2,
+   "lufs": -18.3,
    "peakDb": -0.6,
-   "timbreDist": 4.87,
+   "timbreDist": 8.31,
    "pitchVsMedianSt": 0.98
   },
   {
@@ -961,7 +961,7 @@
    "lra": 5.7,
    "lufs": -18.7,
    "peakDb": -0.7,
-   "timbreDist": 8.89,
+   "timbreDist": 8.71,
    "pitchVsMedianSt": -1.28
   },
   {
@@ -986,7 +986,7 @@
    "lra": 2.7,
    "lufs": -18.6,
    "peakDb": -0.8,
-   "timbreDist": 7.82,
+   "timbreDist": 7.46,
    "pitchVsMedianSt": -0.13
   },
   {
@@ -1011,7 +1011,7 @@
    "lra": 12.3,
    "lufs": -19.2,
    "peakDb": -0.6,
-   "timbreDist": 6.49,
+   "timbreDist": 6.13,
    "pitchVsMedianSt": 0.61
   },
   {
@@ -1036,7 +1036,7 @@
    "lra": 13.5,
    "lufs": -19.3,
    "peakDb": -0.7,
-   "timbreDist": 6.88,
+   "timbreDist": 6.59,
    "pitchVsMedianSt": -0.7
   },
   {
@@ -1061,7 +1061,7 @@
    "lra": 6.4,
    "lufs": -19,
    "peakDb": -0.6,
-   "timbreDist": 12.74,
+   "timbreDist": 12.35,
    "pitchVsMedianSt": -1.5
   },
   {
@@ -1086,7 +1086,7 @@
    "lra": 8,
    "lufs": -19.1,
    "peakDb": -0.7,
-   "timbreDist": 6.79,
+   "timbreDist": 6.55,
    "pitchVsMedianSt": -1.5
   },
   {
@@ -1111,7 +1111,7 @@
    "lra": 8.4,
    "lufs": -19.8,
    "peakDb": -0.7,
-   "timbreDist": 8.33,
+   "timbreDist": 8.65,
    "pitchVsMedianSt": -1.16
   },
   {
@@ -1136,7 +1136,7 @@
    "lra": 9.2,
    "lufs": -19,
    "peakDb": -0.6,
-   "timbreDist": 7.51,
+   "timbreDist": 7.57,
    "pitchVsMedianSt": -1.38
   },
   {
@@ -1161,7 +1161,7 @@
    "lra": 3.8,
    "lufs": -18.2,
    "peakDb": -0.8,
-   "timbreDist": 5.75,
+   "timbreDist": 5.9,
    "pitchVsMedianSt": -0.59
   },
   {
@@ -1186,7 +1186,7 @@
    "lra": 4.6,
    "lufs": -18.2,
    "peakDb": -0.6,
-   "timbreDist": 9.08,
+   "timbreDist": 9.25,
    "pitchVsMedianSt": 0
   },
   {
@@ -1211,7 +1211,7 @@
    "lra": 4.3,
    "lufs": -18.3,
    "peakDb": -0.8,
-   "timbreDist": 9.52,
+   "timbreDist": 9.34,
    "pitchVsMedianSt": -0.93
   },
   {
@@ -1236,7 +1236,7 @@
    "lra": 10.7,
    "lufs": -18.6,
    "peakDb": -0.6,
-   "timbreDist": 4.41,
+   "timbreDist": 4.36,
    "pitchVsMedianSt": 0.12
   },
   {
@@ -1261,7 +1261,7 @@
    "lra": 2.1,
    "lufs": -17.9,
    "peakDb": -0.6,
-   "timbreDist": 12.3,
+   "timbreDist": 12.53,
    "pitchVsMedianSt": 0.37
   },
   {
@@ -1286,7 +1286,7 @@
    "lra": 4.8,
    "lufs": -18,
    "peakDb": -0.8,
-   "timbreDist": 11.19,
+   "timbreDist": 10.9,
    "pitchVsMedianSt": -0.59
   },
   {
@@ -1311,7 +1311,7 @@
    "lra": 7.3,
    "lufs": -19.5,
    "peakDb": 0,
-   "timbreDist": 8.74,
+   "timbreDist": 8.42,
    "pitchVsMedianSt": 0
   },
   {
@@ -1336,7 +1336,7 @@
    "lra": 1.6,
    "lufs": -18.1,
    "peakDb": -0.8,
-   "timbreDist": 7.29,
+   "timbreDist": 7.27,
    "pitchVsMedianSt": 0.98
   }
  ]
