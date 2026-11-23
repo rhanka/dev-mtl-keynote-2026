@@ -98,7 +98,7 @@ if (mode === 'stress') {
     S.setSequence([]); S.closePanel();
     // settle on each view in turn and compare every part with its target
     for (var j = 0; j < vs.length; j++) {
-      S.go(rnd(vs)); await wait(90); S.go(vs[j]); await wait(2100);
+      S.go(rnd(vs)); await wait(90); S.go(vs[j]); await wait(2900); // longer than the longest transition (the 2.4 s zoom)
       var t = KnScene.states(vs[j]).parts, E = S.engine;
       E.parts.forEach(function(p){ var w = t[p.id], want = w ? (w.o == null ? 1 : w.o) : 0; if (Math.abs(p.cur.o - want) > 0.01) bad.push(vs[j] + ':' + p.id + ' o=' + p.cur.o.toFixed(2));
         if (want && w.p) { var d = Math.hypot(p.cur.p[0]-w.p[0], p.cur.p[1]-w.p[1], p.cur.p[2]-w.p[2]); if (d > 0.01) bad.push(vs[j] + ':' + p.id + ' d=' + d.toFixed(2)); } });
@@ -149,3 +149,14 @@ if (mode === 'scen') { // people -> scen -> robots, FR then EN, 1920 and 1280, p
   report(q, 'scen mid'); await q.close();
 }
 console.log(bad ? 'console errors: ' + bad : 'no console errors');
+
+if (mode === 'zoom') { // the zoom between the detailed BPMN and the field, forward and backward: one frame per run, at a set time
+  const p = await open(FILE + '#lang=' + (only[0] || 'fr'));
+  await p.sleep(2500);
+  const T = [150, 500, 800, 1050, 1300, 1550, 1800, 2100, 2900];
+  for (const [a, b, n] of [['bpmn2', 'field', 'out'], ['field', 'bpmn2', 'in']]) for (let i = 0; i < T.length; i++) {
+    await p.eval(`${S}.go('${a}', true)`); await p.sleep(350); await p.eval(`${S}.go('${b}')`); await p.sleep(T[i]); await p.shot(out(`zoom-${n}-${i}`));
+  }
+  console.log('stats', await p.eval(`JSON.stringify(${S}.stats())`), 'tile segments', await p.eval(`${S}.engine.byId.tiles.geo.segs.length / 7`));
+  report(p, 'zoom'); await p.close();
+}

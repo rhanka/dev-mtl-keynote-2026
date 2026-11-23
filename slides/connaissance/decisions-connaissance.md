@@ -18,8 +18,8 @@ ci-dessous porte l'identifiant utilisé dans ce fichier (K1…K10). Changer une 
 | K5 | Le croisement | « Graphes de connaissance » | « Ontologie » |
 | K6 | Marque sur les tâches | « délégable à un agent » / « décision humaine » | « tâche d'agent » / « reste humain » |
 | K7 | Zones | « Zones de refactoring » (+ « progressif », numérotées 1-2-3) | « Zones candidates » |
-| K8 | Scénario A | « A · Même production, moins de postes » + « hypothèse : la rentabilité d'abord · cols blancs −50 %, cols bleus −30 % » (décision de l'orateur ; remplace l'ancien « ÷10 », retiré partout) | « A · Réduire l'effectif » + « hypothèse de scénario, pas une prévision » |
-| K8 | Scénario B | « B · Même effectif, plus d'avions » + « hypothèse : démultiplier la production » | « B · Garder les gens, démultiplier » + « hypothèse de scénario, pas une prévision » |
+| K8 | Scénario A | « A · Même production, moins de postes » + « hypothèse : la rentabilité d'abord » (décision de l'orateur du 23 nov. 2026 : aucun pourcentage écrit, les réductions se lisent sur les silhouettes ; « ÷10 » puis « −50 % / −30 % » retirés partout) | « A · Réduire l'effectif » + « hypothèse de scénario, pas une prévision » |
+| K8 | Scénario B | « B · Même effectif, plus d'avions » + « hypothèse : démultiplier la production · à gérer : le changement » (partie en orange) + pastille « Favorisé » (EN « Preferred ») au-dessus du titre | « B · Garder les gens, démultiplier » + « hypothèse de scénario, pas une prévision » |
 | K10 | Rôle 1 | « Architecte d'entreprise · ontologie » | « Architecte ontologie » ; « Architecte de la connaissance » |
 | K10 | Rôle 2 | « Architecte d'entreprise · IA » | « Architecte IA » ; « Architecte de l'usine agentique » |
 
@@ -30,17 +30,36 @@ Choix de dessin déjà faits, à valider :
   DANS la boucle gauche, la frise 2026 au-dessus, les humains au-dessous. Revenir à l'infini = dézoomer.
 - Orange = l'humain qui décide (tâche « Décider », les deux architectes) et ce qui est à décider (zones, inertie).
 - Deux étapes, montrées des deux côtés à la fois (pastille « Étape 1 / 2 », « Étape 2 / 2 »).
-  Étape 1 (`scen`) : petite étoile en contour = un agent aux côtés de la personne (postes gardés, A et B) ; étoile cerclée (le pictogramme IA) dans la silhouette en pointillés ; pas de forme pleine en croix, volontairement = poste supprimé, repris par un agent (A seulement). A : 5 cols blancs sur 10 et 7 cols bleus sur 10 restent ; les
-  postes supprimés restent dessinés en pointillés clairs, avec le même soin, sans effet comique ; même production
-  (4 avions). B : les 20 personnes restent, production doublée à l'écran (8 avions).
+  Code visuel (décisions de l'orateur du 23 nov. 2026) : silhouette orange avec une petite étoile = personne
+  augmentée par un agent IA ; silhouette à l'encre, sans étoile = personne sans agent (tout le monde n'en a pas) ;
+  silhouette en pointillés avec l'étoile cerclée (le pictogramme IA), sans forme pleine en croix, volontairement =
+  poste supprimé, repris par un agent (A seulement), dessiné avec le même soin, sans effet comique.
+  Parts d'agents, identiques en A et en B : environ 3 cols blancs sur 4 dès l'étape 1 ; 1 col bleu sur 2 à partir
+  de l'étape 2 (la phase robotique), aucun col bleu à l'étape 1. Les personnes sans agent sont réparties dans la
+  rangée (positions 3 et 6 des cols blancs, une sur deux des cols bleus), pas groupées à un bout.
+  Étape 1 (`scen`, sans robots). A : 3 postes de cols blancs sur 10 supprimés, aucun poste de col bleu ; 5 des 7
+  cols blancs restants ont un agent ; même production (4 avions). B : les 20 personnes restent, 8 cols blancs sur
+  10 ont un agent ; production doublée à l'écran (8 avions).
   Étape 2 (`robots`) : des robots pilotés par des IA dans LES DEUX scénarios, même dessin et même nombre (6) de
-  chaque côté. A : même production (4 avions), aucun poste supprimé de plus. B : 12 avions, tout le monde gardé.
-  Ces nombres d'icônes ne sont pas des statistiques ; les pourcentages sont affichés comme hypothèse.
+  chaque côté. A : 2 postes de cols bleus sur 10 supprimés à leur tour (les cols blancs restent comme à l'étape
+  1) ; 4 des 8 cols bleus restants ont un agent ; même production (4 avions). B : 12 avions, tout le monde gardé,
+  5 cols bleus sur 10 ont un agent.
+  Lecture retenue de la demande « −30 % cols blancs, sans réduction cols bleus à la première étape sans robots, et
+  −20 % en étape 2 » : les réductions sont celles du scénario A (B garde l'effectif) ; le −20 % de l'étape 2 porte
+  sur les cols bleus, puisque c'est l'arrivée des robots qui touche la ligne. Variante non retenue : −20 % de cols
+  blancs en plus à l'étape 2 (cumul −50 %).
+  Ces nombres d'icônes ne sont pas des statistiques ; aucun pourcentage n'est écrit sur la slide.
+- Vue `field` : « 3 000 processus, analysés et renforcés avec l'IA » (décision de l'orateur : ils ne sont pas
+  « générés par l'IA »). Entre le BPMN détaillé (`bpmn`, `bpmn2`) et la ruche (`field`, `zones`), le zoom est
+  continu, dans les deux sens (2,4 s) : le BPMN rétrécit, les fiches voisines apparaissent autour de lui sous forme
+  de petits BPMN tous différents (couloirs, tâches, étoiles d'agent, tâche de décision en orange), puis se
+  resserrent en cellules de la ruche. Le processus montré est une fiche parmi 3 000.
 - Cols blancs : cravate. Cols bleus : casque, jean, clé dynamométrique en main.
 - BPMN fictif : « Traitement d'une non-conformité », 3 couloirs (Atelier, Qualité, Bureau d'études), 7 tâches,
   2 passerelles exclusives, événements de début et de fin. 5 tâches marquées délégables, 2 humaines.
-- Ontologie : Avion · MSN, Tronçon, Assemblage, Pièce, Ordre de fabrication, Non-conformité, Fournisseur,
-  Commande d'achat ; applications PLM / ERP / MES ; données eBOM / mBOM / Ordres. Vocabulaire public uniquement :
+- Ontologie : Avion · MSN, Sous-ensemble (remplace « Tronçon », décision de l'orateur du 23 nov. 2026),
+  Assemblage, Pièce, Ordre de fabrication, Non-conformité, Fournisseur, Commande d'achat ; le fournisseur est
+  relié à la pièce ET au sous-ensemble (il livre aussi des sous-ensembles préassemblés) ; applications PLM / ERP / MES ; données eBOM / mBOM / Ordres. Vocabulaire public uniquement :
   aucun dépôt, document ou compte Airbus ou client n'a été ouvert.
 
 ## 2. Les événements de 2026 (vue « 2026 »)
@@ -84,7 +103,7 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 - Les chiffres boursiers du 3 févr. et du 8 avr. viennent de sources secondaires : ils ne sont que dans les
   panneaux, pas sur la scène.
 - Les dates Gemini 4 : annonce (30 sept., 28 oct.) et diffusion répertoriée par Epoch (13 oct., 10 nov.) diffèrent.
-- « 3 000 », « −50 % » et « −30 % » : nombres de l'illustration, affichés comme hypothèse. « ÷10 » n'apparaît plus nulle part.
+- « 3 000 » et les nombres de silhouettes (A : 3 cols blancs sur 10 puis 2 cols bleus sur 10 en moins ; agents : environ 3 cols blancs sur 4, 1 col bleu sur 2) : nombres de l'illustration. « ÷10 », « −50 % » et « −30 % » n'apparaissent plus nulle part.
 - Les opinions (stabilisation vue des startups, inertie par désorganisation, refactoring de l'industrie du
   logiciel) portent la pastille « Lecture de l'orateur ».
 
@@ -96,12 +115,12 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 | 2 | `y26` | 1:15 | Nous métamorphosons notre cycle de production à une vitesse vertigineuse ; le développeur en a vécu un épisode accéléré cette année. Certains disent que ça s'est stabilisé : probablement en startup, elles-mêmes dans le cycle. Chaque capacité ajoutée = une marche (le juridique en février, les modèles à poids ouverts, Muse, Gemini 4…) ; les organisations suivent avec inertie. Cliquer une étiquette si une question vient. |
 | 3 | `bpmn` | 0:45 | En grande entreprise le cycle est différent : inertie par désorganisation, on tient des positions. Ce que le refactoring infini peut vouloir dire : une IA pour accélérer la redocumentation des processus en BPMN. |
 | 4 | `bpmn2` | 0:30 | Un cran plus loin : dans le BPMN, on identifie chaque tâche à déléguer à un agent. La décision reste humaine. |
-| 5 | `field` | 0:30 | On dézoome : 3 000 BPMN générés par l'IA, et à côté un graphe des relations entre processus et concepts. |
+| 5 | `field` | 0:30 | On dézoome (les BPMN voisins apparaissent, puis se resserrent en ruche) : 3 000 processus, analysés et renforcés avec l'IA, et à côté un graphe des relations entre processus et concepts. |
 | 6 | `zones` | 0:30 | Le graphe fait apparaître des zones de refactoring progressif. |
 | 7 | `people` | 0:20 | Sous les processus humains, on met les humains : cols blancs, cols bleus. |
-| 8 | `scen` | 0:50 | Étape 1, deux scénarios avec la même technologie. Soit on fait la même production avec moins de postes, pour la rentabilité (dans le dessin : la moitié des cols blancs, pas plus de 30 % des cols bleus) ; soit on garde tout le monde et on démultiplie la production d'avions. C'est inspirationnel : ce n'est le plan de personne. |
-| 9 | `robots` | 0:25 | Étape 2, dans les deux scénarios : on ajoute, en plus des IA, des robots pilotés par des IA. À gauche, même production avec les personnes qui restent ; à droite, encore plus d'avions avec tout le monde. |
-| 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, tronçon, pièce, ordre de fabrication…). |
+| 8 | `scen` | 0:55 | Étape 1, deux scénarios avec la même technologie. Soit on fait la même production avec moins de postes, pour la rentabilité (dans le dessin : trois postes de cols blancs sur dix disparaissent, les cols bleus ne bougent pas) ; soit, et c'est le scénario favorisé, on garde tout le monde et on démultiplie la production d'avions. En orange, les personnes qui travaillent avec un agent IA : ce changement est à gérer. C'est inspirationnel : ce n'est le plan de personne. |
+| 9 | `robots` | 0:30 | Étape 2, dans les deux scénarios : on ajoute, en plus des IA, des robots pilotés par des IA. À gauche, même production, et cette fois deux postes de cols bleus sur dix disparaissent ; à droite, encore plus d'avions avec tout le monde. Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux. |
+| 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, sous-ensemble, pièce, ordre de fabrication…). |
 | 11 | `layers` | 0:30 | Elle relie les processus, les applications (PLM, ERP, MES) et les données. |
 | 12 | `roles` | 0:40 | Deux nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (les documents non structurés) et l'architecte d'entreprise IA (il conçoit l'usine agentique du refactoring infini). |
 | 13 | `fin` | 0:25 | Retour à l'infini et à la question du résumé : l'ingénierie de la connaissance et de la délégation. Suivant = slide « décision ». |

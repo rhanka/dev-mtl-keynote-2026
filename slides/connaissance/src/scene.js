@@ -47,6 +47,23 @@
     var rad = cen.map(function (c, j) { var m = 0; pts.forEach(function (q, i) { if (cl[i] === j) m = Math.max(m, Math.hypot(q[0] - c[0], (q[1] - c[1]))); }); return m; });
     return { pts: pts, cl: cl, cen: cen, rad: rad };
   })();
+  // the detailed BPMN is one sheet of the field: SLOT is that sheet, K the ratio between the two sizes
+  SLOT = FIELD.pts.slice().sort(function (a, b) { return Math.hypot(a[0] - SLOT[0], a[1] - SLOT[1]) - Math.hypot(b[0] - SLOT[0], b[1] - SLOT[1]); })[0].slice();
+  var K = 1 / 0.017;
+  // The sheets around it, drawn as small swimlane diagrams, each a little different. They are seen only during the
+  // zoom between the detailed BPMN and the field: the one process turns out to be one among thousands.
+  var TILES = (function () {
+    var r = rng(8128), out = [];
+    FIELD.pts.forEach(function (q) {
+      var dx = q[0] - SLOT[0], dy = q[1] - SLOT[1];
+      if ((!dx && !dy) || Math.abs(dx) > 132 || Math.abs(dy) > 82) return;
+      var nl = r() < 0.7 ? 3 : 2, n = r() < 0.55 ? 4 : 3, t = [], i;
+      for (i = 0; i < n; i++) t.push({ l: Math.floor(r() * nl), ai: r() < 0.55 });
+      var h = r() < 0.75 ? Math.floor(r() * n) : -1; if (h >= 0) t[h].ai = false;
+      out.push({ x: dx * K, y: dy * K, nl: nl, t: t, h: h });
+    });
+    return out;
+  })();
   var CONCEPTS = (function () {
     var r = rng(977), n = [], tries = 0;
     while (n.length < 62 && tries++ < 20000) {
@@ -67,8 +84,8 @@
   })();
 
   // ---------- ontology (public aerospace vocabulary) ----------
-  var ONTO = { aircraft: [600, 598, 14], section: [512, 556, 10], assembly: [452, 612, 10], part: [520, 668, 10], wo: [696, 556, 10], nc: [752, 618, 10], supplier: [604, 688, 10], po: [690, 674, 10] };
-  var OEDGES = [['aircraft', 'section'], ['section', 'assembly'], ['assembly', 'part'], ['aircraft', 'wo'], ['wo', 'assembly'], ['nc', 'wo'], ['nc', 'part'], ['supplier', 'part'], ['po', 'supplier'], ['po', 'part'], ['aircraft', 'nc']];
+  var ONTO = { aircraft: [600, 598, 14], subassembly: [512, 556, 10], assembly: [452, 612, 10], part: [520, 668, 10], wo: [696, 556, 10], nc: [752, 618, 10], supplier: [604, 688, 10], po: [690, 674, 10] };
+  var OEDGES = [['aircraft', 'subassembly'], ['subassembly', 'assembly'], ['assembly', 'part'], ['aircraft', 'wo'], ['wo', 'assembly'], ['nc', 'wo'], ['nc', 'part'], ['supplier', 'part'], ['supplier', 'subassembly'], ['po', 'supplier'], ['po', 'part'], ['aircraft', 'nc']];
   var OO = [600, 600];
   var LP = [[415, 548], [415, 600], [415, 652]], LA = [[745, 552], [795, 552], [845, 552]], LD = [[745, 650], [795, 650], [845, 650]];
 
@@ -76,7 +93,11 @@
   var PS = 0.9, SP = 72, ROW2 = 170;            // person scale, spacing, second row offset
   var GA = [484, 1225], GB = [1436, 1225], GC = [960, 1085]; // group origin = first-row feet line, centre x
   var slot = function (i) { return [(i % 10 - 4.5) * SP, i < 10 ? 0 : ROW2]; };
-  var KEEP = [0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16]; // scenario A, step 1: 5 of 10 white collars and 7 of 10 blue collars stay
+  // scenario A. Step 1 (AI agents): 3 of 10 white-collar positions are removed, no blue-collar one.
+  // Step 2 (robots piloted by AI): 2 of 10 blue-collar positions are removed as well.
+  var GONE1 = [7, 8, 9], GONE2 = [18, 19];
+  // who works with an AI agent (same pattern in A and B): about 3 in 4 white collars from step 1, 1 in 2 blue collars from step 2
+  var AIW = [0, 1, 3, 4, 6, 7, 8, 9], AIB = [10, 12, 14, 16, 18];
   var PLY = [1568, 1626, 1684], RBY = 1530, NRB = 6, RSP = 84, PUP = -116;
 
   // ============================ drawing helpers ============================
@@ -206,12 +227,12 @@
       p.width(0.7);
       [[1318, 540], [1446, 600]].forEach(function (g) { p.poly(P2([[g[0], g[1] - 10], [g[0] + 10, g[1]], [g[0], g[1] + 10], [g[0] - 10, g[1]]])); p.width(0.5); p.seg(V(g[0] - 3.4, g[1] - 3.4), V(g[0] + 3.4, g[1] + 3.4)); p.seg(V(g[0] - 3.4, g[1] + 3.4), V(g[0] + 3.4, g[1] - 3.4)); p.width(0.7); });
       Object.keys(T).forEach(function (k) { rrect(p, T[k][0] - hw, T[k][1] - hh, T[k][0] + hw, T[k][1] + hh, 3); });
-    }, { w: 1 });
-    E.part('marks', function (p) { origin(p, [BP.ox, BP.oy]); p.width(0.6); DELEG.forEach(function (k) { sparkle(p, TASKS[k][0] - TW / 2 + 1, TASKS[k][1] - TH / 2 + 1, 6.2); }); }, { grow: 0.999 });
+    }, { w: 1, nolag: true });
+    E.part('marks', function (p) { origin(p, [BP.ox, BP.oy]); p.width(0.6); DELEG.forEach(function (k) { sparkle(p, TASKS[k][0] - TW / 2 + 1, TASKS[k][1] - TH / 2 + 1, 6.2); }); }, { grow: 0.999, nolag: true });
     E.part('humans', function (p) { origin(p, [BP.ox, BP.oy]); p.noFill = true;
       HUMAN.forEach(function (k) { var x = TASKS[k][0], y = TASKS[k][1]; if (k === 't6') { p.width(1.25); rrect(p, x - TW / 2 - 2, y - TH / 2 - 2, x + TW / 2 + 2, y + TH / 2 + 2, 4); }
         p.width(0.6); var ux = x - TW / 2 + 1.5, uy = y - TH / 2 + 0.5; p.noFill = false; p.poly(P2([[ux - 4.6, uy + 5.2], [ux - 2.6, uy + 0.6], [ux + 2.6, uy + 0.6], [ux + 4.6, uy + 5.2]])); circ(p, ux, uy - 2, 2.9, 8, true); p.noFill = true; });
-    });
+    }, { nolag: true });
     E.part('ai', function (p) { p.width(0.8); circ(p, 0, 0, 17, 20, true); p.width(0.7); sparkle(p, 0, 0, 11); p.width(0.5); sparkle(p, 10.5, -10.5, 3.6); });
     E.part('docs', function (p) { p.width(0.6);
       [[1066, 582, -0.22], [1076, 603, 0.1], [1062, 624, 0.3]].forEach(function (d) { p.at2(d[0], d[1], d[2], 1, function (g) { rect(g, -9, -11, 9, 11); g.width(0.4); [-6, -2, 2, 6].forEach(function (y, i) { g.seg(V(-6, y), V(i === 3 ? 1 : 6, y)); }); g.width(0.6); }); });
@@ -219,9 +240,30 @@
     E.part('aiflow', function (p) { p.width(0.6); arrow(p, [[1089, 600], [1098, 600]], 3.4); arrow(p, [[1139, 600], [1161, 600]], 3.4); });
 
     // ---- the field: 3000 sheets, the concepts, the links through the crossing ----
-    E.part('procs', function (p) { p.wob = 0; p.noFill = true; p.width(0.34);
+    E.part('procs', function (p) { origin(p, SLOT); p.wob = 0; p.noFill = true; p.width(0.34);
       FIELD.pts.forEach(function (q) { var x = q[0] - 3.2, y = q[1] - 2.2; p.line([V(x, y), V(x + 6.4, y), V(x + 6.4, y + 4.4), V(x, y + 4.4)], true); p.seg(V(x + 1.5, y), V(x + 1.5, y + 4.4)); p.seg(V(x + 2.6, y + 2.2), V(x + 5.4, y + 2.2)); });
-    }, { bg: true });
+    }, { bg: true, nolag: true });
+    // tiles: one sheet = 6.4 x 4.4 in the field = 376 x 259 here (same proportions as the sheets of 'procs')
+    var TCOL = [-90, -20, 50, 120], THW = 28, THH = 19, laneY = function (t, l) { return t.nl === 3 ? (l - 1) * 86 : (l - 0.5) * 130; };
+    E.part('tiles', function (p) { p.wob = 0; p.noFill = true;
+      TILES.forEach(function (t) { p.at2(t.x, t.y, 0, 1, function (g) {
+        g.width(0.6); g.line(P2([[-188, -129.5], [188, -129.5], [188, 129.5], [-188, 129.5]]), true); g.seg(V(-140, -129.5), V(-140, 129.5));
+        g.width(0.36); if (t.nl === 3) { g.seg(V(-188, -43), V(188, -43)); g.seg(V(-188, 43), V(188, 43)); } else g.seg(V(-188, 0), V(188, 0));
+        g.width(0.5);
+        var y0 = laneY(t, t.t[0].l); circ(g, -120, y0, 7, 8); arrow(g, [[-113, y0], [TCOL[0] - THW, y0]], 7);
+        t.t.forEach(function (k, i) {
+          var x = TCOL[i], y = laneY(t, k.l);
+          g.line(P2([[x - THW, y - THH], [x + THW, y - THH], [x + THW, y + THH], [x - THW, y + THH]]), true);
+          if (k.ai) sparkle(g, x - THW + 1, y - THH + 1, 9);
+          if (i + 1 < t.t.length) { var y2 = laneY(t, t.t[i + 1].l), x2 = TCOL[i + 1] - THW, mx = x + THW + 8;
+            arrow(g, y2 === y ? [[x + THW, y], [x2, y]] : [[x + THW, y], [mx, y], [mx, y2], [x2, y2]], 7); }
+          else { arrow(g, [[x + THW, y], [x + THW + 15, y]], 7); g.width(0.9); circ(g, x + THW + 22, y, 6, 8); g.width(0.5); }
+        });
+      }); });
+    }, { nolag: true });
+    E.part('tilesH', function (p) { p.wob = 0; p.noFill = true; p.width(0.8); // the task where a person decides
+      TILES.forEach(function (t) { if (t.h < 0) return; var x = t.x + TCOL[t.h], y = t.y + laneY(t, t.t[t.h].l); p.line(P2([[x - THW - 3, y - THH - 3], [x + THW + 3, y - THH - 3], [x + THW + 3, y + THH + 3], [x - THW - 3, y + THH + 3]]), true); });
+    }, { nolag: true });
     E.part('concepts', function (p) { big(p); p.wob = 0.5; p.width(0.5);
       CONCEPTS.e.forEach(function (e) { var a = CONCEPTS.n[e[0]], b = CONCEPTS.n[e[1]]; p.seg(V(a[0], a[1], -0.5), V(b[0], b[1], -0.5)); });
       p.width(0.75); CONCEPTS.n.forEach(function (q) { circ(p, q[0], q[1], q[2], 10, true); });
@@ -246,17 +288,25 @@
     // ---- people ----
     function group(p, idx, fn) { p.wob = 0.5; p.sub = 14; idx.forEach(function (i) { var s = slot(i); p.at2(s[0], s[1], 0, PS, function (g) { fn(g, i); }); }); }
     var ALL = []; for (var i = 0; i < 20; i++) ALL.push(i);
-    var GONE = ALL.filter(function (i) { return KEEP.indexOf(i) < 0; });
     var draw = function (g, i) { g.width(0.72); if (i < 10) whiteCollar(g); else blueCollar(g); };
-    E.part('pB', function (p) { group(p, ALL, draw); });
-    E.part('pAkeep', function (p) { group(p, KEEP, draw); });
-    E.part('pAghost', function (p) { group(p, GONE, function (g, i) { g.width(0.5); ghost(g, i >= 10); }); });
     var agentAt = function (g) { g.width(0.5); sparkle(g, 25, -166, 8); };
-    E.part('agA', function (p) { group(p, KEEP, agentAt); });   // kept post: a small outline star beside the person
+    var ppl = function (idx) { return function (p) { group(p, idx, draw); }; }, stars = function (idx) { return function (p) { group(p, idx, agentAt); }; };
+    var sel = function (set, f) { return set.filter(f); }, isW = function (i) { return i < 10; }, isB = function (i) { return i >= 10; };
+    var hot = function (i) { return AIW.indexOf(i) >= 0 || AIB.indexOf(i) >= 0; }, plain = function (i) { return !hot(i); };
+    var KEEP = ALL.filter(function (i) { return GONE1.indexOf(i) < 0 && GONE2.indexOf(i) < 0; });
+    // B (and the "people" view): everyone. Three parts, so that the people with an agent can take the accent ink.
+    E.part('pBw', ppl(AIW)); E.part('pBb', ppl(AIB)); E.part('pBp', ppl(sel(ALL, plain)));
+    E.part('agBw', stars(AIW)); E.part('agBb', stars(AIB));
+    // A: the people who stay, the two blue collars who are there in step 1 only, the removed positions in dashes
+    E.part('pAw', ppl(sel(KEEP, function (i) { return isW(i) && hot(i); }))); E.part('pAb', ppl(sel(KEEP, function (i) { return isB(i) && hot(i); }))); E.part('pAp', ppl(sel(KEEP, plain)));
+    E.part('pAstep', ppl(GONE2));
+    E.part('agAw', stars(sel(KEEP, function (i) { return isW(i) && hot(i); }))); E.part('agAb', stars(sel(KEEP, function (i) { return isB(i) && hot(i); })));
+    var ghosts = function (idx) { return function (p) { group(p, idx, function (g, i) { g.width(0.5); ghost(g, i >= 10); }); }; };
+    E.part('pAghost', ghosts(GONE1)); E.part('pAghost2', ghosts(GONE2));
     // removed post: the AI badge (a ringed star, the same glyph as the AI elsewhere) sits in the empty outline:
     // the agent takes over the work. No solid cross shape on purpose.
-    E.part('agAtake', function (p) { group(p, GONE, function (g) { g.width(0.75); circ(g, 0, -90, 15.5, 18, true); g.width(0.6); sparkle(g, 0, -90, 10.5); }); });
-    E.part('agB', function (p) { group(p, ALL, agentAt); });
+    var takes = function (idx) { return function (p) { group(p, idx, function (g) { g.width(0.75); circ(g, 0, -90, 15.5, 18, true); g.width(0.6); sparkle(g, 0, -90, 10.5); }); }; };
+    E.part('agAtake', takes(GONE1)); E.part('agAtake2', takes(GONE2));
     function planes(p, n) { p.wob = 0.5; p.sub = 14; p.width(0.7); for (var i = 0; i < n; i++) p.at2((i - (n - 1) / 2) * 172, 0, 0, 1, plane); }
     E.part('plA', function (p) { planes(p, 4); });
     ['plB1', 'plB2', 'plB3'].forEach(function (id) { E.part(id, function (p) { planes(p, 4); }); });
@@ -276,7 +326,7 @@
       p.seg(V(c[0] - 16, c[1] - 9), V(c[0] - 16, c[1] + 9)); p.seg(V(c[0] + 16, c[1] - 9), V(c[0] + 16, c[1] + 9)); p.width(0.4); p.line(P2(ring(c[0], c[1], 16, 5, 16).slice(0, 9))); p.width(0.6); }); });
     E.part('layerL', function (p) { p.width(0.45);
       var S = function (k) { var n = ONTO[k]; return [OO[0] + (n[0] - OO[0]) * 0.6, OO[1] + (n[1] - OO[1]) * 0.6]; };
-      [['section', LP[0]], ['assembly', LP[1]], ['part', LP[2]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] - 8, a[1]], [l[1][0] + 26, l[1][1]]], false, 4, 3.4); });
+      [['subassembly', LP[0]], ['assembly', LP[1]], ['part', LP[2]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] - 8, a[1]], [l[1][0] + 26, l[1][1]]], false, 4, 3.4); });
       [['wo', LA[0]], ['nc', LA[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] - 5], [l[1][0] - 6, l[1][1] + 16]], false, 4, 3.4); });
       [['po', LD[0]], ['nc', LD[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] + 5], [l[1][0] - 8, l[1][1] - 16]], false, 4, 3.4); });
     });
@@ -297,7 +347,7 @@
   // cam(x, y, span): the world point (x,y) sits at the centre of the stage (960,540); span = world width shown.
   var cam = function (x, y, width) { return { t: [x, -y, 0], az: 0, el: 0, span: width * 9 / 16, fov: 30 }; }; // the engine's span is the height shown
   var HOME = cam(960, 540, 1920), CBP = cam(1308, 576.7, 560), CSC = cam(960, 1262, 1900); // views that share a framing share the object
-  var ORIGINS = { inf: [CX, CY], dot: [CX, CY], bpmn: [BP.ox, BP.oy], marks: [BP.ox, BP.oy], humans: [BP.ox, BP.oy], onto: OO };
+  var ORIGINS = { inf: [CX, CY], dot: [CX, CY], bpmn: [BP.ox, BP.oy], marks: [BP.ox, BP.oy], humans: [BP.ox, BP.oy], onto: OO, procs: SLOT, tiles: SLOT, tilesH: SLOT };
   var CAMS = {
     inf: HOME, fin: HOME, flat: HOME, exit: HOME, field: HOME, zones: HOME,
     y26: cam(960, -168, 1920),
@@ -305,7 +355,7 @@
     people: cam(960, 772, 2560), scen: CSC, robots: CSC,
     onto: cam(585, 560, 660), layers: cam(600, 568, 740), roles: cam(960, 585, 1500)
   };
-  function states(id) {
+  function states(id, from) {
     var st = {};
     function put(k, e) { var o = ORIGINS[k] || [0, 0], x = o[0], y = o[1], z = 0, s = {}; if (e) for (var q in e) { if (q === 'x') x = e.x; else if (q === 'y') y = e.y; else if (q === 'z') z = e.z; else s[q] = e[q]; } s.p = [x, -y, z]; st[k] = s; return s; }
     var has = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] === id) return true; return false; };
@@ -315,16 +365,28 @@
     if (id === 'y26') ['axis26', 'stairs', 'orgcurve'].forEach(function (k) { put(k); }), put('gap', { a: 1 });
     // the detailed BPMN: full size in its two views, otherwise folded into one sheet of the field
     var b = has('bpmn', 'bpmn2');
-    put('bpmn', b ? { z: 2 } : { x: SLOT[0], y: SLOT[1], s: 0.017, o: 0, z: 2 });
-    if (id === 'bpmn2') { put('marks', { z: 3 }); put('humans', { a: 1, z: 3 }); }
+    var isB = function (v) { return v === 'bpmn' || v === 'bpmn2'; }, isF = function (v) { return v === 'field' || v === 'zones'; };
+    var zoomOut = isB(from) && isF(id), zoomIn = isF(from) && isB(id), stay = zoomOut ? { o: 0.85 } : null; // the BPMN stays readable while it shrinks
+    put('bpmn', b ? { z: 2, via: zoomIn ? { s: 0.017, o: 0.85 } : null } : { x: SLOT[0], y: SLOT[1], s: 0.017, o: 0, z: 2, via: stay });
+    if (id === 'bpmn2') { var mv = zoomIn ? { s: 0.017, o: 0.85 } : null; put('marks', { z: 3, via: mv }); put('humans', { a: 1, z: 3, via: mv }); }
+    if (zoomOut && from === 'bpmn2') { put('marks', { x: SLOT[0], y: SLOT[1], s: 0.017, o: 0, z: 3, via: stay }); put('humans', { x: SLOT[0], y: SLOT[1], s: 0.017, o: 0, a: 1, z: 3, via: stay }); } // the marks shrink with their BPMN
     if (b) { put('ai', { x: 1118, y: 600, z: 2 }); put('docs', { z: 2 }); put('aiflow', { z: 2 }); }
     if (has('field', 'zones')) { put('ai', { x: 960, y: 452, s: 2, z: 2 }); put('airays'); }
-    if (has('field', 'zones', 'people')) { put('procs', { o: 0.62 }); put('concepts'); put('links', { o: 0.75 }); }
+    // between the detailed BPMN and the field: one continuous zoom. The field is the same drawing K times smaller,
+    // and the sheets around the BPMN are seen as small diagrams on the way (forward and backward).
+    if (has('field', 'zones', 'people')) { put('procs', zoomOut ? { o: 0.62, via: { s: K, o: 0 } } : { o: 0.62 }); put('concepts'); put('links', { o: 0.75 }); }
+    if (zoomIn) put('procs', { s: K, o: 0 });
+    if (zoomOut || zoomIn) { var tv = { s: zoomOut ? 1 / K : 1, o: 0, z: 1, via: { s: zoomOut ? 1 : 1 / K, o: 0.85 } }; put('tiles', tv); put('tilesH', { s: tv.s, o: 0, z: 1.2, a: 1, via: tv.via }); }
     if (id === 'zones') { put('zones', { a: 1, z: 1 }); put('zlinks', { a: 1, z: 0.6 }); }
-    if (id === 'people') put('pB', { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 });
+    if (id === 'people') ['pBw', 'pBb', 'pBp'].forEach(function (k) { put(k, { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 }); });
     if (has('scen', 'robots')) {
-      put('pB', { x: GB[0], y: GB[1], z: 2 }); put('agB', { x: GB[0], y: GB[1], z: 2 });
-      put('pAkeep', { x: GA[0], y: GA[1], z: 2 }); put('pAghost', { x: GA[0], y: GA[1], z: 2, o: 0.5 }); put('agA', { x: GA[0], y: GA[1], z: 2 }); put('agAtake', { x: GA[0], y: GA[1], z: 3 });
+      // accent ink (a: 1) and a star = a person with an AI agent; plain ink = no agent; ink dashes = a position removed.
+      // Step 1: agents for about 3 in 4 white collars. Step 2 (robots): also for 1 in 2 blue collars. Same shares in A and B.
+      var s2 = id === 'robots', at = function (g, e) { e = e || {}; e.x = g[0]; e.y = g[1]; if (e.z == null) e.z = 2; return e; };
+      put('pBw', at(GB, { a: 1 })); put('agBw', at(GB, { a: 1 })); put('pBb', at(GB, { a: s2 ? 1 : 0 })); put('pBp', at(GB)); if (s2) put('agBb', at(GB, { a: 1 }));
+      put('pAw', at(GA, { a: 1 })); put('agAw', at(GA, { a: 1 })); put('pAb', at(GA, { a: s2 ? 1 : 0 })); put('pAp', at(GA)); if (s2) put('agAb', at(GA, { a: 1 }));
+      put('pAghost', at(GA, { o: 0.5 })); put('agAtake', at(GA, { z: 3 }));
+      if (!s2) put('pAstep', at(GA)); else { put('pAghost2', at(GA, { o: 0.5 })); put('agAtake2', at(GA, { z: 3 })); }
       var up = id === 'robots' ? 0 : PUP; // step 2: the aircraft move down and the robots take their place on the line, on both sides
       put('plA', { x: GA[0], y: id === 'robots' ? PLY[1] : PLY[0] + up + 29, z: 2 }); // A: one row, level with the middle of B's rows
       put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
@@ -334,7 +396,7 @@
     if (has('onto', 'roles')) put('onto', { z: 2 });
     if (id === 'layers') { put('onto', { s: 0.6, z: 2 }); ['layerP', 'layerA', 'layerD', 'layerL'].forEach(function (k) { put(k, { z: 2 }); }); }
     if (id === 'roles') { put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks'); }
-    return { parts: st, cam: CAMS[id] };
+    return { parts: st, cam: CAMS[id], dur: zoomOut || zoomIn ? 2400 : 0, late: zoomOut || zoomIn };
   }
 
   // ---------- labels: k = term, at = world point, d = offset in stage px (or fix = stage centre) ----------
@@ -388,7 +450,8 @@
   ];
   var sc = function (step) { return [
     { k: 'p.A', sub: 'p.A.s', fix: [484, 303], cls: 'zone head' },
-    { k: 'p.B', sub: 'p.B.s', fix: [1436, 303], cls: 'zone head' },
+    { k: 'p.B', sub: 'p.B.s', hot: 'p.B.c', fix: [1436, 303], cls: 'zone head' },
+    { k: 'p.fav', fix: [1436, 245], cls: 'kw accent step' },
     { k: step === 1 ? 'p.step1' : 'p.step2', fix: [960, 245], cls: 'kw step' },
     { k: 'p.legend', fix: [484, 966], cls: 'tag legend' }
   ]; };
@@ -398,7 +461,7 @@
     { k: 'p.robots', at: [GB[0] - (NRB - 1) / 2 * RSP - 34, RBY - 56], d: [-30, 0], cls: 'rob right' }
   ]);
   L.onto = [
-    { k: 'o.aircraft', at: [600, 598], d: [0, -52], cls: 'name', noline: true }, { k: 'o.section', at: [512, 556], d: [-10, -46], cls: 'name', noline: true },
+    { k: 'o.aircraft', at: [600, 598], d: [0, -52], cls: 'name', noline: true }, { k: 'o.subassembly', at: [512, 556], d: [-10, -46], cls: 'name', noline: true },
     { k: 'o.assembly', at: [452, 612], d: [-40, 0], cls: 'name', noline: true }, { k: 'o.part', at: [520, 668], d: [-20, 46], cls: 'name', noline: true },
     { k: 'o.wo', at: [696, 556], d: [10, -46], cls: 'name', noline: true }, { k: 'o.nc', at: [752, 618], d: [40, 0], cls: 'name', noline: true },
     { k: 'o.supplier', at: [604, 688], d: [0, 46], cls: 'name', noline: true }, { k: 'o.po', at: [690, 674], d: [40, 14], cls: 'name', noline: true }
