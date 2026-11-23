@@ -264,8 +264,12 @@ function makeFactoryKit(post) {
   B.b = function (i) {
     const g = grp(), m = sh(box(g, i % 3 === 0 ? cardboard : tote, 0, 0, 0, 2.5, 2.5, 2.5)); box(g, i % 3 === 0 ? paintW : teal, 0, 1.0, 1.27, 1.2, 0.5, 0.04, { noShadow: true }); return g;
   };
-  // an agent: a six-axis arm (base, turret, shoulder, elbow, wrist, gripper), facing +z like the drawn one
-  B.r = function (i) {
+  // an agent: a humanoid robot (src/42-robots.js) standing where the slide draws its arm, facing +z like it.
+  // The six-axis arm drawn by the slide (base, turret, shoulder, elbow, wrist, gripper) stays as the fallback: a build
+  // without assets/robots.json, or #cine-arms in the address (to compare the two).
+  const robot = /cine-arms/.test(location.hash) ? null : makeRobots(K, { dark: steelD, light: paintW, glow: teal, visor: flat(0x0a0b0e, 0.16, 0.55) }); K.robots = robot;
+  B.r = function (i) { return robot ? robot(i) : arm(i); };
+  function arm(i) {
     const g = grp(); sh(cyl(g, steelD, 0, 0, 0, 1.6, 0.8, 20)); const j1 = grp(); g.add(j1); sh(cyl(j1, paintW, 0, 0.8, 0, 1.05, 1.3, 18));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.09, 6, 24), teal); ring.rotation.x = Math.PI / 2; ring.position.y = 1.0; j1.add(ring);
     const j2 = grp(); j2.position.set(0, 2.1, 0); j1.add(j2); const sj = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 16), steelD); sj.rotation.z = Math.PI / 2; sh(sj); j2.add(sj);
@@ -318,7 +322,7 @@ function makeFactoryKit(post) {
     const bar = box(g, steel, 0, 9, 0, 11.4, 0.5, 0.6), head = box(g, paintW, 0, 8, 0, 1.4, 1.4, 1.4), tip = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), glow(0xffa24a, 5)); tip.position.set(0, -0.8, 0); head.add(tip); head.userData.dyn = true; bar.userData.dyn = true;
     K.anim.push(function (t) { head.position.x = Math.sin(t * 1.3) * 3.4; head.position.z = Math.cos(t * 0.9) * 2.2; bar.position.z = head.position.z; });
     return g;
-  };
+  }
   B.product = function () { const g = grp(); sh(cyl(g, white, 0, 1.4, 0, 2.2, 2.6, 20)); const d = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 10, 0, TAU, 0, Math.PI / 2), accent); d.position.y = 4; sh(d); g.add(d); [0, 1, 2].forEach((k) => strut(g, steelD, [Math.cos(k * 2.09) * 1.6, 1.6, Math.sin(k * 2.09) * 1.6], [Math.cos(k * 2.09) * 2.6, 0, Math.sin(k * 2.09) * 2.6], 0.2)); return g; };
   B.arworker = function (i, a) { const g = person('fwd', 3, a); box(g, flat(0x0c0d10, 0.3, 0.5), 0, 6.42, 0.52, 1.5, 0.55, 0.5, { noShadow: true }); box(g, teal, 0, 6.52, 0.78, 1.3, 0.3, 0.03, { noShadow: true }); return g; };
   B.arview = function () { const g = grp(), m = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.z = 7; g.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 6, 30), teal); r.position.z = 14; g.add(r); return g; };
