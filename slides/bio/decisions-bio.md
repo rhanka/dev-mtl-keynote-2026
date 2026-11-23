@@ -12,26 +12,36 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
 - Un seul personnage dessiné (inspiré de la photo dev/mtl : cheveux bruns courts, sourcils marqués, barbe de
   trois jours à partir de 2016), six tenues : t-shirt orange à 17 ans, chemise claire 2002, costume et
   cravate 2008, pull 2016, blazer marine et chemise bleue 2022, hoodie orange 2025-2026.
-- Chaque période dépose une caisse sur la pile. Demande du propriétaire (« tu mets pas mes commit 2016 2018 2019 ni
-  2022 2023 », qui remplace sa demande précédente de taire 2022-2023) : toutes les années ayant des commits publics
-  sont dans la pile, une rangée par année posée sur la caisse de sa période : 2017 (517), 2018 (1 838), 2019 (1 033),
-  2020 (3 857), 2021 (2 633) sur la caisse 2016 ; 2022 (886), 2023 (613), 2024 (1 460) sur la caisse 2022 ; 2025
-  (3 541) sur la caisse 2025. 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette
-  année-là : pas de rangée, la caisse 2016 reste. Puis 2026 mois par mois, chaque mois formant son propre groupe
-  étiqueté avec sa valeur.
-- Échelle (tour et route), choix du propriétaire (« 200 ») : une seule unité partout, une boîte = 200 commits, années
-  et mois de 2026 confondus, rangées de 10 boîtes (`commitsPerBox` et `boxesPerRow` dans `data/story.json`). Une
-  année fait 1 à 2 rangées, 2026 monte à 23 rangées : le changement d'échelle se voit, la pile grandit et la vue
-  recule. Chaque année et chaque mois est un bloc de rangées pleines surmonté d'une dernière rangée exacte (dernière
-  boîte partielle) ; un crochet couvre toutes les rangées du bloc, avec l'année, ou le mois et son « +N » npm ; la
-  valeur est au bout de la dernière rangée du bloc. Une unité à 1 000 commits pour 2026 a été essayée puis retirée
-  (« tu as abandonné le côté stacking qui montrait bien le changement d'échelle »). Le registre garde sa propre
-  échelle unique (500, `ledgerCommitsPerBox`). Les paquets npm sont affichés en nombre (« +58 »), jamais empilés
-  avec les commits. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 : git, dépôts publics, au 22 nov. 2026 ·
-  agents inclus »).
-- Publications open source : petites étiquettes jaunes pointues (forme différente des boîtes, aucun nombre), le nom
-  seul, accrochées à la caisse de leur période : Transcriber (2002), matchID, HistoVec, Judilibre (2016), libs npm
-  (2025, apparaît en 2026). Légende : « ▭ = 200 commits · +N = paquets npm / mois · étiquette = open source » (500 dans le registre).
+- Chaque période dépose une caisse sur la pile. Décision du propriétaire du 23 novembre 2026, qui remplace les rangées
+  par année et les valeurs écrites (« la première version était plus symbolique et j'aimais mieux. moins de chiffres
+  inutiles et plus l'effet de démultiplication. Je veux que le bloc d'empilement des rectangles de commit reste
+  symbolique et approximativement égal au volume ») : dans la tour et la route, les commits sont des empilements
+  symboliques, sans aucun nombre, sur toute la largeur des caisses.
+  - 2017-2021 : un seul empilement sur la caisse 2016, sans dates intermédiaires (9 878 commits, 49 boîtes).
+  - 2022-2024 : un seul empilement sur la caisse 2022, sans dates (2 959 commits, 15 boîtes, une rangée).
+  - 2025 puis 2026 : un seul empilement continu sur la caisse 2025 (3 541 et 37 116 commits, 18 + 186 boîtes),
+    alimenté mois par mois à durée égale par mois : les boîtes tombent de plus en plus vite. À gauche : « 2026 » là où
+    tombe sa première boîte, puis le nom des mois (mai à novembre) ; plus de « +N » de paquets npm, plus de valeur en
+    bout de rangée, plus de crochets.
+  - Cadence : chaque boîte apparaît une à une ; les fenêtres de temps par période sont celles d'avant (tour : 2017-2021
+    de 29,0 à 34,75 s, 2022-2024 de 39,25 à 41,75 s, 2025 de 45,75 à 48,75 s, 2026 de 49,9 à 58,5 s).
+  - 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette année-là.
+- Échelle (tour et route), choix du propriétaire (« 200 ») : une seule unité partout, une boîte = 200 commits ; chaque
+  empilement compte arrondi(commits / 200) boîtes, les deux sources (GitHub avant 2026, git en 2026) sont arrondies
+  séparément, jamais additionnées. Rangées de 15 boîtes dans la tour, 10 sur le chariot (`boxesPerRow` par animation
+  dans `data/story.json`). Une unité à 1 000 commits pour 2026 a été essayée puis retirée (« tu as abandonné le côté
+  stacking qui montrait bien le changement d'échelle »). Le registre (animation 3, version factuelle) garde ses colonnes
+  exactes par année et par mois, ses valeurs, ses « +N » et sa propre échelle (500, `ledgerCommitsPerBox`) : à
+  confirmer par le propriétaire s'il veut aussi l'y retirer. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 :
+  git, dépôts publics, au 22 nov. 2026 · agents inclus »).
+- Projets open source : petites étiquettes jaunes pointues (aucun nombre), le nom seul, toutes de la même taille, plus
+  petites que les caisses (« Transcriber et autres projets = meme taille (petite que les autres), tu peux mettre
+  sentropic, engram, h2a, canevas (pour design system) »), en colonne à côté de la caisse de leur période :
+  Transcriber (2002) ; matchID, HistoVec, Judilibre (2016) ; Sentropic, Engram, h2a, Canevas (2025, apparaissent en
+  2026). Légende : « ▭ = 200 commits · étiquette = open source » (le registre garde « 500 » et « +N »).
+- Caisse 2002, demande du propriétaire (« Je mettrais ici Lab IA NLP Trad ») : « Lab IA · NLP · trad » (anglais :
+  « AI lab · NLP · translation »). La caisse 2016 reste « Lab IA · open source » ; le titre de la période 2002 reste
+  « Master IA · ingénieur de l'armement », comme la narration.
 - Image finale : titre « How? A factory. / Humans decide. Agents build. » pour passer la main au slide usine.
 - Musique : partition originale générée en direct (WebAudio, 120 bpm), coupée par défaut, touche `M`.
 - Articles clés de l'époque : touche `K`, coupé par défaut, liens cliquables, liste issue de
@@ -53,7 +63,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 18-23 s | 2008 : cravate ; baie de serveurs, plan d'architecture, planning ; bateau (SI de la Marine), camion de pompiers | « Je bascule dans l'IT : la prod, l'architecture, le pilotage de programme. Avec une cravate. » |
 | 23-26 s | Poste frontière, sans rebond, gris, « during the attacks » ; le personnage reste immobile | « Et les policiers aux frontières, pendant les attentats. » (ton posé) |
 | 26-31 s | 2016 : la cravate s'envole ; caisses TensorFlow (2015) et PyTorch (2016), feuille « Transformers, 2017 » qui se gribouille | « Lab IA de l'Intérieur. TensorFlow est libéré, PyTorch arrive. Premiers émois sur les transformeurs : pas assez mûrs pour rédiger les notes de service. » |
-| 31-36 s | « Open code since 2017: matchID, HistoVec, Judilibre », puis balance de la justice, feuilles qui s'envolent vers « Court decisions · open data · Judilibre » ; les rangées de commits 2017 à 2021 se posent sur la caisse 2016, les étiquettes matchID, HistoVec, Judilibre s'y accrochent | « Du code ouvert dès 2017 : matchID, HistoVec. Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre. » |
+| 31-36 s | « Open code since 2017: matchID, HistoVec, Judilibre », puis balance de la justice, feuilles qui s'envolent vers « Court decisions · open data · Judilibre » ; l'empilement 2017-2021 se pose sur la caisse 2016, les étiquettes matchID, HistoVec, Judilibre s'y accrochent | « Du code ouvert dès 2017 : matchID, HistoVec. Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre. » |
 | 36-39 s | 2022 : debout sur l'avion, de la France à Montréal (feuille d'érable) | « 2022 : je traverse l'Atlantique et je m'installe à Montréal. » |
 | 39-43 s | Trois boîtes : Bombardier, A220, Airbus ; la boîte A220 se détache de Bombardier et rejoint Airbus (aucune fusion) : « Architecture · A220 carve-out, Bombardier → Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA. » |
 | 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion ; neuf barres étiquetées, 2017 à 2025, les bonnes années (2020, 2021, 2025) en orange, avec « Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an » et en petit « 2020, 2021, 2025 : moyenne 3 344 · source : GitHub, dépôts publics » | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an. » |
