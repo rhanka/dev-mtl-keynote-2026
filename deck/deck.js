@@ -137,7 +137,7 @@
     var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]);
     pos.textContent = (n < 0 ? '·' : n + 1) + ' / ' + on.length; $('pos').title = i < 0 ? '' : lab(items[i]);
     Array.prototype.forEach.call(panel.querySelectorAll('.it'), function (e) { e.classList.toggle('cur', +e.dataset.i === i); });
-    drawHeader(); emitNav(); progress(); wipAt();
+    drawHeader(); emitNav(); progress(); wipAt(); if (typeof writeHash === 'function') writeHash();
   }
 
   // ---------- transition between two slides ----------
@@ -490,7 +490,7 @@
   window.addEventListener('load', hookPresenter); document.addEventListener('DOMContentLoaded', hookPresenter);
   $('org').addEventListener('click', toggle);
   function setLang(l) {
-    lang = l; saved.lang = l; store(); document.documentElement.lang = l;
+    lang = l; saved.lang = l; store(); document.documentElement.lang = l; writeHash();
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
     b.title = l === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)'; b.setAttribute('aria-label', b.title);
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');
@@ -522,8 +522,22 @@
     document.getElementById('stage').appendChild(wipEl);
   }
   function wipAt() { if (wipEl) { var r = RUNS[cur]; wipEl.dataset.at = (r && (D.slides[r.s] || {}).wip) || 'bottom'; } }
+  // The URL always names the chapter on screen (#at=<slide>/<view>, plus lang=): a reload comes back to it, and the link
+  // can be sent to show that exact chapter. Other parameters of the hash (deck=, voice=, subs=, slow=...) are kept.
+  function hashAt() { var m = /[#&]at=([^&]+)/.exec(location.hash); if (!m) return null; var p = decodeURIComponent(m[1]).split('/'); return { s: p[0], v: p.slice(1).join('/') || null }; }
+  function runAt(a) { if (!a) return -1; var k = RUNS.findIndex(function (r) { return r.s === a.s && (a.v == null || r.items.some(function (it) { return it.v === a.v; })); }); return k >= 0 ? k : RUNS.findIndex(function (r) { return r.s === a.s; }); }
+  function setParam(h, k, v) { var parts = h.replace(/^#/, '').split('&').filter(function (x) { return x && x.indexOf(k + '=') !== 0; }); parts.push(k + '=' + v); return '#' + parts.join('&'); }
+  function writeHash() {
+    var r = RUNS[cur]; if (!r || view == null) return;
+    var h = setParam(setParam(location.hash, 'at', encodeURIComponent(r.s) + '/' + encodeURIComponent(view)), 'lang', lang);
+    if (h !== location.hash) try { history.replaceState(history.state, '', h); } catch (e) { /* file:// or sandbox: the URL stays as it is */ }
+  }
+  window.addEventListener('hashchange', function () { var hl = (/[#&]lang=(fr|en)/.exec(location.hash) || [])[1]; if (hl && hl !== lang) setLang(hl); var a = hashAt(), k = runAt(a), r = RUNS[cur]; if (k < 0 || (r && r.s === a.s && view === a.v)) return; show(k, 'start', a.v && RUNS[k].items.some(function (it) { return it.v === a.v; }) ? a.v : null, { api: true }); });
   place(); setLang(lang);
-  if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.')); else show(0, 'start', null, { api: true });
+  var startAt = hashAt(), startK = runAt(startAt);
+  if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.'));
+  else if (startK >= 0) show(startK, 'start', startAt.v && RUNS[startK].items.some(function (it) { return it.v === startAt.v; }) ? startAt.v : null, { api: true });
+  else show(0, 'start', null, { api: true });
   drawPlay();
   window.Deck = {
     pause: function () { if (playable()) Presenter.pause(); else setPaused(true); }, play: function () { if (playable()) Presenter.play(); else setPaused(false); },
