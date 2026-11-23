@@ -1,6 +1,10 @@
 :root{--navy:#01055e;--ink:#0b0d32;--orange:#e87432;--orange-l:#ff9b62;--line:#d6d9ea;--soft:#f3f4fb;--bg:#fff;--fg:#1f2437;color-scheme:light}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.4 "Inter Variable",Inter,system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;background:#fff;outline:none}
+/* #view: the slide frames and the transition. While the presenter plays (body.pz-play) it shrinks from the top-left corner
+   of the 16:9 box (transform-origin set by deck.js), under the header: a band frees up below and a column at the right. */
+#view{position:absolute;inset:0;z-index:1;transition:scale .35s cubic-bezier(.3,0,.2,1),translate .35s cubic-bezier(.3,0,.2,1)}
+body.pz-play #view{scale:var(--pz-k,.86);translate:0 calc((1 - var(--pz-k,.86))*var(--hd-h,0px))}
 /* Slides: a cut by default; the transition (deck.js) animates the two frames it swaps. */
 #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;pointer-events:none}
 #stage iframe.on{opacity:1;pointer-events:auto;z-index:1}#stage iframe.keep{opacity:1}
@@ -55,6 +59,9 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 .tg{display:flex;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-left:6px}
 .tg .tl{width:auto;height:auto;border-radius:0;display:block;padding:5px 11px;font-size:15px;font-weight:600;color:#6b7280;opacity:1}.tg .tl.on{background:var(--navy);color:#fff}
 .tg .tl:focus-visible{outline-offset:-3px}
+.hd-tp{flex:none;display:flex;align-items:center;gap:2px}.hd-tp .tl{width:32px;height:40px;opacity:.75}.hd-tp .tl[hidden]{display:none}
+#tplay .i-pause,#tplay.on .i-play{display:none}#tplay.on .i-pause{display:block}#tplay{color:var(--orange);opacity:1}#tplay.on{background:none}
+.hd-prog{position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none}.hd-prog i{display:block;height:100%;background:var(--orange-l);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s linear}
 .hd-lang{flex:none;display:flex;border:2px solid var(--navy);border-radius:8px;overflow:hidden;font-size:16px;font-weight:600}
 .hd-lang span{padding:6px 12px;color:var(--navy)}.hd-lang span.on{background:var(--navy);color:#fff}
 .hd-menu{position:absolute;top:92px;min-width:220px;padding:8px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -8px rgb(1 5 94/.28),0 2px 6px rgb(0 0 0/.08)}
@@ -62,15 +69,18 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 .mi{font-size:17px;line-height:28px;font-weight:500;text-transform:uppercase;color:var(--navy);padding:8px 14px;border-radius:8px}.mi:hover,.mi:focus-visible{background:var(--soft);color:var(--orange)}.mi:focus-visible{outline-offset:-3px}
 /* Density levels (deck.js picks the first at which the open section fits on one line):
    0 full names 18 px · 1 full names 16 px · 2-3 short names for the closed sections · 4-5 short names everywhere ·
-   6 numbers for the closed sections · 7 the same with a small logo and entries that scroll (phone width) */
+   6 the same, tighter, the logo reduced to its mark · 7 numbers for the closed sections · 8 the same with entries that scroll (phone width) */
 .hd:is([data-lv="1"],[data-lv="3"],[data-lv="4"]){--fs:16px;--gap:22px;--sg:18px}
-.hd:is([data-lv="5"],[data-lv="6"],[data-lv="7"]){--fs:15px;--gap:16px;--sg:14px}
-.hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .lf,.hd:is([data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"]) .lf{display:none}
-.hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .ls,.hd:is([data-lv="4"],[data-lv="5"]) .ls,.hd:is([data-lv="6"],[data-lv="7"]) .sec.open .ls{display:inline}
-.hd:is([data-lv="6"],[data-lv="7"]) .sec:not(.open) .num{display:inline-block}
-.hd[data-lv="7"]{--pad:24px;gap:18px;--gap:10px}.hd[data-lv="7"] .hd-logo{width:50px}
-.hd[data-lv="7"] .sec.open{flex:0 1 auto;min-width:0}.hd[data-lv="7"] .sec.open .sub{min-width:0}.hd[data-lv="7"] .sec.open .sub-in{overflow-x:auto;scrollbar-width:none}
-.hd[data-lv="7"] .hd-tools{gap:2px}.hd[data-lv="7"] .tg{margin-left:2px}.hd[data-lv="7"] .hd-lang span{padding:6px 8px}
+.hd:is([data-lv="5"],[data-lv="6"],[data-lv="7"],[data-lv="8"]){--fs:15px;--gap:16px;--sg:14px}
+.hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .lf,.hd:is([data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"],[data-lv="8"]) .lf{display:none}
+.hd:is([data-lv="2"],[data-lv="3"]) .sec:not(.open) .ls,.hd:is([data-lv="4"],[data-lv="5"],[data-lv="6"]) .ls,.hd:is([data-lv="7"],[data-lv="8"]) .sec.open .ls{display:inline}
+.hd:is([data-lv="7"],[data-lv="8"]) .sec:not(.open) .num{display:inline-block}
+.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]){gap:24px}.hd:is([data-lv="6"],[data-lv="7"],[data-lv="8"]) .hd-logo{width:50px}
+.hd[data-lv="8"]{--pad:24px;gap:18px;--gap:10px}
+.hd[data-lv="8"] .sec.open{flex:0 1 auto;min-width:0}.hd[data-lv="8"] .sec.open .sub{min-width:0}.hd[data-lv="8"] .sec.open .sub-in{overflow-x:auto;scrollbar-width:none}
+.hd[data-lv="8"] .hd-tools{gap:2px}.hd[data-lv="8"] .tg{margin-left:2px}.hd[data-lv="8"] .hd-lang span{padding:6px 8px}.hd[data-lv="8"] .hd-tp .tl{width:28px}
+/* While the presenter plays, the bar leaves the corner of the avatar. */
+body.pz-play #bar{bottom:auto;top:calc(var(--hd-h,100px) + 12px)}
 /* ---- Transition: the ink line of the handover frames (x 70 -> 1850, y 600, 3.4 px), the section name written on it ---- */
 #tr{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;visibility:hidden}#tr.on{visibility:visible}
 #tr .board{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:"Inter Variable",Inter,system-ui,sans-serif}
@@ -81,4 +91,4 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 #tr .ttl b{display:block;font-size:88px;line-height:104px;font-weight:800;letter-spacing:-.025em;white-space:nowrap}
 #tr.bare .ttl{visibility:hidden}
 #tr.wait .dot{opacity:1;animation:tr-wait 1.4s cubic-bezier(.5,0,.5,1) infinite alternate}@keyframes tr-wait{from{transform:translateX(0)}to{transform:translateX(1780px)}}
-@media (prefers-reduced-motion:reduce){#bar,.hd *,.sub{transition:none!important}#tr.wait .dot{animation:none}}
+@media (prefers-reduced-motion:reduce){#bar,.hd *,.sub,#view{transition:none!important}#tr.wait .dot{animation:none}}

@@ -1,17 +1,19 @@
 // Deck bridge: inlined by tools/build-site.mjs at the end of every published slide.
 // A slide runs in an iframe that is another origin on file://, so the deck cannot reach into it. This script is the
 // slide-side half of the deck header. It does nothing while the slide is opened alone, and nothing until a deck asks.
-//   deck -> slide   { type: 'chrome', header: false }   hide the slide's own header (its 100 px stay reserved)
+//   deck -> slide   { type: 'chrome', header: false, space }   hide the slide's own header (its 100 px stay reserved);
+//                                                       space: true = Space is the deck's play / pause, not the slide's "next"
 //                   { type: 'tool', index }             click the nth header control (play, sound, ...)
 //                   { type: 'nav', index }              click the nth header entry
 //   slide -> deck   { source: 'slide', bridge: 1, type: 'bridge' }                       the bridge is listening
 //                   { ..., type: 'header', nav: [...], active, tools: [...] }             after every header change
 //                   { ..., type: 'key', key, handled, shift }                             keys the deck cares about
+//                   { ..., type: 'pointer' }                                              a press inside the slide (the narration pauses)
 //                   { source: 'slide', type: 'cinematic-toggle' }                         Ctrl+Shift+X (see cinematic/)
 (function () {
   'use strict';
   if (window.parent === window || window.__deckBridge) return; window.__deckBridge = 1;
-  var hosted = false, last = '', timer = 0, seen = null, mo = null;
+  var hosted = false, space = false, last = '', timer = 0, seen = null, mo = null;
   function post(m) { m.source = 'slide'; m.bridge = 1; try { window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } }
   function header() { return document.querySelector('.ss-header') || document.querySelector('body header'); }
   function navItems(h) { return Array.prototype.slice.call(h.querySelectorAll('nav button, nav a')); }
@@ -43,11 +45,11 @@
   }
   window.addEventListener('message', function (ev) {
     var m = ev.data; if (!m || typeof m !== 'object' || ev.source !== window.parent) return;
-    if (m.type === 'chrome' && m.header === false) host();
+    if (m.type === 'chrome' && m.header === false) { space = !!m.space; host(); }
     else if (!hosted) return;
     else if (m.type === 'tool' || m.type === 'nav') { var h = header(), b = h && (m.type === 'tool' ? tools(h) : navItems(h))[m.index]; if (b) b.click(); soon(); }
   });
-  // Keys. Capture phase: the language and organiser keys belong to the deck (a slide switching its language alone
+  // Keys. Capture phase: the language, organiser and play / pause keys (L, O, K) belong to the deck (a slide switching its language alone
   // would leave the deck header and the other slides in the other language).
   var NAV = { ArrowRight: 1, ArrowLeft: 1, ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, ' ': 1, Backspace: 1, Enter: 1 };
   function typing(e) { var t = e.target; return t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); }
@@ -56,10 +58,12 @@
     if (e.code === 'KeyX' && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) window.parent.postMessage({ source: 'slide', type: 'cinematic-toggle' }, '*'); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
     var k = e.key;
-    if (k === 'o' || k === 'O' || k === 'l' || k === 'L') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) post({ type: 'key', key: k.toLowerCase(), handled: false }); return; }
+    if (k === ' ' && space && !(e.target && /^(BUTTON|A)$/.test(e.target.tagName))) k = 'k';
+    if (k === 'o' || k === 'O' || k === 'l' || k === 'L' || k === 'k' || k === 'K') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) post({ type: 'key', key: k.toLowerCase(), handled: false }); return; }
     // After the slide's own handlers: tell the deck whether the slide took the key.
     if (NAV[k] || k === 'Escape') setTimeout(function () { post({ type: 'key', key: k, handled: e.defaultPrevented, shift: e.shiftKey }); }, 0);
   }, true);
+  window.addEventListener('pointerdown', function (e) { if (hosted && e.isTrusted) post({ type: 'pointer' }); }, true);
   post({ type: 'bridge' });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (hosted) report(); });
 })();

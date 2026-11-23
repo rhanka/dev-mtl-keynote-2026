@@ -3,13 +3,14 @@
 // and the transition between two slides (the ink line). The slides' own headers are hidden through deck/bridge.js.
 // Contract with a slide (postMessage): in  next | prev | goto | enter | sequence | lang | pause | resume
 //                                      out ready | state | edge
-// Bridge (deck/bridge.js, inlined in every published slide): in  chrome | tool | nav     out bridge | header | key
+// Modules hosted in the page (presenter/, cinematic/) use window.Deck: state, items, next, prev, go, on, transitionMs.
+// Bridge (deck/bridge.js, inlined in every published slide): in  chrome | tool | nav     out bridge | header | key | pointer
 (function () {
   'use strict';
   var D = window.DECK, CAT = window.DECK_CATALOG || {}, KEY = 'kd-deck-v1';
   var stage = document.getElementById('stage'), panel = document.getElementById('panel'), pos = document.getElementById('pos');
   var $ = function (id) { return document.getElementById(id); };
-  var hd = $('hd'), navEl = $('nav'), toolsEl = $('tools'), menu = $('menu'), tr = $('tr'), board = tr.firstElementChild;
+  var hd = $('hd'), navEl = $('nav'), toolsEl = $('tools'), menu = $('menu'), tr = $('tr'), board = tr.firstElementChild, viewEl = $('view');
   var ids = D.order.filter(function (s) { return D.slides[s] && CAT[s]; });
   var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
@@ -39,6 +40,17 @@
   var RUNS = runs(items), cur = 0, view = null;
   var lang = (/[#&]lang=(fr|en)/.exec(location.hash) || [])[1] || saved.lang || D.lang || 'fr';
 
+  // ---------- events ----------
+  // For the modules hosted in the deck page (presenter, cinematic): Deck.on(fn) -> fn(ev), returns a function that unsubscribes.
+  //   { type: 'nav', slide, view, by }        every change of slide or view; by: 'api' (Deck.next / prev / go), 'user' (header,
+  //                                           keys, clicker, bar, organiser, a key or a click inside the slide), 'slide' (it moved by itself)
+  //   { type: 'transition', phase: 'start', from, to, ms } then { ..., phase: 'end' }      ms: its expected length
+  //   { type: 'pointer', slide }              a press inside the slide      { type: 'order' }      { type: 'lang', lang }
+  var subs = [], who = { by: 'api', until: 1e12 }, lastNav = '';
+  function emit(ev) { subs.slice().forEach(function (fn) { try { fn(ev); } catch (e) { setTimeout(function () { throw e; }, 0); } }); }
+  function by(b) { who = { by: b, until: performance.now() + 1500 }; } // a slide answers within that time
+  function emitNav() { var r = RUNS[cur]; if (!r) return; var k = r.s + '/' + view; if (k === lastNav) return; lastNav = k; emit({ type: 'nav', slide: r.s, view: view, by: performance.now() < who.until ? who.by : 'slide' }); }
+
   // ---------- slides ----------
   var frames = {}; // slide id -> { el, ready, queue, hdr, onReady, onState }
   var shown = null; // the slide on screen
@@ -46,7 +58,7 @@
     var f = frames[s]; if (f) return f;
     f = frames[s] = { el: document.createElement('iframe'), ready: false, queue: [], hdr: null };
     f.el.title = D.slides[s].title; f.el.allow = 'fullscreen; autoplay'; f.el.src = D.slides[s].file; f.el.setAttribute('aria-hidden', 'true');
-    stage.appendChild(f.el); return f;
+    viewEl.appendChild(f.el); return f;
   }
   function raw(f, m) { try { f.el.contentWindow.postMessage(m, '*'); } catch (e) { /* frame gone */ } }
   function send(s, m) { var f = frame(s); m.slide = s; if (f.ready) raw(f, m); else f.queue.push(m); }
@@ -88,6 +100,7 @@
   // Goes to run `i`. `from`: 'start' | 'end'; `at`: a view of that slide; `o.edge`: the slide asked for it ('next' | 'prev').
   function show(i, from, at, o) {
     if (!RUNS.length) return; o = o || {};
+    if (!o.api && !o.edge) by('user');
     if (T) stop(T, true);
     i = Math.max(0, Math.min(RUNS.length - 1, i));
     var was = cur, r = RUNS[i], vs = views(r), out = shown;
@@ -99,7 +112,7 @@
   window.addEventListener('message', function (ev) {
     var m = ev.data; if (!m || m.source !== 'slide') return;
     var s = Object.keys(frames).filter(function (k) { return frames[k].el.contentWindow === ev.source; })[0]; if (!s) return;
-    var f = frames[s], hello = { slide: s, type: 'chrome', header: false };
+    var f = frames[s], hello = { slide: s, type: 'chrome', header: false, space: playable() }; // with the presenter, Space is play / pause, also inside a slide
     if (m.type === 'bridge') return raw(f, hello);
     if (m.type === 'ready') {
       f.ready = true; raw(f, hello); raw(f, { slide: s, type: 'lang', lang: lang }); f.queue.splice(0).forEach(function (q) { raw(f, q); });
@@ -108,6 +121,7 @@
     }
     if (m.type === 'header') { f.hdr = m; drawTools(); return; }
     if (m.type === 'key') return slideKey(s, m);
+    if (m.type === 'pointer') { by('user'); emit({ type: 'pointer', slide: s }); return; }
     if (m.type === 'state' && f.onState) f.onState();
     // The slide that is leaving by itself: a second "next" cuts its exit short.
     if (T && T.out === s) { if (m.type === 'edge' && m.direction === 'next' && T.phase === 'exit') T.skip(); return; }
@@ -121,7 +135,7 @@
     var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]);
     pos.textContent = (n < 0 ? '·' : n + 1) + ' / ' + on.length; $('pos').title = i < 0 ? '' : lab(items[i]);
     Array.prototype.forEach.call(panel.querySelectorAll('.it'), function (e) { e.classList.toggle('cur', +e.dataset.i === i); });
-    drawHeader();
+    drawHeader(); emitNav(); progress();
   }
 
   // ---------- transition between two slides ----------
@@ -145,6 +159,7 @@
     if (t.dead) return; t.dead = true; clearTimeout(t.timer); if (t.cancelPaint) t.cancelPaint();
     t.anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* ignore */ } });
     clearFx(t.out); clearFx(t.inn); hinge(false); if (T === t) T = null;
+    if (t.told) emit({ type: 'transition', phase: 'end', from: t.out, to: t.inn });
     if (superseded) return;
     if (!t.swapped) activate(t.r, t.from, t.at);
     if (!frames[t.inn].ready && t.phase !== 'wait') wait(t.r); else { focusSlide(); preload(); }
@@ -162,6 +177,7 @@
     var t = T = { out: out, inn: r.s, r: r, from: from, at: at, anims: [], swapped: false, phase: '', was: was };
     var a0 = document.activeElement; if (!(a0 && (hd.contains(a0) || panel.contains(a0)))) try { stage.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     if (still.matches) return stop(t);
+    t.told = true; emit({ type: 'transition', phase: 'start', from: out, to: r.s, ms: own ? (a.exitMs || 0) + (b.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD });
     A.el.style.transformOrigin = B.el.style.transformOrigin = '50% ' + (g.y + 600 * g.k) + 'px';
     function swap() {
       if (t.dead) return; t.phase = 'hold'; var t0 = performance.now();
@@ -174,7 +190,7 @@
     }
     function unfold() {
       if (t.dead) return; t.phase = 'unfold'; tr.classList.remove('wait'); B.el.style.opacity = '';
-      anim(t, B.el, [{ transform: 'scaleY(.012)', opacity: 0 }, { transform: 'scaleY(.3)', opacity: 1, offset: .3 }, { transform: 'scaleY(1)', opacity: 1 }], { duration: UNFOLD, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = function () { stop(t); };
+      anim(t, B.el, [{ transform: 'scaleY(.012)', opacity: 0 }, { transform: 'scaleY(.3)', opacity: 1, offset: .3 }, { transform: 'scaleY(1)', opacity: 1 }], { duration: own ? UNFOLD * .65 : UNFOLD, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = function () { stop(t); };
       anim(t, tr.querySelector('.ttl'), [{ opacity: 1 }, { opacity: 0 }], { duration: 170 * SLOW, easing: 'ease-in' });
       [tr.querySelector('.ink'), tr.querySelector('.dot')].forEach(function (e) { anim(t, e, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 * SLOW, delay: 150 * SLOW, easing: 'ease-out' }); });
     }
@@ -257,8 +273,8 @@
     fit();
     var act = navEl.querySelector('.sec.open .hi.on'); if (act && hd.dataset.lv === String(LEVELS - 1)) { var box = act.parentElement; box.scrollLeft = Math.max(0, act.offsetLeft - box.offsetLeft - 40); } // dense level: the entries scroll
   }
-  // Density: the first level (deck.css), from full names at 18 px down to numbers, at which the open section fits on one line.
-  var LEVELS = 8;
+  // Density: the first level (deck.css), from full names at 18 px down to the logo mark and numbers, at which the open section fits on one line.
+  var LEVELS = 9;
   function fit() {
     var key = [secs.findIndex(function (x) { return x.sec.classList.contains('open'); }), hdSig, hd.style.width, toolsSig, lang].join('|'); if (key === fitKey || !secs.length) return; fitKey = key;
     var c = hd.cloneNode(true); c.removeAttribute('id'); Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
@@ -273,6 +289,9 @@
     var g = geo(), h = 100 * g.k, extra = Math.max(0, Math.min(44 - h, g.y)), k = (h + extra) / 100;
     hd.style.left = g.x + 'px'; hd.style.top = (g.y - extra) + 'px'; hd.style.width = (1920 * g.k / k) + 'px'; hd.style.transform = 'scale(' + k + ')';
     board.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px) scale(' + g.k + ')';
+    // For the play layout (deck.css, body.pz-play) and the modules that draw beside the slide: the 16:9 box of the stage, in px.
+    viewEl.style.transformOrigin = g.x + 'px ' + g.y + 'px';
+    [['--st-x', g.x], ['--st-y', g.y], ['--st-w', 1920 * g.k], ['--st-h', 1080 * g.k], ['--hd-h', 100 * g.k]].forEach(function (v) { stage.style.setProperty(v[0], v[1].toFixed(2) + 'px'); document.body.style.setProperty(v[0], v[1].toFixed(2) + 'px'); });
     fit();
   }
   if (window.ResizeObserver) new ResizeObserver(place).observe(stage); window.addEventListener('resize', place);
@@ -329,7 +348,7 @@
     else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
     var ok = true; if (saved.current !== '') { saved.variants[saved.current] = items; ok = store(); }
     else { saved.variants['Mon ordre'] = items; saved.current = 'Mon ordre'; ok = store(); }
-    draw(); say((text || 'Ordre modifié.') + (ok ? ' Enregistré dans ce navigateur.' : ' Non enregistré : stockage indisponible, exportez.'));
+    emit({ type: 'order' }); draw(); say((text || 'Ordre modifié.') + (ok ? ' Enregistré dans ce navigateur.' : ' Non enregistré : stockage indisponible, exportez.'));
   }
   function move(a, count, b) { var part = items.splice(a, count); if (b > a) b -= count; items.splice(b, 0, ...part); }
   function btn(t, title, fn, cls) { var b = document.createElement('button'); b.textContent = t; b.title = title; if (cls) b.className = cls; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); return b; }
@@ -381,26 +400,50 @@
   // ---------- controls ----------
   // While a transition runs, pressing again skips what is left of it.
   function skip() { var n = performance.now(); if (!T || n - (T.skipAt || 0) < 90) return; T.skipAt = n; T.skip(); }
-  function nav(d) {
+  function nav(d, who_) {
+    by(who_ || 'user');
     if (T) { if (T.phase === 'exit' && d === 'prev') { send(T.out, { type: 'prev' }); back(T); } else if (T.phase !== 'wait') skip(); return; }
     if (RUNS[cur]) send(RUNS[cur].s, { type: d });
   }
   // Keys pressed while the focus is inside a slide (reported by the bridge).
   function slideKey(s, m) {
-    var k = m.key; if (k === 'o') return toggle(); if (k === 'l') return setLang(lang === 'fr' ? 'en' : 'fr');
+    var k = m.key; if (k === 'k') { if (window.Presenter && Presenter.toggle) Presenter.toggle(); return; }
+    if (m.handled) by('user');
+    if (k === 'o') return toggle(); if (k === 'l') return setLang(lang === 'fr' ? 'en' : 'fr');
     var d = k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown' || k === 'Enter' ? 'next' : k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp' ? 'prev' : '';
     if (!d) return;
     if (T && T.out === s && T.phase === 'exit' && m.handled) { if (d === 'prev') back(T); else skip(); return; }
     if (!m.handled && shown === s && !T && (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowLeft' || k === 'PageUp')) nav(d);
   }
   $('prev').addEventListener('click', function () { nav('prev'); }); $('next').addEventListener('click', function () { nav('next'); });
+  // Transport of the header: previous, play / pause (only with the presenter module: window.Presenter), next, and the
+  // progress line under the header (time of the narration when the presenter gives it, else chapters).
+  $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
+  $('tplay').addEventListener('click', function (e) { var P = window.Presenter; if (P && P.toggle) P.toggle(); drawPlay(); if (byMouse(e)) focusSlide(); });
+  function playable() { var P = window.Presenter; return !!(P && P.toggle); }
+  function pstate() { var P = window.Presenter; try { return P && P.state ? P.state() : null; } catch (e) { return null; } }
+  function drawPlay() {
+    var s = pstate(), b = $('tplay'), on = !!s && s.mode === 'playing', fr = lang !== 'en'; b.hidden = !s; b.classList.toggle('on', on);
+    b.title = on ? (fr ? 'Pause (Espace)' : 'Pause (Space)') : (fr ? 'Lecture (Espace)' : 'Play (Space)'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('tprev').title = fr ? 'Précédent (←)' : 'Previous (←)'; $('tnext').title = fr ? 'Suivant (→)' : 'Next (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
+    fitKey = ''; fit();
+  }
+  function progress() {
+    var s = pstate(), f;
+    if (s && s.total > 0 && s.elapsed != null) f = s.elapsed / s.total;
+    else { var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]); f = on.length ? (n + 1) / on.length : 0; }
+    $('prog').style.transform = 'scaleX(' + Math.max(0, Math.min(1, f)).toFixed(4) + ')';
+  }
+  var hooked = false;
+  function hookPresenter() { var P = window.Presenter; if (hooked || !P) return; hooked = true; Object.keys(frames).forEach(function (s) { raw(frames[s], { slide: s, type: 'chrome', header: false, space: playable() }); }); if (P.on) P.on(function (ev) { if (!ev || ev.type !== 'clock') drawPlay(); progress(); }); drawPlay(); progress(); }
+  window.addEventListener('load', hookPresenter); document.addEventListener('DOMContentLoaded', hookPresenter);
   $('org').addEventListener('click', toggle);
   function setLang(l) {
     lang = l; saved.lang = l; store(); document.documentElement.lang = l;
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
     b.title = l === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)'; b.setAttribute('aria-label', b.title);
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');
-    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r) tr.querySelector('b').textContent = secName(T.r.s); if (!panel.hidden) draw();
+    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r) tr.querySelector('b').textContent = secName(T.r.s); if (!panel.hidden) draw(); drawPlay(); emit({ type: 'lang', lang: l });
   }
   $('lang').addEventListener('click', function (e) { setLang(lang === 'fr' ? 'en' : 'fr'); if (byMouse(e)) focusSlide(); });
   $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
@@ -410,6 +453,7 @@
     if (e.key === 'Escape' && !menu.hidden) closeMenu(true);
     else if (e.key === 'o' || e.key === 'O') toggle(); else if (e.key === 'Escape' && !panel.hidden) toggle();
     else if ((e.key === 'l' || e.key === 'L') && !/^(INPUT|SELECT)$/.test(e.target.tagName)) setLang(lang === 'fr' ? 'en' : 'fr');
+    else if (e.key === ' ' && playable()) { Presenter.toggle(); drawPlay(); }
     else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') nav('next'); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') nav('prev'); else return;
     e.preventDefault();
   });
@@ -417,13 +461,17 @@
   document.body.classList.add('hint'); setTimeout(function () { document.body.classList.remove('hint'); }, 4000);
 
   place(); setLang(lang);
-  if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.')); else show(0, 'start');
+  if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.')); else show(0, 'start', null, { api: true });
+  drawPlay();
   window.Deck = {
+    on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
+    // Expected length (ms) of the transition played when "next" leaves slide `a` for slide `b`.
+    transitionMs: function (a, b) { var A = D.slides[a] || {}, B = D.slides[b] || {}; if (a === b) return 0; if (still.matches) return 0; return A.exit && A.exit === B.entry ? (A.exitMs || 0) + (B.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD; },
     state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '' }; },
     encode: function () { return encode(items); }, items: function () { return items; },
-    next: function () { nav('next'); }, prev: function () { nav('prev'); },
+    next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     // Deck.go('usine') or Deck.go('usine', 'y26'): the first run of the running order that holds it.
-    go: function (s, v) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; show(k, 'start', v == null ? null : String(v)); return true; },
+    go: function (s, v, step) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
     // What the header shows: one section per run, the open one with its entries.
     header: function () { return { level: +hd.dataset.lv, sections: secs.map(function (x, k) { return { slide: x.s, label: x.b.querySelector('.lf').textContent, open: k === cur, items: x.its.map(function (i) { return { label: i.el.textContent, on: i.el.classList.contains('on') }; }), more: x.more.map(function (i) { return i.label; }) }; }), tools: toolEls.length }; }
   };
