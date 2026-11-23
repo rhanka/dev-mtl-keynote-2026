@@ -146,8 +146,8 @@
     // 2026: counters by month, the four achievements, and the handover line.
     V[6] = {
       pose: function (u) { var b = e.beat, s = Math.sin(Math.PI * b), on = K(u, 0.3, 0.8) * (1 - K(u, 10, 10.6)); return P({ x: 140, look: 5, aL: 0.12 + on * (1.5 + 1.0 * s), aR: 0.12 + on * (1.5 - 1.0 * s), eL: 0.1 - on * 0.5, eR: 0.1 - on * 0.5, y: -on * Math.abs(s) * 14, mood: on > 0.5 ? 2 : 1, face: 1 }); },
-      draw: function (g, u) { counters(g, 400, -622, 800, K(u, 0.2, 0.6));
-        achievements(g, u, 400, -292, 800);
+      draw: function (g, u) { counters(g, 400, -622, 770, K(u, 0.2, 0.6)); // 770: clear of the project tags at the left of the tower
+        achievements(g, u, 400, -292, 770);
         tg(g, 'v26.spare', 620, 48, pop(u, 8.6), { size: 30, fill: C.YEL });
       },
     };
@@ -187,20 +187,21 @@
       var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = [st[6] + a.durations[6] * 0.06, st[6] + a.durations[6] * 0.86];
       o.clockAt = function (t) { return t <= w5[0] ? 0 : t < w5[1] ? (t - w5[0]) / (w5[1] - w5[0]) * 12 : t < w6[0] ? 12 : Math.min(F.months.length, 12 + (t - w6[0]) / (w6[1] - w6[0]) * (F.months.length - 12)); };
       var timeAt = function (c) { return c <= 12 ? mix(w5[0], w5[1], c / 12) : mix(w6[0], w6[1], (c - 12) / (F.months.length - 12)); };
-      var symbolic = a.id !== 'ledger', per = symbolic ? ST.commitsPerBox : ST.ledgerCommitsPerBox, grid = 60 / D.cfg.bpm / 4, ny = F.yearsAll.length; // the ledger has its own, single scale
+      var symbolic = a.id !== 'ledger', per = ST.ledgerCommitsPerBox, grid = 60 / D.cfg.bpm / 4, ny = F.yearsAll.length; // the ledger has its own, single scale
       var push = function (t, u) { u.t = Math.round(t / grid) * grid; o.units.push(u); };
       // the two windows of the years before 2025: 2017-2021 land during the 2016 period, 2022-2024 during the 2022 period
       var e1 = [st[3] + a.durations[3] * 0.3, st[4] - 1.2], e2 = [st[4] + a.durations[4] * 0.45, st[5] - 1.2];
       if (symbolic) {
-        // Tower and road: symbolic stacks. One box = `per` commits everywhere, a stack holds round(commits / per) boxes, no number.
+        // Tower and road: symbolic stacks, no number. One box = one unit of the production index (data/productivity.json):
+        // one year of his production before AI (commits and surviving lines, agents included). F.prod is computed at build.
         // g = 0: 2017-2021 as ONE stack on the 2016 crate; g = 1: 2022-2024 as ONE stack on the 2022 crate (boxes at an even pace over the window);
-        // g = 2: 2025 then 2026 on the 2025 crate, one continuous stack fed month by month (each month lasts the same time: the pace of the boxes is the pace of the commits).
-        var era = function (gi, lo, hi, w) { var n = 0; F.yearsAll.forEach(function (q) { if (q.y >= lo && q.y <= hi) n += q.n; });
-          var nb = Math.max(1, Math.round(n / per)); for (var j = 0; j < nb; j++) push(mix(w[0], w[1], (j + 0.5) / nb), { g: gi, m: -1, j: j }); };
-        era(0, 2017, 2021, e1); era(1, 2022, 2024, e2);
-        [[0, 12, F.c25], [12, F.months.length, F.c26]].forEach(function (yr) { var done = 0; // the two sources are rounded separately, never summed
-          for (var mi = yr[0]; mi < yr[1]; mi++) { var nb = Math.round(yr[2][mi - yr[0] + 1] / per) - done; done += nb;
-            for (var j = 0; j < nb; j++) push(timeAt(mi + (j + 0.5) / nb), { g: 2, m: mi, j: j }); } });
+        // g = 2: 2025 (even pace) then 2026 on the 2025 crate, one continuous stack. 2026 does NOT follow the real monthly production:
+        // its boxes are spread along the smoothed exponential fitted on the monthly index (each month lasts the same time, so the stack rises along the curve).
+        var PR = F.prod, era = function (gi, nb, w) { for (var j = 0; j < nb; j++) push(mix(w[0], w[1], (j + 0.5) / nb), { g: gi, m: -1, j: j }); };
+        era(0, PR.era[0], e1); era(1, PR.era[1], e2);
+        for (var j5 = 0; j5 < PR.y25; j5++) { var c5 = 12 * (j5 + 0.5) / PR.y25; push(timeAt(c5), { g: 2, m: Math.floor(c5), j: j5 }); }
+        for (var mi6 = 12; mi6 < F.months.length; mi6++) { var nb6 = PR.cum26[mi6 - 11] - PR.cum26[mi6 - 12];
+          for (var j6 = 0; j6 < nb6; j6++) push(timeAt(mi6 + PR.frac26[mi6 - 12] * (j6 + 0.5) / nb6), { g: 2, m: mi6, j: j6 }); }
       } else {
         // Ledger: exact columns. A group is one year (GitHub, before 2026) or one month of 2026 (git): full boxes of `per` commits, then one partial box (fr = fraction of a box).
         var group = function (n, y, m, col, timeOf) {
@@ -279,7 +280,7 @@
       // project tags: one column beside the crate of their period (left of the tower, right of the cart), drawn over the boxes
       for (i = 0; i < its.length; i++) { it = its[i]; if (it.c == null || it.t > t) continue;
         var ps = an.pubs.filter(function (p) { return p.c === it.c; });
-        for (pi = 0; pi < ps.length; pi++) { var pa = K(t, ps[pi].t, ps[pi].t + 0.35), pcy = -it.y0 - BH / 2 + (pi - (ps.length - 1) / 2) * TPITCH, str = T(ps[pi].k);
+        for (pi = 0; pi < ps.length; pi++) { var pa = K(t, ps[pi].t, ps[pi].t + 0.35), pcy = ps.length * TPITCH > BH ? -it.y0 - BH + (pi + 0.5) * TPITCH : -it.y0 - BH / 2 + (pi - (ps.length - 1) / 2) * TPITCH, str = T(ps[pi].k); // a column taller than its crate hangs from the crate top, clear of the stack marks above
           pubTag(g, o.cart ? bw / 2 + 10 + pubTag(g, 0, 0, str, TFS, 0) : -bw / 2 - 12, pcy, str, TFS, pa); } }
       if (o.months) for (i = 0; i < an.marks.length; i++) { var mk = an.marks[i], ma = K(t, mk.u.t, mk.u.t + 0.3); if (ma <= 0) continue;
         var mfs = mk.year ? Math.min(UH * 1.02, 27 / sc) : Math.min(UH * 0.9, 21 / sc);
@@ -287,12 +288,17 @@
       g.restore();
       return { sc: sc, top: o.y - hgt * sc };
     }
-    function legend(g, x, y, a, per, pk, fs) { if (a <= 0.01) return; fs = fs || 25; var z = fs / 25; g.save(); g.alpha(a);
-      A.unit(g, x, y - 23 * z, 42 * z, 28 * z, WH); var cx = x + 52 * z; cx += g.text(T('v26.legend.c', { n: per }), cx, y, { size: fs, w: 500, c: MUTE });
+    function legend(g, x, y, a, per, pk, fs, two) { if (a <= 0.01) return; /* two: the tag part goes on a second line */ fs = fs || 25; var z = fs / 25; g.save(); g.alpha(a);
+      A.unit(g, x, y - 23 * z, 42 * z, 28 * z, WH); var cx = x + 52 * z; cx += g.text(per ? T('v26.legend.c', { n: per }) : T('v26.legend.y'), cx, y, { size: fs, w: 500, c: MUTE });
       if (pk) { cx += 24 * z; cx += g.text('+N', cx, y, { size: fs, w: 800, c: ORD }) + 8 * z; cx += g.text(T('v26.legend.p'), cx, y, { size: fs, w: 500, c: MUTE }); }
+      if (two) { cx = x - 26 * z; y += fs * 1.5; }
       var tx = cx + 26 * z, tw = pubTag(g, -9999, 0, T('v26.legend.tag'), fs * 0.78, 0);
       pubTag(g, tx + tw, y - fs * 0.3, T('v26.legend.tag'), fs * 0.78, 1); g.text(T('v26.legend.o'), tx + tw + 10 * z, y, { size: fs, w: 500, c: MUTE });
       g.restore(); }
+
+    // The effort equivalent, as one line of text: surviving code lines of 2026 through COCOMO II (nominal), an order of magnitude.
+    function cocomo(g, x, y, fs, a, al) { if (a <= 0.01) return; var c = F.prod.cocomo;
+      g.text(T('v26.cocomo', { m: c.msloc.toFixed(1), pm: fmt(Math.round(c.pm / 1000) * 1000) }), x, y, { size: fs, w: 600, c: MUTE, a: a, al: al || 'l' }); }
 
     function title(g, an, t, i, x, y, maxW, a) {
       var te = an.start[6] + an.dur[6] * 0.87, end = i === 6 && t > te, u = t - an.start[i];
@@ -335,7 +341,8 @@
       title(g, an, t, i, 70, 290, 790, 1);
       ground(g, 50, 1250, 944);
       stack(g, an, t, { x: 1640, y: 944, w: 480, maxH: 810, labels: true, months: true });
-      legend(g, 1262, 1012, K(t, an.tFirst, an.tFirst + 0.6), ST.commitsPerBox, false);
+      legend(g, 1290, 996, K(t, an.tFirst, an.tFirst + 0.6), 0, false, 21, true);
+      cocomo(g, 70, 1046, 22, K(t, an.start[6] + an.dur[6] * 0.5, an.start[6] + an.dur[6] * 0.56));
       g.restore();
       var a = (i < N - 1 ? clamp(d / 0.45, 0, 1) : 1) * (i ? K(t - an.start[i], 0, 0.3) : 1);
       g.save(); g.alpha(intro); var h = hero(g, an, t, i, u, 70, 944, 1, 0.45, 0.35); g.restore();
@@ -357,7 +364,8 @@
       var roll = trav * 1700 / 34, cs = stack(g, an, t, { x: 220, y: 944 - 70, w: 330, maxH: 730, labels: false, cart: true }).sc, half = 165 * cs + 26;
       g.line([220 - half, 944 - 65, 220 + half + 40, 944 - 65], { stroke: INK, lw: 8 }); g.line([220 + half + 40, 944 - 65, 470, 944 - 130], { stroke: INK, lw: 6 });
       for (j = 0; j < 2; j++) { g.save(); g.translate(220 + (j ? 1 : -1) * (half - 50), 944 - 31); g.rotate(roll); g.circle(0, 0, 30, { fill: WH, stroke: INK, lw: 6 }); g.line([-28, 0, 28, 0], { stroke: INK, lw: 4 }); g.line([0, -28, 0, 28], { stroke: INK, lw: 4 }); g.restore(); }
-      legend(g, 60, 1050, K(t, an.tFirst, an.tFirst + 0.6), ST.commitsPerBox, false);
+      legend(g, 60, 1052, K(t, an.tFirst, an.tFirst + 0.6), 0, false, 21);
+      cocomo(g, 1810, 1052, 20, K(t, an.start[6] + an.dur[6] * 0.5, an.start[6] + an.dur[6] * 0.56), 'r');
       g.restore();
       g.save(); g.alpha(intro); var h = hero(g, an, t, i, u, 470, 944, 1, 1.3, 0.9); g.restore();
       vignette(g, i, u, 470 - out * 1700 + inn * 1200, 944, 1, (1 - K(out, 0.05, 0.45)) * (1 - inn), h);
