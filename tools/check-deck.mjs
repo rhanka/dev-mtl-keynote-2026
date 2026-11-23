@@ -51,8 +51,12 @@ async function play(url, errs) {
   await p.goto(url); await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   if (!(await p.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: play checks skipped'); return ctx.close(); }
   const box = () => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((x) => Math.round(x)).join(','); }; return { mode: Presenter.state().mode, hd: r(document.getElementById('hd')), view: r(document.getElementById('view')), at: Deck.state().slide + '/' + Deck.state().view, btn: !document.getElementById('tplay').hidden && document.getElementById('tplay').getAttribute('aria-pressed') }; });
-  await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900); const a = await box();
-  ok(a.mode === 'playing' && a.btn === 'true', 'the presentation starts by itself (' + a.mode + ')');
+  await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {});
+  // With the narration hosted, the browser lets sound start only after a gesture: the presenter waits for one click on play.
+  const voiced = await p.evaluate(() => (window.PRESENTER_SCRIPT.chapters || []).some((c) => c.audio));
+  if (voiced && (await p.evaluate(() => Presenter.state().mode)) !== 'playing') { await p.locator('#tplay').click(); await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {}); }
+  await p.waitForTimeout(900); const a = await box();
+  ok(a.mode === 'playing' && a.btn === 'true', voiced ? 'the narrated presentation starts on the first click on play (' + a.mode + ')' : 'the presentation starts by itself (' + a.mode + ')');
   await p.evaluate(() => { window.__ev = []; Deck.on((e) => __ev.push(e.type + (e.by ? ':' + e.by : e.phase ? ':' + e.phase : ''))); });
   await p.locator('#nav .sec-b').nth(1).click(); await p.waitForFunction(() => Deck.state().run === 1 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(1500); const c = await box();
   ok(c.mode === 'playing', 'a header click while playing keeps playing from there (' + c.mode + ' at ' + c.at + ')');
