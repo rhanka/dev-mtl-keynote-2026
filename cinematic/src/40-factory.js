@@ -112,9 +112,14 @@ function makeFactoryKit(post) {
   };
   B.dock = function () {
     const g = grp(); sh(box(g, concrete, 8, 0, 30, 18, 2.4, 9)); box(g, paintY, 8, 2.4, 34.3, 18, 0.06, 0.5, { noShadow: true });
-    [[0, 26.5], [16, 26.5], [0, 33.5], [16, 33.5]].forEach((q) => box(g, steelD, q[0], 2.4, q[1], 0.45, 7.8, 0.45));
-    const c = sh(new THREE.Mesh(boxGeo(20.4, 0.35, 10.8, 0.08), pbr('corrugated', { color: 0x59606a, metalness: 0.5 }))); c.position.set(8, 10.75, 30.25); c.rotation.x = 0.13; g.add(c);
-    box(g, warm, 8, 9.7, 30, 10, 0.25, 0.6, { noShadow: true });
+    if (LAYOUT.variant === 'none') { // the default slide keeps a roof over the dock; the published variant removed it (it hid the table)
+      [[0, 26.5], [16, 26.5], [0, 33.5], [16, 33.5]].forEach((q) => box(g, steelD, q[0], 2.4, q[1], 0.45, 7.8, 0.45));
+      const c = sh(new THREE.Mesh(boxGeo(20.4, 0.35, 10.8, 0.08), pbr('corrugated', { color: 0x59606a, metalness: 0.5 }))); c.position.set(8, 10.75, 30.25); c.rotation.x = 0.13; g.add(c);
+      box(g, warm, 8, 9.7, 30, 10, 0.25, 0.6, { noShadow: true });
+    } else { // open dock: three bay lines on the slab, a bollard at each front corner
+      [2, 8, 14].forEach((x) => box(g, paintW, x, 2.4, 30, 0.22, 0.05, 8.8, { noShadow: true }));
+      [[-0.4, 34.9], [16.4, 34.9]].forEach((q) => { sh(box(g, paintY, q[0], 0, q[1], 0.9, 3.6, 0.9)); box(g, steelD, q[0], 3.6, q[1], 1.05, 0.18, 1.05, { noShadow: true }); });
+    }
     return g;
   };
   B.gateway = function () {
@@ -123,17 +128,73 @@ function makeFactoryKit(post) {
     plane(g, screenMat(256, 96, function (x, w, h) { x.fillStyle = '#06131c'; x.fillRect(0, 0, w, h); x.fillStyle = '#7fe3ff'; x.font = '600 50px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MCP', w / 2, h / 2 + 3); }, 1.6), -11.97, 2.3, 15, 5.4, 1.8, Math.PI / 2);
     const p = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 7.5, 18), steel); p.rotation.z = Math.PI / 2; p.position.set(-21.75, 5.6, 15); sh(p); g.add(p);
     [-25.5, -21.5].forEach((x) => { const f = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.2, 8, 18), steelD); f.rotation.y = Math.PI / 2; f.position.set(x, 5.6, 15); g.add(f); });
-    box(g, steelD, -15, 8.5, 18.4, 0.4, 3, 0.4); const arm = box(g, paintY, -11, 11.3, 18.4, 8, 0.4, 0.4);
+    if (LAYOUT.variant === 'none') { box(g, steelD, -15, 8.5, 18.4, 0.4, 3, 0.4); box(g, paintY, -11, 11.3, 18.4, 8, 0.4, 0.4); } // barrier arm: default slide only (it crossed the design table)
     return g;
   };
+  // GraphRAG. Default slide: a constellation pinned on the back wall. Published variant: the factory mirrored as a
+  // graph on a glass plate floating above it (typed nodes, plain and dashed edges), drawn from the slide's own strokes.
+  const wireInk = glow(0xcfefff, 1.5), wireFill = new THREE.MeshStandardMaterial({ color: 0x0a1320, roughness: 0.5, emissive: TEAL, emissiveIntensity: 0.1, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
+    wirePlate = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: 0.08, metalness: 0.1, emissive: TEAL, emissiveIntensity: 0.07, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const wireR = (w) => 0.04 + w * 0.12;                                   // stroke width of the drawing -> radius of the bar
+  function fan(pts) { const pos = [], idx = []; pts.forEach((p) => pos.push(p[0], p[1], p[2])); for (let i = 1; i + 1 < pts.length; i++) idx.push(0, i, i + 1); const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals(); return ge; }
+  function wire(g, ops, o) { // strokes become thin emissive bars, filled outlines a dark pane behind their rim
+    o = o || {}; let plate = false;
+    ops.forEach(function (op) {
+      const n = op.pts.length, r = wireR(op.w) * (o.k || 1);
+      for (let i = 0; i + 1 < n + (op.closed ? 1 : 0); i++) { const a = op.pts[i], b = op.pts[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 1e-4) continue; const m = strut(g, o.ink || wireInk, a, b, r, true); m.castShadow = false; m.receiveShadow = false; }
+      if (op.fill && !o.noFill) { const m = new THREE.Mesh(fan(op.pts), wireFill); m.renderOrder = 2; g.add(m); }
+      else if (o.plate && !plate && op.closed && n === 4) { plate = true; const m = new THREE.Mesh(fan(op.pts), wirePlate); m.renderOrder = 1; m.userData.noMirror = true; g.add(m); }
+    });
+  }
   B.kgraph = function () {
-    const g = grp(), z = -23.6, n = [[-19, 12], [-13, 17], [-12, 7.5], [-6, 12], [0, 17], [1, 7.5], [7, 11.5], [-6, 3.8], [12, 16]], e = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [2, 7], [5, 7], [4, 8], [6, 8]];
+    const g = grp();
+    if (LAYOUT.wire && LAYOUT.wire.kgraph) { wire(g, LAYOUT.wire.kgraph, { plate: true }); return g; }
+    const z = -23.6, n = [[-19, 12], [-13, 17], [-12, 7.5], [-6, 12], [0, 17], [1, 7.5], [7, 11.5], [-6, 3.8], [12, 16]], e = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [2, 7], [5, 7], [4, 8], [6, 8]];
     box(g, flat(0x0d1117, 0.25, 0.3), -3.5, 1.6, -23.9, 37, 17.6, 0.3, { noShadow: true });
     const em = glow(TEAL, 0.9), nm = glow(0xbfefff, 2.6), core = glow(ACCENT, 3);
     e.forEach((q) => { const s = strut(g, em, [n[q[0]][0], n[q[0]][1], z], [n[q[1]][0], n[q[1]][1], z], 0.09); s.castShadow = false; });
     n.forEach(function (q, i) { const m = new THREE.Mesh(new THREE.SphereGeometry(i === 3 ? 1.25 : 0.8, 16, 10), i === 3 ? core : nm); m.position.set(q[0], q[1], z + 0.2); m.userData.dyn = true; g.add(m); K.anim.push(function (t) { const k = 1 + 0.1 * Math.sin(t * 1.4 + i * 1.3); m.scale.set(k, k, k); }); });
     return g;
   };
+  // the dashed link that hops from a station to its node in the mirror, and the ring around that node
+  // (steps and period read from the slide's own animation; at rest it shows the first one: the design table)
+  B.glink = function () {
+    const g = grp(), W = LAYOUT.wire || {}, links = W.links || []; if (!links.length) return g;
+    const line = grp(), dashes = grp(); line.userData.dyn = true; line.add(dashes); g.add(line);
+    for (let i = 0; i < 22; i++) { const m = box(dashes, wireInk, 0, i / 22, 0, 0.3, 0.55 / 22, 0.3, { noShadow: true }); m.receiveShadow = false; } mergeStatic(dashes);
+    const ring = grp(); ring.userData.dyn = true; wire(ring, W.gring || [], { noFill: true }); mergeStatic(ring); g.add(ring);
+    const up = V3(0, 1, 0), d = V3(0, 0, 0); let last = -1;
+    function place(t) {
+      const i = Math.floor(t / (W.linkPeriod || 1.3)) % links.length, a = links[i][0], b = links[i][1], k = 1 + 0.12 * Math.sin(t * 6); ring.scale.set(k, k, k); if (i === last) return; last = i;
+      d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = d.length(); line.position.set(a[0], a[1], a[2]); line.quaternion.setFromUnitVectors(up, d.normalize()); line.scale.set(1, len, 1); ring.position.set(b[0], b[1], b[2] + 0.2);
+    }
+    place(0); K.anim.push(place); K.linkAt = function () { return last; };
+    return g;
+  };
+  B.gring = function () { return grp(); };   // drawn with the link above
+  // Harness, published variant: no rail any more, the same instruction manual on a stand beside each agent of the loop
+  let bookMat = null;
+  function book(g, y, k) { // an open book: two pages rising to the back, a title bar and a checklist, a ribbon from the spine
+    if (!bookMat) {
+      const t = textTex(512, 220, function (x, w, h) {
+        x.fillStyle = '#f4f1e6'; x.fillRect(0, 0, w, h); x.strokeStyle = '#0b0d32'; x.lineCap = 'round';
+        const L = (x0, x1, f, lw) => { x.lineWidth = lw; x.beginPath(); x.moveTo(w / 2 + x0 * w / 4.6, h * (1 - f)); x.lineTo(w / 2 + x1 * w / 4.6, h * (1 - f)); x.stroke(); };
+        L(-1.9, -0.5, 0.82, 16); L(-1.9, -0.4, 0.58, 6); L(-1.9, -0.8, 0.4, 6); L(-1.9, -0.4, 0.22, 6);
+        [0.8, 0.55, 0.3].forEach((f) => { L(0.4, 0.75, f, 13); L(1, 1.9, f, 6); });
+        x.fillStyle = 'rgba(11,13,50,.25)'; x.fillRect(w / 2 - 2, 0, 4, h);
+      }); t.set();
+      bookMat = new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.75, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t.tex, emissiveIntensity: 0.3 });
+    }
+    const page = (sx, u0, u1) => { const ge = new THREE.BufferGeometry(), x1 = sx * 2.3 * k;
+      ge.setAttribute('position', new THREE.Float32BufferAttribute([x1, y + 0.35 * k, k, 0, y, k, 0, y + 1.7 * k, -k, x1, y + 2.05 * k, -k], 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute([u0, 0, u1, 0, u1, 1, u0, 1], 2));
+      ge.setIndex(sx < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); ge.computeVertexNormals(); const m = new THREE.Mesh(ge, bookMat); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+    page(-1, 0, 0.5); page(1, 1, 0.5);
+    const cover = new THREE.Mesh(boxGeo(4.9 * k, 0.12 * k, 2.75 * k), steelD); cover.position.set(0, y + 0.75 * k, 0); cover.rotation.x = Math.atan2(1.7, 2); cover.castShadow = true; g.add(cover);
+    const rb = new THREE.Shape(); rb.moveTo(-0.3 * k, 0); rb.lineTo(0.3 * k, 0); rb.lineTo(0.3 * k, -1.15 * k); rb.lineTo(0, -0.8 * k); rb.lineTo(-0.3 * k, -1.15 * k); rb.lineTo(-0.3 * k, 0);
+    const ribbon = new THREE.Mesh(new THREE.ShapeGeometry(rb), new THREE.MeshStandardMaterial({ color: 0x1c2a6b, roughness: 0.6, side: THREE.DoubleSide, emissive: TEAL, emissiveIntensity: 0.25 })); ribbon.position.set(0, y, 1.04 * k); g.add(ribbon);
+  }
+  B.man = function () { const g = grp(); sh(cyl(g, steelD, 0, 0, 0, 0.95, 0.3, 14)); sh(box(g, steelD, 0, 0.3, 0, 0.45, 3.5, 0.45)); book(g, 3.8, 1); box(g, teal, 0, 3.72, 1.02, 3.6, 0.07, 0.07, { noShadow: true }); return g; };
+  B.manM = function () { const g = grp(); book(g, 0, 1.25); strut(g, accent, [3.4, 0.4, 0.6], [4.6, 1.5, -0.4], 0.11); return g; };   // master copy on the design table, with a pen
   B.meter = function () {
     const g = grp(); sh(box(g, steelD, 0, 0, 0, 1.2, 6.2, 1.2)); const c = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 3.9, 0.7, 30), steelD); c.rotation.x = Math.PI / 2; c.position.set(0, 9.8, 0); sh(c); g.add(c);
     const face = screenMat(256, 256, function (x, w, h) { x.fillStyle = '#0b0e16'; x.fillRect(0, 0, w, h); x.translate(w / 2, h / 2); for (let i = 0; i <= 12; i++) { const a = Math.PI * (1 + i / 12); x.strokeStyle = i > 9 ? '#ff7a3a' : '#cfe9ff'; x.lineWidth = 6; x.beginPath(); x.moveTo(Math.cos(a) * 84, Math.sin(a) * 84); x.lineTo(Math.cos(a) * 104, Math.sin(a) * 104); x.stroke(); } x.fillStyle = '#cfe9ff'; x.font = '600 36px ' + FONT; x.textAlign = 'center'; x.fillText('$ / token', 0, 62); x.setTransform(1, 0, 0, 1, 0, 0); }, 1.3);
