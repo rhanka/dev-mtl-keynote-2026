@@ -25,8 +25,6 @@ const months = Object.keys(sloc.byMonth).sort();
 // one counting method for the whole commit series: GitHub contributions, public repositories (data/raw/contrib.json)
 // Every year with public commits is shown (the account dates from 5 Dec 2016 and has none in 2016).
 const yearsAll = Object.keys(contrib.byYear).filter((y) => y >= '2017' && y <= '2025').map((y) => ({ y: +y, n: contrib.byYear[y] }));
-const GOOD = [2020, 2021, 2025]; // the years his phrase "about 3,000 commits a year" refers to; their mean is shown beside it
-const goodMean = Math.round(GOOD.reduce((a, y) => a + contrib.byYear[y], 0) / GOOD.length);
 const before2025 = yearsAll.filter((q) => q.y < 2025).reduce((a, q) => a + q.n, 0);
 // 2025 months: GitHub contributions (same source as the annual bars). 2026 months: git (data/raw/commits.json: default
 // branches of rhanka's public repositories, author date, de-duplicated by SHA). GitHub's 2026 attribution disagrees with
@@ -41,13 +39,20 @@ const idxSum = (lo, hi) => PS.years.filter((q) => q.year >= lo && q.year <= hi).
 const m26 = PS.months.filter((q) => q.month >= months[12] && q.month <= months[months.length - 1]);
 const dayFrac = (() => { const d = new Date(prodAll.computedAt); return d.getUTCDate() / new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); })();
 const frac26 = m26.map((q) => (q.partial ? dayFrac : 1)), w26 = m26.map((q, i) => q.fitted * frac26[i]), wTot = w26.reduce((a, b) => a + b, 0), b26 = Math.round(idxSum(2026, 2026));
-const prod = { era: [Math.max(1, Math.round(idxSum(2017, 2021))), Math.max(1, Math.round(idxSum(2022, 2024)))], y25: Math.max(1, Math.round(idxSum(2025, 2025))), y26: b26,
+// Per year 2017-2025 (bars of the 2025 view, year columns of the ledger): the yearly index. Per month (ledger columns and its counter):
+// the index of the year shared between its months in proportion to their monthly index, so that the months add up to the year.
+const share = (y) => { const ms = PS.months.filter((q) => q.month.startsWith(y + '-') && q.month <= months[months.length - 1]), tot = ms.reduce((a, q) => a + q.index, 0), yi = idxSum(y, y); return ms.map((q) => +(yi * q.index / tot).toFixed(2)); };
+const run = (a) => a.reduce((o, v) => (o.push(+(o[o.length - 1] + v).toFixed(2)), o), [0]);
+const yearsIdx = PS.years.filter((q) => q.year <= 2025).map((q) => ({ y: q.year, i: q.index })), u25 = share(2025), u26 = share(2026);
+const app = prodAll.cocomo.realEstateApp;
+const prod = { years: yearsIdx, yearMax: Math.max(...yearsIdx.map((q) => q.i)), base: PS.baseline.years[0] + '–' + PS.baseline.years[PS.baseline.years.length - 1], i25: +idxSum(2025, 2025).toFixed(2), i26: +idxSum(2026, 2026).toFixed(2), cum25: run(u25), u26, cum26r: run(u26),
+  era: [Math.max(1, Math.round(idxSum(2017, 2021))), Math.max(1, Math.round(idxSum(2022, 2024)))], y25: Math.max(1, Math.round(idxSum(2025, 2025))), y26: b26,
   cum26: w26.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]).map((v) => Math.round(b26 * v / wTot)), frac26,
   doubling: PS.fit.doublingMonths, r2: PS.fit.r2, scope: prodAll.scopeShown, computedAt: prodAll.computedAt.slice(0, 10),
-  cocomo: { msloc: +(prodAll.cocomo.codeLinesOfYear.ksloc / 1000).toFixed(1), pm: prodAll.cocomo.codeLinesOfYear.personMonths } };
+  cocomo: { on: 'realEstateApp', ksloc: app.ksloc, pm: app.personMonths, hours: app.billedHours ? app.billedHours.value : null } }; // effort line: the real-estate app alone
 const cum = (a) => a.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]);
 const fig = {
-  months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), goodYears: GOOD, goodMean, pkgs: cum(np), dl: cum(dl),
+  months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), pkgs: cum(np), dl: cum(dl),
   sloc: [sloc.byMonth[months[0]].code, ...months.map((m) => sloc.byMonth[m].code)],
   y2025: contrib.byYear['2025'], y2026: commits.year2026,
   ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.componentsShown, dsFrameworks: ach.designSystem.frameworks.join(', '), dsThemes: ach.designSystem.themes },
