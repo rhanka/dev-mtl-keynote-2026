@@ -10,9 +10,9 @@
  "naming": "presenter/private/voice/<lang>/<file>.t<N>.wav",
  "targetSec": "French voice at 130 wpm with 0.45 s between sentences; targetSecAt140 = same text at 140 wpm; targetSecEn = English voice at 140 wpm",
  "totalSec": {
-  "fr": 1509.4,
-  "frAt140": 1413.5,
-  "en": 1371.4
+  "fr": 1533.4,
+  "frAt140": 1435.8,
+  "en": 1391.3
  },
  "takes": [
   {
@@ -267,11 +267,11 @@
     "fr": "bio-2025.fr",
     "en": "bio-2025.en"
    },
-   "fr": "Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA : environ 3 000 commits par an.",
-   "en": "Mid-2025, freelance. Enterprise architecture, AI around aircraft. My pace before AI: about 3,000 commits a year.",
-   "targetSec": 11.4,
-   "targetSecEn": 10.4,
-   "targetSecAt140": 10.7,
+   "fr": "Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon unité de mesure : une année de production avant l'IA.",
+   "en": "Mid-2025, freelance. Enterprise architecture, AI around aircraft. My unit of measure: one year of output before AI.",
+   "targetSec": 10.7,
+   "targetSecEn": 9.6,
+   "targetSecAt140": 10,
    "words": {
     "fr": 18,
     "en": 17
@@ -280,12 +280,12 @@
     "fr": [
      "Mi-2025, freelance.",
      "Archi d'entreprise, IA autour des avions.",
-     "Mon rythme avant l'IA : environ 3 000 commits par an."
+     "Mon unité de mesure : une année de production avant l'IA."
     ],
     "en": [
      "Mid-2025, freelance.",
      "Enterprise architecture, AI around aircraft.",
-     "My pace before AI: about 3,000 commits a year."
+     "My unit of measure: one year of output before AI."
     ]
    },
    "short": true
@@ -298,25 +298,25 @@
     "fr": "bio-2026.fr",
     "en": "bio-2026.en"
    },
-   "fr": "Et puis j'ai changé de méthode. En 2026 : plus de 37 000 commits, agents inclus. Sur mon temps libre. Comment ? C'est le sujet de ce matin.",
-   "en": "And then I changed my method. In 2026: more than 37,000 commits, agents included. In my spare time. How? That is this morning's subject.",
-   "targetSec": 15.4,
-   "targetSecEn": 14.1,
-   "targetSecAt140": 14.4,
+   "fr": "Et puis j'ai changé de méthode. Depuis, ma production double tous les deux mois, agents inclus. Sur mon temps libre. Comment ? C'est le sujet de ce matin.",
+   "en": "And then I changed my method. Since then, my output has doubled every two months, agents included. In my spare time. How? That is this morning's subject.",
+   "targetSec": 14.5,
+   "targetSecEn": 13.6,
+   "targetSecAt140": 13.6,
    "words": {
-    "fr": 26,
-    "en": 25
+    "fr": 27,
+    "en": 27
    },
    "sentences": {
     "fr": [
      "Et puis j'ai changé de méthode.",
-     "En 2026 : plus de 37 000 commits, agents inclus.",
+     "Depuis, ma production double tous les deux mois, agents inclus.",
      "Sur mon temps libre.",
      "Comment ? C'est le sujet de ce matin."
     ],
     "en": [
      "And then I changed my method.",
-     "In 2026: more than 37,000 commits, agents included.",
+     "Since then, my output has doubled every two months, agents included.",
      "In my spare time.",
      "How? That is this morning's subject."
     ]
@@ -1036,25 +1036,25 @@
     "fr": "connaissance-field.fr",
     "en": "connaissance-field.en"
    },
-   "fr": "Maintenant, on dézoome. Trois mille processus, redocumentés par l'IA. Et à côté, un graphe qui relie les processus et les concepts. Trois mille, c'est le nombre de mon illustration : ce n'est le plan d'aucune entreprise.",
-   "en": "Now we zoom out. Three thousand processes, re-documented by AI. And beside them, a graph that links processes and concepts. Three thousand is the number of my illustration: it is no company's plan.",
-   "targetSec": 18.5,
-   "targetSecEn": 16.3,
-   "targetSecAt140": 17.4,
+   "fr": "Maintenant, on dézoome. Trois mille processus, analysés et renforcés avec l'IA. Et à côté, un graphe qui relie les processus et les concepts. Trois mille, c'est le nombre de mon illustration : ce n'est le plan d'aucune entreprise.",
+   "en": "Now we zoom out. Three thousand processes, analysed and strengthened with AI. And beside them, a graph that links processes and concepts. Three thousand is the number of my illustration: it is no company's plan.",
+   "targetSec": 19.4,
+   "targetSecEn": 17.1,
+   "targetSecAt140": 18.2,
    "words": {
-    "fr": 35,
-    "en": 33
+    "fr": 37,
+    "en": 35
    },
    "sentences": {
     "fr": [
      "Maintenant, on dézoome.",
-     "Trois mille processus, redocumentés par l'IA.",
+     "Trois mille processus, analysés et renforcés avec l'IA.",
      "Et à côté, un graphe qui relie les processus et les concepts.",
      "Trois mille, c'est le nombre de mon illustration : ce n'est le plan d'aucune entreprise."
     ],
     "en": [
      "Now we zoom out.",
-     "Three thousand processes, re-documented by AI.",
+     "Three thousand processes, analysed and strengthened with AI.",
      "And beside them, a graph that links processes and concepts.",
      "Three thousand is the number of my illustration: it is no company's plan."
     ]
@@ -1133,28 +1133,30 @@
     "fr": "connaissance-scen.fr",
     "en": "connaissance-scen.en"
    },
-   "fr": "Étape 1. Même technologie, deux choix. À gauche : la même production avec moins de postes, pour la rentabilité. Dans ce dessin, la moitié des cols blancs, pas plus de 30 % des cols bleus. À droite : on garde tout le monde, et on démultiplie la production d'avions. C'est une illustration, pas le plan d'une entreprise.",
-   "en": "Step 1. Same technology, two choices. On the left: the same output with fewer positions, for profitability. In this drawing, half of the white collars, no more than 30% of the blue collars. On the right: we keep everyone, and we multiply aircraft output. It is an illustration, not a company's plan.",
-   "targetSec": 29.9,
-   "targetSecEn": 26.7,
-   "targetSecAt140": 28,
+   "fr": "Étape 1. Même technologie, deux choix. À gauche : la même production avec moins de postes, pour la rentabilité. Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas. À droite, le scénario que je favorise : on garde tout le monde, et on démultiplie la production d'avions. En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer. C'est une illustration, pas le plan d'une entreprise.",
+   "en": "Step 1. Same technology, two choices. On the left: the same output with fewer positions, for profitability. In this drawing, three white-collar positions out of ten disappear; the blue collars do not move. On the right, the scenario I favour: we keep everyone, and we multiply aircraft output. In orange, the people who work with an AI agent. That change has to be managed. It is an illustration, not a company's plan.",
+   "targetSec": 40.7,
+   "targetSecEn": 35.4,
+   "targetSecAt140": 38,
    "words": {
-    "fr": 55,
-    "en": 52
+    "fr": 78,
+    "en": 72
    },
    "sentences": {
     "fr": [
      "Étape 1. Même technologie, deux choix.",
      "À gauche : la même production avec moins de postes, pour la rentabilité.",
-     "Dans ce dessin, la moitié des cols blancs, pas plus de 30 % des cols bleus.",
-     "À droite : on garde tout le monde, et on démultiplie la production d'avions.",
+     "Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas.",
+     "À droite, le scénario que je favorise : on garde tout le monde, et on démultiplie la production d'avions.",
+     "En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer.",
      "C'est une illustration, pas le plan d'une entreprise."
     ],
     "en": [
      "Step 1. Same technology, two choices.",
      "On the left: the same output with fewer positions, for profitability.",
-     "In this drawing, half of the white collars, no more than 30% of the blue collars.",
-     "On the right: we keep everyone, and we multiply aircraft output.",
+     "In this drawing, three white-collar positions out of ten disappear; the blue collars do not move.",
+     "On the right, the scenario I favour: we keep everyone, and we multiply aircraft output.",
+     "In orange, the people who work with an AI agent. That change has to be managed.",
      "It is an illustration, not a company's plan."
     ]
    },
@@ -1168,25 +1170,27 @@
     "fr": "connaissance-robots.fr",
     "en": "connaissance-robots.en"
    },
-   "fr": "Étape 2, dans les deux scénarios : en plus des IA, des robots pilotés par des IA arrivent sur la ligne. À gauche, la même production, avec les robots à côté des personnes qui restent. À droite, encore plus d'avions, avec les robots et tout le monde.",
-   "en": "Step 2, in both scenarios: on top of the AIs, robots piloted by AIs arrive on the line. On the left, the same output, with the robots beside the people who remain. On the right, even more aircraft, with the robots and everyone.",
-   "targetSec": 24.1,
-   "targetSecEn": 21.2,
-   "targetSecAt140": 22.5,
+   "fr": "Étape 2, dans les deux scénarios : en plus des IA, des robots pilotés par des IA arrivent sur la ligne. À gauche, la même production : cette fois, deux postes de cols bleus sur dix disparaissent. À droite, encore plus d'avions, avec les robots et tout le monde. Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux.",
+   "en": "Step 2, in both scenarios: on top of the AIs, robots piloted by AIs arrive on the line. On the left, the same output: this time, two blue-collar positions out of ten disappear. On the right, even more aircraft, with the robots and everyone. On both sides, not everyone has an agent: about three white collars in four, one blue collar in two.",
+   "targetSec": 34.7,
+   "targetSecEn": 30.7,
+   "targetSecAt140": 32.4,
    "words": {
-    "fr": 46,
-    "en": 43
+    "fr": 67,
+    "en": 63
    },
    "sentences": {
     "fr": [
      "Étape 2, dans les deux scénarios : en plus des IA, des robots pilotés par des IA arrivent sur la ligne.",
-     "À gauche, la même production, avec les robots à côté des personnes qui restent.",
-     "À droite, encore plus d'avions, avec les robots et tout le monde."
+     "À gauche, la même production : cette fois, deux postes de cols bleus sur dix disparaissent.",
+     "À droite, encore plus d'avions, avec les robots et tout le monde.",
+     "Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux."
     ],
     "en": [
      "Step 2, in both scenarios: on top of the AIs, robots piloted by AIs arrive on the line.",
-     "On the left, the same output, with the robots beside the people who remain.",
-     "On the right, even more aircraft, with the robots and everyone."
+     "On the left, the same output: this time, two blue-collar positions out of ten disappear.",
+     "On the right, even more aircraft, with the robots and everyone.",
+     "On both sides, not everyone has an agent: about three white collars in four, one blue collar in two."
     ]
    },
    "short": true
@@ -1199,24 +1203,24 @@
     "fr": "connaissance-onto.fr",
     "en": "connaissance-onto.en"
    },
-   "fr": "Revenons au cœur : l'ontologie, les concepts du métier. L'avion, le tronçon, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur. Partagés par les humains et par les agents : le même vocabulaire pour tous.",
-   "en": "Back to the core: the ontology, the concepts of the business. The aircraft, the section, the part, the work order, the non-conformity, the supplier. Shared by people and by agents: the same vocabulary for all.",
-   "targetSec": 17.5,
-   "targetSecEn": 17.3,
-   "targetSecAt140": 16.4,
+   "fr": "Revenons au cœur : l'ontologie, les concepts du métier. L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles. Partagés par les humains et par les agents : le même vocabulaire pour tous.",
+   "en": "Back to the core: the ontology, the concepts of the business. The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies. Shared by people and by agents: the same vocabulary for all.",
+   "targetSec": 20.8,
+   "targetSecEn": 19.5,
+   "targetSecAt140": 19.5,
    "words": {
-    "fr": 33,
-    "en": 35
+    "fr": 40,
+    "en": 40
    },
    "sentences": {
     "fr": [
      "Revenons au cœur : l'ontologie, les concepts du métier.",
-     "L'avion, le tronçon, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur.",
+     "L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles.",
      "Partagés par les humains et par les agents : le même vocabulaire pour tous."
     ],
     "en": [
      "Back to the core: the ontology, the concepts of the business.",
-     "The aircraft, the section, the part, the work order, the non-conformity, the supplier.",
+     "The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies.",
      "Shared by people and by agents: the same vocabulary for all."
     ]
    },

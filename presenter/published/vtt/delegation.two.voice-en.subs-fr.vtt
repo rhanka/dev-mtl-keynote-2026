@@ -1,0 +1,87 @@
+WEBVTT
+
+NOTE delegation/two
+
+1
+00:00:00.000 --> 00:00:03.059 line:88% align:center
+Deux apports, cette
+année, d'Andrej Karpathy.
+
+2
+00:00:03.059 --> 00:00:04.826 line:88% align:center
+Le rapprochement, c'est ma
+
+3
+00:00:04.826 --> 00:00:06.390 line:88% align:center
+lecture, pas la sienne.
+
+4
+00:00:06.600 --> 00:00:09.972 line:88% align:center
+En avril, le LLM Wiki :
+une base de connaissance
+
+5
+00:00:09.972 --> 00:00:12.360 line:88% align:center
+que le modèle écrit et entretient.
+
+6
+00:00:12.440 --> 00:00:15.430 line:88% align:center
+Il écrit : « the wiki is a
+persistent, compounding artifact ».
+
+7
+00:00:15.680 --> 00:00:21.240 line:88% align:center
+Moi, j'y lis une ontologie. Et je
+publie une librairie pour ça : engram.
+
+8
+00:00:21.320 --> 00:00:25.870 line:88% align:center
+Le 2 octobre, un message : «
+We'll be spending a lot more time
+
+9
+00:00:25.870 --> 00:00:28.439 line:88% align:center
+trying to understand the outputs of
+
+10
+00:00:28.439 --> 00:00:29.760 line:88% align:center
+language models. »
+
+11
+00:00:29.840 --> 00:00:32.410 line:88% align:center
+Autrement dit : nous allons
+passer beaucoup plus de
+
+12
+00:00:32.410 --> 00:00:34.880 line:88% align:center
+temps à comprendre ce que
+produisent les modèles.
+
+13
+00:00:34.960 --> 00:00:38.595 line:88% align:center
+Et il nomme quatre formats
+: une écriture contrôlée,
+
+14
+00:00:38.595 --> 00:00:42.510 line:88% align:center
+des diagrammes, des pages
+HTML, des vidéos explicatives.
+
+15
+00:00:42.760 --> 00:00:44.213 line:88% align:center
+L'écriture contrôlée, c'est l'ASD-STE100 :
+
+16
+00:00:44.213 --> 00:00:46.670 line:88% align:center
+l'anglais simplifié de l'aéronautique,
+né dans les années quatre-vingt.
+
+17
+00:00:46.920 --> 00:00:49.030 line:88% align:center
+Le manuel d'assemblage, encore lui.
+
+18
+00:00:49.360 --> 00:00:53.510 line:88% align:center
+Pour ça aussi, je publie : focus,
+pour les dossiers de décision.
+

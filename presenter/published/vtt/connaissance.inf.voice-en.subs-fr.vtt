@@ -1,0 +1,47 @@
+WEBVTT
+
+NOTE connaissance/inf
+
+1
+00:00:00.000 --> 00:00:03.150 line:88% align:center
+Regardez la ligne : elle
+s'ouvre en deux boucles.
+
+2
+00:00:03.360 --> 00:00:05.070 line:88% align:center
+Un infini.
+
+3
+00:00:05.280 --> 00:00:07.830 line:88% align:center
+Pourquoi parler de connaissance
+devant des développeurs ?
+
+4
+00:00:08.000 --> 00:00:11.270 line:88% align:center
+Parce qu'un agent ne sait que
+ce qu'on lui donne à lire.
+
+5
+00:00:11.520 --> 00:00:14.830 line:88% align:center
+Et ce que sait une entreprise
+est rarement écrit quelque part.
+
+6
+00:00:15.120 --> 00:00:19.510 line:88% align:center
+À gauche, la connaissance. À droite, les
+processus qui fabriquent nos produits.
+
+7
+00:00:19.600 --> 00:00:22.230 line:88% align:center
+On ne refactore pas l'un sans l'autre.
+
+8
+00:00:22.400 --> 00:00:26.430 line:88% align:center
+Et la boucle ne se ferme jamais :
+j'appelle ça le refactoring infini.
+
+9
+00:00:26.760 --> 00:00:30.310 line:88% align:center
+Au croisement, le point orange
+: les graphes de connaissance.
+
