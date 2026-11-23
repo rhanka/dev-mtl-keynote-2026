@@ -48,7 +48,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 3-7 s | Le livre s'ouvre, trois chiffres manuscrits montent dans la bulle de pensée, le réseau s'allume, reconnaît le 7 | « Dedans, des chiffres écrits à la main qu'une machine apprend à lire. » |
 | 7-9 s | L'ampoule s'allume, « A passion is born », première caisse sur la pile | « C'est là que ça s'allume. » |
 | 9-12 s | 2002 : toque de diplômé, « MSc in AI », « Armament engineer » | « 2002 : master IA, ingénieur de l'armement. » |
-| 12-15 s | Bureau, écran avec forme d'onde : « Transcriber · open source » ; Cédric entre (silhouette générique, étiquette de nom) | « Un labo, où je rencontre Cédric. Premier dév : Transcriber, pour nourrir l'IA. » |
+| 12-15 s | Bureau, écran avec forme d'onde : « Transcriber · open source » ; Cédric entre (corps dessiné, photo d'organisateur en médaillon, étiquette de nom) | « Un labo, où je rencontre Cédric. Premier dév : Transcriber, pour nourrir l'IA. » |
 | 15-18 s | « Bonjour ! » / « Hello! », puis « We fund early ML for translation », « Aachen's F. J. Och → Google Translate » | « On finance les premiers ML sur la trad ; un ancien d'Aix-la-Chapelle ira faire Google Trad. » |
 | 18-23 s | 2008 : cravate ; baie de serveurs, plan d'architecture, planning ; bateau (SI de la Marine), camion de pompiers | « Je bascule dans l'IT : la prod, l'architecture, le pilotage de programme. Avec une cravate. » |
 | 23-26 s | Poste frontière, sans rebond, gris, « during the attacks » ; le personnage reste immobile | « Et les policiers aux frontières, pendant les attentats. » (ton posé) |
@@ -153,8 +153,13 @@ sélecteur `1 2 3` ou touche `V` sur scène, message `anim` depuis le deck. Par 
 | Ancienneté en IA | écart à signaler | sent-tech.ca : « 23 ans d'expertise » ; bio dev/mtl : « il y a 25 ans ». Rien n'est affiché sur le slide. |
 | CV | source manquante | aucun fichier CV trouvé par nom dans le dossier personnel ; LinkedIn non utilisé |
 
-Personnes réelles représentées : Cédric L'Homme uniquement, silhouette générique grise sans visage, avec une
-étiquette de nom : accord de Cédric à obtenir. Franz Josef Och est cité par son nom, sans dessin.
+Personnes réelles représentées : Cédric L'Homme uniquement. Demande du propriétaire (« met la vraie tete de cédric
+sur cédirc stp ! ») : dans la saynète 2002 des trois animations, son visage est sa photo publique d'organisateur de
+/dev/mtl (https://www.dev-mtl.ca/organizers/cedric-l-homme.jpeg, copiée dans `assets/cedric-l-homme.jpg`, 360 × 360),
+recadrée en médaillon rond sans déformation, sur un corps dessiné de la même famille (hoodie vert, comme sur la
+photo), avec l'étiquette « Cédric L'Homme ». La photo appartient à son auteur ou à /dev/mtl ; l'accord de Cédric
+reste à obtenir. Pour revenir à la silhouette sans visage : `"colleaguePhoto": null` dans `data/config.json`.
+Franz Josef Och est cité par son nom, sans dessin.
 
 ## 4. Chiffres 2025-2026 : ton chiffre, la mesure, la méthode
 
@@ -215,7 +220,7 @@ Méthode :
 3. La reformulation « Aachen's F. J. Och → Google Translate » et la ligne « We fund early ML for translation ».
 4. Ton rôle exact sur Transcriber (ou TranscriberAG) et son histoire publique (libre depuis 1998, DGA et LDC) : l'étiquette de la pile dit seulement « Transcriber », sans nombre de commits ; le libellé de la saynète dit « Transcriber · open source ».
 5. Les années 2008 et 2016 comme années de bascule ; l'année de l'open data justice (afficher 2021 ou non).
-6. Graphie « Cédric L'Homme » et accord de Cédric pour apparaître en silhouette nommée.
+6. Graphie « Cédric L'Homme » et accord de Cédric pour apparaître avec sa photo d'organisateur (tu as demandé son vrai visage ; son accord n'est pas encore noté).
 7. Chiffres affichés : 415 kSLOC (mesuré) plutôt que 500 kSLOC ; « 30 h billed » reste ta déclaration. Design
    system : réglé, « plus de 300 composants · Svelte, React, Vue, Angular » ; les 150 thèmes sont comptés mais non affichés.
 8. Les années 2024 et 2025 doivent l'essentiel de leurs commits au dépôt public `nc-dataiku` (1 113 puis 1 946) : à garder ou à écarter.
