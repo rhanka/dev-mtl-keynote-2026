@@ -121,7 +121,7 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 | 8 | `scen` | 0:55 | Étape 1, deux scénarios avec la même technologie. Soit on fait la même production avec moins de postes, pour la rentabilité (dans le dessin : trois postes de cols blancs sur dix disparaissent, les cols bleus ne bougent pas) ; soit, et c'est le scénario favorisé, on garde tout le monde et on démultiplie la production d'avions. En orange, les personnes qui travaillent avec un agent IA : ce changement est à gérer. C'est inspirationnel : ce n'est le plan de personne. |
 | 9 | `robots` | 0:30 | Étape 2, dans les deux scénarios : on ajoute, en plus des IA, des robots pilotés par des IA. À gauche, même production, et cette fois deux postes de cols bleus sur dix disparaissent ; à droite, encore plus d'avions avec tout le monde. Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux. |
 | 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, sous-ensemble, pièce, ordre de fabrication…). |
-| 11 | `layers` | 0:30 | Elle relie les processus, les applications (PLM, ERP, MES) et les données. |
+| 11 | `layers` | 0:30 | Elle relie le produit, les processus, les applications et les données. Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES (fil orange, jusqu'à la ligne d'assemblage final). |
 | 12 | `roles` | 0:40 | Deux nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (les documents non structurés) et l'architecte d'entreprise IA (il conçoit l'usine agentique du refactoring infini). |
 | 13 | `fin` | 0:25 | Retour à l'infini et à la question du résumé : l'ingénierie de la connaissance et de la délégation. Suivant = slide « décision ». |
 
@@ -138,3 +138,56 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 - Entrée : fond blanc, en-tête, une ligne d'encre (x 70 → 1850, y 600) = fin de « usine ». La ligne s'ouvre.
 - Sortie : le signe seul, immobile (lemniscate a = 620, centre (960,600), encre 3,4 px, point orange r = 9 px au
   croisement) = première image de « décision » (convenu avec son agent : le point devient le point de décision).
+
+## 6. Vue `layers` : le produit et son fil rouge (option C, 23 nov. 2026)
+
+Décision de l'orateur du 23 nov. 2026, après le brainstorm `brainstorm-produit/proposition.md` (options A, B, C) : « je préfère
+cette vue […] attention, on est plutôt sur Produits Processus Applications Données ». Puis, sur la première maquette :
+« ça manque de lien dans cette vue […] l'ontologie devrait être plus grande ; en bas moins de postes […] mets-en 3 : tu as la
+Pré-FAL, la FAL » et « évite de faire trop compliqué ».
+
+Ce qui est à l'écran :
+- Titre : « Produits · Processus · Applications · Données » (EN « Products · Processes · Applications · Data ») ; sous-titre
+  inchangé, « L'ontologie les relie ».
+- En haut, un avion vu de dessus, dessiné au trait par le moteur de la slide à partir des points de
+  `brainstorm-produit/silhouette.svg` (proportions tirées de dimensions publiées, voir `brainstorm-produit/model-simple.md`).
+  Avion générique : aucun nom de programme, de constructeur ou de fournisseur, aucune livrée. L'aile est en orange, étiquette
+  « Aile » (EN « Wing »).
+- Au centre, l'ontologie, agrandie (échelle 1,15 contre 0,6 ; environ une fois et demie plus grande à l'écran). Tous les
+  liens d'avant sont gardés (processus → concepts, concepts → PLM / ERP, concepts → eBOM / mBOM). Deux liens ajoutés à
+  l'encre : l'avion ↔ le concept « Avion · MSN », le concept « Fournisseur » ↔ le bloc fournisseur de la chaîne.
+- Un seul fil orange en pointillés : l'aile → le concept « Sous-ensemble » (cerclé d'orange) → PLM (« article eBOM ») → ERP
+  (« commande ») → MES (« ordre de fab. »), et du même concept vers le bloc d'assemblage final.
+- En bas, la chaîne en trois blocs, précédée d'un bloc « Fournisseur » : « Pré-assemblage » (pré-FAL), « Assemblage final »
+  (FAL · jonction de l'aile, en orange), « Essais et livraison ».
+- Le signe ∞ reste en fond, éclairci (22 %), pour ne pas croiser les nouveaux liens à pleine encre.
+- Étiquettes ajoutées : 8 (Aile, trois sur le fil, Fournisseur, trois blocs). La proposition en prévoyait 5 ; les trois
+  blocs nommés demandés ensuite en ajoutent trois.
+- Les vues `onto` et `roles` ne changent pas ; la caméra de `layers` passe de 740 à 960 unités de large.
+
+Sources de la chaîne en trois blocs (ouvertes le 23 nov. 2026 ; elles concernent un programme réel, qui n'est pas nommé à l'écran) :
+
+| Bloc | Ce que dit la source | Source | Statut |
+|---|---|---|---|
+| Pré-assemblage (pré-FAL) | zone de pré-assemblage de 125 000 pi² ; « the preparation of aircraft fuselage sections will be concentrated in one location » | communiqué du constructeur (CNW Telbec), 29 mars 2022, newswire.ca ; Aviation Week, 14 nov. 2022 (ligne cadencée en U, tronçons équipés envoyés ensuite aux lignes d'assemblage final) | `verified` (communiqué) ; `secondary` (Aviation Week, lu par extraits de recherche) |
+| Assemblage final (FAL) | « five primary assembly stations where major airframe component assemblies come together » | Made in Alabama (département du Commerce de l'Alabama), 19 mai 2020 | `verified` |
+| Essais et livraison | « supporting flight testing, the final assembly line (FAL) and the customer line » ; « a new pre-final assembly line (Pre-FAL), a new Delivery Centre » | communiqué du constructeur, 28 oct. 2026 | `verified` |
+
+Liens : https://www.newswire.ca/news-releases/airbus-canada-a220-site-in-mirabel-expands-with-the-addition-of-a-125-000-ft2-sub-assembly-area-824627965.html ·
+https://aviationweek.com/special-topics/crossover-narrowbody-jets/airbus-prepares-much-higher-a220-rates-new-versions ·
+https://www.madeinalabama.com/2020/05/airbus-launches-a220-production-on-new-alabama-assembly-line/ ·
+https://www.airbus.com/en/newsroom/press-releases/2026-10-airbus-marks-mirabel-sites-25th-year-with-investments-in-expansion-and-future-talent
+
+À confirmer par l'orateur :
+- **La jonction de l'aile sur la ligne d'assemblage final.** Aucune source ouverte ne le dit mot pour mot. C'est déduit de
+  deux sources : la pré-FAL prépare les tronçons de fuselage (2022) ; les grands ensembles de la cellule se rejoignent sur
+  la ligne d'assemblage final (2020). Statut : `unverified` (déduction). Si l'aile est jointe ailleurs, changer `CJOIN`
+  dans `src/scene.js` (0 = pré-assemblage, 1 = assemblage final, 2 = essais et livraison) et le terme `o.st2.s`.
+- Peinture et vol d'essai de production : non affichés ; l'ordre exact des postes entre la jonction et la livraison n'a pas
+  de source ouverte (voir `brainstorm-produit/model-simple.md`, « Limits »).
+- « article eBOM » pour l'aile vue par le PLM, « commande » pour l'ERP, « ordre de fab. » pour le MES : vocabulaire générique.
+- Le troisième bloc regroupe essais et livraison ; la source de 2026 cite aussi une « customer line ».
+
+Narration (`presenter/script.json`, chapitre `connaissance/layers`) : « Et c'est elle qui relie le produit, les processus, les
+applications et les données. Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de
+fabrication dans le MES. » ; la suite du chapitre ne change pas.

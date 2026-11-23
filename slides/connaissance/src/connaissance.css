@@ -141,5 +141,9 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-label--head small { font-size: 23px; }
 .kn-label--rob { background: none; padding: 0; white-space: normal; width: 150px; font-size: 22px; font-weight: 700; line-height: 1.08; }
 .kn-label--right { text-align: right; }
+.kn-label--thr { background: rgb(255 255 255 / .85); padding: 0 6px; font-size: 20px; font-weight: 700; color: var(--accent); }
+.kn-label--chain { background: none; padding: 0 4px; font-size: 22px; font-weight: 700; line-height: 1.12; }
+.kn-label--chain small { font-size: 18px; font-weight: 600; margin-top: 1px; }
+.kn-label--chain.kn-label--accent small { color: var(--accent); }
 .kn-lg { display: block; } .kn-lg--hot, .kn-hot { color: var(--accent); } .kn-hot { font-weight: 750; }
 .kn-label--legend { white-space: pre-line; text-transform: none; letter-spacing: 0; font-size: 21px; line-height: 1.35; text-align: left; }
