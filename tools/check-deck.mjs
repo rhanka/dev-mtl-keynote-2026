@@ -11,6 +11,27 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url === '/
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
 const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
+// ---- automatic run (presenter module, when the site hosts it): starts by itself, the header never moves, Space pauses ----
+async function play(url, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(url); await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  if (!(await p.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: play checks skipped'); return ctx.close(); }
+  const box = () => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((x) => Math.round(x)).join(','); }; return { mode: Presenter.state().mode, hd: r(document.getElementById('hd')), view: r(document.getElementById('view')), at: Deck.state().slide + '/' + Deck.state().view, btn: !document.getElementById('tplay').hidden && document.getElementById('tplay').getAttribute('aria-pressed') }; });
+  await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900); const a = await box();
+  ok(a.mode === 'playing' && a.btn === 'true', 'the presentation starts by itself (' + a.mode + ')');
+  await p.evaluate(() => { window.__ev = []; Deck.on((e) => __ev.push(e.type + (e.by ? ':' + e.by : e.phase ? ':' + e.phase : ''))); });
+  await p.locator('#nav .sec-b').nth(1).click(); await p.waitForFunction(() => Deck.state().run === 1 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(1500); const c = await box();
+  ok(c.mode === 'playing', 'a header click while playing keeps playing from there (' + c.mode + ' at ' + c.at + ')');
+  await p.keyboard.press('Space'); await p.waitForTimeout(900); const d = await box();
+  ok(d.mode === 'paused' && d.btn === 'false', 'Space pauses (' + d.mode + ')'); ok(a.view !== d.view && d.view === '0,0,1600,900', 'slide at full size when paused, reduced while playing (' + a.view + ' / ' + d.view + ')');
+  await p.locator('#nav .sec-b').nth(2).click(); await p.waitForFunction(() => Deck.state().run === 2 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(800); const e = await box();
+  ok(e.mode === 'paused', 'a header click while paused stays paused (' + e.mode + ')');
+  await p.click('#tnext'); await p.waitForTimeout(900); await p.evaluate(() => Deck.next()); await p.waitForTimeout(900); const f = await box(), ev = await p.evaluate(() => __ev.join(' '));
+  ok(f.at !== e.at && /nav:user/.test(ev) && /nav:api/.test(ev) && /transition:start/.test(ev) && /transition:end/.test(ev), 'header next works and the deck reports who navigated: ' + ev);
+  await p.click('#tplay'); await p.waitForTimeout(900); const g = await box(); ok(g.mode === 'playing', 'the header button resumes (' + g.mode + ')');
+  ok([a, c, d, e, f, g].every((x) => x.hd === a.hd), 'the header does not move between play and pause (' + a.hd + ')');
+  await ctx.close();
+}
 if (live) {
   const TL = { ...T, '.js': 'javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' };
   ok(live.startsWith('https://'), 'https base ' + live); // fetch rejects an invalid or mismatched certificate
@@ -29,7 +50,7 @@ if (live) {
 for (const url of live ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
-  await p.goto(url); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
+  await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
   // The state is sampled every 100 ms, so a chapter shown between two clicks on a slow machine still counts as seen.
   const look = async () => { const s = await st(); const k = s.slide + '/' + s.view; if (seen.at(-1) !== k) seen.push(k); return s; };
@@ -78,7 +99,8 @@ for (const url of live ? [base] : [base, 'file://' + path.join(root, 'index.html
     await p.locator('.run .h button', { hasText: 'Afficher' }).last().click(); await p.waitForTimeout(300); ok((await secs()).split('>').length === n0, 'and comes back'); }
   const enc3 = await p.evaluate(() => Deck.encode());
   await p.reload(); await p.waitForTimeout(2500); ok((await p.evaluate(() => Deck.encode())) === enc3, 'order kept after reload');
-  const p2 = await (await b.newContext()).newPage(); await p2.goto(url + '#deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link');
+  const p2 = await (await b.newContext()).newPage(); await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link');
+  await play(url, errs);
   ok(errs.length === 0, 'no console error ' + errs.join(' | ')); ok(ext.length === 0, 'no external request ' + ext.join(' ')); await ctx.close();
 }
 await b.close(); srv.close(); process.exit(bad ? 1 : 0);

@@ -1,6 +1,6 @@
 // Post-processes site/ for publication on a host without custom response headers (GitHub Pages):
 // every HTML file gets a noindex meta and a Content-Security-Policy meta (inline scripts and same-origin
-// iframes allowed, nothing external), and index.html references its scripts and styles by content hash,
+// iframes allowed, nothing external), and index.html references its scripts and styles (folders included) by content hash,
 // so a new deck-data.js is picked up as soon as index.html is refetched.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 const site = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'site');
@@ -16,7 +16,7 @@ for (const rel of fs.readdirSync(site, { recursive: true })) {
   let html = fs.readFileSync(f, 'utf8'); if (html.includes(MARK)) continue;
   const m = /<head[^>]*>/i.exec(html); if (!m) throw new Error('no <head> in ' + rel);
   html = html.slice(0, m.index + m[0].length) + head + html.slice(m.index + m[0].length);
-  if (rel === 'index.html') html = html.replace(/\b(src|href)="([\w.-]+\.(?:js|css))"/g, (all, attr, file) => {
+  if (rel === 'index.html') html = html.replace(/\b(src|href)="([\w./-]+\.(?:js|css))"/g, (all, attr, file) => {
     const p = path.join(site, file); return fs.existsSync(p) ? attr + '="' + file + '?v=' + hash(p) + '"' : all; });
   fs.writeFileSync(f, html); n++;
 }

@@ -13,7 +13,7 @@ window.DECK = {
   order: ['bio', 'usine', 'connaissance', 'decision', 'delegation', 'journee'],
   slides: {
     bio: { file: 'slides/bio.html', title: 'Ma bio', nav: { fr: 'Ma bio', en: 'My bio' }, short: { fr: 'Bio', en: 'Bio' }, exitMs: 0 },
-    usine: { file: 'slides/usine.html', title: 'Usine 2022 → 2027', nav: { fr: 'L’usine de code', en: 'The code factory' }, short: { fr: 'Usine', en: 'Factory' }, exit: 'line', exitMs: 1500 },
+    usine: { file: 'slides/usine-qa.html', title: 'Usine 2022 → 2027', nav: { fr: 'L’usine de code', en: 'The code factory' }, short: { fr: 'Usine', en: 'Factory' }, exit: 'line', exitMs: 1500 },
     connaissance: { file: 'slides/connaissance.html', title: 'Ingénierie de la connaissance', nav: { fr: 'Ingénierie de la connaissance', en: 'Knowledge engineering' }, short: { fr: 'Connaissance', en: 'Knowledge' }, entry: 'line', entryOwn: true, exit: 'lemniscate', exitMs: 900 },
     decision: { file: 'slides/decision.html', title: 'Savoir décider', nav: { fr: 'Savoir décider', en: 'Knowing how to decide' }, short: { fr: 'Décider', en: 'Decide' }, entry: 'lemniscate', entryOwn: true, exit: 'cards', exitMs: 1500 },
     delegation: { file: 'slides/delegation.html', title: 'Déléguer, gérer son usine', nav: { fr: 'Déléguer', en: 'Delegating' }, short: { fr: 'Déléguer', en: 'Delegate' }, entry: 'cards', entryOwn: true, exit: 'line', exitMs: 1500 },

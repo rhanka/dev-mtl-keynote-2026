@@ -9,6 +9,25 @@ Static, offline-capable presentation. Every slide is one self-contained HTML fil
 - `tools/check-deck.mjs` end-to-end check of the player over http and file://, or of the published site with `--base <url>`
 - `research/`, `engram/` sources and speaker data; `artifact/` earlier 3D film and factory
 
+## Header, transitions, automatic run
+
+- **One header for the whole deck**, drawn by the player (`deck/deck.js`, `deck/deck.css`): the sections in the current running
+  order (names in `deck/deck-data.js`: `nav`, `short`, fr / en); the open one unfolds into the entries of its slide's own header
+  (read at build time into `deck-catalog.js`); entries outside the running order sit in an "Explorer" menu. Right side: the
+  controls of the slide on screen (bio: play, sound, papers, animation), previous / play-pause / next, FR / EN. The line under
+  the header is the progress through the talk.
+- `deck/bridge.js` is inlined by the build at the end of every published slide: when the deck asks, it hides the slide's own
+  header (its 100 px stay reserved), reports the header entries and controls, clicks them on request, forwards the keys the
+  deck owns (O, L, K, Space while playing, Ctrl+Shift+X) and presses made inside the slide. A slide opened alone is unchanged.
+- **Transitions**: one format, the ink line (x 70 → 1850, y 600): the outgoing slide folds onto it, the section name is written
+  on it, the incoming slide unfolds (1.04 s; pressing again skips; a cut with reduced motion). Neighbours that share a picture
+  (`exit` of one = `entry` of the next in `deck-data.js`) hand over by themselves on "next". `#slow=4` plays transitions slower.
+- **Automatic run**: `presenter/` is built into `site/presenter` without any audio (`PRESENTER=0 npm run build` leaves it out).
+  The talk starts by itself (not with reduced motion, not on a phone, not with `#auto=0`); Space or the header button pauses;
+  subtitles, text and avatar exist only while playing, the slide is at full size otherwise and the header never moves.
+- Page API for hosted modules: `Deck.state()`, `.items()`, `.next()`, `.prev()`, `.go(slide, view, step)`, `.on(fn)`
+  (events `nav` with `by: 'user' | 'api' | 'slide'`, `transition`, `pointer`, `order`, `lang`), `.transitionMs(from, to)`.
+
 ## Change the running order
 
 Press `O` (or "Organiser", bottom right). Drag a chapter, or a whole slide by its title; untick to skip.

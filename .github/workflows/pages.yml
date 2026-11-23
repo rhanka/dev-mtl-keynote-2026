@@ -47,6 +47,8 @@ jobs:
 
       - name: Build site/
         run: npm run build
+        env:
+          PRESENTER: '0' # narration script not validated by the owner yet
 
       - name: Check the deck
         run: npm run check
