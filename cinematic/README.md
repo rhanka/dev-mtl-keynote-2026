@@ -8,7 +8,12 @@ same stations at the same places as the drawn slide.
 
 - Factory views of the `usine` slide (`y22`, `y25`, `y26`, `y27`): the ink drawing becomes the building, same camera,
   then the camera glides down to the avatar standing on the shop floor. Parts, positions, camera and labels (FR/EN)
-  are read from `slides/usine/src` at build time (`tools/extract-layout.mjs`), nothing is retyped.
+  are read from `slides/usine/src` at build time (`tools/extract-layout.mjs`), nothing is retyped. The slide is read
+  in the variant the deck publishes (`deck/deck-data.js`, today `usine-qa`): GraphRAG is the factory mirrored as a
+  wire graph on a glass plate above it (the slide's own strokes: typed nodes, plain and dashed edges, the dashed link
+  that hops from a station to its node), the harness is an instruction manual beside each agent.
+- Guided camera on those views: the camera eases to the part the talk is about, a small panel unfolds beside it with
+  the title, description and source of the slide's detail panel, then folds when the talk moves on (see below).
 - Every other chapter of the deck: the live slide (the deck's own iframe, still running) is shown on a large LED wall
   on the quay edge; the transition starts with the wall filling the window, then the camera pulls back.
 - Nothing of this is loaded, parsed or allocated until the shortcut is first pressed.
@@ -32,8 +37,9 @@ This folder is self-contained. It does not edit `deck/`, `slides/`, `tools/` or 
    `tools/harden-site.mjs` needs no change: its policy (`script-src 'self' 'unsafe-inline' blob:`, no external origin)
    is enough; checked with that exact `Content-Security-Policy` meta (`tools/make-demo.mjs --csp`).
    `tools/check-deck.mjs` keeps passing as long as it does not press the shortcut; the mode has its own checks below.
-3. **Rebuild after a change of the factory slide**: `node cinematic/tools/extract-layout.mjs && node cinematic/tools/build.mjs`
-   (Node only, no dependency, no network). `dist/cinematic.js` is the built file to commit, like the slides' `dist/`.
+3. **Rebuild after a change of the factory slide**: `node cinematic/tools/build.mjs` (Node only, no dependency, no
+   network). The build reads the slide again each time and refreshes `data/usine-layout.json`, so the mode cannot be
+   built from a layout older than the slide. `dist/cinematic.js` is the built file to commit, like the slides' `dist/`.
 
 To try it without touching the deck: `node cinematic/tools/make-demo.mjs /tmp/cine-demo && node cinematic/tools/serve.mjs /tmp/cine-demo 8790`,
 then open `http://[::1]:8790/` and press Ctrl+Shift+X.
@@ -72,7 +78,7 @@ previous values on leaving. The mode's layer is `position: fixed; z-index: 3` (s
 | `W` `A` `S` `D` (physical positions: `Z` `Q` `S` `D` on a French keyboard), `Shift` to run | move the avatar |
 | drag, wheel | orbit, distance |
 | `F` | free flight (`E` / `C` up and down) |
-| `T` | tour of the stations of the view |
+| `T` | guided tour of the view on / off (it also starts by itself, see below) |
 | `H` | time of day: golden hour, blue hour, night |
 | `R` | back to the default framing |
 | `Q` | quality level (and stops the automatic choice) |
@@ -80,6 +86,30 @@ previous values on leaving. The mode's layer is `position: fixed; z-index: 3` (s
 | `Esc`, `Ctrl+Shift+X` | back to the slide |
 
 Labels: French by default, English when the deck is in English; at most seven on screen, the avatar is never covered.
+
+## Guided camera and panel (factory views)
+
+- **Stops**: one per label of the view, in the slide's order (`views.js`, as edited by the variant). Late 2026 has
+  eleven: human intent, production loop, govern, GraphRAG, agent evaluation, harness, MCP gateway, non-human
+  identities, FinOps, deploy, inputs.
+- **With narration**: the presenter posts `speak` (the track, with its sentences and their start times) and `clock`
+  messages; `loader.js` already forwards them. On `speak` the whole chapter is planned from the sentences
+  (`focusPlan` in `src/70-focus.js`). A sentence that names a stop zooms on it; the names are every wording of the
+  stop's label and keyword in `terms.js` (the one in use and its alternatives, FR and EN, split on the middle dot) and
+  the quote of the abstract; a single word names a stop only when no other stop of the view uses it. A sentence that
+  names nothing but shares two distinctive words with a stop's description (`content.js`) zooms on that stop. A zoom
+  lasts at least 2.6 s, starts 0.45 s before its sentence, and lasts until the next sentence about something else.
+  `node tools/focus-map.mjs` prints the map; `node tools/focus-map.mjs <track.json>` prints the plan of a track.
+- **Without narration** (deck paused, no presenter): after 4 s of silence the tour starts by itself, 6.5 s per stop,
+  in the slide's order. A click, the wheel, a movement key, `F` or `R` hands the camera back at once and the tour
+  stays away for 12 s; `T` stops it for good (or starts it). Free flight never has a guided camera.
+- **Panel**: DOM text over the canvas (thin frame, a leader line anchored on the label's own anchor point, about
+  0.3 s to unfold). Title, eyebrow (origin and status), description, quote and its citation are the slide's
+  (`terms.js`, `content.js`, `main.js`), copied into the layout at build time; a label without a keyword shows its
+  title only. The station labels step aside while a panel is up.
+- `prefers-reduced-motion`: cuts instead of camera moves, the panel appears without animation, and the tour never
+  starts by itself (`T` still works). Quality `low`: no backdrop blur behind the panel and the labels.
+- `Cinematic.stats().focus` says which stop is on, why (`narration` or `tour`) and what the panel shows.
 
 ## What it does on the machine
 
@@ -104,26 +134,29 @@ CDP=http://127.0.0.1:<port> node tools/verify.mjs perf toggles idle requests red
 CDP=... node tools/nav.mjs shots/n                  real key events: enter, every chapter with →, Esc
 CDP=... node tools/seq.mjs "deck=usine:y26" shots/t transition frames, in and out
 CDP=... node tools/fly.mjs / try.mjs / speak.mjs    viewpoints, day parts, lip sync on a presenter track
+CDP=... node tools/focus.mjs shots/f [track.json]   guided camera: a presenter track fed as the presenter does, or the tour
+node tools/focus-map.mjs [track.json ...]           which words select which stop; the zoom plan of a track
 node tools/check-avatar.mjs [file.glb]              the avatar contract, without rendering
 ```
 
-Last run (2026-11-22, headless Chromium 153, `ANGLE (AMD, Radeon 8060S, radeonsi, OpenGL ES 3.2)`, 1920×1080, frame-rate limit off,
-machine shared with other jobs at load average 9 to 12):
+Last run (2026-11-23, headless Chromium 153, `ANGLE (AMD, Radeon 8060S, radeonsi, OpenGL ES 3.2)`, 1920×1080, frame-rate limit off,
+load average 3 to 4; the factory figures are taken while the guided tour moves the camera):
 
 | Check | Result |
 |---|---|
-| fps, factory `y26` | high 115, medium 114, low 151 (492 / 489 / 333 draw calls) |
-| fps, LED wall (`bio`) | high 170, medium 191, low 307 |
-| 100 toggles at 60 to 460 ms, chapter changes in between | 0 wrong state; JS heap 19.4 MB after 50, 19.5 MB after 100; 668 geometries and 45 textures at both points |
-| deck never toggled | one extra request (`loader.js`, 7.5 KB); no module, no canvas, no WebGL context in the deck page |
-| requests of a session using the mode | 8, all same-origin; `dist/cinematic.js` 1.80 MB (0.37 MB gzipped) |
-| first request of the mode | script loaded and world built in 0.3 to 0.4 s on a quiet machine (2 to 7 s were seen while other jobs held the CPU), first frame at 0.7 s |
-| every chapter with `→` inside the mode (real key events) | 49 of 49 reached, focus kept, `Esc` restores the deck |
-| `prefers-reduced-motion` | cut, no frame drawn at rest |
+| fps, factory `y26` | high 163, medium 244, low 461 (463 / 591 / 240 draw calls at the moment of the reading). Same run on the build before the guided camera: 171 / 272 / 500 |
+| fps, LED wall (`bio`) | high 240, medium 386, low 603 (before: 241 / 386 / 592) |
+| 100 toggles at 60 to 460 ms, chapter changes in between | 0 wrong state; JS heap 18.7 MB after 50, 18.9 MB after 100; 275 geometries and 43 textures at both points |
+| deck never toggled | one extra request (`loader.js`, 7.6 KB); no module, no canvas, no WebGL context in the deck page |
+| requests of a session using the mode | 10, all same-origin; `dist/cinematic.js` 1.87 MB (0.39 MB gzipped) |
+| first request of the mode | script loaded and world built in 0.2 s, first frame at 0.4 s |
+| every chapter with `→` inside the mode (real key events) | 52 of 52 reached, same chapter in the deck and in the mode, `Esc` restores the deck (the six chapters where the tool takes a shot report the focus outside the mode's layer just after the shot; the same six did before this change) |
+| guided camera, narration (`tools/focus.mjs` with the `usine.y26` tracks, FR and EN) | camera on the stop the sentence names, panel in the language of the deck, folded when a movement key is pressed |
+| guided camera, no narration | tour through the 11 stops of `y26` in the slide's order; `y22`, `y25`, `y27`: 5 stops each |
+| `prefers-reduced-motion` | cut, no frame drawn at rest, no tour by itself; with narration the camera cuts to the stop and the panel is shown at once |
 | context loss | deck restored, message shown, next request works |
-| software renderer (SwiftShader, Chrome 9333) | message shown, deck unaffected |
-| `file://` with the hardened CSP meta | bridge: shortcut works from inside a slide; without bridge: three corner clicks work, shortcut works once the mode is on |
-| console | no error, no WebGL warning in the runs above |
+| software renderer, `file://` with the hardened CSP meta | not run again (results of 2026-11-22: message shown and deck unaffected; bridge and corner clicks work) |
+| console | no error, no WebGL warning in the runs above (the context-loss check logs three.js's own "WEBGL_lose_context extension not supported" warning) |
 
 Screenshots in `shots/`.
 
@@ -139,6 +172,7 @@ src/30-env.js        quay, river, city, bridge, silos, containers, crane, barge,
 src/40-factory.js    one builder per part id of the slide (building, stations, robots, people, 2027 cell)
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
 src/60-stage.js      the LED wall showing the live slide (CSS matrix3d behind a transparent window), labels
+src/70-focus.js      guided camera: which stop a sentence is about, the plan of a chapter, the panel
 src/80-main.js       controller: transition, cameras, chapters, quality, input, lifecycle
 tools/               build, layout extraction, placeholder avatar, demo, checks
 vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence

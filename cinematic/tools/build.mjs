@@ -1,8 +1,10 @@
 // Builds dist/cinematic.js: one classic script (works on https and on file://, where module scripts are refused).
 // No dependency: three.js r170, GLTFLoader and BufferGeometryUtils are wrapped as they are (vendor/), the
 // sources of src/ are concatenated in name order inside one closure, the factory layout and the placeholder
-// avatar are inlined.   node cinematic/tools/build.mjs
-import fs from 'node:fs'; import path from 'node:path';
+// avatar are inlined. The layout is read again from the factory slide at every build (tools/extract-layout.mjs), so
+// the mode cannot be built from a layout older than the slide; LAYOUT=keep builds from data/usine-layout.json as it is.
+// node cinematic/tools/build.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { extractLayout } from './extract-layout.mjs';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const rd = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
@@ -19,6 +21,7 @@ if (/^(import|export)\b/m.test(bgu)) throw new Error('BufferGeometryUtils: modul
 let gltf = unImport(unImport(rd('vendor/GLTFLoader.js'), 'three', 'THREE'), '../utils/BufferGeometryUtils.js', 'BGU').replace(/export\s*\{\s*GLTFLoader\s*\};?/, 'return GLTFLoader;');
 if (/^(import|export)\b/m.test(gltf)) throw new Error('GLTFLoader: module syntax left');
 
+if (process.env.LAYOUT !== 'keep') { const next = JSON.stringify(extractLayout()), file = path.join(root, 'data/usine-layout.json'); if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== next) { fs.writeFileSync(file, next); console.log('data/usine-layout.json refreshed from slides/usine/src'); } }
 const srcs = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
 const glb = path.join(root, 'assets/avatar-placeholder.glb');
 const banned = new RegExp('honn' + '[eê]t', 'i');

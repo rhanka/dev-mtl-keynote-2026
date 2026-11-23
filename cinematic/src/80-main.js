@@ -1,7 +1,7 @@
 // "Mode cinématique": controller. One instance per page, created by loader.js on the first request.
 const STR = {
-  fr: { help: 'ZQSD / WASD se déplacer · glisser : orbite · molette : distance · F vol libre · T visite · H heure · Échap retour', tag: 'mode cinématique', synth: 'avatar de synthèse', fly: 'vol libre', tour: 'visite', lost: 'Mode cinématique interrompu (contexte graphique perdu).', slow: 'Mode cinématique indisponible sur cette machine (GPU insuffisant).', golden: 'heure dorée', blue: 'heure bleue', night: 'nuit' },
-  en: { help: 'WASD move · drag: orbit · wheel: distance · F free flight · T tour · H time of day · Esc back', tag: 'cinematic mode', synth: 'synthetic avatar', fly: 'free flight', tour: 'tour', lost: 'Cinematic mode interrupted (graphics context lost).', slow: 'Cinematic mode is not available on this machine (not enough GPU).', golden: 'golden hour', blue: 'blue hour', night: 'night' }
+  fr: { help: 'ZQSD / WASD se déplacer · glisser : orbite · molette : distance · F vol libre · T visite · H heure · Échap retour', tag: 'mode cinématique', synth: 'avatar de synthèse', fly: 'vol libre', tour: 'visite guidée', narration: 'suit le discours', lost: 'Mode cinématique interrompu (contexte graphique perdu).', slow: 'Mode cinématique indisponible sur cette machine (GPU insuffisant).', golden: 'heure dorée', blue: 'heure bleue', night: 'nuit' },
+  en: { help: 'WASD move · drag: orbit · wheel: distance · F free flight · T tour · H time of day · Esc back', tag: 'cinematic mode', synth: 'synthetic avatar', fly: 'free flight', tour: 'guided tour', narration: 'follows the talk', lost: 'Cinematic mode interrupted (graphics context lost).', slow: 'Cinematic mode is not available on this machine (not enough GPU).', golden: 'golden hour', blue: 'blue hour', night: 'night' }
 };
 const CSS = `
 .cine-root{position:fixed;inset:0;z-index:3;display:none;outline:none;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;font-family:${FONT}}
@@ -57,7 +57,7 @@ function createCinematic(opts) {
   const hallLights = [[-4, 21, 6], [28, 21, 0], [52, 21, 6]].map((p) => { const l = new THREE.PointLight(0xffd6a6, 0, 110, 1.7); l.position.set(p[0], p[1], p[2]); scene.add(l); return l; });
   const hemi = new THREE.HemisphereLight(0xffffff, 0x555555, 0.0); scene.add(hemi);
   const avatar = makeAvatar(function () { dirty = true; }, opts.avatar || null); scene.add(avatar.root);
-  const labels = makeLabels(root); root.appendChild(hud); root.appendChild(stats);
+  const labels = makeLabels(root), focus = makeFocus(root, reduced); root.appendChild(hud); root.appendChild(stats);
 
   // ---------- factory parts driven by the slide's own layout ----------
   const parts = {}; let viewParts = null, signText = '';
@@ -72,7 +72,7 @@ function createCinematic(opts) {
     });
     Object.keys(parts).forEach(function (pid) { if (!v.parts[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
     const sign = v.labels.filter((l) => l.cls === 'sign')[0] || { text: LAYOUT.views.y26.labels[0].text }; C.signLabel = sign.text; drawSign();
-    labels.set(v.labels, function (pid) { return parts[pid] ? parts[pid].obj : null; });
+    labels.set(v.labels, function (pid) { return parts[pid] ? parts[pid].obj : null; }); focus.setView(id);
   }
   function drawSign() { const t = C.signLabel ? (C.signLabel[C.lang] || C.signLabel.fr) : ''; if (t !== signText && kit.texts.sign) { signText = t; kit.texts.sign.set(t); } }
   function stepParts(dt, t) {
@@ -105,7 +105,7 @@ function createCinematic(opts) {
 
   // ---------- camera ----------
   const U = { pos: V3(0, 10, 40), target: V3(0, 6, 0), fov: 40 }, S0 = { pos: V3(0, 200, 400), target: V3(0, 0, 0), fov: 14 };
-  const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), tour: 0, tourT: 0, idle: 0 };
+  const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
   const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
   function preset() { return C.mode === 'stage' ? PRESETS.stage : (C.view === 'y27' ? PRESETS.y27 : PRESETS.factory); }
@@ -116,10 +116,12 @@ function createCinematic(opts) {
     else { const c = (LAYOUT.views[C.view] || LAYOUT.views.y26).cam, dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
     out.fov = 2 * Math.atan(Math.tan(out.fov * DEG / 2) * k) / DEG;
   }
-  const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35], [-13.5, -0.5, 3.5, 17], [10.5, 17, -22.6, -17.5], [44.5, 47.5, 13.5, 16.5], [6.5, 17.5, 16, 18.5], [100, 122, 44, 156]];
+  const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35], [100, 122, 44, 156]];
+  const FOOT = { table: [-7, 7, -9, 5.5], rack: [-3.2, 3.2, -2.7, 2.7], meter: [-1.6, 1.6, -1.6, 1.6], nhi: [-5.6, 5.6, -1.3, 1.3] };   // furniture the slide moves from one view (or variant) to the next: around where it stands now
   function blocked(x, z) {
     if (x < -240 || x > 118 || z < -300 || z > 300) return true;
-    for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return C.mode === 'factory' || i === 9; }
+    for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return C.mode === 'factory' || i === 5; }
+    if (C.mode === 'factory') for (const k in FOOT) { const p = parts[k]; if (!p || p.o < 0.5) continue; const f = FOOT[k], c = p.obj.position, s = p.s[0]; if (x > c.x + f[0] * s - 1 && x < c.x + f[1] * s + 1 && z > c.z + f[2] * s - 1 && z < c.z + f[3] * s + 1) return true; }
     if (C.mode === 'factory' && parts.conveyor && parts.conveyor.o > 0.5) { const c = parts.conveyor.obj.position, s = parts.conveyor.s[0], dx = (x - c.x) / (23.6 * s), dz = (z - c.z) / (11.6 * s); if (dx * dx + dz * dz < 1) return true; }
     return false;
   }
@@ -129,14 +131,6 @@ function createCinematic(opts) {
     if (cam.mode === 'fly') {
       const sp = (run ? 90 : 34) * dt, uy = (keys.KeyE ? 1 : 0) - (keys.KeyC ? 1 : 0); cam.flyPos.addScaledVector(L, fz * sp).addScaledVector(Rt, fx * sp); cam.flyPos.y = clamp(cam.flyPos.y + uy * sp, 1.2, 400);
       U.pos.copy(cam.flyPos); U.target.copy(cam.flyPos).addScaledVector(L, 40); U.fov = cam.fov; av.moving = 0; return;
-    }
-    if (cam.mode === 'tour') {
-      const st = labels.items; if (!st.length || C.mode !== 'factory') { cam.mode = 'follow'; hudText(); return; }
-      cam.tourT += dt; if (cam.tourT > 6.5) { cam.tourT = 0; cam.tour = (cam.tour + 1) % st.length; }
-      const it = st[cam.tour % st.length]; tA.set(it.l.at[0], it.l.at[1], it.l.at[2]); it.o.localToWorld(tA);
-      tB.set(26, 9, 44).sub(tA).setY(0).normalize(); tC.copy(tA).addScaledVector(tB, 30); tC.y = Math.max(7, tA.y + 4); tC.x += Math.sin(t * 0.25) * (reduced ? 0 : 2.5);
-      const k = reduced ? 1 : 1 - Math.exp(-1.6 * dt); U.pos.lerp(tC, k); U.target.lerp(tA, k); U.fov = cam.fov; av.moving = 0;
-      avatar.look.copy(tA).sub(avatar.root.position); return;
     }
     // third person: the avatar moves relative to where the camera looks
     const mv = Math.hypot(fx, fz);
@@ -151,8 +145,30 @@ function createCinematic(opts) {
     const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
     const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
     tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist); if (tB.y < 1.4) tB.y = 1.4;
-    const k = reduced ? 1 : 1 - Math.exp(-7 * dt); U.pos.lerp(tB, k); U.target.lerp(tA, k); U.fov = cam.fov;
+    if (stopI >= 0 && focusPose(stopI)) { // guided: ease to the stop (a cut under reduced motion), the avatar looks at it
+      const k = reduced ? 1 : 1 - Math.exp(-3.3 * dt); U.pos.lerp(FP.pos, k); U.target.lerp(FP.target, k); U.fov = lerp(U.fov, FP.fov, k); cam.back = 1.4;
+      FP.arrived = U.pos.distanceTo(FP.pos) < 0.05 * FP.dist + 0.4; avatar.look.copy(FP.target).sub(avatar.root.position); return;
+    }
+    FP.ok = false; if (cam.back > 0) cam.back -= dt;
+    const k = reduced ? 1 : 1 - Math.exp(-(cam.back > 0 ? 2.8 : 7) * dt); U.pos.lerp(tB, k); U.target.lerp(tA, k); U.fov = lerp(U.fov, cam.fov, k);
     avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8);
+  }
+  // ---------- guided camera: where to stand to look at a stop of the view (src/70-focus.js decides which stop) ----------
+  let stopI = -1; const FP = { pos: V3(0, 0, 0), target: V3(0, 0, 0), anchor: V3(0, 0, 0), c: V3(0, 0, 0), r: 8, fov: 36, dist: 30, thin: 0, ok: false, arrived: false, obj: null, at: null }, fbox = new THREE.Box3(), fsz = V3(0, 0, 0);
+  function focusPose(i) {
+    const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj;
+    if (FP.obj !== o || FP.at !== st) { // the part's own size and centre, kept in its own space: it may ride the belt
+      o.updateMatrixWorld(true); fbox.setFromObject(o); if (fbox.isEmpty()) return false; fbox.getCenter(FP.c); fbox.getSize(fsz); FP.r = clamp(fsz.length() / 2, 4.5, 30); FP.thin = fsz.x * 2.2 < fsz.z ? 1 : fsz.z * 2.2 < fsz.x ? 2 : 0; o.worldToLocal(FP.c); FP.obj = o; FP.at = st; FP.arrived = false;
+    }
+    o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); o.localToWorld(FP.anchor); tC.copy(FP.c); o.localToWorld(tC);
+    // from the open front of the hall, a little towards its middle; a flat thing (a board, a gantry) is looked at face on,
+    // from the side nearer to that front; higher for large things, and from above for what floats over the roof
+    const px = C.view === 'y27' ? 6 : 26, pz = C.view === 'y27' ? 64 : 46; let dx = px - tC.x, dz = pz - tC.z; const l = Math.hypot(dx, dz); if (l < 10) { dx = 0; dz = 1; } else { dx = dx / l * 0.6; dz = dz / l * 0.6 + 0.4; }
+    if (FP.thin === 1) { dx = dx * 0.25 + (px - tC.x < -6 ? -1 : 1); dz *= 0.25; } else if (FP.thin === 2) { dz = dz * 0.25 + (pz - tC.z < -6 ? -1 : 1); dx *= 0.25; }
+    const n = Math.hypot(dx, dz), el = (tC.y > 28 ? 31 : clamp(8 + FP.r * 0.7, 11, 24)) * DEG, d = clamp(FP.r * 2.6 + 10, 20, 86); dx /= n; dz /= n;
+    FP.pos.set(tC.x + dx * Math.cos(el) * d, Math.max(3.2, tC.y + Math.sin(el) * d), tC.z + dz * Math.cos(el) * d);
+    const sh = Math.min(d * 0.17, FP.r * 0.5 + 3); FP.target.set(tC.x + dz * sh, tC.y, tC.z - dx * sh);   // the stop sits left of the middle: the panel unfolds on its right
+    FP.dist = d; FP.ok = true; return true;
   }
   const oS = V3(0, 0, 0), oU = V3(0, 0, 0), qS = new THREE.Quaternion(), qU = new THREE.Quaternion(), zAx = V3(0, 0, 1);
   function blendCam(k, W, H) {
@@ -173,7 +189,7 @@ function createCinematic(opts) {
     if (m === 'factory') setFactoryView(C.view, instant || changed); else if (!Object.keys(parts).length) setFactoryView('y26', true);
     if (changed || instant) applyPreset();
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : preset().day, instant && C.tx === 0);
-    if (m === 'stage') labels.set([], () => null);
+    if (m === 'stage') { labels.set([], () => null); focus.setView(null); }
   }
   C.setChapter = function (slide, view) {
     if (slide === C.slide && view === C.view) return; const before = C.mode; C.slide = slide; C.view = view;
@@ -182,15 +198,15 @@ function createCinematic(opts) {
     if (hard && !reduced) { pendingMode = true; if (dip === 0) dip = 0.001; } else applyChapter(false);
     kick();
   };
-  C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); drawSign(); hudText(); kick(); };
-  function hudText() { const s = STR[C.lang]; hud.innerHTML = '<b>' + s.tag + '</b> · ' + s[dayName] + (cam.mode !== 'follow' ? ' · ' + s[cam.mode] : '') + ' · ' + s.synth + '<br><span class="cine-help">' + s.help + '</span>'; }
+  C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); focus.setLang(l); drawSign(); hudText(); kick(); };
+  function hudText() { const s = STR[C.lang]; hud.innerHTML = '<b>' + s.tag + '</b> · ' + s[dayName] + (cam.mode !== 'follow' ? ' · ' + s[cam.mode] : focus.src ? ' · ' + s[focus.src] : '') + ' · ' + s.synth + '<br><span class="cine-help">' + s.help + '</span>'; }
   let helpT = 0; function showHelp() { hud.classList.add('is-help'); clearTimeout(helpT); helpT = setTimeout(function () { hud.classList.remove('is-help'); }, 6000); }
 
   // ---------- size, quality ----------
   let W = 2, H = 2;
   function resize() { W = Math.max(2, root.clientWidth || window.innerWidth); H = Math.max(2, root.clientHeight || window.innerHeight); renderer.setSize(W, H, false); post.resize(W, H, QUALITY[C.quality]); dirty = true; }
-  C.setQuality = function (q) { if (!QUALITY[q]) return; C.quality = q; const s = QUALITY[q].shadow; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } resize(); fpsWin = []; };
-  key.shadow.mapSize.set(QUALITY[C.quality].shadow, QUALITY[C.quality].shadow);
+  C.setQuality = function (q) { if (!QUALITY[q]) return; C.quality = q; const s = QUALITY[q].shadow; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } root.classList.toggle('cine-q-low', q === 'low'); resize(); fpsWin = []; };
+  key.shadow.mapSize.set(QUALITY[C.quality].shadow, QUALITY[C.quality].shadow); root.classList.toggle('cine-q-low', C.quality === 'low');
 
   // ---------- loop ----------
   let raf = 0, last = 0, time = 0, dirty = true, fps = 60, fpsWin = [], slowWins = 0, frames = 0, statsOn = false, disposeT = 0;
@@ -207,6 +223,9 @@ function createCinematic(opts) {
     applyDay(dt); ATM.uTime.value = time;
     stepParts(dt, time); for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     if (kit.hall) kit.hall.visible = ink < 0.5;
+    // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
+    const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !pendingMode && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
@@ -215,8 +234,9 @@ function createCinematic(opts) {
     const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
     // the slide under an opaque factory picture does not need to draw
     const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
-    labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, cam.mode === 'tour' ? 3 : 7, avatar.root.position);
-    post.ink = ink; post.focus = cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : cam.mode === 'tour' ? camera.position.distanceTo(U.target) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? 1 : 0.55) * camK;
+    labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, stopI >= 0 ? 0 : 7, avatar.root.position);
+    if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8; } focus.draw(W, H, sx, sy, vis, FP.ok && FP.arrived); }
+    post.ink = ink; post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? 1 : 0.55) * camK;
     renderer.info.reset();
     post.render(scene, camera, env.hideInMirror.concat(kit.mirrorHide), { expo: day.expo * dipK, fade: fade, tint: day.tint, rays: 0.3 * (1 - ink), still: reduced, refl: ink < 0.9 });
     // frame rate watch: step the quality down, never up; give up below the lowest level
@@ -226,7 +246,7 @@ function createCinematic(opts) {
     }
     if (statsOn) stats.textContent = fps.toFixed(0) + ' fps · ' + C.quality + ' · ' + post.w + '×' + post.h + '\n' + renderer.info.render.calls + ' calls · ' + (renderer.info.render.triangles / 1000).toFixed(0) + 'k tris\n' + gpu.slice(0, 70) + '\n' + C.mode + ' ' + (C.slide || '') + '/' + (C.view || '') + ' ' + dayName;
     dirty = false;
-    const moving = C.dir || dip > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow';
+    const moving = C.dir || dip > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
     if (C.dir > 0 && C.tx === 0) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
   }
   function partsBusy() { for (const k in parts) { const p = parts[k]; if (p.to && Math.abs(p.o - p.to.o) > 0.004) return true; } return false; }
@@ -238,10 +258,10 @@ function createCinematic(opts) {
   C.toast = toast;
   C.enter = function () {
     if (C.dead || C.lost) return false; clearTimeout(disposeT);
-    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); C.mode = null; root.style.display = 'block'; resize(); applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
     C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
   };
-  C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } kick(); if (opts.onChange) opts.onChange(false); };
+  C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
   C.toggle = function () { if (C.active) C.exit(); else C.enter(); return C.active; };
   function hide() {
     C.tx = 0; C.dir = 0; root.style.display = 'none'; stage.restoreStyle(); if (slidePaused && opts.send) { slidePaused = false; opts.send('resume'); }
@@ -254,24 +274,24 @@ function createCinematic(opts) {
   function onKey(e) {
     if (C.tx === 0) return; const down = e.type === 'keydown';
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^Key[WASDEC]$|^Shift/.test(e.code)) { keys[e.code] = down; if (down) { if (cam.mode === 'tour') { cam.mode = 'follow'; hudText(); } kick(); } e.stopPropagation(); if (/^Key/.test(e.code)) e.preventDefault(); return; }
+    if (/^Key[WASDEC]$|^Shift/.test(e.code)) { keys[e.code] = down; if (down) { if (/^Key/.test(e.code)) focus.interrupt(); kick(); } e.stopPropagation(); if (/^Key/.test(e.code)) e.preventDefault(); return; }
     if (!down || e.repeat) return; let used = true;
     if (e.code === 'Escape') { const pn = document.getElementById('panel'); if (pn && !pn.hidden) return; C.exit(); }
-    else if (e.code === 'KeyF') { if (cam.mode === 'fly') cam.mode = 'follow'; else { cam.mode = 'fly'; cam.flyPos.copy(camera.position); } hudText(); }
-    else if (e.code === 'KeyT') { cam.mode = cam.mode === 'tour' ? 'follow' : 'tour'; cam.tour = 0; cam.tourT = 0; hudText(); }
+    else if (e.code === 'KeyF') { if (cam.mode === 'fly') cam.mode = 'follow'; else { cam.mode = 'fly'; cam.flyPos.copy(camera.position); if (stopI >= 0) { cam.heading = Math.atan2(U.target.x - U.pos.x, U.target.z - U.pos.z); cam.pitch = Math.atan2(U.pos.y - U.target.y, Math.hypot(U.target.x - U.pos.x, U.target.z - U.pos.z)); } } focus.interrupt(); hudText(); }
+    else if (e.code === 'KeyT') { if (cam.mode !== 'follow') cam.mode = 'follow'; focus.toggleTour(); hudText(); }
     else if (e.code === 'KeyH') { const o = ['golden', 'blue', 'night']; dayOverride = o[(o.indexOf(dayName) + 1) % 3]; setDay(dayOverride); hudText(); }
     else if (e.code === 'KeyQ') { const o = ['high', 'medium', 'low']; opts.fixedQuality = true; C.setQuality(o[(o.indexOf(C.quality) + 1) % 3]); }
     else if (e.code === 'KeyP') { statsOn = !statsOn; stats.style.display = statsOn ? 'block' : 'none'; }
-    else if (e.code === 'KeyR') { applyPreset(); }
+    else if (e.code === 'KeyR') { applyPreset(); focus.interrupt(); }
     else if (e.key === '?' || e.code === 'F1') showHelp();
     else used = false;
     if (used) { e.preventDefault(); e.stopPropagation(); kick(); dirty = true; }
   }
   let drag = null;
-  function onDown(e) { if (C.tx < 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); }
-  function onMove(e) { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.heading -= dx * 0.0042; cam.pitch = clamp(cam.pitch + dy * 0.0035, cam.mode === 'fly' ? -1.3 : -0.5, 1.3); cam.idle = 0; if (cam.mode === 'tour') { cam.mode = 'follow'; hudText(); } dirty = true; kick(); }
+  function onDown(e) { if (C.tx < 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); focus.interrupt(); kick(); }
+  function onMove(e) { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.heading -= dx * 0.0042; cam.pitch = clamp(cam.pitch + dy * 0.0035, cam.mode === 'fly' ? -1.3 : -0.5, 1.3); cam.idle = 0; dirty = true; kick(); }
   function onUp() { drag = null; root.classList.remove('is-drag'); }
-  function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; dirty = true; kick(); }
+  function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; focus.interrupt(); dirty = true; kick(); }
   function onLost(e) { e.preventDefault(); C.lost = true; cancelAnimationFrame(raf); raf = 0; C.active = false; hide(); toast(STR[C.lang].lost); if (opts.onChange) opts.onChange(false); setTimeout(function () { if (opts.onRelease) opts.onRelease(); else C.destroy(); }, 0); } // a fresh instance (new context) is built at the next request
   function onVis() { if (document.visibilityState === 'visible' && C.tx > 0) kick(); }
   root.addEventListener('keydown', onKey); root.addEventListener('keyup', onKey); root.addEventListener('pointerdown', onDown); root.addEventListener('pointermove', onMove); root.addEventListener('pointerup', onUp); root.addEventListener('pointercancel', onUp);
@@ -279,15 +299,16 @@ function createCinematic(opts) {
   canvas.addEventListener('webglcontextlost', onLost); window.addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
 
   // ---------- presenter clock (docs/avatar-contract.md) ----------
-  C.presenter = function (m) { if (!m) return; if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
+  let heard = 0;   // when the presenter last spoke to the mode: its clock drives the lips and the guided camera
+  C.presenter = function (m) { if (!m) return; heard = performance.now(); if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
-  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: cam.mode, avatar: avatar.info, mapped: stage.shown, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
-  C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
+  C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
   C.destroy = function () {
     if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
     window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis);
-    labels.dispose(); disposeTree(scene); disposeTree(envScene); if (envRT) envRT.dispose(); pmrem.dispose(); post.dispose(); for (const k in SURF) { const s = SURF[k]; s.map.dispose(); s.normalMap.dispose(); s.roughnessMap.dispose(); delete SURF[k]; }
+    labels.dispose(); focus.dispose(); disposeTree(scene); disposeTree(envScene); if (envRT) envRT.dispose(); pmrem.dispose(); post.dispose(); for (const k in SURF) { const s = SURF[k]; s.map.dispose(); s.normalMap.dispose(); s.roughnessMap.dispose(); delete SURF[k]; }
     renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* ignore */ } root.remove();
   };
   resize(); applyDay(0);
