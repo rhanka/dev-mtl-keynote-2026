@@ -3,163 +3,187 @@ WEBVTT
 NOTE usine/y26
 
 1
-00:00:00.000 --> 00:00:07.200 line:88% align:center
+00:00:00.000 --> 00:00:06.440 line:88% align:center
 And now, 2026. We will spend a little
 time here, because this is where we are.
 
 2
-00:00:07.280 --> 00:00:08.553 line:88% align:center
+00:00:06.520 --> 00:00:07.805 line:88% align:center
 The principle fits in one sentence:
 
 3
-00:00:08.553 --> 00:00:09.753 line:88% align:center
+00:00:07.805 --> 00:00:09.016 line:88% align:center
 humans set the intent and govern,
 
 4
-00:00:09.753 --> 00:00:10.480 line:88% align:center
+00:00:09.016 --> 00:00:09.750 line:88% align:center
 agents run the loop.
 
 5
-00:00:10.560 --> 00:00:14.960 line:88% align:center
+00:00:09.840 --> 00:00:13.280 line:88% align:center
 Look on the left: what
 comes in is intent, specs.
 
 6
-00:00:15.040 --> 00:00:18.200 line:88% align:center
+00:00:13.360 --> 00:00:17.400 line:88% align:center
+At the entrance, a guard post: cyber
+checks everything that comes through.
+
+7
+00:00:17.480 --> 00:00:21.040 line:88% align:center
 In the centre, the production loop:
 agents write, test, review, start again.
 
-7
-00:00:18.280 --> 00:00:20.280 line:88% align:center
+8
+00:00:21.120 --> 00:00:23.800 line:88% align:center
 What keeps them on the line? The harness.
 
-8
-00:00:20.360 --> 00:00:21.840 line:88% align:center
+9
+00:00:23.880 --> 00:00:27.040 line:88% align:center
 The harness, to me, is the
 assembly manual of the factory.
 
-9
-00:00:21.920 --> 00:00:25.360 line:88% align:center
+10
+00:00:27.120 --> 00:00:29.659 line:88% align:center
 For each agent: its
 tools, its permissions,
 
-10
-00:00:25.360 --> 00:00:29.440 line:88% align:center
+11
+00:00:29.659 --> 00:00:32.670 line:88% align:center
 its steps, its budget, and
 the moment it must stop.
 
-11
-00:00:29.520 --> 00:00:32.800 line:88% align:center
+12
+00:00:32.800 --> 00:00:36.030 line:88% align:center
 And around it, everything we did
 not talk about two years ago.
 
-12
-00:00:32.880 --> 00:00:38.360 line:88% align:center
+13
+00:00:36.110 --> 00:00:41.240 line:88% align:center
 An MCP gateway: a controlled door
 between the agents and their tools.
 
-13
-00:00:38.440 --> 00:00:41.720 line:88% align:center
+14
+00:00:41.320 --> 00:00:43.160 line:88% align:center
 Non-human identities: one badge per
 agent, which can be taken away.
 
-14
-00:00:41.800 --> 00:00:43.120 line:88% align:center
+15
+00:00:43.240 --> 00:00:45.480 line:88% align:center
 GraphRAG: the memory of the
 factory, up on the wall.
 
-15
-00:00:43.200 --> 00:00:46.144 line:88% align:center
+16
+00:00:45.560 --> 00:00:48.443 line:88% align:center
 Agent evaluation: a test
 gantry on the line,
 
-16
-00:00:46.144 --> 00:00:49.490 line:88% align:center
+17
+00:00:48.443 --> 00:00:51.720 line:88% align:center
 because an agent that seems
 to work is not enough.
 
-17
-00:00:49.570 --> 00:00:52.560 line:88% align:center
+18
+00:00:51.800 --> 00:00:55.120 line:88% align:center
 And FinOps, because the token
 has become a raw material.
 
-18
-00:00:52.640 --> 00:00:56.040 line:88% align:center
+19
+00:00:55.200 --> 00:00:58.480 line:88% align:center
+At the exit, the ramp: continuous
+integration and deployment.
+
+20
+00:00:58.560 --> 00:01:01.750 line:88% align:center
+There, tests explode: agents write
+far more of them than we do.
+
+21
+00:01:01.840 --> 00:01:04.320 line:88% align:center
+And at the end, production.
+
+22
+00:01:04.400 --> 00:01:10.230 line:88% align:center
+There, vulnerabilities explode: more than
+two a week for a system in production.
+
+23
+00:01:10.400 --> 00:01:14.230 line:88% align:center
 None of these undertakings belongs
 to the historical AI track.
 
-19
-00:00:56.120 --> 00:00:58.699 line:88% align:center
+24
+00:01:14.440 --> 00:01:15.143 line:88% align:center
 They belong to those who
 know how to design systems
 
-20
-00:00:58.699 --> 00:01:00.520 line:88% align:center
+25
+00:01:15.143 --> 00:01:15.640 line:88% align:center
 and reason about risk. You, that is.
 
-21
-00:01:00.600 --> 00:01:03.563 line:88% align:center
+26
+00:01:15.760 --> 00:01:19.169 line:88% align:center
 And there, in orange:
 the only accent in the
 
-22
-00:01:03.563 --> 00:01:06.190 line:88% align:center
+27
+00:01:19.169 --> 00:01:22.190 line:88% align:center
 whole drawing, and that is no accident.
 
-23
-00:01:06.400 --> 00:01:09.380 line:88% align:center
+28
+00:01:22.360 --> 00:01:24.190 line:88% align:center
 The human no longer reviews everything.
 The human decides where it counts.
 
-24
-00:01:09.460 --> 00:01:13.600 line:88% align:center
+29
+00:01:24.560 --> 00:01:29.150 line:88% align:center
 I know, the word factory
 can make people wince.
 
-25
-00:01:13.680 --> 00:01:16.851 line:88% align:center
+30
+00:01:29.240 --> 00:01:31.951 line:88% align:center
 I use it in Toyota's
 sense: when something is
 
-26
-00:01:16.851 --> 00:01:19.670 line:88% align:center
+31
+00:01:31.951 --> 00:01:34.360 line:88% align:center
 wrong, the line stops and calls a human.
 
-27
-00:01:20.080 --> 00:01:20.932 line:88% align:center
+32
+00:01:34.440 --> 00:01:35.510 line:88% align:center
 According to GitHub, in September,
 
-28
-00:01:20.932 --> 00:01:22.310 line:88% align:center
+33
+00:01:35.510 --> 00:01:37.240 line:88% align:center
 agents opened more than forty
 percent of pull requests.
 
-29
-00:01:22.390 --> 00:01:26.029 line:88% align:center
+34
+00:01:37.320 --> 00:01:40.449 line:88% align:center
 And according to Gartner,
 seventy-one percent of organizations
 
-30
-00:01:26.029 --> 00:01:28.670 line:88% align:center
+35
+00:01:40.449 --> 00:01:42.720 line:88% align:center
 want to deploy agentic
 systems within a year.
 
-31
-00:01:28.840 --> 00:01:30.190 line:88% align:center
+36
+00:01:42.800 --> 00:01:46.600 line:88% align:center
 Twenty-one percent have
 governance in place.
 
-32
-00:01:30.480 --> 00:01:31.680 line:88% align:center
+37
+00:01:46.680 --> 00:01:47.640 line:88% align:center
 A fifty-point gap. That is our subject.
 
-33
-00:01:31.880 --> 00:01:34.207 line:88% align:center
+38
+00:01:47.720 --> 00:01:49.740 line:88% align:center
 Now, this factory does
 not look the same from
 
-34
-00:01:34.207 --> 00:01:36.430 line:88% align:center
+39
+00:01:49.740 --> 00:01:51.670 line:88% align:center
 one company to the next.
 Four quick visits.
 
