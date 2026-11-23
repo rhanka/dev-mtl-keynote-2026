@@ -30,7 +30,7 @@ Choix de dessin déjà faits, à valider :
   DANS la boucle gauche, la frise 2026 au-dessus, les humains au-dessous. Revenir à l'infini = dézoomer.
 - Orange = l'humain qui décide (tâche « Décider », les deux architectes) et ce qui est à décider (zones, inertie).
 - Deux étapes, montrées des deux côtés à la fois (pastille « Étape 1 / 2 », « Étape 2 / 2 »).
-  Étape 1 (`scen`) : un agent (✦) à chaque poste. A : 5 cols blancs sur 10 et 7 cols bleus sur 10 restent ; les
+  Étape 1 (`scen`) : petite étoile en contour = un agent aux côtés de la personne (postes gardés, A et B) ; étoile cerclée (le pictogramme IA) dans la silhouette en pointillés ; pas de forme pleine en croix, volontairement = poste supprimé, repris par un agent (A seulement). A : 5 cols blancs sur 10 et 7 cols bleus sur 10 restent ; les
   postes supprimés restent dessinés en pointillés clairs, avec le même soin, sans effet comique ; même production
   (4 avions). B : les 20 personnes restent, production doublée à l'écran (8 avions).
   Étape 2 (`robots`) : des robots pilotés par des IA dans LES DEUX scénarios, même dessin et même nombre (6) de
