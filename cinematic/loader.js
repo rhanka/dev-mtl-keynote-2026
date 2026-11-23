@@ -50,7 +50,16 @@
   }
   window.addEventListener('keydown', onKey, true);
   // https: slides are same-origin, the shortcut also works while the focus is inside a slide
-  function hook(f) { var h = function () { try { var w = f.contentWindow; w.addEventListener('keydown', function (e) { if (isKey(e)) { e.preventDefault(); if (!e.repeat) toggle(); } }, true); } catch (e) { /* file://: see slide-bridge.js and the hot corner */ } }; f.addEventListener('load', h); h(); }
+  // Tablets have no keyboard: three quick taps (or clicks) at the same spot, on the slide or in the 3D view, toggle the mode.
+  // Taps on controls (buttons, links, fields, the header) do not count, so clicking « next » three times stays a navigation.
+  var taps = [];
+  function onTap(e) {
+    if (e.button > 0) return; var t = e.target, el = t && t.closest ? t.closest('button,a,input,select,textarea,label,summary,[role=button],[contenteditable],#hd,#bar') : null; if (el) { taps = []; return; }
+    var v = e.view || window, n = (v.performance && v.performance.timeOrigin ? v.performance.timeOrigin + e.timeStamp : Date.now()), x = e.screenX, y = e.screenY; taps = taps.filter(function (p) { return n - p.t < 800 && Math.abs(p.x - x) < 40 && Math.abs(p.y - y) < 40; }); taps.push({ t: n, x: x, y: y });
+    if (taps.length >= 3) { taps = []; toggle(); }
+  }
+  window.addEventListener('pointerup', onTap, true);
+  function hook(f) { var h = function () { try { var w = f.contentWindow; w.addEventListener('pointerup', onTap, true); w.addEventListener('keydown', function (e) { if (isKey(e)) { e.preventDefault(); if (!e.repeat) toggle(); } }, true); } catch (e) { /* file://: see slide-bridge.js and the hot corner */ } }; f.addEventListener('load', h); h(); }
   function scan() { var st = document.querySelector(cfg.stage); if (!st) return; Array.prototype.forEach.call(st.querySelectorAll('iframe'), function (f) { if (!f._cine) { f._cine = 1; hook(f); } }); }
   var st = document.querySelector(cfg.stage); if (st && window.MutationObserver) new MutationObserver(scan).observe(st, { childList: true }); scan();
   // file://: a slide that carries slide-bridge.js forwards the shortcut; the presenter page forwards its clock
