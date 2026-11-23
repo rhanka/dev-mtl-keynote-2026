@@ -61,3 +61,13 @@ l'IA." / "My unit of measure: one year of output before AI."): French, no hesita
 8.6 (limit 15.0); English, no hesitation event (6 candidates), timbre distance 18.6 for a limit of 18.4: the closest clean
 candidate, at the upper edge of the set, to be checked by ear. A first wording ("Mon rythme avant l'IA, c'est mon unité :
 une année de production.") was dropped: 11 French candidates of 11 had a hesitation.
+connaissance/layers regenerated the same day after a text change (the product and its wing as the example: "Et c'est elle
+qui relie le produit, les processus, les applications et les données. Prenez une aile : c'est un article dans le PLM, une
+commande dans l'ERP et un ordre de fabrication dans le MES." / "And it is what ties together the product, the processes,
+the applications, the data. Take a wing: an item in the PLM, a purchase order in the ERP, a work order in the MES.").
+French: 10 candidates of the kept wording, pick with 1 hesitation event (a voiced gap after "ERP", possibly the letter
+name itself), no sustained sound, 16.3 s (221 wpm, faster than the set's 187), timbre distance 8.3 (limit 14.5); the
+transcription writes "le RP" for "l'ERP" (same sound), hence a word mismatch of 0.03. Two earlier French wordings were
+dropped: 16 candidates of 16 ("Prenez une aile : un article…, une commande…, un ordre…") and 16 of 16 ("Prenez une aile.
+Un article dans le PLM. …") had a hesitation event or a sustained sound. English: no hesitation event (2 candidates),
+17.3 s (212 wpm), timbre distance 8.7 (limit 17.1). Both to be checked by ear: nobody listened to them.
