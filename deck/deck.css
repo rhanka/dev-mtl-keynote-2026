@@ -5,6 +5,7 @@
    of the 16:9 box (transform-origin set by deck.js), under the header: a band frees up below and a column at the right. */
 #view{position:absolute;inset:0;z-index:1;transition:scale .35s cubic-bezier(.3,0,.2,1),translate .35s cubic-bezier(.3,0,.2,1)}
 body.pz-play #view{scale:var(--pz-k,.86);translate:0 calc((1 - var(--pz-k,.86))*var(--hd-h,0px))}
+body.cine-wall.pz-play #view{scale:1;translate:0 0} /* cinematic mode: the slide projected on the wall keeps its full size, subtitles are not in the slide's frame */
 /* Paused (deck.js): a click on the stage does nothing; the play button answers. */
 #shield{position:absolute;inset:0;z-index:2}#shield[hidden]{display:none}
 .tp-play.nudge{animation:tp-nudge .5s ease-out}@keyframes tp-nudge{0%{box-shadow:0 0 0 0 rgb(232 116 50/.6)}100%{box-shadow:0 0 0 16px rgb(232 116 50/0)}}

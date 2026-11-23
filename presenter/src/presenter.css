@@ -7,7 +7,7 @@
    overlay : the slide keeps the full window; subtitles and avatar float at the position chosen per chapter. */
 :root{--pz-k:.86;--pz-c:14;--pz-navy:#01055e;--pz-ink:#0b0d32;--pz-orange:#e87432}
 body.pz-s{--pz-c:11}body.pz-m{--pz-c:14}body.pz-l{--pz-c:19}
-#stage{transition:background-color .35s ease}body.pz-play #stage{background-color:var(--pz-ink)}
+#stage{transition:background-color .35s ease}body.pz-play #stage{background-color:var(--pz-ink)}body.cine-wall.pz-play #stage{background-color:transparent}body.cine-wall.pz-frame #pz-subs span,body.cine-wall #pz-subs span{background:#0b0d32eb}
 body.pz-legacy{background:var(--pz-ink)}body.pz-legacy #stage{transition:right .35s ease,bottom .35s ease}
 body.pz-legacy.pz-play #stage{right:calc((1 - var(--pz-k))*100vw);bottom:calc((1 - var(--pz-k))*100vh)}
 

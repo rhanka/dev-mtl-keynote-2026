@@ -45,10 +45,11 @@ function makeStage() {
       else if (on) { el.style.transform = ST.saved.transform; el.style.visibility = 'hidden'; }
       else ST.restoreStyle();
     }
+    if (ok !== ST.shown) document.body.classList.toggle('cine-wall', ok); // the projected slide at full size: no presenter frame margins on the wall (deck.css)
     hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 260 * (0.4 + lamps) * k : 0; ST.shown = ok; return ok;
   };
   ST.restoreStyle = function () { const el = ST.el, s = ST.saved; if (!el || !s) return; el.style.transform = s.transform; el.style.transformOrigin = s.origin; el.style.filter = s.filter; el.style.willChange = s.will; el.style.visibility = s.vis; };
-  ST.release = function () { ST.restoreStyle(); ST.el = null; ST.saved = null; };
+  ST.release = function () { document.body.classList.remove('cine-wall'); ST.shown = false; ST.restoreStyle(); ST.el = null; ST.saved = null; };
   // Where a camera must stand for the wall to fill the 16:9 stage exactly (the starting frame of the transition).
   ST.fillCam = function (fovDeg) { const dist = (h / 2) / Math.tan(fovDeg * DEG / 2); return { pos: V3(cx, cy, z + dist), target: V3(cx, cy, z), fov: fovDeg }; };
   return ST;
