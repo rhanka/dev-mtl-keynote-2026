@@ -12,7 +12,7 @@ on stage:
 
 | # | id | Duration | Idea |
 |---|---|---|---|
-| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; one row of commit boxes per year 2017–2025 and per month of 2026 piles on top |
+| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; symbolic stacks of commit boxes, as wide as the crates, pile on top (2017–2021, 2022–2024, then 2025–2026) |
 | 2 | `walk` | 75 s | he walks from period to period pulling a cart; the stack rides on the cart |
 | 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; one column per year 2017–2025, then one per month of 2026 |
 
@@ -84,12 +84,19 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
   Only a file he has the rights to: the talk is recorded for YouTube.
 - **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
   contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
-  The slide shows every year 2017–2025 from `contrib.json` and 2026 by month from `data/raw/commits.json` (git);
-  the two sources are never summed. One box = `commitsPerBox` commits, `boxesPerRow` boxes per row (`data/story.json`; the ledger uses
-  `ledgerCommitsPerBox`); a year or a month of 2026 is a bracketed block of rows, the last box of a block is
-  partial and the exact value is written beside it. `GOOD` in `tools/build.mjs` lists the years behind the phrase
+  Tower and road show symbolic stacks, without any number: one box = `commitsPerBox` commits everywhere (200), a stack
+  holds round(commits / 200) boxes and fills rows of `boxesPerRow` boxes (per staging in `data/story.json`), as wide as
+  the crates. Three stacks: 2017–2021 as one stack on the 2016 crate (49 boxes), 2022–2024 as one stack on the 2022
+  crate (15 boxes), both without intermediate dates; 2025 then 2026 as one continuous stack on the 2025 crate (18 + 186
+  boxes), fed month by month at a constant time per month, so the boxes fall faster and faster. Marks beside it:
+  "2026" where its first box lands, then the month names (no package count, no commit count). Years before 2026 come
+  from `contrib.json` (GitHub), the months of 2026 from `data/raw/commits.json` (git); the two sources are rounded
+  separately, never summed. The ledger keeps its exact columns and values (`ledgerCommitsPerBox`, one column per year
+  and per month of 2026, "+N" packages). `GOOD` in `tools/build.mjs` lists the years behind the phrase
   "about 3,000 commits a year" (`v25.code` in `data/terms.json`); their mean is shown next to it.
-- **Open-source publication tags** (name only, no count): the `pub.*` terms and `o.pubs` in `src/scenes.js`.
+- **Open-source project tags** (name only, no count, all the same size, smaller than a crate): the `pub.*` terms and
+  `o.pubs` in `src/scenes.js`: Transcriber (2002), matchID, HistoVec, Judilibre (2016), Sentropic, Engram, h2a, Canevas
+  (the design system) on the 2025 crate.
 
 ## Status of what is shown
 
