@@ -1,0 +1,30 @@
+{
+  "_about": "Texts of the opening slide. Event wording (date, place, venue, address, tagline, track naming) is copied from the dev-mtl.ca bundle read on 2026-11-22 (main-CfcTSZyi.js). The keynote title, name, role and question come from data/speakers-2026.json at build time; counts are computed there too.",
+  "source": "https://dev-mtl.ca/",
+  "expectTitle": "Du code à la décision : les développeurs, éclaireurs de l'IA ?",
+  "views": ["conf", "titre", "qui"],
+  "terms": {
+    "view.conf": { "fr": "La conférence", "en": "The conference" },
+    "view.titre": { "fr": "Le titre", "en": "The title" },
+    "view.qui": { "fr": "Qui je suis", "en": "Who I am" },
+    "conf.welcome": { "fr": "Bienvenue à", "en": "Welcome to" },
+    "conf.date": { "fr": "27 novembre 2026 — Montréal", "en": "November 27, 2026 — Montreal" },
+    "conf.venue": { "fr": "Centre de Conférence de l'Université Concordia", "en": "Concordia University Conference Centre" },
+    "conf.address": { "fr": "1450, rue Guy", "en": "1450 Guy St." },
+    "conf.tagline": { "fr": "Le lieu où se rencontrent toutes les communautés tech de Montréal", "en": "The place where all Montreal meetups come together" },
+    "conf.talks": { "fr": "conférences", "en": "talks" },
+    "conf.speakers": { "fr": "conférenciers", "en": "speakers" },
+    "conf.tracks": { "fr": "tracks", "en": "tracks" },
+    "conf.track": { "fr": "Track", "en": "Track" },
+    "titre.kicker": { "fr": "Keynote", "en": "Keynote" },
+    "titre.when": { "fr": "27 novembre 2026 · 8 h 30", "en": "November 27, 2026 · 8:30 AM" },
+    "titre.question": { "fr": "Une question pour la journée", "en": "A question for the day" },
+    "titre.source": { "fr": "Résumé publié sur dev-mtl.ca", "en": "Abstract published in French on dev-mtl.ca" },
+    "qui.title": { "fr": "Qui je suis", "en": "Who I am" },
+    "ui.hint": { "fr": "→ suite · ← retour · L langue", "en": "→ next · ← back · L language" },
+    "ui.nocanvas": { "fr": "Affichage simplifié (canvas indisponible)", "en": "Simplified display (canvas unavailable)" },
+    "aria.conf": { "fr": "La conférence /dev/mtl 2026 : date, lieu, et les visages de la journée sur trois tracks.", "en": "The /dev/mtl 2026 conference: date, place, and the faces of the day on three tracks." },
+    "aria.titre": { "fr": "Le titre de la keynote, le conférencier et la question pour la journée.", "en": "The keynote title, the speaker and the question for the day." },
+    "aria.qui": { "fr": "Qui je suis : la transition vers la bio.", "en": "Who I am: the transition into the bio." }
+  }
+}
