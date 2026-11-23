@@ -2,9 +2,9 @@
 // -> bloom -> light shafts -> film grade (tone curve, split tone, vignette, grain) with an ink-line mix
 // used by the transition. Written against three.js core only.
 const QUALITY = {
-  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, snow: 2600 },
-  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, snow: 1400 },
-  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, snow: 500 }
+  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, rain: 2600 },
+  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, rain: 1400 },
+  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, rain: 500 }
 };
 const FS_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DEPTH_GLSL = `
@@ -179,14 +179,17 @@ function makePost(renderer) {
 }
 
 // Makes a standard material mirror the planar reflection (wet quay, polished floor). k: strength, puddles: 0..1.
-function reflective(m, post, k, puddles, snow) {
+// puddles > 0 is ground left out in the rain: damp (darker, glossier) everywhere, standing water in the hollows.
+// puddles = 0 is a dry floor under a roof.
+function reflective(m, post, k, puddles) {
   m.onBeforeCompile = function (sh) {
     sh.uniforms.tRefl = post.reflTex; sh.uniforms.uReflM = { value: post.reflMatrix }; sh.uniforms.uReflOn = post.reflOn; sh.uniforms.uWet = post.wet;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uReflM; varying vec4 vRefl; varying vec3 vWp;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wpR = modelMatrix * vec4(transformed, 1.0); vWp = wpR.xyz; vRefl = uReflM * wpR;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRefl; uniform float uReflOn, uWet; varying vec4 vRefl; varying vec3 vWp;\nfloat pHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\nfloat pNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(pHash(i), pHash(i+vec2(1,0)), f.x), mix(pHash(i+vec2(0,1)), pHash(i+vec2(1,1)), f.x), f.y); }')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat pud = smoothstep(0.52, 0.68, pNoise(vWp.xz * 0.045) * 0.65 + pNoise(vWp.xz * 0.013) * 0.45) * uWet * ' + puddles.toFixed(2) + ';\nfloat sn = smoothstep(0.56, 0.7, pNoise(vWp.xz * 0.011 + 7.0) * 0.55 + pNoise(vWp.xz * 0.05) * 0.3 + pNoise(vWp.xz * 0.17) * 0.15) * ' + (snow || 0).toFixed(2) + '; pud *= 1.0 - sn;\nroughnessFactor = mix(mix(roughnessFactor, 0.03, pud), 0.9, sn); diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.5, pud), vec3(0.8, 0.84, 0.9), sn);')
-      .replace('#include <opaque_fragment>', 'vec3 vdir = normalize(vViewPosition); float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vdir, normal), 0.0, 1.0), 5.0);\nvec2 ruv = vRefl.xy / vRefl.w + (normal.xy - vec2(0.0, 0.0)) * 0.012 * (1.0 - pud);\nvec3 rc = textureLod(tRefl, ruv, roughnessFactor * 6.0).rgb;\nfloat rk = uReflOn * ' + k.toFixed(2) + ' * mix(fres * (1.0 - roughnessFactor) * 1.6, fres * 1.4 + 0.25, pud);\noutgoingLight = mix(outgoingLight, rc, clamp(rk, 0.0, 0.95));\n#include <opaque_fragment>');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat pud = smoothstep(0.56, 0.7, pNoise(vWp.xz * 0.045) * 0.65 + pNoise(vWp.xz * 0.013) * 0.45) * uWet * ' + puddles.toFixed(2) + ';\nfloat damp = uWet * ' + (puddles > 0 ? 1 : 0).toFixed(1) + ';\nroughnessFactor = mix(roughnessFactor * mix(1.0, 0.86, damp), 0.03, pud); diffuseColor.rgb *= mix(1.0, 0.5, damp) * mix(1.0, 0.5, pud);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, pud));')   // standing water lies flat
+      .replace('#include <opaque_fragment>', 'vec3 vdir = normalize(vViewPosition); float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vdir, normal), 0.0, 1.0), 5.0);\nvec2 ruv = vRefl.xy / vRefl.w + (normal.xy - vec2(0.0, 0.0)) * 0.012 * (1.0 - pud);\nvec3 rc = textureLod(tRefl, ruv, roughnessFactor * 6.0).rgb;\nfloat rk = uReflOn * ' + k.toFixed(2) + ' * mix(fres * (1.0 - roughnessFactor) * 1.6, fres * 1.4 + 0.1, pud);\noutgoingLight = mix(outgoingLight, rc, clamp(rk, 0.0, 0.95));\n#include <opaque_fragment>');
   };
   return m;
 }

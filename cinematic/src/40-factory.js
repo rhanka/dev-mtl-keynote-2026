@@ -28,7 +28,7 @@ function makeFactoryKit(post) {
       x.setLineDash([22, 14]); x.lineWidth = 4; x.strokeStyle = '#e6e3da'; x.beginPath(); x.ellipse(w * (26 + 64) / 128, h * (24 - 3) / 48, w * 30 / 128, h * 17 / 48, 0, 0, TAU); x.stroke();
       x.setLineDash([]); x.strokeStyle = '#d6a31e'; x.strokeRect(w * (64 - 16) / 128, h * (24 + 4.5) / 48, w * 18 / 128, h * 15.5 / 48);
     }); t.set();
-    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 1, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0.35);
+    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 1, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0);   // indoors: polished, dry
     m.roughnessMap = S.concrete.roughnessMap; m.roughness = 0.5;
     const f = new THREE.Mesh(new THREE.PlaneGeometry(128, 48), m); f.rotation.x = -Math.PI / 2; f.position.y = 0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
     box(g, concreteD, 0, -1.6, 0, 128.6, 1.58, 48.6, { noShadow: true });
@@ -64,10 +64,9 @@ function makeFactoryKit(post) {
     const fac = sh(new THREE.Mesh(fg, brick)); fac.position.z = 23.5; g.add(fac);
     const back = sh(new THREE.Mesh(fg.clone(), brick)); back.position.z = -25; g.add(back);
     sh(box(g, brick, -64.5, 0, 0, 1, 22, 49, { tile: 0.05 })); sh(box(g, concrete, -22.4, 0, 0, 0.8, 22, 48, { tile: 0.11 }));
-    const roofM = pbr('corrugated', { color: 0x4a5058, roughness: 0.6, metalness: 0.6 }), snowM = pbr('snow', { env: 0.6 });
+    const roofM = pbr('corrugated', { color: 0x30353b, roughness: 0.34, metalness: 0.6, env: 1.3 });   // wet sheet metal
     for (let i = 0; i < 3; i++) {
       const L = Math.hypot(14, T - H), a = Math.atan2(T - H, 14), r = new THREE.Mesh(boxGeo(L, 0.5, 49.4, 0.08), roofM); r.position.set((xs[i] + xs[i + 1]) / 2, (T + H) / 2, 0); r.rotation.z = -a; sh(r); g.add(r);
-      const sn = new THREE.Mesh(new THREE.BoxGeometry(L * 0.72, 0.5, 49.2), snowM); sn.position.set(xs[i + 1] - 5.2, H + 2.75 + 0.3, 0); sn.rotation.z = -a; g.add(sn);
       if (i > 0) { plane(g, warmWin, xs[i] + 0.05, (T + H) / 2, 0, 48, T - H - 1, Math.PI / 2); for (let z = -24; z <= 24; z += 8) box(g, steelD, xs[i], H, z, 0.4, T - H, 0.4, { noShadow: true }); }
       else sh(box(g, brick, -64.5, 22, 0, 1, 7, 49, { tile: 0.11 }));
     }

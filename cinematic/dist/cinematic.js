@@ -6179,10 +6179,6 @@ function surfaces() {
     height: (u, v) => 0.5 + 0.5 * Math.sin(u * TAU * 16) + 0.08 * f(n1, u, v, 12, 3),
     color: (h, u, v) => { const s = 0.8 + 0.25 * f(n2, u, v, 5, 4); return [s, s, s]; },
     rough: (h, u, v) => 0.5 + 0.3 * f(n3, u, v, 8, 3) });
-  SURF.snow = surface(256, { bump: 1.6,
-    height: (u, v) => f(n1, u, v, 6, 5),
-    color: (h) => { const s = 0.82 + h * 0.16; return [s, s * 1.0, s * 1.02]; },
-    rough: (h, u, v) => 0.75 + 0.2 * n2(u * 60, v * 60) });
   return SURF;
 }
 // A standard material on one of the surfaces. rep: texture repeats per world unit (triplanar is not needed:
@@ -6254,12 +6250,13 @@ function mergeStatic(root) {
 // ---- src/10-sky.js ----
 // Sky, day parts and the shared atmosphere uniforms.
 // Sun travels low over the river (+x). Three day parts; every value interpolates.
+// rain: share of the streak budget shown (light rain of a late November day, never a storm).
 const DAYPARTS = {
-  golden: { sunEl: 7.5, sunAz: -14, sun: [1.0, 0.56, 0.26], sunK: 3.4, zen: [0.16, 0.30, 0.60], hor: [1.0, 0.60, 0.34], glow: [1.0, 0.45, 0.16], fog: [0.62, 0.44, 0.34], fogD: 0.0007, amb: 0.8, lamps: 0.45, city: 0.3, stars: 0, expo: 0.72, cloud: [1.0, 0.62, 0.45], tint: [1.04, 1.0, 0.94], snow: 0.35 },
-  blue: { sunEl: -5, sunAz: -14, sun: [0.42, 0.52, 0.9], sunK: 0.9, zen: [0.02, 0.05, 0.17], hor: [0.13, 0.19, 0.42], glow: [0.75, 0.3, 0.16], fog: [0.07, 0.11, 0.25], fogD: 0.0011, amb: 0.6, lamps: 1.0, city: 1.0, stars: 0.25, expo: 1.05, cloud: [0.22, 0.22, 0.38], tint: [0.95, 1.0, 1.08], snow: 0.6 },
-  night: { sunEl: -18, sunAz: -14, sun: [0.45, 0.55, 0.85], sunK: 0.55, zen: [0.002, 0.004, 0.014], hor: [0.014, 0.02, 0.05], glow: [0.06, 0.04, 0.04], fog: [0.012, 0.017, 0.04], fogD: 0.0013, amb: 0.45, lamps: 1.25, city: 1.25, stars: 1, expo: 1.2, cloud: [0.05, 0.055, 0.1], tint: [0.94, 1.0, 1.1], snow: 1 }
+  golden: { sunEl: 7.5, sunAz: -14, sun: [1.0, 0.56, 0.26], sunK: 3.4, zen: [0.16, 0.30, 0.60], hor: [1.0, 0.60, 0.34], glow: [1.0, 0.45, 0.16], fog: [0.62, 0.44, 0.34], fogD: 0.0007, amb: 0.8, lamps: 0.45, city: 0.3, stars: 0, expo: 0.72, cloud: [1.0, 0.62, 0.45], tint: [1.04, 1.0, 0.94], rain: 0.5 },
+  blue: { sunEl: -5, sunAz: -14, sun: [0.42, 0.52, 0.9], sunK: 0.9, zen: [0.02, 0.05, 0.17], hor: [0.13, 0.19, 0.42], glow: [0.75, 0.3, 0.16], fog: [0.07, 0.11, 0.25], fogD: 0.0011, amb: 0.6, lamps: 1.0, city: 1.0, stars: 0, expo: 1.05, cloud: [0.22, 0.22, 0.38], tint: [0.95, 1.0, 1.08], rain: 0.65 },
+  night: { sunEl: -18, sunAz: -14, sun: [0.45, 0.55, 0.85], sunK: 0.55, zen: [0.002, 0.004, 0.014], hor: [0.014, 0.02, 0.05], glow: [0.06, 0.04, 0.04], fog: [0.012, 0.017, 0.04], fogD: 0.0013, amb: 0.45, lamps: 1.25, city: 1.25, stars: 0.05, expo: 1.2, cloud: [0.05, 0.055, 0.1], tint: [0.94, 1.0, 1.1], rain: 0.8 }
 };
-const DAY_KEYS = ['sunEl', 'sunAz', 'sunK', 'fogD', 'amb', 'lamps', 'city', 'stars', 'expo', 'snow'], DAY_VEC = ['sun', 'zen', 'hor', 'glow', 'fog', 'cloud', 'tint'];
+const DAY_KEYS = ['sunEl', 'sunAz', 'sunK', 'fogD', 'amb', 'lamps', 'city', 'stars', 'expo', 'rain'], DAY_VEC = ['sun', 'zen', 'hor', 'glow', 'fog', 'cloud', 'tint'];
 function dayMix(a, b, t) { const o = {}; DAY_KEYS.forEach((k) => { o[k] = lerp(a[k], b[k], t); }); DAY_VEC.forEach((k) => { o[k] = a[k].map((v, i) => lerp(v, b[k][i], t)); }); return o; }
 
 // Shared uniforms: the sky dome, the river and the post chain read the same objects.
@@ -6282,9 +6279,9 @@ vec3 skyColor(vec3 d, float sun){
   c += uGlow * toward * exp(-y * 7.0) * 0.9;                       // the warm band above the sunset
   c += uSunCol * (pow(sd, 24.0) * 0.5 + pow(sd, 400.0) * 3.0 * uDisc) * step(-0.12, uSunDir.y + 0.12);
   if (sun * uDisc > 0.5) c += uSunCol * smoothstep(0.99972, 0.99988, sd) * 40.0 * smoothstep(-0.02, 0.01, d.y);
-  // high thin clouds, lit from below near the sun
+  // a broken cloud deck (it rains), lit from below near the sun
   vec2 q = d.xz / (y + 0.12) * 0.9 + vec2(uTime * 0.004, 0.0);
-  float cl = smoothstep(0.48, 0.82, sFbm(q * 1.3)) * smoothstep(0.0, 0.14, d.y) * 0.85;
+  float cl = smoothstep(0.38, 0.74, sFbm(q * 1.3)) * smoothstep(0.0, 0.14, d.y) * 0.85;
   vec3 cc = uCloud * (0.55 + 1.3 * toward * exp(-y * 3.0)) + uHor * 0.15;
   c = mix(c, cc, cl);
   // stars
@@ -6307,9 +6304,9 @@ function makeSky() {
 // -> bloom -> light shafts -> film grade (tone curve, split tone, vignette, grain) with an ink-line mix
 // used by the transition. Written against three.js core only.
 const QUALITY = {
-  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, snow: 2600 },
-  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, snow: 1400 },
-  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, snow: 500 }
+  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, rain: 2600 },
+  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, rain: 1400 },
+  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, rain: 500 }
 };
 const FS_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DEPTH_GLSL = `
@@ -6484,41 +6481,41 @@ function makePost(renderer) {
 }
 
 // Makes a standard material mirror the planar reflection (wet quay, polished floor). k: strength, puddles: 0..1.
-function reflective(m, post, k, puddles, snow) {
+// puddles > 0 is ground left out in the rain: damp (darker, glossier) everywhere, standing water in the hollows.
+// puddles = 0 is a dry floor under a roof.
+function reflective(m, post, k, puddles) {
   m.onBeforeCompile = function (sh) {
     sh.uniforms.tRefl = post.reflTex; sh.uniforms.uReflM = { value: post.reflMatrix }; sh.uniforms.uReflOn = post.reflOn; sh.uniforms.uWet = post.wet;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uReflM; varying vec4 vRefl; varying vec3 vWp;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wpR = modelMatrix * vec4(transformed, 1.0); vWp = wpR.xyz; vRefl = uReflM * wpR;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRefl; uniform float uReflOn, uWet; varying vec4 vRefl; varying vec3 vWp;\nfloat pHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\nfloat pNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(pHash(i), pHash(i+vec2(1,0)), f.x), mix(pHash(i+vec2(0,1)), pHash(i+vec2(1,1)), f.x), f.y); }')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat pud = smoothstep(0.52, 0.68, pNoise(vWp.xz * 0.045) * 0.65 + pNoise(vWp.xz * 0.013) * 0.45) * uWet * ' + puddles.toFixed(2) + ';\nfloat sn = smoothstep(0.56, 0.7, pNoise(vWp.xz * 0.011 + 7.0) * 0.55 + pNoise(vWp.xz * 0.05) * 0.3 + pNoise(vWp.xz * 0.17) * 0.15) * ' + (snow || 0).toFixed(2) + '; pud *= 1.0 - sn;\nroughnessFactor = mix(mix(roughnessFactor, 0.03, pud), 0.9, sn); diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.5, pud), vec3(0.8, 0.84, 0.9), sn);')
-      .replace('#include <opaque_fragment>', 'vec3 vdir = normalize(vViewPosition); float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vdir, normal), 0.0, 1.0), 5.0);\nvec2 ruv = vRefl.xy / vRefl.w + (normal.xy - vec2(0.0, 0.0)) * 0.012 * (1.0 - pud);\nvec3 rc = textureLod(tRefl, ruv, roughnessFactor * 6.0).rgb;\nfloat rk = uReflOn * ' + k.toFixed(2) + ' * mix(fres * (1.0 - roughnessFactor) * 1.6, fres * 1.4 + 0.25, pud);\noutgoingLight = mix(outgoingLight, rc, clamp(rk, 0.0, 0.95));\n#include <opaque_fragment>');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat pud = smoothstep(0.56, 0.7, pNoise(vWp.xz * 0.045) * 0.65 + pNoise(vWp.xz * 0.013) * 0.45) * uWet * ' + puddles.toFixed(2) + ';\nfloat damp = uWet * ' + (puddles > 0 ? 1 : 0).toFixed(1) + ';\nroughnessFactor = mix(roughnessFactor * mix(1.0, 0.86, damp), 0.03, pud); diffuseColor.rgb *= mix(1.0, 0.5, damp) * mix(1.0, 0.5, pud);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, pud));')   // standing water lies flat
+      .replace('#include <opaque_fragment>', 'vec3 vdir = normalize(vViewPosition); float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vdir, normal), 0.0, 1.0), 5.0);\nvec2 ruv = vRefl.xy / vRefl.w + (normal.xy - vec2(0.0, 0.0)) * 0.012 * (1.0 - pud);\nvec3 rc = textureLod(tRefl, ruv, roughnessFactor * 6.0).rgb;\nfloat rk = uReflOn * ' + k.toFixed(2) + ' * mix(fres * (1.0 - roughnessFactor) * 1.6, fres * 1.4 + 0.1, pud);\noutgoingLight = mix(outgoingLight, rc, clamp(rk, 0.0, 0.95));\n#include <opaque_fragment>');
   };
   return m;
 }
 
 
 // ---- src/30-env.js ----
-// The place: an invented industrial quay on a wide river in winter, a city on the far bank, a steel
-// bridge, silos, containers, a crane, a moored barge. Nothing here copies a real skyline or landmark.
+// The place: an invented industrial quay on a wide river under the light rain of late November, a city on
+// the far bank, a steel bridge, silos, containers, a crane, a moored barge. Nothing here copies a real skyline or landmark.
 const QUAY_X = 124, RIVER_Y = -7;
 function makeEnv(post, q) {
   const g = new THREE.Group(), S = surfaces(), R = rng(2026), upd = [], hideInMirror = [], lampMats = [];
   // ---- ground ----
-  const quayMat = reflective(pbr('quay', { roughness: 1, normalScale: 0.55 }), post, 1, 1, 1);
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(5200, 6400), new THREE.MeshStandardMaterial({ color: 0x8f98a6, roughness: 1, envMapIntensity: 0.7 })); land.rotation.x = -Math.PI / 2; land.position.set(QUAY_X - 2600, -0.5, 0); land.receiveShadow = false; land.userData.dyn = true; g.add(land); hideInMirror.push(land);
+  const quayMat = reflective(pbr('quay', { roughness: 1, normalScale: 0.55 }), post, 1, 1);
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(5200, 6400), new THREE.MeshStandardMaterial({ color: 0x4f5459, roughness: 0.8, envMapIntensity: 0.7 })); land.rotation.x = -Math.PI / 2; land.position.set(QUAY_X - 2600, -0.5, 0); land.receiveShadow = false; land.userData.dyn = true; g.add(land); hideInMirror.push(land);
   const quay = new THREE.Mesh(new THREE.PlaneGeometry(520, 760, 1, 1), quayMat); quay.rotation.x = -Math.PI / 2; quay.position.set(QUAY_X - 260, -0.12, 0); quay.receiveShadow = true;
   quay.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 46 : 31); }); g.add(quay); hideInMirror.push(quay); quay.userData.dyn = true;
   const wall = box(g, pbr('concrete', { color: 0x8a8d92 }), QUAY_X + 0.5, -22, 0, 1.2, 22, 760, { tile: 0.04 }); wall.castShadow = false;
   box(g, pbr('concrete', { color: 0xb9b6ae }), QUAY_X - 1.2, -0.12, 0, 2.4, 0.5, 760, { tile: 0.05, noShadow: true });
-  // rails set in the quay, bollards, snow banks
-  const steel = pbr('steel', { color: 0x8c9096 }), dark = flat(0x1b1d22, 0.55, 0.6), snowM = pbr('snow', { roughness: 1, env: 0.6 });
+  // rails set in the quay, bollards
+  const steel = pbr('steel', { color: 0x8c9096 }), dark = flat(0x1b1d22, 0.55, 0.6);
   [-52, -46.5].forEach((z) => { box(g, steel, -60, -0.1, z, 360, 0.32, 0.5, { noShadow: true }); });
   [96, 101.5].forEach((x) => { box(g, steel, x, -0.1, 0, 0.5, 0.32, 700, { noShadow: true }); });
   const bol = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 1.3, 2.6, 10), dark, 26), M = new THREE.Matrix4();
   for (let i = 0; i < 26; i++) { M.makeTranslation(QUAY_X - 3.4, 1.2, -330 + i * 27); bol.setMatrixAt(i, M); } bol.castShadow = true; g.add(bol);
-  const lumpG = new THREE.SphereGeometry(1, 14, 8); { const p = lumpG.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.8 + 0.4 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.3) * Math.cos(p.getZ(i) * 4.7); p.setXYZ(i, p.getX(i) * k, Math.max(0, p.getY(i)) * k, p.getZ(i) * k); } lumpG.computeVertexNormals(); }
-  const lumps = [[-70, 27, 9, 2.2, 5], [-20, 68, 7, 1.6, 3.5], [70, -30, 12, 2.6, 5], [-68, -30, 16, 3, 6], [30, -31, 22, 2.4, 5], [112, 20, 5, 2, 14], [113, -60, 5, 2.4, 20], [-90, 10, 10, 3.2, 16], [40, 72, 8, 1.4, 6], [-30, 80, 10, 1.8, 7], [108, 150, 6, 2.2, 16], [20, 140, 14, 2.2, 9]];
-  const lm = new THREE.InstancedMesh(lumpG, snowM, lumps.length); lumps.forEach((l, i) => { M.compose(V3(l[0], -0.2, l[1]), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), i * 1.7), V3(l[2], l[3], l[4])); lm.setMatrixAt(i, M); }); lm.castShadow = true; lm.receiveShadow = true; g.add(lm);
 
   // ---- river ----
   const riverMat = new THREE.ShaderMaterial({ uniforms: Object.assign({ uCam: { value: V3(0, 0, 0) } }, ATM),
@@ -6533,21 +6530,18 @@ function makeEnv(post, q) {
         vec3 n = normalize(vec3(gr.x * amp, 1.0, gr.y * amp));
         vec3 r = reflect(v, n); r.y = abs(r.y);
         float fr = 0.03 + 0.97 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);
-        vec3 deep = uZen * 0.10 + vec3(0.004, 0.012, 0.02);
+        vec3 deep = uZen * 0.10 + vec3(0.008, 0.012, 0.016);
         vec3 c = mix(deep, skyColor(r, 0.0), fr);
         c += uSunCol * pow(max(dot(r, uSunDir), 0.0), 180.0) * 5.0 * step(0.0, uSunDir.y + 0.02);       // glitter path
         float bank = smoothstep(330.0, 640.0, vW.x) * smoothstep(1500.0, 300.0, abs(vW.z));
         float st = pow(sNoise(vec2(vW.z * 0.06 + gr.x * 9.0, 3.0)), 5.0) * (0.55 + 0.45 * sNoise(vec2(vW.x * 0.03, vW.z * 0.2 + uTime)));
         c += mix(vec3(1.0, 0.72, 0.4), vec3(0.6, 0.8, 1.0), sNoise(vec2(vW.z * 0.021, 9.0))) * st * bank * uCity * 1.6;   // city lights on the water
+        float rl = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(rl) * vec3(0.94, 1.0, 1.05), 0.5 * (1.0 - clamp(rl - 1.0, 0.0, 1.0)));   // grey water of a rainy day, highlights keep their colour
         gl_FragColor = vec4(c, 1.0);
       }` });
   const river = new THREE.Mesh(new THREE.PlaneGeometry(2600, 5200), riverMat); river.rotation.x = -Math.PI / 2; river.position.set(QUAY_X + 1300, RIVER_Y, 0); river.userData.dyn = true; g.add(river); hideInMirror.push(river);
-  // drifting ice
-  const NF = q === 'low' ? 90 : 260, floeG = new THREE.CylinderGeometry(1, 1.06, 0.5, 7), floes = new THREE.InstancedMesh(floeG, snowM, NF), fd = [];
-  for (let i = 0; i < NF; i++) fd.push([QUAY_X + 6 + Math.pow(R(), 1.6) * 560, (R() - 0.5) * 1500, 3 + R() * 11, 0.7 + R() * 0.6, R() * 6, 0.6 + R() * 0.8]);
-  floes.receiveShadow = true; g.add(floes); hideInMirror.push(floes);
-  const Q = new THREE.Quaternion(), UP = V3(0, 1, 0);
-  upd.push(function (t) { for (let i = 0; i < NF; i++) { const f = fd[i], z = ((f[1] + t * 1.3 * f[5] + 750) % 1500) - 750; Q.setFromAxisAngle(UP, f[4] + t * 0.01); M.compose(V3(f[0], RIVER_Y + 0.1, z), Q, V3(f[2], 1, f[2] * f[3])); floes.setMatrixAt(i, M); } floes.instanceMatrix.needsUpdate = true; });
+  for (let i = (q === 'low' ? 90 : 260) * 6; i > 0; i--) R();   // keeps the random sequence of the layout below (city, containers) as it was
+  const Q = new THREE.Quaternion();
 
   // ---- far bank: an invented city, a ridge behind it ----
   const NB = q === 'low' ? 150 : 330, cityMat = new THREE.ShaderMaterial({ uniforms: ATM,
@@ -6593,13 +6587,13 @@ function makeEnv(post, q) {
 
   // ---- quay furniture ----
   const palette = [0x8c2f24, 0x24506e, 0x2f6b4f, 0x9a7a2c, 0x5a5f66, 0x7a3b1f, 0x1f3a5f], cmats = palette.map((c) => pbr('corrugated', { color: c, roughness: 0.75, metalness: 0.3 }));
-  const cgeo = boxGeo(24, 9.6, 9.6, 0.08), capG = new THREE.BoxGeometry(24.4, 0.7, 10); // containers: 24 x 9.6 x 9.6 units = about 5.8 m long
-  function stack(x, z, ry, n, hgt) { for (let i = 0; i < n; i++) for (let k = 0; k < hgt - (i * 7 % 3 === 0 ? 1 : 0); k++) { const m = new THREE.Mesh(cgeo, cmats[Math.floor(R() * cmats.length)]); const ox = Math.cos(ry) * 0, oz = i * 10.4; m.position.set(x + Math.sin(ry) * oz + ox, 4.8 + k * 9.6, z + Math.cos(ry) * oz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (k === hgt - 1 - (i * 7 % 3 === 0 ? 1 : 0)) { const c = new THREE.Mesh(capG, snowM); c.position.set(m.position.x, m.position.y + 5, m.position.z); c.rotation.y = ry; g.add(c); } } }
+  const cgeo = boxGeo(24, 9.6, 9.6, 0.08); // containers: 24 x 9.6 x 9.6 units = about 5.8 m long
+  function stack(x, z, ry, n, hgt) { for (let i = 0; i < n; i++) for (let k = 0; k < hgt - (i * 7 % 3 === 0 ? 1 : 0); k++) { const m = new THREE.Mesh(cgeo, cmats[Math.floor(R() * cmats.length)]); const ox = Math.cos(ry) * 0, oz = i * 10.4; m.position.set(x + Math.sin(ry) * oz + ox, 4.8 + k * 9.6, z + Math.cos(ry) * oz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); } }
   stack(-50, -86, 0, 4, 3); stack(-10, -92, 0, 3, 2); stack(40, -84, 0, 4, 3); stack(-150, -40, Math.PI / 2, 4, 2); stack(-130, 60, 0.2, 3, 2); stack(84, -140, 0.1, 4, 3);
   // silos
   const silo = pbr('concrete', { color: 0xa9a59b });
-  for (let i = 0; i < 5; i++) { const sx = -200 + i * 27; cyl(g, silo, sx, 0, -150, 13, 96, 24); cyl(g, snowM, sx, 96, -150, 13.3, 1.4, 24); }
-  box(g, silo, -146, 96, -150, 140, 14, 16); box(g, snowM, -146, 110, -150, 141, 1, 17, { noShadow: true });
+  for (let i = 0; i < 5; i++) { const sx = -200 + i * 27; cyl(g, silo, sx, 0, -150, 13, 96, 24); }
+  box(g, silo, -146, 96, -150, 140, 14, 16);
   // gantry crane on the quay rails
   const cr = new THREE.Group(), cm = flat(0xc4692b, 0.55, 0.5); cr.position.set(98.7, 0, -150); g.add(cr);
   [[-12, -14], [12, -14], [-12, 14], [12, 14]].forEach((p) => { box(cr, cm, p[0], 0, p[1], 2.2, 78, 2.2); });
@@ -6619,23 +6613,49 @@ function makeEnv(post, q) {
     strut(g, dark, [p[0], 29.6, p[1]], [p[0] + dx * 6, 30.6, p[1] + dz * 6], 0.28); const h = box(g, headM, p[0] + dx * 6, 29.9, p[1] + dz * 6, 2.6, 0.5, 1.2, { noShadow: true }); h.rotation.y = dz ? Math.PI / 2 : 0;
     if (i === 2 || i === 6 || i === 7 || (q !== 'low' && (i === 1 || i === 5))) { const s = new THREE.SpotLight(0xffc890, 0, 150, 1.05, 0.7, 1.4); s.position.set(p[0] + dx * 6, 29.5, p[1] + dz * 6); s.target.position.set(p[0] + dx * 9, 0, p[1] + dz * 9); g.add(s, s.target); lights.push(s); }
   });
-  // falling snow, wrapped around the camera
-  const NS = QUALITY[q].snow, sp = new Float32Array(NS * 3); for (let i = 0; i < NS * 3; i++) sp[i] = R();
-  const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const snowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: ATM.uTime, uCam: { value: V3(0, 0, 0) }, uCol: { value: col(1, 1, 1) }, uK: { value: 0.4 }, uH: { value: 1080 } },
-    vertexShader: `uniform float uTime, uH, uK; uniform vec3 uCam; varying float vA;
-      void main(){ vec3 p = position; float sp = 5.0 + 5.0 * fract(p.x * 91.7); p.y = fract(p.y - uTime * sp / 90.0); p.x += sin(uTime * 0.6 + p.z * 40.0) * 0.012; p.z += uTime * 0.01;
-        vec3 w = (fract(p + vec3(-uCam.x, 0.0, -uCam.z) / vec3(160.0, 1.0, 160.0)) - vec3(0.5, 0.0, 0.5)) * vec3(160.0, 90.0, 160.0) + vec3(uCam.x, -4.0, uCam.z);
-        vec4 mv = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mv; float d = -mv.z; gl_PointSize = clamp(uH * 0.17 / d, 1.0, 9.0);
-        vA = step(fract(position.x * 37.3), uK) * (1.0 - step(-65.0, w.x) * step(w.x, 65.0) * step(-25.0, w.z) * step(w.z, 25.0) * step(w.y, 27.0)) * smoothstep(1.5, 6.0, d) * smoothstep(150.0, 60.0, d); }`,
-    fragmentShader: 'uniform vec3 uCol; varying float vA; void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.12, length(c)) * vA; if (a < 0.01) discard; gl_FragColor = vec4(uCol * a, a); }' });
-  const snow = new THREE.Points(sgeo, snowMat); snow.frustumCulled = false; g.add(snow); hideInMirror.push(snow);
+  // Light rain: thin streaks in a volume wrapped around the camera, falling slightly aslant. One quad per drop,
+  // stretched along the fall, two soft pixels wide at least. It does not rain under the factory roof: drops inside
+  // the building volume are dropped, and so are the ones between a nearby camera and the open side of the hall;
+  // seen from inside, the rain above the glass roof is kept faint. Drops in front of the LED wall are thinned out
+  // so that the slide stays clean.
+  const NR = QUALITY[q].rain, seed = new Float32Array(NR * 12), corner = new Float32Array(NR * 8), ridx = new Uint16Array(NR * 6);
+  for (let i = 0; i < NR; i++) { const x = R(), y = R(), z = R(); for (let k = 0; k < 4; k++) { seed.set([x, y, z], i * 12 + k * 3); corner.set([k % 2 ? 1 : -1, k < 2 ? 0 : 1], i * 8 + k * 2); } ridx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6); }
+  const rgeo = new THREE.BufferGeometry(); rgeo.setAttribute('position', new THREE.BufferAttribute(seed, 3)); rgeo.setAttribute('aC', new THREE.BufferAttribute(corner, 2)); rgeo.setIndex(new THREE.BufferAttribute(ridx, 1));
+  const rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: ATM.uTime, uCam: { value: V3(0, 0, 0) }, uCol: { value: col(1, 1, 1) }, uSunDir: ATM.uSunDir, uK: { value: 0.4 }, uH: { value: 1080 }, uShelter: { value: 0 }, uInside: { value: 0 } },
+    vertexShader: `uniform float uTime, uH, uK, uShelter, uInside; uniform vec3 uCam, uSunDir; attribute vec2 aC; varying vec3 vA;
+      const vec3 VOL = vec3(150.0, 90.0, 150.0), FALL = vec3(0.16, -1.0, 0.07);               // FALL: metres sideways per metre down
+      const vec3 HALL0 = vec3(-22.0, -2.0, -25.2), HALL1 = vec3(65.2, 27.0, 25.2);             // the open hall of the factory
+      const vec3 WALL0 = vec3(${(SCREEN.x - 0.5).toFixed(1)}, ${SCREEN.y0.toFixed(1)}, ${SCREEN.z0.toFixed(1)}), WALL1 = vec3(${(SCREEN.x + 0.5).toFixed(1)}, ${SCREEN.y1.toFixed(1)}, ${SCREEN.z1.toFixed(1)});   // the LED wall
+      // 1 when the box lies behind a drop at distance dd along the ray
+      float behind(vec3 b0, vec3 b1, vec3 ro, vec3 rd, float dd){ vec3 t0 = (b0 - ro) / rd, t1 = (b1 - ro) / rd, tl = min(t0, t1), th = max(t0, t1); float tn = max(tl.x, max(tl.y, tl.z)), tf = min(th.x, min(th.y, th.z)); return step(tn, tf) * step(dd, tn); }
+      void main(){
+        vec3 s = position; float sp = 30.0 + 16.0 * fract(s.x * 91.7), len = 1.2 + 1.3 * fract(s.z * 57.3);
+        vec3 c = uCam + vec3(0.0, 24.0, 0.0);                                                 // more of the volume above the eye than below the ground
+        vec3 w = (fract(s + FALL * (uTime * sp) / VOL - c / VOL) - 0.5) * VOL + c;          // the head of the drop
+        vec3 dir = normalize(FALL), pw = w - dir * len * aC.y;
+        vec4 mv = viewMatrix * vec4(pw, 1.0); float d = max(-mv.z, 0.01);
+        float px = 2.0 * d / (uH * projectionMatrix[1][1]), hw = max(0.006, px);             // never thinner than two pixels, soft across: no broken lines
+        vec3 side = normalize(cross((viewMatrix * vec4(dir, 0.0)).xyz, mv.xyz)); mv.xyz += side * aC.x * hw;
+        float roof = w.x < -22.0 ? 29.6 - 7.0 * fract((w.x + 64.0) / 14.0) : 27.0;         // saw-tooth roof of the block, glass roof of the hall
+        float over = step(-65.2, w.x) * step(w.x, 65.2) * step(-25.2, w.z) * step(w.z, 25.2), indoors = over * step(w.y, roof);
+        vec3 rd = w - uCam; float dd = length(rd); rd = rd / dd; rd += step(abs(rd), vec3(1e-4)) * 2e-4;
+        float cover = max(behind(HALL0, HALL1, uCam, rd, dd) * uShelter, max(0.8 * over * uInside, 0.75 * behind(WALL0, WALL1, uCam, rd, dd)));   // the hall seen from close by, the sky through its glass roof, the slide
+        float a = step(fract(s.x * 37.3), uK) * (1.0 - indoors) * (1.0 - cover) * smoothstep(3.0, 12.0, d) * smoothstep(140.0, 60.0, d) * min(1.0, 0.045 / hw);
+        float fwd = pow(max(dot(normalize(pw - uCam), uSunDir), 0.0), 8.0) * step(0.0, uSunDir.y);   // drops light up against the low sun
+        vA = vec3(aC.x, aC.y, a * (1.0 + 2.2 * fwd));
+        gl_Position = a > 0.003 ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0); }`,
+    fragmentShader: 'uniform vec3 uCol; varying vec3 vA; void main(){ float a = vA.z * (1.0 - abs(vA.x)) * 4.0 * vA.y * (1.0 - vA.y); if (a < 0.004) discard; gl_FragColor = vec4(uCol * a, a); }' });
+  const rain = new THREE.Mesh(rgeo, rainMat); rain.frustumCulled = false; rain.renderOrder = 5; rain.userData.dyn = true; g.add(rain); hideInMirror.push(rain);
+  const HALL = new THREE.Box3(V3(-22, -2, -25.2), V3(65.2, 27, 25.2)), BUILDING = new THREE.Box3(V3(-65.2, -2, -25.2), V3(65.2, 29.6, 25.2));
 
   mergeStatic(bg); mergeStatic(g);
   return { group: g, hideInMirror: hideInMirror, river: river,
-    update: function (t, camera, day, h, snowK) {
-      upd.forEach((f) => f(t)); riverMat.uniforms.uCam.value.copy(camera.position); snowMat.uniforms.uCam.value.copy(camera.position); snowMat.uniforms.uH.value = h;
-      snowMat.uniforms.uK.value = day.snow * snowK; snowMat.uniforms.uCol.value.setRGB(0.5 + day.sun[0] * day.sunK * 0.3 + day.lamps * 0.25, 0.5 + day.sun[1] * day.sunK * 0.3 + day.lamps * 0.22, 0.55 + day.sun[2] * day.sunK * 0.3 + day.lamps * 0.2);
+    update: function (t, camera, day, h, rainK) {
+      upd.forEach((f) => f(t)); riverMat.uniforms.uCam.value.copy(camera.position); const u = rainMat.uniforms; u.uCam.value.copy(camera.position); u.uH.value = h;
+      u.uK.value = day.rain * rainK; u.uShelter.value = 1 - smooth((HALL.distanceToPoint(camera.position) - 35) / 40);   // far away, rain in front of the building is right
+      u.uInside.value = 1 - smooth(BUILDING.distanceToPoint(camera.position) / 6);
+      u.uCol.value.setRGB(0.5 + day.sun[0] * day.sunK * 0.3 + day.lamps * 0.25, 0.5 + day.sun[1] * day.sunK * 0.3 + day.lamps * 0.22, 0.55 + day.sun[2] * day.sunK * 0.3 + day.lamps * 0.2).multiplyScalar(0.55);
       lampMats.forEach((l) => { l[0].emissiveIntensity = l[1] * day.lamps; }); lights.forEach((s) => { s.intensity = 2600 * Math.max(0, day.lamps - 0.25); });
     } };
 }
@@ -6672,7 +6692,7 @@ function makeFactoryKit(post) {
       x.setLineDash([22, 14]); x.lineWidth = 4; x.strokeStyle = '#e6e3da'; x.beginPath(); x.ellipse(w * (26 + 64) / 128, h * (24 - 3) / 48, w * 30 / 128, h * 17 / 48, 0, 0, TAU); x.stroke();
       x.setLineDash([]); x.strokeStyle = '#d6a31e'; x.strokeRect(w * (64 - 16) / 128, h * (24 + 4.5) / 48, w * 18 / 128, h * 15.5 / 48);
     }); t.set();
-    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 1, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0.35);
+    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 1, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0);   // indoors: polished, dry
     m.roughnessMap = S.concrete.roughnessMap; m.roughness = 0.5;
     const f = new THREE.Mesh(new THREE.PlaneGeometry(128, 48), m); f.rotation.x = -Math.PI / 2; f.position.y = 0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
     box(g, concreteD, 0, -1.6, 0, 128.6, 1.58, 48.6, { noShadow: true });
@@ -6708,10 +6728,9 @@ function makeFactoryKit(post) {
     const fac = sh(new THREE.Mesh(fg, brick)); fac.position.z = 23.5; g.add(fac);
     const back = sh(new THREE.Mesh(fg.clone(), brick)); back.position.z = -25; g.add(back);
     sh(box(g, brick, -64.5, 0, 0, 1, 22, 49, { tile: 0.05 })); sh(box(g, concrete, -22.4, 0, 0, 0.8, 22, 48, { tile: 0.11 }));
-    const roofM = pbr('corrugated', { color: 0x4a5058, roughness: 0.6, metalness: 0.6 }), snowM = pbr('snow', { env: 0.6 });
+    const roofM = pbr('corrugated', { color: 0x30353b, roughness: 0.34, metalness: 0.6, env: 1.3 });   // wet sheet metal
     for (let i = 0; i < 3; i++) {
       const L = Math.hypot(14, T - H), a = Math.atan2(T - H, 14), r = new THREE.Mesh(boxGeo(L, 0.5, 49.4, 0.08), roofM); r.position.set((xs[i] + xs[i + 1]) / 2, (T + H) / 2, 0); r.rotation.z = -a; sh(r); g.add(r);
-      const sn = new THREE.Mesh(new THREE.BoxGeometry(L * 0.72, 0.5, 49.2), snowM); sn.position.set(xs[i + 1] - 5.2, H + 2.75 + 0.3, 0); sn.rotation.z = -a; g.add(sn);
       if (i > 0) { plane(g, warmWin, xs[i] + 0.05, (T + H) / 2, 0, 48, T - H - 1, Math.PI / 2); for (let z = -24; z <= 24; z += 8) box(g, steelD, xs[i], H, z, 0.4, T - H, 0.4, { noShadow: true }); }
       else sh(box(g, brick, -64.5, 22, 0, 1, 7, 49, { tile: 0.11 }));
     }
@@ -7011,7 +7030,7 @@ function makeAvatar(onReady, src) {
 // The stage for every chapter that is not a factory view: a large LED wall on the quay edge, the river and the
 // city behind it. The wall shows the LIVE slide: the canvas has a transparent window where the wall is, and the
 // deck's own stage element is transformed (CSS matrix3d) to sit exactly behind that window. Anything in front of
-// the wall (the avatar, snow, haze) is drawn by the canvas and so stays in front of the slide.
+// the wall (the avatar, rain, haze) is drawn by the canvas and so stays in front of the slide.
 const SCREEN = { x: 112, y0: 6, y1: 51, z0: 60, z1: 140 };
 function makeStage() {
   const g = new THREE.Group(), steelD = flat(0x1c1f25, 0.45, 0.85), cz = (SCREEN.z0 + SCREEN.z1) / 2, w = SCREEN.z1 - SCREEN.z0, h = SCREEN.y1 - SCREEN.y0;
@@ -7055,7 +7074,7 @@ function makeStage() {
       else if (on) { el.style.transform = ST.saved.transform; el.style.visibility = 'hidden'; }
       else ST.restoreStyle();
     }
-    hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 5200 * lamps * k : 0; ST.shown = ok; return ok;
+    hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 900 * lamps * k : 0; ST.shown = ok; return ok;
   };
   ST.restoreStyle = function () { const el = ST.el, s = ST.saved; if (!el || !s) return; el.style.transform = s.transform; el.style.transformOrigin = s.origin; el.style.filter = s.filter; el.style.willChange = s.will; el.style.visibility = s.vis; };
   ST.release = function () { ST.restoreStyle(); ST.el = null; ST.saved = null; };
@@ -7200,7 +7219,7 @@ function createCinematic(opts) {
     key.target.position.set(20, 0, 0); key.position.copy(keyDir).multiplyScalar(380).add(key.target.position);
     scene.environmentIntensity = day.amb; hallLights.forEach((l) => { l.intensity = 360 * Math.max(0.12, day.lamps); });
     kit.lampMats.forEach((m) => { m[0].emissiveIntensity = m[1] * (0.35 + day.lamps); });
-    post.wet.value = 0.75;
+    post.wet.value = 0.9;
     if (envAge > 0.6 && !C.lost) { envAge = dayK < 1 ? 0 : -1e9; const old = envRT; ATM.uDisc.value = 0; envRT = pmrem.fromScene(envScene, 0, 1, 50); ATM.uDisc.value = 1; scene.environment = envRT.texture; if (old) old.dispose(); }
   }
 
@@ -7312,7 +7331,7 @@ function createCinematic(opts) {
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
-    env.update(time, camera, day, H, fac ? 1 : camK);
+    env.update(time, camera, day, post.h, fac ? 1 : camK);
     const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
     // the slide under an opaque factory picture does not need to draw
     const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
