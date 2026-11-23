@@ -71,3 +71,14 @@ transcription writes "le RP" for "l'ERP" (same sound), hence a word mismatch of 
 dropped: 16 candidates of 16 ("Prenez une aile : un article…, une commande…, un ordre…") and 16 of 16 ("Prenez une aile.
 Un article dans le PLM. …") had a hesitation event or a sustained sound. English: no hesitation event (2 candidates),
 17.3 s (212 wpm), timbre distance 8.7 (limit 17.1). Both to be checked by ear: nobody listened to them.
+usine/y26 regenerated the same day after a text change (five sentences added for three stations of the drawing: the
+cyber guard post at the entrance, continuous integration and deployment with "ce sont les tests qui explosent", production
+with "ce sont les vulnérabilités qui explosent : plus de deux par semaine pour un système en production"; 29 sentences
+against 24). French: 14 candidates, pick with 1 hesitation event (filled) and 1 sustained sound, 111.6 s (205 wpm), timbre
+distance 3.3 (limit 14.5); the 13 others had 2 to 18 events. English: 4 candidates, pick with no hesitation event, 144.1 s
+(148 wpm, the set is at 151), timbre distance 17.7 for a limit of 17.3 and a pitch 1.8 semitones under the set's median: at
+the edge of the set, to be checked by ear; the 3 others had 3 to 11 events. A first English wording of the guard-post
+sentence ("... checks what comes in." followed by "In the centre ...") was dropped: the transcript read "in. In" as a
+repeated word in 6 candidates of 6. Nobody listened to these two takes. In the presenter, the sentence windows of this
+long chapter are estimated from the pauses: against the transcript, the French ones start up to about 2 s late (4 s on one sentence) and the English
+ones 2 to 5 s early from the fifth sentence on, which also shifts the station cues sent to the slide.
