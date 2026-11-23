@@ -77,6 +77,8 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
 - **Book image**: `config.json` → `"cover"`: path of any image in `assets/` (a photo of his own copy), or `null`
   for the drawn cover. The default is the Internet Archive scan of the 1994 first edition (1291×1918 px),
   https://archive.org/details/neuralnetworksco00hayk ; the cover belongs to its publisher, credited in the papers panel.
+- **Colleague's face** (2002 scene): `config.json` → `"colleaguePhoto"`: a square portrait in `assets/` shown as a round
+  head, or `null` for the drawn faceless figure. Default: Cédric L'Homme's public organizer photo from dev-mtl.ca.
 - **Music**: the built-in score is original (WebAudio, 120 bpm, generated live, nothing sampled). To use his own
   file: put it in `assets/`, set `audio.file`; the file position is `animation time − startAt + beatOffset`.
   Only a file he has the rights to: the talk is recorded for YouTube.
@@ -92,5 +94,5 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
 ## Status of what is shown
 
 Dates of his life are his own statements. Outside facts were checked on 2026-11-22 (table in `decisions-bio.md`).
-Other real people are generic figures with a name tag, never a likeness. No banned word, no birth date,
+The only other real person shown is Cédric L'Homme (drawn body, his public organizer photo as a round head, name tag). No banned word, no birth date,
 no contact detail, nothing from any client repository (private repositories are excluded from every count).

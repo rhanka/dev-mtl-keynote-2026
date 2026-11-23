@@ -35,11 +35,11 @@
     this.actx = this.acv.getContext('2d'); this.atlas = new THREE.CanvasTexture(this.acv);
     this.atlas.generateMipmaps = false; this.atlas.minFilter = this.atlas.magFilter = THREE.LinearFilter;
     this.glyphs = {}; this.shelves = []; this.ay = 2; this.adirty = false;
-    this.imgTex = new THREE.Texture(); this.hasImg = false;
+    this.imgTex = new THREE.Texture(); this.hasImg = false; this.faceTex = new THREE.Texture(); this.hasFace = false;
     this.mat = new THREE.RawShaderMaterial({
-      uniforms: { atlas: { value: this.atlas }, img: { value: this.imgTex } },
+      uniforms: { atlas: { value: this.atlas }, img: { value: this.imgTex }, face: { value: this.faceTex } },
       vertexShader: 'attribute vec2 position; attribute vec4 color; attribute vec3 uvt; varying vec4 vC; varying vec3 vU;\nvoid main(){ vC=color; vU=uvt; gl_Position=vec4(position.x/960.0-1.0, 1.0-position.y/540.0, 0.0, 1.0); }',
-      fragmentShader: 'precision mediump float; uniform sampler2D atlas; uniform sampler2D img; varying vec4 vC; varying vec3 vU;\nvoid main(){ vec4 c=vC; if(vU.z>1.5){ vec4 t=texture2D(img,vU.xy); c=vec4(t.rgb,c.a);} else if(vU.z>0.5){ c.a*=texture2D(atlas,vU.xy).a; } gl_FragColor=c; }',
+      fragmentShader: 'precision mediump float; uniform sampler2D atlas; uniform sampler2D img; uniform sampler2D face; varying vec4 vC; varying vec3 vU;\nvoid main(){ vec4 c=vC; if(vU.z>2.5){ vec4 f=texture2D(face,vU.xy); c=vec4(f.rgb,c.a);} else if(vU.z>1.5){ vec4 t=texture2D(img,vU.xy); c=vec4(t.rgb,c.a);} else if(vU.z>0.5){ c.a*=texture2D(atlas,vU.xy).a; } gl_FragColor=c; }',
       transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
     });
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera();
@@ -120,6 +120,13 @@
     var q = [x, y, 0, 1, x + w, y, 1, 1, x + w, y + h, 1, 0, x, y + h, 0, 0], o = [0, 1, 2, 0, 2, 3], c = [1, 1, 1];
     for (var i = 0; i < 6; i++) { var k = o[i] * 4, px = q[k], py = q[k + 1]; this.v(m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5], c, a, q[k + 2], q[k + 3], 2); }
   };
+  // A second image: a portrait photo, drawn as a disc (no distortion: a square crop of the photo, cx/cy/cr in 0..1 of its width and height).
+  GL.prototype.setFace = function (img) { this.faceTex.image = img; this.faceTex.colorSpace = THREE.NoColorSpace; this.faceTex.minFilter = THREE.LinearFilter; this.faceTex.generateMipmaps = false; this.faceTex.needsUpdate = true; this.hasFace = true; };
+  GL.prototype.face = function (x, y, r, crop, a, m) {
+    var N = 40, c = [1, 1, 1], self = this, put = function (k) { var an = k / N * Math.PI * 2, dx = Math.cos(an), dy = Math.sin(an), px = x + dx * r, py = y + dy * r;
+      self.v(m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5], c, a, crop[0] + dx * crop[2], 1 - (crop[1] + dy * crop[2]), 3); };
+    for (var i = 0; i < N; i++) { this.v(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5], c, a, crop[0], 1 - crop[1], 3); put(i); put(i + 1); }
+  };
   GL.prototype.end = function (dry) {
     if (this.over) { this.over = false; this.cap *= 2; this.alloc(); return; } // next frame draws everything
     if (dry) return;
@@ -128,7 +135,7 @@
     for (var i = 0; i < 3; i++) { as[i].clearUpdateRanges(); as[i].addUpdateRange(0, n * as[i].itemSize); as[i].needsUpdate = true; }
     this.geo.setDrawRange(0, n); this.renderer.render(this.scene, this.cam);
   };
-  GL.prototype.dispose = function () { this.geo.dispose(); this.mat.dispose(); this.atlas.dispose(); this.imgTex.dispose(); this.renderer.dispose(); };
+  GL.prototype.dispose = function () { this.geo.dispose(); this.mat.dispose(); this.atlas.dispose(); this.imgTex.dispose(); this.faceTex.dispose(); this.renderer.dispose(); };
 
   // ---------------- Canvas2D backend (fallback) ----------------
   function C2(canvas) { canvas.width = W; canvas.height = H; this.ctx = canvas.getContext('2d'); this.name = 'Canvas2D (fallback)'; this.webgl = false; this.n = 0; }
@@ -139,6 +146,10 @@
   C2.prototype.stroke = function (P, n, c, a, lw, closed) { var x = this.ctx; if (this.dry) return; x.globalAlpha = a; x.strokeStyle = css(c); x.lineWidth = lw; x.lineJoin = x.lineCap = 'round'; this.path(P, n, closed); x.stroke(); };
   C2.prototype.text = function (str, x, y, size, weight, c, a, m) { var t = this.ctx; if (this.dry) return; t.save(); t.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); t.globalAlpha = a; t.fillStyle = css(c); t.font = fontOf(size, weight); t.textBaseline = 'alphabetic'; t.fillText(str, x, y); t.restore(); };
   C2.prototype.setImage = function (img) { this.img = img; this.hasImg = true; };
+  C2.prototype.setFace = function (img) { this.faceImg = img; this.hasFace = true; };
+  C2.prototype.face = function (x, y, r, crop, a, m) { var t = this.ctx, im = this.faceImg; if (this.dry || !im) return; var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    t.save(); t.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); t.globalAlpha = a; t.beginPath(); t.arc(x, y, r, 0, Math.PI * 2); t.clip();
+    t.drawImage(im, (crop[0] - crop[2]) * iw, (crop[1] - crop[2]) * ih, 2 * crop[2] * iw, 2 * crop[2] * ih, x - r, y - r, 2 * r, 2 * r); t.restore(); };
   C2.prototype.image = function (x, y, w, h, a, m) { var t = this.ctx; if (this.dry || !this.img) return; t.save(); t.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); t.globalAlpha = a; t.drawImage(this.img, x, y, w, h); t.restore(); };
   C2.prototype.end = function () {};
   C2.prototype.dispose = function () {};
@@ -233,6 +244,9 @@
   };
   G.setImage = function (img) { this.B.setImage(img); };
   G.hasImage = function () { return !!this.B.hasImg; };
+  G.setFace = function (img) { this.B.setFace(img); };
+  G.hasFace = function () { return !!this.B.hasFace; };
+  G.face = function (x, y, r, crop, a) { var al = this.a * (a == null ? 1 : a); if (al > 0.003) this.B.face(x, y, r, crop, al, this.m); };
   G.image = function (x, y, w, h, a) { var al = this.a * (a == null ? 1 : a); if (al > 0.003) this.B.image(x, y, w, h, al, this.m); };
   G.stats = function () { return { verts: this.B.n, renderer: this.name, atlasResets: this.B.resets || 0 }; };
   G.dispose = function () { this.B.dispose(); };

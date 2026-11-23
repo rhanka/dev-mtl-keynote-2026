@@ -76,12 +76,16 @@
     return out;
   }
   // Generic figure for any other real person: no facial likeness, only a name tag.
+  var FACE_CROP = [0.494, 0.285, 0.27]; // centre x, centre y, radius of the head in the portrait, as fractions of its size
   function person(g, x, y, s, name, wave) {
     g.save(); g.translate(x, y); g.scale(s);
-    limb(g, [-18, -140, -18, -10], 26, '#5b6478'); limb(g, [18, -140, 18, -10], 26, '#5b6478');
-    limb(g, [-52, -236, -64, -170], 22, GREY); limb(g, [52, -236, 70 + (wave || 0) * 20, -236 - (wave || 0) * 60], 22, GREY);
-    g.poly([-56, -250, 56, -250, 50, -138, -50, -138], { fill: GREY, stroke: INK, lw: 4.5, convex: true });
-    g.circle(0, -300, 46, { fill: PALE, stroke: INK, lw: 4.5 });
+    var HOOD = '#2e6b4f';
+    limb(g, [-18, -140, -18, -10], 26, '#3d4458'); limb(g, [18, -140, 18, -10], 26, '#3d4458');
+    limb(g, [-52, -236, -64, -170], 22, HOOD); limb(g, [52, -236, 70 + (wave || 0) * 20, -236 - (wave || 0) * 60], 22, HOOD);
+    g.poly([-56, -250, 56, -250, 50, -138, -50, -138], { fill: HOOD, stroke: INK, lw: 4.5, convex: true });
+    g.poly([-16, -250, 16, -250, 10, -214, -10, -214], { fill: INK, convex: true });
+    if (g.hasFace()) { g.circle(0, -306, 58, { fill: WH }); g.face(0, -306, 58, FACE_CROP); g.circle(0, -306, 58, { stroke: INK, lw: 4.5 }); }
+    else g.circle(0, -300, 46, { fill: PALE, stroke: INK, lw: 4.5 });
     g.restore();
     if (name) tag(g, name, x, y + 46 * s, 1, { size: 30 });
   }

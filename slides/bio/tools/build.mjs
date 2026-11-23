@@ -47,6 +47,7 @@ const data = {
   terms, story, cfg, fig, papers, built: new Date().toISOString().slice(0, 10),
   logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''),
   cover: cfg.cover && fs.existsSync(path.join(root, cfg.cover)) ? `data:${mime(cfg.cover)};base64,${b64(cfg.cover)}` : null,
+  face: cfg.colleaguePhoto && fs.existsSync(path.join(root, cfg.colleaguePhoto)) ? `data:${mime(cfg.colleaguePhoto)};base64,${b64(cfg.colleaguePhoto)}` : null,
   coverCredit: cfg.cover === 'assets/haykin-1994-cover.jpg' ? 'https://archive.org/details/neuralnetworksco00hayk' : null,
   audio: cfg.audio && cfg.audio.file && fs.existsSync(path.join(root, cfg.audio.file)) ? `data:${mime(cfg.audio.file)};base64,${b64(cfg.audio.file)}` : null,
 };
