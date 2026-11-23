@@ -1,0 +1,65 @@
+// Deck bridge: inlined by tools/build-site.mjs at the end of every published slide.
+// A slide runs in an iframe that is another origin on file://, so the deck cannot reach into it. This script is the
+// slide-side half of the deck header. It does nothing while the slide is opened alone, and nothing until a deck asks.
+//   deck -> slide   { type: 'chrome', header: false }   hide the slide's own header (its 100 px stay reserved)
+//                   { type: 'tool', index }             click the nth header control (play, sound, ...)
+//                   { type: 'nav', index }              click the nth header entry
+//   slide -> deck   { source: 'slide', bridge: 1, type: 'bridge' }                       the bridge is listening
+//                   { ..., type: 'header', nav: [...], active, tools: [...] }             after every header change
+//                   { ..., type: 'key', key, handled, shift }                             keys the deck cares about
+//                   { source: 'slide', type: 'cinematic-toggle' }                         Ctrl+Shift+X (see cinematic/)
+(function () {
+  'use strict';
+  if (window.parent === window || window.__deckBridge) return; window.__deckBridge = 1;
+  var hosted = false, last = '', timer = 0, seen = null, mo = null;
+  function post(m) { m.source = 'slide'; m.bridge = 1; try { window.parent.postMessage(m, '*'); } catch (e) { /* no host */ } }
+  function header() { return document.querySelector('.ss-header') || document.querySelector('body header'); }
+  function navItems(h) { return Array.prototype.slice.call(h.querySelectorAll('nav button, nav a')); }
+  function tools(h) { return Array.prototype.filter.call(h.querySelectorAll('button'), function (b) { return !b.closest('nav') && !b.classList.contains('ss-logo') && !b.classList.contains('ss-lang'); }); }
+  function isOn(b) { return b.classList.contains('is-on') || b.classList.contains('is-active') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'true'; }
+  function report() {
+    timer = 0; var h = header(); if (!h) return;
+    if (h !== seen) { seen = h; if (mo) mo.disconnect(); mo = new MutationObserver(soon); mo.observe(h, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'title', 'aria-pressed', 'aria-current', 'disabled', 'hidden'] }); }
+    var active = -1, groups = [];
+    var nav = navItems(h).map(function (b, i) { var on = isOn(b); if (on && active < 0) active = i; return { label: (b.textContent || '').trim(), title: b.title || '', active: on }; });
+    var tl = tools(h).map(function (b) {
+      var g = b.parentElement && b.parentElement.getAttribute('role') === 'group' ? b.parentElement : null, gi = g ? groups.indexOf(g) : -1; if (g && gi < 0) { groups.push(g); gi = groups.length - 1; }
+      var svg = b.querySelector('svg');
+      return { svg: svg ? svg.outerHTML : '', text: svg ? '' : (b.textContent || '').trim(), title: b.title || b.getAttribute('aria-label') || '', on: isOn(b), off: !!b.disabled, group: gi, groupLabel: g ? g.getAttribute('aria-label') || '' : '' };
+    });
+    var m = { type: 'header', nav: nav, active: active, tools: tl }, sig = JSON.stringify(m);
+    if (sig !== last) { last = sig; post(m); }
+  }
+  function soon() { if (!timer) timer = setTimeout(report, 30); }
+  function host() {
+    if (!hosted) {
+      hosted = true;
+      var st = document.createElement('style'); st.setAttribute('data-deck-bridge', '');
+      st.textContent = '.ss-header,body>header{visibility:hidden!important;pointer-events:none!important}';
+      (document.head || document.documentElement).appendChild(st);
+      document.documentElement.setAttribute('data-deck', '1');
+    }
+    last = ''; report();
+  }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || typeof m !== 'object' || ev.source !== window.parent) return;
+    if (m.type === 'chrome' && m.header === false) host();
+    else if (!hosted) return;
+    else if (m.type === 'tool' || m.type === 'nav') { var h = header(), b = h && (m.type === 'tool' ? tools(h) : navItems(h))[m.index]; if (b) b.click(); soon(); }
+  });
+  // Keys. Capture phase: the language and organiser keys belong to the deck (a slide switching its language alone
+  // would leave the deck header and the other slides in the other language).
+  var NAV = { ArrowRight: 1, ArrowLeft: 1, ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, ' ': 1, Backspace: 1, Enter: 1 };
+  function typing(e) { var t = e.target; return t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); }
+  window.addEventListener('keydown', function (e) {
+    if (!hosted) return;
+    if (e.code === 'KeyX' && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) window.parent.postMessage({ source: 'slide', type: 'cinematic-toggle' }, '*'); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+    var k = e.key;
+    if (k === 'o' || k === 'O' || k === 'l' || k === 'L') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) post({ type: 'key', key: k.toLowerCase(), handled: false }); return; }
+    // After the slide's own handlers: tell the deck whether the slide took the key.
+    if (NAV[k] || k === 'Escape') setTimeout(function () { post({ type: 'key', key: k, handled: e.defaultPrevented, shift: e.shiftKey }); }, 0);
+  }, true);
+  post({ type: 'bridge' });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (hosted) report(); });
+})();
