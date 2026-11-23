@@ -60,8 +60,7 @@
   async function loadDeckThreads() { try { deckThreads = (await (await fetch(api + '/deck/threads')).json()).items || []; } catch (e) { deckThreads = []; } }
 
   onMount(() => {
-    // One icon in the deck header, in the free strip right of the language switch (the header's own padding: it takes no
-    // room from the sections), same box as the header's other icons (.tl: 40 x 40, 24 px drawing). It opens a small menu:
+    // One icon in the deck header, just left of the language switch (owner's choice), same box as the header's other icons (.tl: 40 x 40, 24 px drawing). It opens a small menu:
     // Commenter (C) / Modifier un texte (E, with EDIT=1), the mode that is on ticked, and the page of the local switches.
     const hd = document.getElementById('hd'), box = document.createElement('div'); box.className = 'hd-rv';
     box.innerHTML = '<button class="tl rv-tg" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><i class="rv-n"></i></button>';
@@ -72,7 +71,7 @@
     const away = (e) => { if (menuOpen && !box.contains(e.target) && !(menuEl && menuEl.contains(e.target))) menuOpen = false; };
     const blur = () => { menuOpen = false; };
     document.addEventListener('pointerdown', away, true); window.addEventListener('blur', blur); window.addEventListener('resize', blur);
-    hd.appendChild(box);
+    const lg = document.getElementById('lang'); if (lg && lg.parentNode === hd) hd.insertBefore(box, lg); else hd.appendChild(box); window.dispatchEvent(new Event('resize')); // left of the language switch (owner's choice); the header refits with it
     const paint = $effect.root(() => { $effect(() => {
       bt.title = L.menuTip; bt.setAttribute('aria-label', L.menuTip); bt.classList.toggle('on', mode !== 'off'); bt.dataset.mode = mode; bt.setAttribute('aria-expanded', String(menuOpen));
       cnt.textContent = openCount; cnt.hidden = !openCount;
@@ -220,8 +219,8 @@
   /* The presenter's own controls (toolbar, "Reprendre") leave the bottom of the window to the bar of the mode. */
   :global(body.rv-on #pz-bar), :global(body.rv-on #pz-resume) { display: none !important; }
   /* The one icon of the header: in the header's right padding (56 px, 24 px at the densest level), out of the flow. */
-  :global(.hd-rv) { position: absolute; right: 8px; top: 0; height: 100%; display: flex; align-items: center; }
-  :global(.hd[data-lv="8"] .hd-rv) { right: 0; } :global(.hd[data-lv="8"] .rv-tg) { width: 24px; }
+  :global(.hd-rv) { position: relative; flex: none; display: flex; align-items: center; margin-right: 10px; }
+  :global(.hd[data-lv="8"] .hd-rv) { margin-right: 4px; } :global(.hd[data-lv="8"] .rv-tg) { width: 24px; }
   :global(.hd .rv-tg) { position: relative; }
   :global(.hd .rv-tg.on) { opacity: 1; background: var(--orange, #ff6a00); color: #fff; }
   :global(.hd .rv-tg .rv-n) { position: absolute; right: -2px; top: -2px; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; background: var(--navy, #0b0d32); color: #fff; text-align: center; }
