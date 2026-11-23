@@ -7,7 +7,7 @@
   var FONT = '"Inter Variable", Inter, system-ui, sans-serif';
   // The book of the bio's first image (slides/bio/src/scenes.js: centre 960,590, height 930, width = height * 0.673).
   var BOOK = { x: 647, y: 125, w: 626, h: 930 };
-  var TRACK_Y = { 1: 600, 2: 770, 3: 940 }, KEY = [230, 770];
+  var TRACK_Y = { 1: 590, 2: 750, 3: 910 }, KEY = [230, 750]; // the day ends above y = 1010: the deck keeps its controls in the bottom right corner
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function mix(a, b, k) { return a + (b - a) * k; }
@@ -124,7 +124,7 @@
         SP.forEach(function (s, j) {
           if (s.keynote) { faces[j] = { x: KEY[0], y: KEY[1], d: 190, a: 1 }; return; }
           var grp = groups[s.t + '|' + s.track], n = grp.length, q = grp.indexOf(j);
-          faces[j] = { x: slotX(s.t) + (n > 1 ? (q - (n - 1) / 2) * 100 : 0), y: TRACK_Y[s.track] || 770, d: n > 1 ? 106 : 122, a: 1 };
+          faces[j] = { x: slotX(s.t) + (n > 1 ? (q - (n - 1) / 2) * 100 : 0), y: TRACK_Y[s.track] || 750, d: n > 1 ? 106 : 122, a: 1 };
         });
         if (view === 'pre') faces.forEach(function (f) { f.d *= 0.3; f.a = 0; });
       } else if (a === 'titre') {
@@ -138,9 +138,9 @@
       var ink = rgb(INK), navy = rgb(NAVY), or = rgb(ORD);
       if (a === 'conf') {
         var d = view === 'pre' ? 0 : 1;
-        lines[0] = { p: resample([KEY].concat(bez(KEY, [330, 770], [300, 600], [420, 600], 18), [[1860, 600]]), N), c: ink, lw: 3.4, draw: d, a: 1 };
-        lines[1] = { p: resample([KEY, [1860, 770]], N), c: ink, lw: 3.4, draw: d, a: 1 };
-        lines[2] = { p: resample([KEY].concat(bez(KEY, [330, 770], [300, 940], [420, 940], 18), [[1860, 940]]), N), c: ink, lw: 3.4, draw: d, a: 1 };
+        lines[0] = { p: resample([KEY].concat(bez(KEY, [330, 750], [300, 590], [420, 590], 18), [[1860, 590]]), N), c: ink, lw: 3.4, draw: d, a: 1 };
+        lines[1] = { p: resample([KEY, [1860, 750]], N), c: ink, lw: 3.4, draw: d, a: 1 };
+        lines[2] = { p: resample([KEY].concat(bez(KEY, [330, 750], [300, 910], [420, 910], 18), [[1860, 910]]), N), c: ink, lw: 3.4, draw: d, a: 1 };
       } else if (a === 'titre') {
         lines[0] = { p: resample([[70, 995], [1850, 995]], N), c: ink, lw: 3.4, draw: 1, a: 1 };
         lines[1] = { p: resample([[M.under[0], M.under[2]], [M.under[1], M.under[2]]], N), c: or, lw: 8, draw: 1, a: 1 };
@@ -221,8 +221,8 @@
         text(String(c[0]), c[2], 300 + dy, font(132, 800), NAVY, a, 'center', -3); text(T(c[1]), c[2], 348 + dy, font(30, 550), GREY, a, 'center');
       });
       D.slots.forEach(function (t) {
-        if (t === SP[keyIdx].t) { text(T('titre.kicker'), KEY[0], 902, font(26, 700), ORD, a, 'center', 1); text(timeLabel(t), KEY[0], 934, font(24, 500), MUTE, a, 'center'); }
-        else text(timeLabel(t), slotX(t), 1044, font(24, 550), MUTE, a, 'center');
+        if (t === SP[keyIdx].t) { text(T('titre.kicker'), KEY[0], 882, font(26, 700), ORD, a, 'center', 1); text(timeLabel(t), KEY[0], 914, font(24, 500), MUTE, a, 'center'); }
+        else text(timeLabel(t), slotX(t), 1008, font(24, 550), MUTE, a, 'center');
       });
       for (var k in TRACK_Y) text(T('conf.track') + ' ' + k, 1860, TRACK_Y[k] - 16, font(22, 600), MUTE, a, 'right');
     }

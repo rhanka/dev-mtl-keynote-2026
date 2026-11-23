@@ -5,7 +5,7 @@
   "views": ["conf", "titre", "qui"],
   "terms": {
     "view.conf": { "fr": "La conférence", "en": "The conference" },
-    "view.titre": { "fr": "Le titre", "en": "The title" },
+    "view.titre": { "fr": "Intro", "en": "Intro" },
     "view.qui": { "fr": "Qui je suis", "en": "Who I am" },
     "conf.welcome": { "fr": "Bienvenue à", "en": "Welcome to" },
     "conf.date": { "fr": "27 novembre 2026 — Montréal", "en": "November 27, 2026 — Montreal" },
