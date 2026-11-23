@@ -118,8 +118,8 @@ function makeFocus(host, reduced) {
   const clean = (s) => String(s || '').replace(/^[①②③]\s*/, '');
   function fill(i) {
     const st = F.stops[i], kw = st.kw ? LAYOUT.kw[st.kw] : null, L = F.lang, label = clean(st.label[L] || st.label.fr), title = kw ? clean(kw.title[L] || kw.title.fr) : label;
-    eEye.textContent = kw ? kw.eyebrow[L] || kw.eyebrow.fr : ''; eEye.hidden = !kw; eZone.textContent = label; eZone.hidden = !kw || label === title; eTitle.textContent = title;
-    eDef.textContent = kw ? kw.def[L] || kw.def.fr : ''; eDef.hidden = !kw; eQ.textContent = kw && kw.quote ? '« ' + kw.quote + ' »' : ''; eCite.textContent = LAYOUT.cite || ''; eQuote.hidden = !(kw && kw.quote);
+    const day = kw && /^Concept/.test(kw.eyebrow.fr || ''); eEye.textContent = day ? kw.eyebrow[L] || kw.eyebrow.fr : ''; eEye.hidden = !day; // the speaker's own abstract is not cited on his own stage eZone.textContent = label; eZone.hidden = !kw || label === title; eTitle.textContent = title;
+    eDef.textContent = kw ? kw.def[L] || kw.def.fr : ''; eDef.hidden = !kw; eQ.textContent = kw && kw.quote ? '« ' + kw.quote + ' »' : ''; eCite.textContent = LAYOUT.cite || ''; eQuote.hidden = true; // the only quotes are the speaker's own abstract (LAYOUT.cite): no interest on his own stage
     F.shown = i; F.bw = 0;
   }
   function fold() { if (!F.open) return; F.open = false; el.classList.remove('is-open'); if (reduced) { el.style.display = 'none'; return; } el.classList.add('is-closing'); clearTimeout(F.closeT); F.closeT = setTimeout(function () { el.classList.remove('is-closing'); if (!F.open) el.style.display = 'none'; }, 230); }
