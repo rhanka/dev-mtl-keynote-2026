@@ -62,6 +62,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
 .kn-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .kn-layer { position: absolute; inset: 0; animation: kn-in .5s .75s both; }
 .kn-layer.is-fast { animation: kn-in .3s both; }
+.kn-layer.is-late { animation: kn-in .5s 1.75s both; } .kn-leaders.is-on.is-late { transition: opacity .5s 1.75s; }
 .kn-leaders.is-on.is-fast { transition: opacity .3s; }
 .kn-layer.is-out { animation: none; opacity: 0; transition: opacity .22s; }
 @keyframes kn-in { from { opacity: 0; } to { opacity: 1; } }
@@ -140,4 +141,5 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-label--head small { font-size: 23px; }
 .kn-label--rob { background: none; padding: 0; white-space: normal; width: 150px; font-size: 22px; font-weight: 700; line-height: 1.08; }
 .kn-label--right { text-align: right; }
+.kn-lg { display: block; } .kn-lg--hot, .kn-hot { color: var(--accent); } .kn-hot { font-weight: 750; }
 .kn-label--legend { white-space: pre-line; text-transform: none; letter-spacing: 0; font-size: 21px; line-height: 1.35; text-align: left; }
