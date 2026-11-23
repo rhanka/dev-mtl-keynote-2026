@@ -19,6 +19,9 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
   (3 541) sur la caisse 2025. 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette
   année-là : pas de rangée, la caisse 2016 reste. Puis 2026 mois par mois, chaque mois formant son propre groupe
   étiqueté avec sa valeur.
+- Échelle 2026 (tour et route) : chaque mois tient sur une seule rangée, avec son nom, son « +N » et sa valeur ; pour cela
+  les boîtes de 2026 sont orange et valent 1 000 commits (`commitsPerBox2026` dans `data/story.json`), dit dans la
+  légende (« = 1 000 commits en 2026 »). Le registre garde une seule échelle (500).
 - Échelle : une boîte = 500 commits, la dernière boîte d'une rangée est partielle (largeur proportionnelle), si bien
   que chaque rangée a exactement la longueur de sa valeur ; la valeur est écrite au bout de la rangée (« mais
   clairement pas 500 commits ! » : plus aucun arrondi à la boîte). Les paquets npm publiés dans le mois sont affichés
