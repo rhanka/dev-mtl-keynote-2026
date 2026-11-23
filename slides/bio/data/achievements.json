@@ -1,11 +1,41 @@
 {
-  "_note": "Achievements: owner figure vs measured figure and how it was measured (read-only git plumbing on origin/main, 2026-11-22).",
-  "immo": { "repo": "rhanka/radar-immobilier", "owner": "500 kSLOC application, 30 h billed", "measured": "from data/raw/sloc.json (code, 2026-11)", "billedHours": { "value": 30, "status": "owner statement", "why": "not verifiable from code" } },
-  "designSystem": {
-    "repo": "rhanka/sent-tech-design-system", "owner": "300 components in 4 languages",
-    "components": 216, "frameworks": 5, "themes": 151,
-    "method": "components = generated contracts in packages/component-index/generated/contracts (216; the index itself reports 218 entries). Component files per framework package: Svelte 246, Vue 246, Angular 231, React 217, Preact 216 (stories, tests and index files excluded). themes = packages/theme-* directories (151)."
+  "_note": "Achievements: owner figure vs measured figure and how it was measured.",
+  "immo": {
+    "repo": "rhanka/radar-immobilier",
+    "owner": "500 kSLOC application, 30 h billed",
+    "measured": "from data/raw/sloc.json (code, 2026-11)",
+    "billedHours": {
+      "value": 30,
+      "status": "owner statement",
+      "why": "not verifiable from code"
+    }
   },
-  "h2a": { "repo": "rhanka/h2a", "owner": "agentic framework", "measured": "public repository, default branch main; commits and SLOC in data/raw" },
-  "engram": { "repo": "rhanka/engram", "owner": "graph library for agent memory and information extraction", "measured": "public repository; npm packages @sentropic/engram and graphifyy, downloads in data/raw/npm.json" }
+  "designSystem": {
+    "repo": "rhanka/sent-tech-design-system",
+    "owner": "more than 300 components (dataviz included); 4 frameworks: Vue, Svelte, Angular, React",
+    "componentsShown": 300,
+    "componentsCounted": 319,
+    "uiIndexEntries": 218,
+    "frameworks": [
+      "Svelte",
+      "React",
+      "Vue",
+      "Angular"
+    ],
+    "themes": 150,
+    "sourceCommit": "794f0d56a7c958d9c0640a82ab1c7dbb8a41aaec",
+    "sourceDate": "2026-11-22",
+    "branch": "main (public default branch)",
+    "method": "Read-only GitHub tree of main (gh api git/trees, recursive, not truncated, 8234 paths). components: 319 distinct component names across packages/components-{svelte,react,vue,angular,preact} and packages/dataviz-{svelte,react,vue,angular,preact} (count made by the coordinator on the same branch; shown as \"300+\"). packages/component-index/generated/component-index.json lists 218 UI entries and 4 frameworks (svelte, react, vue, angular); Preact packages exist but are not listed as a framework there. themes: 150 packages/theme-* directories that hold a package.json (the aggregate packages/themes is not counted). The earlier figures (216 components, 5 frameworks, 151 themes) came from a local clone of 16 Aug 2026 on a feature branch, without the dataviz packages."
+  },
+  "h2a": {
+    "repo": "rhanka/h2a",
+    "owner": "agentic framework",
+    "measured": "public repository, default branch main; commits and SLOC in data/raw"
+  },
+  "engram": {
+    "repo": "rhanka/engram",
+    "owner": "graph library for agent memory and information extraction",
+    "measured": "public repository; npm packages @sentropic/engram and graphifyy, downloads in data/raw/npm.json"
+  }
 }
