@@ -130,6 +130,23 @@
     E.part = function (id, fn, o) { return part0.call(E, id, REPL[id] || fn, o); };
     var out = build0(E); E.part = part0;
     E.pool('man', 8, manual, { w: 0.8 });
+    // two more stations of the 2026 factory (data/talks-y26.json): supervision after the ramp, a guard post at the entrance
+    E.part('prod', function (p) { // in production: a console and three supervision screens
+      p.box(0, 0, 0, 8.6, 2.4, 2.6);
+      [[-3, 4, [[-1, 0.9], [-0.3, 1.9], [0.3, 1.3], [1, 2.5]]], [0, 4.7, [[-1, 1.6], [-0.4, 1.6], [-0.1, 2.6], [0.2, 0.7], [0.5, 1.6], [1, 1.6]]], [3, 4, [[-1, 2.4], [-0.2, 1.5], [0.4, 1.9], [1, 0.8]]]].forEach(function (q) {
+        var x = q[0], y = q[1]; p.width(1); p.seg([x, 2.4, 0], [x, y, 0]);
+        p.poly([[x - 1.35, y, 0.15], [x + 1.35, y, 0.15], [x + 1.35, y + 3.3, 0.15], [x - 1.35, y + 3.3, 0.15]]);
+        p.width(0.55); p.line(q[2].map(function (c) { return [x + c[0], y + c[1], 0.3]; }));
+      });
+      p.width(1);
+    }, { w: 0.85 });
+    E.part('cyber', function (p) { // cyber: a guard booth with its shield, and a barrier across the way in
+      p.box(0, 0, 0, 3.8, 6.2, 3.8); p.box(0, 6.2, 0, 5, 0.5, 5);
+      p.width(0.7); p.line([[-1.1, 5.2, 1.95], [1.1, 5.2, 1.95], [1.1, 3.6, 1.95], [0, 2.3, 1.95], [-1.1, 3.6, 1.95]], true);
+      p.width(1); p.box(3.4, 0, 2.2, 0.8, 3.3, 0.8); p.strut([3.4, 3.3, 2.2], [16.6, 4, 2.2], 0.5);
+      p.width(0.5); for (var x = 5.5; x < 16; x += 2.6) p.seg([x, 3.16 + (x - 3.4) * 0.053, 2.47], [x + 0.9, 3.66 + (x - 2.5) * 0.053, 2.47]);
+      p.width(1); p.seg([16.8, 0, 2.2], [16.8, 3.7, 2.2]);
+    }, { w: 0.85 });
     E.part('manM', function (p) { book(p, 0, 1.25); p.strut([3.4, 0.4, 0.6], [4.6, 1.5, -0.4], 0.22); }, { w: 0.85 }); // master copy, with a pen
     // one link at a time between a station and its node in the mirror
     var T3 = window.THREE, UP = new T3.Vector3(0, 1, 0), dir = new T3.Vector3();
@@ -172,6 +189,8 @@
           put('r' + k, x, 0, z, { s: s, r: face(x, z, c[0] + Math.cos(a) * 19.2 * s, c[1] + Math.sin(a) * 7.2 * s) });
         });
         delete st.r6; delete st.r7;
+        if (!k27) { c = T(92.5, -3); put('prod', c[0], 0, c[1], { r: -0.12 }); }     // in production: after the end of the ramp (in 2027 the physical cell stands there)
+        c = T(-51.6, 27.6); put('cyber', c[0], 0, c[1], { s: s });               // cyber: between the inputs pipe and the entrance
         c = T(57, 18.5); put('nhi', c[0], 0, c[1], { s: 0.85 * s, r: -0.25 }); // identity board out from behind the dock
                 if (QA.still) put('gstill', ox, 0, oz, { s: s });
         else { put('glink', ox, 0, oz, { s: s }); put('gring', ox, 0, oz, { s: s }); }
@@ -215,7 +234,9 @@
   set('y26', 'k.nhi', { at: [0, 0, 0.2], d: [30, 14] });
   set('y26', 'k.finops', { at: [0.6, 0, 0.6], d: [40, 62] });
   set('y26', 'l.loop', { at: [-5.6, 2.9, 9.6], d: [0, 235], cls: 'zone wrap2' });
-  set('y26', 'l.deploy', { at: [77, 2.6, -7], d: [80, -80] });
+  set('y26', 'l.deploy', { at: [77, 2.6, -7], d: [80, -94] }); // a little higher: "In production" sits under it
+  V.y26.labels.push({ k: 'l.prod', part: 'prod', at: [0, 8, 0], d: [0, -26], cls: 'plain' });
+  V.y26.labels.push({ k: 'l.cyber', part: 'cyber', at: [-1.9, 0, 1.9], d: [-30, 70], cls: 'plain' });
   set('y25', 'l.tokens', { at: [0, 0, 0.6], d: [0, 100] });
   set('y25', 'l.design', { d: [-60, 110] }); set('y22', 'l.design', { d: [-60, 110] });
   set('y22', 'l.ship', { at: [17, 0, 34.5], d: [60, 70] });
@@ -239,4 +260,17 @@
     V.mfg27b.labels.push({ k: String(i + 1), raw: true, part: 'mpage', at: [7.25, 0, -3.5 + i * 3], d: [0, 0], cls: 'tag' });
     V.mfg27b.labels.push({ k: 'pl.' + (i + 1), part: 'mpage', at: [17.5, 0, -3.5 + i * 3], d: [0, 0], cls: 'tag listed' });
   }
+// ---- stations and the talks of the day (owner-validated mapping: data/talks-y26.json) ---------------
+  // A station is a label of the drawing plus the parts drawn for it. Its talks come from the build (USINE_DATA.stations).
+  // Where: the 2026 factory, and a later view only where the same station is named on the drawing. Never 2022 or 2025,
+  // never the view of the break (A2UI, ui://). main.js lights them one after the other and shows the window.
+  var STN = window.USINE_STATIONS = {
+    order: ['inputs', 'cyber', 'context', 'harness', 'graphrag', 'evals', 'finops', 'decision', 'cicd', 'prod'], // the walk follows the work
+    labels: { 'l.inputs': 'inputs', 'l.cyber': 'cyber', 'l.intent': 'context', 'k.harness': 'harness', 'k.graphrag': 'graphrag', 'k.evals': 'evals', 'k.finops': 'finops', 'l.govern': 'decision', 'k.decision': 'decision', 'l.deploy': 'cicd', 'l.prod': 'prod' },
+    parts: { inputs: ['pipe'], cyber: ['cyber'], context: ['table', 'manM'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'] },
+    partsIn: { svc26: { decision: ['h0'] } },
+    skip: { brk: 1 }
+  };
+  Object.keys(V).forEach(function (id) { if (V[id].year < 26 || STN.skip[id]) return; V[id].labels.forEach(function (l) { if (STN.labels[l.k]) l.st = STN.labels[l.k]; }); });
 })();
+

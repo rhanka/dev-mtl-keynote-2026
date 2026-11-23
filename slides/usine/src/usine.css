@@ -153,3 +153,27 @@ button.us-label:focus-visible, .us-card:focus-visible, .us-mode:focus-visible, .
 .us-label--tag { background: none; padding: 0 4px; font-size: 19px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
 .us-label--name { font-size: 26px; font-weight: 750; background: rgb(255 255 255 / .92); }
 .us-label--num { display: block; }
+
+/* stations with talks of the day: the station in the accent ink, and a small window beside it */
+.us-label.is-hl { color: var(--accent); box-shadow: 0 0 0 3px var(--accent); background: #fff; }
+.us-label--kw.is-hl { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: #fff4ec; }
+.us-lead.is-hl, .us-dot.is-hl { stroke: var(--accent); }
+.us-talks { position: absolute; left: 0; top: 0; width: 430px; padding: 11px 16px 8px 14px; background: #fff; border: 3px solid var(--accent); border-radius: 18px; box-shadow: 0 14px 30px -14px rgb(1 5 94 / .45);
+  z-index: 3; opacity: 0; visibility: hidden; pointer-events: none; cursor: pointer; transition: opacity .25s, visibility 0s .25s; }
+.us-talks.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s; }
+.us-talks__h { margin: 0 0 4px; font-size: 14px; line-height: 1.2; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.us-talk { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.us-talk + .us-talk { border-top: 1px solid var(--line); }
+.us-talk__f { flex: none; display: flex; }
+.us-talk__f img { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid var(--ink-line); object-fit: cover; background: #eef0f6; display: block; }
+.us-talk__f img + img { margin-left: -20px; }
+.us-talk__b { display: block; min-width: 0; }
+.us-talk__b b { display: block; font-size: 21px; line-height: 1.15; font-weight: 750; color: var(--navy-dark); }
+.us-talk__b span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 17px; line-height: 1.22; color: var(--ink); }
+.us-talks--n3 .us-talk__b span { -webkit-line-clamp: 2; }
+.us-talk__b i { font-style: normal; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+.us-tlink { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .25s; }
+.us-tlink.is-on { opacity: 1; }
+.us-tlink line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.ss-stage.is-leaving .us-talks, .ss-stage.has-panel .us-talks, .ss-stage.is-leaving .us-tlink, .ss-stage.has-panel .us-tlink { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .us-talks, .us-talks.is-on, .us-tlink { transition: none; } }

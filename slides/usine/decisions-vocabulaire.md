@@ -200,3 +200,29 @@ Le pas « rupture » a été ajouté en seconde passe pour rendre visible la fra
 | `sign.22`, `sign.25`, `sign.26` | SDLC factory / SDLC + copilots / Agentic SDLC factory | enseigne de la façade |
 
 « Business meaning » (rangée du milieu du graphe) est le terme le plus discutable de cette liste : alternatives possibles « Entities », « Ontology », « Business concepts ».
+
+---
+
+## Stations et sessions du jour (23 nov. 2026, variante qa)
+
+Source : `data/talks-y26.json`, correspondance validée par le propriétaire le 23 nov. 2026 entre les postes de l'usine 2026 et les sessions de la journée. Elle remplace, pour ces fenêtres, le rapprochement automatique par concepts (qui reste dans le panneau de détail).
+
+Demande : « quand on n'est pas en 3D, ce serait bien d'avoir une séquence aussi qui highlight les différents pitchs en 2D aussi : highlight du sujet + petite fenêtre bien placée avec les interventions associées », puis « sans oublier les cartes sur la version wire pour l'usine 2026 ou après quand c'est pertinent UNIQUEMENT ».
+
+| Point | Décision | Statut |
+|---|---|---|
+| Deux postes ajoutés au dessin | « En production » / "In production" : un pupitre et trois écrans de supervision, posés après le bout de la rampe CI/CD. « Cyber » / "Cyber" : une guérite avec un écusson et une barrière en travers de l'entrée, entre le tuyau des entrées et la porte. Clés `l.prod`, `l.cyber`. | fait |
+| Ce qui a bougé pour leur faire place | L'étiquette « Déploiement · CI/CD » monte de 14 px (vue 2026) pour laisser « En production » sous elle. Rien d'autre. | fait |
+| Vue 2027 | La guérite suit l'usine réduite. Les écrans de supervision n'y sont pas : la cellule physique occupe cet endroit et ils dépassaient derrière le catalogue 3D. | hypothèse |
+| Mise en avant d'un poste | Ses traits, son étiquette et son trait de rappel passent à l'encre d'accent (la même, #e87432) ; l'étiquette reçoit un cerne. Rien n'est estompé autour. | fait |
+| Fenêtre | 430 px de large, trois lignes au plus : photo ronde (60 px à l'écran, 96 px embarqués), nom, heure, titre dans la langue de publication (deux lignes de titre s'il y a trois sessions, trois sinon). Deux intervenants d'une même session : deux photos qui se chevauchent, une seule ligne. Un petit en-tête « Sessions du jour » / "Today's talks". | fait |
+| Placement | Recherché sur toute la scène : jamais sur le poste ni sur son étiquette ; ensuite le moins possible sur les cartes, le titre et les autres étiquettes ; le plus près possible de l'étiquette. Un trait d'accent relie la fenêtre à l'étiquette et ne traverse aucune autre étiquette. La fenêtre peut recouvrir d'autres parties du dessin : la vue 2026 n'a pas de zone vide de cette taille. | fait |
+| Cadence sans narration | Un seul passage : 1,3 s après l'arrivée sur la vue (2,6 s après une transition), dix postes dans l'ordre du travail (entrées, cyber, intention, harnais, GraphRAG, évaluation, FinOps, gouverner, CI/CD, production), 3,9 à 5,7 s chacun selon le nombre de lignes, environ 46 s pour la vue 2026. Ensuite la vue reste au repos. Touche `T` : rejouer ou arrêter. `?talks=loop` : en boucle ; `?talks=0` : jamais. | à confirmer (un passage plutôt qu'une boucle : en conférence sans narration, une fenêtre qui revient sans fin sur le dessin gêne) |
+| Avec la narration | Le présentateur envoie au slide le poste que nomme la phrase (repères `station` de `presenter/script.json`) ; dès le premier message, le passage automatique est coupé sur cette vue. | fait |
+| Clic sur une étiquette | Premier clic : la fenêtre du poste, qui reste jusqu'au clic suivant. Second clic sur la même étiquette : le panneau de détail du mot-clé, comme avant (ou fermeture si l'étiquette n'a pas de panneau). | fait |
+| Mouvement réduit | Pas de passage automatique ; le clic et la narration fonctionnent, sans fondu. | fait |
+| Vues concernées | Usine 2026 (dix postes). Ensuite seulement là où le même poste est nommé sur le dessin : startups 2026 (harnais, évaluation d'agents), services 2026 (décision humaine), deux segments (harnais). | fait |
+| Vues écartées | 2022 et fin 2025 (demande). Vue « rupture » (A2UI, ui://), bien qu'elle porte l'étiquette « Décision humaine ». Vue 2027 : aucun poste n'y est nommé, son sujet est la cellule physique. Étiquettes « Product owner », « Dirigeant », « IT », « Alignement » : elles ouvrent le mot-clé « décision » mais nomment autre chose que le poste « Gouverner ». « Spec-driven » (services 2026) : proche du poste « Entrées · specs », non retenu. | à confirmer |
+| Postes sans session | Boucle de production, gateway MCP, identités non humaines : aucune fenêtre, hors séquence. | conforme à la correspondance |
+| Intervenants non rattachés | Hugues Lamy, Arnaud Oltra, Margaret Gu, David Guida, Nurul Islam : dans aucune fenêtre (liste `uncovered` ; le build échoue si l'un d'eux est aussi rattaché). | conforme à la correspondance |
+| Poids | La variante passe de 925 à 989 ko (16 photos de 96 px, 43 ko avant encodage). | — |

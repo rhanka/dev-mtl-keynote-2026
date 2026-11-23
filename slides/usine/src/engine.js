@@ -163,7 +163,7 @@
       o = o || {};
       var obj = new THREE.Object3D(); obj.visible = false; scene.add(obj);
       var p = { id: id, geo: geo, obj: obj, bg: /^(floor|walls|block|laneA|laneB|pad|mpage|spokes|links|crack)$/.test(id), w: o.w || 1, anim: o.anim || null, accentable: true,
-        cur: { p: [0, 0, 0], r: 0, s: [1, 1, 1], o: 0, a: 0 }, from: null, to: null, t0: 0, dur: 0, i: E.parts.length };
+        h: 0, ht: 0, cur: { p: [0, 0, 0], r: 0, s: [1, 1, 1], o: 0, a: 0 }, from: null, to: null, t0: 0, dur: 0, i: E.parts.length };
       if (renderer) {
         if (geo.fill) { p.fillMesh = new THREE.Mesh(geo.fill, fillMat); p.fillMesh.frustumCulled = false; p.fillMesh.renderOrder = 0; obj.add(p.fillMesh); }
         p.mat = new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, side: THREE.DoubleSide,
@@ -225,6 +225,7 @@
       }
       for (var i = 0; i < E.parts.length; i++) {
         var p = E.parts[i], c = p.cur, to = p.to;
+        if (p.h !== p.ht) { p.h = reduced || Math.abs(p.ht - p.h) < 0.02 ? p.ht : p.h + (p.ht - p.h) * 0.16; if (p.h !== p.ht) active = true; } // highlight (E.tint)
         if (!to) continue;
         k = p.dur ? clamp((now - p.t0) / p.dur, 0, 1) : 1; e = ease(k);
         if (k < 1) active = true;
@@ -241,7 +242,7 @@
         o.position.set(c.p[0], c.p[1], c.p[2]); o.rotation.set(0, c.r, 0); o.scale.set(c.s[0], c.s[1], c.s[2]);
         if (p.anim && !reduced) p.anim(o, clock, p);
         o.updateMatrix(); o.updateMatrixWorld(true);
-        if (p.mat) { var col = p.mat.uniforms.uColor.value; col.copy(INK).lerp(ACC, c.a); col.lerp(PAPER, 1 - c.o); p.mat.uniforms.uW.value = LW * scale * p.w * (1 + 0.25 * c.a) * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, c.s[0])), 0.7)); }
+        if (p.mat) { var col = p.mat.uniforms.uColor.value; var ac = Math.max(c.a, p.h); col.copy(INK).lerp(ACC, ac); col.lerp(PAPER, 1 - c.o); p.mat.uniforms.uW.value = LW * scale * p.w * (1 + 0.25 * ac) * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, c.s[0])), 0.7)); }
       }
       return active;
     }
@@ -268,7 +269,7 @@
         g.fillStyle = '#fff'; g.beginPath();
         for (i = 0; i < T.length; i += 18) if (pr(T, i, pts, 0) && pr(T, i + 6, pts, 2) && pr(T, i + 12, pts, 4)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.lineTo(pts[4], pts[5]); g.closePath(); }
         g.fill();
-        col.copy(INK).lerp(ACC, p.cur.a); col.lerp(PAPER, 1 - p.cur.o);
+        col.copy(INK).lerp(ACC, Math.max(p.cur.a, p.h)); col.lerp(PAPER, 1 - p.cur.o);
         g.strokeStyle = '#' + col.getHexString(); g.lineWidth = LW * scale * p.w * 0.9 * (p.bg ? 1 : Math.pow(Math.min(1, Math.max(0.4, p.cur.s[0])), 0.7)); g.beginPath();
         for (i = 0; i < S.length; i += 7) if (pr(S, i, pts, 0) && pr(S, i + 3, pts, 2)) { g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); }
         g.stroke();
@@ -307,6 +308,16 @@
     // World point -> stage px (returns null behind the camera).
     E.project = function (x, y, z) { v.set(x, y, z).project(camera); if (v.z > 1) return null; return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
     E.projectLocal = function (part, at) { var p = E.byId[part]; if (!p || !p.obj.visible) return null; v.set(at[0], at[1], at[2]).applyMatrix4(p.obj.matrixWorld); return E.project(v.x, v.y, v.z); };
+    // Highlight: the listed parts are drawn in the accent ink until the next call (ids: array, or nothing to clear).
+    E.tint = function (ids) { var on = {}; (ids || []).forEach(function (id) { on[id] = 1; }); E.parts.forEach(function (p) { p.ht = on[p.id] ? 1 : 0; }); dirty = true; E.kick(); };
+    // Stage-px box of a part as drawn now (from the extent of its strokes); null when hidden or behind the camera.
+    E.bounds = function (id) {
+      var p = E.byId[id]; if (!p || !p.obj.visible) return null;
+      var g = p.geo, S = g.segs, i, k; if (!g.box) { var b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (i = 0; i < S.length; i += 7) for (k = 0; k < 6; k++) { var q = S[i + k], a = k % 3; if (q < b[a]) b[a] = q; if (q > b[a + 3]) b[a + 3] = q; } g.box = b; }
+      var r = [1e9, 1e9, -1e9, -1e9];
+      for (i = 0; i < 8; i++) { v.set(g.box[i & 1 ? 3 : 0], g.box[i & 2 ? 4 : 1], g.box[i & 4 ? 5 : 2]).applyMatrix4(p.obj.matrixWorld).project(camera); if (v.z > 1) return null; var x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (x < r[0]) r[0] = x; if (y < r[1]) r[1] = y; if (x > r[2]) r[2] = x; if (y > r[3]) r[3] = y; }
+      return r;
+    };
     E.clock = function () { return clock; };
     E.cam = function () { return cam; };
     E.dispose = function () { E.pause(); if (renderer) renderer.dispose(); };
