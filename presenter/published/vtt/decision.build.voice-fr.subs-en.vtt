@@ -1,0 +1,52 @@
+WEBVTT
+
+NOTE decision/build
+
+1
+00:00:00.000 --> 00:00:01.240 line:88% align:center
+Then the agents build. For weeks.
+
+2
+00:00:01.320 --> 00:00:04.480 line:88% align:center
+A conductor runs the plan: it
+is a program, not a person.
+
+3
+00:00:04.560 --> 00:00:10.760 line:88% align:center
+It launches the agents lot after lot,
+spots the one that stalls, relaunches it.
+
+4
+00:00:10.840 --> 00:00:12.640 line:88% align:center
+And the human stays at
+the decision points.
+
+5
+00:00:12.720 --> 00:00:15.280 line:88% align:center
+When it goes wrong, we go back to
+the decision, not to the code.
+
+6
+00:00:15.360 --> 00:00:19.120 line:88% align:center
+The number of agents and the
+duration, here, are an illustration.
+
+7
+00:00:19.200 --> 00:00:21.084 line:88% align:center
+One marker, from a survey
+of teams in production:
+
+8
+00:00:21.084 --> 00:00:24.160 line:88% align:center
+sixty-eight percent of agents execute at
+most ten steps before a human steps in.
+
+9
+00:00:24.240 --> 00:00:26.440 line:88% align:center
+The factory runs. But we watch it run.
+
+10
+00:00:26.520 --> 00:00:28.950 line:88% align:center
+Now let us take that architecture
+again, the one on the board.
+

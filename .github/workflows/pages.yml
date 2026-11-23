@@ -10,7 +10,9 @@ on:
       - "slides/*/dist/**"
       - "cinematic/loader.js"
       - "cinematic/dist/**"
+      - "presenter/published/**"
       - "tools/build-site.mjs"
+      - "tools/publish-media.mjs"
       - "tools/harden-site.mjs"
       - "tools/check-deck.mjs"
       - "package.json"
@@ -50,7 +52,7 @@ jobs:
       - name: Build site/
         run: npm run build
         env:
-          PRESENTER: '0' # narration script not validated by the owner yet
+          PRESENTER: 'voice' # narration with the speaker's voice, validated by him on 2026-11-23 (presenter/published/)
           WIP: '1' # work-in-progress badge of the online draft; remove before 27 November
 
       - name: Check the deck (http; file:// is checked locally)

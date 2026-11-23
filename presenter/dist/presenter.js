@@ -193,7 +193,7 @@
     function path(pts, close) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); if (close) ctx.closePath(); }
     function poly(pts, fill, stroke, lw, alpha) { path(pts, true); if (alpha != null) ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } ctx.globalAlpha = 1; }
     function line(pts, stroke, lw) { path(pts, false); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    function circle(x, y, r, fill, stroke, lw, ry) { ctx.beginPath(); ctx.ellipse(x, y, r, ry == null ? r : ry, 0, 0, 6.2832); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
+    function circle(x, y, r, fill, stroke, lw, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, r), Math.max(0, ry == null ? r : ry), 0, 0, 6.2832); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
     function limb(pts, lw, col) { line(pts, INK, lw + 8); line(pts, col, lw); }
     function rrect(x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
 
@@ -229,7 +229,7 @@
       else {
         var rx = mix(15, 7.5, r), ry = 2.5 + o * 11;
         circle(f, -285 + o * 2, rx, '#571225', INK, 3, ry);
-        if (o > 0.35 && r < 0.6) { ctx.save(); ctx.beginPath(); ctx.ellipse(f, -285 + o * 2, rx - 1.5, ry - 1.5, 0, 0, 6.2832); ctx.clip(); ctx.fillStyle = WH; ctx.fillRect(f - rx, -285 + o * 2 - ry, rx * 2, ry * 0.42); ctx.restore(); }
+        if (o > 0.35 && r < 0.6) { ctx.save(); ctx.beginPath(); ctx.ellipse(f, -285 + o * 2, Math.max(0, rx - 1.5), Math.max(0, ry - 1.5), 0, 0, 6.2832); ctx.clip(); ctx.fillStyle = WH; ctx.fillRect(f - rx, -285 + o * 2 - ry, rx * 2, ry * 0.42); ctx.restore(); }
       }
       ctx.restore();
       for (i = 0; i < 2; i++) circle(hands[i][0], hands[i][1], 14, SKIN, INK, 3);

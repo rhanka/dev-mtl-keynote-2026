@@ -169,6 +169,7 @@ function page(url) {
   if (pz && /src="presenter\/presenter\.js/.test(h)) h = h.replace(/(href|src)="presenter\/(presenter\.css|script-data\.js|presenter\.js)[^"]*"/g, (all, a, f) => a + '="' + pz + f + '"'); // a site built with the presenter
   else if (pz) h = h.replace('</head>', '<link rel="stylesheet" href="' + pz + 'presenter.css"></head>').replace(/(<script src="deck\.js[^"]*"><\/script>)/, '$1<script src="' + pz + 'script-data.js"></script><script src="' + pz + 'presenter.js"></script>');
   const asked = url.searchParams.get('avatar'), av = asked === 'none' ? '' : asked && avatars().includes(asked) ? asked : defaultAvatar();
+  h = h.replace(/(<script src="cinematic\/loader\.js[^"]*") data-avatar="[^"]*"/, '$1'); // the published avatar of the site build gives way to the local choice
   if (av) h = h.replace(/<script src="cinematic\/loader\.js[^"]*"/, (all) => all + ' data-avatar="__local/avatar/' + av + '.js"');
   const cfg = { api: '__review/api', edit: EDIT, user: USER, tenant: TENANT.workspaceId, hub: 'local/', avatar: av, set: pz.startsWith('voix/') ? set : '' };
   const k = h.lastIndexOf('</body>');
