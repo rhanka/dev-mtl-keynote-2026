@@ -164,6 +164,7 @@ button.us-label:focus-visible, .us-card:focus-visible, .us-mode:focus-visible, .
 .us-label--wrap { white-space: normal; text-align: center; max-width: 270px; line-height: 1.08; }
 .us-label--kw.us-label--wrap { border-radius: 26px; max-width: 210px; padding: 6px 16px; }
 .us-label--small { width: 42px; height: 42px; font-size: 22px; line-height: 37px; }
+.us-label--wrap2 { white-space: normal; text-align: center; max-width: 440px; line-height: 1.08; }
 </style></head>
 <body><div id="usine"></div>
 <script>(function(){/**
@@ -1570,27 +1571,110 @@ window.USINE_CONTENT = {
 (function () {
   'use strict';
   // ---- one-line switches ------------------------------------------------------------------------
-  var QA = window.USINE_QA = { shipNextToRamp: false }; // true: the shipping dock stands at the end of the CI/CD ramp
+  var QA = window.USINE_QA = {
+    shipNextToRamp: false, // true: the shipping dock stands at the end of the CI/CD ramp
+    manual: 'stations',    // harness shown as instruction manuals: 'stations' (one copy beside each agent) | 'big' (one large copy in the middle of the loop)
+    graph: 'plate'         // GraphRAG shown as the factory mirrored into a graph: 'plate' (glass plate floating above, same outline as the floor) | 'wall' (pane above the back wall) | 'floor' (reflection on the forecourt)
+  };
+  if (/[?&]manual=big/.test(location.search)) QA.manual = 'big';
+  var gq = /[?&]graph=(plate|wall|floor)/.exec(location.search); if (gq) QA.graph = gq[1];
+  QA.still = /[?&]motion=reduce/.test(location.search) || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (/[?&]ship=1/.test(location.search)) QA.shipNextToRamp = true; // (URL override, for comparison captures)
 
   // French is the language on stage: this variant starts in French unless the URL says otherwise.
   if (!/lang=/.test(location.hash)) { try { history.replaceState(null, '', (location.hash ? location.hash + '&' : '#') + 'lang=fr'); } catch (e) { location.hash = (location.hash ? location.hash + '&' : '#') + 'lang=fr'; } }
 
+  var TAU0 = Math.PI * 2;
   var S = window.UsineScene, V = window.USINE_VIEWS, TERMS = window.USINE_TERMS, PI = Math.PI, TAU = PI * 2;
   var build0 = S.build, states0 = S.states;
   var CV = [26, -3], TBQ = [-4, 14, 0.3];
   var face = function (x, z, tx, tz) { return Math.atan2(tx - x, tz - z); };
 
+  // ---- GraphRAG: the stations of the factory, mirrored as the nodes of a graph ---------------------
+  // [id, x, z, height of the station, kind]  kind: h human | a agent | g gate | s system
+  var RING = [26, -3, 26, 13.8, 7.2]; // the loop as the graph sees it: centre, radius in x, radius in z in front / at the back
+  function ring(ph) { var a = ph * TAU0, sn = Math.sin(a); return [RING[0] + Math.cos(a) * RING[2], RING[1] + sn * (sn >= 0 ? RING[3] : RING[4])]; }
+  function arc(p0, p1) { var out = [], n = Math.max(2, Math.round(Math.abs(p1 - p0) * 48)); for (var i = 0; i <= n; i++) out.push(ring(p0 + (p1 - p0) * i / n)); return out; }
+  var ST = [['gw', -15, 15, 8.5, 's'], ['table', -4, 14, 4.6, 'h'], ['cab', -18.5, -20.5, 11, 's']];
+  [0.5, 0.4, 0.3, 0.2, 0.1, 0].forEach(function (ph, k) { var c = ring(ph); ST.push(['a' + k, c[0], c[1], 7.4, 'a']); });
+  ST.push(['gate', 26, -10.2, 15.4, 'g'], ['gov', 46, -16.6, 20.4, 'h'], ['dep', 62, -5.5, 5.6, 'g'], ['dock', 8, 26, 2.4, 's']);
+  var SP = {}; ST.forEach(function (s) { SP[s[0]] = [s[1], s[2]]; });
+  // typed edges, as paths on the factory floor: plain = work flows, dashed (1) = context, feedback, escalation
+  var EDGES = [[[SP.gw, SP.table]], [[SP.cab, SP.table], 1], [[SP.table, SP.a0]],
+    [arc(0.5, 0.4)], [arc(0.4, 0.3)], [arc(0.3, 0.2)], [arc(0.2, 0.1)], [arc(0.1, 0)], [arc(0, -0.25)], [arc(-0.25, -0.5), 1],
+    [[SP.gate, SP.gov], 1], [[SP.gate, [44, -11.5], SP.dep]], [[SP.dep, [63, 21], [19, 26], SP.dock]]];
+  // where a point of the floor (x, z) lands in the mirror
+  //   plate: a glass plate floating above the factory, same outline as the floor, to scale 0.55
+  //   wall:  a sheet of glass leaning above the back wall (depth of the floor becomes height)
+  //   floor: a reflection on the forecourt
+  var PL = { x: 33, y: 41, z: -0.7, k: 0.55 };
+  function paneY(X, v) { var yb = 24 - (X + 20) * 0.07, yt = 33.2 + (X + 20) * 0.181; return yb + v * (yt - yb); }
+  function node(x, z) {
+    if (QA.graph === 'floor') return [x, 0.15, 28 + (24 - z) * 0.42];
+    if (QA.graph === 'wall') { var X = -19 + (x + 22) / 90 * 74, v = 0.1 + 0.8 * (z + 27) / 56; return [X, paneY(X, v), -24.6]; }
+    return [PL.x + (x - 23) * PL.k, PL.y, PL.z + (z - 1) * PL.k];
+  }
+  function glyph(s) { var g = QA.graph === 'floor' ? 1 : QA.graph === 'wall' ? 0.8 : 0.95; return (s[4] === 'a' ? 1.25 : 1.75) * g; } // radius of a node
+  function d3(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); }
+  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function trim(P, d) { // cut d off both ends of a path, so that an edge stops at the rim of its nodes
+    for (var e = 0; e < 2; e++) { P.reverse(); var left = d; while (P.length > 1) { var L = d3(P[0], P[1]); if (L > left) { P[0] = mix(P[0], P[1], left / L); break; } left -= L; P.shift(); } }
+    return P;
+  }
+  function dashes(p, P, on, off) { // a dashed path
+    var pos = 0, i, L, a, b;
+    for (i = 0; i < P.length - 1; i++) { L = d3(P[i], P[i + 1]); if (!L) continue;
+      for (a = -pos; a < L; a += on + off) { b = Math.min(L, a + on); if (b > 0) p.seg(mix(P[i], P[i + 1], Math.max(0, a) / L), mix(P[i], P[i + 1], b / L)); }
+      pos = (pos + L) % (on + off); }
+  }
+  function mirror(p) {
+    var flat = QA.graph !== 'wall', up = QA.graph !== 'floor', i;
+    function mk(c, u, v) { return up ? [c[0] + u, c[1] + v, c[2] + (flat ? 0 : 0.1)] : [c[0] + u, c[1], c[2] - v]; } // nodes stand upright, like pins on a plan
+    p.wob = 0;
+    // outline: the footprint of the factory (or the frame of the pane), with the ramp and the dock sticking out
+    p.width(0.55);
+    if (flat) { p.line([node(-22, -27), node(68, -27), node(68, 29), node(-22, 29)], true); p.width(0.4); p.line([node(68, -9), node(84, -9), node(84, -2), node(68, -2)]); p.line([node(-1, 29), node(-1, 34.5), node(17, 34.5), node(17, 29)]); }
+    else { var a = [-20, paneY(-20, 0), -24.6], b = [56, paneY(56, 0), -24.6]; p.seg(a, [a[0], 22, a[2]]); p.seg(b, [b[0], 17, b[2]]); p.line([a, b, [56, paneY(56, 1), -24.6], [-20, paneY(-20, 1), -24.6]], true); }
+    // typed edges
+    var rim = 2.1 * (QA.graph === 'wall' ? 0.8 : 1);
+    EDGES.forEach(function (e) {
+      var P = trim(e[0].map(function (c) { return node(c[0], c[1]); }), rim);
+      if (e[1]) { p.width(0.6); dashes(p, P, 0.85, 0.75); } else { p.width(0.85); p.line(P); }
+    });
+    // typed nodes: square = human, circle = agent, diamond = gate, double circle = system
+    p.width(1); ST.forEach(function (s) {
+      var C = node(s[1], s[2]), r = glyph(s), sh;
+      if (s[4] === 'h') sh = [mk(C, -r, -r), mk(C, r, -r), mk(C, r, r), mk(C, -r, r)];
+      else if (s[4] === 'g') sh = [mk(C, -r * 1.25, 0), mk(C, 0, -r * 1.25), mk(C, r * 1.25, 0), mk(C, 0, r * 1.25)];
+      else { sh = []; for (i = 0; i < 14; i++) sh.push(mk(C, Math.cos(i / 14 * TAU0) * r, Math.sin(i / 14 * TAU0) * r)); }
+      p.poly(sh);
+      if (s[4] === 's') { var s2 = []; for (i = 0; i < 10; i++) s2.push(mk(C, Math.cos(i / 10 * TAU0) * r * 0.5, Math.sin(i / 10 * TAU0) * r * 0.5)); p.line(s2, true); }
+    });
+  }
+  // the link shown when nothing moves (reduced motion, captures): the design table and its node
+  function staticLink(p) {
+    var s = ST[1], A = [s[1], s[3], s[2]], B = node(s[1], s[2]), i;
+    p.wob = 0; p.width(0.6); dashes(p, [A, B], 1.1, 0.9);
+    p.width(1.1); p.circle([B[0], B[1], B[2] + 0.2], 2.7, QA.graph === 'floor' ? 'xz' : 'xy', 16);
+  }
+
+  // ---- instruction manual: the same open book on a stand, wherever an agent works ---------------------
+  function book(p, y, k) { // an open book: two pages, a title bar, a checklist
+    p.poly([[-2.3 * k, y + 0.35 * k, 1 * k], [0, y, 1 * k], [0, y + 1.7 * k, -1 * k], [-2.3 * k, y + 2.05 * k, -1 * k]]);
+    p.poly([[0, y, 1 * k], [2.3 * k, y + 0.35 * k, 1 * k], [2.3 * k, y + 2.05 * k, -1 * k], [0, y + 1.7 * k, -1 * k]]);
+    var L = function (x0, x1, f, w) { p.width(w || 0.4); var yy = y + 1.7 * k * f, zz = (1 - 2 * f) * k; p.seg([x0 * k, yy + Math.abs(x0) * 0.15 * k, zz + 0.02], [x1 * k, yy + Math.abs(x1) * 0.15 * k, zz + 0.02]); };
+    L(-1.9, -0.5, 0.82, 1.1); L(-1.9, -0.4, 0.58); L(-1.9, -0.8, 0.4); L(-1.9, -0.4, 0.22);
+    [0.8, 0.55, 0.3].forEach(function (f) { L(0.4, 0.75, f, 0.8); L(1, 1.9, f); });
+    // the sign every copy carries: a ribbon hanging from the spine
+    p.width(0.7); p.poly([[-0.3 * k, y, 1.03 * k], [0.3 * k, y, 1.03 * k], [0.3 * k, y - 1.15 * k, 1.03 * k], [0, y - 0.8 * k, 1.03 * k], [-0.3 * k, y - 1.15 * k, 1.03 * k]]);
+    p.width(1);
+  }
+  function manual(p) { p.cyl(0, 0, 0, 0.95, 0.3, 8); p.box(0, 0.3, 0, 0.45, 3.5, 0.45); book(p, 3.8, 1); }
+
   // ---- drawings replaced in this variant -----------------------------------------------------------
   var REPL = {
-    // harness: one thin rail above the loop instead of a double ring with cross-bars and posts
-    harness: function (p) {
-      var r = p.ring(0, 0, 20.5, 8.6, 30), i;
-      p.width(0.75); p.line(r.map(function (q) { return [q[0], 14, q[1]]; }), true);
-      p.width(0.45);
-      for (i = 0; i < 30; i += 5) { p.seg([r[i][0], 14, r[i][1]], [r[i][0], 10.2, r[i][1]]); p.circle([r[i][0], 9.7, r[i][1]], 0.5, 'xy', 8); }
-      p.seg([-20.5, 14, 0], [-20.5, 20, 0]); p.seg([20.5, 14, 0], [20.5, 20, 0]);
-    },
+    // harness: no ring, no rail any more; it is shown as instruction manuals (see below)
+    harness: function () {},
     // MCP gateway without the barrier arm that crossed the design table
     gateway: function (p) {
       p.box(-15, 0, 15, 6, 8.5, 7);
@@ -1605,18 +1689,30 @@ window.USINE_CONTENT = {
       p.width(0.6); [2, 8, 14].forEach(function (x) { p.seg([x, 2.42, 25.6], [x, 2.42, 34.4]); });
       p.width(1); [[-0.4, 34.9], [16.4, 34.9]].forEach(function (q) { p.box(q[0], 0, q[1], 0.9, 3.6, 0.9); });
     },
-    // knowledge graph: same drawing, thinner, so that it stays behind what stands in front of it
-    kgraph: function (p) {
-      var z = -23.6, n = [[-19, 12], [-13, 17], [-12, 7.5], [-6, 12], [0, 17], [1, 7.5], [7, 11.5], [-6, 3.8], [12, 16]];
-      var e = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [2, 7], [5, 7], [4, 8], [6, 8]];
-      p.width(0.4); e.forEach(function (q) { p.seg([n[q[0]][0], n[q[0]][1], z], [n[q[1]][0], n[q[1]][1], z]); });
-      p.width(0.6); n.forEach(function (q, i) { p.circle([q[0], q[1], z + 0.15], i === 3 ? 1.9 : 1.25, 'xy', 12, true); });
-    }
+    // GraphRAG: no decoration on the wall any more; the factory itself, mirrored as a graph
+    kgraph: mirror
   };
   S.build = function (E) {
     var part0 = E.part;
     E.part = function (id, fn, o) { return part0.call(E, id, REPL[id] || fn, o); };
-    var out = build0(E); E.part = part0; return out;
+    var out = build0(E); E.part = part0;
+    E.pool('man', 8, manual, { w: 0.8 });
+    E.part('manM', function (p) { book(p, 0, 1.25); p.strut([3.4, 0.4, 0.6], [4.6, 1.5, -0.4], 0.22); }, { w: 0.85 }); // master copy, with a pen
+    // one link at a time between a station and its node in the mirror
+    var T3 = window.THREE, UP = new T3.Vector3(0, 1, 0), dir = new T3.Vector3();
+    var ORDER = [1, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 2]; // the walk follows the work: intent, gateway, loop, gate, govern, deploy, dock, data
+    function link(t, p) { // both parts sit at the origin of the factory, so they follow it while it moves or shrinks
+      var c = p.cur, s = c.s[0], st = ST[ORDER[Math.floor(t / 1.3) % ORDER.length]], n = node(st[1], st[2]);
+      var ax = c.p[0] + st[1] * s, ay = st[3] * s, az = c.p[2] + st[2] * s, bx = c.p[0] + n[0] * s, by = n[1] * s, bz = c.p[2] + n[2] * s;
+      dir.set(bx - ax, by - ay, bz - az); var len = dir.length(); dir.normalize();
+      return { a: [ax, ay, az], b: [bx, by, bz], len: len, s: s };
+    }
+    E.part('glink', function (p) { p.wob = 0; p.width(0.55); for (var i = 0; i < 22; i++) p.seg([0, i / 22, 0], [0, (i + 0.55) / 22, 0]); },
+      { anim: function (o, t, p) { var l = link(t, p); o.position.set(l.a[0], l.a[1], l.a[2]); o.quaternion.setFromUnitVectors(UP, dir); o.scale.set(1, l.len, 1); } });
+    E.part('gstill', staticLink);
+    E.part('gring', function (p) { p.wob = 0; p.width(1.1); p.circle([0, 0, 0], 2.7, QA.graph === 'floor' ? 'xz' : 'xy', 16); },
+      { anim: function (o, t, p) { var l = link(t, p), k = l.s * (1 + 0.12 * Math.sin(t * 6)); o.position.set(l.b[0], l.b[1], l.b[2] + 0.2 * l.s); o.scale.set(k, k, k); } });
+    return out;
   };
 
   // ---- positions changed in this variant -----------------------------------------------------------
@@ -1644,7 +1740,9 @@ window.USINE_CONTENT = {
         });
         delete st.r6; delete st.r7;
         c = T(57, 18.5); put('nhi', c[0], 0, c[1], { s: 0.85 * s, r: -0.25 }); // identity board out from behind the dock
-        if (st.kgraph) st.kgraph.o = 0.6;
+                if (QA.still) put('gstill', ox, 0, oz, { s: s });
+        else { put('glink', ox, 0, oz, { s: s }); put('gring', ox, 0, oz, { s: s }); }
+        if (QA.graph === 'floor' && !k27) { r.cam.t = [r.cam.t[0], r.cam.t[1] - 5, r.cam.t[2] + 4]; r.cam.span += 6; }
       }
       if (QA.shipNextToRamp) { // alternative: one chain build -> CI/CD ramp -> shipping dock
         c = T(81, -36); put('dock', c[0], 0, c[1], { s: s });
@@ -1654,6 +1752,16 @@ window.USINE_CONTENT = {
         if (!k27) r.cam.t = [r.cam.t[0] + 5, r.cam.t[1], r.cam.t[2]];
       }
     }
+    // the master copy of the manual lies on the design table from late 2025 on
+    if (m && +m[1] >= 25 && st.table) { var tb = st.table, ts = typeof tb.s === 'number' ? tb.s : 1; st.manM = { p: [tb.p[0], 3.52 * ts, tb.p[2]], r: tb.r || 0, s: ts * 0.8 }; }
+    // wherever the harness was drawn: no rail, one copy of the manual beside each agent of the loop
+    if (st.harness) {
+      var hs = st.harness, n = 0;
+      if (QA.manual === 'big') { var k = (typeof hs.s === 'number' ? hs.s : 1); st.man0 = { p: [hs.p[0], 0, hs.p[2]], r: 0.4, s: [k * 2.6, k * 2.2, k * 2.6] }; }
+      else for (var i = 0; i < 10 && n < 8; i++) { var rb = st['r' + i]; if (!rb || !rb.p) continue; var rs = typeof rb.s === 'number' ? rb.s : 1; if (rs < 0.6) continue;
+        var rr = rb.r || 0; st['man' + n++] = { p: [rb.p[0] + (Math.cos(rr) * 3.2 - Math.sin(rr) * 2.2) * rs, rb.p[1], rb.p[2] + (-Math.sin(rr) * 3.2 - Math.cos(rr) * 2.2) * rs], r: 0.45, s: rs * 1.15 }; }
+      delete st.harness;
+    }
     if (id === 'svc27') { st.monolith = { p: [47, 12, -8], s: 0.42, r: -0.5 }; } // clear of the card and of the data stores
     if (id === 'mfg27b') ['mp0', 'mp1', 'mr0', 'mr1', 'mp2', 'mb0', 'mb1'].forEach(function (k) { st[k].p = [st[k].p[0] + 1.5, st[k].p[1], st[k].p[2]]; });
     return r;
@@ -1662,19 +1770,19 @@ window.USINE_CONTENT = {
   // ---- labels ----------------------------------------------------------------------------------------
   function find(view, k, n) { var i = 0; return V[view].labels.filter(function (l) { return l.k === k; })[n || 0]; }
   function set(view, k, o, n) { var l = find(view, k, n); if (!l) throw new Error('qa: no label ' + k + ' in ' + view); for (var q in o) l[q] = o[q]; }
-  // the harness is now a single rail: move every label anchored on its former posts
-  Object.keys(V).forEach(function (id) { V[id].labels.forEach(function (l) { if (l.part === 'harness') l.at = l.at[0] > 10 ? [20.5, 14, 0] : [0, 14, -8.6]; }); });
+  // the harness has no rail and no posts any more: move every label that was anchored on them
+  Object.keys(V).forEach(function (id) { V[id].labels.forEach(function (l) { if (l.part !== 'harness') return; if (l.k === 'l.autofactory') { l.part = 'conveyor'; l.at = [0, 4, -10]; } else { l.part = 'man0'; l.at = [0, 5.7, 0]; } }); });
   // late 2026: no leader crosses another one or runs through an object
-  set('y26', 'k.graphrag', { at: [0, 18.3, -23.6], d: [-50, -90] });
-  set('y26', 'k.evals', { at: [0.8, 15.4, -7.2], d: [0, -130] });
-  set('y26', 'k.harness', { at: [-12.5, 14, -6.8], d: [0, 0] }); // sits on the rail itself: no leader
-  set('y26', 'l.govern', { d: [120, -70] });
+  set('y26', 'k.graphrag', QA.graph === 'floor' ? { at: [-22, 0.15, 49.4], d: [-40, 30] } : QA.graph === 'wall' ? { at: [-20, 28.8, -24.6], d: [-26, -20] } : { at: node(68, -27), d: [100, -22] });
+  set('y26', 'k.evals', { at: [0.8, 15.4, -7.2], d: [0, -22] });
+  set('y26', 'k.harness', QA.manual === 'big' ? { part: 'man0', at: [0, 0.2, 0.4], d: [0, 78] } : { part: 'man2', at: [0, 0.3, 0.6], d: [0, 40] });
+  set('y26', 'l.govern', { d: [150, -30] });
   set('y26', 'k.mcp', { at: [-18, 0, 18.5], d: [-30, 50] });
   set('y26', 'l.intent', { at: [-5.4, 0, 2.3], d: [-60, 110], cls: 'zone wrap' });
   set('y26', 'k.nhi', { at: [0, 0, 0.2], d: [30, 14] });
-  set('y26', 'k.finops', { at: [0, 0, 0.6], d: [0, 50] });
-  set('y26', 'l.loop', { at: [-13, 2.9, 8], d: [0, 255], cls: 'zone wrap' });
-  set('y26', 'l.deploy', { at: [72, 4.9, -9], d: [40, -100] });
+  set('y26', 'k.finops', { at: [0.6, 0, 0.6], d: [40, 62] });
+  set('y26', 'l.loop', { at: [-5.6, 2.9, 9.6], d: [0, 235], cls: 'zone wrap2' });
+  set('y26', 'l.deploy', { at: [77, 2.6, -7], d: [80, -80] });
   set('y25', 'l.tokens', { at: [0, 0, 0.6], d: [0, 100] });
   set('y25', 'l.design', { d: [-60, 110] }); set('y22', 'l.design', { d: [-60, 110] });
   set('y22', 'l.ship', { at: [17, 0, 34.5], d: [60, 70] });
