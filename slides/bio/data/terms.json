@@ -87,6 +87,8 @@
   "v26.dl": { "en": "npm downloads (incl. bots)", "fr": "téléch. npm (robots inclus)" },
   "v26.spare": { "en": "In my spare time. Full time: agentic framework & factory, Airbus", "fr": "Sur mon temps libre. À temps plein : framework et usine agentique, Airbus" },
   "v26.legend.c": { "en": "= {n} commits", "fr": "= {n} commits" },
+  "v26.legend.y": { "en": "= 1 year of my pre-AI output · agents included", "fr": "= 1 an de ma production avant l’IA · agents inclus" },
+  "v26.cocomo": { "en": "{m} M lines of 2026 code still in place: the equivalent of ~{pm} person-months (COCOMO II)", "fr": "{m} M de lignes de code de 2026 en place : l’équivalent de ~{pm} mois-personne (COCOMO II)" },
   "v26.legend.o": { "en": "= open source", "fr": "= open source" },
   "v26.legend.tag": { "en": "name", "fr": "nom" },
   "pub.transcriber": { "en": "Transcriber", "fr": "Transcriber" },

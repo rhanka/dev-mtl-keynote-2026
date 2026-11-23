@@ -247,17 +247,17 @@
    "slideWait": 2,
    "fr": [
     "Et puis j'ai changé de méthode.",
-    "En 2026 : plus de 37 000 commits, agents inclus.",
+    "Depuis, ma production double tous les deux mois, agents inclus.",
     "Sur mon temps libre.",
     "Comment ? C'est le sujet de ce matin."
    ],
    "en": [
     "And then I changed my method.",
-    "In 2026: more than 37,000 commits, agents included.",
+    "Since then, my output has doubled every two months, agents included.",
     "In my spare time.",
     "How? That is this morning's subject."
    ],
-   "check": "Final wording given for the bio (2026-11-22). 37,116 commits in 2026 to 22 Nov (git, public repositories, agents included); no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
+   "check": "Sentence 2 changed on 2026-11-23 (owner: \"ma production double tous les N mois\"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said \"tous les deux mois\". The commit count (37,116 in 2026 to 22 Nov, git, public repositories) stays on the slide and is no longer said; no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
   },
   {
    "id": "usine/y22",

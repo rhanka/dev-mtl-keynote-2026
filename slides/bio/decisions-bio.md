@@ -12,33 +12,44 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
 - Un seul personnage dessiné (inspiré de la photo dev/mtl : cheveux bruns courts, sourcils marqués, barbe de
   trois jours à partir de 2016), six tenues : t-shirt orange à 17 ans, chemise claire 2002, costume et
   cravate 2008, pull 2016, blazer marine et chemise bleue 2022, hoodie orange 2025-2026.
-- Chaque période dépose une caisse sur la pile. Décision du propriétaire du 23 novembre 2026, qui remplace les rangées
-  par année et les valeurs écrites (« la première version était plus symbolique et j'aimais mieux. moins de chiffres
-  inutiles et plus l'effet de démultiplication. Je veux que le bloc d'empilement des rectangles de commit reste
-  symbolique et approximativement égal au volume ») : dans la tour et la route, les commits sont des empilements
-  symboliques, sans aucun nombre, sur toute la largeur des caisses.
-  - 2017-2021 : un seul empilement sur la caisse 2016, sans dates intermédiaires (9 878 commits, 49 boîtes).
-  - 2022-2024 : un seul empilement sur la caisse 2022, sans dates (2 959 commits, 15 boîtes, une rangée).
-  - 2025 puis 2026 : un seul empilement continu sur la caisse 2025 (3 541 et 37 116 commits, 18 + 186 boîtes),
-    alimenté mois par mois à durée égale par mois : les boîtes tombent de plus en plus vite. À gauche : « 2026 » là où
-    tombe sa première boîte, puis le nom des mois (mai à novembre) ; plus de « +N » de paquets npm, plus de valeur en
-    bout de rangée, plus de crochets.
-  - Cadence : chaque boîte apparaît une à une ; les fenêtres de temps par période sont celles d'avant (tour : 2017-2021
-    de 29,0 à 34,75 s, 2022-2024 de 39,25 à 41,75 s, 2025 de 45,75 à 48,75 s, 2026 de 49,9 à 58,5 s).
-  - 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette année-là.
-- Échelle (tour et route), choix du propriétaire (« 200 ») : une seule unité partout, une boîte = 200 commits ; chaque
-  empilement compte arrondi(commits / 200) boîtes, les deux sources (GitHub avant 2026, git en 2026) sont arrondies
-  séparément, jamais additionnées. Rangées de 15 boîtes dans la tour, 10 sur le chariot (`boxesPerRow` par animation
-  dans `data/story.json`). Une unité à 1 000 commits pour 2026 a été essayée puis retirée (« tu as abandonné le côté
-  stacking qui montrait bien le changement d'échelle »). Le registre (animation 3, version factuelle) garde ses colonnes
-  exactes par année et par mois, ses valeurs, ses « +N » et sa propre échelle (500, `ledgerCommitsPerBox`) : à
-  confirmer par le propriétaire s'il veut aussi l'y retirer. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 :
-  git, dépôts publics, au 22 nov. 2026 · agents inclus »).
+- Chaque période dépose une caisse sur la pile. Dans la tour et la route, la production est montrée par des empilements
+  symboliques, sans aucun nombre, sur toute la largeur des caisses (décision du propriétaire du 23 novembre 2026 : « la
+  première version était plus symbolique et j'aimais mieux. moins de chiffres inutiles et plus l'effet de
+  démultiplication »).
+- Unité des boîtes, décision du propriétaire du 23 novembre 2026, qui remplace « une boîte = 200 commits » (« je
+  penserais au contraire trouver un KPI représentatif de commit + SLOCs pour marquer encore plus la différence. on
+  ferait sur 2026 une vision lissée exponentielle de la productivité, pas la vraie production au mois », puis « ok pour
+  ta proposition ») : **une boîte = une unité d'un indice de production = un an de ma production avant l'IA**. L'indice
+  est la moyenne géométrique de (commits ÷ référence) et de (lignes encore en place ÷ référence), la référence étant la
+  moyenne annuelle 2017-2024. Détail, chiffres et limites : section 4 bis. Légende : « ▭ = 1 an de ma production avant
+  l'IA · agents inclus · étiquette = open source ».
+  - 2017-2021 : un seul empilement sur la caisse 2016, sans dates intermédiaires : 6 boîtes (somme des indices 6,17).
+  - 2022-2024 : un seul empilement sur la caisse 2022 : 1 boîte (somme des indices 1,49).
+  - 2025 puis 2026 : un seul empilement continu sur la caisse 2025 : 5 boîtes (indice 4,77) puis 127 boîtes (indice
+    127,1 au 23 novembre). Les boîtes de 2026 ne suivent pas la production réelle de chaque mois : elles sont réparties
+    le long de l'exponentielle lissée (ajustement log-linéaire de l'indice mensuel), à durée égale par mois, donc la
+    pile monte de plus en plus vite : 1, 2, 2, 3, 5, 7, 10, 14, 20, 30 puis 33 boîtes de janvier à novembre (novembre
+    compté pour 23 jours sur 30). À gauche : « 2026 » là où tombe sa première boîte, puis le nom des mois qui ouvrent
+    une rangée (mars, mai à novembre).
+  - Rangées de 8 boîtes dans la tour et sur le chariot (`boxesPerRow` dans `data/story.json`). Les fenêtres de temps par
+    période sont inchangées (tour : 2017-2021 de 29,0 à 34,75 s, 2022-2024 de 39,25 à 41,75 s, 2025 de 45,75 à 48,75 s,
+    2026 de 49,9 à 58,5 s).
+  - Historique : « 200 commits » par boîte (49 + 15 + 18 + 186 boîtes), et avant cela une unité à 1 000 commits pour 2026,
+    retirée (« tu as abandonné le côté stacking qui montrait bien le changement d'échelle »).
+  - Une ligne de texte, pas un graphique, donne l'équivalent en effort : « 4.0 M de lignes de code de 2026 en place :
+    l'équivalent de ~27 000 mois-personne (COCOMO II) » (tour : en bas à gauche ; route : en bas à droite ; à partir du
+    milieu de la période 2026).
+  - Le registre (animation 3, version factuelle) n'est pas modifié : colonnes exactes de commits par année et par mois,
+    valeurs écrites, « +N », échelle propre (500 commits, `ledgerCommitsPerBox`), légende « = 500 commits ». Il reste
+    cohérent avec lui-même (il compte des commits, pas l'indice) ; à confirmer par le propriétaire s'il doit passer à
+    l'indice lui aussi.
+  - Le panneau de chiffres de 2026 (commits, lignes de code, paquets npm, téléchargements) n'est pas modifié : il porte
+    sa propre source (« git, dépôts publics ») et ne contredit pas l'indice (voir 4 bis).
 - Projets open source : petites étiquettes jaunes pointues (aucun nombre), le nom seul, toutes de la même taille, plus
   petites que les caisses (« Transcriber et autres projets = meme taille (petite que les autres), tu peux mettre
   sentropic, engram, h2a, canevas (pour design system) »), en colonne à côté de la caisse de leur période :
   Transcriber (2002) ; matchID, HistoVec, Judilibre (2016) ; Sentropic, Engram, h2a, Canevas (2025, apparaissent en
-  2026). Légende : « ▭ = 200 commits · étiquette = open source » (le registre garde « 500 » et « +N »).
+  2026). Légende : « ▭ = 1 an de ma production avant l'IA · agents inclus », puis « étiquette = open source » (le registre garde « = 500 commits » et « +N »).
 - Caisse 2002, demande du propriétaire (« Je mettrais ici Lab IA NLP Trad ») : « Lab IA · NLP · trad » (anglais :
   « AI lab · NLP · translation »). La caisse 2016 reste « Lab IA · open source » ; le titre de la période 2002 reste
   « Master IA · ingénieur de l'armement », comme la narration.
@@ -67,7 +78,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 36-39 s | 2022 : debout sur l'avion, de la France à Montréal (feuille d'érable) | « 2022 : je traverse l'Atlantique et je m'installe à Montréal. » |
 | 39-43 s | Trois boîtes : Bombardier, A220, Airbus ; la boîte A220 se détache de Bombardier et rejoint Airbus (aucune fusion) : « Architecture · A220 carve-out, Bombardier → Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA. » |
 | 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion ; neuf barres étiquetées, 2017 à 2025, les bonnes années (2020, 2021, 2025) en orange, avec « Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an » et en petit « 2020, 2021, 2025 : moyenne 3 344 · source : GitHub, dépôts publics » | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an. » |
-| 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs (« 37 116 commits en 2026 », jamais additionnés aux années précédentes) ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. En 2026 : plus de 37 000 commits, agents inclus. » (laisser tourner) |
+| 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs (« 37 116 commits en 2026 », jamais additionnés aux années précédentes) ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. Depuis, ma production double tous les deux mois, agents inclus. » (laisser tourner) |
 | 58-60 s | « In my spare time. Full time: agentic framework & factory, Airbus », titre final « How? A factory. » | « Sur mon temps libre. Comment ? C'est le sujet de ce matin. » |
 
 - Force : la plus lisible du fond de la salle (un seul point d'attention à la fois, pile toujours visible avec ses
@@ -223,6 +234,117 @@ Méthode :
 - npm : paquets dont la fiche du registre pointe vers un dépôt compté ou qui sont dans le scope
   `@sentropic` ; téléchargements par mois via api.npmjs.org.
 
+## 4 bis. Indice de production (commits + lignes encore en place)
+
+Calcul du 23 novembre 2026, outil `tools/productivity.mjs`, résultat dans `data/productivity.json` (aucun nom de
+dépôt privé n'y figure, seulement des décomptes).
+
+Définition validée par le propriétaire :
+
+- Indice d'une année = racine carrée de (commits ÷ référence commits) × (lignes encore en place ÷ référence lignes).
+  Référence = moyenne annuelle 2017-2024 : **1 065 commits et 9 836 lignes par an**. Indice 1 = un an de ma production
+  avant l'IA.
+- Commits : branches par défaut, merges compris, dédoublonnés par SHA entre dépôts, datés par la date d'auteur (UTC).
+- Lignes encore en place (« surviving SLOC ») : lignes non vides présentes aujourd'hui dans la branche par défaut,
+  attribuées par `git blame --line-porcelain -w -M -C` à leur auteur et à l'année (au mois) où elles ont été écrites.
+  Extensions comptées : code (ts, tsx, js, jsx, mjs, cjs, svelte, vue, py, rs, go, java, kt, c, cc, cpp, h, hpp, cs, rb,
+  php, sh, bash, sql, css, scss, sass, less, html, htm, astro) et documentation (md, mdx). Exclus : `node_modules`,
+  `dist`, `build`, `out`, `vendor`, `third_party`, `generated`, `fixtures`, `data`, `datasets`, `coverage`,
+  `__snapshots__`, `chunks`, `reports`, `results`, fichiers de verrouillage (package-lock, pnpm-lock, yarn.lock,
+  Cargo.lock, go.sum…), `.min.*`, `.bundle.*`, `.map`, `.snap`, `.d.ts`, bibliothèques tierces versionnées avec le code
+  (jquery, bootstrap, bulma, dsfr, reveal.js, font-awesome…), textes de licence, fichiers de plus de 1 Mo, de plus de
+  20 000 lignes, minifiés ou binaires. Les formats de données (json, csv, yaml, svg, images) ne sont jamais comptés.
+  Un fichier présent plusieurs fois à l'identique dans un dépôt compte une fois ; un commit présent dans plusieurs dépôts
+  (historique partagé : monorepo matchID, site miroir) compte une fois.
+- Auteur : lui (noms « Fabien Antoine », « antoinefa », « rhanka », « Fabien ANTOINE », « Antoine Fabien » ou ses adresses),
+  ou une identité d'agent de code dans un dépôt qui lui appartient. Le code écrit par ses agents sous son nom compte :
+  git ne le distingue pas, et c'est la thèse (« agents inclus »). Les automates (github-actions, dependabot, renovate,
+  robots de supervision) ne comptent pas. Identités d'agent distinctes trouvées : 209 commits et 17 755 lignes, en 2025
+  seulement ; en 2026 tout est commité sous son nom.
+- Dépôts (périmètre « tous ») : 114 dépôts mesurés, tous clonés avec historique complet, tous les fichiers retenus passés
+  au blame (27 913 fichiers, aucun échantillonnage, aucun repli, aucun échec) : 58 dépôts à lui non-forks (50 publics,
+  8 privés), 50 dépôts publics d'autres propriétaires où GitHub lui compte des commits depuis 2017 (matchID-project,
+  histovec, Cour-de-cassation, PaaS-datascience, previsecours, betagouv…), 6 forks portant des commits à lui.
+  Périmètre « publics » : les mêmes sans les 8 privés (106 dépôts).
+- Non couvert : 15 dépôts clients (préfixes `airbus-`, `a220bok`, et `spa-transpose-cv`), jamais ouverts, comme depuis le
+  début de ce dossier, alors que la consigne disait « tous les dépôts publics et privés » : écart volontaire, à trancher
+  par le propriétaire (le slide dit « sur mon temps libre »). 3 dépôts vides ; 74 forks sans commit à lui ; 13 forks dont
+  le dépôt parent est déjà compté ; `matchID-project/uptime` (967 Mo d'historique de robot de supervision, 6 commits à
+  lui) ; les dépôts privés d'organisations de 2021 et 2022 (356 et 363 contributions « restreintes » selon GitHub,
+  inaccessibles).
+
+| Année | Commits | Lignes encore en place | dont code | Indice (tous) | Indice (publics) |
+|---|---|---|---|---|---|
+| 2017 | 282 | 3 319 | 2 737 | 0,30 | 0,30 |
+| 2018 | 1 310 | 17 852 | 16 479 | 1,49 | 1,49 |
+| 2019 | 942 | 3 486 | 3 275 | 0,56 | 0,56 |
+| 2020 | 2 060 | 33 178 | 32 036 | 2,55 | 2,55 |
+| 2021 | 1 607 | 10 483 | 9 845 | 1,27 | 1,27 |
+| 2022 | 611 | 1 522 | 1 513 | 0,30 | 0,30 |
+| 2023 | 356 | 920 | 733 | 0,18 | 0,18 |
+| 2024 | 1 349 | 7 930 | 7 851 | 1,01 | 1,01 |
+| 2025 | 3 404 (publics : 3 398) | 69 975 (69 974) | 64 949 | 4,77 | 4,77 |
+| 2026 (au 23 nov.) | 38 028 (publics : 37 530) | 4 449 756 (4 393 244) | 3 970 163 (3 927 706) | 127,1 | 125,5 |
+
+Les deux périmètres donnent la même forme (127 boîtes contre 125 en 2026, identiques avant 2025) : le slide montre
+« tous » (`scopeShown` dans `data/productivity.json`).
+
+Lecture et limites, à dire si on te pose la question :
+
+- En 2026 les commits sont multipliés par 36 et les lignes encore en place par 452 ; l'indice (127) est entre les deux.
+- Les lignes encore en place sous-estiment les années anciennes : le code réécrit ou supprimé depuis n'est plus là.
+  C'est le biais principal, et il joue en faveur de 2026.
+- Les commits de cette série (git, dédoublonnés) sont plus bas que ceux de GitHub affichés sur les barres de 2025
+  (2020 : 2 060 contre 3 857) : GitHub compte deux fois les commits présents dans deux dépôts (monorepo matchID et ses
+  dépôts d'origine). Les barres de 2025 gardent la source GitHub et leur phrase « les bonnes années : environ 3 000
+  commits par an » ; la référence de l'indice (1 065 par an, toutes années 2017-2024) est une autre mesure : à
+  harmoniser ou non, au choix du propriétaire.
+- Panneau de chiffres de 2026 : « 37 116 commits en 2026 » (git, dépôts publics du compte, au 22 nov.) contre 37 530
+  (publics, dépôts d'organisations compris, au 23 nov.) et 38 028 (tous) ; « 3,99 M lignes de code » (arbre au 22 nov.,
+  code seul) contre 3,97 M de lignes de code écrites en 2026 et encore en place. Aucune contradiction ; panneau inchangé.
+
+Indice mensuel (périmètre « tous », valeur du mois × 12 ÷ référence annuelle) et courbe lissée :
+
+| Mois | Commits | Lignes encore en place | Indice | Courbe lissée |
+|---|---|---|---|---|
+| déc. 2025 | 286 | 13 858 | 7,4 | 8,5 |
+| janv. 2026 | 337 | 14 838 | 8,3 | 12,3 |
+| févr. | 437 | 41 322 | 15,8 | 17,8 |
+| mars | 609 | 41 302 | 18,6 | 25,7 |
+| avr. | 816 | 99 305 | 33,4 | 37,1 |
+| mai | 3 620 | 486 325 | 155,6 | 53,5 |
+| juin | 4 867 | 970 075 | 254,8 | 77,3 |
+| juil. | 4 084 | 454 424 | 159,8 | 111,5 |
+| août | 2 681 | 142 743 | 72,5 | 161,1 |
+| sept. | 2 750 | 299 451 | 106,4 | 232,5 |
+| oct. | 10 090 | 875 692 | 348,6 | 335,7 |
+| nov. (23 jours) | 7 737 | 1 024 279 | 330,1 | 484,7 (mois entier) |
+
+- Ajustement : moindres carrés sur le logarithme de l'indice mensuel, mois complets de décembre 2025 à octobre 2026
+  (11 points). Pente 0,367 par mois (× 1,44 par mois), **temps de doublement 1,9 mois**, intervalle à 95 % : 1,3 à 3,2
+  mois, R² = 0,78.
+- Stabilité : commits seuls 2,05 mois (R² 0,83) ; lignes seules 1,75 mois (R² 0,72) ; depuis janvier 1,94 ; depuis
+  juillet 2025 1,71 (R² 0,89) ; avec novembre extrapolé au mois entier 1,91. Périmètre « publics » : 1,89. Toutes les
+  variantes tombent entre 1,7 et 2,1 mois : « tous les deux mois » tient. Le R² de 0,78 dit que la série réelle n'est pas
+  une exponentielle régulière : une poussée en mai-juin, un creux de juillet à septembre, un nouveau sommet en octobre.
+  Le slide montre la courbe lissée, comme demandé, pas ces à-coups.
+- Narration : « Depuis, ma production double tous les deux mois, agents inclus. » (chapitre `bio/2026` de
+  `presenter/script.json`, français et anglais ; l'audio est à régénérer). Variante plus prudente si tu préfères :
+  « Depuis, ma production double à peu près tous les deux mois. »
+
+Équivalent en effort, une ligne de texte sur le slide :
+
+- Formule : COCOMO II, modèle post-architecture, valeurs nominales : effort (mois-personne) = 2,94 × KSLOC^E, avec
+  E = 0,91 + 0,01 × Σ facteurs d'échelle = 0,91 + 0,01 × 18,97 = 1,0997, et tous les multiplicateurs d'effort à 1.
+  Source : Boehm et al., *Software Cost Estimation with COCOMO II*, Prentice Hall, 2000.
+- Appliquée aux lignes de code écrites en 2026 et encore en place (documentation exclue) : 3 970 KSLOC, soit 26 666
+  mois-personne, affiché « ~27 000 mois-personne » (environ 2 200 années-personne). Périmètre « publics » : 26 353.
+  Avec la documentation Markdown : 4 450 KSLOC, 30 229 mois-personne.
+- Variante non affichée : l'application immobilière seule, 414,7 KSLOC, soit 2 224 mois-personne (environ 185
+  années-personne), à rapprocher de « 30 h facturées ».
+- C'est un ordre de grandeur : le modèle date de 2000, suppose une équipe humaine, et ses lignes sont des lignes
+  logiques alors que celles-ci sont des lignes physiques non vides (tests compris).
+
 ## 5. À confirmer par toi
 
 1. Animation : décidé par le propriétaire (« pour l'animation on va garder les 3 ») ; les trois restent dans le fichier, le choix se fait sur scène ou par le deck (`anim`).
@@ -242,3 +364,9 @@ Méthode :
     est protégée : la diffuser dans une captation publiée sur YouTube expose la vidéo à une revendication de
     droits (blocage, coupure du son ou démonétisation). La partition intégrée est originale ; un fichier audio
     dont tu détiens les droits peut être branché (`config.json`, clé `audio`).
+12. Indice de production (4 bis) : périmètre « tous » ou « publics » (125 boîtes au lieu de 127) ; dépôts clients
+    (`airbus-*`) à garder hors du calcul ou non ; phrase « les bonnes années : environ 3 000 commits par an » de 2025 à
+    garder telle quelle ou à rapprocher de la référence de l'indice ; registre (animation 3) à laisser en commits ou à
+    passer à l'indice ; ligne COCOMO sur les lignes de 2026 (~27 000 mois-personne) ou sur l'application immobilière
+    (~2 200 mois-personne) ; sous-titre de 2026 « Dépôts publics, mois par mois » à garder (il décrit le panneau de
+    chiffres, l'indice ajoute 8 dépôts privés non clients).

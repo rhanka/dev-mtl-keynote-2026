@@ -32,13 +32,26 @@ const before2025 = yearsAll.filter((q) => q.y < 2025).reduce((a, q) => a + q.n, 
 // branches of rhanka's public repositories, author date, de-duplicated by SHA). GitHub's 2026 attribution disagrees with
 // git after histories were rewritten around 21 Nov 2026 (cause not established), so the two series are never summed.
 const c = months.map((m) => (m < '2026' ? contrib.byMonth[m] : commits.byMonth[m]) || 0), np = months.map((m) => npm.byMonth[m].newPackages), dl = months.map((m) => npm.byMonth[m].downloads);
+// ---------- production index (data/productivity.json, see tools/productivity.mjs): boxes of the symbolic stacks ----------
+// One box = one unit of the index = one year of his production before AI. Eras: sum of the yearly indices, rounded.
+// 2026: round(index of the year to date) boxes, spread over the months along the fitted exponential (not the real months);
+// the running month weighs its elapsed fraction.
+const prodAll = json('data/productivity.json'), PS = prodAll[prodAll.scopeShown];
+const idxSum = (lo, hi) => PS.years.filter((q) => q.year >= lo && q.year <= hi).reduce((a, q) => a + q.index, 0);
+const m26 = PS.months.filter((q) => q.month >= months[12] && q.month <= months[months.length - 1]);
+const dayFrac = (() => { const d = new Date(prodAll.computedAt); return d.getUTCDate() / new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); })();
+const frac26 = m26.map((q) => (q.partial ? dayFrac : 1)), w26 = m26.map((q, i) => q.fitted * frac26[i]), wTot = w26.reduce((a, b) => a + b, 0), b26 = Math.round(idxSum(2026, 2026));
+const prod = { era: [Math.max(1, Math.round(idxSum(2017, 2021))), Math.max(1, Math.round(idxSum(2022, 2024)))], y25: Math.max(1, Math.round(idxSum(2025, 2025))), y26: b26,
+  cum26: w26.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]).map((v) => Math.round(b26 * v / wTot)), frac26,
+  doubling: PS.fit.doublingMonths, r2: PS.fit.r2, scope: prodAll.scopeShown, computedAt: prodAll.computedAt.slice(0, 10),
+  cocomo: { msloc: +(prodAll.cocomo.codeLinesOfYear.ksloc / 1000).toFixed(1), pm: prodAll.cocomo.codeLinesOfYear.personMonths } };
 const cum = (a) => a.reduce((o, v) => (o.push(o[o.length - 1] + v), o), [0]);
 const fig = {
   months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), goodYears: GOOD, goodMean, pkgs: cum(np), dl: cum(dl),
   sloc: [sloc.byMonth[months[0]].code, ...months.map((m) => sloc.byMonth[m].code)],
   y2025: contrib.byYear['2025'], y2026: commits.year2026,
   ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.componentsShown, dsFrameworks: ach.designSystem.frameworks.join(', '), dsThemes: ach.designSystem.themes },
-  collectedAt: commits.collectedAt.slice(0, 10),
+  collectedAt: commits.collectedAt.slice(0, 10), prod,
 };
 fs.writeFileSync(path.join(root, 'data/figures.json'), JSON.stringify(fig, null, 1));
 
@@ -98,4 +111,4 @@ document.getElementById('e0').onclick=function(){send({type:'enter',from:'start'
 document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){send({type:'goto',view:b.dataset.v})}});
 window.addEventListener('message',function(e){if(e.data&&e.data.source==='slide'){window.__msgs.push(e.data);log.textContent=JSON.stringify(e.data).slice(0,160);}});</script></body></html>
 `);
-console.log(`dist/bio.html ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB · ${months.length} months · commits 2025 ${fig.y2025} (GitHub), 2026 ${fig.y2026} (git) · SLOC ${fig.sloc[fig.sloc.length - 1]} · ${fig.pkgs[fig.pkgs.length - 1]} packages · ${fig.dl[fig.dl.length - 1]} downloads`);
+console.log(`dist/bio.html ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB · ${months.length} months · commits 2025 ${fig.y2025} (GitHub), 2026 ${fig.y2026} (git) · SLOC ${fig.sloc[fig.sloc.length - 1]} · ${fig.pkgs[fig.pkgs.length - 1]} packages · ${fig.dl[fig.dl.length - 1]} downloads · index boxes ${prod.era.join(' + ')} + ${prod.y25} + ${prod.y26} (2026 by month: ${prod.cum26.join(' ')}), doubling ${prod.doubling} months`);
