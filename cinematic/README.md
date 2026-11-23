@@ -6,16 +6,35 @@ is on 27 November in Montréal: no snow, wet ground, a grey river, and no rain u
 city and bridge on the far bank, and the subject of the keynote as a real building: the agentic factory, with the
 same stations at the same places as the drawn slide.
 
-- Factory views of the `usine` slide (`y22`, `y25`, `y26`, `y27`): the ink drawing becomes the building, same camera,
-  then the camera glides down to the avatar standing on the shop floor. Parts, positions, camera and labels (FR/EN)
-  are read from `slides/usine/src` at build time (`tools/extract-layout.mjs`), nothing is retyped. The slide is read
-  in the variant the deck publishes (`deck/deck-data.js`, today `usine-qa`): GraphRAG is the factory mirrored as a
-  wire graph on a glass plate above it (the slide's own strokes: typed nodes, plain and dashed edges, the dashed link
-  that hops from a station to its node), the harness is an instruction manual beside each agent.
+- Every view of the `usine` slide is a 3D scene: the ink drawing becomes the place, same camera, then the camera
+  glides down to the avatar standing on the floor. Parts, positions, camera and labels (FR/EN) are read from
+  `slides/usine/src` at build time (`tools/extract-layout.mjs`), nothing is retyped. The slide is read in the variant
+  the deck publishes (`deck/deck-data.js`, today `usine-qa`).
+  - `y22`, `y25`, `y26`, `y27`: the factory building. The harness is an instruction manual beside each agent.
+  - GraphRAG is the mirror of the factory, from the slide's own strokes (typed nodes: circle, double circle, square,
+    diamond; plain and dashed edges; the dashed link that hops from a station to its node). The transition starts on
+    the drawing (a plate above the factory, to scale 0.55); once the scene is real the plate comes down onto the glass
+    roof and grows to the size of the floor, so every node hangs plumb over its station, the edges run over the path
+    of the work, and the hopping link is a vertical beam. The scale and offset of the drawing are fitted on the
+    (station, node) pairs of the slide's link (`wire.mirror` in the layout).
+  - `small26`, `startup26`, `svc26`, `svc27`, `mfg26`, `mfg27`, `mfg27b`, `mfg27c`, `small27`, `brk`, `seg` (and the
+    2025 views the deck does not show): the same parts rearranged as the slide places them, on a slab under an open
+    steel-and-glass shed (no walls: quay, river and city stay in sight; no rain under its roof). Stations that had no
+    model (old application core, specification board, agentic platform, hub, ledger, catalogue, offer, microphone,
+    bench, desks, the three-storey services graph, the wing panel and its assembly sheet, the two lanes, their crack
+    and bridges, generated screens) are built from the slide's own drawing calls, recorded at build time as prisms,
+    bars, plates and strokes (`solid` in the layout). Pulses along the links and the fastener held over its place
+    move as in the slide (sampled from its position functions). On the assembly manual the callouts 1 to 5 and the
+    captions of the sheet are shown too.
 - Guided camera on those views: the camera eases to the part the talk is about, a small panel unfolds beside it with
   the title, description and source of the slide's detail panel, then folds when the talk moves on (see below).
-- Every other chapter of the deck: the live slide (the deck's own iframe, still running) is shown on a large LED wall
-  on the quay edge; the transition starts with the wall filling the window, then the camera pulls back.
+- Every other chapter of the deck: the live slide (the deck's own iframe, still running) is shown on a LED wall inside
+  the factory, on the brick back wall of the hall, left of the gallery stairs and of the deployment ramp (30 by 16.9
+  units, about 7.2 m wide). The transition starts with the wall filling the window, then the camera pulls back to the
+  avatar standing at the left edge of the wall. The few things that stand between the wall and its audience step
+  aside while it is on. Between the wall and a view of the factory building there is no cut: the camera glides across
+  the hall, the avatar leaves its mark and comes back on the next one. Between two different places (the building,
+  the 2027 building, the shed of a sector) the picture dips to black for 0.8 s. In the factory views the wall is off.
 - Nothing of this is loaded, parsed or allocated until the shortcut is first pressed.
 
 This folder is self-contained. It does not edit `deck/`, `slides/`, `tools/` or `presenter/`.
@@ -91,7 +110,9 @@ Labels: French by default, English when the deck is in English; at most seven on
 
 - **Stops**: one per label of the view, in the slide's order (`views.js`, as edited by the variant). Late 2026 has
   eleven: human intent, production loop, govern, GraphRAG, agent evaluation, harness, MCP gateway, non-human
-  identities, FinOps, deploy, inputs.
+  identities, FinOps, deploy, inputs. The GraphRAG stop is seen from above the forecourt, as the drawing shows it:
+  the stations and their nodes in one picture. The other views have their own (3 to 9 each; `mfg27b`, the flat
+  sheet, has none). A stop on a large part (the services graph, a lane, the sheet) frames the label's own point.
 - **With narration**: the presenter posts `speak` (the track, with its sentences and their start times) and `clock`
   messages; `loader.js` already forwards them. On `speak` the whole chapter is planned from the sentences
   (`focusPlan` in `src/70-focus.js`). A sentence that names a stop zooms on it; the names are every wording of the
@@ -135,6 +156,8 @@ CDP=... node tools/nav.mjs shots/n                  real key events: enter, ever
 CDP=... node tools/seq.mjs "deck=usine:y26" shots/t transition frames, in and out
 CDP=... node tools/fly.mjs / try.mjs / speak.mjs    viewpoints, day parts, lip sync on a presenter track
 CDP=... node tools/focus.mjs shots/f [track.json]   guided camera: a presenter track fed as the presenter does, or the tour
+CDP=... node tools/tour.mjs shots/tour fr y26 svc27 every stop of the given views in pictures, panel open (fr | en)
+CDP=... node tools/sheet.mjs out.jpg 4 a.jpg b.jpg  a contact sheet of pictures (laid out by the browser)
 node tools/focus-map.mjs [track.json ...]           which words select which stop; the zoom plan of a track
 node tools/check-avatar.mjs [file.glb]              the avatar contract, without rendering
 ```
@@ -168,10 +191,13 @@ slide-bridge.js      optional 5 lines for slides opened from file://
 src/00-util.js       helpers, procedural surfaces (albedo, normal, roughness from one height function)
 src/10-sky.js        day parts, sky, shared atmosphere uniforms
 src/20-post.js       render pipeline: HDR, planar reflection, haze, depth of field, bloom, shafts, grade, ink mix
-src/30-env.js        quay, river, city, bridge, silos, containers, crane, barge, lamps, light rain (none under the factory roof)
-src/40-factory.js    one builder per part id of the slide (building, stations, robots, people, 2027 cell)
+src/30-env.js        quay, river, city, bridge, silos, containers, crane, barge, lamps, light rain (none under the roof
+                     of the factory or of the shed)
+src/40-factory.js    one builder per part id of the slide (building, stations, robots, people, 2027 cell), the mirror
+                     of the factory (GraphRAG), the stations recorded from the slide, the slab and the shed
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
-src/60-stage.js      the LED wall showing the live slide (CSS matrix3d behind a transparent window), labels
+src/60-stage.js      the LED wall on the back wall of the hall, showing the live slide (CSS matrix3d behind a
+                     transparent window), labels
 src/70-focus.js      guided camera: which stop a sentence is about, the plan of a chapter, the panel
 src/80-main.js       controller: transition, cameras, chapters, quality, input, lifecycle
 tools/               build, layout extraction, placeholder avatar, demo, checks

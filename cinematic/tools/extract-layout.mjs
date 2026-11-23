@@ -5,6 +5,9 @@
 // file is loaded here, so positions, replaced drawings and moved labels are the published ones.
 // Nothing is retyped: titles come from terms.js, descriptions, quotes and statuses from content.js, the wire
 // drawing of the knowledge graph from the variant's own drawing function, recorded stroke by stroke.
+// Parts that have no hand-made model in src/40-factory.js (the stations of the other views: small structures,
+// startups, services, manufacturers, the 2027 lanes) are recorded from their drawing functions as solids:
+// prisms, bars, plates and strokes (`solid`), and the scene builds them from that.
 // node cinematic/tools/extract-layout.mjs        (VARIANT=none|<name> overrides the deck's choice)
 import fs from 'node:fs'; import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), src = path.join(root, 'slides/usine/src');
@@ -28,7 +31,7 @@ export function extractLayout() {
   const names = (k) => { const t = TERMS[k], out = { fr: [], en: [] }; if (!t) return out; const list = t.use ? [t[t.use]].concat(Object.keys(t).filter((q) => q !== 'use' && q !== t.use).map((q) => t[q])) : [t]; list.forEach((o) => { out.fr.push(o.fr); out.en.push(o.en); }); return out; };
 
   // ---- drawings recorded from the slide's own drawing functions (strokes and filled outlines, in drawing order) ----
-  const drawn = {}, E = { parts: [], part(id, fn, o) { drawn[id] = { fn, o: o || {} }; E.parts.push(id); return {}; }, pool(name, n, fn, o) { for (let i = 0; i < n; i++) { drawn[name + i] = { fn, o: o || {} }; E.parts.push(name + i); } return []; } };
+  const drawn = {}, pools = {}, E = { parts: [], part(id, fn, o) { drawn[id] = { fn, o: o || {} }; E.parts.push(id); return {}; }, pool(name, n, fn, o) { pools[name] = n; for (let i = 0; i < n; i++) { drawn[name + i] = { fn, o: o || {} }; E.parts.push(name + i); } return []; } };
   win.UsineScene.build(E);
   function record(id) {
     const d = drawn[id], ops = []; if (!d) return null; let w = 1;
@@ -52,6 +55,49 @@ export function extractLayout() {
     wire.links = links.map((l) => [l.a, l.b]); wire.linkPeriod = period || 1.3;
   }
 
+  // where the mirror puts a point of the floor: fitted on the (station, node) pairs of the hopping link, so the
+  // scene can lay the same graph plumb over the stations (node = [ax + k x, y, az + k z])
+  if (wire.links && wire.links.length > 2) {
+    const fit = (i) => { const n = wire.links.length; let sx = 0, sy = 0, sxx = 0, sxy = 0; wire.links.forEach((l) => { sx += l[0][i]; sy += l[1][i]; sxx += l[0][i] * l[0][i]; sxy += l[0][i] * l[1][i]; }); const k = (n * sxy - sx * sy) / (n * sxx - sx * sx); return [k, (sy - k * sx) / n]; };
+    const fx = fit(0), fz = fit(2); wire.mirror = { k: r3((fx[0] + fz[0]) / 2), ax: r3(fx[1]), az: r3(fz[1]), y: r3(wire.links[0][1][1]) };
+  }
+
+  // ---- solids: the high-level calls of a drawing function (boxes, cylinders, prisms, bars), its plates and its strokes ----
+  const HAND = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|meter|nhi|conveyor|evalst|harness|table|rack|printer|catalog3d|product|pad|h|hl|hw|hs|arworker|r|b|arview|man|manM|glink|gstill|gring)\d*$/;
+  function solidOf(id) {
+    const ops = []; let w = 1, M = null;   // M: the local frame of p.at (translation, yaw, uniform scale)
+    const tp = (p) => { if (!M) return p.map(r3); const c = Math.cos(M.r), s = Math.sin(M.r), x = p[0] * M.s, y = p[1] * M.s, z = p[2] * M.s; return [r3(M.x + x * c + z * s), r3(M.y + y), r3(M.z - x * s + z * c)]; };
+    const ring = (cx, cz, rx, rz, n) => { const a = []; for (let i = 0; i < n; i++) { const t = i / n * TAU; a.push([cx + Math.cos(t) * rx, cz + Math.sin(t) * rz]); } return a; };
+    const pen = { wob: 0, fc: [1, 1, 1], noFill: false,
+      at(x, y, z, ry, s, fn) { if (typeof ry === 'function') { fn = ry; ry = 0; s = 1; } if (typeof s === 'function') { fn = s; s = 1; } const old = M; M = { x, y, z, r: ry || 0, s: typeof s === 'number' ? s : s[0] }; fn(pen); M = old; return pen; },
+      width(v) { w = v; return pen; }, seg(a, b) { ops.push({ t: 'l', w, pts: [tp(a), tp(b)] }); return pen; },
+      line(pts, closed) { ops.push(Object.assign({ t: 'l', w, pts: pts.map(tp) }, closed ? { c: 1 } : {})); return pen; },
+      fill(pts) { if (!pen.noFill) ops.push({ t: 'f', pts: pts.map(tp) }); return pen; },
+      poly(pts, o) { o = o || {}; if (o.fill !== false && !pen.noFill) ops.push({ t: 'f', pts: pts.map(tp), w, rim: 1 }); else pen.line(pts, true); return pen; },
+      prism(xz, y0, h, o) { const q = xz.map((p) => { const v = tp([p[0], 0, p[1]]); return [v[0], v[2]]; }), sc = M ? M.s : 1; ops.push(Object.assign({ t: 'p', o: q, y: r3((M ? M.y : 0) + y0 * sc), h: r3(h * sc) }, pen.noFill ? { open: 1 } : {})); return pen; },
+      box(cx, y0, cz, bw, h, d, o) { const x0 = cx - bw / 2, x1 = cx + bw / 2, z0 = cz - d / 2, z1 = cz + d / 2; return pen.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, h, o); },
+      ring, cyl(cx, y0, cz, r, h, n, o) { return pen.prism(ring(cx, cz, r, r, n || 12), y0, h, o); },
+      circle(c, r, plane, n, fill) { const pts = []; n = n || 14; for (let i = 0; i < n; i++) { const t = i / n * TAU, u = Math.cos(t) * r, v = Math.sin(t) * r; pts.push(plane === 'xy' ? [c[0] + u, c[1] + v, c[2]] : plane === 'yz' ? [c[0], c[1] + v, c[2] + u] : [c[0] + u, c[1], c[2] + v]); } if (fill && !pen.noFill) ops.push({ t: 'f', pts: pts.map(tp), w, rim: 1 }); else ops.push({ t: 'l', w, pts: pts.map(tp), c: 1 }); return pen; },
+      strut(a, b, sw, sh) { const sc = M ? M.s : 1; ops.push({ t: 's', a: tp(a), b: tp(b), w: r3(sw * sc), h: r3((sh || sw) * sc) }); return pen; } };
+    drawn[id].fn(pen); return ops;
+  }
+  const solid = {};
+  E.parts.forEach(function (id) { if (HAND.test(id)) return; const m = /^([a-z]+)(\d+)$/.exec(id), base = m && pools[m[1]] ? m[1] : id; if (!solid[base]) solid[base] = solidOf(id); });
+
+  // a box (or a part) that moves by itself where there is no belt: a pulse along a straight line (it jumps back to
+  // the start) or a swing between two points; recovered by sampling the slide's own position function
+  function pathOf(pf) {
+    const N = 3000, dt = 0.02, P = []; for (let i = 0; i <= N; i++) P.push(pf(i * dt));
+    const d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); let far = 0, A = P[0], B = P[0];
+    for (let i = 1; i <= N; i++) { const q = d(P[0], P[i]); if (q > far) { far = q; B = P[i]; } } far = 0; for (let i = 0; i <= N; i++) { const q = d(B, P[i]); if (q > far) { far = q; A = P[i]; } }
+    const L = d(A, B); if (L < 1e-6) return null; const u = (p) => ((p[0] - A[0]) * (B[0] - A[0]) + (p[1] - A[1]) * (B[1] - A[1]) + (p[2] - A[2]) * (B[2] - A[2])) / (L * L);
+    let jumps = 0, turns = [], prev = 0; for (let i = 1; i <= N; i++) { const s = u(P[i]) - u(P[i - 1]); if (Math.abs(s) > 0.5) jumps++; else { if (prev && s * prev < 0) turns.push(i * dt); if (s) prev = s; } }
+    if (jumps) { const v = (u(pf(0.01)) - u(pf(0))) / 0.01; return { saw: 1, a: (v < 0 ? B : A).map(r3), b: (v < 0 ? A : B).map(r3), f: r3(Math.abs(v)), u0: r3(v < 0 ? 1 - u(P[0]) : u(P[0])) }; }
+    if (turns.length < 2) return null; const per = 2 * (turns[turns.length - 1] - turns[0]) / (turns.length - 1), u0 = clamp01(u(P[0])), rising = u(pf(0.01)) > u(P[0]);
+    return { a: A.map(r3), b: B.map(r3), per: r3(per), ph: r3((rising ? -1 : 1) * Math.acos(2 * u0 - 1)) };   // u = 0.5 + 0.5 cos(TAU t / per + ph)
+  }
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+
   // ---- text of the slide's detail panel, per keyword ----
   const cite = (/<cite>([^<]+)<\/cite>/.exec(fs.readFileSync(path.join(src, 'main.js'), 'utf8')) || [])[1] || '';
   const kws = {};
@@ -60,18 +106,18 @@ export function extractLayout() {
     kws[id] = { title: T(k.term), names: names(k.term), eyebrow: { fr: from.fr + ' · ' + st.fr, en: from.en + ' · ' + st.en }, def: k.def, quote: k.quote || null };
   }
 
-  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + ', main.js)', variant, sequence: win.USINE_SEQUENCE, cite, kw: {}, wire, views: {} };
+  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + ', main.js)', variant, sequence: win.USINE_SEQUENCE, cite, kw: {}, wire, solid, views: {} };
   for (const id of Object.keys(win.USINE_VIEWS)) {
     const v = win.USINE_VIEWS[id], st = win.UsineScene.states(id), parts = {};
     const conv = st.parts.conveyor;
     for (const [k, s] of Object.entries(st.parts)) {
       const o = { r: r3(s.r || 0), s: s.s == null ? 1 : s.s, a: s.a || 0 };
-      if (s.pf && !conv) o.p = s.pf(0).map(r3);
-      else if (s.pf) { // a box riding the belt: recover the phase and speed of its loop
-        const p0 = s.pf(0), p1 = s.pf(1), sc = typeof o.s === 'number' ? o.s : 1, cx = conv.p[0], cz = conv.p[2];
-        const a0 = Math.atan2((p0[2] - cz) / (7.2 * sc), (p0[0] - cx) / (19.2 * sc)), a1 = Math.atan2((p1[2] - cz) / (7.2 * sc), (p1[0] - cx) / (19.2 * sc));
+      if (s.pf && !conv) { o.p = s.pf(0).map(r3); const path = pathOf(s.pf); if (path) o.path = path; }
+      else if (s.pf) { // a box riding the belt: recover the phase and speed of its loop (the belt may be turned: the 2027 lanes)
+        const p0 = s.pf(0), p1 = s.pf(1), sc = typeof o.s === 'number' ? o.s : 1, cx = conv.p[0], cz = conv.p[2], yaw = conv.r || 0, cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const ang = (p) => { const dx = p[0] - cx, dz = p[2] - cz; return Math.atan2((dx * sy + dz * cy) / (7.2 * sc), (dx * cy - dz * sy) / (19.2 * sc)); }, a0 = ang(p0), a1 = ang(p1);
         let d = a1 - a0; if (d < -Math.PI) d += TAU; if (d > Math.PI) d -= TAU;
-        o.loop = [r3(cx), r3(cz), sc, r3(a0 / TAU), r3(d / TAU)]; o.p = p0.map(r3);
+        o.loop = [r3(cx), r3(cz), sc, r3(a0 / TAU), r3(d / TAU)].concat(yaw ? [r3(yaw)] : []); o.p = p0.map(r3);
       } else o.p = s.p.map(r3);
       parts[k] = o;
     }
@@ -88,5 +134,5 @@ export function extractLayout() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const out = extractLayout(); fs.writeFileSync(path.join(here, '../data/usine-layout.json'), JSON.stringify(out));
-  console.log('variant', out.variant, 'views', Object.keys(out.views).length, 'wire ops', (out.wire.kgraph || []).length, 'links', (out.wire.links || []).length, 'keywords', Object.keys(out.kw).length, 'bytes', JSON.stringify(out).length);
+  console.log('variant', out.variant, 'views', Object.keys(out.views).length, 'wire ops', (out.wire.kgraph || []).length, 'links', (out.wire.links || []).length, 'keywords', Object.keys(out.kw).length, 'solids', Object.keys(out.solid).join(' '), 'bytes', JSON.stringify(out).length);
 }

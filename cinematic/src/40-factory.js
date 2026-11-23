@@ -3,7 +3,7 @@
 // Building parts are modelled at their slide position; movable ones around their own origin.
 const ACCENT = 0xe87432, TEAL = 0x58d6ff;
 function makeFactoryKit(post) {
-  const S = surfaces(), K = { anim: [], texts: {}, hall: null, mirrorHide: [] };
+  const S = surfaces(), K = { anim: [], texts: {}, halls: [], mirrorHide: [], mirror: null, mirrorE: 1 };
   const concrete = pbr('concrete', { color: 0xbfbdb7 }), concreteD = pbr('concrete', { color: 0x8e8f92 }), brick = pbr('brick'), steel = pbr('steel', { color: 0x9aa0a8 }), steelD = flat(0x23262c, 0.45, 0.85),
     paintW = flat(0xe9e7e1, 0.42, 0.1), paintY = flat(0xd9a520, 0.5, 0.1), rubber = flat(0x15161a, 0.85), wood = flat(0x8a6a48, 0.7), white = flat(0xf2f1ec, 0.35), accent = flat(ACCENT, 0.5, 0.1),
     glass = new THREE.MeshStandardMaterial({ color: 0xa9c6d8, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 1.6, side: THREE.DoubleSide }),
@@ -33,8 +33,8 @@ function makeFactoryKit(post) {
     const f = new THREE.Mesh(new THREE.PlaneGeometry(128, 48), m); f.rotation.x = -Math.PI / 2; f.position.y = 0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
     box(g, concreteD, 0, -1.6, 0, 128.6, 1.58, 48.6, { noShadow: true });
     // the hall above the open part: steel frames and a glass roof (not in the ink drawing, shown once the scene is real)
-    const hall = grp(); hall.userData.sub = true; K.hall = hall; g.add(hall);
-    [-22, 13, 64].forEach(function (x) {
+    const hall = grp(); hall.userData.sub = true; K.halls.push(hall); g.add(hall);
+    [-22, 18, 64].forEach(function (x) {   // the middle frame stands clear of the LED wall on the back wall (src/60-stage.js)
       box(hall, steelD, x, 0, 24, 1.3, 22, 1.3); box(hall, steelD, x, 0, -23.2, 1.3, 22, 1.3); box(hall, steelD, x, 22, 0, 1, 1.6, 49.3);
       for (let z = -24; z < 24; z += 8) { strut(hall, steelD, [x, 22.2, z], [x, 25.6, z + 4], 0.28, true); strut(hall, steelD, [x, 25.6, z + 4], [x, 22.2, z + 8], 0.28, true); }
       box(hall, steelD, x, 25.4, 0, 0.7, 0.7, 49.3);
@@ -132,7 +132,12 @@ function makeFactoryKit(post) {
     return g;
   };
   // GraphRAG. Default slide: a constellation pinned on the back wall. Published variant: the factory mirrored as a
-  // graph on a glass plate floating above it (typed nodes, plain and dashed edges), drawn from the slide's own strokes.
+  // graph (typed nodes, plain and dashed edges), drawn from the slide's own strokes. In the drawing the mirror is a
+  // plate floating above the factory, to scale 0.55; that is how it starts here too (same camera, same picture).
+  // Once the scene is real the plate comes down onto the glass roof and grows to the size of the floor: every node
+  // then hangs plumb over its station, every edge over the path the work takes, and the hopping link is a vertical
+  // beam from a station to its node (K.setMirror(e): e = 0 the drawing, e = 1 the mirror on the roof).
+  const MIRROR_Y = 27.5;
   const wireInk = glow(0xcfefff, 1.5), wireFill = new THREE.MeshStandardMaterial({ color: 0x0a1320, roughness: 0.5, emissive: TEAL, emissiveIntensity: 0.1, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
     wirePlate = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: 0.08, metalness: 0.1, emissive: TEAL, emissiveIntensity: 0.07, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const wireR = (w) => 0.04 + w * 0.12;                                   // stroke width of the drawing -> radius of the bar
@@ -148,13 +153,18 @@ function makeFactoryKit(post) {
   }
   B.kgraph = function () {
     const g = grp();
-    if (LAYOUT.wire && LAYOUT.wire.kgraph) { wire(g, LAYOUT.wire.kgraph, { plate: true }); return g; }
+    if (LAYOUT.wire && LAYOUT.wire.kgraph) { const inner = grp(); inner.userData.dyn = true; wire(inner, LAYOUT.wire.kgraph, { plate: true }); mergeStatic(inner); g.add(inner); g.userData.anchor = inner; K.mirror = inner; K.setMirror(K.mirrorE); return g; }
     const z = -23.6, n = [[-19, 12], [-13, 17], [-12, 7.5], [-6, 12], [0, 17], [1, 7.5], [7, 11.5], [-6, 3.8], [12, 16]], e = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [2, 7], [5, 7], [4, 8], [6, 8]];
     box(g, flat(0x0d1117, 0.25, 0.3), -3.5, 1.6, -23.9, 37, 17.6, 0.3, { noShadow: true });
     const em = glow(TEAL, 0.9), nm = glow(0xbfefff, 2.6), core = glow(ACCENT, 3);
     e.forEach((q) => { const s = strut(g, em, [n[q[0]][0], n[q[0]][1], z], [n[q[1]][0], n[q[1]][1], z], 0.09); s.castShadow = false; });
     n.forEach(function (q, i) { const m = new THREE.Mesh(new THREE.SphereGeometry(i === 3 ? 1.25 : 0.8, 16, 10), i === 3 ? core : nm); m.position.set(q[0], q[1], z + 0.2); m.userData.dyn = true; g.add(m); K.anim.push(function (t) { const k = 1 + 0.1 * Math.sin(t * 1.4 + i * 1.3); m.scale.set(k, k, k); }); });
     return g;
+  };
+  const MS = { s: 1, x: 0, y: 0, z: 0 };   // where the mirror puts a point of the drawing's plate: p * s + (x, y, z)
+  K.setMirror = function (e) {
+    const m = LAYOUT.wire && LAYOUT.wire.mirror; K.mirrorE = e; if (!m) return; MS.s = lerp(1, 1 / m.k, e); MS.x = -m.ax / m.k * e; MS.y = (MIRROR_Y - m.y / m.k) * e; MS.z = -m.az / m.k * e;
+    if (K.mirror) { K.mirror.scale.setScalar(MS.s); K.mirror.position.set(MS.x, MS.y, MS.z); } if (K.relink) K.relink();
   };
   // the dashed link that hops from a station to its node in the mirror, and the ring around that node
   // (steps and period read from the slide's own animation; at rest it shows the first one: the design table)
@@ -165,10 +175,11 @@ function makeFactoryKit(post) {
     const ring = grp(); ring.userData.dyn = true; wire(ring, W.gring || [], { noFill: true }); mergeStatic(ring); g.add(ring);
     const up = V3(0, 1, 0), d = V3(0, 0, 0); let last = -1;
     function place(t) {
-      const i = Math.floor(t / (W.linkPeriod || 1.3)) % links.length, a = links[i][0], b = links[i][1], k = 1 + 0.12 * Math.sin(t * 6); ring.scale.set(k, k, k); if (i === last) return; last = i;
-      d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = d.length(); line.position.set(a[0], a[1], a[2]); line.quaternion.setFromUnitVectors(up, d.normalize()); line.scale.set(1, len, 1); ring.position.set(b[0], b[1], b[2] + 0.2);
+      const i = Math.floor(t / (W.linkPeriod || 1.3)) % links.length, a = links[i][0], b = links[i][1], k = MS.s * (1 + 0.12 * Math.sin(t * 6)); ring.scale.set(k, k, k); if (i === last) return; last = i;
+      const bx = b[0] * MS.s + MS.x, by = b[1] * MS.s + MS.y, bz = b[2] * MS.s + MS.z;
+      d.set(bx - a[0], by - a[1], bz - a[2]); const len = d.length(); line.position.set(a[0], a[1], a[2]); line.quaternion.setFromUnitVectors(up, d.normalize()); line.scale.set(1, len, 1); ring.position.set(bx, by, bz + 0.2 * MS.s);
     }
-    place(0); K.anim.push(place); K.linkAt = function () { return last; };
+    place(0); K.anim.push(place); K.linkAt = function () { return last; }; K.relink = function () { last = -1; };
     return g;
   };
   B.gring = function () { return grp(); };   // drawn with the link above
@@ -311,6 +322,79 @@ function makeFactoryKit(post) {
   B.product = function () { const g = grp(); sh(cyl(g, white, 0, 1.4, 0, 2.2, 2.6, 20)); const d = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 10, 0, TAU, 0, Math.PI / 2), accent); d.position.y = 4; sh(d); g.add(d); [0, 1, 2].forEach((k) => strut(g, steelD, [Math.cos(k * 2.09) * 1.6, 1.6, Math.sin(k * 2.09) * 1.6], [Math.cos(k * 2.09) * 2.6, 0, Math.sin(k * 2.09) * 2.6], 0.2)); return g; };
   B.arworker = function (i, a) { const g = person('fwd', 3, a); box(g, flat(0x0c0d10, 0.3, 0.5), 0, 6.42, 0.52, 1.5, 0.55, 0.5, { noShadow: true }); box(g, teal, 0, 6.52, 0.78, 1.3, 0.3, 0.03, { noShadow: true }); return g; };
   B.arview = function () { const g = grp(), m = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.z = 7; g.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 6, 30), teal); r.position.z = 14; g.add(r); return g; };
+
+  // ---------- the stations of the other views: built from the slide's own drawing calls (LAYOUT.solid) ----------
+  // prisms (boxes, cylinders) and bars are solids, filled outlines are plates, strokes are thin bars lying on them.
+  function prismGeo(o, y, h, tile) {
+    const pos = [], uv = [], n = o.length, t = tile || 0.06; let cx = 0, cz = 0; o.forEach((p) => { cx += p[0] / n; cz += p[1] / n; });
+    const tri = (a, b, c, nx, ny, nz, ua, ub, uc) => { const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2], d = (ey * fz - ez * fy) * nx + (ez * fx - ex * fz) * ny + (ex * fy - ey * fx) * nz; if (d < 0) { pos.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]); uv.push(ua[0], ua[1], uc[0], uc[1], ub[0], ub[1]); } else { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); uv.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); } };
+    let run = 0;
+    for (let i = 0; i < n; i++) {
+      const a = o[i], b = o[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (a[0] + b[0]) / 2 - cx, nz = (a[1] + b[1]) / 2 - cz, A0 = [a[0], y, a[1]], B0 = [b[0], y, b[1]], A1 = [a[0], y + h, a[1]], B1 = [b[0], y + h, b[1]];
+      tri(A0, B0, B1, nx, 0, nz, [run * t, 0], [(run + L) * t, 0], [(run + L) * t, h * t]); tri(A0, B1, A1, nx, 0, nz, [run * t, 0], [(run + L) * t, h * t], [run * t, h * t]); run += L;
+    }
+    for (let i = 1; i + 1 < n; i++) { const a = o[0], b = o[i], c = o[i + 1]; tri([a[0], y + h, a[1]], [b[0], y + h, b[1]], [c[0], y + h, c[1]], 0, 1, 0, [a[0] * t, a[1] * t], [b[0] * t, b[1] * t], [c[0] * t, c[1] * t]); tri([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], 0, -1, 0, [a[0] * t, a[1] * t], [b[0] * t, b[1] * t], [c[0] * t, c[1] * t]); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.computeVertexNormals(); return ge;
+  }
+  const ink = flat(0x12142c, 0.6), paper = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.75, side: THREE.DoubleSide, emissive: 0xfff6e0, emissiveIntensity: 0.1 }),
+    pane = new THREE.MeshStandardMaterial({ color: 0x08121c, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide, emissive: TEAL, emissiveIntensity: 0.22 }),
+    gem = new THREE.MeshStandardMaterial({ color: 0x2a1408, roughness: 0.3, side: THREE.DoubleSide, emissive: ACCENT, emissiveIntensity: 0.9, flatShading: true }),
+    alu = flat(0xcfd4da, 0.5, 0.35), aluD = new THREE.MeshStandardMaterial({ color: 0xb4bcc6, roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide }),
+    mainframe = flat(0x2b303b, 0.5, 0.55), amber = glow(0xffb45e, 1.7), tealDim = glow(TEAL, 1.2), lineW = flat(0xe9e7e1, 0.5), black = flat(0x06070a, 0.9), deck = new THREE.MeshStandardMaterial({ color: 0xd9a520, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide });
+  // per part: body (prisms, bars), plate (filled outlines with a rim), face (filled faces without one), line (strokes), lr (stroke radius factor), rim (draw the rim of plates)
+  const STYLE = {
+    monolith: { body: mainframe, line: amber, lr: 1.5 }, specdoc: { plate: paper, line: ink, rim: 1 }, platform: { body: paintW, plate: pane, line: teal, rim: 1 },
+    hub: { body: paintW, line: teal, lr: 1.3 }, spokes: { line: tealDim, lr: 1.6 }, ledger: { body: wood, plate: paper, line: ink }, catalog: { body: paintW, line: ink, lr: 1.2 },
+    offer: { plate: paper, line: steelD, lr: 1.6 }, mic: { body: steelD, plate: paper, line: ink, rim: 1 }, bench: { body: wood, line: steelD }, d: { body: wood, plate: pane, line: steelD, lr: 1.4 },
+    semgraph: { body: steel, plate: pane, face: gem, line: teal, rim: 1, lr: 1.2 }, ui: { plate: pane, line: teal, rim: 1 },
+    mp0: { body: alu, line: steelD }, mp1: { body: alu }, mr: { body: alu, plate: aluD, line: steelD, rim: 1 }, mp2: { body: accent, line: steelD }, mb: { body: steelD }, maxis: { line: tealDim, lr: 0.8 },
+    mpage: { plate: paper, line: ink, lr: 0.9 }, laneA: { body: concrete, line: lineW, tile: 0.05 }, laneB: { body: concrete, line: lineW, tile: 0.05 }, crack: { line: black, lr: 3.2 }, links: { plate: deck, line: steelD, lr: 1.5 }
+  };
+  function solid(g, ops, st) {
+    ops.forEach(function (op) {
+      if (op.t === 'p') { if (!st.body) return; const m = new THREE.Mesh(prismGeo(op.o, op.y, op.h, st.tile), st.body); m.castShadow = !op.open; m.receiveShadow = true; if (op.open) { m.material = glass; m.userData.noMirror = true; } g.add(m); }
+      else if (op.t === 's') { if (!st.body) return; const A = V3(op.a[0], op.a[1], op.a[2]), Bv = V3(op.b[0], op.b[1], op.b[2]), m = new THREE.Mesh(new THREE.BoxGeometry(op.w, A.distanceTo(Bv), op.h), st.body); m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), Bv.sub(A).normalize()); m.castShadow = m.receiveShadow = true; g.add(m); }
+      else {
+        const mat = op.t === 'f' ? (op.rim ? st.plate : st.face || st.plate) : null;
+        if (mat) { const m = new THREE.Mesh(fan(op.pts), mat); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+        if (st.line && (op.t === 'l' || (op.rim && st.rim) || (op.t === 'f' && !mat && op.rim))) { const n = op.pts.length, closed = op.t === 'f' || op.c, r = (0.035 + (op.w || 1) * 0.055) * (st.lr || 1);
+          for (let i = 0; i + 1 < n + (closed ? 1 : 0); i++) { const a = op.pts[i], b = op.pts[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 1e-4) continue; const m = strut(g, st.line, a, b, r, true); m.castShadow = false; m.receiveShadow = false; } }
+      }
+    });
+    return g;
+  }
+  Object.keys(LAYOUT.solid || {}).forEach(function (id) { if (!B[id] && STYLE[id]) B[id] = function () { return solid(grp(), LAYOUT.solid[id], STYLE[id]); }; });
+  // a generated screen hovers and bobs, as in the drawing
+  if (B.ui) { const ui0 = B.ui; B.ui = function (i) { const g = grp(), inner = mergeStatic(ui0()); inner.userData.dyn = true; g.add(inner); K.anim.push(function (t) { inner.position.y = Math.sin(t * 1.3 + i) * 0.35; }); return g; }; }
+  if (B.product) { const pr0 = B.product; B.product = function () { const g = grp(), inner = mergeStatic(pr0()); inner.userData.dyn = true; g.add(inner); K.anim.push(function (t) { inner.rotation.y = t * 0.5; }); return g; }; }
+  // The other views of the slide stand on a slab of their own (the slide scales the factory floor): the same polished
+  // floor without the marks of the loop and of the dock...
+  B.slab = function () {
+    const g = grp(), t = textTex(1024, 384, function (x, w, h) { x.fillStyle = '#9a9a96'; x.fillRect(0, 0, w, h); const r = rng(9); for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (r() > 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.02 + r() * 0.05) + ')'; x.fillRect(r() * w, r() * h, 1 + r() * 26, 1 + r() * 3); } x.strokeStyle = '#d6a31e'; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20); }); t.set();
+    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.5, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(128, 48), m); f.rotation.x = -Math.PI / 2; f.position.y = 0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
+    return g;
+  };
+  // ...under an open shed: the same steel frames and glass roof as the hall of the factory, over the whole footprint,
+  // higher (the 2027 services graph is three storeys tall) and without walls, so the quay and the river stay in sight.
+  const SHED = { x: 66, z: 26, y: 42 };
+  B.shed = function () {
+    const g = grp(), m = reflective(new THREE.MeshStandardMaterial({ color: 0x77787a, roughness: 0.55, roughnessMap: S.concrete.roughnessMap, map: S.concrete.map, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(SHED.x * 2, SHED.z * 2), m); f.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 3 : 8); }); f.rotation.x = -Math.PI / 2; f.position.y = -0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
+    box(g, paintY, 0, -0.02, SHED.z - 0.2, SHED.x * 2, 0.05, 0.4, { noShadow: true }); box(g, paintY, 0, -0.02, -SHED.z + 0.2, SHED.x * 2, 0.05, 0.4, { noShadow: true });
+    const hall = grp(); hall.userData.sub = true; K.halls.push(hall); g.add(hall); const Y = SHED.y;
+    [-66, -22, 22, 66].forEach(function (x) {
+      if (Math.abs(x) > 60) box(hall, steelD, x, 0, SHED.z, 1.4, Y, 1.4);   // the front is one clear span: the visitor looks in from there
+      box(hall, steelD, x, 0, -SHED.z, 1.4, Y, 1.4); box(hall, steelD, x, Y, 0, 1.1, 1.7, SHED.z * 2 + 1.4);
+      for (let z = -24; z < 24; z += 8) { strut(hall, steelD, [x, Y + 0.2, z], [x, Y + 3.8, z + 4], 0.3, true); strut(hall, steelD, [x, Y + 3.8, z + 4], [x, Y + 0.2, z + 8], 0.3, true); }
+      box(hall, steelD, x, Y + 3.6, 0, 0.8, 0.8, SHED.z * 2 + 1.4);
+    });
+    [-26, -13, 0, 13, 26].forEach((z) => box(hall, steelD, 0, Y + 4.1, z, SHED.x * 2 + 1.4, 0.6, 0.6));
+    const roof = plane(hall, glass, 0, Y + 4.8, 0, SHED.x * 2 + 1, SHED.z * 2 + 1, 0, -Math.PI / 2); roof.userData.noMirror = true;
+    for (let x = -44; x <= 45; x += 44) [-10, 12].forEach(function (z) { box(hall, warm, x, Y - 5.2, z, 9, 0.4, 1.3, { noShadow: true }); strut(hall, steelD, [x, Y - 4.8, z], [x, Y + 0.2, z], 0.09); });
+    return g;
+  };
+  K.shed = SHED;
 
   K.build = function (id) { const m = /^([a-z0-9]+?)(\d*)$/.exec(id), base = B[id] ? id : (m && B[m[1]] ? m[1] : null); return base ? { base: base, make: (accentK) => { const o = B[base](+(m && m[2]) || 0, accentK); return /^(r|h|hl|hw|hs|b|arworker|arview)$/.test(base) ? o : mergeStatic(o); } } : null; };
   K.has = function (id) { return !!K.build(id); };

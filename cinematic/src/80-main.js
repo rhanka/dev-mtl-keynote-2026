@@ -12,6 +12,9 @@ const CSS = `
 .cine-label::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:22px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0))}
 .cine-label.is-zone{font-size:clamp(14px,1.45vw,28px);font-weight:640}
 .cine-label.is-accent{border-left-color:#e87432;color:#ffd9c2}
+.cine-label.is-num{font-size:clamp(11px,.95vw,18px);font-weight:700;padding:0;width:1.7em;height:1.7em;line-height:1.7em;text-align:center;border:1.5px solid #fff;border-radius:50%;background:rgba(8,10,22,.7)}
+.cine-label.is-tag{font-size:clamp(10px,.8vw,15px);font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.1em .4em;border-left:0;background:rgba(244,241,230,.82);color:#12142c;text-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.cine-label.is-num::after,.cine-label.is-tag::after{display:none}
 .cine-hud{position:absolute;left:1.2vw;bottom:1.1vw;color:rgba(255,255,255,.82);font-size:clamp(11px,.85vw,15px);letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;line-height:1.5}
 .cine-hud b{font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:#fff}
 .cine-hud .cine-help{opacity:0;transition:opacity .6s}.cine-hud.is-help .cine-help{opacity:.9}
@@ -22,8 +25,22 @@ const CSS = `
 const PRESETS = {
   factory: { avatar: [27, 13], yaw: -0.25, heading: 140, pitch: 6, dist: 23, shoulder: 7.5, lift: 7, fov: 46, day: 'golden' },
   y27: { avatar: [6, 46], yaw: -2.4, heading: 128, pitch: 8, dist: 26, shoulder: 8, lift: 6.8, fov: 42, day: 'blue' },
-  stage: { avatar: [58, 127], yaw: -1.86, heading: 90, pitch: -3, dist: 38, shoulder: -19, lift: 14, fov: 42, day: 'blue' }
+  // the LED wall on the back wall of the hall: the camera faces it, the avatar stands at its left edge
+  stage: { avatar: [-12.5, -17], yaw: 0.5, heading: 180, pitch: 0, dist: 19.6, shoulder: 13.5, lift: 9.7, fov: 50, day: 'blue' },
+  // the other views of the factory slide, under the shed: where the avatar stands, the camera behind its shoulder
+  small: { avatar: [8, 23], yaw: -2.9, heading: 192, pitch: 9, dist: 25, shoulder: 6.5, lift: 6.8, fov: 46, day: 'golden' },
+  startup: { avatar: [14, 23], yaw: -2.9, heading: 188, pitch: 9, dist: 30, shoulder: 7, lift: 7, fov: 48, day: 'golden' },
+  svc: { avatar: [33, 13], yaw: -2.5, heading: 215, pitch: 9, dist: 28, shoulder: 8, lift: 7.2, fov: 48, day: 'golden' },
+  svc27: { avatar: [12, 36], yaw: 3.0, heading: 184, pitch: -13, dist: 30, shoulder: 9, lift: 9, fov: 52, day: 'blue' },
+  mfg: { avatar: [18, 33], yaw: 3.0, heading: 192, pitch: 9, dist: 30, shoulder: 7.5, lift: 7.2, fov: 48, day: 'golden' },
+  mfg27: { avatar: [20, 30], yaw: -2.5, heading: 216, pitch: -2, dist: 27, shoulder: 8, lift: 10, fov: 48, day: 'blue' },
+  mfg27b: { avatar: [-2, 31], yaw: 3.1, heading: 180, pitch: 40, dist: 44, shoulder: 9, lift: 4, fov: 50, day: 'blue' },
+  mfg27c: { avatar: [12, 9.5], yaw: -2.4, heading: 207, pitch: 11, dist: 17, shoulder: 8, lift: 6.6, fov: 44, day: 'blue' },
+  brk: { avatar: [22, 39], yaw: 3.0, heading: 188, pitch: 11, dist: 32, shoulder: 8, lift: 7.5, fov: 50, day: 'blue' },
+  seg: { avatar: [16, 31], yaw: 3.0, heading: 186, pitch: 11, dist: 30, shoulder: 8, lift: 7.5, fov: 50, day: 'blue' }
 };
+// the roofed volume of the shed (no rain inside): the usual one, and the deeper one of the two 2027 lanes
+const SHELLS = { S: { b0: [-66.4, -2, -26.4], b1: [66.4, 47, 26.4], h0: [-66.4, -2, -26.4], h1: [66.4, 47, 26.4], saw: 0 }, S2: { b0: [-66.4, -2, -44.6], b1: [66.4, 47, 44.6], h0: [-66.4, -2, -44.6], h1: [66.4, 47, 44.6], saw: 0 } };
 const STAGE_DAY = { bio: 'golden', connaissance: 'blue', decision: 'night', delegation: 'blue', journee: 'golden' };
 
 function createCinematic(opts) {
@@ -61,18 +78,28 @@ function createCinematic(opts) {
 
   // ---------- factory parts driven by the slide's own layout ----------
   const parts = {}; let viewParts = null, signText = '';
-  function setFactoryView(id, instant) {
-    const v = LAYOUT.views[id]; viewParts = v.parts;
-    Object.keys(v.parts).forEach(function (pid) {
-      const st = v.parts[pid]; let p = parts[pid];
+  // The parts of a view as the scene builds them. A view without the building stands on a slab under the shed.
+  // staged: the LED wall is on (another chapter of the deck): whatever stands between the wall and its audience steps aside.
+  const FIXED = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|glink|gring|conveyor|evalst|harness|table|manM|rack)$/;
+  function partsOf(id, staged) {
+    const v = LAYOUT.views[id], out = {};
+    if (v.parts.block) { for (const k in v.parts) { const st = v.parts[k]; if (staged && !FIXED.test(k) && !st.loop && st.p[0] > -17 && st.p[0] < 21 && st.p[2] < 8) continue; out[k] = st; } return out; }
+    for (const k in v.parts) out[k === 'floor' ? 'slab' : k] = v.parts[k];
+    out.shed = { p: [0, 0, 0], r: 0, s: id === 'brk' || id === 'seg' ? [1, 1, 1.7] : 1, a: 0 };
+    return out;
+  }
+  function setFactoryView(id, instant, staged) {
+    const v = LAYOUT.views[id], vp = partsOf(id, staged); viewParts = vp;
+    Object.keys(vp).forEach(function (pid) {
+      const st = vp[pid]; let p = parts[pid];
       if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5 }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
-      const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s; p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, o: 1 };
+      const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s; p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, o: 1 };
       if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
       if (instant) { p.o = 1; p.obj.visible = true; }
     });
-    Object.keys(parts).forEach(function (pid) { if (!v.parts[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
+    Object.keys(parts).forEach(function (pid) { if (!vp[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
     const sign = v.labels.filter((l) => l.cls === 'sign')[0] || { text: LAYOUT.views.y26.labels[0].text }; C.signLabel = sign.text; drawSign();
-    labels.set(v.labels, function (pid) { return parts[pid] ? parts[pid].obj : null; }); focus.setView(id);
+    labels.small = /^mfg27/.test(id); labels.set(staged ? [] : v.labels, function (pid) { return parts[pid] ? parts[pid].obj.userData.anchor || parts[pid].obj : null; }); focus.setView(staged ? null : id);
   }
   function drawSign() { const t = C.signLabel ? (C.signLabel[C.lang] || C.signLabel.fr) : ''; if (t !== signText && kit.texts.sign) { signText = t; kit.texts.sign.set(t); } }
   function stepParts(dt, t) {
@@ -80,7 +107,8 @@ function createCinematic(opts) {
       const p = parts[pid], to = p.to; if (!to) continue; p.o = damp(p.o, to.o, 5, dt); if (Math.abs(p.o - to.o) < 0.004) p.o = to.o;
       const vis = p.o > 0.02; if (p.obj.visible !== vis) p.obj.visible = vis; if (!vis) continue;
       const k = 1 - Math.exp(-4.5 * dt), o = p.obj;
-      if (to.loop) { const L = to.loop, a = (L[3] + t * L[4]) * TAU; o.position.set(L[0] + Math.cos(a) * 19.2 * L[2], 4.05 * L[2], L[1] + Math.sin(a) * 7.2 * L[2]); o.rotation.y = -a; }
+      if (to.loop) { const L = to.loop, a = (L[3] + t * L[4]) * TAU, lx = Math.cos(a) * 19.2 * L[2], lz = Math.sin(a) * 7.2 * L[2], yw = L[5] || 0, cy = Math.cos(yw), sy = Math.sin(yw); o.position.set(L[0] + lx * cy + lz * sy, 4.05 * L[2], L[1] - lx * sy + lz * cy); o.rotation.y = yw - a; }
+      else if (to.path && p.o > 0.9) { const P = to.path, u = P.saw ? (P.u0 + t * P.f) % 1 : 0.5 + 0.5 * Math.cos(TAU * t / P.per + P.ph); o.position.set(lerp(P.a[0], P.b[0], u), lerp(P.a[1], P.b[1], u), lerp(P.a[2], P.b[2], u)); }   // a pulse along a link, a part held over its place
       else { o.position.x += (to.p[0] - o.position.x) * k; o.position.y += (to.p[1] - o.position.y) * k; o.position.z += (to.p[2] - o.position.z) * k; let dr = to.r - o.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.rotation.y += dr * k; }
       for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k; const e = 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e);
     }
@@ -108,21 +136,26 @@ function createCinematic(opts) {
   const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
   const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
-  function preset() { return C.mode === 'stage' ? PRESETS.stage : (C.view === 'y27' ? PRESETS.y27 : PRESETS.factory); }
+  function presetKey(mode, view) { if (mode === 'stage') return 'stage'; const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
+  function shellKey(mode, view) { const k = presetKey(mode, view); return k === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
+  function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
   function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
   function slideCam(out, W, H) {
     const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
-    if (C.mode === 'stage') { const f = stage.fillCam(30); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
+    if (C.mode === 'stage') { const f = stage.fillCam(40); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
     else { const c = (LAYOUT.views[C.view] || LAYOUT.views.y26).cam, dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
     out.fov = 2 * Math.atan(Math.tan(out.fov * DEG / 2) * k) / DEG;
   }
-  const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35], [100, 122, 44, 156]];
+  const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35]];
+  const HALF = { monolith: [9, 5.5], platform: [15, 8], hub: [5, 5], ledger: [3.5, 2.2], catalog: [4.5, 1.3], offer: [3.4, 2], mic: [2, 2], bench: [15, 6], specdoc: [4.6, 0.6], printer: [6, 6], catalog3d: [9.5, 1.5], semgraph: [33, 3], d: [3.1, 1.6] };   // half sizes of the stations of the other views, in their own space
   const FOOT = { table: [-7, 7, -9, 5.5], rack: [-3.2, 3.2, -2.7, 2.7], meter: [-1.6, 1.6, -1.6, 1.6], nhi: [-5.6, 5.6, -1.3, 1.3] };   // furniture the slide moves from one view (or variant) to the next: around where it stands now
   function blocked(x, z) {
     if (x < -240 || x > 118 || z < -300 || z > 300) return true;
-    for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return C.mode === 'factory' || i === 5; }
-    if (C.mode === 'factory') for (const k in FOOT) { const p = parts[k]; if (!p || p.o < 0.5) continue; const f = FOOT[k], c = p.obj.position, s = p.s[0]; if (x > c.x + f[0] * s - 1 && x < c.x + f[1] * s + 1 && z > c.z + f[2] * s - 1 && z < c.z + f[3] * s + 1) return true; }
-    if (C.mode === 'factory' && parts.conveyor && parts.conveyor.o > 0.5) { const c = parts.conveyor.obj.position, s = parts.conveyor.s[0], dx = (x - c.x) / (23.6 * s), dz = (z - c.z) / (11.6 * s); if (dx * dx + dz * dz < 1) return true; }
+    const building = C.shell === 'B' || C.shell === 'B27';
+    if (building) for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return true; }
+    if (!building) for (const k in parts) { const h = HALF[k] || HALF[k.replace(/\d+$/, '')], p = parts[k]; if (!h || p.o < 0.5) continue; const o = p.obj, dx = x - o.position.x, dz = z - o.position.z, c = Math.cos(o.rotation.y), s = Math.sin(o.rotation.y), lx = (dx * c - dz * s) / p.s[0], lz = (dx * s + dz * c) / p.s[2]; if (Math.abs(lx) < h[0] + 1 / p.s[0] && Math.abs(lz) < h[1] + 1 / p.s[2]) return true; }
+    for (const k in FOOT) { const p = parts[k]; if (!p || p.o < 0.5) continue; const f = FOOT[k], c = p.obj.position, s = p.s[0]; if (x > c.x + f[0] * s - 1 && x < c.x + f[1] * s + 1 && z > c.z + f[2] * s - 1 && z < c.z + f[3] * s + 1) return true; }
+    if (parts.conveyor && parts.conveyor.o > 0.5) { const c = parts.conveyor.obj.position, s = parts.conveyor.s[0], dx = (x - c.x) / (23.6 * s), dz = (z - c.z) / (11.6 * s); if (dx * dx + dz * dz < 1) return true; }
     return false;
   }
   function userCam(dt, t) {
@@ -138,7 +171,7 @@ function createCinematic(opts) {
       const sp = (run ? 30 : 14) * dt / mv, dx = (Math.sin(cam.heading) * fz + Rt.x * fx) * sp, dz = (Math.cos(cam.heading) * fz + Rt.z * fx) * sp;
       if (!blocked(av.x + dx, av.z + dz)) { av.x += dx; av.z += dz; } else if (!blocked(av.x + dx, av.z)) av.x += dx; else if (!blocked(av.x, av.z + dz)) av.z += dz;
       av.yawTo = Math.atan2(dx, dz); cam.idle = 0; avatar.speed = run ? 30 : 14;
-      cam.shoulder = damp(cam.shoulder, C.mode === 'stage' ? 5 : cam.shoulder, 1.5, dt); if (C.mode === 'stage') { cam.dist = damp(cam.dist, 30, 1.2, dt); cam.lift = damp(cam.lift, 7.5, 1.2, dt); cam.pitch = damp(cam.pitch, 4 * DEG, 1.2, dt); }
+      cam.shoulder = damp(cam.shoulder, C.mode === 'stage' ? 5 : cam.shoulder, 1.5, dt); if (C.mode === 'stage') { cam.dist = damp(cam.dist, 22, 1.2, dt); cam.lift = damp(cam.lift, 8, 1.2, dt); cam.pitch = damp(cam.pitch, 4 * DEG, 1.2, dt); }
     } else cam.idle += dt;
     av.moving = damp(av.moving, mv > 0 ? 1 : 0, 9, dt);
     let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-9 * dt));
@@ -154,20 +187,26 @@ function createCinematic(opts) {
     avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8);
   }
   // ---------- guided camera: where to stand to look at a stop of the view (src/70-focus.js decides which stop) ----------
+  const WIDE = /^(semgraph|mpage|laneA|laneB|links|slab)$/;
   let stopI = -1; const FP = { pos: V3(0, 0, 0), target: V3(0, 0, 0), anchor: V3(0, 0, 0), c: V3(0, 0, 0), r: 8, fov: 36, dist: 30, thin: 0, ok: false, arrived: false, obj: null, at: null }, fbox = new THREE.Box3(), fsz = V3(0, 0, 0);
   function focusPose(i) {
-    const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj;
+    const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj, ao = o.userData.anchor || o, wide = WIDE.test(st.part); FP.fov = 36;
+    if (st.part === 'kgraph' && kit.mirror) { // the mirror on the roof: from above the forecourt, as the drawing shows it, so that the stations and their nodes are in one picture
+      o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.set(50, 62, 96); o.localToWorld(FP.pos); FP.target.set(30, 14, 0); o.localToWorld(FP.target);
+      if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.dist = FP.pos.distanceTo(FP.target); FP.fov = 44; FP.ok = true; return true;
+    }
     if (FP.obj !== o || FP.at !== st) { // the part's own size and centre, kept in its own space: it may ride the belt
       o.updateMatrixWorld(true); fbox.setFromObject(o); if (fbox.isEmpty()) return false; fbox.getCenter(FP.c); fbox.getSize(fsz); FP.r = clamp(fsz.length() / 2, 4.5, 30); FP.thin = fsz.x * 2.2 < fsz.z ? 1 : fsz.z * 2.2 < fsz.x ? 2 : 0; o.worldToLocal(FP.c); FP.obj = o; FP.at = st; FP.arrived = false;
     }
-    o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); o.localToWorld(FP.anchor); tC.copy(FP.c); o.localToWorld(tC);
+    o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); tC.copy(FP.c); o.localToWorld(tC);
+    const R = wide ? 13 : FP.r, thin = wide ? 0 : FP.thin, pr = preset(); if (wide) tC.copy(FP.anchor);   // a stop on a large thing (the services graph, a lane, the sheet): around the label's own point
     // from the open front of the hall, a little towards its middle; a flat thing (a board, a gantry) is looked at face on,
     // from the side nearer to that front; higher for large things, and from above for what floats over the roof
-    const px = C.view === 'y27' ? 6 : 26, pz = C.view === 'y27' ? 64 : 46; let dx = px - tC.x, dz = pz - tC.z; const l = Math.hypot(dx, dz); if (l < 10) { dx = 0; dz = 1; } else { dx = dx / l * 0.6; dz = dz / l * 0.6 + 0.4; }
-    if (FP.thin === 1) { dx = dx * 0.25 + (px - tC.x < -6 ? -1 : 1); dz *= 0.25; } else if (FP.thin === 2) { dz = dz * 0.25 + (pz - tC.z < -6 ? -1 : 1); dx *= 0.25; }
-    const n = Math.hypot(dx, dz), el = (tC.y > 28 ? 31 : clamp(8 + FP.r * 0.7, 11, 24)) * DEG, d = clamp(FP.r * 2.6 + 10, 20, 86); dx /= n; dz /= n;
+    const px = C.pkey === 'y27' ? 6 : C.pkey === 'factory' ? 26 : pr.avatar[0], pz = C.pkey === 'y27' ? 64 : C.pkey === 'factory' ? 46 : pr.avatar[1] + 14; let dx = px - tC.x, dz = pz - tC.z; const l = Math.hypot(dx, dz); if (l < 10) { dx = 0; dz = 1; } else { dx = dx / l * 0.6; dz = dz / l * 0.6 + 0.4; }
+    if (thin === 1) { dx = dx * 0.25 + (px - tC.x < -6 ? -1 : 1); dz *= 0.25; } else if (thin === 2) { dz = dz * 0.25 + (pz - tC.z < -6 ? -1 : 1); dx *= 0.25; }
+    const flatSheet = st.part === 'mpage' && p.s[0] > 0.5, n = Math.hypot(dx, dz), el = (flatSheet ? 52 : tC.y > 28 && !wide ? 31 : wide && tC.y > 20 ? -4 : clamp(8 + R * 0.7, 11, 24)) * DEG, d = C.shell && C.shell[0] === 'S' ? clamp(R * 2.2 + 8, 16, 70) : clamp(R * 2.6 + 10, 20, 86); dx /= n; dz /= n;   // under the shed the stations stand closer to one another: nearer
     FP.pos.set(tC.x + dx * Math.cos(el) * d, Math.max(3.2, tC.y + Math.sin(el) * d), tC.z + dz * Math.cos(el) * d);
-    const sh = Math.min(d * 0.17, FP.r * 0.5 + 3); FP.target.set(tC.x + dz * sh, tC.y, tC.z - dx * sh);   // the stop sits left of the middle: the panel unfolds on its right
+    const sh = Math.min(d * 0.17, R * 0.5 + 3); FP.target.set(tC.x + dz * sh, tC.y, tC.z - dx * sh);   // the stop sits left of the middle: the panel unfolds on its right
     FP.dist = d; FP.ok = true; return true;
   }
   const oS = V3(0, 0, 0), oU = V3(0, 0, 0), qS = new THREE.Quaternion(), qU = new THREE.Quaternion(), zAx = V3(0, 0, 1);
@@ -182,20 +221,21 @@ function createCinematic(opts) {
 
   // ---------- chapter ----------
   let pendingMode = null, dip = 0, slidePaused = false;
-  function modeFor(slide, view) { const v = slide === 'usine' && LAYOUT.views[view]; return v && v.parts.block ? 'factory' : 'stage'; }
+  // Every view of the factory slide is a scene of its own; every other chapter is the LED wall inside the factory.
+  function modeFor(slide, view) { return slide === 'usine' && LAYOUT.views[view] ? 'factory' : 'stage'; }
+  let hop = 0;   // the avatar leaves its mark and comes back on the next one while the camera glides there (same building, another place)
   function applyChapter(instant) {
-    const m = modeFor(C.slide, C.view), changed = m !== C.mode || (m === 'factory' && (C.view === 'y27') !== (C.lastView === 'y27'));
-    C.mode = m; C.lastView = C.view;
-    if (m === 'factory') setFactoryView(C.view, instant || changed); else if (!Object.keys(parts).length) setFactoryView('y26', true);
-    if (changed || instant) applyPreset();
-    if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : preset().day, instant && C.tx === 0);
-    if (m === 'stage') { labels.set([], () => null); focus.setView(null); }
+    const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
+    C.mode = m; C.shell = shell; C.lastView = C.view;
+    if (m === 'factory') { if (shell === 'B') C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
+    if (hard || reduced) { C.pkey = key; hop = 0; applyPreset(); } else if (hop > 0 && hop < 0.3) C.pkeyNext = key; else if (moved) { C.pkeyNext = key; hop = 0.0001; }   // still leaving: the new mark replaces the one it was going to
+    if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
   C.setChapter = function (slide, view) {
-    if (slide === C.slide && view === C.view) return; const before = C.mode; C.slide = slide; C.view = view;
+    if (slide === C.slide && view === C.view) return; C.slide = slide; C.view = view;
     if (!C.active && C.tx === 0) return;
-    const m = modeFor(slide, view), hard = m !== before || (m === 'factory' && (view === 'y27') !== (C.lastView === 'y27'));
-    if (hard && !reduced) { pendingMode = true; if (dip === 0) dip = 0.001; } else applyChapter(false);
+    const m = modeFor(slide, view), hard = shellKey(m, view) !== C.shell;   // another building: through a short dip to black
+    if ((hard && !reduced) || (pendingMode && dip > 0 && dip < 0.5)) { pendingMode = true; if (dip === 0) dip = 0.001; } else { pendingMode = null; applyChapter(false); }
     kick();
   };
   C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); focus.setLang(l); drawSign(); hudText(); kick(); };
@@ -222,15 +262,19 @@ function createCinematic(opts) {
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
     applyDay(dt); ATM.uTime.value = time;
     stepParts(dt, time); for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
-    if (kit.hall) kit.hall.visible = ink < 0.5;
+    for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
+    const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
+    if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
-    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !pendingMode && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && hop === 0 && !pendingMode && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
+    avatar.root.scale.setScalar(hop > 0 ? Math.max(0.001, hop < 0.3 ? 1 - smooth(hop / 0.3) : smooth((hop - 0.55) / 0.45)) : 1);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
-    env.update(time, camera, day, post.h, fac ? 1 : camK);
+    env.update(time, camera, day, post.h, 1, C.shell === 'S:brk' || C.shell === 'S:seg' ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
+    stage.group.visible = C.shell === 'B' && ink < 0.5;   // not in the drawing: it comes with the hall
     const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
     // the slide under an opaque factory picture does not need to draw
     const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
@@ -246,7 +290,7 @@ function createCinematic(opts) {
     }
     if (statsOn) stats.textContent = fps.toFixed(0) + ' fps · ' + C.quality + ' · ' + post.w + '×' + post.h + '\n' + renderer.info.render.calls + ' calls · ' + (renderer.info.render.triangles / 1000).toFixed(0) + 'k tris\n' + gpu.slice(0, 70) + '\n' + C.mode + ' ' + (C.slide || '') + '/' + (C.view || '') + ' ' + dayName;
     dirty = false;
-    const moving = C.dir || dip > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
+    const moving = C.dir || dip > 0 || hop > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
     if (C.dir > 0 && C.tx === 0) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
   }
   function partsBusy() { for (const k in parts) { const p = parts[k]; if (p.to && Math.abs(p.o - p.to.o) > 0.004) return true; } return false; }
@@ -258,7 +302,7 @@ function createCinematic(opts) {
   C.toast = toast;
   C.enter = function () {
     if (C.dead || C.lost) return false; clearTimeout(disposeT);
-    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; hop = 0; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
     C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
   };
   C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
@@ -303,7 +347,7 @@ function createCinematic(opts) {
   C.presenter = function (m) { if (!m) return; heard = performance.now(); if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
-  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
   C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
   C.destroy = function () {
     if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
@@ -314,4 +358,4 @@ function createCinematic(opts) {
   resize(); applyDay(0);
   return C;
 }
-window.__CinematicModule = { create: createCinematic, version: 1, views: Object.keys(LAYOUT.views).filter((v) => LAYOUT.views[v].parts.block), textVisemes: textVisemes };
+window.__CinematicModule = { create: createCinematic, version: 1, views: Object.keys(LAYOUT.views), textVisemes: textVisemes };

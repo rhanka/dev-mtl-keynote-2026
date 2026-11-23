@@ -116,17 +116,15 @@ function makeEnv(post, q) {
   // Light rain: thin streaks in a volume wrapped around the camera, falling slightly aslant. One quad per drop,
   // stretched along the fall, two soft pixels wide at least. It does not rain under the factory roof: drops inside
   // the building volume are dropped, and so are the ones between a nearby camera and the open side of the hall;
-  // seen from inside, the rain above the glass roof is kept faint. Drops in front of the LED wall are thinned out
-  // so that the slide stays clean.
+  // seen from inside, the rain above the glass roof is kept faint. The volume is the building on screen: the
+  // factory, or the open shed of the other views of the factory slide (update(..., shell)).
   const NR = QUALITY[q].rain, seed = new Float32Array(NR * 12), corner = new Float32Array(NR * 8), ridx = new Uint16Array(NR * 6);
   for (let i = 0; i < NR; i++) { const x = R(), y = R(), z = R(); for (let k = 0; k < 4; k++) { seed.set([x, y, z], i * 12 + k * 3); corner.set([k % 2 ? 1 : -1, k < 2 ? 0 : 1], i * 8 + k * 2); } ridx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6); }
   const rgeo = new THREE.BufferGeometry(); rgeo.setAttribute('position', new THREE.BufferAttribute(seed, 3)); rgeo.setAttribute('aC', new THREE.BufferAttribute(corner, 2)); rgeo.setIndex(new THREE.BufferAttribute(ridx, 1));
   const rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: ATM.uTime, uCam: { value: V3(0, 0, 0) }, uCol: { value: col(1, 1, 1) }, uSunDir: ATM.uSunDir, uK: { value: 0.4 }, uH: { value: 1080 }, uShelter: { value: 0 }, uInside: { value: 0 } },
-    vertexShader: `uniform float uTime, uH, uK, uShelter, uInside; uniform vec3 uCam, uSunDir; attribute vec2 aC; varying vec3 vA;
+    uniforms: { uTime: ATM.uTime, uCam: { value: V3(0, 0, 0) }, uCol: { value: col(1, 1, 1) }, uSunDir: ATM.uSunDir, uK: { value: 0.4 }, uH: { value: 1080 }, uShelter: { value: 0 }, uInside: { value: 0 }, uB0: { value: V3(-65.2, -2, -25.2) }, uB1: { value: V3(65.2, 29.6, 25.2) }, uH0: { value: V3(-22, -2, -25.2) }, uH1: { value: V3(65.2, 27, 25.2) }, uSaw: { value: 1 } },
+    vertexShader: `uniform float uTime, uH, uK, uShelter, uInside, uSaw; uniform vec3 uCam, uSunDir, uB0, uB1, uH0, uH1; attribute vec2 aC; varying vec3 vA;
       const vec3 VOL = vec3(150.0, 90.0, 150.0), FALL = vec3(0.16, -1.0, 0.07);               // FALL: metres sideways per metre down
-      const vec3 HALL0 = vec3(-22.0, -2.0, -25.2), HALL1 = vec3(65.2, 27.0, 25.2);             // the open hall of the factory
-      const vec3 WALL0 = vec3(${(SCREEN.x - 0.5).toFixed(1)}, ${SCREEN.y0.toFixed(1)}, ${SCREEN.z0.toFixed(1)}), WALL1 = vec3(${(SCREEN.x + 0.5).toFixed(1)}, ${SCREEN.y1.toFixed(1)}, ${SCREEN.z1.toFixed(1)});   // the LED wall
       // 1 when the box lies behind a drop at distance dd along the ray
       float behind(vec3 b0, vec3 b1, vec3 ro, vec3 rd, float dd){ vec3 t0 = (b0 - ro) / rd, t1 = (b1 - ro) / rd, tl = min(t0, t1), th = max(t0, t1); float tn = max(tl.x, max(tl.y, tl.z)), tf = min(th.x, min(th.y, th.z)); return step(tn, tf) * step(dd, tn); }
       void main(){
@@ -137,10 +135,10 @@ function makeEnv(post, q) {
         vec4 mv = viewMatrix * vec4(pw, 1.0); float d = max(-mv.z, 0.01);
         float px = 2.0 * d / (uH * projectionMatrix[1][1]), hw = max(0.006, px);             // never thinner than two pixels, soft across: no broken lines
         vec3 side = normalize(cross((viewMatrix * vec4(dir, 0.0)).xyz, mv.xyz)); mv.xyz += side * aC.x * hw;
-        float roof = w.x < -22.0 ? 29.6 - 7.0 * fract((w.x + 64.0) / 14.0) : 27.0;         // saw-tooth roof of the block, glass roof of the hall
-        float over = step(-65.2, w.x) * step(w.x, 65.2) * step(-25.2, w.z) * step(w.z, 25.2), indoors = over * step(w.y, roof);
+        float roof = uSaw > 0.5 ? (w.x < uH0.x ? uB1.y - 7.0 * fract((w.x + 64.0) / 14.0) : uH1.y) : uB1.y;   // saw-tooth roof of the block and glass roof of the hall, or the flat roof of the shed
+        float over = step(uB0.x, w.x) * step(w.x, uB1.x) * step(uB0.z, w.z) * step(w.z, uB1.z), indoors = over * step(w.y, roof);
         vec3 rd = w - uCam; float dd = length(rd); rd = rd / dd; rd += step(abs(rd), vec3(1e-4)) * 2e-4;
-        float cover = max(behind(HALL0, HALL1, uCam, rd, dd) * uShelter, max(0.8 * over * uInside, 0.75 * behind(WALL0, WALL1, uCam, rd, dd)));   // the hall seen from close by, the sky through its glass roof, the slide
+        float cover = max(behind(uH0, uH1, uCam, rd, dd) * uShelter, 0.8 * over * uInside);   // the hall seen from close by, the sky through its glass roof
         float a = step(fract(s.x * 37.3), uK) * (1.0 - indoors) * (1.0 - cover) * smoothstep(3.0, 12.0, d) * smoothstep(140.0, 60.0, d) * min(1.0, 0.045 / hw);
         float fwd = pow(max(dot(normalize(pw - uCam), uSunDir), 0.0), 8.0) * step(0.0, uSunDir.y);   // drops light up against the low sun
         vA = vec3(aC.x, aC.y, a * (1.0 + 2.2 * fwd));
@@ -149,9 +147,11 @@ function makeEnv(post, q) {
   const rain = new THREE.Mesh(rgeo, rainMat); rain.frustumCulled = false; rain.renderOrder = 5; rain.userData.dyn = true; g.add(rain); hideInMirror.push(rain);
   const HALL = new THREE.Box3(V3(-22, -2, -25.2), V3(65.2, 27, 25.2)), BUILDING = new THREE.Box3(V3(-65.2, -2, -25.2), V3(65.2, 29.6, 25.2));
 
+  const FACTORY_SHELL = { b0: [-65.2, -2, -25.2], b1: [65.2, 29.6, 25.2], h0: [-22, -2, -25.2], h1: [65.2, 27, 25.2], saw: 1 }; let curShell = null;
   mergeStatic(bg); mergeStatic(g);
   return { group: g, hideInMirror: hideInMirror, river: river,
-    update: function (t, camera, day, h, rainK) {
+    update: function (t, camera, day, h, rainK, shell) {   // shell: { b0, b1 (whole roofed volume), h0, h1 (its open part), saw } or nothing: the factory
+      if (shell !== curShell) { curShell = shell; const sh = shell || FACTORY_SHELL; rainMat.uniforms.uB0.value.fromArray(sh.b0); rainMat.uniforms.uB1.value.fromArray(sh.b1); rainMat.uniforms.uH0.value.fromArray(sh.h0); rainMat.uniforms.uH1.value.fromArray(sh.h1); rainMat.uniforms.uSaw.value = sh.saw ? 1 : 0; HALL.min.fromArray(sh.h0); HALL.max.fromArray(sh.h1); BUILDING.min.fromArray(sh.b0); BUILDING.max.fromArray(sh.b1); }
       upd.forEach((f) => f(t)); riverMat.uniforms.uCam.value.copy(camera.position); const u = rainMat.uniforms; u.uCam.value.copy(camera.position); u.uH.value = h;
       u.uK.value = day.rain * rainK; u.uShelter.value = 1 - smooth((HALL.distanceToPoint(camera.position) - 35) / 40);   // far away, rain in front of the building is right
       u.uInside.value = 1 - smooth(BUILDING.distanceToPoint(camera.position) / 6);
