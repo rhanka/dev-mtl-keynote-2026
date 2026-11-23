@@ -93,7 +93,7 @@
   "pub.matchid": { "en": "matchID", "fr": "matchID" },
   "pub.histovec": { "en": "HistoVec", "fr": "HistoVec" },
   "pub.judilibre": { "en": "Judilibre", "fr": "Judilibre" },
-  "pub.npm": { "en": "npm libraries", "fr": "libs npm" },
+  "pub.npm": { "en": "Sentropic", "fr": "Sentropic" },
   "row.2016": { "en": "AI lab", "fr": "Lab IA" },
   "v26.legend.p": { "en": "= npm packages / month", "fr": "= paquets npm / mois" },
   "v26.asof": { "en": "before 2026: GitHub; 2026: git, public repos, as of {d} · agents included", "fr": "avant 2026 : GitHub ; 2026 : git, dépôts publics, au {d} · agents inclus" },
