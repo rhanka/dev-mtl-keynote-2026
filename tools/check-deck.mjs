@@ -63,7 +63,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   // ---- the deck header: one section per run in running order, the open one unfolded, every entry one click away ----
   {
     const idle = async (ms = 250) => { await p.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await p.waitForTimeout(ms); };
-    const hd = () => p.evaluate(() => Deck.header()), secOrder = [...new Set(order.map((x) => x.split('/')[0]))];
+    const hd = () => p.evaluate(() => Deck.header()), secSeq = await p.evaluate(() => { const o = []; Deck.items().forEach((x) => { if (!x.on) return; const d = DECK.slides[x.s], id = (d.sections && d.sections[x.v]) || d.section || x.s; if (!o.length || o.at(-1).id !== id) o.push({ id, slide: x.s }); }); return o; }), secOrder = secSeq.map((x) => x.id); // menu sections: consecutive chapters of one section (deck-data.js: section / sections), across slides
     await p.evaluate(() => Deck.go(Deck.items().find((x) => x.on).s)); await idle();
     let h = await hd(); ok(h.sections.map((x) => x.slide).join('>') === secOrder.join('>'), 'header lists the sections in running order: ' + h.sections.map((x) => x.label).join(' · '));
     const box = () => p.evaluate(() => { const e = document.getElementById('hd').getBoundingClientRect(), s = document.getElementById('stage'), k = Math.min(s.clientWidth / 1920, s.clientHeight / 1080), n = document.getElementById('nav');
@@ -72,13 +72,22 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
     for (let k = 0; k < secOrder.length; k++) {
       await p.locator('#nav .sec-b').nth(k).click(); await idle(); const s = await st(); h = await hd(); const g = await box(), open = h.sections.filter((x) => x.open);
       if (Math.abs(g.h - geo0.h) > 0.5 || Math.abs(g.top - geo0.top) > 0.5) moved++;
-      const file = await p.evaluate((x) => DECK.slides[x].file, secOrder[k]), fr = p.frames().find((f) => f.url().includes(file));
+      const file = await p.evaluate((x) => DECK.slides[x].file, secSeq[k].slide), fr = p.frames().find((f) => f.url().includes(file));
       const own = fr ? await fr.evaluate(() => { const e = document.querySelector('.ss-header') || document.querySelector('body header'); return e ? getComputedStyle(e).visibility : 'none'; }) : 'no frame';
       const lit = open[0] ? open[0].items.filter((i) => i.on).length : 0;
-      if (!(s.slide === secOrder[k] && open.length === 1 && open[0].slide === secOrder[k] && open[0].items.length > 0 && lit === 1 && g.over <= 0 && g.rows === 1 && own === 'hidden')) badSec.push(secOrder[k] + JSON.stringify({ at: s.slide, open: open.length, items: open[0] && open[0].items.length, lit, over: g.over, rows: g.rows, own }));
+      if (!(s.slide === secSeq[k].slide && s.section === secOrder[k] && open.length === 1 && open[0].slide === secOrder[k] && open[0].items.length > 0 && lit === 1 && g.over <= 0 && g.rows === 1 && own === 'hidden')) badSec.push(secOrder[k] + JSON.stringify({ at: s.slide, open: open.length, items: open[0] && open[0].items.length, lit, over: g.over, rows: g.rows, own }));
       // every entry of the open section: one click, the slide follows and the entry lights
       for (let i = 0; i < open[0].items.length; i++) { await p.locator('#nav .sec.open .hi:not(.more)').nth(i).click(); await idle(400); const on = (await hd()).sections[k].items.map((x) => x.on).indexOf(true); if (on !== i) { await p.waitForTimeout(1200); const on2 = (await hd()).sections[k].items.map((x) => x.on).indexOf(true); if (on2 !== i) badSec.push(secOrder[k] + ' entry ' + i + ' lit ' + on2); } }
       if (open[0].more.length) { await p.locator('#nav .sec.open .hi.more').click(); await p.locator('#menu .mi').last().click(); await idle(700); const lab = await p.locator('#nav .sec.open .hi.more span').textContent(); if (lab !== open[0].more.at(-1)) badSec.push(secOrder[k] + ' menu entry not shown: ' + lab); }
+    }
+    { // a section that spans two slides: one entry of the first level, its entries reach both slides, and walking across the seam keeps it open
+      const hh = await hd(), k = hh.sections.findIndex((x) => new Set(x.items.map((i) => i.slide)).size > 1);
+      if (k < 0) console.log('     no section spans two slides in this order');
+      else { const its = hh.sections[k].items, n = its.findIndex((i) => i.slide !== its[0].slide), seen = [];
+        await p.locator('#nav .sec-b').nth(k).click(); await idle(600); seen.push((await st()).slide); await p.locator('#nav .sec.open .hi:not(.more)').nth(n).click(); await idle(600); seen.push((await st()).slide);
+        await p.locator('#nav .sec.open .hi:not(.more)').nth(n - 1).click(); await idle(900); const a = await st(); for (let t = 0; t < 6 && (await st()).slide === a.slide; t++) { await p.click('#next', { force: true }); await p.waitForTimeout(700); } await idle(900); const b2 = await st(), h2 = await hd();
+        ok(seen[0] === its[0].slide && seen[1] === its[n].slide && b2.slide === its[n].slide && a.section === b2.section && h2.sections.length === hh.sections.length && h2.sections[k].open && h2.sections[k].items.filter((i) => i.on).length === 1,
+          'merged section "' + hh.sections[k].label + '" (' + its.map((i) => i.label).join(' · ') + ') spans ' + its[0].slide + ' + ' + its[n].slide + ' and stays open across the seam'); }
     }
     ok(badSec.length === 0, 'every section opens on one line with its entries, each entry reachable by a click, slide header hidden ' + badSec.join(' | '));
     ok(Math.abs(geo0.h - geo0.want) < 0.6 && Math.abs(geo0.top - geo0.y) < 0.6 && moved === 0, 'header is 100/1080 of the stage and never moves (' + geo0.h.toFixed(1) + ' px)');
@@ -94,7 +103,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   await p.locator('#panel .it').nth(2).dragTo(p.locator('#panel .it').nth(0), { targetPosition: { x: 60, y: 3 } }); const enc = await p.evaluate(() => Deck.encode()); console.log('    ', enc.slice(0, 120));
   await p.locator('#panel .it input').nth(1).uncheck(); await p.waitForTimeout(300); const enc2 = await p.evaluate(() => Deck.encode()); ok(enc2 !== enc, 'chapter disabled');
   { // the header follows the organiser at once: same order, and a slide with every chapter off disappears
-    const secs = () => p.evaluate(() => Deck.header().sections.map((x) => x.slide).join('>')), runs = await p.evaluate(() => { const o = []; Deck.items().forEach((x) => { if (x.on && o.at(-1) !== x.s) o.push(x.s); }); return o.join('>'); });
+    const secs = () => p.evaluate(() => Deck.header().sections.map((x) => x.slide).join('>')), runs = (await p.evaluate(() => { const o = []; Deck.items().forEach((x) => { if (!x.on) return; const d = DECK.slides[x.s], id = (d.sections && d.sections[x.v]) || d.section || x.s; if (!o.length || o.at(-1).id !== id) o.push({ id, slide: x.s }); }); return o; })).map((x) => x.id).join('>');
     ok((await secs()) === runs, 'header follows the new order: ' + runs);
     const n0 = (await secs()).split('>').length; await p.locator('.run .h button', { hasText: 'Masquer' }).last().click(); await p.waitForTimeout(300); const n1 = (await secs()).split('>').length; ok(n1 === n0 - 1, 'a slide with every chapter off leaves the header (' + n0 + ' → ' + n1 + ')');
     await p.locator('.run .h button', { hasText: 'Afficher' }).last().click(); await p.waitForTimeout(300); ok((await secs()).split('>').length === n0, 'and comes back'); }
