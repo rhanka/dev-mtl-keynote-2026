@@ -60,7 +60,7 @@ window.KN_TERMS = {
   's.robots': { en: 'Step 2, in both scenarios', fr: 'Étape 2, dans les deux scénarios' },
   't.onto': { use: 'a', a: { en: 'At the core: the ontology', fr: 'Au cœur : l\'ontologie' }, b: { en: 'At the core: the knowledge graph', fr: 'Au cœur : le graphe de connaissance' } },
   's.onto': { en: 'The concepts of the business, shared by people and agents', fr: 'Les concepts du métier, partagés par les humains et les agents' },
-  't.layers': { en: 'Products · Processes · Applications · Data', fr: 'Produits · Processus · Applications · Données' },
+  't.layers': { en: 'Products · Processes · Data · Applications', fr: 'Produits · Processus · Données · Applications' },
   's.layers': { en: 'The ontology ties them together', fr: 'L\'ontologie les relie' },
   't.roles': { use: 'a', a: { en: 'Two new roles', fr: 'Deux nouveaux rôles' }, b: { en: 'Two new architects', fr: 'Deux nouveaux architectes' } },
   's.roles': { en: 'In large companies', fr: 'En grande entreprise' },
