@@ -1,0 +1,3038 @@
+{
+ "version": 1,
+ "status": "draft",
+ "built": "2026-11-23",
+ "order": [
+  "ouverture/conf",
+  "ouverture/titre",
+  "ouverture/qui",
+  "bio/1994",
+  "bio/2002",
+  "bio/2008",
+  "bio/2016",
+  "bio/2022",
+  "bio/2025",
+  "bio/2026",
+  "usine/y22",
+  "usine/y25",
+  "usine/y26",
+  "usine/small26",
+  "usine/startup26",
+  "usine/svc26",
+  "usine/svc27",
+  "usine/mfg26",
+  "usine/mfg27",
+  "usine/mfg27b",
+  "usine/mfg27c",
+  "usine/y27",
+  "usine/small27",
+  "usine/brk",
+  "usine/seg",
+  "connaissance/inf",
+  "connaissance/y26",
+  "connaissance/bpmn",
+  "connaissance/bpmn2",
+  "connaissance/field",
+  "connaissance/zones",
+  "connaissance/people",
+  "connaissance/scen",
+  "connaissance/robots",
+  "connaissance/onto",
+  "connaissance/layers",
+  "connaissance/roles",
+  "connaissance/fin",
+  "decision/blind",
+  "decision/decide",
+  "decision/spec",
+  "decision/build",
+  "delegation/graph",
+  "delegation/two",
+  "delegation/manage",
+  "delegation/dry",
+  "delegation/org",
+  "journee/timeline",
+  "journee/concepts",
+  "journee/graph",
+  "journee/talks",
+  "journee/agenda"
+ ],
+ "note": "seconds at speed 1, no recording; types: goto, send, freeze, release, next, slide, end (src/timing.js, T.clicks)",
+ "fr": {
+  "voice": "fr",
+  "total": 1575.86,
+  "chapters": [
+   {
+    "id": "ouverture/conf",
+    "start": 0,
+    "dur": 13.32,
+    "narr": 12.52,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 0,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "conf",
+      "by": "start"
+     },
+     {
+      "t": 13.32,
+      "rel": 13.32,
+      "type": "next",
+      "sentence": 1,
+      "offset": 6.58,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "ouverture/titre",
+    "start": 13.32,
+    "dur": 10.2,
+    "narr": 9.4,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 13.32,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "titre",
+      "by": "next"
+     },
+     {
+      "t": 23.52,
+      "rel": 10.2,
+      "type": "next",
+      "sentence": 1,
+      "offset": 3.57,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "ouverture/qui",
+    "start": 23.52,
+    "dur": 6.97,
+    "narr": 6.17,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 23.52,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "qui",
+      "by": "next"
+     },
+     {
+      "t": 30.48,
+      "rel": 6.97,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.15,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "bio/1994",
+    "start": 32.73,
+    "dur": 28.78,
+    "narr": 27.98,
+    "after": 1.8,
+    "gap": 2.25,
+    "clicks": [
+     {
+      "t": 32.73,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "1994",
+      "by": "next"
+     },
+     {
+      "t": 32.73,
+      "rel": 0,
+      "type": "send",
+      "msg": {
+       "type": "anim",
+       "anim": "walk"
+      },
+      "sentence": -1,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 33.43,
+      "rel": 0.7,
+      "type": "send",
+      "msg": {
+       "type": "play"
+      },
+      "sentence": 0,
+      "offset": 0.3,
+      "word": 1
+     },
+     {
+      "t": 42.63,
+      "rel": 9.9,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 1.54,
+      "word": 3
+     },
+     {
+      "t": 61.52,
+      "rel": 28.78,
+      "type": "release",
+      "sentence": 3,
+      "offset": 3.11,
+      "word": 5
+     },
+     {
+      "t": 63.32,
+      "rel": 30.58,
+      "type": "slide",
+      "sentence": 3,
+      "offset": 4.91,
+      "word": 5
+     }
+    ]
+   },
+   {
+    "id": "bio/2002",
+    "start": 63.32,
+    "dur": 16.66,
+    "narr": 15.86,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 63.32,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2002",
+      "by": "slide"
+     },
+     {
+      "t": 73.32,
+      "rel": 10,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 3.14,
+      "word": 7
+     },
+     {
+      "t": 79.97,
+      "rel": 16.66,
+      "type": "release",
+      "sentence": 2,
+      "offset": 4.61,
+      "word": 8
+     },
+     {
+      "t": 81.47,
+      "rel": 18.16,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 6.11,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "bio/2008",
+    "start": 81.47,
+    "dur": 13.22,
+    "narr": 12.42,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 81.47,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2008",
+      "by": "slide"
+     },
+     {
+      "t": 89.97,
+      "rel": 8.5,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 3.15,
+      "word": 6
+     },
+     {
+      "t": 94.69,
+      "rel": 13.22,
+      "type": "release",
+      "sentence": 1,
+      "offset": 7.86,
+      "word": 14
+     },
+     {
+      "t": 96.19,
+      "rel": 14.72,
+      "type": "slide",
+      "sentence": 1,
+      "offset": 9.36,
+      "word": 14
+     }
+    ]
+   },
+   {
+    "id": "bio/2016",
+    "start": 96.19,
+    "dur": 26.01,
+    "narr": 25.21,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 96.19,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2016",
+      "by": "slide"
+     },
+     {
+      "t": 107.19,
+      "rel": 11,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 5.18,
+      "word": 11
+     },
+     {
+      "t": 122.19,
+      "rel": 26.01,
+      "type": "release",
+      "sentence": 3,
+      "offset": 9.47,
+      "word": 18
+     },
+     {
+      "t": 123.69,
+      "rel": 27.51,
+      "type": "slide",
+      "sentence": 3,
+      "offset": 10.97,
+      "word": 18
+     }
+    ]
+   },
+   {
+    "id": "bio/2022",
+    "start": 123.69,
+    "dur": 14.7,
+    "narr": 13.9,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 123.69,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2022",
+      "by": "slide"
+     },
+     {
+      "t": 131.19,
+      "rel": 7.5,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 2.95,
+      "word": 5
+     },
+     {
+      "t": 138.39,
+      "rel": 14.7,
+      "type": "release",
+      "sentence": 2,
+      "offset": 4.27,
+      "word": 7
+     },
+     {
+      "t": 139.89,
+      "rel": 16.2,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 5.77,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "bio/2025",
+    "start": 139.89,
+    "dur": 12.15,
+    "narr": 11.35,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 139.89,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2025",
+      "by": "slide"
+     },
+     {
+      "t": 146.39,
+      "rel": 6.5,
+      "type": "freeze",
+      "sentence": 2,
+      "offset": 0.58,
+      "word": 1
+     },
+     {
+      "t": 152.05,
+      "rel": 12.15,
+      "type": "release",
+      "sentence": 2,
+      "offset": 6.23,
+      "word": 10
+     },
+     {
+      "t": 153.55,
+      "rel": 13.65,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 7.73,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "bio/2026",
+    "start": 153.55,
+    "dur": 16.17,
+    "narr": 15.37,
+    "after": 2,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 153.55,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2026",
+      "by": "slide"
+     },
+     {
+      "t": 171.72,
+      "rel": 18.17,
+      "type": "next",
+      "sentence": 3,
+      "offset": 6.03,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "usine/y22",
+    "start": 172.92,
+    "dur": 41.46,
+    "narr": 40.66,
+    "after": 0,
+    "gap": 1.2,
+    "clicks": [
+     {
+      "t": 172.92,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y22",
+      "by": "next"
+     },
+     {
+      "t": 214.38,
+      "rel": 41.46,
+      "type": "next",
+      "sentence": 5,
+      "offset": 9.81,
+      "word": 19
+     }
+    ]
+   },
+   {
+    "id": "usine/y25",
+    "start": 214.38,
+    "dur": 29.08,
+    "narr": 28.28,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 214.38,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y25",
+      "by": "next"
+     },
+     {
+      "t": 243.47,
+      "rel": 29.08,
+      "type": "next",
+      "sentence": 5,
+      "offset": 5.88,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "usine/y26",
+    "start": 243.47,
+    "dur": 166.12,
+    "narr": 165.32,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 243.47,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y26",
+      "by": "next"
+     },
+     {
+      "t": 409.59,
+      "rel": 166.12,
+      "type": "next",
+      "sentence": 23,
+      "offset": 7.38,
+      "word": 14
+     }
+    ]
+   },
+   {
+    "id": "usine/small26",
+    "start": 409.59,
+    "dur": 14.46,
+    "narr": 13.66,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 409.59,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "small26",
+      "by": "next"
+     },
+     {
+      "t": 424.05,
+      "rel": 14.46,
+      "type": "next",
+      "sentence": 2,
+      "offset": 8.3,
+      "word": 16
+     }
+    ]
+   },
+   {
+    "id": "usine/startup26",
+    "start": 424.05,
+    "dur": 16.29,
+    "narr": 15.49,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 424.05,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "startup26",
+      "by": "next"
+     },
+     {
+      "t": 440.34,
+      "rel": 16.29,
+      "type": "next",
+      "sentence": 3,
+      "offset": 2.18,
+      "word": 3
+     }
+    ]
+   },
+   {
+    "id": "usine/svc26",
+    "start": 440.34,
+    "dur": 17.59,
+    "narr": 16.79,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 440.34,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "svc26",
+      "by": "next"
+     },
+     {
+      "t": 457.93,
+      "rel": 17.59,
+      "type": "next",
+      "sentence": 2,
+      "offset": 8.66,
+      "word": 16
+     }
+    ]
+   },
+   {
+    "id": "usine/svc27",
+    "start": 457.93,
+    "dur": 17.46,
+    "narr": 16.66,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 457.93,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "svc27",
+      "by": "next"
+     },
+     {
+      "t": 475.39,
+      "rel": 17.46,
+      "type": "next",
+      "sentence": 2,
+      "offset": 6,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg26",
+    "start": 475.39,
+    "dur": 28.4,
+    "narr": 27.6,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 475.39,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg26",
+      "by": "next"
+     },
+     {
+      "t": 503.79,
+      "rel": 28.4,
+      "type": "next",
+      "sentence": 4,
+      "offset": 6,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27",
+    "start": 503.79,
+    "dur": 19.08,
+    "narr": 18.28,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 503.79,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27",
+      "by": "next"
+     },
+     {
+      "t": 522.87,
+      "rel": 19.08,
+      "type": "next",
+      "sentence": 2,
+      "offset": 6.46,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27b",
+    "start": 522.87,
+    "dur": 9.51,
+    "narr": 8.71,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 522.87,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27b",
+      "by": "next"
+     },
+     {
+      "t": 532.37,
+      "rel": 9.51,
+      "type": "next",
+      "sentence": 1,
+      "offset": 6.23,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27c",
+    "start": 532.37,
+    "dur": 8.23,
+    "narr": 7.43,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 532.37,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27c",
+      "by": "next"
+     },
+     {
+      "t": 540.61,
+      "rel": 8.23,
+      "type": "next",
+      "sentence": 1,
+      "offset": 3.23,
+      "word": 5
+     }
+    ]
+   },
+   {
+    "id": "usine/y27",
+    "start": 540.61,
+    "dur": 32.22,
+    "narr": 31.42,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 540.61,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y27",
+      "by": "next"
+     },
+     {
+      "t": 572.83,
+      "rel": 32.22,
+      "type": "next",
+      "sentence": 4,
+      "offset": 4.73,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "usine/small27",
+    "start": 572.83,
+    "dur": 13.9,
+    "narr": 13.1,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 572.83,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "small27",
+      "by": "next"
+     },
+     {
+      "t": 586.73,
+      "rel": 13.9,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.15,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "usine/brk",
+    "start": 586.73,
+    "dur": 28.99,
+    "narr": 28.19,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 586.73,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "brk",
+      "by": "next"
+     },
+     {
+      "t": 615.72,
+      "rel": 28.99,
+      "type": "next",
+      "sentence": 4,
+      "offset": 3.69,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "usine/seg",
+    "start": 615.72,
+    "dur": 33.94,
+    "narr": 33.14,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 615.72,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "seg",
+      "by": "next"
+     },
+     {
+      "t": 649.66,
+      "rel": 33.94,
+      "type": "next",
+      "sentence": 6,
+      "offset": 5.07,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "connaissance/inf",
+    "start": 652.36,
+    "dur": 42.44,
+    "narr": 41.64,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 652.36,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "inf",
+      "by": "next"
+     },
+     {
+      "t": 694.8,
+      "rel": 42.44,
+      "type": "next",
+      "sentence": 8,
+      "offset": 5.19,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "connaissance/y26",
+    "start": 694.8,
+    "dur": 88.49,
+    "narr": 87.69,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 694.8,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "y26",
+      "by": "next"
+     },
+     {
+      "t": 783.29,
+      "rel": 88.49,
+      "type": "next",
+      "sentence": 15,
+      "offset": 5.66,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "connaissance/bpmn",
+    "start": 783.29,
+    "dur": 27.5,
+    "narr": 26.7,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 783.29,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "bpmn",
+      "by": "next"
+     },
+     {
+      "t": 810.79,
+      "rel": 27.5,
+      "type": "next",
+      "sentence": 4,
+      "offset": 7.62,
+      "word": 14
+     }
+    ]
+   },
+   {
+    "id": "connaissance/bpmn2",
+    "start": 810.79,
+    "dur": 23.22,
+    "narr": 22.42,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 810.79,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "bpmn2",
+      "by": "next"
+     },
+     {
+      "t": 834.02,
+      "rel": 23.22,
+      "type": "next",
+      "sentence": 4,
+      "offset": 2.18,
+      "word": 3
+     }
+    ]
+   },
+   {
+    "id": "connaissance/field",
+    "start": 834.02,
+    "dur": 19.3,
+    "narr": 18.5,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 834.02,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "field",
+      "by": "next"
+     },
+     {
+      "t": 853.32,
+      "rel": 19.3,
+      "type": "next",
+      "sentence": 3,
+      "offset": 7.5,
+      "word": 14
+     }
+    ]
+   },
+   {
+    "id": "connaissance/zones",
+    "start": 853.32,
+    "dur": 21.38,
+    "narr": 20.58,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 853.32,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "zones",
+      "by": "next"
+     },
+     {
+      "t": 874.7,
+      "rel": 21.38,
+      "type": "next",
+      "sentence": 2,
+      "offset": 5.54,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "connaissance/people",
+    "start": 874.7,
+    "dur": 20.45,
+    "narr": 19.65,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 874.7,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "people",
+      "by": "next"
+     },
+     {
+      "t": 895.15,
+      "rel": 20.45,
+      "type": "next",
+      "sentence": 3,
+      "offset": 6.8,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "connaissance/scen",
+    "start": 895.15,
+    "dur": 30.73,
+    "narr": 29.93,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 895.15,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "scen",
+      "by": "next"
+     },
+     {
+      "t": 925.88,
+      "rel": 30.73,
+      "type": "next",
+      "sentence": 4,
+      "offset": 4.61,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "connaissance/robots",
+    "start": 925.88,
+    "dur": 24.86,
+    "narr": 24.06,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 925.88,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "robots",
+      "by": "next"
+     },
+     {
+      "t": 950.74,
+      "rel": 24.86,
+      "type": "next",
+      "sentence": 2,
+      "offset": 6.58,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "connaissance/onto",
+    "start": 950.74,
+    "dur": 18.29,
+    "narr": 17.49,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 950.74,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "onto",
+      "by": "next"
+     },
+     {
+      "t": 969.03,
+      "rel": 18.29,
+      "type": "next",
+      "sentence": 2,
+      "offset": 6.92,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "connaissance/layers",
+    "start": 969.03,
+    "dur": 25.17,
+    "narr": 24.37,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 969.03,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "layers",
+      "by": "next"
+     },
+     {
+      "t": 994.21,
+      "rel": 25.17,
+      "type": "next",
+      "sentence": 4,
+      "offset": 4.95,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "connaissance/roles",
+    "start": 994.21,
+    "dur": 21.03,
+    "narr": 20.23,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 994.21,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "roles",
+      "by": "next"
+     },
+     {
+      "t": 1015.24,
+      "rel": 21.03,
+      "type": "next",
+      "sentence": 3,
+      "offset": 4.61,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "connaissance/fin",
+    "start": 1015.24,
+    "dur": 24.5,
+    "narr": 23.7,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1015.24,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "fin",
+      "by": "next"
+     },
+     {
+      "t": 1039.74,
+      "rel": 24.5,
+      "type": "next",
+      "sentence": 3,
+      "offset": 4.85,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "decision/blind",
+    "start": 1041.84,
+    "dur": 50.87,
+    "narr": 50.07,
+    "after": 0,
+    "gap": 2.1,
+    "clicks": [
+     {
+      "t": 1041.84,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "blind",
+      "by": "next"
+     },
+     {
+      "t": 1092.71,
+      "rel": 50.87,
+      "type": "next",
+      "sentence": 11,
+      "offset": 3.11,
+      "word": 5
+     }
+    ]
+   },
+   {
+    "id": "decision/decide",
+    "start": 1092.71,
+    "dur": 98.89,
+    "narr": 98.09,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1092.71,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "decide",
+      "by": "next"
+     },
+     {
+      "t": 1160.58,
+      "rel": 67.87,
+      "type": "send",
+      "msg": {
+       "type": "next"
+      },
+      "sub": 1,
+      "sentence": 11,
+      "offset": 1.5,
+      "word": 3
+     },
+     {
+      "t": 1191.6,
+      "rel": 98.89,
+      "type": "next",
+      "sentence": 17,
+      "offset": 6.12,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "decision/spec",
+    "start": 1191.6,
+    "dur": 28.39,
+    "narr": 27.59,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1191.6,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "spec",
+      "by": "next"
+     },
+     {
+      "t": 1219.99,
+      "rel": 28.39,
+      "type": "next",
+      "sentence": 5,
+      "offset": 6.46,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "decision/build",
+    "start": 1219.99,
+    "dur": 51.93,
+    "narr": 51.13,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1219.99,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "build",
+      "by": "next"
+     },
+     {
+      "t": 1271.92,
+      "rel": 51.93,
+      "type": "next",
+      "sentence": 8,
+      "offset": 4.15,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "delegation/graph",
+    "start": 1274.62,
+    "dur": 26.85,
+    "narr": 26.05,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 1274.62,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "graph",
+      "by": "next"
+     },
+     {
+      "t": 1301.47,
+      "rel": 26.85,
+      "type": "next",
+      "sentence": 3,
+      "offset": 8.42,
+      "word": 16
+     }
+    ]
+   },
+   {
+    "id": "delegation/two",
+    "start": 1301.47,
+    "dur": 70.44,
+    "narr": 69.64,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1301.47,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "two",
+      "by": "next"
+     },
+     {
+      "t": 1371.9,
+      "rel": 70.44,
+      "type": "next",
+      "sentence": 9,
+      "offset": 6.24,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "delegation/manage",
+    "start": 1371.9,
+    "dur": 27.33,
+    "narr": 26.53,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1371.9,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "manage",
+      "by": "next"
+     },
+     {
+      "t": 1399.23,
+      "rel": 27.33,
+      "type": "next",
+      "sentence": 7,
+      "offset": 5.07,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "delegation/dry",
+    "start": 1399.23,
+    "dur": 24.83,
+    "narr": 24.03,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1399.23,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "dry",
+      "by": "next"
+     },
+     {
+      "t": 1424.06,
+      "rel": 24.83,
+      "type": "next",
+      "sentence": 4,
+      "offset": 6.34,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "delegation/org",
+    "start": 1424.06,
+    "dur": 23.24,
+    "narr": 22.44,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1424.06,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "org",
+      "by": "next"
+     },
+     {
+      "t": 1447.3,
+      "rel": 23.24,
+      "type": "next",
+      "sentence": 3,
+      "offset": 4.15,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "journee/timeline",
+    "start": 1450,
+    "dur": 52.98,
+    "narr": 52.18,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 1450,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "timeline",
+      "by": "next"
+     },
+     {
+      "t": 1502.97,
+      "rel": 52.98,
+      "type": "next",
+      "sentence": 8,
+      "offset": 4.03,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "journee/concepts",
+    "start": 1502.97,
+    "dur": 7.65,
+    "narr": 6.85,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1502.97,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "concepts",
+      "by": "next"
+     },
+     {
+      "t": 1510.62,
+      "rel": 7.65,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.03,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "journee/graph",
+    "start": 1510.62,
+    "dur": 10.78,
+    "narr": 9.98,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1510.62,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "graph",
+      "by": "next"
+     },
+     {
+      "t": 1521.4,
+      "rel": 10.78,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.61,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "journee/talks",
+    "start": 1521.4,
+    "dur": 31.87,
+    "narr": 31.07,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1521.4,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "talks",
+      "by": "next"
+     },
+     {
+      "t": 1553.27,
+      "rel": 31.87,
+      "type": "next",
+      "sentence": 4,
+      "offset": 7.84,
+      "word": 15
+     }
+    ]
+   },
+   {
+    "id": "journee/agenda",
+    "start": 1553.27,
+    "dur": 22.59,
+    "narr": 21.79,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1553.27,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "agenda",
+      "by": "next"
+     },
+     {
+      "t": 1575.86,
+      "rel": 22.59,
+      "type": "end",
+      "sentence": 7,
+      "offset": 3.69,
+      "word": 6
+     }
+    ]
+   }
+  ]
+ },
+ "en": {
+  "voice": "en",
+  "total": 1438.07,
+  "chapters": [
+   {
+    "id": "ouverture/conf",
+    "start": 0,
+    "dur": 12.63,
+    "narr": 11.83,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 0,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "conf",
+      "by": "start"
+     },
+     {
+      "t": 12.63,
+      "rel": 12.63,
+      "type": "next",
+      "sentence": 1,
+      "offset": 7.47,
+      "word": 15
+     }
+    ]
+   },
+   {
+    "id": "ouverture/titre",
+    "start": 12.63,
+    "dur": 9.18,
+    "narr": 8.38,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 12.63,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "titre",
+      "by": "next"
+     },
+     {
+      "t": 21.81,
+      "rel": 9.18,
+      "type": "next",
+      "sentence": 1,
+      "offset": 3.37,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "ouverture/qui",
+    "start": 21.81,
+    "dur": 7.03,
+    "narr": 6.23,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 21.81,
+      "rel": 0,
+      "type": "goto",
+      "slide": "ouverture",
+      "view": "qui",
+      "by": "next"
+     },
+     {
+      "t": 28.84,
+      "rel": 7.03,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.35,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "bio/1994",
+    "start": 31.09,
+    "dur": 26.13,
+    "narr": 25.33,
+    "after": 1.8,
+    "gap": 2.25,
+    "clicks": [
+     {
+      "t": 31.09,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "1994",
+      "by": "next"
+     },
+     {
+      "t": 31.09,
+      "rel": 0,
+      "type": "send",
+      "msg": {
+       "type": "anim",
+       "anim": "walk"
+      },
+      "sentence": -1,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 31.79,
+      "rel": 0.7,
+      "type": "send",
+      "msg": {
+       "type": "play"
+      },
+      "sentence": 0,
+      "offset": 0.3,
+      "word": 1
+     },
+     {
+      "t": 40.99,
+      "rel": 9.9,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 2.05,
+      "word": 5
+     },
+     {
+      "t": 57.22,
+      "rel": 26.13,
+      "type": "release",
+      "sentence": 3,
+      "offset": 3.37,
+      "word": 6
+     },
+     {
+      "t": 59.02,
+      "rel": 27.93,
+      "type": "slide",
+      "sentence": 3,
+      "offset": 5.17,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "bio/2002",
+    "start": 59.02,
+    "dur": 14.49,
+    "narr": 13.69,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 59.02,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2002",
+      "by": "slide"
+     },
+     {
+      "t": 69.02,
+      "rel": 10,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 3,
+      "word": 7
+     },
+     {
+      "t": 73.5,
+      "rel": 14.49,
+      "type": "release",
+      "sentence": 2,
+      "offset": 3.92,
+      "word": 7
+     },
+     {
+      "t": 75,
+      "rel": 15.99,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 5.42,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "bio/2008",
+    "start": 75,
+    "dur": 11.58,
+    "narr": 10.78,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 75,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2008",
+      "by": "slide"
+     },
+     {
+      "t": 83.5,
+      "rel": 8.5,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 3.46,
+      "word": 7
+     },
+     {
+      "t": 86.59,
+      "rel": 11.58,
+      "type": "release",
+      "sentence": 1,
+      "offset": 6.54,
+      "word": 12
+     },
+     {
+      "t": 88.09,
+      "rel": 13.08,
+      "type": "slide",
+      "sentence": 1,
+      "offset": 8.04,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "bio/2016",
+    "start": 88.09,
+    "dur": 21.82,
+    "narr": 21.02,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 88.09,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2016",
+      "by": "slide"
+     },
+     {
+      "t": 99.09,
+      "rel": 11,
+      "type": "freeze",
+      "sentence": 2,
+      "offset": 0.25,
+      "word": 0
+     },
+     {
+      "t": 109.91,
+      "rel": 21.82,
+      "type": "release",
+      "sentence": 3,
+      "offset": 7.16,
+      "word": 14
+     },
+     {
+      "t": 111.41,
+      "rel": 23.32,
+      "type": "slide",
+      "sentence": 3,
+      "offset": 8.66,
+      "word": 14
+     }
+    ]
+   },
+   {
+    "id": "bio/2022",
+    "start": 111.41,
+    "dur": 13.72,
+    "narr": 12.92,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 111.41,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2022",
+      "by": "slide"
+     },
+     {
+      "t": 118.91,
+      "rel": 7.5,
+      "type": "freeze",
+      "sentence": 1,
+      "offset": 2.34,
+      "word": 5
+     },
+     {
+      "t": 125.13,
+      "rel": 13.72,
+      "type": "release",
+      "sentence": 2,
+      "offset": 3.49,
+      "word": 6
+     },
+     {
+      "t": 126.63,
+      "rel": 15.22,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 4.99,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "bio/2025",
+    "start": 126.63,
+    "dur": 11.15,
+    "narr": 10.35,
+    "after": 1.5,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 126.63,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2025",
+      "by": "slide"
+     },
+     {
+      "t": 133.13,
+      "rel": 6.5,
+      "type": "freeze",
+      "sentence": 2,
+      "offset": 1.32,
+      "word": 3
+     },
+     {
+      "t": 137.78,
+      "rel": 11.15,
+      "type": "release",
+      "sentence": 2,
+      "offset": 5.97,
+      "word": 10
+     },
+     {
+      "t": 139.28,
+      "rel": 12.65,
+      "type": "slide",
+      "sentence": 2,
+      "offset": 7.47,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "bio/2026",
+    "start": 139.28,
+    "dur": 14.91,
+    "narr": 14.11,
+    "after": 2,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 139.28,
+      "rel": 0,
+      "type": "goto",
+      "slide": "bio",
+      "view": "2026",
+      "by": "slide"
+     },
+     {
+      "t": 156.19,
+      "rel": 16.91,
+      "type": "next",
+      "sentence": 3,
+      "offset": 5.37,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "usine/y22",
+    "start": 157.39,
+    "dur": 35.84,
+    "narr": 35.04,
+    "after": 0,
+    "gap": 1.2,
+    "clicks": [
+     {
+      "t": 157.39,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y22",
+      "by": "next"
+     },
+     {
+      "t": 193.23,
+      "rel": 35.84,
+      "type": "next",
+      "sentence": 5,
+      "offset": 8.75,
+      "word": 18
+     }
+    ]
+   },
+   {
+    "id": "usine/y25",
+    "start": 193.23,
+    "dur": 25.57,
+    "narr": 24.77,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 193.23,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y25",
+      "by": "next"
+     },
+     {
+      "t": 218.81,
+      "rel": 25.57,
+      "type": "next",
+      "sentence": 5,
+      "offset": 4.23,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "usine/y26",
+    "start": 218.81,
+    "dur": 147.04,
+    "narr": 146.24,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 218.81,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y26",
+      "by": "next"
+     },
+     {
+      "t": 365.84,
+      "rel": 147.04,
+      "type": "next",
+      "sentence": 23,
+      "offset": 8.21,
+      "word": 17
+     }
+    ]
+   },
+   {
+    "id": "usine/small26",
+    "start": 365.84,
+    "dur": 12.75,
+    "narr": 11.95,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 365.84,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "small26",
+      "by": "next"
+     },
+     {
+      "t": 378.59,
+      "rel": 12.75,
+      "type": "next",
+      "sentence": 2,
+      "offset": 7.35,
+      "word": 15
+     }
+    ]
+   },
+   {
+    "id": "usine/startup26",
+    "start": 378.59,
+    "dur": 16.62,
+    "narr": 15.82,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 378.59,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "startup26",
+      "by": "next"
+     },
+     {
+      "t": 395.21,
+      "rel": 16.62,
+      "type": "next",
+      "sentence": 3,
+      "offset": 3.37,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "usine/svc26",
+    "start": 395.21,
+    "dur": 16.11,
+    "narr": 15.31,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 395.21,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "svc26",
+      "by": "next"
+     },
+     {
+      "t": 411.32,
+      "rel": 16.11,
+      "type": "next",
+      "sentence": 2,
+      "offset": 8.99,
+      "word": 18
+     }
+    ]
+   },
+   {
+    "id": "usine/svc27",
+    "start": 411.32,
+    "dur": 14.67,
+    "narr": 13.87,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 411.32,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "svc27",
+      "by": "next"
+     },
+     {
+      "t": 425.99,
+      "rel": 14.67,
+      "type": "next",
+      "sentence": 2,
+      "offset": 5.63,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg26",
+    "start": 425.99,
+    "dur": 22.77,
+    "narr": 21.97,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 425.99,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg26",
+      "by": "next"
+     },
+     {
+      "t": 448.76,
+      "rel": 22.77,
+      "type": "next",
+      "sentence": 4,
+      "offset": 5.21,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27",
+    "start": 448.76,
+    "dur": 17.03,
+    "narr": 16.23,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 448.76,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27",
+      "by": "next"
+     },
+     {
+      "t": 465.79,
+      "rel": 17.03,
+      "type": "next",
+      "sentence": 2,
+      "offset": 6.06,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27b",
+    "start": 465.79,
+    "dur": 9.39,
+    "narr": 8.59,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 465.79,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27b",
+      "by": "next"
+     },
+     {
+      "t": 475.18,
+      "rel": 9.39,
+      "type": "next",
+      "sentence": 1,
+      "offset": 6.71,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "usine/mfg27c",
+    "start": 475.18,
+    "dur": 6.91,
+    "narr": 6.11,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 475.18,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "mfg27c",
+      "by": "next"
+     },
+     {
+      "t": 482.09,
+      "rel": 6.91,
+      "type": "next",
+      "sentence": 1,
+      "offset": 2.63,
+      "word": 4
+     }
+    ]
+   },
+   {
+    "id": "usine/y27",
+    "start": 482.09,
+    "dur": 28.48,
+    "narr": 27.68,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 482.09,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "y27",
+      "by": "next"
+     },
+     {
+      "t": 510.58,
+      "rel": 28.48,
+      "type": "next",
+      "sentence": 4,
+      "offset": 4.9,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "usine/small27",
+    "start": 510.58,
+    "dur": 13.8,
+    "narr": 13,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 510.58,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "small27",
+      "by": "next"
+     },
+     {
+      "t": 524.37,
+      "rel": 13.8,
+      "type": "next",
+      "sentence": 1,
+      "offset": 4.23,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "usine/brk",
+    "start": 524.37,
+    "dur": 27.2,
+    "narr": 26.4,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 524.37,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "brk",
+      "by": "next"
+     },
+     {
+      "t": 551.57,
+      "rel": 27.2,
+      "type": "next",
+      "sentence": 4,
+      "offset": 3.92,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "usine/seg",
+    "start": 551.57,
+    "dur": 32.17,
+    "narr": 31.37,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 551.57,
+      "rel": 0,
+      "type": "goto",
+      "slide": "usine",
+      "view": "seg",
+      "by": "next"
+     },
+     {
+      "t": 583.74,
+      "rel": 32.17,
+      "type": "next",
+      "sentence": 6,
+      "offset": 5.63,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "connaissance/inf",
+    "start": 586.44,
+    "dur": 38.95,
+    "narr": 38.15,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 586.44,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "inf",
+      "by": "next"
+     },
+     {
+      "t": 625.39,
+      "rel": 38.95,
+      "type": "next",
+      "sentence": 8,
+      "offset": 4.47,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "connaissance/y26",
+    "start": 625.39,
+    "dur": 82.47,
+    "narr": 81.67,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 625.39,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "y26",
+      "by": "next"
+     },
+     {
+      "t": 707.86,
+      "rel": 82.47,
+      "type": "next",
+      "sentence": 15,
+      "offset": 5.75,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "connaissance/bpmn",
+    "start": 707.86,
+    "dur": 24.84,
+    "narr": 24.04,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 707.86,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "bpmn",
+      "by": "next"
+     },
+     {
+      "t": 732.7,
+      "rel": 24.84,
+      "type": "next",
+      "sentence": 4,
+      "offset": 6.73,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "connaissance/bpmn2",
+    "start": 732.7,
+    "dur": 22.46,
+    "narr": 21.66,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 732.7,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "bpmn2",
+      "by": "next"
+     },
+     {
+      "t": 755.15,
+      "rel": 22.46,
+      "type": "next",
+      "sentence": 4,
+      "offset": 2.09,
+      "word": 3
+     }
+    ]
+   },
+   {
+    "id": "connaissance/field",
+    "start": 755.15,
+    "dur": 17.05,
+    "narr": 16.25,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 755.15,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "field",
+      "by": "next"
+     },
+     {
+      "t": 772.21,
+      "rel": 17.05,
+      "type": "next",
+      "sentence": 3,
+      "offset": 6.49,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "connaissance/zones",
+    "start": 772.21,
+    "dur": 17.89,
+    "narr": 17.09,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 772.21,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "zones",
+      "by": "next"
+     },
+     {
+      "t": 790.1,
+      "rel": 17.89,
+      "type": "next",
+      "sentence": 2,
+      "offset": 5.21,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "connaissance/people",
+    "start": 790.1,
+    "dur": 17.91,
+    "narr": 17.11,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 790.1,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "people",
+      "by": "next"
+     },
+     {
+      "t": 808.01,
+      "rel": 17.91,
+      "type": "next",
+      "sentence": 3,
+      "offset": 6.37,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "connaissance/scen",
+    "start": 808.01,
+    "dur": 27.53,
+    "narr": 26.73,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 808.01,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "scen",
+      "by": "next"
+     },
+     {
+      "t": 835.54,
+      "rel": 27.53,
+      "type": "next",
+      "sentence": 4,
+      "offset": 4.35,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "connaissance/robots",
+    "start": 835.54,
+    "dur": 22.01,
+    "narr": 21.21,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 835.54,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "robots",
+      "by": "next"
+     },
+     {
+      "t": 857.55,
+      "rel": 22.01,
+      "type": "next",
+      "sentence": 2,
+      "offset": 5.75,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "connaissance/onto",
+    "start": 857.55,
+    "dur": 18.06,
+    "narr": 17.26,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 857.55,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "onto",
+      "by": "next"
+     },
+     {
+      "t": 875.61,
+      "rel": 18.06,
+      "type": "next",
+      "sentence": 2,
+      "offset": 5.63,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "connaissance/layers",
+    "start": 875.61,
+    "dur": 22.77,
+    "narr": 21.97,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 875.61,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "layers",
+      "by": "next"
+     },
+     {
+      "t": 898.37,
+      "rel": 22.77,
+      "type": "next",
+      "sentence": 4,
+      "offset": 3.8,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "connaissance/roles",
+    "start": 898.37,
+    "dur": 19.32,
+    "narr": 18.52,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 898.37,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "roles",
+      "by": "next"
+     },
+     {
+      "t": 917.69,
+      "rel": 19.32,
+      "type": "next",
+      "sentence": 3,
+      "offset": 3.92,
+      "word": 7
+     }
+    ]
+   },
+   {
+    "id": "connaissance/fin",
+    "start": 917.69,
+    "dur": 22.2,
+    "narr": 21.4,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 917.69,
+      "rel": 0,
+      "type": "goto",
+      "slide": "connaissance",
+      "view": "fin",
+      "by": "next"
+     },
+     {
+      "t": 939.89,
+      "rel": 22.2,
+      "type": "next",
+      "sentence": 3,
+      "offset": 4.35,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "decision/blind",
+    "start": 941.99,
+    "dur": 49.04,
+    "narr": 48.24,
+    "after": 0,
+    "gap": 2.1,
+    "clicks": [
+     {
+      "t": 941.99,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "blind",
+      "by": "next"
+     },
+     {
+      "t": 991.03,
+      "rel": 49.04,
+      "type": "next",
+      "sentence": 11,
+      "offset": 2.94,
+      "word": 5
+     }
+    ]
+   },
+   {
+    "id": "decision/decide",
+    "start": 991.03,
+    "dur": 90.9,
+    "narr": 90.1,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 991.03,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "decide",
+      "by": "next"
+     },
+     {
+      "t": 1054.73,
+      "rel": 63.7,
+      "type": "send",
+      "msg": {
+       "type": "next"
+      },
+      "sub": 1,
+      "sentence": 11,
+      "offset": 1.5,
+      "word": 3
+     },
+     {
+      "t": 1081.93,
+      "rel": 90.9,
+      "type": "next",
+      "sentence": 17,
+      "offset": 6.61,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "decision/spec",
+    "start": 1081.93,
+    "dur": 25.67,
+    "narr": 24.87,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1081.93,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "spec",
+      "by": "next"
+     },
+     {
+      "t": 1107.6,
+      "rel": 25.67,
+      "type": "next",
+      "sentence": 5,
+      "offset": 5.09,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "decision/build",
+    "start": 1107.6,
+    "dur": 52.41,
+    "narr": 51.61,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1107.6,
+      "rel": 0,
+      "type": "goto",
+      "slide": "decision",
+      "view": "build",
+      "by": "next"
+     },
+     {
+      "t": 1160,
+      "rel": 52.41,
+      "type": "next",
+      "sentence": 8,
+      "offset": 6.06,
+      "word": 12
+     }
+    ]
+   },
+   {
+    "id": "delegation/graph",
+    "start": 1162.7,
+    "dur": 20.82,
+    "narr": 20.02,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 1162.7,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "graph",
+      "by": "next"
+     },
+     {
+      "t": 1183.53,
+      "rel": 20.82,
+      "type": "next",
+      "sentence": 3,
+      "offset": 7.47,
+      "word": 15
+     }
+    ]
+   },
+   {
+    "id": "delegation/two",
+    "start": 1183.53,
+    "dur": 62.63,
+    "narr": 61.83,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1183.53,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "two",
+      "by": "next"
+     },
+     {
+      "t": 1246.16,
+      "rel": 62.63,
+      "type": "next",
+      "sentence": 9,
+      "offset": 5.02,
+      "word": 9
+     }
+    ]
+   },
+   {
+    "id": "delegation/manage",
+    "start": 1246.16,
+    "dur": 27.85,
+    "narr": 27.05,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1246.16,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "manage",
+      "by": "next"
+     },
+     {
+      "t": 1274.01,
+      "rel": 27.85,
+      "type": "next",
+      "sentence": 7,
+      "offset": 5.63,
+      "word": 11
+     }
+    ]
+   },
+   {
+    "id": "delegation/dry",
+    "start": 1274.01,
+    "dur": 20.31,
+    "narr": 19.51,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1274.01,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "dry",
+      "by": "next"
+     },
+     {
+      "t": 1294.32,
+      "rel": 20.31,
+      "type": "next",
+      "sentence": 4,
+      "offset": 5.09,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "delegation/org",
+    "start": 1294.32,
+    "dur": 21.82,
+    "narr": 21.02,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1294.32,
+      "rel": 0,
+      "type": "goto",
+      "slide": "delegation",
+      "view": "org",
+      "by": "next"
+     },
+     {
+      "t": 1316.14,
+      "rel": 21.82,
+      "type": "next",
+      "sentence": 3,
+      "offset": 4.35,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "journee/timeline",
+    "start": 1318.84,
+    "dur": 49.83,
+    "narr": 49.03,
+    "after": 0,
+    "gap": 2.7,
+    "clicks": [
+     {
+      "t": 1318.84,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "timeline",
+      "by": "next"
+     },
+     {
+      "t": 1368.68,
+      "rel": 49.83,
+      "type": "next",
+      "sentence": 8,
+      "offset": 4.23,
+      "word": 8
+     }
+    ]
+   },
+   {
+    "id": "journee/concepts",
+    "start": 1368.68,
+    "dur": 7.22,
+    "narr": 6.42,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1368.68,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "concepts",
+      "by": "next"
+     },
+     {
+      "t": 1375.9,
+      "rel": 7.22,
+      "type": "next",
+      "sentence": 1,
+      "offset": 3.37,
+      "word": 6
+     }
+    ]
+   },
+   {
+    "id": "journee/graph",
+    "start": 1375.9,
+    "dur": 11.01,
+    "narr": 10.21,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1375.9,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "graph",
+      "by": "next"
+     },
+     {
+      "t": 1386.91,
+      "rel": 11.01,
+      "type": "next",
+      "sentence": 1,
+      "offset": 5.21,
+      "word": 10
+     }
+    ]
+   },
+   {
+    "id": "journee/talks",
+    "start": 1386.91,
+    "dur": 28.58,
+    "narr": 27.78,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1386.91,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "talks",
+      "by": "next"
+     },
+     {
+      "t": 1415.48,
+      "rel": 28.58,
+      "type": "next",
+      "sentence": 4,
+      "offset": 6.49,
+      "word": 13
+     }
+    ]
+   },
+   {
+    "id": "journee/agenda",
+    "start": 1415.48,
+    "dur": 22.59,
+    "narr": 21.79,
+    "after": 0,
+    "gap": 0,
+    "clicks": [
+     {
+      "t": 1415.48,
+      "rel": 0,
+      "type": "goto",
+      "slide": "journee",
+      "view": "agenda",
+      "by": "next"
+     },
+     {
+      "t": 1438.07,
+      "rel": 22.59,
+      "type": "end",
+      "sentence": 7,
+      "offset": 4.35,
+      "word": 8
+     }
+    ]
+   }
+  ]
+ }
+}

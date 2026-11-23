@@ -1,26 +1,36 @@
-// Builds a private copy of the site with the presenter wired in:  node presenter/tools/preview.mjs [--audio test|private|none]
-//   → presenter/preview/ (git-ignored). Never writes to site/, deck/ or slides/.
+// Builds a private copy of the site with the presenter wired in:
+//   node presenter/tools/preview.mjs [--audio test|private|none] [--script presenter/script-11min.json] [--out <folder>] [--voice-dir <folder of takes>]
+//   → presenter/preview/ (git-ignored), or the folder given with --out. Never writes to site/, deck/ or slides/.
 // The chapter catalog is read from each slide's own `ready` message, in an own tab of an already running Chrome
 // (CDP env var, default http://[::1]:9333). With --catalog <file> an existing deck-catalog.js is copied instead.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { openTab } from './cdp.mjs';
-const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..'), out = path.join(P, 'preview');
+const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const out = path.resolve(arg('out', path.join(P, 'preview')));
 const win = {}; new Function('window', fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'))(win); const D = win.DECK;
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'slides'), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, 'deck'))) if (/\.(html|css|js)$/.test(f)) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
-const ids = [];
+// As tools/build-site.mjs does: each slide is published under the file name of deck-data.js and carries the deck bridge
+// (deck/bridge.js: header, keys, and the report of a click made inside the slide).
+const bridgeFile = path.join(root, 'deck/bridge.js'), bridge = fs.existsSync(bridgeFile) ? '<script data-deck-bridge>' + fs.readFileSync(bridgeFile, 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>' : '';
+const publish = (src, dst) => { const h = fs.readFileSync(src, 'utf8'), k = h.lastIndexOf('</body>'); fs.writeFileSync(dst, k < 0 ? h + bridge : h.slice(0, k) + bridge + h.slice(k)); };
+const ids = [], fileOf = (id) => path.basename((D.slides[id] || {}).file || id + '.html');
 for (const id of D.order) {
-  const src = path.join(root, 'slides', id, 'dist', id + '.html'); if (!fs.existsSync(src)) { console.log('skip (not built):', id); continue; }
-  fs.copyFileSync(src, path.join(out, 'slides', id + '.html')); ids.push(id);
+  const src = path.join(root, 'slides', id, 'dist', fileOf(id)); if (!fs.existsSync(src)) { console.log('skip (not built):', id); continue; }
+  publish(src, path.join(out, 'slides', fileOf(id))); ids.push(id);
   const media = path.join(root, 'slides', id, 'dist', 'media'); if (fs.existsSync(media)) fs.cpSync(media, path.join(out, 'slides', 'media'), { recursive: true });
 }
+// Hidden cinematic mode: same files as tools/build-site.mjs copies, when they exist.
+for (const f of ['loader.js', 'dist/cinematic.js']) { const src = path.join(root, 'cinematic', f); if (fs.existsSync(src)) { fs.mkdirSync(path.dirname(path.join(out, 'cinematic', f)), { recursive: true }); fs.copyFileSync(src, path.join(out, 'cinematic', f)); } }
+// The deck's embedded font: tools/build-site.mjs writes deck-font.css next to index.html; same file here, so the copy loads without a missing resource.
+{ const font = path.join(root, 'slides/journee/assets/fonts/inter-latin-wght-normal.woff2'); if (fs.existsSync(font)) fs.writeFileSync(path.join(out, 'deck-font.css'), '@font-face{font-family:"Inter Variable";font-style:normal;font-display:block;font-weight:100 900;src:url(data:font/woff2;base64,' + fs.readFileSync(font).toString('base64') + ') format("woff2")}\n'); }
 const given = arg('catalog');
 if (given) fs.copyFileSync(given, path.join(out, 'deck-catalog.js'));
 else {
   const tab = await openTab(undefined, { width: 1280, height: 720 }), cat = {};
   for (const id of ids) {
     const host = path.join(out, '.probe.html');
-    fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + id + '.html"></iframe>');
+    fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + fileOf(id) + '"></iframe>');
     await tab.goto('file://' + host); const r = await tab.eval('Promise.race([window.__r, new Promise((ok) => setTimeout(() => ok(null), 20000))])'); fs.rmSync(host);
     if (!r) throw new Error('no ready message from ' + id);
     cat[id] = { views: r.views.map(String), sequence: r.sequence.map(String), labels: r.labels || {} }; console.log(id, cat[id].sequence.length, 'chapters');
@@ -28,8 +38,9 @@ else {
   await tab.close();
   fs.writeFileSync(path.join(out, 'deck-catalog.js'), '// Generated by presenter/tools/preview.mjs\nwindow.DECK_CATALOG = ' + JSON.stringify(cat) + ';\n');
 }
-const b = spawnSync(process.execPath, [path.join(here, 'build.mjs'), '--out', path.join(out, 'presenter'), '--catalog', path.join(out, 'deck-catalog.js'), '--audio', arg('audio', 'test')], { stdio: 'inherit' }); if (b.status) process.exit(b.status);
+const b = spawnSync(process.execPath, [path.join(here, 'build.mjs'), '--out', path.join(out, 'presenter'), '--catalog', path.join(out, 'deck-catalog.js'), '--audio', arg('audio', 'test'), ...(arg('script') ? ['--script', arg('script')] : []), ...(arg('voice-dir') ? ['--voice-dir', path.resolve(arg('voice-dir'))] : [])], { stdio: 'inherit' }); if (b.status) process.exit(b.status);
 // The two lines of the integration note, applied to the copy only.
 let html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
-html = html.replace('</head>', '<link rel="stylesheet" href="presenter/presenter.css"></head>').replace('</body>', '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script></body>');
+const css = '<link rel="stylesheet" href="presenter/presenter.css">', js = '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script>';
+html = html.includes('<!--presenter-->') ? html.replace('<!--presenter-css-->', css).replace('<!--presenter-->', js) : html.replace('</head>', css + '</head>').replace('</body>', js + '</body>'); // the deck's own placeholders when it has them
 fs.writeFileSync(path.join(out, 'index.html'), html); console.log('preview:', path.join(out, 'index.html'));

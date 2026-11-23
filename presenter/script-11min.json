@@ -1,0 +1,1077 @@
+{
+ "version": 1,
+ "status": "draft",
+ "_about": "Condensed narration (about 11 minutes), kept beside the 25-minute script.json. DRAFT. Same known wording as script.json for the figures and the dated facts (2026-11-22). Build with `node presenter/tools/build.mjs --script presenter/script-11min.json --out <private or scratch folder>`.",
+ "_fields": "id = <slide>/<view> as in the deck catalog · duration = minimum seconds on the chapter (animation time) · advance: 'slide' = the slide moves on by itself, the autopilot only waits · hold = time at which a self-playing slide is frozen while the narration finishes ('s1+8.4' = 8.4 s after the start of sentence 1) · cues: [{ at, send | gesture | gaze | emotion | wait }] with at = seconds, 'end' or 's<i>[+x]' · short: false = cut in the short version · subs.pos / avatar.pos = position in the overlay layout · check = what the speaker must confirm before recording.",
+ "budget": {
+  "talkMin": 30,
+  "qaMin": 10
+ },
+ "defaults": {
+  "voice": "fr",
+  "subs": "en",
+  "sound": true,
+  "avatar": true,
+  "size": "m",
+  "layout": "frame",
+  "takeover": "follow",
+  "autoplay": true
+ },
+ "chapters": [
+  {
+   "id": "ouverture/conf",
+   "fr": [
+    "Bonjour à toutes et à tous, et bienvenue à /dev/mtl 2026.",
+    "Trois tracks, et tous les visages de la journée : on y reviendra."
+   ],
+   "en": [
+    "Good morning, everyone, and welcome to /dev/mtl 2026.",
+    "Three tracks, and all the faces of the day: we will come back to them."
+   ],
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "check": "Words of the slide: \"Bienvenue à\", three tracks, the faces of the day. No count is said (the slide computes them)."
+  },
+  {
+   "id": "ouverture/titre",
+   "fr": [
+    "Ce matin : du code à la décision. Les développeurs, éclaireurs de l'IA ?",
+    "Gardez le point d'interrogation en tête."
+   ],
+   "en": [
+    "This morning: from code to decision. Developers, the scouts of AI?",
+    "Keep the question mark in mind."
+   ],
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "check": "Title of the keynote as published (speakers-2026.json)."
+  },
+  {
+   "id": "ouverture/qui",
+   "fr": [
+    "D'abord, qui je suis.",
+    "Pour moi, tout commence par un livre."
+   ],
+   "en": [
+    "First, who I am.",
+    "For me, it all starts with a book."
+   ],
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "check": "The slide ends on the book cover, which is the first picture of the bio."
+  },
+  {
+   "id": "bio/1994",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": "s0+9.5",
+   "sync": 11,
+   "cues": [
+    {
+     "at": 0,
+     "send": {
+      "type": "anim",
+      "anim": "walk"
+     }
+    },
+    {
+     "at": "s0+0.3",
+     "send": {
+      "type": "play"
+     }
+    }
+   ],
+   "fr": [
+    "1994, dix-sept ans, un livre inspirant : Haykin, Neural Networks.",
+    "Une machine y apprend à lire des chiffres manuscrits : le travail de Yann LeCun."
+   ],
+   "en": [
+    "1994, seventeen, an inspiring book: Haykin, Neural Networks.",
+    "In it a machine learns to read handwritten digits: the work of Yann LeCun."
+   ],
+   "check": "Staging 2 (\"La route\", 75 s). Slide: \"Un livre inspirant à 17 ans\", \"chiffres manuscrits · Yann LeCun, 1989\" (not MNIST)."
+  },
+  {
+   "id": "bio/2002",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": 10,
+   "sync": 11.5,
+   "fr": [
+    "2002 : master en IA, ingénieur de l'armement.",
+    "Un labo de traitement du langage, où je rencontre Cédric.",
+    "Transcriber : de la parole aux données."
+   ],
+   "en": [
+    "2002: a master's in AI, armament engineer.",
+    "A language-processing lab, where I meet Cédric.",
+    "Transcriber: from speech to data."
+   ],
+   "check": "Not said (shown on the slide, unverified or to confirm): his exact role on Transcriber, \"on finance les premiers ML sur la trad\", F. J. Och → Google Translate. Cédric's agreement to be named."
+  },
+  {
+   "id": "bio/2008",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": 8.5,
+   "sync": 10,
+   "fr": [
+    "2008 : je bascule dans l'IT, avec une cravate.",
+    "La prod, l'architecture, les programmes : la Marine, les pompiers, la police aux frontières."
+   ],
+   "en": [
+    "2008: I switch to IT, with a tie.",
+    "Operations, architecture, programmes: the Navy, the fire brigades, the border police."
+   ],
+   "check": "2008 as the year of the switch: to confirm. \"Pendant les attentats\" is on the slide and is not spoken."
+  },
+  {
+   "id": "bio/2016",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": 11,
+   "sync": 12.5,
+   "fr": [
+    "2016 : la cravate s'envole. Le lab IA de l'Intérieur.",
+    "Les transformeurs arrivent : pas assez mûrs pour rédiger nos notes de service.",
+    "Du code ouvert dès 2017 : matchID, HistoVec.",
+    "Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre."
+   ],
+   "en": [
+    "2016: the tie flies off. The AI lab of the Interior.",
+    "Transformers arrive: not mature enough to write our memos.",
+    "Open code from 2017: matchID, HistoVec.",
+    "Then Justice: NLP again, and we release court decisions as open data, with Judilibre."
+   ],
+   "check": "2016 as the year: to confirm. Sentences 2 and 3: final wording given for the bio (2026-11-22). The transformers line: wording of the bio slide; TensorFlow and PyTorch are shown and not said. Judilibre opened on 30 Sept 2021; the year is not said."
+  },
+  {
+   "id": "bio/2022",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": 7.5,
+   "sync": 9,
+   "fr": [
+    "2022 : je traverse l'Atlantique, direction Montréal.",
+    "Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA."
+   ],
+   "en": [
+    "2022: I cross the Atlantic, heading for Montréal.",
+    "Architecture for the A220 carve-out, from Bombardier to Airbus, and I pivot to AI, again."
+   ],
+   "check": "Spoken line given by the bio slide (terms.json: \"Architecture · séparation de l'A220, Bombardier → Airbus\"). No \"M&A\", \"fusion\" or \"merger\"; no detail on his work; the date is his own. Needs about 13 s for a 9 s period."
+  },
+  {
+   "id": "bio/2025",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "advance": "slide",
+   "hold": 6.5,
+   "sync": 8,
+   "fr": [
+    "Mi-2025, freelance.",
+    "Archi d'entreprise, IA autour des avions.",
+    "Mon rythme avant l'IA : environ 3 000 commits par an."
+   ],
+   "en": [
+    "Mid-2025, freelance.",
+    "Enterprise architecture, AI around aircraft.",
+    "My pace before AI: about 3,000 commits a year."
+   ],
+   "check": "Final wording given for the bio (2026-11-22); shown on the slide (\"Mon rythme avant l'IA : environ 3 000 commits par an\"; years shown: 2020, 2021, 2024, 2025, GitHub, public repositories)."
+  },
+  {
+   "id": "bio/2026",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "advance": "slide",
+   "sync": 13,
+   "slideWait": 2,
+   "fr": [
+    "Et puis j'ai changé de méthode.",
+    "En 2026 : plus de 37 000 commits, agents inclus.",
+    "Sur mon temps libre.",
+    "Comment ? C'est le sujet de ce matin."
+   ],
+   "en": [
+    "And then I changed my method.",
+    "In 2026: more than 37,000 commits, agents included.",
+    "In my spare time.",
+    "How? That is this morning's subject."
+   ],
+   "check": "Final wording given for the bio (2026-11-22). 37,116 commits in 2026 to 22 Nov (git, public repositories, agents included); no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
+  },
+  {
+   "id": "usine/y22",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "fr": [
+    "2022. Le logiciel est fait main : des humains à chaque poste, de la spec au déploiement.",
+    "C'est lent, mais c'est lisible : on sait qui a fait quoi."
+   ],
+   "en": [
+    "2022. Software is built by hand: humans at every station, from spec to deployment.",
+    "It is slow, but it is readable: we know who did what."
+   ]
+  },
+  {
+   "id": "usine/y25",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Fin 2025, c'était la dernière édition : un copilote à chaque poste.",
+    "Le code accélère. La revue s'empile."
+   ],
+   "en": [
+    "Late 2025, the last edition: a copilot at every station.",
+    "Code gets faster. Review piles up."
+   ]
+  },
+  {
+   "id": "usine/y26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "2026 : l'usine agentique.",
+    "L'humain fixe l'intention et gouverne ; les agents tiennent la boucle.",
+    "Ce qui tient les agents, c'est le harnais : le manuel d'assemblage de l'usine.",
+    "Et cette usine ne se ressemble pas d'une entreprise à l'autre."
+   ],
+   "en": [
+    "2026: the agentic factory.",
+    "Humans set the intent and govern; agents run the loop.",
+    "What holds the agents is the harness: the assembly manual of the factory.",
+    "And this factory does not look the same from one company to the next."
+   ],
+   "cues": [
+    {
+     "at": "s2",
+     "gesture": "point",
+     "target": "slide"
+    }
+   ]
+  },
+  {
+   "id": "usine/small26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "Dans les petites structures : un seul assistant, branché sur tout."
+   ],
+   "en": [
+    "In small businesses: one assistant, wired into everything."
+   ]
+  },
+  {
+   "id": "usine/startup26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "Dans les nouvelles startups : un product owner, des AI builders, et une usine très autonome."
+   ],
+   "en": [
+    "In new startups: a product owner, AI builders, and a very autonomous factory."
+   ]
+  },
+  {
+   "id": "usine/svc26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Dans les entreprises de services, chaque ligne d'affaires tourne à l'IA, et l'IT passe au spec-driven."
+   ],
+   "en": [
+    "In service companies, every business line runs on AI, and IT goes spec-driven."
+   ]
+  },
+  {
+   "id": "usine/svc27",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Projection pour 2027 : les écrans et les données dans un même graphe sémantique."
+   ],
+   "en": [
+    "A projection for 2027: screens and data in one semantic graph."
+   ],
+   "check": "Projection; no published standard links the two (source-gap on the slide)."
+  },
+  {
+   "id": "usine/mfg26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Chez les manufacturiers, l'IT bâtit des plateformes agentiques, et le métier se sert."
+   ],
+   "en": [
+    "At manufacturers, IT builds agentic platforms, and the business serves itself."
+   ]
+  },
+  {
+   "id": "usine/mfg27",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Et en 2027 ? Le manuel d'assemblage aéronautique, en 3D.",
+    "La pièce est fictive."
+   ],
+   "en": [
+    "And in 2027? The aero assembly manual, in 3D.",
+    "The part is fictional."
+   ]
+  },
+  {
+   "id": "usine/mfg27b",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "Les mêmes pièces, à plat : la fiche d'assemblage en 2D."
+   ],
+   "en": [
+    "The same parts, flat: the 2D assembly sheet."
+   ]
+  },
+  {
+   "id": "usine/mfg27c",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "Et le même manuel guide les mains."
+   ],
+   "en": [
+    "And the same manual guides the hands."
+   ]
+  },
+  {
+   "id": "usine/y27",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "2027 : l'usine prend un corps.",
+    "La 3D, la réalité augmentée et les robots entrent sur la ligne.",
+    "C'est une projection, pas un constat."
+   ],
+   "en": [
+    "2027: the factory gets a body.",
+    "3D, augmented reality and robots join the line.",
+    "This is a projection, not an observation."
+   ]
+  },
+  {
+   "id": "usine/small27",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "Les petites structures génèrent des pièces avec les modèles 3D de Hugging Face, les impriment et les assemblent."
+   ],
+   "en": [
+    "Small businesses generate parts with 3D models from Hugging Face, print them and assemble them."
+   ],
+   "check": "The models exist (image-to-3D task page); their use by small businesses is a projection."
+  },
+  {
+   "id": "usine/brk",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "fr": [
+    "Et là, la ligne se rompt.",
+    "Les interfaces dessinées par les agents, A2UI, ui://, coupent l'expérience utilisateur du cycle de développement.",
+    "C'est ma lecture, pas une mesure."
+   ],
+   "en": [
+    "And here, the line breaks.",
+    "Agent-drawn interfaces, A2UI, ui://, cut the user experience from the development life cycle.",
+    "This is my reading, not a measurement."
+   ],
+   "check": "Pronunciation of 'A2UI' and 'ui://' to settle before recording."
+  },
+  {
+   "id": "usine/seg",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "fr": [
+    "Restent deux segments à aligner : les cœurs applicatifs de l'IT, et l'autonomie du métier.",
+    "Les interfaces dessinées par les agents cousent les deux.",
+    "Et l'humain qui décide se tient sur la couture."
+   ],
+   "en": [
+    "Two segments remain to be aligned: IT's application cores, and business autonomy.",
+    "Agent-drawn interfaces stitch the two together.",
+    "And the human who decides stands on the seam."
+   ]
+  },
+  {
+   "id": "connaissance/inf",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Le refactoring infini.",
+    "La connaissance et les processus se refactorent ensemble, et la boucle ne se ferme jamais."
+   ],
+   "en": [
+    "Infinite refactoring.",
+    "Knowledge and processes are refactored together, and the loop never closes."
+   ]
+  },
+  {
+   "id": "connaissance/y26",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "2026 : une marche par nouvelle capacité.",
+    "Les organisations suivent, avec inertie.",
+    "Les dates sont réelles ; les hauteurs du croquis ne mesurent rien."
+   ],
+   "en": [
+    "2026: one step per new capability.",
+    "Organizations follow, with inertia.",
+    "The dates are real; the heights of the sketch measure nothing."
+   ]
+  },
+  {
+   "id": "connaissance/bpmn",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Dans une grande entreprise, l'inertie vient de la désorganisation.",
+    "Premier pas chez un grand industriel : une IA redocumente les processus, en BPMN.",
+    "Celui-ci est fictif."
+   ],
+   "en": [
+    "In a large company, inertia comes from disorganization.",
+    "First step at a large manufacturer: an AI re-documents the processes, in BPMN.",
+    "This one is fictional."
+   ],
+   "check": "The slide keeps the organisation generic ('a large manufacturer'); the narration does the same."
+  },
+  {
+   "id": "connaissance/bpmn2",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Un cran plus loin : que déléguer à un agent ?",
+    "Chaque tâche est marquée ; la décision reste humaine."
+   ],
+   "en": [
+    "One notch further: what goes to an agent?",
+    "Each task is marked; the decision stays human."
+   ]
+  },
+  {
+   "id": "connaissance/field",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Zoom arrière : trois mille processus, redocumentés par l'IA.",
+    "Un graphe relie les processus et les concepts.",
+    "C'est une illustration, pas le plan d'une entreprise."
+   ],
+   "en": [
+    "Zoom out: three thousand processes, re-documented by AI.",
+    "A graph links processes and concepts.",
+    "This is an illustration, not a company's plan."
+   ]
+  },
+  {
+   "id": "connaissance/zones",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Des zones de refactoring apparaissent, une à une : là où processus et concepts se regroupent."
+   ],
+   "en": [
+    "Refactoring zones appear, one at a time: where processes and concepts cluster."
+   ]
+  },
+  {
+   "id": "connaissance/people",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Sous les processus, il y a les humains.",
+    "La même question pour chaque tâche : qui la fait demain ?"
+   ],
+   "en": [
+    "Under the processes, there are the people.",
+    "The same question for every task: who does it tomorrow?"
+   ]
+  },
+  {
+   "id": "connaissance/scen",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Étape 1. Même technologie, deux choix.",
+    "C'est une illustration, pas le plan d'une entreprise."
+   ],
+   "en": [
+    "Step 1. Same technology, two choices.",
+    "It is an illustration, not a company's plan."
+   ]
+  },
+  {
+   "id": "connaissance/robots",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Étape 2, dans les deux scénarios : des robots pilotés par des IA arrivent sur la ligne."
+   ],
+   "en": [
+    "Step 2, in both scenarios: robots piloted by AIs arrive on the line."
+   ]
+  },
+  {
+   "id": "connaissance/onto",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Au cœur : l'ontologie.",
+    "Les concepts du métier, partagés par les humains et les agents."
+   ],
+   "en": [
+    "At the core: the ontology.",
+    "The concepts of the business, shared by people and agents."
+   ]
+  },
+  {
+   "id": "connaissance/layers",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Processus, applications, données : l'ontologie les relie."
+   ],
+   "en": [
+    "Processes, applications, data: the ontology ties them together."
+   ]
+  },
+  {
+   "id": "connaissance/roles",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "D'où deux nouveaux rôles, en grande entreprise.",
+    "L'architecte d'entreprise pour l'ontologie transforme les documents non structurés en graphe.",
+    "L'architecte d'entreprise pour l'IA conçoit l'usine agentique du refactoring infini."
+   ],
+   "en": [
+    "Hence two new roles, in large companies.",
+    "The enterprise architect for ontology turns unstructured documents into a graph.",
+    "The enterprise architect for AI designs the agentic factory for infinite refactoring."
+   ]
+  },
+  {
+   "id": "connaissance/fin",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "D'où la question pour la journée.",
+    "Et si le prochain grand chantier du développement, c'était l'ingénierie de la connaissance et de la délégation ?"
+   ],
+   "en": [
+    "Hence the question for the day.",
+    "What if the next great undertaking of software development were the engineering of knowledge and delegation?"
+   ],
+   "check": "Second sentence: last sentence of the published abstract (French original; the English is a translation)."
+  },
+  {
+   "id": "decision/blind",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "On s'est tous pris au jeu.",
+    "Laisser l'assistant proposer, choisir A ou B sans lire, regarder le résultat, le jeter, redemander.",
+    "C'est décider à l'aveugle."
+   ],
+   "en": [
+    "We have all been caught up in the game.",
+    "Let the assistant propose, pick A or B without reading, look at the result, throw it away, ask again.",
+    "That is deciding blind."
+   ]
+  },
+  {
+   "id": "decision/decide",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "La même question, deux façons.",
+    "À gauche, telle que l'IA la pose en plein travail, mot pour mot.",
+    "À droite, ce qu'elle voulait dire, selon ma lecture : des mots simples, un schéma, trois options.",
+    "Pas de décision dans le vide : du temps, du focus, une posture."
+   ],
+   "en": [
+    "The same question, two ways.",
+    "On the left, as the AI asks it in the middle of its work, word for word.",
+    "On the right, what it meant, in my reading: plain words, a diagram, three options.",
+    "No decision in a vacuum: time, focus, a posture."
+   ],
+   "check": "Which option is ticked on the slide is not confirmed by him and is not said.",
+   "cues": [
+    {
+     "at": "s3",
+     "send": {
+      "type": "next"
+     },
+     "sub": 1
+    }
+   ]
+  },
+  {
+   "id": "decision/spec",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "tr"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Une fois l'orientation décidée, elle devient une spec, puis un plan découpé en lots.",
+    "Un humain valide chacun."
+   ],
+   "en": [
+    "Once the direction is decided, it becomes a spec, then a plan cut into lots.",
+    "A human validates each one."
+   ]
+  },
+  {
+   "id": "decision/build",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Ensuite, des agents construisent, pendant des semaines.",
+    "Un conductor, un programme, pas une personne, exécute le plan et relance les agents bloqués.",
+    "L'humain reste aux points de décision.",
+    "Le nombre d'agents et la durée sont une illustration."
+   ],
+   "en": [
+    "Then agents build, for weeks.",
+    "A conductor, a program, not a person, runs the plan and relaunches the agents that stall.",
+    "The human stays at the decision points.",
+    "The number of agents and the duration are an illustration."
+   ]
+  },
+  {
+   "id": "delegation/graph",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Cette architecture, lue comme une donnée, c'est un graphe.",
+    "Des entités : librairies, dépôts, specs, décisions. Et des relations typées entre elles."
+   ],
+   "en": [
+    "This architecture, read as data, is a graph.",
+    "Entities: libraries, repositories, specs, decisions. And typed relations between them."
+   ]
+  },
+  {
+   "id": "delegation/two",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Deux apports, d'après deux textes d'Andrej Karpathy en 2026 ; c'est ma lecture.",
+    "D'un côté, les ontologies : une base de connaissance que le modèle écrit et entretient.",
+    "De l'autre, les décisions : un vocabulaire contrôlé, des diagrammes, du HTML, de la vidéo, pour comprendre ce que le modèle produit."
+   ],
+   "en": [
+    "Two contributions, after two texts by Andrej Karpathy in 2026; this is my reading.",
+    "On one side, ontologies: a knowledge base that the model writes and maintains.",
+    "On the other, decisions: a controlled vocabulary, diagrams, HTML, video, to understand what the model produces."
+   ],
+   "check": "The second text is known through a secondary source (stated on the slide)."
+  },
+  {
+   "id": "delegation/manage",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Vu de loin, ce graphe est un tableau dans l'usine.",
+    "Le développeur structure sa connaissance, co-conçoit avec un modèle, décide les orientations, puis délègue à un conductor."
+   ],
+   "en": [
+    "Seen from far, this graph is one board in the factory.",
+    "The developer structures knowledge, co-designs with a model, decides the directions, then delegates to a conductor."
+   ]
+  },
+  {
+   "id": "delegation/dry",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Avec des dizaines d'agents, il gère des ressources : des tokens, du calcul, du réseau.",
+    "Et elles s'épuisent.",
+    "Les jauges sont une illustration, pas une mesure."
+   ],
+   "en": [
+    "With dozens of agents, the developer manages resources: tokens, compute, network.",
+    "And they run dry.",
+    "The gauges are an illustration, not a measurement."
+   ]
+  },
+  {
+   "id": "delegation/org",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "fr": [
+    "Le développeur est le premier à gérer ces limites de façon organisée : des budgets, des files, des priorités.",
+    "Le gain de productivité, c'est mon point de vue, pas une mesure."
+   ],
+   "en": [
+    "The developer is the first to manage these limits in an organized way: budgets, queues, priorities.",
+    "The productivity gain is my view, not a measurement."
+   ]
+  },
+  {
+   "id": "journee/timeline",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Maintenant, la journée.",
+    "Sur cette frise, des textes clés, de 1994 à 2026. Leur densité n'est pas une mesure.",
+    "En dessous, deux séries mesurées.",
+    "Les modèles notables recensés par Epoch AI : leur nombre par an n'accélère pas.",
+    "L'autonomie des agents, si : l'horizon de tâche mesuré par METR double en 218 jours, puis 150, puis 114."
+   ],
+   "en": [
+    "Now, the day.",
+    "On this timeline, key texts from 1994 to 2026. Their density is not a measurement.",
+    "Below, two measured series.",
+    "The notable models listed by Epoch AI: their number per year is not accelerating.",
+    "Agent autonomy does: the task horizon measured by METR doubles in 218 days, then 150, then 114."
+   ],
+   "check": "Figures of slides/journee/README.md (twelve-month windows; the last partial window, 63 days, lies above the limit METR treats as fragile and is not said)."
+  },
+  {
+   "id": "journee/concepts",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "fr": [
+    "De ces textes sortent seize concepts."
+   ],
+   "en": [
+    "Out of these texts come sixteen concepts."
+   ]
+  },
+  {
+   "id": "journee/graph",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Reliés entre eux, ils forment un graphe : celui de la journée."
+   ],
+   "en": [
+    "Linked together, they form a graph: the graph of the day."
+   ]
+  },
+  {
+   "id": "journee/talks",
+   "subs": {
+    "pos": "top",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Chaque intervention d'aujourd'hui s'y accroche."
+   ],
+   "en": [
+    "Every talk today hooks onto it."
+   ]
+  },
+  {
+   "id": "journee/agenda",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "fr": [
+    "Voici l'agenda.",
+    "Gardez la question en tête : qui écrit le manuel, et qui décide ?",
+    "Bonne journée à /dev/mtl."
+   ],
+   "en": [
+    "Here is the agenda.",
+    "Keep the question in mind: who writes the manual, and who decides?",
+    "Enjoy the day at /dev/mtl."
+   ]
+  }
+ ]
+}
