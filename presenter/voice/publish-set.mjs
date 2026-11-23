@@ -1,8 +1,8 @@
 // Places a checked narration set next to v1: m4a files (same encoding as v1) and measures.json (counts per chapter).
-// node presenter/voice/publish-set.mjs <private set dir, e.g. presenter/private/voice/fr-v2> <version, e.g. v2> [fr|en]
+// node presenter/voice/publish-set.mjs <private set dir, e.g. presenter/private/voice/fr-v2> <version, e.g. v2> [fr|en] [narration-takes.json]
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { measure, dist } from './measure.mjs';
-const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), [src, ver, lang = 'fr'] = process.argv.slice(2);
-const report = JSON.parse(fs.readFileSync(path.join(src, 'report.json'), 'utf8')), takes = JSON.parse(fs.readFileSync(path.join(P, 'dist/narration-takes.json'), 'utf8')).takes;
+const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), [src, ver, lang = 'fr', takesFile] = process.argv.slice(2);
+const report = JSON.parse(fs.readFileSync(path.join(src, 'report.json'), 'utf8')), takes = JSON.parse(fs.readFileSync(takesFile ? path.resolve(takesFile) : path.join(P, 'dist/narration-takes.json'), 'utf8')).takes;
 const out = path.join(here, ver, lang); fs.mkdirSync(out, { recursive: true });
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }, rows = [];
 for (const t of takes) {

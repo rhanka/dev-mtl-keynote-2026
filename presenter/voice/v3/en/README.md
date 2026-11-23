@@ -61,3 +61,10 @@ Nobody listened to this set before the owner. The strength of the French accent 
 understands every chapter, which says the English is intelligible, not how it sounds. A cloned voice speaking a language
 absent from its reference can drift from the speaker's timbre; the timbre measure compares chapters to each other, not
 to a real English recording of him (there is none).
+
+## Update, 23 Nov 2026: four chapters regenerated after a text change
+
+connaissance/scen, connaissance/robots, connaissance/field, connaissance/onto (script commit 4c8964c): same reference and
+checks, text from a fresh build (`clone-v2.mjs --lang en --takes`). All four: no hesitation event, first and last words as
+in the new script, timbre distance 8.3 / 6.3 / 10.1 / 8.1 (limit 17.0). Set totals after the change: 6 hesitation events
+(2 filled), 1105 s (152 wpm), pitch range 7.0 st. `../measures.en.json` holds the current values; the table above is the state before.
