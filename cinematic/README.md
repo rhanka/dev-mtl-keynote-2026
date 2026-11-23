@@ -1,6 +1,6 @@
 # Mode cinématique — hidden alternative rendering of the /dev/mtl 2026 keynote deck
 
-`Ctrl+Shift+X` morphs the chapter on screen into a third-person 3D world and back (`Esc` also returns).
+`Ctrl+Shift+X` morphs the chapter on screen into a third-person 3D world and back (`Esc` also returns). On a tablet, three quick taps at the same spot of the slide (or of the 3D view) do the same; taps on buttons, links and the header do not count.
 The world is original: an invented industrial quay on a wide river under the light rain of late November (the talk
 is on 27 November in Montréal: no snow, wet ground, a grey river, and no rain under the factory roof), an invented
 city and bridge on the far bank, and the subject of the keynote as a real building: the agentic factory, with the
@@ -125,9 +125,18 @@ Labels: French by default, English when the deck is in English; at most seven on
   in the slide's order. A click, the wheel, a movement key, `F` or `R` hands the camera back at once and the tour
   stays away for 12 s; `T` stops it for good (or starts it). Free flight never has a guided camera.
 - **Panel**: DOM text over the canvas (thin frame, a leader line anchored on the label's own anchor point, about
-  0.3 s to unfold). Title, eyebrow (origin and status), description, quote and its citation are the slide's
-  (`terms.js`, `content.js`, `main.js`), copied into the layout at build time; a label without a keyword shows its
-  title only. The station labels step aside while a panel is up.
+  0.3 s to unfold). Title and description are the slide's (`terms.js`, `content.js`), copied into the layout at build
+  time; the origin line is shown for concepts of the day only, and the speaker's own abstract is not quoted on his own
+  stage. A label without a keyword shows its title only. The station labels step aside while a panel is up.
+- **Sessions of the day in the panel**: under the description, at most two sessions of the day that echo the keyword:
+  round photo of each speaker, names, time, title as published. The match is made at build time
+  (`tools/extract-layout.mjs`) from two ties written elsewhere: keyword → concepts of the day (`content.js`, in the
+  slide's order) and session → concepts (`slides/journee/data/daymap.source.json`). A session is kept only when its own
+  tie to the concept is `EXTRACTED` (the concept is in its title or abstract), never on an inferred one; order: the
+  keyword's concepts as listed, then the weight of the session's tie, then its time. No session, no block. The keynote
+  and its speaker are never shown. The photos are 96 px copies of `slides/journee/assets/faces/` kept in
+  `assets/faces/` (`node tools/make-faces.mjs`, needs ffmpeg, only when the speakers change) and inlined in the layout
+  as data URIs, only those a panel shows (16 photos, 57 KB more in `dist/cinematic.js`, 41 KB gzipped).
 - `prefers-reduced-motion`: cuts instead of camera moves, the panel appears without animation, and the tour never
   starts by itself (`T` still works). Quality `low`: no backdrop blur behind the panel and the labels.
 - `Cinematic.stats().focus` says which stop is on, why (`narration` or `tour`) and what the panel shows.
@@ -157,6 +166,7 @@ CDP=... node tools/seq.mjs "deck=usine:y26" shots/t transition frames, in and ou
 CDP=... node tools/fly.mjs / try.mjs / speak.mjs    viewpoints, day parts, lip sync on a presenter track
 CDP=... node tools/focus.mjs shots/f [track.json]   guided camera: a presenter track fed as the presenter does, or the tour
 CDP=... node tools/tour.mjs shots/tour fr y26 svc27 every stop of the given views in pictures, panel open (fr | en)
+node tools/make-faces.mjs                           96 px copies of the speakers' photos for the panel (ffmpeg)
 CDP=... node tools/sheet.mjs out.jpg 4 a.jpg b.jpg  a contact sheet of pictures (laid out by the browser)
 node tools/focus-map.mjs [track.json ...]           which words select which stop; the zoom plan of a track
 node tools/check-avatar.mjs [file.glb]              the avatar contract, without rendering
@@ -204,7 +214,8 @@ src/70-focus.js      guided camera: which stop a sentence is about, the plan of 
 src/80-main.js       controller: transition, cameras, chapters, quality, input, lifecycle
 tools/               build, layout extraction, placeholder avatar, demo, checks
 vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence
-data/, assets/       generated: factory layout, placeholder avatar
+data/, assets/       generated: factory layout (with the sessions of the day per keyword), placeholder avatar,
+                     small photos of the day's speakers
 docs/avatar-contract.md   what the realistic avatar file must be; agreed with presenter/
 LICENSES.md          every asset, its source and licence
 ```
