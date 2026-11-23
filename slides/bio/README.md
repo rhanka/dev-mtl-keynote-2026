@@ -12,9 +12,9 @@ on stage:
 
 | # | id | Duration | Idea |
 |---|---|---|---|
-| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; symbolic stacks of commit boxes, as wide as the crates, pile on top (2017–2021, 2022–2024, then 2025–2026) |
+| 1 | `tower` | 60 s | fixed stage; each period drops a box on the stack at the right; symbolic stacks of boxes, as wide as the crates, pile on top (2017–2021, 2022–2024, then 2025–2026); one box = one year of his production before AI |
 | 2 | `walk` | 75 s | he walks from period to period pulling a cart; the stack rides on the cart |
-| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; one column per year 2017–2025, then one per month of 2026 |
+| 3 | `ledger` | 45 s | one line per period on the left, a small theatre on the right; exact commit columns: one per year 2017–2025, then one per month of 2026 |
 
 ## Open and drive
 
@@ -58,7 +58,8 @@ Inside the page: `window.BioSlide` (`next`, `prev`, `seek(i)`, `scrubTo(t)`, `pl
 
 ```
 data/terms.json        every word on screen, en + fr
-data/story.json        periods, seconds per period for each staging, commits per box
+data/story.json        periods, seconds per period for each staging, boxes per row
+data/productivity.json the production index behind the stacks (per year, per month, fit, effort equivalent)
 data/config.json       owner switches: spark (bulb | heart), cover image slot, audio slot, bpm, papers
 data/achievements.json the four achievements: owner figure, measured figure, method
 data/timeline.json     copy of slides/journee/data/timeline.json (re-copied at each build)
@@ -69,6 +70,7 @@ assets/                Inter Variable (latin), dev/mtl logo, three.module.min.js
 src/gfx.js             immediate-mode renderer (WebGL + Canvas2D)     src/art.js   character and props
 src/scenes.js          the seven vignettes and the three stagings      src/main.js  shell, playhead, input, audio, host API
 tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-check.mjs, gpu-fps.mjs: verification
+tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a cache directory outside the repository)
 ```
 
 ## Things the owner can change without touching code
@@ -84,16 +86,31 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
   Only a file he has the rights to: the talk is recorded for YouTube.
 - **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
   contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
-  Tower and road show symbolic stacks, without any number: one box = `commitsPerBox` commits everywhere (200), a stack
-  holds round(commits / 200) boxes and fills rows of `boxesPerRow` boxes (per staging in `data/story.json`), as wide as
-  the crates. Three stacks: 2017–2021 as one stack on the 2016 crate (49 boxes), 2022–2024 as one stack on the 2022
-  crate (15 boxes), both without intermediate dates; 2025 then 2026 as one continuous stack on the 2025 crate (18 + 186
-  boxes), fed month by month at a constant time per month, so the boxes fall faster and faster. Marks beside it:
-  "2026" where its first box lands, then the month names (no package count, no commit count). Years before 2026 come
-  from `contrib.json` (GitHub), the months of 2026 from `data/raw/commits.json` (git); the two sources are rounded
-  separately, never summed. The ledger keeps its exact columns and values (`ledgerCommitsPerBox`, one column per year
-  and per month of 2026, "+N" packages). `GOOD` in `tools/build.mjs` lists the years behind the phrase
-  "about 3,000 commits a year" (`v25.code` in `data/terms.json`); their mean is shown next to it.
+  The ledger keeps its exact commit columns and values (`ledgerCommitsPerBox`, one column per year and per month of
+  2026, "+N" packages). `GOOD` in `tools/build.mjs` lists the years behind the phrase "about 3,000 commits a year"
+  (`v25.code` in `data/terms.json`); their mean is shown next to it.
+- **Production index (the stacks of tower and road)**: `PROD_CACHE=/some/scratch/dir node tools/productivity.mjs`
+  (steps `list`, `clone`, `scan`, `derive`; Node, git and an authenticated `gh`; about 1.6 GB of bare clones in the
+  cache directory, a few minutes), then `node tools/build.mjs`. Method, in the header of the tool and in
+  `decisions-bio.md` §4 bis:
+  - index of a year = geometric mean of (commits ÷ baseline) and (surviving lines ÷ baseline), baseline = yearly mean
+    2017–2024 (1,065 commits and 9,836 surviving lines a year). 1 = one year of his production before AI;
+  - commits: default branches, de-duplicated by SHA; surviving lines: non-blank lines of today's default branch HEAD
+    attributed by `git blame --line-porcelain -w -M -C` to the year they were written (code and Markdown; no
+    dependencies, build outputs, vendored libraries, generated files, lockfiles, snapshots, data files);
+  - author = him, or a coding agent identity in a repository he owns ("agents included"); plain automation is not counted;
+  - repositories: 114 measured (106 public, 8 private non-client; names of private repositories are never stored).
+    Client repositories are never opened. `scopeShown` in `data/productivity.json` picks `all` or `public`
+    (2026: 127 or 125 boxes).
+  The stacks show no number: one box = one unit of the index. 2017–2021 as one stack on the 2016 crate (6 boxes),
+  2022–2024 as one stack on the 2022 crate (1 box), then 2025 (5 boxes) and 2026 (127 boxes) as one continuous stack on
+  the 2025 crate, rows of `boxesPerRow` boxes (`data/story.json`). The boxes of 2026 do not follow the real monthly
+  production: they are spread along the exponential fitted on the monthly index (log-linear least squares, complete
+  months Dec 2025 → Oct 2026: doubling time 1.9 months, R² 0.78), at a constant time per month, so the stack rises
+  along the curve. Marks beside it: "2026" where its first box lands, then the month names. Legend:
+  "▭ = 1 year of my pre-AI output · agents included" (`v26.legend.y`).
+  One line of text gives the effort equivalent (`v26.cocomo`): the code lines of 2026 still in place through COCOMO II
+  (post-architecture, nominal: PM = 2.94 × KSLOC^1.0997), rounded to the thousand, an order of magnitude.
 - **Open-source project tags** (name only, no count, all the same size, smaller than a crate): the `pub.*` terms and
   `o.pubs` in `src/scenes.js`: Transcriber (2002), matchID, HistoVec, Judilibre (2016), Sentropic, Engram, h2a, Canevas
   (the design system) on the 2025 crate.
@@ -102,4 +119,5 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
 
 Dates of his life are his own statements. Outside facts were checked on 2026-11-22 (table in `decisions-bio.md`).
 The only other real person shown is Cédric L'Homme (drawn body, his public organizer photo as a round head, name tag). No banned word, no birth date,
-no contact detail, nothing from any client repository (private repositories are excluded from every count).
+no contact detail, nothing from any client repository: client repositories are never opened. Private repositories are excluded from every
+count except the production index, which includes 8 private non-client repositories as counts only (no name).

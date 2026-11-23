@@ -1,0 +1,1014 @@
+{
+ "computedAt": "2026-11-23T15:55:47.052Z",
+ "tool": "tools/productivity.mjs",
+ "method": {
+  "index": "geometric mean of (commits / baseline commits) and (surviving SLOC / baseline SLOC); 1 = one year of his production before AI (yearly mean 2017-2024)",
+  "commits": "default branches, merges included, de-duplicated by SHA, author date (UTC); author = him, or an agent / bot identity in a repository he owns",
+  "survivingSloc": "non-blank lines of the default branch HEAD, attributed by git blame --line-porcelain -w -M -C to the year / month they were written; same authorship rule",
+  "extensions": {
+   "code": [
+    "ts",
+    "tsx",
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "svelte",
+    "vue",
+    "py",
+    "rs",
+    "go",
+    "java",
+    "kt",
+    "c",
+    "cc",
+    "cpp",
+    "h",
+    "hpp",
+    "cs",
+    "rb",
+    "php",
+    "sh",
+    "bash",
+    "sql",
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "html",
+    "htm",
+    "astro"
+   ],
+   "docs": [
+    "md",
+    "mdx"
+   ]
+  },
+  "excluded": "(^|\\/)(node_modules|bower_components|dist|build|out|vendor|vendored|third_party|third-party|\\.next|\\.nuxt|\\.svelte-kit|coverage|__snapshots__|generated|__generated__|\\.yarn|target|fixtures|data|datasets|public\\/assets|static\\/assets|\\.track|\\.h2a|chunks|reports)\\/|\\.min\\.(js|css)$|[.-]bundle\\.[cm]?js$|\\.(lock|map|snap)$|(^|\\/)(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|Cargo\\.lock|go\\.sum|poetry\\.lock|composer\\.lock)$|\\.(gen|generated|pb)\\.[a-z]+$|\\.d\\.ts$|(^|\\/)three\\.module",
+  "limits": {
+   "MAX_BYTES": 1000000,
+   "MAX_AVG_LINE": 400,
+   "MAX_LINES": 20000
+  },
+  "fit": "least squares on ln(monthly index), complete months from December of the previous year; monthly index = geometric mean of the two monthly ratios x 12; doubling time = ln 2 / slope",
+  "scope": "all = public + private non-client repositories he owns, public repositories of other owners he committed to, his forks with commits of his; public = the same without private repositories. Client repositories are never opened.",
+  "bias": "surviving lines understate early years: code since rewritten or deleted is not counted"
+ },
+ "excludedRepositories": {
+  "client": 15,
+  "empty": 3,
+  "forksWithoutHisCommits": 74,
+  "forksCoveredByParent": 13,
+  "oversized": [
+   {
+    "full": "matchID-project/uptime",
+    "mb": 967,
+    "hisCommitContributions": 6
+   }
+  ]
+ },
+ "restrictedContributionsByYear": {
+  "2017": 0,
+  "2018": 0,
+  "2019": 0,
+  "2020": 0,
+  "2021": 356,
+  "2022": 363,
+  "2023": 0,
+  "2024": 0,
+  "2025": 0,
+  "2026": 0
+ },
+ "scopeShown": "all",
+ "all": {
+  "repositories": {
+   "measured": 114,
+   "public": 106,
+   "private": 8,
+   "owned": 58,
+   "contributed": 50,
+   "forks": 6
+  },
+  "files": 27913,
+  "blameFallbackWithoutMoveDetection": 0,
+  "blameFailed": 0,
+  "baseline": {
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "commitsPerYear": 1065,
+   "slocPerYear": 9836
+  },
+  "years": [
+   {
+    "year": 2017,
+    "commits": 282,
+    "sloc": 3319,
+    "code": 2737,
+    "commitsRatio": 0.26,
+    "slocRatio": 0.34,
+    "index": 0.3
+   },
+   {
+    "year": 2018,
+    "commits": 1310,
+    "sloc": 17852,
+    "code": 16479,
+    "commitsRatio": 1.23,
+    "slocRatio": 1.81,
+    "index": 1.49
+   },
+   {
+    "year": 2019,
+    "commits": 942,
+    "sloc": 3486,
+    "code": 3275,
+    "commitsRatio": 0.88,
+    "slocRatio": 0.35,
+    "index": 0.56
+   },
+   {
+    "year": 2020,
+    "commits": 2060,
+    "sloc": 33178,
+    "code": 32036,
+    "commitsRatio": 1.93,
+    "slocRatio": 3.37,
+    "index": 2.55
+   },
+   {
+    "year": 2021,
+    "commits": 1607,
+    "sloc": 10483,
+    "code": 9845,
+    "commitsRatio": 1.51,
+    "slocRatio": 1.07,
+    "index": 1.27
+   },
+   {
+    "year": 2022,
+    "commits": 611,
+    "sloc": 1522,
+    "code": 1513,
+    "commitsRatio": 0.57,
+    "slocRatio": 0.15,
+    "index": 0.3
+   },
+   {
+    "year": 2023,
+    "commits": 356,
+    "sloc": 920,
+    "code": 733,
+    "commitsRatio": 0.33,
+    "slocRatio": 0.09,
+    "index": 0.18
+   },
+   {
+    "year": 2024,
+    "commits": 1349,
+    "sloc": 7930,
+    "code": 7851,
+    "commitsRatio": 1.27,
+    "slocRatio": 0.81,
+    "index": 1.01
+   },
+   {
+    "year": 2025,
+    "commits": 3404,
+    "sloc": 69975,
+    "code": 64949,
+    "commitsRatio": 3.2,
+    "slocRatio": 7.11,
+    "index": 4.77
+   },
+   {
+    "year": 2026,
+    "commits": 38028,
+    "sloc": 4449756,
+    "code": 3970163,
+    "commitsRatio": 35.72,
+    "slocRatio": 452.38,
+    "index": 127.12
+   }
+  ],
+  "months": [
+   {
+    "month": "2025-01",
+    "commits": 825,
+    "sloc": 7831,
+    "index": 9.43,
+    "partial": false,
+    "fitted": 0.15
+   },
+   {
+    "month": "2025-02",
+    "commits": 184,
+    "sloc": 7,
+    "index": 0.13,
+    "partial": false,
+    "fitted": 0.22
+   },
+   {
+    "month": "2025-03",
+    "commits": 980,
+    "sloc": 1148,
+    "index": 3.93,
+    "partial": false,
+    "fitted": 0.31
+   },
+   {
+    "month": "2025-04",
+    "commits": 235,
+    "sloc": 17188,
+    "index": 7.45,
+    "partial": false,
+    "fitted": 0.45
+   },
+   {
+    "month": "2025-05",
+    "commits": 163,
+    "sloc": 3435,
+    "index": 2.77,
+    "partial": false,
+    "fitted": 0.65
+   },
+   {
+    "month": "2025-06",
+    "commits": 69,
+    "sloc": 1663,
+    "index": 1.26,
+    "partial": false,
+    "fitted": 0.94
+   },
+   {
+    "month": "2025-07",
+    "commits": 57,
+    "sloc": 531,
+    "index": 0.65,
+    "partial": false,
+    "fitted": 1.36
+   },
+   {
+    "month": "2025-08",
+    "commits": 142,
+    "sloc": 2853,
+    "index": 2.36,
+    "partial": false,
+    "fitted": 1.96
+   },
+   {
+    "month": "2025-09",
+    "commits": 25,
+    "sloc": 732,
+    "index": 0.5,
+    "partial": false,
+    "fitted": 2.83
+   },
+   {
+    "month": "2025-10",
+    "commits": 229,
+    "sloc": 10853,
+    "index": 5.85,
+    "partial": false,
+    "fitted": 4.09
+   },
+   {
+    "month": "2025-11",
+    "commits": 209,
+    "sloc": 9876,
+    "index": 5.33,
+    "partial": false,
+    "fitted": 5.91
+   },
+   {
+    "month": "2025-12",
+    "commits": 286,
+    "sloc": 13858,
+    "index": 7.38,
+    "partial": false,
+    "fitted": 8.53
+   },
+   {
+    "month": "2026-01",
+    "commits": 337,
+    "sloc": 14838,
+    "index": 8.29,
+    "partial": false,
+    "fitted": 12.31
+   },
+   {
+    "month": "2026-02",
+    "commits": 437,
+    "sloc": 41322,
+    "index": 15.76,
+    "partial": false,
+    "fitted": 17.78
+   },
+   {
+    "month": "2026-03",
+    "commits": 609,
+    "sloc": 41302,
+    "index": 18.6,
+    "partial": false,
+    "fitted": 25.67
+   },
+   {
+    "month": "2026-04",
+    "commits": 816,
+    "sloc": 99305,
+    "index": 33.38,
+    "partial": false,
+    "fitted": 37.06
+   },
+   {
+    "month": "2026-05",
+    "commits": 3620,
+    "sloc": 486325,
+    "index": 155.59,
+    "partial": false,
+    "fitted": 53.51
+   },
+   {
+    "month": "2026-06",
+    "commits": 4867,
+    "sloc": 970075,
+    "index": 254.8,
+    "partial": false,
+    "fitted": 77.25
+   },
+   {
+    "month": "2026-07",
+    "commits": 4084,
+    "sloc": 454424,
+    "index": 159.75,
+    "partial": false,
+    "fitted": 111.54
+   },
+   {
+    "month": "2026-08",
+    "commits": 2681,
+    "sloc": 142743,
+    "index": 72.54,
+    "partial": false,
+    "fitted": 161.05
+   },
+   {
+    "month": "2026-09",
+    "commits": 2750,
+    "sloc": 299451,
+    "index": 106.41,
+    "partial": false,
+    "fitted": 232.53
+   },
+   {
+    "month": "2026-10",
+    "commits": 10090,
+    "sloc": 875692,
+    "index": 348.57,
+    "partial": false,
+    "fitted": 335.73
+   },
+   {
+    "month": "2026-11",
+    "commits": 7737,
+    "sloc": 1024279,
+    "index": 330.11,
+    "partial": true,
+    "fitted": 484.73
+   }
+  ],
+  "fit": {
+   "from": "2025-12",
+   "to": "2026-10",
+   "n": 11,
+   "slopePerMonth": 0.3673,
+   "intercept": -1.897,
+   "r2": 0.777,
+   "doublingMonths": 1.89,
+   "doublingMonthsCI95": [
+    1.34,
+    3.16
+   ],
+   "growthPerMonth": 1.444,
+   "x0Month": "2025-01",
+   "variants": {
+    "commitsOnly": {
+     "from": "2025-12",
+     "to": "2026-10",
+     "n": 11,
+     "slopePerMonth": 0.3386,
+     "intercept": 1.9189,
+     "r2": 0.831,
+     "doublingMonths": 2.05,
+     "doublingMonthsCI95": [
+      1.53,
+      3.1
+     ],
+     "growthPerMonth": 1.403
+    },
+    "slocOnly": {
+     "from": "2025-12",
+     "to": "2026-10",
+     "n": 11,
+     "slopePerMonth": 0.3959,
+     "intercept": 5.482,
+     "r2": 0.715,
+     "doublingMonths": 1.75,
+     "doublingMonthsCI95": [
+      1.19,
+      3.34
+     ],
+     "growthPerMonth": 1.486
+    },
+    "fromJanuary": {
+     "from": "2026-01",
+     "to": "2026-10",
+     "n": 10,
+     "slopePerMonth": 0.3577,
+     "intercept": -1.7243,
+     "r2": 0.714,
+     "doublingMonths": 1.94,
+     "doublingMonthsCI95": [
+      1.28,
+      4
+     ],
+     "growthPerMonth": 1.43
+    },
+    "from2025July": {
+     "from": "2025-07",
+     "to": "2026-10",
+     "n": 16,
+     "slopePerMonth": 0.4043,
+     "intercept": -2.5247,
+     "r2": 0.885,
+     "doublingMonths": 1.71,
+     "doublingMonthsCI95": [
+      1.42,
+      2.16
+     ],
+     "growthPerMonth": 1.498
+    },
+    "withPartialMonthProrated": {
+     "from": "2025-12",
+     "to": "2026-11",
+     "n": 12,
+     "slopePerMonth": 0.3627,
+     "intercept": -1.8323,
+     "r2": 0.815,
+     "doublingMonths": 1.91,
+     "doublingMonthsCI95": [
+      1.43,
+      2.87
+     ],
+     "growthPerMonth": 1.437
+    }
+   }
+  },
+  "agentIdentities": {
+   "note": "commits / surviving lines whose git author is an agent or bot identity in a repository he owns; agent code committed under his own name cannot be told apart and is in the main figures",
+   "commitsByYear": {
+    "2025": 209
+   },
+   "linesByYear": {
+    "2025": 17755
+   }
+  },
+  "topExtensions": [
+   {
+    "ext": "ts",
+    "lines": 2597821
+   },
+   {
+    "ext": "md",
+    "lines": 488840
+   },
+   {
+    "ext": "svelte",
+    "lines": 333208
+   },
+   {
+    "ext": "js",
+    "lines": 262441
+   },
+   {
+    "ext": "mjs",
+    "lines": 250434
+   },
+   {
+    "ext": "rs",
+    "lines": 166579
+   },
+   {
+    "ext": "tsx",
+    "lines": 162398
+   },
+   {
+    "ext": "py",
+    "lines": 103168
+   },
+   {
+    "ext": "css",
+    "lines": 83942
+   },
+   {
+    "ext": "sh",
+    "lines": 53803
+   },
+   {
+    "ext": "vue",
+    "lines": 42623
+   },
+   {
+    "ext": "html",
+    "lines": 23629
+   }
+  ]
+ },
+ "public": {
+  "repositories": {
+   "measured": 106,
+   "public": 106,
+   "private": 0,
+   "owned": 50,
+   "contributed": 50,
+   "forks": 6
+  },
+  "files": 27308,
+  "blameFallbackWithoutMoveDetection": 0,
+  "blameFailed": 0,
+  "baseline": {
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "commitsPerYear": 1065,
+   "slocPerYear": 9836
+  },
+  "years": [
+   {
+    "year": 2017,
+    "commits": 282,
+    "sloc": 3319,
+    "code": 2737,
+    "commitsRatio": 0.26,
+    "slocRatio": 0.34,
+    "index": 0.3
+   },
+   {
+    "year": 2018,
+    "commits": 1310,
+    "sloc": 17852,
+    "code": 16479,
+    "commitsRatio": 1.23,
+    "slocRatio": 1.81,
+    "index": 1.49
+   },
+   {
+    "year": 2019,
+    "commits": 942,
+    "sloc": 3486,
+    "code": 3275,
+    "commitsRatio": 0.88,
+    "slocRatio": 0.35,
+    "index": 0.56
+   },
+   {
+    "year": 2020,
+    "commits": 2060,
+    "sloc": 33178,
+    "code": 32036,
+    "commitsRatio": 1.93,
+    "slocRatio": 3.37,
+    "index": 2.55
+   },
+   {
+    "year": 2021,
+    "commits": 1607,
+    "sloc": 10483,
+    "code": 9845,
+    "commitsRatio": 1.51,
+    "slocRatio": 1.07,
+    "index": 1.27
+   },
+   {
+    "year": 2022,
+    "commits": 611,
+    "sloc": 1522,
+    "code": 1513,
+    "commitsRatio": 0.57,
+    "slocRatio": 0.15,
+    "index": 0.3
+   },
+   {
+    "year": 2023,
+    "commits": 356,
+    "sloc": 920,
+    "code": 733,
+    "commitsRatio": 0.33,
+    "slocRatio": 0.09,
+    "index": 0.18
+   },
+   {
+    "year": 2024,
+    "commits": 1349,
+    "sloc": 7930,
+    "code": 7851,
+    "commitsRatio": 1.27,
+    "slocRatio": 0.81,
+    "index": 1.01
+   },
+   {
+    "year": 2025,
+    "commits": 3398,
+    "sloc": 69974,
+    "code": 64949,
+    "commitsRatio": 3.19,
+    "slocRatio": 7.11,
+    "index": 4.77
+   },
+   {
+    "year": 2026,
+    "commits": 37530,
+    "sloc": 4393244,
+    "code": 3927706,
+    "commitsRatio": 35.25,
+    "slocRatio": 446.64,
+    "index": 125.48
+   }
+  ],
+  "months": [
+   {
+    "month": "2025-01",
+    "commits": 825,
+    "sloc": 7831,
+    "index": 9.43,
+    "partial": false,
+    "fitted": 0.15
+   },
+   {
+    "month": "2025-02",
+    "commits": 184,
+    "sloc": 7,
+    "index": 0.13,
+    "partial": false,
+    "fitted": 0.22
+   },
+   {
+    "month": "2025-03",
+    "commits": 980,
+    "sloc": 1148,
+    "index": 3.93,
+    "partial": false,
+    "fitted": 0.32
+   },
+   {
+    "month": "2025-04",
+    "commits": 235,
+    "sloc": 17188,
+    "index": 7.45,
+    "partial": false,
+    "fitted": 0.46
+   },
+   {
+    "month": "2025-05",
+    "commits": 157,
+    "sloc": 3434,
+    "index": 2.72,
+    "partial": false,
+    "fitted": 0.66
+   },
+   {
+    "month": "2025-06",
+    "commits": 69,
+    "sloc": 1663,
+    "index": 1.26,
+    "partial": false,
+    "fitted": 0.95
+   },
+   {
+    "month": "2025-07",
+    "commits": 57,
+    "sloc": 531,
+    "index": 0.65,
+    "partial": false,
+    "fitted": 1.36
+   },
+   {
+    "month": "2025-08",
+    "commits": 142,
+    "sloc": 2853,
+    "index": 2.36,
+    "partial": false,
+    "fitted": 1.97
+   },
+   {
+    "month": "2025-09",
+    "commits": 25,
+    "sloc": 732,
+    "index": 0.5,
+    "partial": false,
+    "fitted": 2.84
+   },
+   {
+    "month": "2025-10",
+    "commits": 229,
+    "sloc": 10853,
+    "index": 5.85,
+    "partial": false,
+    "fitted": 4.09
+   },
+   {
+    "month": "2025-11",
+    "commits": 209,
+    "sloc": 9876,
+    "index": 5.33,
+    "partial": false,
+    "fitted": 5.9
+   },
+   {
+    "month": "2025-12",
+    "commits": 286,
+    "sloc": 13858,
+    "index": 7.38,
+    "partial": false,
+    "fitted": 8.51
+   },
+   {
+    "month": "2026-01",
+    "commits": 337,
+    "sloc": 14838,
+    "index": 8.29,
+    "partial": false,
+    "fitted": 12.27
+   },
+   {
+    "month": "2026-02",
+    "commits": 437,
+    "sloc": 41322,
+    "index": 15.76,
+    "partial": false,
+    "fitted": 17.69
+   },
+   {
+    "month": "2026-03",
+    "commits": 609,
+    "sloc": 41302,
+    "index": 18.6,
+    "partial": false,
+    "fitted": 25.51
+   },
+   {
+    "month": "2026-04",
+    "commits": 816,
+    "sloc": 99305,
+    "index": 33.38,
+    "partial": false,
+    "fitted": 36.78
+   },
+   {
+    "month": "2026-05",
+    "commits": 3544,
+    "sloc": 482209,
+    "index": 153.3,
+    "partial": false,
+    "fitted": 53.03
+   },
+   {
+    "month": "2026-06",
+    "commits": 4695,
+    "sloc": 954522,
+    "index": 248.24,
+    "partial": false,
+    "fitted": 76.47
+   },
+   {
+    "month": "2026-07",
+    "commits": 3958,
+    "sloc": 444061,
+    "index": 155.46,
+    "partial": false,
+    "fitted": 110.27
+   },
+   {
+    "month": "2026-08",
+    "commits": 2672,
+    "sloc": 142510,
+    "index": 72.36,
+    "partial": false,
+    "fitted": 159
+   },
+   {
+    "month": "2026-09",
+    "commits": 2715,
+    "sloc": 298723,
+    "index": 105.61,
+    "partial": false,
+    "fitted": 229.27
+   },
+   {
+    "month": "2026-10",
+    "commits": 10067,
+    "sloc": 872740,
+    "index": 347.58,
+    "partial": false,
+    "fitted": 330.6
+   },
+   {
+    "month": "2026-11",
+    "commits": 7680,
+    "sloc": 1001712,
+    "index": 325.25,
+    "partial": true,
+    "fitted": 476.71
+   }
+  ],
+  "fit": {
+   "from": "2025-12",
+   "to": "2026-10",
+   "n": 11,
+   "slopePerMonth": 0.366,
+   "intercept": -1.8851,
+   "r2": 0.78,
+   "doublingMonths": 1.89,
+   "doublingMonthsCI95": [
+    1.35,
+    3.16
+   ],
+   "growthPerMonth": 1.442,
+   "x0Month": "2025-01",
+   "variants": {
+    "commitsOnly": {
+     "from": "2025-12",
+     "to": "2026-10",
+     "n": 11,
+     "slopePerMonth": 0.3371,
+     "intercept": 1.9341,
+     "r2": 0.835,
+     "doublingMonths": 2.06,
+     "doublingMonthsCI95": [
+      1.54,
+      3.09
+     ],
+     "growthPerMonth": 1.401
+    },
+    "slocOnly": {
+     "from": "2025-12",
+     "to": "2026-10",
+     "n": 11,
+     "slopePerMonth": 0.395,
+     "intercept": 5.4907,
+     "r2": 0.717,
+     "doublingMonths": 1.75,
+     "doublingMonthsCI95": [
+      1.19,
+      3.33
+     ],
+     "growthPerMonth": 1.484
+    },
+    "fromJanuary": {
+     "from": "2026-01",
+     "to": "2026-10",
+     "n": 10,
+     "slopePerMonth": 0.3565,
+     "intercept": -1.714,
+     "r2": 0.718,
+     "doublingMonths": 1.94,
+     "doublingMonthsCI95": [
+      1.29,
+      3.98
+     ],
+     "growthPerMonth": 1.428
+    },
+    "from2025July": {
+     "from": "2025-07",
+     "to": "2026-10",
+     "n": 16,
+     "slopePerMonth": 0.4034,
+     "intercept": -2.5164,
+     "r2": 0.885,
+     "doublingMonths": 1.72,
+     "doublingMonthsCI95": [
+      1.42,
+      2.16
+     ],
+     "growthPerMonth": 1.497
+    },
+    "withPartialMonthProrated": {
+     "from": "2025-12",
+     "to": "2026-11",
+     "n": 12,
+     "slopePerMonth": 0.3615,
+     "intercept": -1.8203,
+     "r2": 0.818,
+     "doublingMonths": 1.92,
+     "doublingMonthsCI95": [
+      1.44,
+      2.87
+     ],
+     "growthPerMonth": 1.436
+    }
+   }
+  },
+  "agentIdentities": {
+   "note": "commits / surviving lines whose git author is an agent or bot identity in a repository he owns; agent code committed under his own name cannot be told apart and is in the main figures",
+   "commitsByYear": {
+    "2025": 209
+   },
+   "linesByYear": {
+    "2025": 17755
+   }
+  },
+  "topExtensions": [
+   {
+    "ext": "ts",
+    "lines": 2587137
+   },
+   {
+    "ext": "md",
+    "lines": 474784
+   },
+   {
+    "ext": "svelte",
+    "lines": 331186
+   },
+   {
+    "ext": "js",
+    "lines": 250636
+   },
+   {
+    "ext": "mjs",
+    "lines": 246033
+   },
+   {
+    "ext": "rs",
+    "lines": 163296
+   },
+   {
+    "ext": "tsx",
+    "lines": 162102
+   },
+   {
+    "ext": "py",
+    "lines": 97195
+   },
+   {
+    "ext": "css",
+    "lines": 82084
+   },
+   {
+    "ext": "sh",
+    "lines": 53068
+   },
+   {
+    "ext": "vue",
+    "lines": 42623
+   },
+   {
+    "ext": "html",
+    "lines": 22908
+   }
+  ]
+ },
+ "cocomo": {
+  "model": "COCOMO II post-architecture, nominal: PM = 2.94 x KSLOC^E, E = 0.91 + 0.01 x 18.97 = 1.0997, effort multipliers = 1",
+  "source": "Boehm et al., Software Cost Estimation with COCOMO II, Prentice Hall, 2000",
+  "year": 2026,
+  "codeLinesOfYear": {
+   "ksloc": 3970.2,
+   "exponent": 1.0997,
+   "personMonths": 26666,
+   "personYears": 2222.2
+  },
+  "allLinesOfYear": {
+   "ksloc": 4449.8,
+   "exponent": 1.0997,
+   "personMonths": 30229,
+   "personYears": 2519.1
+  },
+  "publicCodeLinesOfYear": {
+   "ksloc": 3927.7,
+   "exponent": 1.0997,
+   "personMonths": 26353,
+   "personYears": 2196
+  },
+  "realEstateApp": {
+   "ksloc": 414.7,
+   "exponent": 1.0997,
+   "personMonths": 2224,
+   "personYears": 185.3
+  }
+ }
+}
