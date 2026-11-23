@@ -6304,9 +6304,9 @@ function makeSky() {
 // -> bloom -> light shafts -> film grade (tone curve, split tone, vignette, grain) with an ink-line mix
 // used by the transition. Written against three.js core only.
 const QUALITY = {
-  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, rain: 2600 },
-  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, rain: 1400 },
-  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, rain: 500 }
+  high: { scale: 1, msaa: 4, shadow: 4096, refl: 0.5, dof: 22, bloom: 5, rays: 40, rain: 1300 },
+  medium: { scale: 0.85, msaa: 2, shadow: 2048, refl: 0.33, dof: 0, bloom: 4, rays: 24, rain: 700 },
+  low: { scale: 0.62, msaa: 0, shadow: 1024, refl: 0, dof: 0, bloom: 3, rays: 0, rain: 250 }
 };
 const FS_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DEPTH_GLSL = `
