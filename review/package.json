@@ -1,0 +1,15 @@
+{
+  "name": "dev-mtl-review",
+  "private": true,
+  "type": "module",
+  "description": "Local review server of the deck: comments anchored on slide elements, and text editing (EDIT=1). Never part of site/.",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@sentropic/comments": "0.3.3",
+    "@sentropic/design-system-review-core": "0.1.2",
+    "@sentropic/design-system-svelte": "0.45.0",
+    "esbuild": "0.25.12",
+    "esbuild-svelte": "0.9.3",
+    "svelte": "5.53.2"
+  }
+}
