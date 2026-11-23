@@ -7219,10 +7219,11 @@ function makeStage() {
       else if (on) { el.style.transform = ST.saved.transform; el.style.visibility = 'hidden'; }
       else ST.restoreStyle();
     }
+    if (ok !== ST.shown) document.body.classList.toggle('cine-wall', ok); // the projected slide at full size: no presenter frame margins on the wall (deck.css)
     hole.material.uniforms.uDim.value = ok ? 0 : 1; spot.intensity = on ? 260 * (0.4 + lamps) * k : 0; ST.shown = ok; return ok;
   };
   ST.restoreStyle = function () { const el = ST.el, s = ST.saved; if (!el || !s) return; el.style.transform = s.transform; el.style.transformOrigin = s.origin; el.style.filter = s.filter; el.style.willChange = s.will; el.style.visibility = s.vis; };
-  ST.release = function () { ST.restoreStyle(); ST.el = null; ST.saved = null; };
+  ST.release = function () { document.body.classList.remove('cine-wall'); ST.shown = false; ST.restoreStyle(); ST.el = null; ST.saved = null; };
   // Where a camera must stand for the wall to fill the 16:9 stage exactly (the starting frame of the transition).
   ST.fillCam = function (fovDeg) { const dist = (h / 2) / Math.tan(fovDeg * DEG / 2); return { pos: V3(cx, cy, z + dist), target: V3(cx, cy, z), fov: fovDeg }; };
   return ST;
@@ -7451,7 +7452,7 @@ const CSS = `
 .cine-label.is-tag{font-size:clamp(10px,.8vw,15px);font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.1em .4em;border-left:0;background:rgba(244,241,230,.82);color:#12142c;text-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .cine-label.is-num::after,.cine-label.is-tag::after{display:none}
 .cine-hud{position:absolute;left:1.2vw;bottom:1.1vw;color:rgba(255,255,255,.82);font-size:clamp(11px,.85vw,15px);letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;line-height:1.5}
-.cine-hud b{font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:#fff}
+body.pz-play .cine-hud{opacity:0}.cine-hud b{font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:#fff}
 .cine-hud .cine-help{opacity:0;transition:opacity .6s}.cine-hud.is-help .cine-help{opacity:.9}
 .cine-stats{position:absolute;right:1vw;top:1vw;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:6px 9px;white-space:pre;display:none;pointer-events:none}
 .cine-toast{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:20;background:rgba(11,13,50,.94);color:#fff;font:15px/1.4 ${FONT};padding:10px 18px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .3s}
