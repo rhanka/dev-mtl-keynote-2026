@@ -178,8 +178,8 @@
       "fr": "de codeur à décideur"
     },
     "l.claude": {
-      "en": "Claude",
-      "fr": "Claude"
+      "en": "AI agent",
+      "fr": "Agent IA"
     },
     "l.options": {
       "en": "Two options, unread",
@@ -517,8 +517,8 @@
       "sources": [
         "screen"
       ],
-      "en": "Transcribed from the speaker’s Claude Code screen (22 Nov 2026). Every identifier is the assistant’s own working vocabulary; nothing in it says what the human commits to. The two hashes are shortened.",
-      "fr": "Transcrite depuis l’écran Claude Code de l’orateur (22/11/2026). Chaque identifiant est le vocabulaire de travail de l’assistant ; rien n’y dit à quoi l’humain s’engage. Les deux empreintes sont abrégées."
+      "en": "Transcribed from the screen of the speaker’s coding agent (22 Nov 2026). Every identifier is the assistant’s own working vocabulary; nothing in it says what the human commits to. The two hashes are shortened.",
+      "fr": "Transcrite depuis l’écran de l’agent de code de l’orateur (22/11/2026). Chaque identifiant est le vocabulaire de travail de l’assistant ; rien n’y dit à quoi l’humain s’engage. Les deux empreintes sont abrégées."
     },
     "reading": {
       "term": "p.reading",
@@ -578,7 +578,7 @@
     },
     "screen": {
       "status": "owner",
-      "label": "Question displayed on the speaker’s Claude Code screen, 22 Nov 2026, supplied by the speaker and transcribed word for word; hashes shortened."
+      "label": "Question displayed on the screen of the speaker’s coding agent, 22 Nov 2026, supplied by the speaker and transcribed word for word; hashes shortened."
     },
     "reading": {
       "status": "owner",
