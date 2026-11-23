@@ -13,7 +13,9 @@ Static, offline-capable presentation. Every slide is one self-contained HTML fil
 
 - **One header for the whole deck**, drawn by the player (`deck/deck.js`, `deck/deck.css`): the sections in the current running
   order (names in `deck/deck-data.js`: `nav`, `short`, fr / en); the open one unfolds into the entries of its slide's own header
-  (read at build time into `deck-catalog.js`); entries outside the running order sit in an "Explorer" menu. Right side: the
+  (read at build time into `deck-catalog.js`); entries outside the running order sit in an "Explorer" menu. A menu section can span two slides
+  (`section` on a slide or `sections: { view: id }` in `deck-data.js`): "Qui je suis" = the opening's last view + the bio years;
+  a first entry named like its section is the section title itself. Right side: the
   controls of the slide on screen (bio: play, sound, papers, animation), previous / play-pause / next, FR / EN. The line under
   the header is the progress through the talk.
 - `deck/bridge.js` is inlined by the build at the end of every published slide: when the deck asks, it hides the slide's own
