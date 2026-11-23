@@ -27,6 +27,10 @@ Static, offline-capable presentation. Every slide is one self-contained HTML fil
 - **Automatic run**: `presenter/` is built into `site/presenter` without any audio (`PRESENTER=0 npm run build` leaves it out).
   The talk starts by itself (not with reduced motion, not on a phone, not with `#auto=0`); Space or the header button pauses;
   subtitles, text and avatar exist only while playing, the slide is at full size otherwise and the header never moves.
+- **Pause without the presenter** (site built with `PRESENTER=0`): the orange button of the header, or Space. Nothing moves by
+  itself any more, a click on the stage does nothing, previous / next (buttons, arrows, clicker) step one chapter at a time,
+  and it lasts across slides until play is pressed. The bio then plays one period per "next" and stops (its step mode, set
+  through `deck/bridge.js` on its page API, `api: 'BioSlide'` in `deck-data.js`); its own play button is the deck's.
 - Page API for hosted modules: `Deck.state()`, `.items()`, `.next()`, `.prev()`, `.go(slide, view, step)`, `.on(fn)`
   (events `nav` with `by: 'user' | 'api' | 'slide'`, `transition`, `pointer`, `order`, `lang`), `.transitionMs(from, to)`.
 
