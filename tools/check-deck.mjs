@@ -85,7 +85,7 @@ for (const url of live ? [base] : [base, 'file://' + path.join(root, 'index.html
     if (secOrder.includes('bio')) { ok(h.tools >= 4, 'bio controls are in the deck header (' + h.tools + ')'); const b = p.locator('#tools .tg button').nth(1); if (await b.count()) { await b.click(); for (const end = Date.now() + 5000; Date.now() < end && (await b.getAttribute('aria-pressed')) !== 'true';) await p.waitForTimeout(100); ok((await b.getAttribute('aria-pressed')) === 'true', 'a bio control answers from the deck header'); await p.locator('#tools .tg button').first().click(); } }
     const fr0 = h.sections.map((x) => x.label).join('|'); await p.click('#lang'); await p.waitForTimeout(500); const en = (await hd()).sections.map((x) => x.label).join('|'), l2 = await p.evaluate(() => document.documentElement.lang);
     ok(en !== fr0 && l2 === 'en', 'language switch renames the header: ' + en); await p.click('#lang'); await p.waitForTimeout(300);
-    await p.locator('#nav .sec-b').first().focus(); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.classList.contains('hi')), 'header entries are reachable with Tab');
+    await p.locator('#nav .sec.open .sec-b').focus(); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.classList.contains('hi')), 'header entries are reachable with Tab');
     await p.evaluate(() => { document.activeElement.blur(); Deck.go(Deck.items().find((x) => x.on).s); }); await idle();
   }
   await p.click('#org', { force: true }); await p.waitForSelector('.run'); await p.waitForTimeout(300); if (url === base && !live) await p.screenshot({ path: path.join(root, '..', 'deck', 'organiser.png') });
