@@ -8,7 +8,7 @@
     { "id": "ledger", "durations": [7.5, 5.5, 5, 6, 5, 5, 11] }
   ],
   "default": "tower",
-  "commitsPerBox": 500,
-  "commitsPerBox2026": 1000,
+  "commitsPerBox": 200,
+  "boxesPerRow": 10,
   "ledgerCommitsPerBox": 500
 }

@@ -37,7 +37,7 @@ const fig = {
   months, commits: c, newPkgs: np, c25: cum(c.slice(0, 12)), c26: cum(c.slice(12)), years: yearsAll.filter((q) => q.y < 2025), yearsAll, yearMax: Math.max(...yearsAll.map((q) => q.n)), goodYears: GOOD, goodMean, pkgs: cum(np), dl: cum(dl),
   sloc: [sloc.byMonth[months[0]].code, ...months.map((m) => sloc.byMonth[m].code)],
   y2025: contrib.byYear['2025'], y2026: commits.year2026,
-  ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.components, dsFrameworks: ach.designSystem.frameworks, dsThemes: ach.designSystem.themes },
+  ach: { immoSloc: sloc.perRepo['radar-immobilier'].byMonth[months[months.length - 1]].code, dsComponents: ach.designSystem.componentsShown, dsFrameworks: ach.designSystem.frameworks.join(', '), dsThemes: ach.designSystem.themes },
   collectedAt: commits.collectedAt.slice(0, 10),
 };
 fs.writeFileSync(path.join(root, 'data/figures.json'), JSON.stringify(fig, null, 1));
