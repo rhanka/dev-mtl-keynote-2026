@@ -10,21 +10,49 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'slides'), { recursive: true });
 for (const f of ['index.html', 'deck.css', 'deck.js', 'deck-data.js']) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
+// The header font of the deck: the slides' own Inter, inlined so that file:// needs no font request.
+fs.writeFileSync(path.join(out, 'deck-font.css'), '@font-face{font-family:"Inter Variable";font-style:normal;font-display:block;font-weight:100 900;src:url(data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'slides/journee/assets/fonts/inter-latin-wght-normal.woff2')).toString('base64') + ') format("woff2")}\n');
+// Every published slide carries the deck bridge (deck/bridge.js): it hides the slide's own header when the deck asks,
+// reports the header entries and controls, and forwards the keys the deck needs. A slide opened alone is unchanged.
+const bridge = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>';
+const publish = (src, dst) => { const h = fs.readFileSync(src, 'utf8'), k = h.lastIndexOf('</body>'); fs.writeFileSync(dst, k < 0 ? h + bridge : h.slice(0, k) + bridge + h.slice(k)); };
+// Runs in the probe page: waits for the slide's `ready`, then reads its header through the bridge, in both languages,
+// and which header entry is lit in each view. The deck header is drawn from this, before any slide is loaded.
+const PROBE = `window.__r = (async function () {
+  var ready = null, hdr = null, at = 0, now = null, sleep = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  addEventListener('message', function (e) { var m = e.data; if (!m || m.source !== 'slide') return; if (m.type === 'ready') ready = m; else if (m.type === 'header') { hdr = m; at = Date.now(); } else if (m.type === 'state') now = String(m.view); });
+  for (var t = 0; !ready && t < 200; t++) await sleep(100);
+  if (!ready) return null;
+  var w = document.querySelector('iframe').contentWindow, say = function (m) { w.postMessage(m, '*'); };
+  say({ type: 'chrome', header: false });
+  for (t = 0; !hdr && t < 50; t++) await sleep(100);
+  if (!hdr) return { ready: ready };
+  var nav = {}, of = {}, settle = async function () { await sleep(400); for (var n = 0; Date.now() - at < 450 && n < 40; n++) await sleep(100); }; // a header may follow the picture: wait until it stops changing
+  for (var l of ['en', 'fr']) { say({ type: 'lang', lang: l }); await settle(); nav[l] = hdr.nav.map(function (x) { return { label: x.label, title: x.title }; }); }
+  for (var v of ready.views) { say({ type: 'goto', view: v }); for (t = 0; now !== String(v) && t < 60; t++) await sleep(100); await settle(); of[v] = now === String(v) ? hdr.active : -1; }
+  return { ready: ready, nav: nav, of: of, tools: hdr.tools.length };
+})();`;
 // Hidden cinematic mode (Ctrl+Shift+X): a small loader; the module is fetched on first use only.
 if (fs.existsSync(path.join(root, 'cinematic/dist/cinematic.js'))) { fs.mkdirSync(path.join(out, 'cinematic/dist'), { recursive: true }); for (const f of ['loader.js', 'dist/cinematic.js']) fs.copyFileSync(path.join(root, 'cinematic', f), path.join(out, 'cinematic', f)); }
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); const cat = {};
 for (const id of D.order) {
   const name = path.basename((D.slides[id] || {}).file || id + '.html'), src = path.join(root, 'slides', id, 'dist', name); if (!fs.existsSync(src)) { console.log('skip (not built):', id, name); continue; }
-  fs.copyFileSync(src, path.join(out, 'slides', name));
+  publish(src, path.join(out, 'slides', name));
   // A proposed variant is published next to the default one, for comparison, without entering the deck.
-  const qa = path.join(path.dirname(src), id + '-qa.html'); if (name !== id + '-qa.html' && fs.existsSync(qa)) fs.copyFileSync(qa, path.join(out, 'slides', id + '-qa.html'));
+  const qa = path.join(path.dirname(src), id + '-qa.html'); if (name !== id + '-qa.html' && fs.existsSync(qa)) publish(qa, path.join(out, 'slides', id + '-qa.html'));
   const media = path.join(root, 'slides', id, 'dist', 'media'); if (fs.existsSync(media)) fs.cpSync(media, path.join(out, 'slides', 'media'), { recursive: true, filter: (f) => !path.basename(f).startsWith('test-') });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const host = path.join(out, '.probe.html'); fs.writeFileSync(host, '<!doctype html><script>window.__r=new Promise(function(ok){addEventListener("message",function(e){if(e.data&&e.data.source==="slide"&&e.data.type==="ready")ok(e.data)})})</script><iframe style="width:1200px;height:675px" src="slides/' + name + '"></iframe>');
-  await page.goto('file://' + host); const r = await page.evaluate(() => Promise.race([window.__r, new Promise((ok) => setTimeout(() => ok(null), 20000))])); fs.rmSync(host); await page.close();
-  if (!r) throw new Error('no ready message from ' + id);
-  cat[id] = { views: r.views.map(String), sequence: r.sequence.map(String), labels: r.labels || {} };
-  console.log(id, cat[id].sequence.length, 'chapters', Object.keys(cat[id].labels).length ? '' : '(no labels)');
+  const host = path.join(out, '.probe.html'); fs.writeFileSync(host, '<!doctype html><script>' + PROBE + '</script><iframe style="width:1200px;height:675px" src="slides/' + name + '"></iframe>');
+  await page.goto('file://' + host); const got = await page.evaluate(() => Promise.race([window.__r, new Promise((ok) => setTimeout(() => ok(null), 60000))])); fs.rmSync(host); await page.close();
+  if (!got) throw new Error('no ready message from ' + id);
+  const r = got.ready; cat[id] = { views: r.views.map(String), sequence: r.sequence.map(String), labels: r.labels || {} };
+  // Header entries: only those that some view lights (a slide's own section title, like "My bio", is dropped).
+  if (got.nav) {
+    const lit = [...new Set(Object.values(got.of).filter((i) => i >= 0))].sort((a, b) => a - b), short = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '');
+    cat[id].nav = lit.map((i) => ({ i, fr: got.nav.fr[i].label, en: got.nav.en[i].label, tfr: short(got.nav.fr[i].title), ten: short(got.nav.en[i].title) }));
+    cat[id].navOf = Object.fromEntries(Object.entries(got.of).filter(([, i]) => i >= 0).map(([v, i]) => [v, lit.indexOf(i)]));
+  } else console.log('  no header report from', id, '(bridge silent): the deck header falls back to the chapter labels');
+  console.log(id, cat[id].sequence.length, 'chapters', Object.keys(cat[id].labels).length ? '' : '(no labels)', cat[id].nav ? cat[id].nav.length + ' header entries: ' + cat[id].nav.map((n) => n.fr).join(' | ') : '');
 }
 await browser.close();
 fs.writeFileSync(path.join(out, 'deck-catalog.js'), '// Generated by tools/build-site.mjs\nwindow.DECK_CATALOG = ' + JSON.stringify(cat) + ';\n');
