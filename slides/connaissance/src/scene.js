@@ -87,7 +87,23 @@
   var ONTO = { aircraft: [600, 598, 14], subassembly: [512, 556, 10], assembly: [452, 612, 10], part: [520, 668, 10], wo: [696, 556, 10], nc: [752, 618, 10], supplier: [604, 688, 10], po: [690, 674, 10] };
   var OEDGES = [['aircraft', 'subassembly'], ['subassembly', 'assembly'], ['assembly', 'part'], ['aircraft', 'wo'], ['wo', 'assembly'], ['nc', 'wo'], ['nc', 'part'], ['supplier', 'part'], ['supplier', 'subassembly'], ['po', 'supplier'], ['po', 'part'], ['aircraft', 'nc']];
   var OO = [600, 600];
-  var LP = [[415, 548], [415, 600], [415, 652]], LA = [[745, 552], [795, 552], [845, 552]], LD = [[745, 650], [795, 650], [845, 650]];
+  // 'layers' view: the ontology (the subject, drawn larger) at GO, the processes on its left, the applications and
+  // the data on its right, the product above (plan view of an aircraft) and the industrial chain below.
+  var GO = [672.5, 640], OS = 1.15;
+  var NL = function (k) { var n = ONTO[k]; return [GO[0] + (n[0] - OO[0]) * OS, GO[1] + (n[1] - OO[1]) * OS, n[2] * OS]; }; // a node of the ontology as placed in 'layers'
+  var LP = [[397.5, NL('subassembly')[1]], [397.5, NL('assembly')[1]], [397.5, NL('part')[1]]], LA = [[897.5, 510], [972.5, 510], [1047.5, 510]], LD = [[897.5, 692.5], [972.5, 692.5], [1047.5, 692.5]];
+  var LF = 1.25; // size of the process, application and data pictograms
+  // Aircraft in plan view, nose to the left. Points from brainstorm-produit/silhouette.svg (drawn from published overall
+  // dimensions, 30 px per metre), centred, simplified; AC = centre and scale. Generic airliner: no name, no livery.
+  var AC = [572.5, 501, 0.115];
+  var FUS = [[-523, 0], [-519, -9], [-506, -20], [-488, -30], [-470, -37], [-420, -49], [-367, -52], [256, -52], [314, -46], [379, -36], [449, -21], [524, -3]];
+  var WING = [[[-148, 52], [60, 509], [107, 509], [14, 189], [32, 52]], [[60, 509], [129, 527], [143, 527], [107, 509], [60, 509]], [[9, 60], [-7, 189], [84, 498]], [[-126, 72], [65, 489]]];
+  var ENGINE = [[[-139, 135], [-178, 131], [-214, 133], [-223, 137], [-223, 193], [-214, 197], [-178, 199], [-139, 195], [-103, 186]], [[-193, 131], [-193, 199]]];
+  var HSTAB = [[[353, 41], [464, 185], [500, 185], [458, 20]], [[440, 27], [483, 180]]];
+  var FIN = [[290, 0], [347, -5], [476, -2], [482, 0], [476, 2], [347, 5]];
+  var acP = function (q, side) { return [AC[0] + q[0] * AC[2], AC[1] + q[1] * (side || 1) * AC[2]]; };
+  // The industrial chain: one supplier, then three blocks (pre-assembly line, final assembly line, tests and delivery).
+  var CHY = 777, CSUP = [582.5, CHY], CH = [[672.5, CHY], [777.5, CHY], [882.5, CHY]], CHW = 27, CHH = 15, CJOIN = 1; // CJOIN: the block where the wing is joined
 
   // ---------- people / scenarios geometry ----------
   var PS = 0.9, SP = 72, ROW2 = 170;            // person scale, spacing, second row offset
@@ -318,18 +334,54 @@
       OEDGES.forEach(function (e) { var a = ONTO[e[0]], b = ONTO[e[1]]; p.seg(V(a[0], a[1], -0.5), V(b[0], b[1], -0.5)); });
       p.width(0.9); Object.keys(ONTO).forEach(function (k) { var n = ONTO[k]; circ(p, n[0], n[1], n[2], 16, true); if (k === 'aircraft') { p.width(0.55); circ(p, n[0], n[1], 8.5, 12); p.width(0.9); } });
     });
-    E.part('layerP', function (p) { p.width(0.6); LP.forEach(function (c) { rect(p, c[0] - 24, c[1] - 15, c[0] + 24, c[1] + 15); p.width(0.4); p.seg(V(c[0] - 17, c[1] - 15), V(c[0] - 17, c[1] + 15));
-      circ(p, c[0] - 11, c[1], 2.4, 8); rect(p, c[0] - 5, c[1] - 4, c[0] + 4, c[1] + 4); p.poly(P2([[c[0] + 12, c[1] - 4.5], [c[0] + 16.5, c[1]], [c[0] + 12, c[1] + 4.5], [c[0] + 7.5, c[1]]])); p.seg(V(c[0] - 8.6, c[1]), V(c[0] - 5, c[1])); p.seg(V(c[0] + 4, c[1]), V(c[0] + 7.5, c[1])); p.width(0.6); }); });
-    E.part('layerA', function (p) { p.width(0.6); LA.forEach(function (c) { rrect(p, c[0] - 21, c[1] - 14, c[0] + 21, c[1] + 14, 2.5); p.width(0.4); p.seg(V(c[0] - 21, c[1] - 8), V(c[0] + 21, c[1] - 8)); circ(p, c[0] - 17, c[1] - 11, 1.1, 6); circ(p, c[0] - 13.5, c[1] - 11, 1.1, 6); p.width(0.6); }); });
-    E.part('layerD', function (p) { p.width(0.6); LD.forEach(function (c) { var top = ring(c[0], c[1] - 9, 16, 5, 16), bot = ring(c[0], c[1] + 9, 16, 5, 16).slice(0, 9);
-      p.poly(P2([[c[0] - 16, c[1] - 9], [c[0] + 16, c[1] - 9], [c[0] + 16, c[1] + 9], [c[0] - 16, c[1] + 9]]), { stroke: false }); p.poly(P2(bot), { stroke: false }); p.line(P2(bot)); p.poly(P2(top));
-      p.seg(V(c[0] - 16, c[1] - 9), V(c[0] - 16, c[1] + 9)); p.seg(V(c[0] + 16, c[1] - 9), V(c[0] + 16, c[1] + 9)); p.width(0.4); p.line(P2(ring(c[0], c[1], 16, 5, 16).slice(0, 9))); p.width(0.6); }); });
+    E.part('layerP', function (p) { LP.forEach(function (c) { p.at2(c[0], c[1], 0, LF, function (g) { g.width(0.6); rect(g, -24, -15, 24, 15); g.width(0.4); g.seg(V(-17, -15), V(-17, 15));
+      circ(g, -11, 0, 2.4, 8); rect(g, -5, -4, 4, 4); g.poly(P2([[12, -4.5], [16.5, 0], [12, 4.5], [7.5, 0]])); g.seg(V(-8.6, 0), V(-5, 0)); g.seg(V(4, 0), V(7.5, 0)); }); }); });
+    E.part('layerA', function (p) { LA.forEach(function (c) { p.at2(c[0], c[1], 0, LF, function (g) { g.width(0.6); rrect(g, -21, -14, 21, 14, 2.5); g.width(0.4); g.seg(V(-21, -8), V(21, -8)); circ(g, -17, -11, 1.1, 6); circ(g, -13.5, -11, 1.1, 6); }); }); });
+    E.part('layerD', function (p) { LD.forEach(function (c) { p.at2(c[0], c[1], 0, LF, function (g) { g.width(0.6); var top = ring(0, -9, 16, 5, 16), bot = ring(0, 9, 16, 5, 16).slice(0, 9);
+      g.poly(P2([[-16, -9], [16, -9], [16, 9], [-16, 9]]), { stroke: false }); g.poly(P2(bot), { stroke: false }); g.line(P2(bot)); g.poly(P2(top));
+      g.seg(V(-16, -9), V(-16, 9)); g.seg(V(16, -9), V(16, 9)); g.width(0.4); g.line(P2(ring(0, 0, 16, 5, 16).slice(0, 9))); }); }); });
+    // a dashed link between two points, shortened by ra at its start and rb at its end
+    function link(p, a, b, ra, rb, dash, gap) { var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      dashed(p, [[a[0] + ux * ra, a[1] + uy * ra], [b[0] - ux * rb, b[1] - uy * rb]], false, dash || 5, gap || 4.2); }
+    var AW = 21 * LF, AH = 14 * LF, PW = 24 * LF, DW = 16 * LF, DH = 14 * LF, NR = 10 * OS + 3;
     E.part('layerL', function (p) { p.width(0.45);
-      var S = function (k) { var n = ONTO[k]; return [OO[0] + (n[0] - OO[0]) * 0.6, OO[1] + (n[1] - OO[1]) * 0.6]; };
-      [['subassembly', LP[0]], ['assembly', LP[1]], ['part', LP[2]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] - 8, a[1]], [l[1][0] + 26, l[1][1]]], false, 4, 3.4); });
-      [['wo', LA[0]], ['nc', LA[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] - 5], [l[1][0] - 6, l[1][1] + 16]], false, 4, 3.4); });
-      [['po', LD[0]], ['nc', LD[1]]].forEach(function (l) { var a = S(l[0]); dashed(p, [[a[0] + 6, a[1] + 5], [l[1][0] - 8, l[1][1] - 16]], false, 4, 3.4); });
+      // the links of the three layers: each process, application and data set meets a concept of the ontology
+      [['subassembly', LP[0]], ['assembly', LP[1]], ['part', LP[2]]].forEach(function (l) { var n = NL(l[0]); link(p, [l[1][0] + PW + 3, l[1][1]], n, 0, NR); });
+      [['wo', LA[0]], ['nc', LA[1]]].forEach(function (l) { link(p, NL(l[0]), [l[1][0] - 8, l[1][1] + AH + 3], NR, 0); });
+      [['po', LD[0]], ['nc', LD[1]]].forEach(function (l) { link(p, NL(l[0]), [l[1][0] - 8, l[1][1] - DH - 4], NR, 0); });
+      // the product and the chain meet the ontology too: the aircraft is the concept "aircraft", the supplier the concept "supplier"
+      link(p, acP([150, 52]), NL('aircraft'), 3, NR + 4);
+      link(p, NL('supplier'), [CSUP[0] + 20, CSUP[1] - 12], NR, 3);
     });
+    // ---- the product: an aircraft in plan view; its wing is a part of its own, so that it can take the accent ink ----
+    function both(fn) { fn(1); fn(-1); }
+    E.part('acft', function (p) { p.width(0.7);
+      p.noFill = true;
+      both(function (s) { ENGINE.forEach(function (l) { p.line(P2(l.map(function (q) { return acP(q, s); }))); }); HSTAB.forEach(function (l) { p.line(P2(l.map(function (q) { return acP(q, s); }))); }); });
+      p.noFill = false;
+      Z(p, 0.6, function () { p.poly(P2(FUS.map(function (q) { return acP(q); }).concat(FUS.slice(1).reverse().map(function (q) { return acP(q, -1); }))));
+        p.width(0.45); p.line(P2([[-477, -22], [-465, -6], [-465, 6], [-477, 22]].map(function (q) { return acP(q); }))); p.poly(P2(FIN.map(function (q) { return acP(q); }))); });
+    });
+    E.part('acftW', function (p) { p.noFill = true; both(function (s) { WING.forEach(function (l, i) { p.width(i < 2 ? 0.8 : 0.45); p.line(P2(l.map(function (q) { return acP(q, s); }))); }); }); });
+    // ---- the red thread: the wing is one concept (sub-assembly), an item in the PLM, an order in the ERP,
+    //      a work order in the MES, carried out on the final assembly line ----
+    var HUB = NL('subassembly');
+    E.part('thread', function (p) { p.width(0.85);
+      link(p, acP([20, 330]), HUB, 0, NR + 1, 6, 4.5);
+      link(p, HUB, [LA[0][0] - AW - 2, LA[0][1] + 3], NR + 1, 2, 6, 4.5);
+      link(p, [LA[0][0] + AW + 2, LA[0][1] + 3], [LA[1][0] - AW - 2, LA[1][1] + 3], 0, 0, 6, 4.5); link(p, [LA[1][0] + AW + 2, LA[1][1] + 3], [LA[2][0] - AW - 2, LA[2][1] + 3], 0, 0, 6, 4.5);
+      link(p, HUB, [CH[CJOIN][0], CH[CJOIN][1] - CHH - 7], NR + 1, 2, 6, 4.5);
+      p.noFill = true; p.width(1); circ(p, HUB[0], HUB[1], NR, 20);
+    });
+    // ---- the chain: a supplier, then three blocks; the block where the wing is joined is a part of its own ----
+    function block(p, c) { rrect(p, c[0] - CHW, c[1] - CHH, c[0] + CHW, c[1] + CHH, 2.5); p.line(P2([[c[0] - CHW + 7, c[1] - CHH], [c[0] - CHW + 7, c[1] - CHH - 5], [c[0] + CHW - 7, c[1] - CHH - 5], [c[0] + CHW - 7, c[1] - CHH]])); }
+    E.part('chain', function (p) { p.width(0.6);
+      rrect(p, CSUP[0] - 20, CSUP[1] - 11, CSUP[0] + 20, CSUP[1] + 11, 2.5);
+      CH.forEach(function (c, i) { if (i !== CJOIN) block(p, c); });
+      p.width(0.45); dashed(p, [[CSUP[0] + 23, CSUP[1]], [CH[0][0] - CHW - 4, CSUP[1]]], false, 4, 3.4);
+      arrow(p, [[CH[0][0] + CHW + 5, CHY], [CH[1][0] - CHW - 5, CHY]], 4); arrow(p, [[CH[1][0] + CHW + 5, CHY], [CH[2][0] - CHW - 5, CHY]], 4);
+    });
+    E.part('chainW', function (p) { p.width(0.85); block(p, CH[CJOIN]); });
 
     // ---- the two new roles ----
     E.part('archO', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
@@ -353,7 +405,7 @@
     y26: cam(960, -168, 1920),
     bpmn: CBP, bpmn2: CBP,
     people: cam(960, 772, 2560), scen: CSC, robots: CSC,
-    onto: cam(585, 560, 660), layers: cam(600, 568, 740), roles: cam(960, 585, 1500)
+    onto: cam(585, 560, 660), layers: cam(712.5, 590, 960), roles: cam(960, 585, 1500)
   };
   function states(id, from) {
     var st = {};
@@ -394,7 +446,12 @@
       if (id === 'robots') { put('rbA', { x: GA[0], y: RBY, z: 2 }); put('rbB', { x: GB[0], y: RBY, z: 2 }); put('plB3', { x: GB[0], y: PLY[2], z: 2 }); }
     }
     if (has('onto', 'roles')) put('onto', { z: 2 });
-    if (id === 'layers') { put('onto', { s: 0.6, z: 2 }); ['layerP', 'layerA', 'layerD', 'layerL'].forEach(function (k) { put(k, { z: 2 }); }); }
+    if (id === 'layers') {
+      st.inf.o = 0.22; // the sign stays as a backdrop, lighter than the drawing in front of it
+      put('onto', { x: GO[0], y: GO[1], s: OS, z: 2 });
+      ['layerP', 'layerA', 'layerD', 'layerL', 'acft', 'chain'].forEach(function (k) { put(k, { z: 2 }); });
+      put('acftW', { a: 1, z: 1.8 }); put('chainW', { a: 1, z: 2 }); put('thread', { a: 1, z: 3.4 });
+    }
     if (id === 'roles') { put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks'); }
     return { parts: st, cam: CAMS[id], dur: zoomOut || zoomIn ? 2400 : 0, late: zoomOut || zoomIn };
   }
@@ -466,11 +523,20 @@
     { k: 'o.wo', at: [696, 556], d: [10, -46], cls: 'name', noline: true }, { k: 'o.nc', at: [752, 618], d: [40, 0], cls: 'name', noline: true },
     { k: 'o.supplier', at: [604, 688], d: [0, 46], cls: 'name', noline: true }, { k: 'o.po', at: [690, 674], d: [40, 14], cls: 'name', noline: true }
   ];
+  var appT = LA[0][1] - 14 * LF, datB = LD[0][1] + 14 * LF, chB = CHY + CHH;
   L.layers = [
-    { k: 'o.onto', at: [600, 540], d: [0, -50], cls: 'zone accent', noline: true },
-    { k: 'o.proc', at: [415, 533], d: [0, -44], cls: 'zone', noline: true }, { k: 'o.apps', at: [795, 538], d: [0, -44], cls: 'zone', noline: true }, { k: 'o.data', at: [795, 664], d: [0, 84], cls: 'zone', noline: true },
-    { k: 'o.plm', at: [745, 555], cls: 'tag' }, { k: 'o.erp', at: [795, 555], cls: 'tag' }, { k: 'o.mes', at: [845, 555], cls: 'tag' },
-    { k: 'o.ebom', at: [745, 664], d: [0, 30], cls: 'tag' }, { k: 'o.mbom', at: [795, 664], d: [0, 30], cls: 'tag' }, { k: 'o.orders', at: [845, 664], d: [0, 30], cls: 'tag' }
+    { k: 'o.onto', at: [GO[0] + 70, 470], cls: 'zone accent', noline: true },
+    { k: 'o.proc', at: [LP[0][0], LP[0][1] - 15 * LF], d: [0, -36], cls: 'zone', noline: true }, { k: 'o.apps', at: [LA[1][0], appT], d: [0, -72], cls: 'zone', noline: true }, { k: 'o.data', at: [LD[1][0], datB], d: [0, 64], cls: 'zone', noline: true },
+    { k: 'o.plm', at: [LA[0][0], LA[0][1] + 3 * LF], cls: 'tag' }, { k: 'o.erp', at: [LA[1][0], LA[1][1] + 3 * LF], cls: 'tag' }, { k: 'o.mes', at: [LA[2][0], LA[2][1] + 3 * LF], cls: 'tag' },
+    { k: 'o.ebom', at: [LD[0][0], datB], d: [0, 24], cls: 'tag' }, { k: 'o.mbom', at: [LD[1][0], datB], d: [0, 24], cls: 'tag' }, { k: 'o.orders', at: [LD[2][0], datB], d: [0, 24], cls: 'tag' },
+    // the product and its red thread
+    { k: 'o.wing', at: acP([143, -527]), d: [34, 8], cls: 'name accent', noline: true },
+    { k: 'o.th1', at: [LA[0][0], appT], d: [0, -22], cls: 'thr' }, { k: 'o.th2', at: [LA[1][0], appT], d: [0, -22], cls: 'thr' }, { k: 'o.th3', at: [LA[2][0], appT], d: [0, -22], cls: 'thr' },
+    // the chain
+    { k: 'o.sup', at: [CSUP[0], chB], d: [0, 26], cls: 'chain', noline: true },
+    { k: 'o.st1', sub: 'o.st1.s', at: [CH[0][0], chB], d: [0, 26], cls: 'chain', noline: true },
+    { k: 'o.st2', sub: 'o.st2.s', at: [CH[1][0], chB], d: [0, 26], cls: 'chain accent', noline: true },
+    { k: 'o.st3', at: [CH[2][0], chB], d: [0, 26], cls: 'chain', noline: true }
   ];
   L.roles = [
     { k: 'o.onto', at: [585, 600], d: [0, -150], cls: 'zone', noline: true },
