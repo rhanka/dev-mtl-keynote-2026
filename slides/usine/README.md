@@ -1,6 +1,6 @@
 # "The factory" — one dynamic 16:9 slide for the /dev/mtl 2026 keynote
 
-One self-contained file: `dist/usine.html` (scripts, styles, font and data inlined, under 1 MB, no network).
+One self-contained file: `dist/usine.html` (scripts, styles, font and data inlined, about 1 MB, no network).
 It opens by double-click (`file://`) and embeds in an `<iframe>`. It is exactly one slide: it enters at its
 first step, walks 15 steps, and tells its host when "next" is pressed past the last step or "prev" before the first.
 
@@ -32,10 +32,13 @@ in ink lines, that morphs through 2022 → late 2025 → late 2026 → 2027, wit
 | `A` | the abstract paragraph, keywords highlighted |
 | `L` | EN / FR |
 | `Esc` | close the panel |
+| click a station label (variant qa, 2026 and later) | the window of its talks of the day; a second click goes on to the detail panel |
+| `T` | replay the pass over the stations with talks, or stop it |
 | `P` or `?fps=1` | fps and renderer |
 
 URL options: `#view=svc27`, `#step=3`, `#view=seg&lang=fr`; `?renderer=2d` forces the non-WebGL renderer;
-`?motion=reduce` forces reduced motion (the OS setting is honored anyway).
+`?motion=reduce` forces reduced motion (the OS setting is honored anyway); `?talks=0` turns the self-running pass over the
+stations off, `?talks=loop` repeats it.
 
 View ids: `y22 y25 y26 y27 brk seg`, `small25 small26 small27`, `startup25 startup26 startup27`,
 `svc25 svc26 svc27`, `mfg25 mfg26 mfg27 mfg27b mfg27c`.
@@ -50,6 +53,7 @@ Host → slide (`iframe.contentWindow.postMessage(msg, '*')`):
 { slide: 'usine', type: 'enter', from: 'start' }    // reset to the first step ('end': last step), no animation
 { slide: 'usine', type: 'lang', lang: 'fr' }
 { slide: 'usine', type: 'pause' }                   // or 'resume'; 'state' asks for a state message
+{ slide: 'usine', type: 'station', id: 'cicd', view: 'y26' }   // variant qa: light a station and show its talks ('' = none)
 ```
 
 Slide → host (`window.parent`), every message carries `source: 'slide', slide: 'usine'`:
@@ -66,7 +70,8 @@ the camera pulls back, the drawing shrinks and fades to white; only the header s
 the next file is white under the same header. `prev` during the exit comes back to the last step.
 
 Inside the page: `window.UsineSlide` (`go(view)`, `next()`, `prev()`, `goYear(22|25|26|27)`, `goVision(id)`,
-`setLang()`, `openPanel()`, `pause()`, `resume()`, `state()`, `stats()`, `dispose()`).
+`setLang()`, `openPanel()`, `pause()`, `resume()`, `state()`, `stats()`, `dispose()`; in the variant also `station(id)`,
+`stations()`, `talks()`, `playStations()`).
 
 ## Rendering
 
@@ -90,8 +95,11 @@ src/scene.js     the drawings (parts) and where each one stands in each view
 src/engine.js    line renderer, tweening, camera, Canvas2D fallback
 src/main.js      stage, header, cards, labels, panel, keys, host API
 src/usine.css    header rules copied from slides/journee/src/shell/shell.css + this slide
-data/            copies: speakers-2026.json, daymap.source.json, keynote.json (talk -> concept links)
-assets/          dev/mtl logo, Inter Variable, three.module.min.js (copies of slides/journee/assets)
+data/            copies: speakers-2026.json, daymap.source.json, keynote.json (talk -> concept links);
+                 talks-y26.json: stations of the 2026 factory -> talks of the day (owner-validated, source of truth)
+assets/          dev/mtl logo, Inter Variable, three.module.min.js (copies of slides/journee/assets);
+                 faces/: 96 px copies of the mapped speakers' photos (ffmpeg -i ../journee/assets/faces/<slug>.jpg
+                 -vf scale=96:96:flags=lanczos -q:v 6 -map_metadata -1 assets/faces/<slug>.jpg)
 tools/build.mjs  node tools/build.mjs  -> dist/usine.html, dist/host-demo.html (fails on unknown concept,
                  concept without keyword, quote absent from the abstract, banned word, external reference)
 tools/shots.mjs  node tools/shots.mjs views|mid|sizes|iframe|leave|stress|fps  (drives a running Chrome over CDP;
@@ -125,6 +133,33 @@ the top of `qa.js`, with URL overrides for comparison: `manual` (`stations` | `b
 
 One-line option inside the variant, off: `shipNextToRamp` at the top of `src/variants/qa.js` (the shipping dock
 stands at the end of the CI/CD ramp). `?ship=1` turns it on for one page load, for comparison.
+
+### Stations and the talks of the day (variant only)
+
+`data/talks-y26.json` maps the stations of the late-2026 factory to the talks of the day (speaker slugs of dev-mtl.ca).
+The variant draws two more stations for it: "In production" (a console and three supervision screens after the end of the
+CI/CD ramp) and "Cyber" (a guard booth with a shield and a barrier across the entrance, beside the inputs pipe). The build
+inlines the talks (`USINE_DATA.stations`) and one 96 px photo per speaker (`USINE_DATA.faces`), and fails on an unknown
+speaker, on a missing photo or when two speakers of one row are not the same talk.
+
+A station with talks lights up (its strokes, its label and its leader in the accent ink) and a small window lists its
+talks: round photo, name, time, title as published, three rows at most. The window is placed by a search over the stage:
+never over the station or its label, then as little as possible over the cards, the headline and the other labels, as
+close to the label as that allows; an accent line ties it to the label. Three ways in:
+
+- the narration: the presenter's cues send `{ type: 'station', id, view }` at the sentence that names the station
+  (`presenter/script.json`, chapters usine/y26, startup26, svc26, seg); from the first message on a view the self-running
+  pass is off there;
+- a self-running pass otherwise: 1.3 s after the view is there (2.6 s after a transition), once through the stations in
+  the order of the work, 3.9 to 5.7 s each (by number of rows), then nothing moves; `T` replays it. Not with reduced motion
+  (a click and the narration still work, without fade), not while the slide is hidden or paused;
+- a click on the label: the window stays until the next click; a second click on the same label opens the detail panel.
+
+Where: the late-2026 factory (ten stations with talks: inputs, cyber, intent, harness, GraphRAG, agent evaluation, FinOps,
+govern, CI/CD, in production) and a later view only where the same station is named on the drawing: startups 2026 (harness,
+agent evaluation), services 2026 (human decision), two segments (harness). Nothing in 2022 and late 2025, nothing on the
+view of the break (A2UI, ui://), nothing for the MCP gateway, the non-human identities and the production loop (no talk
+mapped). The table is `USINE_STATIONS` at the end of `src/variants/qa.js`.
 
 `node tools/qa-shots.mjs` writes the before / after images in `avant-apres/` and checks every view, French first:
 label overlaps and crossing leaders at 1920 and 1280, random navigation.
