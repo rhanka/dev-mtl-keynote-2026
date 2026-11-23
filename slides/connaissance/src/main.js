@@ -91,7 +91,7 @@
         dot.setAttribute('r', '5'); var acc = /accent/.test(cls);
         line.setAttribute('class', 'kn-lead' + (acc ? ' is-accent' : '')); dot.setAttribute('class', 'kn-dot' + (acc ? ' is-accent' : ''));
         svg.appendChild(line); svg.appendChild(dot);
-        live.push({ l: l, n: n, line: line, dot: dot, w: 0, h: 0, free: /task|lane|tag|num|ev/.test(cls) });
+        live.push({ l: l, n: n, line: line, dot: dot, w: 0, h: 0, free: /task|lane|tag|num|ev|rob/.test(cls) });
       });
       labels.appendChild(layer);
       svg.classList.remove('is-on'); svg.classList.toggle('is-fast', !!fast); void svg.getBoundingClientRect(); svg.classList.add('is-on');

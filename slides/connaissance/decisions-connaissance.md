@@ -18,7 +18,7 @@ ci-dessous porte l'identifiant utilisé dans ce fichier (K1…K10). Changer une 
 | K5 | Le croisement | « Graphes de connaissance » | « Ontologie » |
 | K6 | Marque sur les tâches | « délégable à un agent » / « décision humaine » | « tâche d'agent » / « reste humain » |
 | K7 | Zones | « Zones de refactoring » (+ « progressif », numérotées 1-2-3) | « Zones candidates » |
-| K8 | Scénario A | « A · Même production, effectif ÷10 » + « hypothèse : la rentabilité d'abord » | « A · Réduire l'effectif » + « hypothèse de scénario, pas une prévision » |
+| K8 | Scénario A | « A · Même production, moins de postes » + « hypothèse : la rentabilité d'abord · cols blancs −50 %, cols bleus −30 % » (décision de l'orateur ; remplace l'ancien « ÷10 », retiré partout) | « A · Réduire l'effectif » + « hypothèse de scénario, pas une prévision » |
 | K8 | Scénario B | « B · Même effectif, plus d'avions » + « hypothèse : démultiplier la production » | « B · Garder les gens, démultiplier » + « hypothèse de scénario, pas une prévision » |
 | K10 | Rôle 1 | « Architecte d'entreprise · ontologie » | « Architecte ontologie » ; « Architecte de la connaissance » |
 | K10 | Rôle 2 | « Architecte d'entreprise · IA » | « Architecte IA » ; « Architecte de l'usine agentique » |
@@ -29,10 +29,13 @@ Choix de dessin déjà faits, à valider :
 - Toute la slide est une seule scène : le BPMN et les 3 000 processus sont DANS la boucle droite, l'ontologie
   DANS la boucle gauche, la frise 2026 au-dessus, les humains au-dessous. Revenir à l'infini = dézoomer.
 - Orange = l'humain qui décide (tâche « Décider », les deux architectes) et ce qui est à décider (zones, inertie).
-- Scénario A : 2 personnes restent sur 20 (un col blanc, un col bleu), les 18 autres postes sont dessinés en
-  pointillés avec le même soin, sans effet comique ; un agent (✦) à chaque poste. Scénario B : les 20 personnes
-  restent, chacune avec un agent, et la production double à l'écran (8 avions contre 4), puis triple avec les
-  robots (12). Ces nombres d'icônes ne sont pas des statistiques ; « ÷10 » est affiché comme hypothèse.
+- Deux étapes, montrées des deux côtés à la fois (pastille « Étape 1 / 2 », « Étape 2 / 2 »).
+  Étape 1 (`scen`) : un agent (✦) à chaque poste. A : 5 cols blancs sur 10 et 7 cols bleus sur 10 restent ; les
+  postes supprimés restent dessinés en pointillés clairs, avec le même soin, sans effet comique ; même production
+  (4 avions). B : les 20 personnes restent, production doublée à l'écran (8 avions).
+  Étape 2 (`robots`) : des robots pilotés par des IA dans LES DEUX scénarios, même dessin et même nombre (6) de
+  chaque côté. A : même production (4 avions), aucun poste supprimé de plus. B : 12 avions, tout le monde gardé.
+  Ces nombres d'icônes ne sont pas des statistiques ; les pourcentages sont affichés comme hypothèse.
 - Cols blancs : cravate. Cols bleus : casque, jean, clé dynamométrique en main.
 - BPMN fictif : « Traitement d'une non-conformité », 3 couloirs (Atelier, Qualité, Bureau d'études), 7 tâches,
   2 passerelles exclusives, événements de début et de fin. 5 tâches marquées délégables, 2 humaines.
@@ -81,7 +84,7 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 - Les chiffres boursiers du 3 févr. et du 8 avr. viennent de sources secondaires : ils ne sont que dans les
   panneaux, pas sur la scène.
 - Les dates Gemini 4 : annonce (30 sept., 28 oct.) et diffusion répertoriée par Epoch (13 oct., 10 nov.) diffèrent.
-- « 3 000 » et « ÷10 » : nombres de l'illustration, affichés comme tels. Confirmer qu'ils restent à l'écran.
+- « 3 000 », « −50 % » et « −30 % » : nombres de l'illustration, affichés comme hypothèse. « ÷10 » n'apparaît plus nulle part.
 - Les opinions (stabilisation vue des startups, inertie par désorganisation, refactoring de l'industrie du
   logiciel) portent la pastille « Lecture de l'orateur ».
 
@@ -96,8 +99,8 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 | 5 | `field` | 0:30 | On dézoome : 3 000 BPMN générés par l'IA, et à côté un graphe des relations entre processus et concepts. |
 | 6 | `zones` | 0:30 | Le graphe fait apparaître des zones de refactoring progressif. |
 | 7 | `people` | 0:20 | Sous les processus humains, on met les humains : cols blancs, cols bleus. |
-| 8 | `scen` | 0:50 | Deux scénarios. Soit on divise par dix l'effectif pour la rentabilité ; soit on garde l'effectif et on démultiplie la production d'avions. C'est inspirationnel : ce n'est le plan de personne. |
-| 9 | `robots` | 0:25 | Et à un moment on ajoute, en plus des IA, des robots pilotés par des IA pour faire les avions. |
+| 8 | `scen` | 0:50 | Étape 1, deux scénarios avec la même technologie. Soit on fait la même production avec moins de postes, pour la rentabilité (dans le dessin : la moitié des cols blancs, pas plus de 30 % des cols bleus) ; soit on garde tout le monde et on démultiplie la production d'avions. C'est inspirationnel : ce n'est le plan de personne. |
+| 9 | `robots` | 0:25 | Étape 2, dans les deux scénarios : on ajoute, en plus des IA, des robots pilotés par des IA. À gauche, même production avec les personnes qui restent ; à droite, encore plus d'avions avec tout le monde. |
 | 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, tronçon, pièce, ordre de fabrication…). |
 | 11 | `layers` | 0:30 | Elle relie les processus, les applications (PLM, ERP, MES) et les données. |
 | 12 | `roles` | 0:40 | Deux nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (les documents non structurés) et l'architecte d'entreprise IA (il conçoit l'usine agentique du refactoring infini). |
