@@ -264,9 +264,9 @@
  "y2026": 37116,
  "ach": {
   "immoSloc": 414675,
-  "dsComponents": 216,
-  "dsFrameworks": 5,
-  "dsThemes": 151
+  "dsComponents": 300,
+  "dsFrameworks": "Svelte, React, Vue, Angular",
+  "dsThemes": 150
  },
  "collectedAt": "2026-11-22"
 }

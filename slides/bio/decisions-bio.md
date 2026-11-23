@@ -19,17 +19,19 @@ autres slides : logo dev/mtl, « MY BIO », 1994 2002 2008 2016 2022 2025 2026, 
   (3 541) sur la caisse 2025. 2016 : le compte GitHub date du 5 décembre 2016 et n'a aucun commit public cette
   année-là : pas de rangée, la caisse 2016 reste. Puis 2026 mois par mois, chaque mois formant son propre groupe
   étiqueté avec sa valeur.
-- Échelle 2026 (tour et route) : chaque mois tient sur une seule rangée, avec son nom, son « +N » et sa valeur ; pour cela
-  les boîtes de 2026 sont orange et valent 1 000 commits (`commitsPerBox2026` dans `data/story.json`), dit dans la
-  légende (« = 1 000 commits en 2026 »). Le registre garde une seule échelle (500).
-- Échelle : une boîte = 500 commits, la dernière boîte d'une rangée est partielle (largeur proportionnelle), si bien
-  que chaque rangée a exactement la longueur de sa valeur ; la valeur est écrite au bout de la rangée (« mais
-  clairement pas 500 commits ! » : plus aucun arrondi à la boîte). Les paquets npm publiés dans le mois sont affichés
-  en nombre (« +58 »), jamais empilés avec les commits. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 : git,
-  dépôts publics, au 22 nov. 2026 · agents inclus »).
+- Échelle (tour et route), choix du propriétaire (« 200 ») : une seule unité partout, une boîte = 200 commits, années
+  et mois de 2026 confondus, rangées de 10 boîtes (`commitsPerBox` et `boxesPerRow` dans `data/story.json`). Une
+  année fait 1 à 2 rangées, 2026 monte à 23 rangées : le changement d'échelle se voit, la pile grandit et la vue
+  recule. Chaque année et chaque mois est un bloc de rangées pleines surmonté d'une dernière rangée exacte (dernière
+  boîte partielle) ; un crochet couvre toutes les rangées du bloc, avec l'année, ou le mois et son « +N » npm ; la
+  valeur est au bout de la dernière rangée du bloc. Une unité à 1 000 commits pour 2026 a été essayée puis retirée
+  (« tu as abandonné le côté stacking qui montrait bien le changement d'échelle »). Le registre garde sa propre
+  échelle unique (500, `ledgerCommitsPerBox`). Les paquets npm sont affichés en nombre (« +58 »), jamais empilés
+  avec les commits. Sources dites à l'écran (« avant 2026 : GitHub ; 2026 : git, dépôts publics, au 22 nov. 2026 ·
+  agents inclus »).
 - Publications open source : petites étiquettes jaunes pointues (forme différente des boîtes, aucun nombre), le nom
   seul, accrochées à la caisse de leur période : Transcriber (2002), matchID, HistoVec, Judilibre (2016), libs npm
-  (2025, apparaît en 2026). Légende : « ▭ = 500 commits · +N = paquets npm / mois · étiquette = open source ».
+  (2025, apparaît en 2026). Légende : « ▭ = 200 commits · +N = paquets npm / mois · étiquette = open source » (500 dans le registre).
 - Image finale : titre « How? A factory. / Humans decide. Agents build. » pour passer la main au slide usine.
 - Musique : partition originale générée en direct (WebAudio, 120 bpm), coupée par défaut, touche `M`.
 - Articles clés de l'époque : touche `K`, coupé par défaut, liens cliquables, liste issue de
@@ -123,7 +125,7 @@ sélecteur `1 2 3` ou touche `V` sur scène, message `anim` depuis le deck. Par 
 | Airbus | « Full time: agentic framework & factory, Airbus » | — | Mention seule, sans détail, comme confirmé. |
 | Étincelle | ampoule | cœur | `data/config.json` : `"spark": "heart"`. |
 | Réalisation immobilier | « Real-estate app · 415 kSLOC · 30 h billed » | « ≈ 500 kSLOC with docs » | Mesuré : 414 675 lignes de code, 492 069 avec la documentation Markdown. |
-| Design system | « 216 components · 5 frameworks, 151 themes » | « 300 components, 4 languages » | Mesuré, voir tableau des chiffres. |
+| Design system | « Design system · plus de 300 composants · Svelte, React, Vue, Angular » | ajouter « 150 thèmes » (compté, non affiché faute de place) | Recompté sur la branche publique `main`, voir tableau des chiffres. |
 
 ## 3. Frise des faits
 
@@ -168,7 +170,7 @@ Collecte du 22 novembre 2026, script `data/collect.mjs`, résultats bruts dans `
 | Paquets npm publiés | — | 102 | 99 sous `@sentropic/`, plus `mistral-ocr`, `graphifyy`, `faster-whisper-ts` ; 1 792 versions ; 37 des 102 (36 %) sont des thèmes du design system, dont 32 publiés en juin 2026 |
 | Téléchargements npm cumulés | — | 2 461 682 | robots, miroirs et CI inclus |
 | Application immobilière | 500 kSLOC, 30 h facturées | 414 675 lignes de code (492 069 avec Markdown) | `rhanka/radar-immobilier` ; « 30 h facturées » : déclaration du propriétaire, non vérifiable depuis le code |
-| Design system | 300 composants, 4 langages | 216 composants au catalogue, 5 frameworks, 151 thèmes | fichiers de composants : Svelte 246, Vue 246, Angular 231, React 217, Preact 216 ; ta bio dev/mtl dit « plus de 200 composants et 130 thèmes » |
+| Design system | plus de 300 composants (dataviz compris), 4 frameworks : Vue, Svelte, Angular, React | 319 noms de composants distincts, 4 frameworks, 150 thèmes | dépôt public `rhanka/sent-tech-design-system`, branche par défaut `main`, commit `794f0d5` du 22 nov. 2026, arbre GitHub lu en lecture seule (`gh api git/trees`, récursif, non tronqué). 319 : noms distincts dans `packages/components-*` et `packages/dataviz-*` (svelte, react, vue, angular, preact), compte fait par le coordinateur ; affiché « plus de 300 ». L'index `packages/component-index/generated/component-index.json` liste 218 entrées UI et 4 frameworks (svelte, react, vue, angular). Thèmes : 150 dossiers `packages/theme-*` contenant un `package.json` (le paquet agrégé `packages/themes` non compté). Les anciens chiffres (216 / 5 / 151) venaient d'un clone local du 16 août 2026 sur une branche de travail, sans les paquets dataviz |
 | Framework agentique | h2a | dépôt public `rhanka/h2a`, 572 846 lignes de code | — |
 | Lib de graphe (mémoire agentique, extraction) | engram | dépôt public `rhanka/engram` ; `@sentropic/graph` 237 457 téléchargements | — |
 
@@ -214,8 +216,8 @@ Méthode :
 4. Ton rôle exact sur Transcriber (ou TranscriberAG) et son histoire publique (libre depuis 1998, DGA et LDC) : l'étiquette de la pile dit seulement « Transcriber », sans nombre de commits ; le libellé de la saynète dit « Transcriber · open source ».
 5. Les années 2008 et 2016 comme années de bascule ; l'année de l'open data justice (afficher 2021 ou non).
 6. Graphie « Cédric L'Homme » et accord de Cédric pour apparaître en silhouette nommée.
-7. Chiffres affichés : 415 kSLOC et 216 composants / 5 frameworks / 151 thèmes (mesurés) plutôt que 500 kSLOC et
-   300 composants / 4 langages ; « 30 h billed » reste ta déclaration.
+7. Chiffres affichés : 415 kSLOC (mesuré) plutôt que 500 kSLOC ; « 30 h billed » reste ta déclaration. Design
+   system : réglé, « plus de 300 composants · Svelte, React, Vue, Angular » ; les 150 thèmes sont comptés mais non affichés.
 8. Les années 2024 et 2025 doivent l'essentiel de leurs commits au dépôt public `nc-dataiku` (1 113 puis 1 946) : à garder ou à écarter.
 9. Ampoule ou cœur.
 10. Couverture du livre : numérisation Internet Archive de l'édition 1994 (1291 × 1918 px, nette en plein
