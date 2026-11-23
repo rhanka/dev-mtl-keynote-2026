@@ -43,6 +43,7 @@
     var scenes = window.BioScenes.create({ T: T, fig: D.fig, story: D.story, cfg: D.cfg });
     var AN = function () { return scenes.anims[S.anim]; };
     if (!g.webgl) note.classList.add('is-on');
+    if (D.face) { var fim = new Image(); fim.onload = function () { g.setFace(fim); dirty = true; kick(); }; fim.src = D.face; }
     if (D.cover) { var im = new Image(); im.onload = function () { g.setImage(im); warm(); dirty = true; kick(); }; im.src = D.cover; }
     var holdLead = { tower: 0.5, walk: 1.4, ledger: 0.45 };
     // The walk: which periods are played, in which order (the host can replace it with a 'sequence' message).
