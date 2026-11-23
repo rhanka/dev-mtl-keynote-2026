@@ -83,7 +83,8 @@ tools/build.mjs        → node tools/build.mjs        tools/shots.mjs, iframe-c
 - **Figures**: `node data/collect.mjs` (SLOC, npm), `node data/collect.mjs contrib` (the commit series: GitHub
   contributions, public repositories, per month since 2017 → `data/raw/contrib.json`), then `node tools/build.mjs`.
   The slide shows every year 2017–2025 from `contrib.json` and 2026 by month from `data/raw/commits.json` (git);
-  the two sources are never summed. One box = `commitsPerBox` commits (`data/story.json`), the last box of a row is
+  the two sources are never summed. One box = `commitsPerBox` commits (`data/story.json`; `commitsPerBox2026` for the orange 2026 rows of the tower
+  and the road, so that each month is one row), the last box of a row is
   partial and the exact value is written beside it. `GOOD` in `tools/build.mjs` lists the years behind the phrase
   "about 3,000 commits a year" (`v25.code` in `data/terms.json`); their mean is shown next to it.
 - **Open-source publication tags** (name only, no count): the `pub.*` terms and `o.pubs` in `src/scenes.js`.

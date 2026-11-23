@@ -95,6 +95,7 @@
   "pub.judilibre": { "en": "Judilibre", "fr": "Judilibre" },
   "pub.npm": { "en": "npm libraries", "fr": "libs npm" },
   "row.2016": { "en": "AI lab", "fr": "Lab IA" },
+  "v26.legend.c26": { "en": "= {n} commits in 2026", "fr": "= {n} commits en 2026" },
   "v26.legend.p": { "en": "= npm packages / month", "fr": "= paquets npm / mois" },
   "v26.asof": { "en": "before 2026: GitHub; 2026: git, public repos, as of {d} · agents included", "fr": "avant 2026 : GitHub ; 2026 : git, dépôts publics, au {d} · agents inclus" },
   "v26.agents": { "en": "Commits under my name include those written by my agents.", "fr": "Les commits à mon nom incluent ceux écrits par mes agents." },

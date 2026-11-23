@@ -9,5 +9,6 @@
   ],
   "default": "tower",
   "commitsPerBox": 500,
+  "commitsPerBox2026": 1000,
   "ledgerCommitsPerBox": 500
 }
