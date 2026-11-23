@@ -166,6 +166,8 @@ CDP=... node tools/seq.mjs "deck=usine:y26" shots/t transition frames, in and ou
 CDP=... node tools/fly.mjs / try.mjs / speak.mjs    viewpoints, day parts, lip sync on a presenter track
 CDP=... node tools/focus.mjs shots/f [track.json]   guided camera: a presenter track fed as the presenter does, or the tour
 CDP=... node tools/tour.mjs shots/tour fr y26 svc27 every stop of the given views in pictures, panel open (fr | en)
+CDP=pipe node tools/tour.mjs ...                    no running Chrome, no debugging port: the tool starts its own headless
+                                                    Chrome with a GPU over a pipe and stops it (CHROME, CHROME_DIR)
 node tools/make-faces.mjs                           96 px copies of the speakers' photos for the panel (ffmpeg)
 CDP=... node tools/sheet.mjs out.jpg 4 a.jpg b.jpg  a contact sheet of pictures (laid out by the browser)
 node tools/focus-map.mjs [track.json ...]           which words select which stop; the zoom plan of a track

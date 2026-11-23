@@ -72,8 +72,10 @@ function focusPlan(track, stops, kws) {
   return out;
 }
 // ---- the panel
-// A thin frame beside the stop, a leader line anchored on it: the title, the description and the source of the
-// slide's own detail panel (LAYOUT.kw, extracted from the slide at build time), in the language of the deck.
+// A thin frame beside the stop, a leader line anchored on it: the title and the description of the slide's own
+// detail panel (LAYOUT.kw, extracted from the slide at build time), in the language of the deck, then the sessions
+// of the day that echo the keyword (LAYOUT.talks: photo, speakers, time, title as published; at most two).
+// The speaker's own abstract is not quoted on his own stage, and the origin line is kept for concepts of the day only.
 const FOCUS_CSS = `
 .cine-ar{position:absolute;inset:0;pointer-events:none;display:none}
 .cine-ar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -99,8 +101,16 @@ const FOCUS_CSS = `
 .cine-ar-zone{margin:0 0 .15em;color:rgba(214,241,255,.85);font-size:.74em;letter-spacing:.06em}
 .cine-ar-title{margin:0;font-size:1.5em;line-height:1.12;font-weight:680;letter-spacing:.005em}
 .cine-ar-def{margin:.5em 0 0;color:rgba(255,255,255,.93)}
-.cine-ar-quote{margin:.7em 0 0;padding:.45em .8em;border-left:3px solid #ff9d5c;background:rgba(255,157,92,.11);font-size:.94em}
-.cine-ar-quote cite{display:block;margin-top:.15em;color:rgba(255,255,255,.62);font-size:.78em;font-style:normal}
+.cine-ar-talks{margin:.85em 0 0;padding-top:.7em;border-top:1px solid rgba(190,236,255,.3)}
+.cine-ar-th{margin:0 0 .15em;color:#ff9d5c;font-size:.68em;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
+.cine-ar-talk{display:flex;align-items:center;gap:.75em;margin-top:.55em}
+.cine-ar-faces{display:flex;flex:none}
+.cine-ar-faces img{display:block;width:2.9em;height:2.9em;border-radius:50%;object-fit:cover;background:#1b2233;box-shadow:0 0 0 1.5px rgba(214,241,255,.85)}
+.cine-ar-faces img+img{margin-left:-.95em}
+.cine-ar-tx{min-width:0}
+.cine-ar-who{margin:0;font-size:.9em;font-weight:650;line-height:1.25}
+.cine-ar-who span{margin-left:.55em;color:rgba(214,241,255,.8);font-size:.88em;font-weight:500;letter-spacing:.04em;white-space:nowrap}
+.cine-ar-tt{margin:.12em 0 0;color:rgba(255,255,255,.88);font-size:.84em;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .cine-ar [hidden]{display:none}
 .cine-q-low .cine-ar-box,.cine-q-low .cine-label{backdrop-filter:none;-webkit-backdrop-filter:none}.cine-q-low .cine-ar-box{background:rgba(7,10,24,.84)}
 .cine-ar.is-still .cine-ar-box,.cine-ar.is-still .cine-ar-in{animation:none!important;clip-path:none;opacity:1}.cine-ar.is-still polyline,.cine-ar.is-still circle{transition:none}
@@ -111,15 +121,22 @@ function makeFocus(host, reduced) {
   const NS = 'http://www.w3.org/2000/svg', mk = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
   const el = mk('div', 'cine-ar' + (reduced ? ' is-still' : ''), host), svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'polyline'), ring = document.createElementNS(NS, 'circle'), dot = document.createElementNS(NS, 'circle');
   line.setAttribute('pathLength', '1'); ring.setAttribute('r', '7'); dot.setAttribute('r', '2.2'); dot.setAttribute('class', 'dot'); svg.appendChild(line); svg.appendChild(ring); svg.appendChild(dot); el.appendChild(svg); el.setAttribute('role', 'status');
-  const box = mk('div', 'cine-ar-box', el), inn = mk('div', 'cine-ar-in', box), eEye = mk('p', 'cine-ar-eye', inn), eZone = mk('p', 'cine-ar-zone', inn), eTitle = mk('h3', 'cine-ar-title', inn), eDef = mk('p', 'cine-ar-def', inn), eQuote = mk('blockquote', 'cine-ar-quote', inn), eQ = mk('span', '', eQuote), eCite = mk('cite', '', eQuote);
-  eQuote.lang = 'fr';
-  const F = { el: el, view: null, stops: [], lang: 'fr', cur: -1, src: null, since: 0, open: false, shown: -1, side: 1, bw: 0, bh: 0, closeT: 0,
+  const box = mk('div', 'cine-ar-box', el), inn = mk('div', 'cine-ar-in', box), eEye = mk('p', 'cine-ar-eye', inn), eZone = mk('p', 'cine-ar-zone', inn), eTitle = mk('h3', 'cine-ar-title', inn), eDef = mk('p', 'cine-ar-def', inn), eTalks = mk('div', 'cine-ar-talks', inn);
+  const F = { el: el, view: null, stops: [], lang: 'fr', cur: -1, src: null, since: 0, open: false, shown: -1, talks: [], side: 1, bw: 0, bh: 0, closeT: 0,
     plan: null, planFor: null, planView: null, tourI: -1, tourT: 0, quiet: 0, hands: 0, off: false, forced: false, arrived: false };
   const clean = (s) => String(s || '').replace(/^[①②③]\s*/, '');
   function fill(i) {
     const st = F.stops[i], kw = st.kw ? LAYOUT.kw[st.kw] : null, L = F.lang, label = clean(st.label[L] || st.label.fr), title = kw ? clean(kw.title[L] || kw.title.fr) : label;
-    const day = kw && /^Concept/.test(kw.eyebrow.fr || ''); eEye.textContent = day ? kw.eyebrow[L] || kw.eyebrow.fr : ''; eEye.hidden = !day; // the speaker's own abstract is not cited on his own stage eZone.textContent = label; eZone.hidden = !kw || label === title; eTitle.textContent = title;
-    eDef.textContent = kw ? kw.def[L] || kw.def.fr : ''; eDef.hidden = !kw; eQ.textContent = kw && kw.quote ? '« ' + kw.quote + ' »' : ''; eCite.textContent = LAYOUT.cite || ''; eQuote.hidden = true; // the only quotes are the speaker's own abstract (LAYOUT.cite): no interest on his own stage
+    const day = kw && /^Concept/.test(kw.eyebrow.fr || ''); eEye.textContent = day ? kw.eyebrow[L] || kw.eyebrow.fr : ''; eEye.hidden = !day;
+    eZone.textContent = label; eZone.hidden = !kw || label === title; eTitle.textContent = title;
+    eDef.textContent = kw ? kw.def[L] || kw.def.fr : ''; eDef.hidden = !kw;
+    const talks = kw && kw.talks ? kw.talks.map((id) => LAYOUT.talks[id]).filter(Boolean) : []; eTalks.textContent = ''; eTalks.hidden = !talks.length; F.talks = talks.map((t) => t.who.map((w) => w.name).join(' & '));
+    if (talks.length) mk('p', 'cine-ar-th', eTalks).textContent = LAYOUT.talksLabel[L] || LAYOUT.talksLabel.fr;
+    talks.forEach(function (t) {
+      const row = mk('div', 'cine-ar-talk', eTalks), faces = mk('span', 'cine-ar-faces', row), tx = mk('div', 'cine-ar-tx', row), who = mk('p', 'cine-ar-who', tx);
+      t.who.forEach(function (w) { const im = mk('img', '', faces); im.alt = ''; im.width = im.height = 96; im.src = LAYOUT.faces[w.face]; });
+      who.textContent = t.who.map((w) => w.name).join(' & '); mk('span', '', who).textContent = t.time; mk('p', 'cine-ar-tt', tx).textContent = t.title;
+    });
     F.shown = i; F.bw = 0;
   }
   function fold() { if (!F.open) return; F.open = false; el.classList.remove('is-open'); if (reduced) { el.style.display = 'none'; return; } el.classList.add('is-closing'); clearTimeout(F.closeT); F.closeT = setTimeout(function () { el.classList.remove('is-closing'); if (!F.open) el.style.display = 'none'; }, 230); }
@@ -154,14 +171,14 @@ function makeFocus(host, reduced) {
     if (!F.open && vis && (reduced || (F.since > 0.55 && (F.arrived || F.since > 1.5)))) unfold(F.cur, x < W * 0.56 ? 1 : -1);
     if (!F.open) return; if (!vis) { fold(); F.since = 0.3; return; }
     if (!F.bw) { F.bw = box.offsetWidth; F.bh = box.offsetHeight; }
-    const gap = Math.max(46, W * 0.05), m = 14, bx = clamp(F.side > 0 ? x + gap : x - gap - F.bw, m, Math.max(m, W - m - F.bw)), by = clamp(y - F.bh * 0.3 - H * 0.07, m, Math.max(m, H - m - F.bh));
+    const gap = Math.max(46, W * 0.05), m = 14, bx = clamp(F.side > 0 ? x + gap : x - gap - F.bw, m, Math.max(m, W - m - F.bw)), by = clamp(y - F.bh * 0.42 - H * 0.07, m, Math.max(m, H - Math.max(m, H * 0.066) - F.bh));   // clear of the caption at the bottom of the window
     const ex = F.side > 0 ? bx : bx + F.bw, ey = by + Math.min(26, F.bh / 2), kx = ex - F.side * Math.min(26, Math.abs(ex - x) * 0.4);
     box.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px)';
     line.setAttribute('points', x.toFixed(1) + ',' + y.toFixed(1) + ' ' + kx.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1));
     ring.setAttribute('cx', x.toFixed(1)); ring.setAttribute('cy', y.toFixed(1)); dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
   };
   F.reset = function () { F.cur = -1; F.src = null; F.tourI = -1; F.quiet = 0; F.hands = 0; F.forced = false; fold(); };
-  F.info = function () { const st = F.cur >= 0 ? F.stops[F.cur] : null; return { stop: st ? st.id : null, part: st ? st.part : null, src: F.src, panel: F.open, title: F.open ? eTitle.textContent : null, text: F.open ? eDef.textContent : null, side: F.side, stops: F.stops.length, plan: F.plan ? F.plan.length : 0, tourOff: F.off }; };
+  F.info = function () { const st = F.cur >= 0 ? F.stops[F.cur] : null; return { stop: st ? st.id : null, part: st ? st.part : null, src: F.src, panel: F.open, title: F.open ? eTitle.textContent : null, text: F.open ? eDef.textContent : null, talks: F.open ? F.talks : [], side: F.side, stops: F.stops.length, plan: F.plan ? F.plan.length : 0, tourOff: F.off }; };
   F.dispose = function () { clearTimeout(F.closeT); el.remove(); };
   return F;
 }
