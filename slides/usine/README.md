@@ -113,8 +113,18 @@ graph on the wall thinner and lighter, labels re-placed so that no leader crosse
 semantic graph and the assembly sheet, and French as the starting language (the URL `#lang=en` or the host's
 `lang` message still switch).
 
+In the variant the harness is no longer a rail: it is the same open instruction manual (same ribbon) on a stand
+beside each agent, with the master copy and a pen on the design table (from late 2025; none in 2022). GraphRAG is no
+longer a drawing on the wall: it is a glass plate floating above the factory, with the outline of the floor, in which
+every station is a node at its own place (square = human, circle = agent, diamond = gate, double circle = system;
+plain edge = flow, dashed = context, feedback or escalation; the loop of the graph is the loop of the belt). One dashed
+link at a time runs from a station to its node; with reduced motion one fixed link is drawn (design table). The plate
+follows the factory in 2027; the two-segment view keeps the manuals and has no graph. Two more one-line settings at
+the top of `qa.js`, with URL overrides for comparison: `manual` (`stations` | `big`, `?manual=big`) and `graph`
+(`plate` | `wall` | `floor`, `?graph=wall`, `?graph=floor`).
+
 One-line option inside the variant, off: `shipNextToRamp` at the top of `src/variants/qa.js` (the shipping dock
 stands at the end of the CI/CD ramp). `?ship=1` turns it on for one page load, for comparison.
 
 `node tools/qa-shots.mjs` writes the before / after images in `avant-apres/` and checks every view, French first:
-label overlaps, crossing leaders, random navigation.
+label overlaps and crossing leaders at 1920 and 1280, random navigation.
