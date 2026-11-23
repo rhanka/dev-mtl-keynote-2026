@@ -1,0 +1,87 @@
+{
+ "status": "draft",
+ "budgetSec": 1800,
+ "qaSec": 600,
+ "wpm": {
+  "fr": 130,
+  "en": 140
+ },
+ "chapters": 52,
+ "full": {
+  "fr": {
+   "sec": 982,
+   "words": 2896
+  },
+  "en": {
+   "sec": 1154,
+   "words": 2800
+  }
+ },
+ "short": {
+  "fr": {
+   "sec": 866,
+   "words": 2563
+  },
+  "en": {
+   "sec": 1015,
+   "words": 2479
+  }
+ },
+ "perSlide": {
+  "ouverture": {
+   "chapters": 3,
+   "fr": 21,
+   "en": 22
+  },
+  "bio": {
+   "chapters": 7,
+   "fr": 88,
+   "en": 97
+  },
+  "usine": {
+   "chapters": 15,
+   "fr": 293,
+   "en": 319
+  },
+  "connaissance": {
+   "chapters": 13,
+   "fr": 244,
+   "en": 313
+  },
+  "decision": {
+   "chapters": 4,
+   "fr": 138,
+   "en": 168
+  },
+  "delegation": {
+   "chapters": 5,
+   "fr": 111,
+   "en": 133
+  },
+  "journee": {
+   "chapters": 5,
+   "fr": 82,
+   "en": 97
+  }
+ },
+ "cut": [
+  "usine/small26",
+  "usine/startup26",
+  "usine/mfg27b",
+  "usine/mfg27c",
+  "usine/small27",
+  "connaissance/bpmn",
+  "connaissance/field",
+  "connaissance/people",
+  "connaissance/onto",
+  "delegation/dry",
+  "journee/concepts"
+ ],
+ "overflow": [],
+ "pace": {
+  "note": "French narration at the two ends of the natural range, pauses and slide transitions included",
+  "fr130": 982,
+  "fr140": 982
+ },
+ "shortDeckHash": "#deck=ouverture%3Aconf%2Ctitre%2Cqui%3Bbio%3A1994%2C2002%2C2008%2C2016%2C2022%2C2025%2C2026%3Busine%3Ay22%2Cy25%2Cy26%2C-small26%2C-startup26%2Csvc26%2Csvc27%2Cmfg26%2Cmfg27%2C-mfg27b%2C-mfg27c%2Cy27%2C-small27%2Cbrk%2Cseg%2C-small25%2C-startup25%2C-startup27%2C-svc25%2C-mfg25%3Bconnaissance%3Ainf%2Cy26%2C-bpmn%2Cbpmn2%2C-field%2Czones%2C-people%2Cscen%2Crobots%2C-onto%2Clayers%2Croles%2Cfin%3Bdecision%3Ablind%2Cdecide%2Cspec%2Cbuild%2C-arch%3Bdelegation%3Agraph%2Ctwo%2Cmanage%2C-dry%2Corg%2C-frame%3Bjournee%3Atimeline%2C-concepts%2Cgraph%2Ctalks%2Cagenda%2C-founding%2C-studies%2C-people%2C-bios%2C-linkedin%2C-companies"
+}

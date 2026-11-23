@@ -1,0 +1,178 @@
+WEBVTT
+
+NOTE usine/y26
+
+1
+00:00:00.040 --> 00:00:03.272 line:88% align:center
+Et maintenant, 2026. On
+va passer un peu de temps
+
+2
+00:00:03.272 --> 00:00:05.910 line:88% align:center
+ici, parce que c'est là que nous sommes.
+
+3
+00:00:06.040 --> 00:00:09.366 line:88% align:center
+Le principe tient en une phrase
+: l'humain fixe l'intention
+
+4
+00:00:09.366 --> 00:00:11.790 line:88% align:center
+et gouverne, les agents
+tiennent la boucle.
+
+5
+00:00:12.160 --> 00:00:15.920 line:88% align:center
+Regardez à gauche : ce qui entre,
+ce sont des intentions, des specs.
+
+6
+00:00:16.000 --> 00:00:18.090 line:88% align:center
+Au centre, la boucle de production :
+
+7
+00:00:18.090 --> 00:00:19.774 line:88% align:center
+des agents écrivent, testent,
+
+8
+00:00:19.774 --> 00:00:21.110 line:88% align:center
+relisent, recommencent.
+
+9
+00:00:21.200 --> 00:00:23.630 line:88% align:center
+Qu'est-ce qui les tient
+sur la ligne ? Le harnais.
+
+10
+00:00:23.800 --> 00:00:27.190 line:88% align:center
+Le harnais, pour moi, c'est le
+manuel d'assemblage de l'usine.
+
+11
+00:00:27.400 --> 00:00:30.167 line:88% align:center
+Pour chaque agent : ses
+outils, ses permissions,
+
+12
+00:00:30.167 --> 00:00:33.510 line:88% align:center
+ses étapes, son budget, et le
+moment où il doit s'arrêter.
+
+13
+00:00:33.800 --> 00:00:37.350 line:88% align:center
+Et autour, tout ce dont on ne
+parlait pas il y a deux ans.
+
+14
+00:00:37.480 --> 00:00:41.870 line:88% align:center
+Une gateway MCP : une porte contrôlée
+entre les agents et leurs outils.
+
+15
+00:00:42.080 --> 00:00:46.950 line:88% align:center
+Des identités non humaines : un badge
+par agent, qu'on peut lui retirer.
+
+16
+00:00:47.080 --> 00:00:50.550 line:88% align:center
+Du GraphRAG : la mémoire de
+l'usine, affichée au mur.
+
+17
+00:00:50.640 --> 00:00:53.680 line:88% align:center
+De l'évaluation d'agents : un
+portique de test sur la ligne,
+
+18
+00:00:53.680 --> 00:00:56.670 line:88% align:center
+parce qu'un agent qui a l'air
+de marcher, ça ne suffit pas.
+
+19
+00:00:56.840 --> 00:01:00.280 line:88% align:center
+Et du FinOps, parce que le token
+est devenu une matière première.
+
+20
+00:01:00.360 --> 00:01:03.880 line:88% align:center
+Aucun de ces chantiers ne relève
+de la filière IA historique.
+
+21
+00:01:03.960 --> 00:01:06.936 line:88% align:center
+Ils relèvent de ceux qui
+savent concevoir des systèmes
+
+22
+00:01:06.936 --> 00:01:07.983 line:88% align:center
+et raisonner sur le
+
+23
+00:01:07.983 --> 00:01:09.030 line:88% align:center
+risque. Vous, donc.
+
+24
+00:01:09.560 --> 00:01:14.590 line:88% align:center
+Et là, en orange : c'est le seul accent de
+tout le dessin, et ce n'est pas un hasard.
+
+25
+00:01:15.040 --> 00:01:19.270 line:88% align:center
+L'humain ne relit plus tout.
+Il décide là où ça compte.
+
+26
+00:01:19.520 --> 00:01:22.550 line:88% align:center
+Je sais, le mot usine peut
+faire grincer des dents.
+
+27
+00:01:22.760 --> 00:01:25.585 line:88% align:center
+Je le prends au sens de
+Toyota : quand ça ne va
+
+28
+00:01:25.585 --> 00:01:28.230 line:88% align:center
+pas, la ligne s'arrête
+et appelle un humain.
+
+29
+00:01:28.600 --> 00:01:31.341 line:88% align:center
+Selon GitHub, en septembre,
+les agents ouvraient
+
+30
+00:01:31.341 --> 00:01:33.910 line:88% align:center
+plus de quarante pour
+cent des pull requests.
+
+31
+00:01:34.160 --> 00:01:37.283 line:88% align:center
+Et selon Gartner, soixante et
+onze pour cent des organisations
+
+32
+00:01:37.283 --> 00:01:39.500 line:88% align:center
+veulent déployer de
+l'agentique d'ici un an.
+
+33
+00:01:39.580 --> 00:01:44.000 line:88% align:center
+Vingt et un pour cent ont
+une gouvernance en place.
+
+34
+00:01:44.080 --> 00:01:45.160 line:88% align:center
+Cinquante points d'écart.
+C'est notre sujet.
+
+35
+00:01:45.240 --> 00:01:48.050 line:88% align:center
+Maintenant, cette usine
+ne se ressemble pas d'une
+
+36
+00:01:48.050 --> 00:01:50.630 line:88% align:center
+entreprise à l'autre.
+Quatre visites rapides.
+
