@@ -2,7 +2,7 @@
 // For each chapter: generate (Voxtral TTS), transcribe (Voxtral STT), count hesitations and compare the words to the script;
 // retry up to --tries times and keep the best candidate. Then (--timbre) compare every chapter to the median voice and redo the outliers.
 // node presenter/voice/clone-v2.mjs --out <dir> (--ref <wav> | --voice-id <id>) [--lang fr|en] [--mode chapter|sentence] [--tag "[emotion=confident]"]
-//        [--only id,id] [--tries 3] [--raw] [--timbre] [--jobs 3] [--max-chars 450] [--redo]
+//        [--only id,id] [--tries 3] [--raw] [--timbre] [--jobs 3] [--max-chars 450] [--redo] [--takes <narration-takes.json>]
 // --max-chars: a long chapter is sent as several requests cut at sentence ends (long requests sometimes garble their last words).
 // --redo: add --tries new candidates to the chapters of --only, then pick again among all candidates.
 // Output: <dir>/<file>.syn.t0.wav (normalized to -18 LUFS by a plain gain), <dir>/cand/ (all candidates + transcripts), <dir>/report.json
@@ -16,7 +16,8 @@ const lang = arg('lang', 'fr'), speakText = speakFor(lang), frNumber = numberFor
 const only = arg('only') ? String(arg('only')).split(',') : null, raw = !!arg('raw'), maxChars = +arg('max-chars', 0), redo = !!arg('redo'), PAUSE = 0.4, TARGET = -18;
 if (!arg('out') || (!ref && !voiceId)) { console.error('usage: clone-v2.mjs --out <dir> (--ref <wav> | --voice-id <id>) [--mode chapter|sentence] [--tag ..] [--only ..] [--tries 3] [--timbre]'); process.exit(2); }
 const cand = path.join(out, 'cand'); fs.mkdirSync(cand, { recursive: true, mode: 0o700 });
-const takes = JSON.parse(fs.readFileSync(path.join(P, 'dist/narration-takes.json'), 'utf8')).takes.filter((t) => !only || only.includes(t.id));
+// --takes: the narration-takes.json of a fresh presenter build (default presenter/dist/, which lags behind script.json until it is rebuilt)
+const allTakes = JSON.parse(fs.readFileSync(path.resolve(arg('takes', path.join(P, 'dist/narration-takes.json'))), 'utf8')).takes, takes = allTakes.filter((t) => !only || only.includes(t.id));
 const repFile = path.join(out, 'report.json'), report = fs.existsSync(repFile) ? JSON.parse(fs.readFileSync(repFile, 'utf8')) : { chapters: {} };
 const prep = (s) => tag + (raw ? s : speakText(s));
 const words = (s) => norm(s.replace(/\d+/g, (d) => (d.length < 7 ? frNumber(+d) : d))).split(' ').filter(Boolean);
@@ -59,13 +60,13 @@ await pool(takes, chapter);
 if (arg('timbre')) { // voice consistency: mean cepstrum and median pitch of each chapter against the median of all chapters
   const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
   for (let pass = 0; pass < 2; pass++) {
-    const picks = takes.map((t) => ({ t, r: report.chapters[t.id], c: report.chapters[t.id].cands.find((c) => c.k === report.chapters[t.id].pick) }));
+    const picks = allTakes.filter((t) => report.chapters[t.id] && report.chapters[t.id].cands.length).map((t) => ({ t, r: report.chapters[t.id], c: report.chapters[t.id].cands.find((c) => c.k === report.chapters[t.id].pick) }));   // median of the whole set, also when only some chapters are redone
     const med = picks[0].c.mfcc.map((_, i) => median(picks.map((p) => p.c.mfcc[i]))), f0 = median(picks.map((p) => p.c.f0Median));
     const d = (c) => ({ timbre: +dist(c.mfcc, med).toFixed(2), pitchSt: +(12 * Math.log2(c.f0Median / f0)).toFixed(2) });
     for (const p of picks) Object.assign(p.r, d(p.c));
     const ds = picks.map((p) => p.r.timbre), m = median(ds), mad = median(ds.map((v) => Math.abs(v - m))) || 1, lim = m + 3.5 * mad;
     report.timbre = { median: +m.toFixed(2), mad: +mad.toFixed(2), limit: +lim.toFixed(2), f0Median: f0 };
-    const bad = picks.filter((p) => p.r.timbre > lim || Math.abs(p.r.pitchSt) > 2); console.log('timbre pass', pass, 'median', m.toFixed(2), 'limit', lim.toFixed(2), 'outliers', bad.map((p) => p.t.id + ' ' + p.r.timbre + '/' + p.r.pitchSt + 'st').join(', ') || 'none');
+    const bad = picks.filter((p) => (!only || only.includes(p.t.id)) && (p.r.timbre > lim || Math.abs(p.r.pitchSt) > 2)); console.log('timbre pass', pass, 'median', m.toFixed(2), 'limit', lim.toFixed(2), 'outliers', bad.map((p) => p.t.id + ' ' + p.r.timbre + '/' + p.r.pitchSt + 'st').join(', ') || 'none');
     if (!bad.length || pass) { save(); break; }
     await pool(bad, async ({ t, r }) => { r.timbreRedo = true; const fits = (c) => { const x = d(c); return x.timbre <= lim && Math.abs(x.pitchSt) <= 2; }, low = Math.min(...r.cands.map((c) => rank(t, c)));
       // an existing candidate that fits the median voice and is about as clean is taken first; new requests only when there is none
