@@ -938,19 +938,20 @@
    },
    "status": "draft",
    "fr": [
-    "Et c'est elle qui relie trois couches que l'on gère séparément.",
-    "Les processus. Les applications : le PLM, l'ERP, le MES. Les données.",
+    "Et c'est elle qui relie le produit, les processus, les applications et les données.",
+    "Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES.",
     "Quand l'ontologie tient, un agent sait de quoi on parle.",
     "C'est moins spectaculaire qu'un nouveau modèle.",
     "C'est ce qui fait qu'il sert à quelque chose."
    ],
    "en": [
-    "And it is what ties together three layers that we manage separately.",
-    "Processes. Applications: PLM, ERP, MES. Data.",
+    "And it is what ties together the product, the processes, the applications, the data.",
+    "Take a wing: an item in the PLM, a purchase order in the ERP, a work order in the MES.",
     "When the ontology holds, an agent knows what we are talking about.",
     "It is less spectacular than a new model.",
     "It is what makes the model useful."
-   ]
+   ],
+   "check": "Follows decisions-connaissance.md, step 11. On the drawing (scene.js, view layers): an aircraft in plan view with its wing in orange, one orange thread from the wing to one concept of the ontology (sub-assembly), then to the PLM (eBOM item), the ERP (purchase order), the MES (work order) and down to the final assembly block of a three-block chain (pre-assembly, final assembly, tests and delivery). To confirm: the wing is joined on the final assembly line; this is deduced from two public sources (the pre-assembly area prepares fuselage sections; the major components come together on the final line), no source says it in so many words. Generic aircraft: no programme, manufacturer or supplier is named."
   },
   {
    "id": "connaissance/roles",
