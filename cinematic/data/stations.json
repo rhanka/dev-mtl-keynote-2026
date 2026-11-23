@@ -1,0 +1,29 @@
+{
+  "note": "Hand-written (not generated): what the 3D mode adds to the factory slide for the stations of slides/usine/data/talks-y26.json, and the rules for the sessions of the day shown in the panels of the other views. Read by tools/extract-layout.mjs. map: station id -> label key of the slide, where they differ. cards: the line of a station that has no keyword in the slide (the slide shows its sessions only), the extra words by which the narration names it, and (at) where the panel's leader lands on the part when the label's own point would put the panel over the station.",
+  "map": { "inputs": "l.inputs", "cicd": "l.deploy", "prod": "l.prod", "cyber": "l.cyber" },
+  "cards": {
+    "inputs": {
+      "def": { "fr": "Ce qui entre dans l'usine : le besoin, écrit avant le code. Une spec floue à l'entrée, et toute la ligne tourne à vide.", "en": "What enters the factory: the need, written before the code. A vague spec at the door, and the whole line runs empty." }
+    },
+    "cicd": {
+      "def": { "fr": "La rampe de sortie : chaque pièce est testée, assemblée et livrée sans main humaine. Les agents écrivent bien plus de tests : la charge de la CI explose.", "en": "The exit ramp: every piece is tested, assembled and shipped with no human hand. Agents write far more tests: the CI load explodes." },
+      "names": { "fr": ["CI/CD", "explosion des tests", "tests explosent", "intégration continue"], "en": ["CI/CD", "explosion of tests", "tests explode", "continuous integration"] }
+    },
+    "prod": {
+      "at": [4.4, 7.3, 0.2],
+      "def": { "fr": "Là où le logiciel tourne pour de vrai : écrans de supervision, alertes, correctifs. Les vulnérabilités à corriger y arrivent en continu.", "en": "Where the software runs for real: supervision screens, alerts, patches. Vulnerabilities to fix keep arriving." },
+      "names": { "fr": ["systèmes en production", "système en production", "mise en production", "au bout, la production", "vulnérabilités", "supervision", "explosion des vulnérabilités"], "en": ["systems in production", "running in production", "at the end, production", "vulnerabilities", "supervision", "explosion of vulnerabilities"] }
+    },
+    "cyber": {
+      "at": [16.8, 3.9, 2.2],
+      "def": { "fr": "Le poste de garde à l'entrée de l'usine : tout ce qui entre est contrôlé, paquets, clés et postes de développement compris.", "en": "The guard post at the factory entrance: everything that comes in is checked, packages, keys and developer laptops included." },
+      "names": { "fr": ["cybersécurité", "poste de garde", "entrée de l'usine", "sécurité"], "en": ["cybersecurity", "guard post", "factory entrance", "security"] }
+    }
+  },
+  "otherViews": {
+    "note": "Views other than y26: the automatic match (keyword -> concepts of the day -> sessions) is kept only where the session has a real relation to the station. A keyword that is a station of talks-y26.json takes the owner's list. never: speakers not shown in any panel. none: keywords that get no session. drop: sessions removed per keyword (daymap ids).",
+    "never": ["margaret-gu"],
+    "none": ["a2ui", "ui", "nhi", "legacy", "lowcode", "d3", "arvr"],
+    "drop": { "value": ["castiel"], "shadow": ["madabadi"], "platform": ["gu"] }
+  }
+}
