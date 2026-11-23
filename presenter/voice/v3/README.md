@@ -56,3 +56,8 @@ script, timbre distance 6.4 / 7.6 / 11.2 / 13.2 (limit 15.0). Set totals after t
 934 s (186 wpm), pitch range 7.8 st. `measures.json` holds the current values; the table above is the state before.
 bio/2026 regenerated the same day after a second text change (script commit 8363c05): no hesitation event (7 candidates),
 timbre distance 7.5; English: no hesitation event, timbre distance 15.1 (limit 17).
+bio/2025 regenerated the same day after a text change (sentence 3: "Mon unité de mesure : une année de production avant
+l'IA." / "My unit of measure: one year of output before AI."): French, no hesitation event (14 candidates), timbre distance
+8.6 (limit 15.0); English, no hesitation event (6 candidates), timbre distance 18.6 for a limit of 18.4: the closest clean
+candidate, at the upper edge of the set, to be checked by ear. A first wording ("Mon rythme avant l'IA, c'est mon unité :
+une année de production.") was dropped: 11 French candidates of 11 had a hesitation.
