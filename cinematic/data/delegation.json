@@ -1,32 +1,377 @@
 {
-  "_about": "Hand-written. The 3D scene of the view `dry` of slides/delegation (tab « Swarm »): where its parts stand, its labels and its guided stops. Every text is a key of slides/delegation/data/terms.json (terms.<key>, or one sentence of about.<view>), read at build time by tools/extract-delegation.mjs; `words` are the extra words by which the narration names a stop. Positions are scene units (1 unit is about 0.24 m), camera positions are world points.",
+  "_about": "Hand-written. The 3D scenes under the open shed for slides/delegation (`manage`, `dry`) and slides/decision (`blind`, `decide`, `count`, `build`). Where parts stand, labels and guided stops. Every text is a key of the slide's own terms (slides/delegation/data/terms.json, or `terms` for another file), read at build time by tools/extract-delegation.mjs; `words` are the extra words by which the narration names a stop. Positions are scene units (1 unit is about 0.24 m), camera positions are world points. `dive`: transitions between the 2D LED wall and the 3D scene without a dip to black (src/80-main.js).",
   "slide": "delegation",
   "view": "dry",
-  "stand": { "avatar": [-51.4, 10.1], "yaw": 2.21, "aperture": 0.3, "heading": 140, "pitch": 8, "dist": 30, "shoulder": 8, "lift": 8, "fov": 46, "day": "blue" },
-  "cam": { "t": [6, 5, -4], "az": 17, "el": 31, "span": 128, "fov": 14 },
+  "shell": "S:dry",
+  "dive": true,
+  "stand": {
+    "avatar": [-51.4, 10.1],
+    "yaw": 2.21,
+    "aperture": 0.3,
+    "heading": 140,
+    "pitch": 8,
+    "dist": 30,
+    "shoulder": 8,
+    "lift": 8,
+    "fov": 46,
+    "day": "blue",
+    "wide": true
+  },
+  "cam": {
+    "t": [6, 5, -4],
+    "az": 17,
+    "el": 31,
+    "span": 128,
+    "fov": 14
+  },
   "parts": {
     "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
     "dgline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
     "dgboard": { "p": [12, 0, -21.5], "r": -0.3, "s": 1, "a": 0 },
     "dgcond": { "p": [-38, 0, -6], "r": 1.5708, "s": 1, "a": 0 },
-    "dgdesk": { "p": [-45, 0, 11], "r": -0.93, "s": 1, "a": 1 }
+    "dgdesk": { "p": [-45, 0, 11], "r": -0.93, "s": 1, "a": 1 },
+    "dgknow": { "p": [-57, 0, -15.5], "r": 0.62, "s": 1, "a": 0 },
+    "dgsheet0": { "p": [-46.5, 0, -19], "r": 0.3, "s": 1, "a": 0 },
+    "dgsheet1": { "p": [-40, 0, -20], "r": 0.12, "s": 1, "a": 1 },
+    "dgdry": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
   },
-  "board": { "title": "d.title", "agents": "ga.agents", "gauges": ["ga.tokens", "ga.compute", "ga.network"], "short": "ga.short", "note": "ga.note" },
+  "board": {
+    "title": "d.title",
+    "agents": "ga.agents",
+    "gauges": ["ga.tokens", "ga.compute", "ga.network"],
+    "short": "ga.short",
+    "note": "ga.note",
+    "title0": "m.title"
+  },
   "labels": [
     { "text": ["m.dev"], "part": "dgdesk", "at": [-12, 5, 4.6], "cls": "kw accent" },
     { "text": ["m.delegate"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "plain" },
     { "text": ["#count", "ga.agents"], "join": " ", "part": "dgline", "at": [40, 6.6, -6], "cls": "zone" }
   ],
   "stops": [
-    { "id": "dev", "part": "dgdesk", "at": [-3.4, 5.9, 4.4], "label": ["m.dev"], "def": { "about": "dry", "sentence": 0 },
-      "words": { "fr": ["gestionnaire"], "en": ["manager"] }, "cam": { "p": [-63, 9, 31], "t": [-40, 5.2, 5], "fov": 38 } },
-    { "id": "delegate", "part": "dgcond", "at": [0, 8.2, 0], "label": ["m.delegate"], "def": { "about": "manage", "sentence": 1 },
-      "words": { "fr": [], "en": [] }, "cam": { "p": [-53, 8.4, 3], "t": [-30, 5.6, -8.5], "fov": 38 } },
-    { "id": "agents", "part": "dgline", "at": [-2, 6.4, -6], "label": ["#count", "ga.agents"], "join": " ", "def": { "term": "d.title" },
-      "words": { "fr": ["déléguer à des dizaines d'agents", "dizaines d'agents"], "en": ["delegating to dozens of agents", "dozens of agents"] }, "cam": { "p": [-44, 21, 30], "t": [20, 2, -9], "fov": 40 } },
-    { "id": "gauges", "part": "dgboard", "at": [14, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network"], "join": " · ", "def": { "about": "dry", "sentence": [1, 2] },
-      "words": { "fr": ["jauges", "s'épuise"], "en": ["gauges", "runs dry"] }, "cam": { "p": [-6.9, 13.5, 39.6], "t": [25.4, 15.5, -17.4], "fov": 38 } },
-    { "id": "short", "part": "dgline", "at": [-16, 4.6, -2.6], "label": ["ga.short"], "def": { "term": "o.first" },
-      "words": { "fr": ["quota"], "en": ["quota"] }, "cam": { "p": [-34, 7.6, 4.5], "t": [-9, 4, -7.5], "fov": 40 } }
+    {
+      "id": "dev", "part": "dgdesk", "at": [-3.4, 5.9, 4.4], "label": ["m.dev"],
+      "def": { "about": "dry", "sentence": 0 },
+      "words": { "fr": ["gestionnaire"], "en": ["manager"] },
+      "cam": { "p": [-63, 9, 31], "t": [-40, 5.2, 5], "fov": 38 }
+    },
+    {
+      "id": "delegate", "part": "dgcond", "at": [0, 8.2, 0], "label": ["m.delegate"],
+      "def": { "about": "manage", "sentence": 1 },
+      "words": { "fr": [], "en": [] },
+      "cam": { "p": [-53, 8.4, 3], "t": [-30, 5.6, -8.5], "fov": 38 }
+    },
+    {
+      "id": "agents", "part": "dgline", "at": [-2, 6.4, -6], "label": ["#count", "ga.agents"], "join": " ",
+      "def": { "term": "d.title" },
+      "words": { "fr": ["déléguer à des dizaines d'agents", "dizaines d'agents"], "en": ["delegating to dozens of agents", "dozens of agents"] },
+      "cam": { "p": [-44, 21, 30], "t": [20, 2, -9], "fov": 40 }
+    },
+    {
+      "id": "gauges", "part": "dgboard", "at": [14, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network"], "join": " · ",
+      "def": { "about": "dry", "sentence": [1, 2] },
+      "words": { "fr": ["jauges", "s'épuise"], "en": ["gauges", "runs dry"] },
+      "cam": { "p": [-6.9, 13.5, 39.6], "t": [25.4, 15.5, -17.4], "fov": 38 }
+    },
+    {
+      "id": "short", "part": "dgline", "at": [-16, 4.6, -2.6], "label": ["ga.short"],
+      "def": { "term": "o.first" },
+      "words": { "fr": ["quota"], "en": ["quota"] },
+      "cam": { "p": [-34, 7.6, 4.5], "t": [-9, 4, -7.5], "fov": 40 }
+    }
+  ],
+  "scenes": [
+    {
+      "slide": "delegation",
+      "view": "manage",
+      "shell": "S:dry",
+      "dive": true,
+      "stand": {
+        "avatar": [-51.4, 10.1],
+        "yaw": 2.6,
+        "aperture": 0.3,
+        "heading": 158,
+        "pitch": 7,
+        "dist": 27,
+        "shoulder": 7,
+        "lift": 7.6,
+        "fov": 46,
+        "day": "blue",
+        "wide": true
+      },
+      "cam": { "t": [-28, 5, -4], "az": 17, "el": 31, "span": 92, "fov": 14 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dgline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dgboard": { "p": [12, 0, -21.5], "r": -0.3, "s": 1, "a": 0 },
+        "dgcond": { "p": [-38, 0, -6], "r": 1.5708, "s": 1, "a": 0 },
+        "dgdesk": { "p": [-45, 0, 11], "r": -0.93, "s": 1, "a": 1 },
+        "dgknow": { "p": [-57, 0, -15.5], "r": 0.62, "s": 1, "a": 0 },
+        "dgsheet0": { "p": [-46.5, 0, -19], "r": 0.3, "s": 1, "a": 0 },
+        "dgsheet1": { "p": [-40, 0, -20], "r": 0.12, "s": 1, "a": 1 },
+        "dgrun": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
+      },
+      "labels": [
+        { "text": ["m.know"], "part": "dgknow", "at": [0, 13.4, 0], "cls": "zone" },
+        { "text": ["m.design"], "part": "dgsheet0", "at": [0, 10.2, 0], "cls": "kw" },
+        { "text": ["m.decide"], "part": "dgsheet1", "at": [0, 10.2, 0], "cls": "kw" },
+        { "text": ["m.delegate"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "plain" },
+        { "text": ["m.dev"], "part": "dgdesk", "at": [-12, 5, 4.6], "cls": "kw accent" }
+      ],
+      "stops": [
+        {
+          "id": "know", "part": "dgknow", "at": [0, 8, 0.3], "label": ["m.know"],
+          "def": { "about": "manage", "sentence": 0 },
+          "words": { "fr": ["tableau dans l'usine"], "en": ["board in the factory"] },
+          "cam": { "p": [-44, 9, 6], "t": [-57, 7.5, -15.5], "fov": 40 }
+        },
+        {
+          "id": "design", "part": "dgsheet0", "at": [0, 6.5, 0.3], "label": ["m.design"],
+          "def": { "about": "manage", "sentence": 1 },
+          "words": { "fr": ["co-conçoit avec un modèle"], "en": ["co-designs with a model"] },
+          "cam": { "p": [-41, 8, -2], "t": [-46.5, 6.2, -19], "fov": 36 }
+        },
+        {
+          "id": "decide", "part": "dgsheet1", "at": [0, 6.5, 0.3], "label": ["m.decide"],
+          "def": { "about": "manage", "sentence": 1 },
+          "words": { "fr": ["décide les orientations"], "en": ["decides the directions"] },
+          "cam": { "p": [-37, 8, -3], "t": [-40, 6.2, -20], "fov": 36 }
+        },
+        {
+          "id": "delegate", "part": "dgcond", "at": [0, 8.2, 0], "label": ["m.delegate"],
+          "def": { "about": "manage", "sentence": 1 },
+          "words": { "fr": ["délègue à un conductor"], "en": ["delegates to a conductor"] },
+          "cam": { "p": [-53, 8.4, 3], "t": [-30, 5.6, -8.5], "fov": 38 }
+        },
+        {
+          "id": "dev", "part": "dgdesk", "at": [-3.4, 5.9, 4.4], "label": ["m.dev"],
+          "def": { "term": "m.title" },
+          "words": { "fr": ["il la pilote"], "en": ["runs it"] },
+          "cam": { "p": [-66, 10, 28], "t": [-36, 5, -2], "fov": 40 }
+        }
+      ]
+    },
+    {
+      "slide": "decision",
+      "view": "blind",
+      "shell": "S:dry",
+      "dive": true,
+      "terms": "slides/decision/data/content.json",
+      "stand": {
+        "avatar": [19, 2.2],
+        "yaw": -1.5,
+        "aperture": 0.25,
+        "heading": 185,
+        "pitch": 7,
+        "dist": 40,
+        "shoulder": -15.5,
+        "lift": 7.6,
+        "fov": 46,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [2.2, 6.6, 0], "az": 3, "el": 7, "span": 31.5, "fov": 14 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dcclip": { "p": [-12, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dcagent": { "p": [4.6, 0, 2], "r": 0.75, "s": 1, "a": 0 },
+        "dcblind": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 1 }
+      },
+      "labels": [
+        { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" },
+        { "text": ["l.options"], "part": "dcblind", "at": [11.6, 9.2, 2], "cls": "kw" },
+        { "text": ["l.thrown"], "part": "dcblind", "at": [25.2, 4.4, 2], "cls": "kw accent" }
+      ],
+      "stops": [
+        {
+          "id": "clip", "part": "dcclip", "at": [0, 8.2, 0.3], "label": ["t.blind"],
+          "def": { "about": "blind", "sentence": 3 },
+          "words": { "fr": ["à gauche", "cinq options", "numéro trois", "diriger"], "en": ["on the left", "five unthinkable", "number three", "lead"] },
+          "cam": { "p": [-10, 8.2, 21], "t": [-11.5, 7.6, 0], "fov": 40 }
+        },
+        {
+          "id": "options", "part": "dcblind", "at": [11.6, 7.6, 2], "label": ["l.options"],
+          "def": { "about": "blind", "sentence": [0, 1] },
+          "words": { "fr": ["propose A ou B", "décision cachée", "orientation produit"], "en": ["proposes A or B", "hidden decision", "product direction"] },
+          "cam": { "p": [12, 8.5, 19], "t": [10.8, 5.4, 2], "fov": 40 }
+        },
+        {
+          "id": "thrown", "part": "dcblind", "at": [25.2, 3.6, 2], "label": ["l.thrown"],
+          "def": { "about": "blind", "sentence": 2 },
+          "words": { "fr": ["jeter", "corbeille"], "en": ["throwing", "bin"] },
+          "cam": { "p": [20, 7.6, 17], "t": [23.5, 2.8, 2], "fov": 40 }
+        },
+        {
+          "id": "dev", "part": "dcblind", "at": [19, 6.2, 2.2], "label": ["l.dev"],
+          "def": { "term": "l.devsub" },
+          "words": { "fr": ["notre métier", "temps de focus"], "en": ["our trade", "focus time"] },
+          "cam": { "p": [24, 9, 22], "t": [15, 5.5, 2], "fov": 40 }
+        }
+      ]
+    },
+    {
+      "slide": "decision",
+      "view": "decide",
+      "shell": "S:dry",
+      "dive": true,
+      "terms": "slides/decision/data/content.json",
+      "stand": {
+        "avatar": [-22.4, -7.2],
+        "yaw": 0.55,
+        "aperture": 0.2,
+        "heading": 176,
+        "pitch": 2,
+        "dist": 40,
+        "shoulder": 22.4,
+        "lift": 12.0,
+        "fov": 44,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [0, 13.6, -9], "az": 0, "el": 4, "span": 30, "fov": 12 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dcboard": { "p": [0, 0, -9], "r": 0, "s": 1, "a": 1 },
+        "dcagent": { "p": [22.4, 0, -8.6], "r": -0.5, "s": 1, "a": 0 }
+      },
+      "labels": [
+        { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" }
+      ],
+      "stops": [
+        {
+          "id": "hidden", "part": "dcboard", "at": [-10.5, 14.5, 0.3], "label": ["b.hid.k"],
+          "def": { "about": "decide", "sentence": [0, 1] },
+          "words": { "fr": ["contresigner", "empreintes", "double authentification", "ergonomie"], "en": ["countersign", "hashes", "two-factor", "ergonomics"] },
+          "cam": { "p": [-9.5, 13.4, 16.5], "t": [-10.5, 13.2, -9], "fov": 38 }
+        },
+        {
+          "id": "visible", "part": "dcboard", "at": [8.5, 14.5, 0.3], "label": ["b.ok.k"],
+          "def": { "about": "decide", "sentence": 2 },
+          "words": { "fr": ["rendue visible", "un schéma", "trois options", "pris B", "commentaire"], "en": ["made visible", "one diagram", "three options", "took B", "comment"] },
+          "cam": { "p": [7.5, 13.4, 18.5], "t": [8.5, 13.2, -9], "fov": 38 }
+        },
+        {
+          "id": "posture", "part": "dcboard", "at": [0, 3.0, 0.3], "label": ["b.posture.k"],
+          "def": { "about": "decide", "sentence": 3 },
+          "words": { "fr": ["en bas", "deux minutes", "une question à la fois", "posture"], "en": ["at the bottom", "two minutes", "one question at a time", "posture"] },
+          "cam": { "p": [0, 4.8, 17], "t": [0, 3.6, -9], "fov": 38 }
+        }
+      ]
+    },
+    {
+      "slide": "decision",
+      "view": "count",
+      "shell": "S:dry",
+      "dive": true,
+      "terms": "slides/decision/data/content.json",
+      "stand": {
+        "avatar": [-25.5, -4.5],
+        "yaw": 0.72,
+        "aperture": 0.2,
+        "heading": 170,
+        "pitch": 4,
+        "dist": 41,
+        "shoulder": 24.5,
+        "lift": 10.6,
+        "fov": 44,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [0, 11.4, -9], "az": 0, "el": 0, "span": 30, "fov": 12 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dccount": { "p": [0, 0, -9], "r": 0, "s": 1, "a": 1 }
+      },
+      "labels": [],
+      "stops": [
+        {
+          "id": "total", "part": "dccount", "at": [-15.7, 13.8, 0.4], "label": ["t.count"],
+          "def": { "about": "count", "sentence": [0, 1] },
+          "words": { "fr": ["cinq mille", "dix-neuf", "quarante-cinq", "mode auto"], "en": ["five thousand", "nineteen", "forty-five", "auto mode"] },
+          "cam": { "p": [-17.5, 11.5, 16], "t": [-15.5, 11.0, -9], "fov": 38 }
+        },
+        {
+          "id": "simple", "part": "dccount", "at": [2.0, 10.5, 0.9], "label": ["n.simple"],
+          "def": { "about": "count", "sentence": [2, 6] },
+          "words": { "fr": ["quatre sur cinq", "questions simples", "build et du run"], "en": ["four out of five", "simple questions", "build and run"] },
+          "cam": { "p": [-2.5, 11.0, 17], "t": [3.5, 10.2, -9], "fov": 38 }
+        },
+        {
+          "id": "dossier", "part": "dccount", "at": [18.5, 12.0, 0.9], "label": ["n.dossier"],
+          "def": { "about": "count", "sentence": 7 },
+          "words": { "fr": ["dossier de décision", "trois sur quatre", "pèsent double"], "en": ["decision dossier", "three out of four", "weigh double"] },
+          "cam": { "p": [14, 11.5, 16], "t": [17.5, 11.0, -9], "fov": 38 }
+        }
+      ]
+    },
+    {
+      "slide": "decision",
+      "view": "build",
+      "shell": "S:dry",
+      "dive": true,
+      "terms": "slides/decision/data/content.json",
+      "stand": {
+        "avatar": [16.5, 4.8],
+        "yaw": -2.25,
+        "aperture": 0.3,
+        "heading": 192,
+        "pitch": 11,
+        "dist": 36,
+        "shoulder": -14.5,
+        "lift": 6.8,
+        "fov": 46,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [0.2, 6.4, -2], "az": 11, "el": 17, "span": 48.5, "fov": 14 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dgbuildline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "dgcond": { "p": [-25.2, 0, 8], "r": 1.35, "s": 1, "a": 0 },
+        "dgsheet1": { "p": [-35, 0, -9], "r": 0.18, "s": 1.25, "a": 1 },
+        "dggate": { "p": [16.5, 0, -4], "r": 0, "s": 1, "a": 1 },
+        "dgship": { "p": [33.5, 0, -3], "r": 0, "s": 1, "a": 0 },
+        "dgrun": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
+      },
+      "labels": [
+        { "text": ["l.plan"], "part": "dgsheet1", "at": [0, 10.2, 0], "cls": "zone" },
+        { "text": ["l.conductor"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "kw" },
+        { "text": ["l.agents"], "part": "dgbuildline", "at": [-3, 6.6, -4], "cls": "zone" },
+        { "text": ["l.gate"], "part": "dggate", "at": [0, 8.2, 0], "cls": "kw accent" },
+        { "text": ["l.software"], "part": "dgship", "at": [0, 7, 0], "cls": "zone" }
+      ],
+      "stops": [
+        {
+          "id": "agents", "part": "dgbuildline", "at": [-3, 6.4, -4], "label": ["l.agents"],
+          "def": { "about": "build", "sentence": 0 },
+          "words": { "fr": ["les agents construisent"], "en": ["the agents build"] },
+          "cam": { "p": [14, 13, 18], "t": [-3, 4, -4], "fov": 40 }
+        },
+        {
+          "id": "conductor", "part": "dgcond", "at": [0, 8.2, 0], "label": ["l.conductor"],
+          "def": { "term": "l.conductor.s" },
+          "words": { "fr": ["un programme"], "en": ["a program"] },
+          "cam": { "p": [-12, 8.5, 22], "t": [-25.2, 5.5, 7], "fov": 38 }
+        },
+        {
+          "id": "stalled", "part": "dgbuildline", "at": [-3, 6, 0.5], "label": ["l.stalled"],
+          "def": { "about": "build", "sentence": 1 },
+          "words": { "fr": ["se bloque"], "en": ["stalls"] },
+          "cam": { "p": [6, 9, 13], "t": [-4, 4.5, -4], "fov": 40 }
+        },
+        {
+          "id": "gate", "part": "dggate", "at": [0, 8.4, 0], "label": ["l.gate"],
+          "def": { "about": "build", "sentence": 2 },
+          "words": { "fr": ["points de décision", "revient à la décision"], "en": ["decision points", "back to the decision"] },
+          "cam": { "p": [28, 9, 16], "t": [15, 5, -3], "fov": 38 }
+        },
+        {
+          "id": "software", "part": "dgship", "at": [0, 7.2, 0], "label": ["l.software"],
+          "def": { "term": "s.build" },
+          "words": { "fr": ["l'usine tourne"], "en": ["the factory runs"] },
+          "cam": { "p": [20, 10, 14], "t": [33.5, 3, -3], "fov": 38 }
+        }
+      ]
+    }
   ]
 }

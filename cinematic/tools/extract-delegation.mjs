@@ -1,29 +1,88 @@
-// Reads the delegation slide's own sources (read-only) and writes data/delegation-layout.json: the 3D scene of its
-// view `dry` (tab « Swarm »), in the shape of a view of data/usine-layout.json (camera, parts, labels, guided stops).
-// Nothing is retyped: every text is looked up in slides/delegation/data/terms.json (a term, or a sentence of the
-// view's "about" text), the number of agents and the levels of the three gauges are read from the slide's code
-// (DRY in src/factory.js, DRYL in src/main.js). What is hand-written is data/delegation.json: where things stand,
-// which term goes where, the camera of each stop and the extra words by which the narration names a stop.
+// Reads the delegation & decision slides' own sources (read-only) and writes data/delegation-layout.json:
+// the 3D scenes under the open shed (delegation: manage, dry; decision: blind, decide, count, build),
+// in the shape of views of data/usine-layout.json (camera, parts, labels, guided stops).
+// Nothing is retyped: every text is looked up in slides/delegation/data/terms.json or slides/decision/data/content.json,
+// figures come from slides/decision/data/decisions-2026.json (aggregates only), subtitles from slides/decision/media/*.vtt,
+// and agent counts / gauge levels from slides/delegation/src/{factory,main}.js.
+// What is hand-written is data/delegation.json: positions, cameras, which term goes where, and narration words.
 // node cinematic/tools/extract-delegation.mjs
 import fs from 'node:fs'; import path from 'node:path';
-const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), src = path.join(root, 'slides/delegation');
+const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), src = path.join(root, 'slides/delegation'), decRoot = path.join(root, 'slides/decision');
+
+const vttTime = (s) => { const m = /^(?:(\d+):)?(\d\d):(\d\d)[.,](\d{3})$/.exec(s.trim()); if (!m) throw new Error('vtt: bad time ' + s); return (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000; };
+const parseVtt = (txt) => txt.replace(/\r/g, '').split(/\n\n+/).map((b) => b.split('\n')).filter((l) => l.some((x) => x.includes('-->'))).map((l) => { const i = l.findIndex((x) => x.includes('-->')), [a, b] = l[i].split('-->'); return { a: vttTime(a), b: vttTime(b.trim().split(/\s+/)[0]), t: l.slice(i + 1).join('\n').trim() }; });
+
+const DEC_TERMS = [
+  'gag.closed', 'gag.clipcredit', 'l.options', 'l.hidden', 'l.dev', 'l.devsub', 'l.claude', 'l.thrown',
+  'b.hid.k', 'b.hid.ctx', 'b.ai.k', 'b.ai.text', 'b.hid.what', 'b.hid.miss',
+  'b.ok.k', 'b.q', 'q.phone', 'q.remote', 'q.session', 'q.2fa', 'q.8h',
+  'b.oa', 'b.oa.s', 'b.oa.tag', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt',
+  'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
+  't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
+  'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.unclassified', 'n.dec', 'n.note'
+];
+
+function extractDecisionData() {
+  const c = JSON.parse(fs.readFileSync(path.join(decRoot, 'data/content.json'), 'utf8'));
+  const terms = {};
+  for (const k of DEC_TERMS) { const t = c.terms[k]; if (!t || t.fr == null || t.en == null) throw new Error('decision: no term ' + k); terms[k] = { fr: t.fr, en: t.en }; }
+  const subs = {};
+  if (c.clip && c.clip.vtt) for (const [l, f] of Object.entries(c.clip.vtt)) subs[l] = parseVtt(fs.readFileSync(path.join(decRoot, f), 'utf8'));
+  const clip = c.clip ? { src: 'slides/' + c.clip.src, poster: c.clip.poster ? 'slides/' + c.clip.poster : null, start: +c.clip.start || 0, end: +c.clip.end || 0, ratio: +c.clip.ratio || 2.449 } : null;
+  // aggregates only from decisions-2026.json (same calculation as slides/decision/tools/build.mjs)
+  const decFile = path.join(decRoot, 'data/decisions-2026.json');
+  let count = null;
+  if (fs.existsSync(decFile)) {
+    const d = JSON.parse(fs.readFileSync(decFile, 'utf8')), t = d.totals || {}, kn = {};
+    for (const [k, v] of Object.entries(d.kindNature || {})) { if (v && typeof v === 'object') for (const [n, x] of Object.entries(v)) kn[k + '/' + n] = +x; else kn[k] = +v; }
+    const sp = d.operationalSplit && d.operationalSplit.byKind, g = (k) => kn[k] || 0;
+    const natures = sp ? ['design', 'build', 'run', 'unclassified'] : ['design', 'operational', 'unclassified'];
+    const cols = ['simple', 'dossier'].map((k) => {
+      const v = sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0, unclassified: g(k + '/unclassified') + (+sp[k].unclassified || 0) }
+        : { design: g(k + '/design'), operational: g(k + '/operational'), unclassified: g(k + '/unclassified') };
+      const col = { kind: k, v };
+      if (d.timeEstimate && d.timeEstimate.minutesByKindNature && d.timeEstimate.minutesByKindNature[k]) {
+        col.t = {}; for (const n of natures) col.t[n] = +d.timeEstimate.minutesByKindNature[k][n] || 0;
+      }
+      return col;
+    });
+    const day = (iso, l, o) => new Intl.DateTimeFormat(l === 'fr' ? 'fr-CA' : 'en-GB', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(iso + 'T00:00:00Z'));
+    const first = (d.byMonth || []).find((m) => +m.simple + +m.dossier > 0);
+    const periodLabel = first && d.period && d.period.to ? Object.fromEntries(['en', 'fr'].map((l) => [l, day(first.month + '-01', l, { month: 'long' }) + ' → ' + day(d.period.to, l, { month: 'long', year: 'numeric' })])) : null;
+    const l3 = d.last3Months;
+    const recent = l3 && l3.from && Number.isFinite(+l3.perWorkedDay) ? { perWorkingDay: +l3.perWorkedDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(l3.from, l, { month: 'long' })])) } : null;
+    count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: d.timeEstimate ? +d.timeEstimate.totalHours : null, mosaic: { natures, cols } };
+  }
+  return { terms, tick: c.tick || 'b', clip, subs, count };
+}
 
 export function extractDelegation() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, '../data/delegation.json'), 'utf8')), data = JSON.parse(fs.readFileSync(path.join(src, 'data/terms.json'), 'utf8'));
   const arr = (file, re) => { const m = re.exec(fs.readFileSync(path.join(src, file), 'utf8')); if (!m) throw new Error('delegation: ' + re + ' not found in ' + file); return JSON.parse(m[1]); };
   const counts = arr('src/factory.js', /var DRY = (\[[\d,\s]+\])/), levels = arr('src/main.js', /DRYL = (\[\[[\d.,\s]+\],\s*\[[\d.,\s]+\]\])/), count = counts[counts.length - 1];
-  const term = (k) => { const t = data.terms[k]; if (!t || !t.fr || !t.en) throw new Error('delegation: no term ' + k); return { fr: t.fr, en: t.en }; };
   const sentences = (s) => s.split(/(?<=[.!?])\s+/);
-  const about = (view, n) => { const a = data.about[view], out = {}; if (!a) throw new Error('delegation: no about text for ' + view); for (const l of ['fr', 'en']) { const s = sentences(a[l]), pick = [].concat(n).map((i) => s[i]); if (pick.some((x) => !x)) throw new Error('delegation: about.' + view + ' has no sentence ' + n); out[l] = pick.join(' '); } return out; };
-  const text = (keys, join) => { const out = { fr: [], en: [] }; keys.forEach((k) => { const t = k === '#count' ? { fr: String(count), en: String(count) } : term(k); out.fr.push(t.fr); out.en.push(t.en); }); return { fr: out.fr.join(join || ' · '), en: out.en.join(join || ' · ') }; };
-  const labels = cfg.labels.map((l) => ({ text: text(l.text, l.join), part: l.part, at: l.at, kw: null, cls: l.cls }));
-  const focus = cfg.stops.map(function (s) {
-    const label = text(s.label, s.join), w = s.words || {};
-    return { id: s.id, k: s.label.join('+'), part: s.part, at: s.at, label: label, names: { fr: [label.fr].concat(w.fr || []), en: [label.en].concat(w.en || []) }, kw: null, st: null, talks: [], def: s.def.term ? term(s.def.term) : about(s.def.about, s.def.sentence), cam: s.cam };
-  });
-  const board = { title: term(cfg.board.title), agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note) };
-  return { generatedFrom: 'slides/delegation/data/terms.json, slides/delegation/src/factory.js, slides/delegation/src/main.js, cinematic/data/delegation.json', view: cfg.view,
-    layout: { slide: cfg.slide, stand: cfg.stand, cam: cfg.cam, parts: cfg.parts, labels: labels, focus: focus }, board: board, counts: counts, levels: levels };
+  // one scene, with the texts of its own slide (data: its terms, and the "about" text of its views under `about` or `views`)
+  function scene(c, data) {
+    const term = (k) => { const t = data.terms[k]; if (!t || !t.fr || !t.en) throw new Error('delegation: no term ' + k); return { fr: t.fr, en: t.en }; };
+    const about = (view, n) => { const a = (data.about || data.views || {})[view], out = {}; if (!a) throw new Error('delegation: no about text for ' + view); for (const l of ['fr', 'en']) { const s = sentences(a[l]), pick = [].concat(n).map((i) => s[i]); if (pick.some((x) => !x)) throw new Error('delegation: about.' + view + ' has no sentence ' + n); out[l] = pick.join(' '); } return out; };
+    const text = (keys, join) => { const out = { fr: [], en: [] }; keys.forEach((k) => { const t = k === '#count' ? { fr: String(count), en: String(count) } : term(k); out.fr.push(t.fr); out.en.push(t.en); }); return { fr: out.fr.join(join || ' · '), en: out.en.join(join || ' · ') }; };
+    const labels = (c.labels || []).map((l) => ({ text: text(l.text, l.join), part: l.part, at: l.at, kw: null, cls: l.cls }));
+    const focus = (c.stops || []).map(function (s) {
+      const label = text(s.label, s.join), w = s.words || {};
+      return { id: s.id, k: s.label.join('+'), part: s.part, at: s.at, label: label, names: { fr: [label.fr].concat(w.fr || []), en: [label.en].concat(w.en || []) }, kw: null, st: null, talks: [], def: s.def.term ? term(s.def.term) : about(s.def.about, s.def.sentence), cam: s.cam };
+    });
+    return { layout: { slide: c.slide, shell: c.shell, dive: !!c.dive, stand: c.stand, cam: c.cam, parts: c.parts, labels: labels, focus: focus }, term: term };
+  }
+  const main = scene(cfg, data), term = main.term, scenes = {};
+  (cfg.scenes || []).forEach(function (c) { scenes[c.view] = scene(c, c.terms ? JSON.parse(fs.readFileSync(path.join(root, c.terms), 'utf8')) : data).layout; });
+  const board = { title: term(cfg.board.title), title0: term(cfg.board.title0), agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note) };
+  const decision = extractDecisionData();
+  const out = { generatedFrom: 'slides/delegation/data/terms.json, slides/delegation/src/factory.js, slides/delegation/src/main.js, slides/decision/data/content.json, slides/decision/data/decisions-2026.json, cinematic/data/delegation.json', view: cfg.view,
+    layout: main.layout, scenes: scenes, board: board, counts: counts, levels: levels, manage: arr('src/factory.js', /manage: (\d+)/), decision: decision };
+  const json = JSON.stringify(out);
+  const banned = new RegExp(['honn[eê]t', 'air' + 'bus', 'bomb' + 'ardier', 'boe' + 'ing', 'a2' + '20'].join('|'), 'i');
+  const hit = banned.exec(json); if (hit) throw new Error('delegation layout: banned word "' + hit[0] + '"');
+  return out;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
   const out = path.join(here, '../data/delegation-layout.json'); fs.writeFileSync(out, JSON.stringify(extractDelegation())); console.log(out);
