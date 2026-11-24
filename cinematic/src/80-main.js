@@ -138,13 +138,34 @@ function createCinematic(opts) {
   const U = { pos: V3(0, 10, 40), target: V3(0, 6, 0), fov: 40 }, S0 = { pos: V3(0, 200, 400), target: V3(0, 0, 0), fov: 14 };
   const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
+  let avWalk = null, camGoal = null; // floor locomotion and smooth camera glide between chapter marks in the same shell
   const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
   function presetKey(mode, view) { if (mode === 'stage') { const k = 'stage:' + C.slide + '/' + view; return PRESETS[k] ? k : 'stage'; }   // a chapter on the wall may have its own mark and camera (src/46-delegation.js)
     const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
   function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return mode === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
   function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
   function narrowK() { return clamp((16 / 9) / (W / H), 1, 1.5); }   // a window narrower than 16:9 (a tablet): a wide scene is looked at from further away, to keep its width in the picture
-  function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
+  function applyPreset() { const p = preset(); avWalk = null; camGoal = null; av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; av.moving = 0; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
+  function pathClear(x0, z0, x1, z1) { for (let i = 1; i < 8; i++) { const u = i / 8; if (blocked(lerp(x0, x1, u), lerp(z0, z1, u))) return false; } return true; }
+  function startWalkTo(tx, tz, yawEnd) {
+    const d = Math.hypot(tx - av.x, tz - av.z);
+    if (d <= 0.6) { avWalk = null; av.yawTo = yawEnd; return; }   // turn in place: never scale, never teleport
+    let pts = [[tx, tz]];
+    if (!pathClear(av.x, av.z, tx, tz)) {
+      const zAisle = Math.max(av.z, tz, 6);
+      if (pathClear(av.x, av.z, av.x, zAisle) && pathClear(av.x, zAisle, tx, zAisle) && pathClear(tx, zAisle, tx, tz)) pts = [[av.x, zAisle], [tx, zAisle], [tx, tz]];
+      else { const zAlt = zAisle + 8; if (pathClear(av.x, av.z, av.x, zAlt) && pathClear(av.x, zAlt, tx, zAlt) && pathClear(tx, zAlt, tx, tz)) pts = [[av.x, zAlt], [tx, zAlt], [tx, tz]]; }
+    }
+    let len = 0, px = av.x, pz = av.z; pts.forEach((q) => { len += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; });
+    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 26) };
+  }
+  function glidePreset() {
+    const p = preset();
+    camGoal = { heading: p.heading * DEG, pitch: p.pitch * DEG, dist: p.dist, shoulder: p.shoulder, lift: p.lift, fov: p.fov };
+    cam.mode = 'follow'; cam.idle = 0; cam.back = 1.6;
+    startWalkTo(p.avatar[0], p.avatar[1], p.yaw);
+    hudText();
+  }
   function slideCam(out, W, H) {
     const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
     if (C.mode === 'stage') { const f = stage.fillCam(40); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
@@ -172,16 +193,38 @@ function createCinematic(opts) {
       const sp = (run ? 90 : 34) * dt, uy = (keys.KeyE ? 1 : 0) - (keys.KeyC ? 1 : 0); cam.flyPos.addScaledVector(L, fz * sp).addScaledVector(Rt, fx * sp); cam.flyPos.y = clamp(cam.flyPos.y + uy * sp, 1.2, 400);
       U.pos.copy(cam.flyPos); U.target.copy(cam.flyPos).addScaledVector(L, 40); U.fov = cam.fov; av.moving = 0; return;
     }
-    // third person: the avatar moves relative to where the camera looks
+    // third person: the avatar moves relative to where the camera looks, or walks smoothly to its chapter mark
     const mv = Math.hypot(fx, fz);
     if (mv > 0) {
+      avWalk = null; camGoal = null;
       const sp = (run ? 30 : 14) * dt / mv, dx = (Math.sin(cam.heading) * fz + Rt.x * fx) * sp, dz = (Math.cos(cam.heading) * fz + Rt.z * fx) * sp;
       if (!blocked(av.x + dx, av.z + dz)) { av.x += dx; av.z += dz; } else if (!blocked(av.x + dx, av.z)) av.x += dx; else if (!blocked(av.x, av.z + dz)) av.z += dz;
       av.yawTo = Math.atan2(dx, dz); cam.idle = 0; avatar.speed = run ? 30 : 14;
       cam.shoulder = damp(cam.shoulder, C.mode === 'stage' ? 5 : cam.shoulder, 1.5, dt); if (C.mode === 'stage') { cam.dist = damp(cam.dist, 22, 1.2, dt); cam.lift = damp(cam.lift, 8, 1.2, dt); cam.pitch = damp(cam.pitch, 4 * DEG, 1.2, dt); }
-    } else cam.idle += dt;
-    av.moving = damp(av.moving, mv > 0 ? 1 : 0, 9, dt);
-    let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-9 * dt));
+      av.moving = damp(av.moving, 1, 9, dt);
+    } else if (avWalk) {
+      const wp = avWalk.pts[avWalk.i], dx = wp[0] - av.x, dz = wp[1] - av.z, d = Math.hypot(dx, dz), step = avWalk.speed * dt;
+      cam.idle = 0; avatar.speed = avWalk.speed;
+      if (d <= step + 0.08) {
+        av.x = wp[0]; av.z = wp[1]; avWalk.i++;
+        if (avWalk.i >= avWalk.pts.length) { av.yawTo = avWalk.yawEnd; avWalk = null; }
+      } else {
+        av.x += dx / d * step; av.z += dz / d * step;
+        if (d > 0.25) av.yawTo = Math.atan2(dx, dz);
+      }
+      av.moving = damp(av.moving, avWalk ? 1 : 0, 10, dt);
+    } else {
+      cam.idle += dt;
+      av.moving = damp(av.moving, 0, 9, dt);
+    }
+    if (camGoal && dt > 0) {
+      let dh = camGoal.heading - cam.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      const ck = 1 - Math.exp(-3.4 * dt);
+      cam.heading += dh * ck; cam.pitch = lerp(cam.pitch, camGoal.pitch, ck); cam.dist = lerp(cam.dist, camGoal.dist, ck);
+      cam.shoulder = lerp(cam.shoulder, camGoal.shoulder, ck); cam.lift = lerp(cam.lift, camGoal.lift, ck); cam.fov = lerp(cam.fov, camGoal.fov, ck);
+      if (Math.abs(dh) < 0.002 && Math.abs(cam.pitch - camGoal.pitch) < 0.002 && Math.abs(cam.dist - camGoal.dist) < 0.05 && Math.abs(cam.shoulder - camGoal.shoulder) < 0.05 && Math.abs(cam.lift - camGoal.lift) < 0.05 && Math.abs(cam.fov - camGoal.fov) < 0.05) camGoal = null;
+    }
+    let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-8 * dt));
     const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
     const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
     tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist * (preset().wide ? narrowK() : 1)); if (tB.y < 1.4) tB.y = 1.4;
@@ -236,13 +279,12 @@ function createCinematic(opts) {
   // Every view of the factory slide is a scene of its own; every other chapter is the LED wall inside the factory.
   function modeFor(slide, view) { const v = LAYOUT.views[view]; return v && (v.slide || 'usine') === slide ? 'factory' : 'stage'; }   // v.slide: a view of another slide built as a scene (src/46-delegation.js)
   let dive = null; const DIVE_T = { out: 1.3, hold: 1.1, holdOut: 0.35, in: 2.6 };   // seconds: to the slide alone; the slide plays (before a scene / before the wall); back into the picture
-  let hop = 0;   // the avatar leaves its mark and comes back on the next one while the camera glides there (same building, another place)
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
     C.mode = m; C.shell = shell; C.lastView = C.view;
     if (kit.setSub) kit.setSub(0);
     if (m === 'factory') { if (shell === 'B' && !LAYOUT.views[C.view].slide) C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
-    if (hard || reduced) { C.pkey = key; hop = 0; applyPreset(); } else if (hop > 0 && hop < 0.3) C.pkeyNext = key; else if (moved) { C.pkeyNext = key; hop = 0.0001; }   // still leaving: the new mark replaces the one it was going to
+    if (hard || reduced) { C.pkey = key; applyPreset(); } else if (moved) { C.pkey = key; glidePreset(); }
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
   C.setChapter = function (slide, view) {
@@ -252,7 +294,7 @@ function createCinematic(opts) {
     // slide plays its own transition on it; from a scene: the scene becomes the drawing it is laid on), the place is
     // changed under the slide, and the picture comes back as when the mode is entered.
     if (dive) { if (dive.ph < 2) { kick(); return; } dive = null; }   // still on its way to the slide: the latest chapter is the one it will show
-    else if (!reduced && C.active && C.tx === 1 && !C.dir && dip === 0 && hop === 0 && cam.mode === 'follow' && modeFor(slide, view) !== C.mode) { const fv = LAYOUT.views[C.mode === 'factory' ? C.lastView : view]; if (fv && fv.dive) { dive = { ph: 0, t: 0, out: C.mode === 'factory' }; C.dir = -1; focus.reset(); kick(); return; } }
+    else if (!reduced && C.active && C.tx === 1 && !C.dir && dip === 0 && cam.mode === 'follow' && modeFor(slide, view) !== C.mode) { const fv = LAYOUT.views[C.mode === 'factory' ? C.lastView : view]; if (fv && fv.dive) { dive = { ph: 0, t: 0, out: C.mode === 'factory' }; C.dir = -1; avWalk = null; camGoal = null; focus.reset(); kick(); return; } }
     if (!C.active && C.tx === 0) return;
     const m = modeFor(slide, view), hard = shellKey(m, view) !== C.shell;   // another building: through a short dip to black
     if ((hard && !reduced) || (pendingMode && dip > 0 && dip < 0.5)) { pendingMode = true; if (dip === 0) dip = 0.001; } else { pendingMode = null; applyChapter(false); }
@@ -287,13 +329,11 @@ function createCinematic(opts) {
     stepParts(dt, time); kit.camPos = camera.position; kit.camQuat = camera.quaternion; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
-    if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
-    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && hop === 0 && !pendingMode && !dive && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !avWalk && !pendingMode && !dive && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
-    avatar.root.scale.setScalar(hop > 0 ? Math.max(0.001, hop < 0.3 ? 1 - smooth(hop / 0.3) : smooth((hop - 0.55) / 0.45)) : 1);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
     env.update(time, camera, day, post.h, 1, C.shell === 'S:brk' || C.shell === 'S:seg' ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
@@ -315,7 +355,7 @@ function createCinematic(opts) {
     }
     if (statsOn) stats.textContent = fps.toFixed(0) + ' fps · ' + C.quality + ' · ' + post.w + '×' + post.h + '\n' + renderer.info.render.calls + ' calls · ' + (renderer.info.render.triangles / 1000).toFixed(0) + 'k tris\n' + gpu.slice(0, 70) + '\n' + C.mode + ' ' + (C.slide || '') + '/' + (C.view || '') + ' ' + dayName;
     dirty = false;
-    const moving = C.dir || dip > 0 || hop > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
+    const moving = C.dir || dip > 0 || !!avWalk || !!camGoal || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
     if ((C.dir > 0 && C.tx === 0) || dive) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
   }
   function partsBusy() { for (const k in parts) { const p = parts[k]; if (p.to && Math.abs(p.o - p.to.o) > 0.004) return true; } return false; }
@@ -327,7 +367,7 @@ function createCinematic(opts) {
   C.toast = toast;
   C.enter = function () {
     if (C.dead || C.lost) return false; clearTimeout(disposeT);
-    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; hop = 0; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; avWalk = null; camGoal = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
     C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
   };
   C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
@@ -346,7 +386,7 @@ function createCinematic(opts) {
     if (/^Key[WASDEC]$|^Shift/.test(e.code)) { keys[e.code] = down; if (down) { if (/^Key/.test(e.code)) focus.interrupt(); kick(); } e.stopPropagation(); if (/^Key/.test(e.code)) e.preventDefault(); return; }
     if (!down || e.repeat) return; let used = true;
     if (e.code === 'Escape') { const pn = document.getElementById('panel'); if (pn && !pn.hidden) return; C.exit(); }
-    else if (e.code === 'KeyF') { if (cam.mode === 'fly') cam.mode = 'follow'; else { cam.mode = 'fly'; cam.flyPos.copy(camera.position); if (stopI >= 0) { cam.heading = Math.atan2(U.target.x - U.pos.x, U.target.z - U.pos.z); cam.pitch = Math.atan2(U.pos.y - U.target.y, Math.hypot(U.target.x - U.pos.x, U.target.z - U.pos.z)); } } focus.interrupt(); hudText(); }
+    else if (e.code === 'KeyF') { avWalk = null; camGoal = null; if (cam.mode === 'fly') cam.mode = 'follow'; else { cam.mode = 'fly'; cam.flyPos.copy(camera.position); if (stopI >= 0) { cam.heading = Math.atan2(U.target.x - U.pos.x, U.target.z - U.pos.z); cam.pitch = Math.atan2(U.pos.y - U.target.y, Math.hypot(U.target.x - U.pos.x, U.target.z - U.pos.z)); } } focus.interrupt(); hudText(); }
     else if (e.code === 'KeyT') { if (cam.mode !== 'follow') cam.mode = 'follow'; focus.toggleTour(); hudText(); }
     else if (e.code === 'KeyH') { const o = ['golden', 'blue', 'night']; dayOverride = o[(o.indexOf(dayName) + 1) % 3]; setDay(dayOverride); hudText(); }
     else if (e.code === 'KeyQ') { const o = ['high', 'medium', 'low']; opts.fixedQuality = true; C.setQuality(o[(o.indexOf(C.quality) + 1) % 3]); }
@@ -357,10 +397,10 @@ function createCinematic(opts) {
     if (used) { e.preventDefault(); e.stopPropagation(); kick(); dirty = true; }
   }
   let drag = null;
-  function onDown(e) { if (C.tx < 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); focus.interrupt(); kick(); }
+  function onDown(e) { if (C.tx < 1) return; camGoal = null; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); focus.interrupt(); kick(); }
   function onMove(e) { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.heading -= dx * 0.0042; cam.pitch = clamp(cam.pitch + dy * 0.0035, cam.mode === 'fly' ? -1.3 : -0.5, 1.3); cam.idle = 0; dirty = true; kick(); }
   function onUp() { drag = null; root.classList.remove('is-drag'); }
-  function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; focus.interrupt(); dirty = true; kick(); }
+  function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); camGoal = null; if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; focus.interrupt(); dirty = true; kick(); }
   function onLost(e) { e.preventDefault(); C.lost = true; cancelAnimationFrame(raf); raf = 0; C.active = false; hide(); toast(STR[C.lang].lost); if (opts.onChange) opts.onChange(false); setTimeout(function () { if (opts.onRelease) opts.onRelease(); else C.destroy(); }, 0); } // a fresh instance (new context) is built at the next request
   function onVis() { if (document.visibilityState === 'visible' && C.tx > 0) kick(); }
   root.addEventListener('keydown', onKey); root.addEventListener('keyup', onKey); root.addEventListener('pointerdown', onDown); root.addEventListener('pointermove', onMove); root.addEventListener('pointerup', onUp); root.addEventListener('pointercancel', onUp);
@@ -372,7 +412,7 @@ function createCinematic(opts) {
   C.presenter = function (m) { if (!m) return; heard = performance.now(); if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
-  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)] }; };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)], avYaw: +av.yaw.toFixed(2), avScale: +avatar.root.scale.x.toFixed(3), walking: !!avWalk }; };
   C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, kit: kit, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
   C.destroy = function () {
     if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
