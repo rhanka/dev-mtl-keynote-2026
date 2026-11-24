@@ -19,3 +19,6 @@ review/remote/dist/
 review/remote/data/
 review/shots/
 review/.server.json
+
+# h2a run logs (local)
+.h2a/
