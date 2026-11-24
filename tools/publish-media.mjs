@@ -9,6 +9,7 @@
 //             The site build loads it in the cinematic mode whenever the file exists.
 // Inputs stay private (presenter/private is git-ignored); only these two outputs are committed.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+import { ensurePublishedLevel } from '../presenter/voice/level.mjs';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const has = (n) => process.argv.includes('--' + n), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const both = !has('voice') && !has('avatar');
@@ -21,6 +22,7 @@ if (both || has('voice')) {
   const r = spawnSync(process.execPath, [path.join(root, 'presenter/tools/build.mjs'), '--out', out, '--catalog', cat, '--audio', 'private', '--publish-voice'], { stdio: 'inherit' });
   if (r.status !== 0) process.exit(r.status || 1);
   fs.rmSync(path.join(out, 'narration-takes.json'), { force: true });
+  ensurePublishedLevel(path.join(out, 'audio'));
   const n = fs.readdirSync(path.join(out, 'audio')).length, mb = fs.readdirSync(path.join(out, 'audio')).reduce((s, f) => s + fs.statSync(path.join(out, 'audio', f)).size, 0) / 1e6;
   console.log('voice: presenter/published/ with', n, 'audio files,', mb.toFixed(1), 'MB');
 }
