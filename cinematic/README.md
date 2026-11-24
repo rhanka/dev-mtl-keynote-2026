@@ -203,6 +203,51 @@ restored, next request works. Every stop of the 11 views with agents opened in F
 no console error but the 404 the local deck already logged before); before / after contact sheet in
 `shots/robots/robots-avant-apres-fr.jpg` (git-ignored).
 
+## The « Swarm » view of the delegation slide (`delegation/dry`)
+
+Owner decision of 2026-11-23: this view is a place of the same world instead of a picture on the LED wall. It stands under
+the open shed (no rain under its roof), and keeps what the slide shows:
+
+- **One shared belt, dozens of agents**: 40 small humanoid robots, 20 on each side of one belt, work in parallel on the
+  boxes that ride it. As in the slide they come in from 12 to 40 in about 5 s while the three gauges run dry; then the belt
+  slows down and the agents the slide lets sink (its own rule) stand powered down: bowed, arms hanging, the light of the
+  face off, a small amber light over them. The ramp starts again each time the view is entered; under
+  `prefers-reduced-motion` the view shows its end state.
+- **The human's role**: the avatar stands at the developer's control desk (one screen per gauge); the conductor (the tall
+  robot, on its podium at the head of the line) is where the developer delegates. Labels: « le développeur », « délègue »,
+  « 40 agents ».
+- **The gauges**: a board over the line with the title of the view, the counter and the three bars (Tokens, Compute,
+  Network), « shortage » in a bar under the slide's threshold, and the slide's note (illustration, not a measurement).
+- **Texts** (FR/EN) are the slide's: `tools/extract-delegation.mjs` reads `slides/delegation/data/terms.json` (terms, and
+  sentences of the "about" text of a view), the counts and levels from the slide's code, at every build
+  (`data/delegation-layout.json`). `data/delegation.json` is hand-written: positions, cameras, which term goes where, and
+  the extra words by which the narration names a stop.
+- **Stops** (each carries its own camera; panel = title and one line): the developer, delegates, 40 agents, Tokens ·
+  Compute · Network, shortage. With the narration of `delegation/dry`: FR 40 agents (0 s) → gauges (3.5 s) → shortage
+  (9.6 s); EN 40 agents → the developer (2.6 s) → gauges (5.4 s) → shortage (12.9 s). `node tools/focus-map.mjs` lists the
+  view too, and `tools/tour.mjs` takes `delegation:dry`.
+- **Cheap robots**: no skeleton at run time for the 40 agents. Four poses (hands ready, left hand in the work, right hand
+  in the work, powered down) are taken once from the robot's own skeleton and blended per instance in the vertex shader:
+  two instanced meshes, the full mesh for the nearest agents within 46 units (at most 10 on `high`, 6 on `medium`, none on
+  `low`) and the light mesh for the others. `Cinematic.stats().robots.swarm` counts them. `#cine-arms` builds 40 arms.
+- **Transitions**: the existing ones. From and to the wall of the neighbouring views (`manage`, `org`) the picture dips
+  to black (another place); entering the mode on this view starts from the ink picture, framed like the slide.
+- **Not in the scene**: the knowledge board, the specification and the plan (steps 1 to 3 of the slide): they belong to
+  the view before (`manage`), which stays on the wall.
+
+Measured on 2026-11-23 (same GPU as below, 1920×1080, frame-rate limit off, load average 5 to 9, two tabs taking turns in
+one session, median of five windows of 3 s, guided tour running in both):
+
+| Quality | factory `y26` | `delegation/dry` |
+|---|---|---|
+| high | 111 fps (274 draw calls) | 128 fps (194 draw calls; 40 agents: 8 full mesh, 32 light) |
+| medium | 113 fps | 141 fps (215 draw calls) |
+| low | 164 fps | 206 fps (117 draw calls, all light) |
+
+Every stop opened in French and in English (`tools/tour.mjs`), the narration tracks fed in both languages
+(`tools/focus.mjs`): panel shown on each, no console error but the 404 the local deck already logged. 2D / 3D contact
+sheet: `shots/sheets/delegation-dry-2d-3d.jpg` (git-ignored).
+
 ## What it does on the machine
 
 - Quality levels `high` (full resolution, MSAA 4, 4096 shadow map, planar reflections, depth of field, light shafts),
@@ -274,6 +319,7 @@ src/40-factory.js    one builder per part id of the slide (building, stations, a
                      of the factory (GraphRAG), the stations recorded from the slide, the slab and the shed
 src/42-robots.js     the agents: two humanoid robots decoded from assets/robots.json, skeleton, levels of detail,
                      work cycle
+src/46-delegation.js the view `dry` of the delegation slide as a scene: one belt, 40 instanced agents, conductor, desk, gauges
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
 src/60-stage.js      the LED wall on the back wall of the hall, showing the live slide (CSS matrix3d behind a
                      transparent window), labels
@@ -284,6 +330,7 @@ vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and th
                      two robot descriptions (BSD-3-Clause)
 data/stations.json   hand-written: the line and the narration words of the stations of talks-y26.json that have no
                      keyword in the slide
+data/delegation.json hand-written: the scene of `delegation/dry` (positions, cameras, term keys, narration words)
 data/, assets/       generated: factory layout (with the sessions of the day per keyword), placeholder avatar,
                      small photos of the day's speakers, the two robots (robots.json) and the record of their sources
 docs/avatar-contract.md   what the realistic avatar file must be; agreed with presenter/
