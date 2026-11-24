@@ -193,13 +193,15 @@
       var o = anims[a.id] = { id: a.id, dur: a.durations, start: st, total: st[N], units: [], marks: [], cols: a.boxesPerRow || ST.boxesPerRow || 15 };
       // month clock: 2025 months run during the 2025 period, 2026 months during the 2026 period
       var symbolic = a.id !== 'ledger', grid = 60 / D.cfg.bpm / 4, PR = F.prod, ny = PR.years.length, n26 = F.months.length - 12;
-      var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = symbolic ? [st[6] + a.durations[6] * 0.05, st[6] + Math.min(8.03, a.durations[6] * 0.73) /* the last box lands before the narration of the period ends (8.4 s in French) */] : [st[6] + a.durations[6] * 0.06, st[6] + a.durations[6] * 0.86];
-      // tb: the time at which each month of 2026 starts (tb[n26] = end of the window). Ledger: equal time per month.
-      // Tower and road: the 2026 boxes keep their place (spread along the fitted exponential), but a month no longer lasts a constant time,
-      // which made the last months dump 40 boxes a second. A month lasts half an equal share of the window and half a share in proportion
-      // to its boxes: the fall goes from about 3 to about 25 boxes a second (the first version peaked at 26), and it ends inside the narration.
-      var tb = [w6[0]], PACE = 0.5, b26 = PR.cum26[PR.cum26.length - 1] - PR.cum26[0];
-      for (var mb = 0; mb < n26; mb++) { var sh = 1 / n26; if (symbolic && b26 > 0) sh = PACE / n26 + (1 - PACE) * (PR.cum26[Math.min(mb + 1, PR.cum26.length - 1)] - PR.cum26[Math.min(mb, PR.cum26.length - 1)]) / b26; tb.push(tb[mb] + (w6[1] - w6[0]) * sh); }
+      var w5 = [st[5] + a.durations[5] * 0.45, st[5] + a.durations[5] * 0.97], w6 = [st[6] + a.durations[6] * (symbolic ? 0.05 : 0.06), st[6] + Math.min(8.03, a.durations[6] * 0.73) /* the last box lands before the narration of the period ends (8.4 s in French) */];
+      // tb: the time at which each month of 2026 starts (tb[n26] = end of the window).
+      // The 2026 boxes keep their place (tower and road: spread along the fitted exponential; ledger: the real months, one column each),
+      // but a month does not last a constant time, which made the big months dump about 40 boxes a second.
+      // A month lasts half an equal share of the window and half a share in proportion to its boxes: the fall goes from about 3
+      // to about 26 boxes a second (the first version peaked at 26), 4 at most on one grid tick, and it ends inside the narration.
+      var boxes26 = function (k) { return symbolic ? PR.cum26[Math.min(k + 1, PR.cum26.length - 1)] - PR.cum26[Math.min(k, PR.cum26.length - 1)] : Math.max(1, Math.ceil(PR.u26[k] - 1e-9)); };
+      var tb = [w6[0]], PACE = 0.5, b26 = 0, mb; for (mb = 0; mb < n26; mb++) b26 += boxes26(mb);
+      for (mb = 0; mb < n26; mb++) tb.push(tb[mb] + (w6[1] - w6[0]) * (b26 > 0 ? PACE / n26 + (1 - PACE) * boxes26(mb) / b26 : 1 / n26));
       var t26 = function (c) { var k = Math.max(0, Math.min(n26 - 1, Math.floor(c))); return mix(tb[k], tb[k + 1], clamp(c - k, 0, 1)); };
       o.clockAt = function (t) { if (t <= w5[0]) return 0; if (t < w5[1]) return (t - w5[0]) / (w5[1] - w5[0]) * 12; if (t < w6[0]) return 12; if (t >= tb[n26]) return F.months.length;
         var k = 0; while (k < n26 - 1 && t >= tb[k + 1]) k++; return 12 + k + (t - tb[k]) / (tb[k + 1] - tb[k]); };
