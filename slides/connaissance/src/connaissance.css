@@ -72,7 +72,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
 .kn-label--head { font-size: 33px; text-transform: none; }
 .kn-label--head small { font-size: 24px; }
 .kn-label--kw { font-size: 28px; font-weight: 700; padding: 8px 18px; border: 3px solid var(--ink-line); border-radius: 999px; background: #fff; }
-.kn-label--role { border-radius: 22px; padding: 10px 22px; }
+.kn-label--role { border-radius: 22px; padding: 8px 22px; }
+.kn-label--role small { white-space: normal; max-width: 19em; margin-inline: auto; text-wrap: balance; } /* a long role line wraps on two balanced lines */
 .kn-label--accent { color: var(--accent); }
 .kn-label--kw.kn-label--accent { border-color: var(--accent); }
 .kn-label--name { font-size: 26px; font-weight: 750; background: rgb(255 255 255 / .92); }

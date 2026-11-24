@@ -98,6 +98,7 @@
   // 'roles' keeps one pictogram of each layer around the ontology, in the left loop: a process (RP), an application (RA), a data
   // store (RD) and the aircraft (RAC, at the scale RACS of its size in 'layers'). KEEP: which one of each row of 'layers' stays.
   var KEEP = 1, RF = 1.3, RP = [394, 612], RA = [810, 538], RD = [810, 666], RAC = [734, 484], RACS = 0.8;
+  var LEAD = [960, 548]; // 'roles': the feet of the business lead, above the crossing of the sign
   // Aircraft in plan view, nose to the left. Points from brainstorm-produit/silhouette.svg (drawn from published overall
   // dimensions, 30 px per metre), centred, simplified; AC = centre and scale. Generic airliner: no name, no livery.
   var AC = [590, 507.5, 0.0902];
@@ -448,7 +449,9 @@
     E.part('roleL', function (p) { p.width(0.45); var n = function (k) { return ONTO[k]; }, r = 13;
       link(p, [RP[0] + 24 * RF + 3, RP[1]], n('assembly'), 0, r); link(p, n('wo'), [RA[0] - 21 * RF - 3, RA[1] + 4], r, 0); link(p, n('po'), [RD[0] - 16 * RF - 4, RD[1] - 2], r, 0);
       link(p, [RAC[0] - 22, RAC[1] + 15], n('aircraft'), 0, r + 4); });
-    // ---- the two new roles ----
+    // ---- the new roles: two enterprise architects (orange) and, above the crossing, the business lead (ink) with a decision diamond ----
+    E.part('lead', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
+      p.width(0.6); p.poly(P2([[37, -75], [48, -64], [37, -53], [26, -64]])); });
     E.part('archO', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
       p.width(0.6); p.at2(-36, -62, -0.25, 1, function (g) { rect(g, -9, -12, 9, 12); g.width(0.4); [-7, -3, 1, 5].forEach(function (y) { g.seg(V(-6, y), V(6, y)); }); }); });
     E.part('archA', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar); p.width(0.6); sparkle(p, 37, -64, 10); });
@@ -457,7 +460,8 @@
       p.width(0.55); rect(p, -48, 10, -30, 40); [[-14, 6], [10, 6], [34, 6]].forEach(function (q) { rect(p, q[0], q[1], q[0] + 14, q[1] + 12); }); p.width(0.7); sparkle(p, 44, -34, 11); });
     E.part('rolelinks', function (p) { big(p); p.width(0.6);
       dashed(p, [[1048, 606], [1000, 604], [905, 600]], false, 7, 6); p.line(P2([[916, 594], [905, 600], [916, 607]]));
-      dashed(p, [[1332, 610], [1384, 612]], false, 7, 6); p.line(P2([[1374, 606], [1384, 612], [1374, 618]])); }, { bg: true });
+      dashed(p, [[1332, 610], [1384, 612]], false, 7, 6); p.line(P2([[1374, 606], [1384, 612], [1374, 618]]));
+      dashed(p, [[LEAD[0], LEAD[1] + 8], [LEAD[0], CY - 14]], false, 7, 6); p.line(P2([[LEAD[0] - 6, CY - 24], [LEAD[0], CY - 14], [LEAD[0] + 6, CY - 24]])); }, { bg: true });
   }
 
   // ============================ views ============================
@@ -525,7 +529,8 @@
     if (id === 'roles') { // one pictogram of each layer stays around the ontology; the other pictograms, the chain and the thread of 'layers' are gone
       put('oneP', { x: RP[0], y: RP[1], s: RF, z: 2 }); put('oneA', { x: RA[0], y: RA[1], s: RF, z: 2 }); put('oneD', { x: RD[0], y: RD[1], s: RF, z: 2 });
       put('acft', { x: RAC[0], y: RAC[1], s: RACS, z: 2 }); put('acftW', { x: RAC[0], y: RAC[1], s: RACS, z: 1.8 }); put('roleL', { z: 1.5 });
-      put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks'); }
+      put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks');
+      put('lead', { x: LEAD[0], y: LEAD[1], z: 2 }); }
     return { parts: st, cam: CAMS[id], dur: zoomOut || zoomIn ? 2400 : 0, late: zoomOut || zoomIn };
   }
 
@@ -629,9 +634,10 @@
   ];
   L.roles = [
     { k: 'o.onto', at: [562, 600], d: [0, -150], cls: 'zone', noline: true },
-    { k: 'r.onto', sub: 'r.onto.s', at: [1095, 668], fix: [900, 925], cls: 'kw accent role' },
-    { k: 'r.ai', sub: 'r.ai.s', at: [1290, 672], fix: [1500, 925], cls: 'kw accent role' },
-    { k: 'r.factory', at: [1455, 570], d: [0, -52], cls: 'tag' }
+    { k: 'r.onto', sub: 'r.onto.s', at: [1095, 668], fix: [925, 902], cls: 'kw accent role' },
+    { k: 'r.ai', sub: 'r.ai.s', at: [1290, 672], fix: [1500, 902], cls: 'kw accent role' },
+    { k: 'r.factory', at: [1455, 570], d: [0, -52], cls: 'tag' },
+    { k: 'r.lead', sub: 'r.lead.s', at: [LEAD[0], LEAD[1] - 142], fix: [960, 272], cls: 'kw role' }
   ];
   L.flat = []; L.exit = [];
 
