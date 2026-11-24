@@ -1386,6 +1386,7 @@
   },
   {
    "id": "decision/decide",
+   "retake": true,
    "subs": {
     "pos": "bottom",
     "covers": true
@@ -1425,6 +1426,7 @@
     "Du temps : deux minutes, annoncées.",
     "Du focus : une question à la fois, en comprenant mon intérêt dans la décision.",
     "Et une posture : décider, reporter, demander, ou déléguer.",
+    "Et une règle pour l'agent : ce qui est réversible, il le tranche et le trace ; ce qui est irréversible, il me le pose par lot, et ne s'arrête que quand le lot est prêt.",
     "Il y a encore du progrès à faire sur la façon dont les IA nous posent les questions."
    ],
    "en": [
@@ -1445,6 +1447,7 @@
     "Time: two minutes, announced.",
     "Focus: one question at a time, understanding my own interest in the decision.",
     "And a posture: decide, postpone, ask, or delegate.",
+    "And a rule for the agent: what is reversible, it settles and logs; what is irreversible, it asks me in one batch, and stops only when the batch is ready.",
     "There is still progress to make in the way AIs ask us questions."
    ],
    "check": "Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; \"contrôle comportemental des adresses IP\" renders his \"sécurisation comportementale d'IP\". The cue ticks B on the word \"défaut\" / \"default\". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle."
