@@ -153,17 +153,24 @@ Ce qui est à l'écran :
   `brainstorm-produit/silhouette.svg` (proportions tirées de dimensions publiées, voir `brainstorm-produit/model-simple.md`).
   Avion générique : aucun nom de programme, de constructeur ou de fournisseur, aucune livrée. L'aile est en orange, étiquette
   « Aile » (EN « Wing »).
-- Au centre, l'ontologie, agrandie (échelle 1,15 contre 0,6 ; environ une fois et demie plus grande à l'écran). Tous les
+- Au centre, l'ontologie, agrandie (échelle 1,05 contre 0,6 ; environ 1,35 fois plus grande à l'écran). Tous les
   liens d'avant sont gardés (processus → concepts, concepts → PLM / ERP, concepts → eBOM / mBOM). Deux liens ajoutés à
   l'encre : l'avion ↔ le concept « Avion · MSN », le concept « Fournisseur » ↔ le bloc fournisseur de la chaîne.
 - Un seul fil orange en pointillés : l'aile → le concept « Sous-ensemble » (cerclé d'orange) → PLM (« article eBOM ») → ERP
   (« commande ») → MES (« ordre de fab. »), et du même concept vers le bloc d'assemblage final.
 - En bas, la chaîne en trois blocs, précédée d'un bloc « Fournisseur » : « Pré-assemblage » (pré-FAL), « Assemblage final »
   (FAL · jonction de l'aile, en orange), « Essais et livraison ».
-- Le signe ∞ reste en fond, éclairci (22 %), pour ne pas croiser les nouveaux liens à pleine encre.
-- Étiquettes ajoutées : 8 (Aile, trois sur le fil, Fournisseur, trois blocs). La proposition en prévoyait 5 ; les trois
+- Tout tient dans la boucle gauche du signe ∞ (retour de l'orateur du 23 nov. 2026 : « ça tient plus dans la boucle ») : dans
+  cette vue le signe est étiré (`LSIGN` dans `src/scene.js`), son croisement sort de la scène à droite, aucun trait de la
+  boucle ne croise un élément ou une étiquette, et la boucle reste à pleine encre. L'avion est plus petit (190 px d'envergure
+  à 1920 px), les applications et les données sont rapprochées, la chaîne remontée.
+- Les 110 px du bas de la scène (à 1920 × 1080) restent sans contenu : le bouton « ▶ Lancer la présentation » du deck ne
+  couvre aucune étiquette.
+- Quatre titres de section, comme les quatre mots du titre : « Produit » (EN « Product ») à côté de l'avion (demande de
+  l'orateur du 23 nov. 2026 : « faut mettre Produit sur l'avion »), « Processus », « Applications », « Données ».
+- Étiquettes ajoutées : 9 (Produit, Aile, trois sur le fil, Fournisseur, trois blocs). La proposition en prévoyait 5 ; les trois
   blocs nommés demandés ensuite en ajoutent trois.
-- Les vues `onto` et `roles` ne changent pas ; la caméra de `layers` passe de 740 à 960 unités de large.
+- Les vues `onto` et `roles` ne changent pas ; la caméra de `layers` passe de 740 à 960 unités de large. Le fil orange fait un léger coude entre le concept et le PLM pour passer au large du concept voisin.
 
 Sources de la chaîne en trois blocs (ouvertes le 23 nov. 2026 ; elles concernent un programme réel, qui n'est pas nommé à l'écran) :
 
