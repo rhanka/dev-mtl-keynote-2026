@@ -145,6 +145,7 @@ window.KN_TERMS = {
   'o.ebom': { en: 'eBOM', fr: 'eBOM' }, 'o.mbom': { en: 'mBOM', fr: 'mBOM' }, 'o.orders': { en: 'Orders', fr: 'Ordres' },
   // the product and its red thread (view layers): one wing, seen by three applications, joined on the final assembly line.
   // Generic names only: no programme, manufacturer or supplier name on the slide.
+  'o.prod': { en: 'Product', fr: 'Produit' },
   'o.wing': { en: 'Wing', fr: 'Aile' },
   'o.th1': { en: 'eBOM item', fr: 'article eBOM' }, 'o.th2': { en: 'purchase order', fr: 'commande' }, 'o.th3': { en: 'work order', fr: 'ordre de fab.' },
   'o.sup': { en: 'Supplier', fr: 'Fournisseur' },
