@@ -80,7 +80,7 @@ function createCinematic(opts) {
   const parts = {}; let viewParts = null, signText = '';
   // The parts of a view as the scene builds them. A view without the building stands on a slab under the shed.
   // staged: the LED wall is on (another chapter of the deck): whatever stands between the wall and its audience steps aside.
-  const FIXED = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|glink|gring|conveyor|evalst|harness|table|manM|rack)$/;
+  const FIXED = /^(floor|walls|block|pipe|gallery|ramp|dock|gateway|kgraph|conveyor|evalst|harness|table|manM|rack)$/;   // not the link of the mirror (glink, gring): it sweeps from station to station and would cross the picture in front of the wall
   function partsOf(id, staged) {
     const v = LAYOUT.views[id], out = {};
     if (v.parts.block) { for (const k in v.parts) { const st = v.parts[k]; if (staged && !FIXED.test(k) && !st.loop && st.p[0] > -17 && st.p[0] < 21 && st.p[2] < 8) continue; out[k] = st; } return out; }
@@ -141,6 +141,7 @@ function createCinematic(opts) {
   function presetKey(mode, view) { if (mode === 'stage') return 'stage'; const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
   function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return k === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
   function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
+  function narrowK() { return clamp((16 / 9) / (W / H), 1, 1.5); }   // a window narrower than 16:9 (a tablet): a wide scene is looked at from further away, to keep its width in the picture
   function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
   function slideCam(out, W, H) {
     const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
@@ -180,7 +181,7 @@ function createCinematic(opts) {
     let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-9 * dt));
     const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
     const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
-    tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist); if (tB.y < 1.4) tB.y = 1.4;
+    tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist * (preset().wide ? narrowK() : 1)); if (tB.y < 1.4) tB.y = 1.4;
     if (stopI >= 0 && focusPose(stopI)) { // guided: ease to the stop (a cut under reduced motion), the avatar looks at it
       const k = reduced ? 1 : 1 - Math.exp(-3.3 * dt); U.pos.lerp(FP.pos, k); U.target.lerp(FP.target, k); U.fov = lerp(U.fov, FP.fov, k); cam.back = 1.4;
       FP.arrived = U.pos.distanceTo(FP.pos) < 0.05 * FP.dist + 0.4; avatar.look.copy(FP.target).sub(avatar.root.position); return;
@@ -195,7 +196,7 @@ function createCinematic(opts) {
   function focusPose(i) {
     const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj, ao = o.userData.anchor || o, wide = WIDE.test(st.part); FP.fov = 36;
     if (st.cam) { // a stop that carries its own camera (world points: the scenes of other slides, src/46-delegation.js)
-      o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.fromArray(st.cam.p); FP.target.fromArray(st.cam.t);
+      o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.fromArray(st.cam.p); FP.target.fromArray(st.cam.t); const nk = narrowK(); if (nk > 1) FP.pos.sub(FP.target).multiplyScalar(nk).add(FP.target);
       if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.cw.copy(FP.anchor); FP.dist = FP.pos.distanceTo(FP.target); FP.fov = st.cam.fov || 36; FP.ok = true; return true;
     }
     if (st.part === 'kgraph' && kit.mirror) { // the mirror on the roof: from above the forecourt, as the drawing shows it, so that the stations and their nodes are in one picture
