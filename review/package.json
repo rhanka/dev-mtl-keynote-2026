@@ -2,14 +2,16 @@
   "name": "dev-mtl-review",
   "private": true,
   "type": "module",
-  "description": "Local review server of the deck: comments anchored on slide elements, and text editing (EDIT=1). Never part of site/.",
+  "description": "Review module of the deck: comments anchored on slide elements, and text editing (EDIT=1), on the local server; remote/ is the online comments service. In site/ only when built with REVIEW_REMOTE.",
   "engines": { "node": ">=22" },
+  "scripts": { "remote:build": "node remote/build.mjs", "remote:test": "node remote/build.mjs --test" },
   "dependencies": {
     "@sentropic/comments": "0.3.3",
     "@sentropic/design-system-review-core": "0.1.2",
     "@sentropic/design-system-svelte": "0.45.0",
     "esbuild": "0.25.12",
     "esbuild-svelte": "0.9.3",
+    "jose": "6.2.18",
     "svelte": "5.53.2"
   }
 }
