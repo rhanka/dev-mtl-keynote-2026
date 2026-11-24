@@ -151,3 +151,5 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-label--kw.kn-label--gov { border-style: dashed; border-radius: 22px; padding: 10px 14px; white-space: normal; width: 452px; font-size: 26px; }
 .kn-label--gov small { font-size: 20px; }
 .kn-label--name small { font-size: 21px; font-weight: 550; }
+/* view layers: the word that sits on the ontology graph itself, the centre of the view (a halo of paper instead of a box, so that the edges stay whole) */
+.kn-label--zone.kn-label--core { font-size: 46px; font-weight: 800; padding: 0 6px; background: none; text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 9px #fff, 0 0 14px #fff, 0 0 14px #fff; }
