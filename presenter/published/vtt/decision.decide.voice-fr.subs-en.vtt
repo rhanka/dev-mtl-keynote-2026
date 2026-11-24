@@ -3,92 +3,104 @@ WEBVTT
 NOTE decision/decide
 
 1
-00:00:00.000 --> 00:00:01.320 line:88% align:center
-No decision in a vacuum.
+00:00:00.000 --> 00:00:01.850 line:88% align:center
+Let me show you a real hidden decision.
 
 2
-00:00:01.400 --> 00:00:04.920 line:88% align:center
-Let me show you a real question, asked
-by an agent in the middle of its work.
+00:00:02.000 --> 00:00:06.150 line:88% align:center
+I am building a remote control
+for my own CLI: it is my product.
 
 3
-00:00:05.000 --> 00:00:07.520 line:88% align:center
-On the left, as it was
-asked, word for word.
+00:00:06.400 --> 00:00:10.250 line:88% align:center
+In the middle of its work, an agent
+asks me to countersign a contract.
 
 4
-00:00:07.600 --> 00:00:12.320 line:88% align:center
-A countersignature, identifiers,
-revisions, two recomputed hashes.
+00:00:10.400 --> 00:00:14.020 line:88% align:center
+Identifiers, revisions,
+two recomputed hashes.
 
 5
-00:00:12.400 --> 00:00:17.420 line:88% align:center
+00:00:14.100 --> 00:00:20.820 line:88% align:center
 And at the end: "Do you accept this pair
 as the countersigned WET-2.1 contract?"
 
 6
-00:00:17.500 --> 00:00:20.320 line:88% align:center
+00:00:20.900 --> 00:00:24.350 line:88% align:center
 With a recommended option, of
 course: yes, I countersign.
 
 7
-00:00:20.400 --> 00:00:23.420 line:88% align:center
-Who feels like reading that? And
-above all: what am I committing to?
+00:00:24.900 --> 00:00:27.694 line:88% align:center
+What the question does not say:
+that option turns two-factor
 
 8
-00:00:23.500 --> 00:00:26.520 line:88% align:center
-On the right, what the
-decision meant, in my reading.
+00:00:27.694 --> 00:00:29.650 line:88% align:center
+authentication back on, every eight hours.
 
 9
-00:00:26.600 --> 00:00:29.551 line:88% align:center
-Do you accept to re-enrol in
-two-factor authentication
+00:00:29.900 --> 00:00:32.315 line:88% align:center
+It is a product decision,
+and the ergonomics
 
 10
-00:00:29.551 --> 00:00:32.120 line:88% align:center
-every eight hours, for
-your own remote control?
+00:00:32.315 --> 00:00:34.620 line:88% align:center
+of my product are nowhere in the question.
 
 11
-00:00:32.200 --> 00:00:35.820 line:88% align:center
-A diagram: the phone, the remote
-control, the agent session.
+00:00:34.700 --> 00:00:37.420 line:88% align:center
+On the right, the same
+decision, made visible.
 
 12
-00:00:35.900 --> 00:00:40.420 line:88% align:center
-Three options: yes, every eight hours;
-no, once per device; or another duration.
+00:00:37.500 --> 00:00:39.820 line:88% align:center
+One plain question, one
+diagram, three options.
 
 13
-00:00:40.500 --> 00:00:41.220 line:88% align:center
+00:00:39.900 --> 00:00:40.720 line:88% align:center
 Now I can answer.
 
 14
-00:00:41.300 --> 00:00:43.020 line:88% align:center
-And at the bottom, what the human brings.
+00:00:40.800 --> 00:00:43.720 line:88% align:center
+I took B, the default: once per device.
 
 15
-00:00:43.100 --> 00:00:44.920 line:88% align:center
-Time: two minutes, announced.
+00:00:43.800 --> 00:00:47.395 line:88% align:center
+With one comment:
+configurable per environment,
 
 16
-00:00:45.000 --> 00:00:46.820 line:88% align:center
-Focus: one question at a time.
+00:00:47.395 --> 00:00:52.520 line:88% align:center
+and a security counter-measure,
+behavioural checks on IP addresses.
 
 17
-00:00:46.900 --> 00:00:50.320 line:88% align:center
+00:00:52.600 --> 00:00:55.320 line:88% align:center
+And at the bottom, what the human brings.
+
+18
+00:00:55.400 --> 00:00:57.620 line:88% align:center
+Time: two minutes, announced.
+
+19
+00:00:57.700 --> 00:00:59.326 line:88% align:center
+Focus: one question at a time,
+
+20
+00:00:59.326 --> 00:01:01.820 line:88% align:center
+understanding my own
+interest in the decision.
+
+21
+00:01:01.900 --> 00:01:05.820 line:88% align:center
 And a posture: decide,
 postpone, ask, or delegate.
 
-18
-00:00:50.400 --> 00:00:54.220 line:88% align:center
+22
+00:01:05.900 --> 00:01:10.250 line:88% align:center
 There is still progress to make
 in the way AIs ask us questions.
-
-19
-00:00:54.300 --> 00:00:58.550 line:88% align:center
-It is, I believe, one of the real
-subjects of the coming year.
 
