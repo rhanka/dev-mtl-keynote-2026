@@ -136,17 +136,15 @@ Labels: French by default, English when the deck is in English; at most seven on
   stage. A label without a keyword shows its title only. The station labels step aside while a panel is up.
 - **Sessions of the day in the panel**: under the description, the sessions of the day that echo the stop: round photo
   of each speaker, names, time, title as published.
-  - `y26`: exactly the owner's list per station (`slides/usine/data/talks-y26.json`, validated 2026-11-23), up to
-    three, and no block for a station whose list is empty (production loop, MCP gateway, non-human identities). The
-    four stations without a keyword in the slide (inputs, deploy, in production, cyber) get their one-line
-    description, the extra words by which the narration names them and, where needed, the point the panel's leader
-    lands on from `data/stations.json` (hand-written).
-  - Other views: a keyword that is a station of that list takes the owner's sessions (decision, harness, agent
-    evaluation, FinOps; none for the swarm and the MCP gateway). For the other keywords the automatic match below
-    is pruned by the rules of `data/stations.json` (`otherViews`): Margaret Gu is never shown, A2UI, ui://,
-    non-human identities, the old core, low-code, 3D and AR / VR get no session, and a session with no real relation
-    to the keyword is dropped. When in doubt, nothing is shown.
-  - The automatic match (at most two per keyword) is made at build time
+  The list is the owner's (`slides/usine/data/talks-y26.json`, validated 2026-11-23), with the slide's own rule
+  (`USINE_STATIONS` in the variant), so the 3D panels and the 2D slide show the same sessions per view: a stop
+  whose label the slide marks as a station shows exactly that station's sessions (up to three); every other stop
+  shows none. That is all of `y26` (none for the production loop, the MCP gateway and non-human identities),
+  harness and agent evaluation in `startup26`, human decision in `svc26`, harness in `seg`, and nothing in any
+  other view (never 2022 or 2025). The four stations of `y26` without a keyword in the slide (inputs, deploy, in
+  production, cyber) get their one-line description, the extra words by which the narration names them and, where
+  needed, the point the panel's leader lands on from `data/stations.json` (hand-written).
+  Without that file the build falls back to the automatic match (at most two per keyword), made
   (`tools/extract-layout.mjs`) from two ties written elsewhere: keyword → concepts of the day (`content.js`, in the
   slide's order) and session → concepts (`slides/journee/data/daymap.source.json`). A session is kept only when its own
   tie to the concept is `EXTRACTED` (the concept is in its title or abstract), never on an inferred one; order: the
@@ -285,7 +283,7 @@ tools/               build, layout extraction, placeholder avatar, robot convers
 vendor/              three.js r170, GLTFLoader, BufferGeometryUtils (MIT) and their licence; the licence of the
                      two robot descriptions (BSD-3-Clause)
 data/stations.json   hand-written: the line and the narration words of the stations of talks-y26.json that have no
-                     keyword in the slide, and the rules for the sessions shown in the other views
+                     keyword in the slide
 data/, assets/       generated: factory layout (with the sessions of the day per keyword), placeholder avatar,
                      small photos of the day's speakers, the two robots (robots.json) and the record of their sources
 docs/avatar-contract.md   what the realistic avatar file must be; agreed with presenter/
