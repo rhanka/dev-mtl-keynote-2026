@@ -104,13 +104,11 @@
         '<span class="dc-hid"><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>';
       if (l.html === 'big') return '<b class="dc-big">' + num(DEC.totals && DEC.totals.all) + '</b><span class="dc-big__c">' + esc(T('n.all')) + '</span><span class="dc-big__p">' + esc(DEC.periodLabel ? tr(DEC.periodLabel) : T('n.period')) + '</span>' +
         (DEC.perWorkingDay != null || DEC.placeholder ? '<span class="dc-big__d"><b>≈ ' + num(DEC.perWorkingDay) + '</b> ' + esc(T('n.perday')) + '</span>' : '') +
-        (DEC.recent ? '<span class="dc-big__r">' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from)).replace('{min}', num(DEC.recent.minutes))) + '</span>' : '');
-      if (l.html === 'mon') { var mi = +String(l.month).slice(5, 7) - 1; return esc(T('n.months').split(' ')[mi] || String(l.month)); }
-      if (l.html === 'num') return DEC.placeholder ? '' : l.n > 0 ? num(l.n) : '–';
+        (DEC.recent && DEC.recent.perWorkingDay != null ? '<span class="dc-big__d dc-big__d--now"><b>≈ ' + num(Math.round(DEC.recent.perWorkingDay)) + '</b> ' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from))) + '</span>' : '');
+      if (l.html === 'seg') return '<b>' + num(l.n) + '</b><span>' + esc(T(l.k)) + '</span><i>' + (DEC.placeholder ? '…' : Math.round(l.pct * 100) + (S.lang === 'fr' ? '\u202f%' : '%')) + '</i>';
+      if (l.html === 'ops') return '<b>' + esc(T('n.ops')) + '</b><span>' + esc(T('n.ops.s')) + '</span>';
       if (l.html === 'note') return esc(T('n.note')) + ' <u>' + esc(T('p.count')) + '</u>';
       if (l.html === 'split') return l.right ? '<b>' + num(l.n) + '</b> ' + esc(T(l.k)) : esc(T(l.k)) + ' <b>' + num(l.n) + '</b>';
-      if (l.html === 'unclass') return num(DEC.totals.unclassified) + ' ' + esc(T('n.unclass'));
-      if (l.html === 'ok') return '<i class="dc-kick">' + esc(T('b.ok.k')) + '</i><b class="dc-q">' + esc(T('b.q')) + '</b>';
       if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + '</small>' +
         (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';

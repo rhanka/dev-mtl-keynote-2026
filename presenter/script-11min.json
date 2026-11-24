@@ -841,8 +841,7 @@
     "We have all been caught up in the game: the agent proposes A or B, and we pick without reading.",
     "Behind A or B there is often a hidden decision: a product direction, sometimes a technical one, that the agent framed for us.",
     "Deciding takes focus time: understanding our own interest in each decision."
-   ],
-   "retake": true
+   ]
   },
   {
    "id": "decision/decide",
@@ -881,8 +880,7 @@
      },
      "sub": 1
     }
-   ],
-   "retake": true
+   ]
   },
   {
    "id": "decision/count",
@@ -895,12 +893,14 @@
    "status": "draft",
    "retake": true,
    "fr": [
-    "J'ai compté, dans mes sessions de 2026 : cinq mille soixante décisions demandées par mes agents, près de dix-neuf par jour travaillé.",
-    "Des questions simples surtout, des dossiers de décision, du design et de l'opérationnel : autant leur donner du temps."
+    "J'ai compté, dans mes sessions de 2026 : cinq mille soixante décisions demandées par mes agents, près de dix-neuf par jour travaillé en moyenne, cinquante-sept depuis octobre.",
+    "Les questions simples, c'est surtout du build et du run ; les dossiers de décision, surtout du design.",
+    "Et en opérationnel, les IA posent davantage de questions, parfois en contradiction avec le harnais."
    ],
    "en": [
-    "I counted, in my sessions of 2026: five thousand and sixty decisions asked by my agents, almost nineteen per working day.",
-    "Mostly simple questions, some decision dossiers, design and operations: they deserve time."
+    "I counted, in my sessions of 2026: five thousand and sixty decisions asked by my agents, almost nineteen per working day on average, fifty-seven since October.",
+    "Simple questions are mostly build and run; decision dossiers are mostly design.",
+    "And on operations, the AIs ask more questions, sometimes in contradiction with the harness."
    ]
   },
   {
@@ -984,8 +984,7 @@
     "On the other, decisions: a controlled vocabulary, diagrams, HTML, video, to understand what the model produces.",
     "That is what my Focus library is for: a time for each decision, and clear diagrams."
    ],
-   "check": "The second text is known through a secondary source (stated on the slide).",
-   "retake": true
+   "check": "The second text is known through a secondary source (stated on the slide)."
   },
   {
    "id": "delegation/manage",
