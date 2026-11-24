@@ -1302,33 +1302,36 @@
    "status": "draft",
    "fr": [
     "Le frein de tous ces refactorings, c'est de savoir décider.",
+    "Regardez la scène, à gauche.",
+    "Cinq options impensables. Le président n'en lit aucune : « numéro trois ! »",
+    "Élu pour diriger, pas pour lire.",
     "Et là, on s'est tous pris au jeu.",
-    "L'assistant propose A ou B.",
-    "On n'a pas le temps de lire. On choisit A.",
-    "On regarde le résultat, on le jette, on redemande.",
-    "Suivant !",
-    "Regardez le dirigeant, à gauche : deux dossiers fermés, un tampon, et il n'en ouvre aucun.",
-    "Qui, ici, n'a jamais fait ça ?",
-    "Moi le premier.",
-    "Pourtant, notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider.",
-    "Le développeur est passé de codeur à décideur.",
-    "Encore faut-il qu'il décide vraiment."
+    "L'agent propose A ou B. On n'a pas le temps de lire. On choisit A.",
+    "Mais le vrai sujet, ce n'est pas de choisir vite.",
+    "C'est la décision cachée : celle que l'agent a déjà prise, ou cadrée, pour nous, sans montrer l'enjeu.",
+    "Derrière A ou B, il y a souvent une orientation produit, parfois une orientation technique.",
+    "Si on ne la voit pas, on décide à l'aveugle.",
+    "Et parfois, on finit par jeter : non pas la décision, mais le résultat de ce qu'on a décidé à l'aveugle, parce que la décision cachée ne nous convenait pas.",
+    "Notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider.",
+    "Et décider demande un temps de focus : comprendre notre intérêt dans chaque décision."
    ],
    "en": [
     "What slows down all this refactoring is knowing how to decide.",
+    "Watch the scene on the left.",
+    "Five unthinkable options. The president reads none of them: \"number three!\"",
+    "Elected to lead, not to read.",
     "And here, we have all been caught up in the game.",
-    "The assistant proposes A or B.",
-    "No time to read. We pick A.",
-    "We look at the result, throw it away, ask again.",
-    "Next!",
-    "Look at the executive on the left: two closed folders, a stamp, and he opens neither.",
-    "Who here has never done that?",
-    "I did, first of all.",
-    "And yet our trade has changed: organize, manage knowledge, weigh risks, decide.",
-    "The developer went from coder to decider.",
-    "Provided the deciding is real."
+    "The agent proposes A or B. No time to read. We pick A.",
+    "But the real subject is not choosing fast.",
+    "It is the hidden decision: the one the agent has already taken, or framed, for us, without showing what is at stake.",
+    "Behind A or B there is often a product direction, sometimes a technical one.",
+    "If we do not see it, we decide blind.",
+    "And sometimes we end up throwing something away: not the decision, but the result of what we decided blind, because the hidden decision did not suit us.",
+    "Our trade has changed: organize, manage knowledge, weigh risks, decide.",
+    "And deciding takes focus time: understanding our own interest in each decision."
    ],
-   "check": "First sentence and \"on s'est tous pris au jeu\": his words (storyboard of decisions-decision.md). \"Organiser, gérer la connaissance, évaluer les risques, décider\": his abstract. The drawing is an original gag; the film it echoes is not named aloud. \"Moi le premier\": follows from his \"on s'est tous pris au jeu\"; remove if he prefers."
+   "check": "Rewritten on 24 Nov 2026 from his request: the theme is the hidden decision and focus time; throwing the result away is one sentence, not the leitmotiv (\"parfois on jette non pas la décision, mais le résultat de ce pour quoi on a pris la décision à l'aveugle, parce que la décision cachée ne nous convenait pas\"). First sentence and \"on s'est tous pris au jeu\": his words. Sentences 2 and 3 quote the clip shown on the left (subtitles of the slide); the film is not named aloud. The clip plays muted under the narration; he turns its sound on himself (S) if he lets it play alone. \"Organiser, gérer la connaissance, évaluer les risques, décider\": his abstract.",
+   "retake": true
   },
   {
    "id": "decision/decide",
@@ -1341,7 +1344,11 @@
    },
    "cues": [
     {
-     "at": "s11+1.5",
+     "at": "s11",
+     "word": {
+      "fr": "défaut",
+      "en": "default"
+     },
      "send": {
       "type": "next"
      },
@@ -1350,46 +1357,83 @@
    ],
    "status": "draft",
    "fr": [
-    "Pas de décision dans le vide.",
-    "Je vous montre une vraie question, qu'un agent m'a posée en plein travail.",
-    "À gauche, telle qu'il l'a posée, mot pour mot.",
-    "Une contresignature, des identifiants, des révisions, deux empreintes recalculées.",
+    "Je vous montre une vraie décision cachée.",
+    "Je développe un remote control pour ma propre CLI : c'est mon produit.",
+    "En plein travail, un agent me demande de contresigner un contrat.",
+    "Des identifiants, des révisions, deux empreintes recalculées.",
     "Et à la fin : « Acceptez-vous ce couple comme contrat WET-2.1 contresigné ? »",
     "Avec une option recommandée, bien sûr : oui, je contresigne.",
-    "Qui a envie de lire ça ? Et surtout : à quoi est-ce que je m'engage ?",
-    "À droite, ce que la décision voulait dire, selon ma lecture.",
-    "Acceptes-tu de te ré-enrôler en double authentification toutes les huit heures, pour ton propre remote control ?",
-    "Un schéma : le téléphone, le remote control, la session d'agent.",
-    "Trois options : oui, toutes les huit heures ; non, une fois par appareil ; ou une autre durée.",
+    "Ce que la question ne dit pas : cette option réactive une double authentification, toutes les huit heures.",
+    "C'est une décision produit, et l'ergonomie de mon produit n'est nulle part dans la question.",
+    "À droite, la même décision, rendue visible.",
+    "Une question simple, un schéma, trois options.",
     "Là, je peux répondre.",
+    "J'ai pris B, par défaut : une fois par appareil.",
+    "Avec un commentaire : configurable selon l'environnement, et une contre-mesure de sécurité, un contrôle comportemental des adresses IP.",
     "Et en bas, ce que l'humain apporte.",
     "Du temps : deux minutes, annoncées.",
-    "Du focus : une question à la fois.",
+    "Du focus : une question à la fois, en comprenant mon intérêt dans la décision.",
     "Et une posture : décider, reporter, demander, ou déléguer.",
-    "Il y a encore du progrès à faire sur la façon dont les IA nous posent les questions.",
-    "C'est, je crois, un des vrais sujets de l'année qui vient."
+    "Il y a encore du progrès à faire sur la façon dont les IA nous posent les questions."
    ],
    "en": [
-    "No decision in a vacuum.",
-    "Let me show you a real question, asked by an agent in the middle of its work.",
-    "On the left, as it was asked, word for word.",
-    "A countersignature, identifiers, revisions, two recomputed hashes.",
+    "Let me show you a real hidden decision.",
+    "I am building a remote control for my own CLI: it is my product.",
+    "In the middle of its work, an agent asks me to countersign a contract.",
+    "Identifiers, revisions, two recomputed hashes.",
     "And at the end: \"Do you accept this pair as the countersigned WET-2.1 contract?\"",
     "With a recommended option, of course: yes, I countersign.",
-    "Who feels like reading that? And above all: what am I committing to?",
-    "On the right, what the decision meant, in my reading.",
-    "Do you accept to re-enrol in two-factor authentication every eight hours, for your own remote control?",
-    "A diagram: the phone, the remote control, the agent session.",
-    "Three options: yes, every eight hours; no, once per device; or another duration.",
+    "What the question does not say: that option turns two-factor authentication back on, every eight hours.",
+    "It is a product decision, and the ergonomics of my product are nowhere in the question.",
+    "On the right, the same decision, made visible.",
+    "One plain question, one diagram, three options.",
     "Now I can answer.",
+    "I took B, the default: once per device.",
+    "With one comment: configurable per environment, and a security counter-measure, behavioural checks on IP addresses.",
     "And at the bottom, what the human brings.",
     "Time: two minutes, announced.",
-    "Focus: one question at a time.",
+    "Focus: one question at a time, understanding my own interest in the decision.",
     "And a posture: decide, postpone, ask, or delegate.",
-    "There is still progress to make in the way AIs ask us questions.",
-    "It is, I believe, one of the real subjects of the coming year."
+    "There is still progress to make in the way AIs ask us questions."
    ],
-   "check": "The real question now on the slide: left = the WET-2.1 wording, quoted word for word from the slide (content.json, `b.ai.text`; \"(Recommandé)\" is on the slide); right = the 8-hour re-enrolment, presented as the speaker's reading. The cue ticks an option at \"Là, je peux répondre\": which box is ticked is decision D1 and is not confirmed by him; the narration does not say which one he chose. Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle."
+   "check": "Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; \"contrôle comportemental des adresses IP\" renders his \"sécurisation comportementale d'IP\". The cue ticks B on the word \"défaut\" / \"default\". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle.",
+   "retake": true
+  },
+  {
+   "id": "decision/count",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft",
+   "retake": true,
+   "fr": [
+    "Alors j'ai compté, dans mes propres sessions de 2026.",
+    "Cinq mille soixante décisions que mes agents m'ont demandées.",
+    "Près de dix-neuf par jour travaillé.",
+    "La plupart sont des questions simples : quelques options, une réponse dans le fil.",
+    "Huit cent soixante-sept passent par un dossier de décision : un document à lire avant de trancher.",
+    "Un tiers sont des décisions de design, produit ou technique ; le reste est surtout opérationnel.",
+    "Et ça s'accélère : depuis octobre, une décision toutes les treize minutes de travail.",
+    "Quand l'agent me recommandait une option, je ne l'ai suivie que six fois sur dix.",
+    "C'est un comptage local, par heuristiques : les premiers mois sont sous-comptés, et une partie de la hausse vient d'une meilleure mesure.",
+    "Mais l'ordre de grandeur est là : décider est devenu une part réelle de mon travail."
+   ],
+   "en": [
+    "So I counted, in my own sessions of 2026.",
+    "Five thousand and sixty decisions that my agents asked me to make.",
+    "Almost nineteen per working day.",
+    "Most are simple questions: a few options, an answer in the flow.",
+    "Eight hundred and sixty-seven go through a decision dossier: a document to read before deciding.",
+    "One third are design decisions, product or technical; the rest is mostly operational.",
+    "And it is speeding up: since October, one decision every thirteen minutes of work.",
+    "When the agent recommended an option, I followed it only six times out of ten.",
+    "It is a local count, by heuristics: the first months are undercounted, and part of the rise is better measurement.",
+    "But the order of magnitude is there: deciding has become a real part of my work."
+   ],
+   "check": "New chapter (24 Nov 2026): his request to quantify the decisions he took in 2026 (design or more operational). Every figure is read from slides/decision/data/decisions-2026.json (generated 2026-11-24): totals.all 5060, perWorkingDay 18.7, totals.dossiers 867, design 1694 of 5060 (33 %), operational 2971 (59 %), unclassified 395 (8 %), highlights.lastTwoMonths.minutesPerDecision 13.4, highlights.nativeQuestions.recommendedFollowedShare 0.588 (of 1945 native questions with a recommended option). A working day is a day with at least one message from him. The caveats said aloud are the first two of the file."
   },
   {
    "id": "decision/spec",
@@ -1493,7 +1537,8 @@
     "Et il nomme quatre formats : une écriture contrôlée, des diagrammes, des pages HTML, des vidéos explicatives.",
     "L'écriture contrôlée, c'est l'ASD-STE100 : l'anglais simplifié de l'aéronautique, né dans les années quatre-vingt.",
     "Le manuel d'assemblage, encore lui.",
-    "Pour ça aussi, je publie : focus, pour les dossiers de décision."
+    "Pour ça aussi, je publie une librairie : Focus.",
+    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs."
    ],
    "en": [
     "Two contributions, this year, from Andrej Karpathy. Putting them together is my reading, not his.",
@@ -1505,9 +1550,11 @@
     "And he names four formats: controlled writing, diagrams, HTML pages, explainer videos.",
     "Controlled writing is ASD-STE100: the simplified English of aerospace, born in the nineteen-eighties.",
     "The assembly manual, once again.",
-    "For that too, I publish: focus, for decision dossiers."
+    "For that too, I publish a library: Focus.",
+    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams."
    ],
-   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English."
+   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the last two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide.",
+   "retake": true
   },
   {
    "id": "delegation/manage",

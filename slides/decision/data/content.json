@@ -1,29 +1,23 @@
 {
   "clip": {
-    "src": "",
+    "src": "media/five-options.mp4",
+    "poster": "media/five-options.jpg",
     "start": 0,
-    "end": 8,
+    "end": 0,
     "loop": true,
-    "duration": 8,
-    "captions": [
-      {
-        "from": 0,
-        "to": 3.5,
-        "en": "Five options. He reads none.",
-        "fr": "Cinq options. Il n'en lit aucune."
-      },
-      {
-        "from": 3.5,
-        "to": 8,
-        "en": "He picks a number.",
-        "fr": "Il choisit un numéro."
-      }
-    ]
+    "duration": 18.7,
+    "ratio": 2.449,
+    "vtt": {
+      "en": "media/five-options.en.vtt",
+      "fr": "media/five-options.fr.vtt"
+    },
+    "captions": []
   },
   "introHoldMs": 450,
   "sequence": [
     "blind",
     "decide",
+    "count",
     "spec",
     "build"
   ],
@@ -42,6 +36,12 @@
       ]
     },
     {
+      "id": "count",
+      "views": [
+        "count"
+      ]
+    },
+    {
       "id": "spec",
       "views": [
         "spec"
@@ -56,12 +56,16 @@
   ],
   "viewLabels": {
     "blind": {
-      "en": "Choosing blind",
-      "fr": "Choisir à l'aveugle"
+      "en": "Deciding blind: the hidden decision",
+      "fr": "Décider à l'aveugle : la décision cachée"
     },
     "decide": {
-      "en": "Decide: the question, as asked then as presented",
-      "fr": "Décider : la question, posée puis présentée"
+      "en": "The hidden decision: a product decision, and my answer",
+      "fr": "La décision cachée : une décision produit, et ma réponse"
+    },
+    "count": {
+      "en": "My decisions in 2026, counted",
+      "fr": "Mes décisions en 2026, comptées"
     },
     "arch": {
       "en": "Decide: the proposed architecture (zoom)",
@@ -98,16 +102,16 @@
       "fr": "Décider à l'aveugle"
     },
     "s.blind": {
-      "en": "Pick A or B. Throw the result away.",
-      "fr": "Choisir A ou B. Jeter le résultat."
+      "en": "Behind A or B, a decision we do not see.",
+      "fr": "Derrière A ou B, une décision qu’on ne voit pas."
     },
     "t.decide": {
-      "en": "Same question, two ways",
-      "fr": "La même question, deux façons"
+      "en": "The hidden decision",
+      "fr": "La décision cachée"
     },
     "s.decide": {
-      "en": "No decision in a vacuum.",
-      "fr": "Pas de décision dans le vide."
+      "en": "A product decision, asked as a technical formality.",
+      "fr": "Une décision produit, posée comme une formalité technique."
     },
     "t.arch": {
       "en": "A proposed architecture",
@@ -166,8 +170,8 @@
       "fr": "Jamais ouverts"
     },
     "gag.clipcredit": {
-      "en": "Clip supplied by the speaker",
-      "fr": "Extrait fourni par l'orateur"
+      "en": "The Simpsons Movie (2007) · © 20th Century Studios · excerpt",
+      "fr": "Les Simpson, le film (2007) · © 20th Century Studios · extrait"
     },
     "l.dev": {
       "en": "The developer",
@@ -186,20 +190,20 @@
       "fr": "Deux options, non lues"
     },
     "l.thrown": {
-      "en": "Result thrown away",
-      "fr": "Résultat jeté"
+      "en": "Sometimes, the result goes to the bin",
+      "fr": "Parfois, le résultat part à la corbeille"
     },
     "b.ai.k": {
-      "en": "As the AI asked it · verbatim, hashes shortened",
-      "fr": "Telle que l’IA l’a posée · mot pour mot, empreintes abrégées"
+      "en": "The agent’s question · excerpts, word for word",
+      "fr": "La question de l’agent · extraits, mot pour mot"
     },
     "b.ai.text": {
-      "en": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. La révision 12 du plan pages est SOLID en seconde revue Carbon. Elle cite chaque règle WET-2.1 utilisée et accepte explicitement la synchro d’état et les quotas de la r11 (clauses 18-19, §7.2, plafond cat.snapshot). Je viens de recalculer moi-même les deux empreintes à l’identique : §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) — J’inscris les deux empreintes et votre acceptation dans Track. Je commite les specs pages r12 et remote dans une PR docs, je débloque (g) dans RM-0, puis je lance RM-C et RM-E côté libs. h-cond reçoit le wet2TextHash réel.\n2  Pas encore — Le verrou (g) reste fermé : RM-E et le gel de RM-C attendent.\n    Autre chose\n    Passer",
-      "fr": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. La révision 12 du plan pages est SOLID en seconde revue Carbon. Elle cite chaque règle WET-2.1 utilisée et accepte explicitement la synchro d’état et les quotas de la r11 (clauses 18-19, §7.2, plafond cat.snapshot). Je viens de recalculer moi-même les deux empreintes à l’identique : §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) — J’inscris les deux empreintes et votre acceptation dans Track. Je commite les specs pages r12 et remote dans une PR docs, je débloque (g) dans RM-0, puis je lance RM-C et RM-E côté libs. h-cond reçoit le wet2TextHash réel.\n2  Pas encore — Le verrou (g) reste fermé : RM-E et le gel de RM-C attendent.\n    Autre chose\n    Passer"
+      "en": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. […] §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) […]\n2  Pas encore […]",
+      "fr": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. […] §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) […]\n2  Pas encore […]"
     },
     "b.ok.k": {
-      "en": "What the decision meant · speaker’s reading",
-      "fr": "Ce que la décision voulait dire · lecture de l’orateur"
+      "en": "The same decision, made visible · my answer",
+      "fr": "La même décision, rendue visible · ma réponse"
     },
     "b.q": {
       "en": "Do you accept re-enrolling with two-factor authentication every 8 hours for your own remote control?",
@@ -330,8 +334,8 @@
       "fr": "Le plan"
     },
     "ui.hint": {
-      "en": "→ next (in Decide: tick, then next) · click a chapter or a keyword · I: about · M: zoom on the diagram · L: language",
-      "fr": "→ suivant (dans Décider : cocher, puis suivant) · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · L : langue"
+      "en": "→ next (in Decide: tick, then next) · click a chapter or a keyword · I: about · M: zoom on the diagram · S: sound of the clip · L: language",
+      "fr": "→ suivant (dans Décider : cocher, puis suivant) · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · S : son de l’extrait · L : langue"
     },
     "ui.nowebgl": {
       "en": "WebGL not available: simplified rendering",
@@ -394,34 +398,159 @@
       "fr": "Question réelle · lecture de l’orateur"
     },
     "p.asked": {
-      "en": "The question as asked",
-      "fr": "La question telle que posée"
+      "en": "The hidden decision",
+      "fr": "La décision cachée"
     },
     "p.reading": {
-      "en": "The question as it should be presented",
-      "fr": "La question telle qu’il fallait la présenter"
+      "en": "The same decision, made visible",
+      "fr": "La même décision, rendue visible"
+    },
+    "nav.count": {
+      "en": "In 2026",
+      "fr": "En 2026"
+    },
+    "l.hidden": {
+      "en": "The stake is not shown",
+      "fr": "L’enjeu n’est pas affiché"
+    },
+    "ui.sound": {
+      "en": "Sound of the clip (S)",
+      "fr": "Son de l’extrait (S)"
+    },
+    "b.hid.k": {
+      "en": "The hidden decision · a product decision",
+      "fr": "La décision cachée · une décision produit"
+    },
+    "b.hid.ctx": {
+      "en": "I am building a remote control for my own CLI.",
+      "fr": "Je développe un remote control pour ma propre CLI."
+    },
+    "b.hid.what": {
+      "en": "The recommended option turns a 2FA back on, every 8 hours.",
+      "fr": "L’option recommandée réactive un 2FA, toutes les 8 h."
+    },
+    "b.hid.miss": {
+      "en": "Product ergonomics: not in the question.",
+      "fr": "L’ergonomie produit : absente de la question."
+    },
+    "b.oa.tag": {
+      "en": "recommended by the agent",
+      "fr": "recommandée par l’agent"
+    },
+    "b.cmt": {
+      "en": "+ configurable per environment · counter-measure: behavioural IP checks",
+      "fr": "+ configurable par environnement · contre-mesure : contrôle comportemental IP"
+    },
+    "t.count": {
+      "en": "My decisions in 2026",
+      "fr": "Mes décisions en 2026"
+    },
+    "s.count": {
+      "en": "Every question from an agent is a decision to make.",
+      "fr": "Chaque question d’un agent est une décision à prendre."
+    },
+    "st.counted": {
+      "en": "Counted in my sessions",
+      "fr": "Compté dans mes sessions"
+    },
+    "st.placeholder": {
+      "en": "Placeholder · count in progress",
+      "fr": "Provisoire · comptage en cours"
+    },
+    "n.all": {
+      "en": "decisions my agents asked me to make",
+      "fr": "décisions que mes agents m’ont demandées"
+    },
+    "n.period": {
+      "en": "January → November 2026",
+      "fr": "janvier → novembre 2026"
+    },
+    "n.perday": {
+      "en": "per working day",
+      "fr": "par jour travaillé"
+    },
+    "n.simple": {
+      "en": "Simple questions",
+      "fr": "Questions simples"
+    },
+    "n.dossier": {
+      "en": "Decision dossiers",
+      "fr": "Dossiers de décision"
+    },
+    "n.design": {
+      "en": "Design",
+      "fr": "Design"
+    },
+    "n.oper": {
+      "en": "Operational",
+      "fr": "Opérationnel"
+    },
+    "n.unclass": {
+      "en": "not classified",
+      "fr": "non classées"
+    },
+    "n.kind": {
+      "en": "By form",
+      "fr": "Par forme"
+    },
+    "n.nature": {
+      "en": "By nature",
+      "fr": "Par nature"
+    },
+    "n.month": {
+      "en": "Per month",
+      "fr": "Par mois"
+    },
+    "n.placeholder": {
+      "en": "Placeholder figures: the count is not in yet",
+      "fr": "Chiffres provisoires : le comptage n’est pas encore arrivé"
+    },
+    "n.months": {
+      "en": "J F M A M J J A S O N D",
+      "fr": "J F M A M J J A S O N D"
+    },
+    "p.count": {
+      "en": "How it was counted",
+      "fr": "Comment c’est compté"
+    },
+    "n.recent": {
+      "en": "since {from}: one every {min} min of work",
+      "fr": "depuis {from} : une toutes les {min} min de travail"
+    },
+    "n.note": {
+      "en": "Local count, by heuristics: no source for January; part of the rise is better measurement since August.",
+      "fr": "Comptage local, par heuristiques : pas de source en janvier ; une partie de la hausse vient d’une meilleure mesure depuis août."
     }
   },
   "views": {
     "blind": {
       "kind": "view",
       "sources": [
-        "film",
-        "filmpage",
-        "gagown"
+        "clip",
+        "clipsrc",
+        "film"
       ],
-      "en": "We all played the game: let the assistant propose, pick A or B without reading, look at the result, throw it away, ask again. The drawing on the left is an original gag made for this talk: a leader picks one of two closed folders, stamps it, and takes the next pair. It echoes a well-known film scene (see the sources) without reproducing it.",
-      "fr": "On s'est tous pris au jeu : laisser l'assistant proposer, choisir A ou B sans lire, regarder le résultat, le jeter, redemander. Le dessin de gauche est un gag original fait pour cette présentation : un dirigeant choisit l'un de deux dossiers fermés, le tamponne, puis prend la paire suivante. Il fait écho à une scène de film connue (voir les sources) sans la reproduire."
+      "en": "Deciding blind is not only picking A or B without reading. Behind the two options there is often a hidden decision: one the agent took, or framed, for us, without showing what is at stake. Sometimes what we throw away afterwards is not the decision but the result of what we decided blind, because the hidden decision did not suit us. On the left: a short film excerpt, with subtitles in the language of the deck; its sound is off unless the speaker turns it on (S).",
+      "fr": "Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire. Derrière les deux options, il y a souvent une décision cachée : une décision que l'agent a prise, ou cadrée, pour nous, sans montrer l'enjeu. Parfois, ce que l'on jette ensuite, ce n'est pas la décision mais le résultat de ce qu'on a décidé à l'aveugle, parce que la décision cachée ne nous convenait pas. À gauche : un court extrait de film, sous-titré dans la langue du deck ; son coupé, sauf si l'orateur l'active (S)."
     },
     "decide": {
       "kind": "reading",
       "sources": [
         "screen",
         "reading",
+        "answer",
         "r7kit"
       ],
-      "en": "Left: a question an assistant asked the speaker in the middle of the work, word for word (French, hashes shortened). Right: what that decision meant, as the speaker reads it, presented for a human: one plain question, one diagram, three options with their consequence, no recommendation imposed. Below: what the human brings: a time budget, attention on one question, and a posture (decide, defer, ask for more, delegate). The first \"next\" lets the developer tick an option; the second one moves on.",
-      "fr": "À gauche : une question qu’un assistant a posée à l’orateur en plein travail, mot pour mot (empreintes abrégées). À droite : ce que cette décision voulait dire, selon la lecture de l’orateur, présenté pour un humain : une question simple, un schéma, trois options avec leur conséquence, aucune recommandation imposée. En bas : ce que l’humain apporte : un budget de temps, l’attention sur une seule question, et une posture (décider, reporter, demander plus, déléguer). Le premier « suivant » fait cocher une option au développeur ; le second passe à la suite."
+      "en": "Left: the hidden decision. The speaker is building a remote control for his own CLI; an agent asks him to countersign a contract (excerpts, word for word). The recommended option turns two-factor authentication back on every 8 hours, and the question says nothing about product ergonomics. Right: the same decision made visible (one plain question, one diagram, three options) and his actual answer: B, the default, with one comment: configurable per environment, plus a security counter-measure (behavioural IP checks). Below: what the human brings: a time budget, attention on one question, and a posture. The first \"next\" ticks his answer; the second one moves on.",
+      "fr": "À gauche : la décision cachée. L'orateur développe un remote control pour sa propre CLI ; un agent lui demande de contresigner un contrat (extraits, mot pour mot). L'option recommandée réactive une double authentification toutes les 8 heures, et la question ne dit rien de l'ergonomie produit. À droite : la même décision rendue visible (une question simple, un schéma, trois options) et sa réponse réelle : B, par défaut, avec un commentaire : configurable selon l'environnement, plus une contre-mesure de sécurité (contrôle comportemental des IP). En bas : ce que l'humain apporte : un budget de temps, l'attention sur une seule question, et une posture. Le premier « suivant » coche sa réponse ; le second passe à la suite."
+    },
+    "count": {
+      "kind": "counted",
+      "sources": [
+        "count"
+      ],
+      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions: simple questions (a few options, answered in the flow) and decision dossiers (a document to read before deciding); design decisions (product or technical direction) and operational ones. One bar per month, the dossiers in orange on top. A working day is a day on which he wrote at least one message. The method and its limits are in the panel \"How it was counted\".",
+      "fr": "Les décisions que les agents de l'orateur lui ont demandées en 2026, comptées dans ses propres sessions d'agents : des questions simples (quelques options, répondues dans le fil) et des dossiers de décision (un document à lire avant de décider) ; des décisions de design (orientation produit ou technique) et des décisions opérationnelles. Une barre par mois, les dossiers en orange au-dessus. Un jour travaillé est un jour où il a écrit au moins un message. La méthode et ses limites sont dans la fiche « Comment c'est compté »."
     },
     "arch": {
       "kind": "redrawn",
@@ -452,25 +581,14 @@
     }
   },
   "panels": {
-    "gag": {
-      "term": "gag.closed",
-      "status": "view",
-      "sources": [
-        "film",
-        "filmpage",
-        "gagown"
-      ],
-      "en": "Two closed folders, a stamp, the next pile: the leader decides without opening anything. In the film scene this gag echoes, the options are five and numbered, and the character picks a number without reading them.",
-      "fr": "Deux dossiers fermés, un tampon, la pile suivante : le dirigeant décide sans rien ouvrir. Dans la scène de film à laquelle ce gag fait écho, les options sont cinq et numérotées, et le personnage choisit un numéro sans les lire."
-    },
     "dev": {
       "term": "l.dev",
       "status": "view",
       "sources": [
         "abstract"
       ],
-      "en": "The developer moved from writing code to deciding: organise, manage knowledge, assess risk, decide.",
-      "fr": "Le développeur est passé de l'écriture du code à la décision : organiser, gérer la connaissance, évaluer les risques, décider.",
+      "en": "The developer moved from writing code to deciding: organise, manage knowledge, assess risk, decide. Deciding takes focus time: understanding our own interest in each decision, often a product direction, sometimes a technical one.",
+      "fr": "Le développeur est passé de l'écriture du code à la décision : organiser, gérer la connaissance, évaluer les risques, décider. Décider demande un temps de focus : comprendre notre intérêt dans chaque décision, souvent une orientation produit, parfois une orientation technique.",
       "quote": "ils ont déjà basculé d'un métier de production de code vers un métier de gestion d'actifs numériques et d'agents : organiser, gérer la connaissance, évaluer les risques, décider."
     },
     "posture": {
@@ -479,8 +597,8 @@
       "sources": [
         "reading"
       ],
-      "en": "A decision needs three things from the human: time (a stated reading budget), focus (one question at a time), and a posture: decide now, defer, ask for more, or delegate the choice.",
-      "fr": "Une décision demande trois choses à l'humain : du temps (un budget de lecture annoncé), du focus (une question à la fois) et une posture : décider maintenant, reporter, demander plus, ou déléguer le choix."
+      "en": "A decision needs three things from the human: time (a stated reading budget, here 2 minutes), focus (one question at a time, and our own interest in it understood) and a posture: decide now, defer, ask for more, or delegate the choice.",
+      "fr": "Une décision demande trois choses à l'humain : du temps (un budget de lecture annoncé, ici 2 minutes), du focus (une question à la fois, en comprenant notre intérêt dans la décision) et une posture : décider maintenant, reporter, demander plus, ou déléguer le choix."
     },
     "conductor": {
       "term": "l.conductor",
@@ -515,36 +633,47 @@
       "term": "p.asked",
       "status": "reading",
       "sources": [
-        "screen"
+        "screen",
+        "reading"
       ],
-      "en": "Transcribed from the screen of the speaker’s coding agent (22 Nov 2026). Every identifier is the assistant’s own working vocabulary; nothing in it says what the human commits to. The two hashes are shortened.",
-      "fr": "Transcrite depuis l’écran de l’agent de code de l’orateur (22/11/2026). Chaque identifiant est le vocabulaire de travail de l’assistant ; rien n’y dit à quoi l’humain s’engage. Les deux empreintes sont abrégées."
+      "en": "Excerpts transcribed from the screen of the speaker’s coding agent (22 Nov 2026); the two hashes are shortened, the cuts are marked […]. Every identifier is the assistant’s own working vocabulary. Nothing in the question says that the recommended option turns two-factor authentication back on every 8 hours on the remote control he is building, nor what that does to the ergonomics of the product.",
+      "fr": "Extraits transcrits depuis l'écran de l'agent de code de l'orateur (22/11/2026) ; les deux empreintes sont abrégées, les coupes sont marquées […]. Chaque identifiant est le vocabulaire de travail de l'assistant. Rien dans la question ne dit que l'option recommandée réactive une double authentification toutes les 8 heures sur le remote control qu'il développe, ni ce que cela fait à l'ergonomie du produit."
     },
     "reading": {
       "term": "p.reading",
       "status": "reading",
       "sources": [
         "reading",
+        "answer",
         "r7kit"
       ],
-      "en": "The speaker’s reading of the same decision: accepting it meant re-enrolling with two-factor authentication every 8 hours on his own remote control, which the original tool does not require. One question, one diagram, the consequence of each option in one line.",
-      "fr": "La lecture de l’orateur de la même décision : l’accepter revenait à se ré-enrôler en double authentification toutes les 8 heures sur son propre remote control, ce que l’outil d’origine ne demande pas. Une question, un schéma, la conséquence de chaque option en une ligne."
+      "en": "The same decision as the speaker reads it: one question, one diagram, the consequence of each option in one line. His answer: B, the default, with one comment: configurable per environment, plus a security counter-measure (behavioural IP checks).",
+      "fr": "La même décision, telle que l'orateur la lit : une question, un schéma, la conséquence de chaque option en une ligne. Sa réponse : B, par défaut, avec un commentaire : configurable selon l'environnement, plus une contre-mesure de sécurité (contrôle comportemental des IP)."
+    },
+    "count": {
+      "term": "p.count",
+      "status": "view",
+      "sources": [
+        "count"
+      ],
+      "en": "",
+      "fr": ""
+    },
+    "gag": {
+      "term": "gag.closed",
+      "status": "view",
+      "sources": [
+        "film"
+      ],
+      "en": "Shown only when the clip cannot be played: an original drawing made for this talk. Two closed folders, a stamp, the next pile: the leader decides without opening anything.",
+      "fr": "Affiché seulement si l’extrait ne peut pas être lu : un dessin original fait pour cette présentation. Deux dossiers fermés, un tampon, la pile suivante : le dirigeant décide sans rien ouvrir."
     }
   },
   "sources": {
     "film": {
       "status": "secondary",
-      "label": "The Simpsons Movie (2007, 20th Century Fox): Oval Office scene. Five numbered options are presented; the President picks number 3 without reading them. Transcript read on Wikiquote, 2026-11-22; film not viewed.",
+      "label": "The Simpsons Movie (2007, 20th Century Fox, now 20th Century Studios): Oval Office scene. Five numbered options are presented; the President picks number 3 without reading them.",
       "url": "https://en.wikiquote.org/wiki/The_Simpsons_Movie"
-    },
-    "filmpage": {
-      "status": "secondary",
-      "label": "Licensed streaming page of the film (Disney+), found by search on 2026-11-22; page not opened, availability varies by country.",
-      "url": "https://www.disneyplus.com/movies/the-simpsons-movie/jfibFuFryQWc"
-    },
-    "gagown": {
-      "status": "own",
-      "label": "Drawing: original gag made for this slide (anonymous leader, two closed folders A and B, a stamp). No frame, character or style of the film is used."
     },
     "dossier": {
       "status": "owner",
@@ -582,12 +711,30 @@
     },
     "reading": {
       "status": "owner",
-      "label": "Speaker’s statement: this decision amounted to re-enrolling with two-factor authentication every 8 hours for his custom remote control, where the original tool does not require it. The link with the rule named in the question was not found in the public files searched (h2a, sentropic) on 2026-11-22."
+      "label": "Speaker’s statement (22 and 24 Nov 2026): he is building a remote control for his own CLI; the option proposed by the agent turned two-factor authentication back on every 8 hours, without weighing the ergonomics of the product. The link with the rule named in the question was not found in the public files searched (h2a, sentropic) on 2026-11-22."
     },
     "r7kit": {
       "status": "verified",
       "label": "\"r7\" diagram conventions (cards with a thick left edge, orthogonal arrows, bordered edge labels): diagram kit of revision 7 of the engram memory dossier (15 Nov 2026), now the default static renderer of Focus in h2a (packages/h2a/focus-kit/src/r7-diagram-kit.js, pull request 522).",
       "url": "https://github.com/rhanka/h2a/pull/522"
+    },
+    "clip": {
+      "status": "owner",
+      "label": "Excerpt of 18.7 s shown on the left (with subtitles; sound off by default). Speaker’s statement, 24 Nov 2026: the conference authorised him to reuse this sequence. The film belongs to 20th Century Studios; provenance and encoding: slides/decision/media/README.md.",
+      "quote": "J'ai reçu l'autorisation de la conférence de réutiliser."
+    },
+    "clipsrc": {
+      "status": "secondary",
+      "label": "Sequence designated by the speaker: from 0:40 of this video (576×240). The file shown is the same passage from a 1080p upload of the scene (youtube.com/watch?v=kUdGMayuA8M, 53.8 s to 72.5 s). Neither is an official channel of the rights holder.",
+      "url": "https://www.youtube.com/watch?v=D4tvZJGNIhM"
+    },
+    "answer": {
+      "status": "owner",
+      "label": "Speaker’s statement (24 Nov 2026) on his answer: option B by default, with a comment: configurable per environment, plus a security counter-measure (behavioural IP protection, etc.)."
+    },
+    "count": {
+      "status": "owner",
+      "label": "Count made on 2026-11-24 in the speaker’s own agent sessions, read locally: questions of native dialogs, closing questions in plain text, decision logs, decision dossiers (data/decisions-2026.json, method note data/decisions-2026.md). Aggregates only: no project or employer name."
     }
   },
   "tick": "b"

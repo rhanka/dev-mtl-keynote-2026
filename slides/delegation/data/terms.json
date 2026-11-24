@@ -139,6 +139,10 @@
       "en": "my library",
       "fr": "ma librairie"
     },
+    "two.focus": {
+      "en": "2 min per question · clear diagrams",
+      "fr": "2 min par question · diagrammes clairs"
+    },
     "two.view": {
       "en": "Speaker's reading",
       "fr": "Lecture de l'orateur"
@@ -288,8 +292,8 @@
     },
     "two": {
       "kind": "view",
-      "en": "Two texts by Andrej Karpathy in 2026, read by the speaker as two halves of the same practice. Left: the LLM Wiki, a knowledge base that the model writes and maintains; the speaker reads it as an ontology and publishes engram for it. Right: his post of 2 October 2026 on understanding what language models produce. It lists four formats, in this order: writing in ASD-STE100 controlled English, diagrams or images, web pages in HTML, explainer videos (3Blue1Brown style, with audio narration). He writes that he sometimes softens the instruction (“80% of the way to ASD-STE100”) because the specification is stringent: this softens an instruction, it is not a measurement. The speaker applies these formats to decision dossiers and publishes focus for it. The words “ontologies” and “decisions” are the speaker's, not Karpathy's.",
-      "fr": "Deux textes d'Andrej Karpathy en 2026, lus par l'orateur comme les deux moitiés d'une même pratique. À gauche : le LLM Wiki, une base de connaissance que le modèle écrit et entretient ; l'orateur la lit comme une ontologie et publie engram pour cela. À droite : son message du 2 octobre 2026 sur la compréhension de ce que produisent les modèles de langage. Il y liste quatre formats, dans cet ordre : l'écriture en anglais contrôlé ASD-STE100, les diagrammes ou images, les pages web en HTML, les vidéos explicatives (façon 3Blue1Brown, avec narration audio). Il écrit qu'il adoucit parfois la consigne (« 80% of the way to ASD-STE100 ») parce que la spécification est exigeante : c'est un adoucissement de consigne, pas une mesure. L'orateur applique ces formats aux dossiers de décision et publie focus pour cela. Les mots « ontologies » et « décisions » sont de l'orateur, pas de Karpathy.",
+      "en": "Two texts by Andrej Karpathy in 2026, read by the speaker as two halves of the same practice. Left: the LLM Wiki, a knowledge base that the model writes and maintains; the speaker reads it as an ontology and publishes engram for it. Right: his post of 2 October 2026 on understanding what language models produce. It lists four formats, in this order: writing in ASD-STE100 controlled English, diagrams or images, web pages in HTML, explainer videos (3Blue1Brown style, with audio narration). He writes that he sometimes softens the instruction (“80% of the way to ASD-STE100”) because the specification is stringent: this softens an instruction, it is not a measurement. The speaker applies these formats to decision dossiers and publishes focus for it: a stated reading time for each decision (for example 2 minutes per question) and clear diagrams. The words “ontologies” and “decisions” are the speaker's, not Karpathy's.",
+      "fr": "Deux textes d'Andrej Karpathy en 2026, lus par l'orateur comme les deux moitiés d'une même pratique. À gauche : le LLM Wiki, une base de connaissance que le modèle écrit et entretient ; l'orateur la lit comme une ontologie et publie engram pour cela. À droite : son message du 2 octobre 2026 sur la compréhension de ce que produisent les modèles de langage. Il y liste quatre formats, dans cet ordre : l'écriture en anglais contrôlé ASD-STE100, les diagrammes ou images, les pages web en HTML, les vidéos explicatives (façon 3Blue1Brown, avec narration audio). Il écrit qu'il adoucit parfois la consigne (« 80% of the way to ASD-STE100 ») parce que la spécification est exigeante : c'est un adoucissement de consigne, pas une mesure. L'orateur applique ces formats aux dossiers de décision et publie focus pour cela : un temps de lecture annoncé pour chaque décision (par exemple 2 minutes par question) et des diagrammes clairs. Les mots « ontologies » et « décisions » sont de l'orateur, pas de Karpathy.",
       "sources": [
         "wiki",
         "kste",
