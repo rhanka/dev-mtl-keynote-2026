@@ -99,7 +99,7 @@
     q = at('dev');
     if (q) {
       pose = { x: q.x, y: q.y, s: q.up * 7.4 / 400, look: 5, mood: 0, face: 0 };
-      if (m === 'blind') { tk = SCN.toss(t); var pk = o.reduced ? 0.5 : Math.sin(clamp(tk.u * 3, 0, 1) * Math.PI); pose.face = -1; pose.aL = 1.2 + 0.45 * pk; pose.eL = 0.1; pose.aR = 0.15; pose.eR = -0.3 + (tk.u > 0.25 && tk.u < 0.55 ? -1.6 * Math.sin((tk.u - 0.25) / 0.3 * Math.PI) : 0); pose.mood = -0.6; pose.tilt = -0.05; }
+      if (m === 'blind') { tk = SCN.blind(t); pose.face = 1; pose.blink = tk.blindPick ? 1 : 0; pose.aL = 0.18; pose.aR = 0.25 + Math.max(1.88 * tk.point, 1.25 * tk.wave); pose.eR = 0.22 * tk.point - 0.55 * tk.wave; pose.mood = 0.25 - 1.1 * tk.sad; pose.tilt = -0.08 * tk.point + 0.06 * tk.sad; }   // shuts eyes and points at A, then grimaces as the result goes to the bin
       else if (m === 'decide') { pose.face = 1; pose.aR = SC.sub ? 1.75 : 0.5; pose.eR = SC.sub ? 0.15 : -1.9; pose.aL = 0.15; pose.mood = SC.sub ? 1 : 0; pose.tilt = SC.sub ? 0 : 0.06; }
       else if (m === 'spec') { pose.face = 1; pose.aR = 1.5; pose.eR = 0.1; pose.aL = 0.15; pose.mood = 0.6; }
       else { pose.aL = 0.2; pose.aR = 0.2; }

@@ -889,6 +889,7 @@
   },
   {
    "id": "decision/count",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -897,14 +898,16 @@
    },
    "status": "draft",
    "fr": [
-    "J'ai compté, dans mes sessions de 2026 : cinq mille soixante décisions demandées par mes agents, près de dix-neuf par jour travaillé en moyenne, cinquante-sept depuis octobre.",
-    "Les questions simples, c'est surtout du build et du run ; les dossiers de décision, surtout du design.",
-    "Et en opérationnel, les IA posent davantage de questions, parfois en contradiction avec le harnais."
+    "J'ai compté, dans mes sessions de 2026 : cinq mille soixante décisions demandées par mes agents, près de dix-neuf par jour travaillé en moyenne, environ quarante-cinq sur les trois derniers mois.",
+    "Cette hausse vient de davantage de systèmes en production et d'IA plus vigilantes depuis quelques mois, qui posent davantage de questions en mode auto.",
+    "En surface, cent soixante-seize heures estimées : les questions simples, c'est surtout du build et du run ; les dossiers, surtout du design.",
+    "À six minutes par question de dossier contre soixante-quinze secondes par question simple, les dossiers font dix-sept pour cent des décisions, mais près de la moitié du temps."
    ],
    "en": [
-    "I counted, in my sessions of 2026: five thousand and sixty decisions asked by my agents, almost nineteen per working day on average, fifty-seven since October.",
-    "Simple questions are mostly build and run; decision dossiers are mostly design.",
-    "And on operations, the AIs ask more questions, sometimes in contradiction with the harness."
+    "I counted, in my sessions of 2026: five thousand and sixty decisions asked by my agents, almost nineteen per working day on average, about forty-five over the last three months.",
+    "That rise comes from more systems in production and more vigilant AIs over recent months, asking more questions in auto mode.",
+    "By area, one hundred and seventy-six estimated hours: simple questions are mostly build and run; dossiers, mostly design.",
+    "At six minutes per dossier question against seventy-five seconds per simple question, dossiers are seventeen percent of the decisions, yet nearly half the time."
    ]
   },
   {

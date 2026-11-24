@@ -104,11 +104,19 @@
         '<span class="dc-hid"><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>';
       if (l.html === 'big') return '<b class="dc-big">' + num(DEC.totals && DEC.totals.all) + '</b><span class="dc-big__c">' + esc(T('n.all')) + '</span><span class="dc-big__p">' + esc(DEC.periodLabel ? tr(DEC.periodLabel) : T('n.period')) + '</span>' +
         (DEC.perWorkingDay != null || DEC.placeholder ? '<span class="dc-big__d"><b>≈ ' + num(DEC.perWorkingDay) + '</b> ' + esc(T('n.perday')) + '</span>' : '') +
-        (DEC.recent && DEC.recent.perWorkingDay != null ? '<span class="dc-big__d dc-big__d--now"><b>≈ ' + num(Math.round(DEC.recent.perWorkingDay)) + '</b> ' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from))) + '</span>' : '');
-      if (l.html === 'seg') return '<b>' + num(l.n) + '</b><span>' + esc(T(l.k)) + '</span><i>' + (DEC.placeholder ? '…' : Math.round(l.pct * 100) + (S.lang === 'fr' ? '\u202f%' : '%')) + '</i>';
-      if (l.html === 'ops') return '<b>' + esc(T('n.ops')) + '</b><span>' + esc(T('n.ops.s')) + '</span>';
+        (DEC.recent && DEC.recent.perWorkingDay != null ? '<span class="dc-big__d dc-big__d--now"><b>≈ ' + num(DEC.recent.perWorkingDay) + '</b> ' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from))) + '</span>' : '') +
+        (DEC.time ? '<span class="dc-big__d dc-big__d--time"><b>' + hrs(DEC.time.hours * 60) + '</b> ' + esc(T('n.time')) + '</span>' +
+          (DEC.time.shareDecisions != null ? '<span class="dc-big__k">' + esc(T('n.key'))
+            .replace('{sd}', '<b>' + pct(DEC.time.shareDecisions) + '</b>')
+            .replace('{half}', '<b>' + esc(T('n.half')) + '</b>')
+            .replace('{dm}', '≈\u00a0' + num(DEC.time.dossierMin) + '\u00a0min')
+            .replace('{ss}', '≈\u00a0' + num(DEC.time.simpleSec) + '\u00a0s') + '</span>' : '') : '');
+      // a cell of the mosaic: its area is time, so the hours come first and the number of decisions is the small print
+      if (l.html === 'seg') return l.m != null ? '<b>' + hrs(l.m) + '</b><span>' + esc(T(l.k)) + '</span><i>' + num(l.n) + ' ' + esc(T('n.dec')) + '</i>'
+        : '<b>' + num(l.n) + '</b><span>' + esc(T(l.k)) + '</span><i>' + (DEC.placeholder ? '…' : pct(l.pct)) + '</i>';
+      if (l.html === 'ops') return esc(T('n.ops'));
       if (l.html === 'note') return esc(T('n.note')) + ' <u>' + esc(T('p.count')) + '</u>';
-      if (l.html === 'split') return l.right ? '<b>' + num(l.n) + '</b> ' + esc(T(l.k)) : esc(T(l.k)) + ' <b>' + num(l.n) + '</b>';
+      if (l.html === 'split') { var hm = l.m != null ? ' <b>' + hrs(l.m) + '</b>' : ' <b>' + num(l.n) + '</b>'; return esc(T(l.k)) + hm; }
       if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + '</small>' +
         (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
@@ -116,7 +124,9 @@
     }
     // numbers of the count view: grouped by thousands in the language of the slide; "…" while the count is a placeholder
     var DEC = DATA.decisions || {};
-    function num(n, dec) { if (DEC.placeholder || n == null || isNaN(+n)) return '…'; var r = dec ? Math.round(+n * 10) / 10 : Math.round(+n), s = String(Math.floor(r)).replace(/\B(?=(\d{3})+$)/g, S.lang === 'fr' ? '\u202f' : ','), f = dec && r % 1 ? (S.lang === 'fr' ? ',' : '.') + Math.round(r % 1 * 10) : ''; return s + f; }
+    function hrs(min) { return DEC.placeholder ? '…' : '≈\u00a0' + num(Math.max(1, Math.round(min / 60))) + '\u00a0h'; }   // estimated hours, from minutes
+    function pct(x) { return DEC.placeholder ? '…' : Math.round(+x * 100) + (S.lang === 'fr' ? '\u00a0%' : '%'); }
+    function num(n, dec) { if (DEC.placeholder || n == null || isNaN(+n)) return '…'; var r = dec ? Math.round(+n * 10) / 10 : Math.round(+n), s = String(Math.floor(r)).replace(/\B(?=(\d{3})+$)/g, S.lang === 'fr' ? '\u00a0' : ','), f = dec && Math.round((r - Math.floor(r)) * 10) ? (S.lang === 'fr' ? ',' : '.') + Math.round((r - Math.floor(r)) * 10) : ''; return s + f; }
     function buildLabels() {
       Array.prototype.forEach.call(labels.querySelectorAll('.us-layer'), function (n) { n.classList.add('is-out'); setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 260); });
       while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -203,20 +213,36 @@
       var key = S.lang + '|' + txt; if (key === subKey) return; subKey = key;
       subBox.innerHTML = txt ? '<span>' + esc(txt).replace(/\n/g, '<br>') + '</span>' : '';
     }
+    var dubs = {};
+    function activeDub() { var d = dubs[S.lang]; return d && !d.__err ? d : null; }
+    function stopDubs() { for (var k in dubs) { dubs[k].pause(); try { dubs[k].currentTime = 0; } catch (e) { /* not seekable */ } } }
+    function syncDub(restart) {
+      if (!media || media.tagName !== 'VIDEO') return;
+      var d = S.sound ? activeDub() : null;
+      for (var k in dubs) if (dubs[k] !== d) { dubs[k].pause(); try { dubs[k].currentTime = 0; } catch (e) { /* not seekable */ } }
+      media.muted = !S.sound || !!d;
+      if (!d) return;
+      var t = restart ? 0 : Math.max(0, clipTime());
+      if (restart || Math.abs(d.currentTime - t) > 0.12) { try { d.currentTime = t; } catch (e) { /* not seekable */ } }
+      if (!media.paused && d.paused) { var pr = d.play(); if (pr && pr.catch) pr.catch(function () { if (S.sound) setSound(false); }); }
+    }
     function setSound(on) {
       on = !!on && !!media && media.tagName === 'VIDEO' && SC.clip && S.view === 'blind' && !S.leaving;
       S.sound = on; sndBtn.classList.toggle('is-on', on); sndBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (!media || media.tagName !== 'VIDEO') return;
-      media.muted = !on;
-      if (on) { try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } var pr = media.play(); if (pr && pr.catch) pr.catch(function () { setSound(false); }); }   // refused without a gesture: back to the muted loop
-      else syncClip();
+      if (on) {
+        try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ }
+        var d = activeDub(); media.muted = !!d;
+        var pr = media.play(); if (pr && pr.catch) pr.catch(function () { setSound(false); });
+        if (d) { stopDubs(); try { d.currentTime = 0; } catch (e) { /* not seekable */ } var pd = d.play(); if (pd && pd.catch) pd.catch(function () { setSound(false); }); }
+      } else { media.muted = true; stopDubs(); syncClip(); }   // refused without a gesture: back to the muted loop
     }
     sndBtn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="w" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
     sndBtn.addEventListener('click', function () { setSound(!S.sound); });
     // Configured in data/content.json ("clip") or with ?clip=media/file.mp4&from=3&to=11 (seconds).
     var clipCfg = (function () {
       var c = JSON.parse(JSON.stringify(C.clip || {}));
-      if (params.get('clip')) { c.src = params.get('clip'); if (params.get('from') != null) c.start = +params.get('from'); if (params.get('to') != null) c.end = +params.get('to'); }
+      if (params.get('clip')) { c.src = params.get('clip'); c.audio = null; if (params.get('from') != null) c.start = +params.get('from'); if (params.get('to') != null) c.end = +params.get('to'); }
       c.start = +c.start || 0; c.end = +c.end || 0; c.captions = c.captions || [];
       return c;
     })();
@@ -234,10 +260,10 @@
       var on = SC.clip && S.view === 'blind' && !S.leaving && !S.intro;
       clipBox.classList.toggle('is-on', on);
       sndBtn.disabled = !(on && media && media.tagName === 'VIDEO');
-      if (!on && S.sound) { S.sound = false; media.muted = true; sndBtn.classList.remove('is-on'); sndBtn.setAttribute('aria-pressed', 'false'); }
+      if (!on && S.sound) { S.sound = false; media.muted = true; stopDubs(); sndBtn.classList.remove('is-on'); sndBtn.setAttribute('aria-pressed', 'false'); }
       if (media && media.tagName === 'VIDEO') {
-        if (on && !E.isPaused()) { var pr = media.play(); if (pr && pr.catch) pr.catch(function () { /* autoplay refused: the first frame stays */ }); }
-        else media.pause();
+        if (on && !E.isPaused()) { var pr = media.play(); if (pr && pr.catch) pr.catch(function () { /* autoplay refused: the first frame stays */ }); if (S.sound) syncDub(false); }
+        else { media.pause(); for (var k in dubs) dubs[k].pause(); }
       }
     }
     if (clipCfg.src) {
@@ -248,8 +274,12 @@
         media.addEventListener('loadedmetadata', function () { try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } });
         media.addEventListener('loadeddata', clipReady);
         var loopBack = function () { if (S.sound) setSound(false); if (clipCfg.loop === false) { media.pause(); return; } try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } syncClip(); };
-        media.addEventListener('timeupdate', function () { if (clipCfg.end > clipCfg.start && media.currentTime >= clipCfg.end) loopBack(); updateSubs(); E.kick(); });
+        media.addEventListener('timeupdate', function () { if (clipCfg.end > clipCfg.start && media.currentTime >= clipCfg.end) loopBack(); if (S.sound) syncDub(false); updateSubs(); E.kick(); });
         media.addEventListener('ended', loopBack);
+        if (clipCfg.audio) Object.keys(clipCfg.audio).forEach(function (lang) {
+          var a = el('audio'); a.preload = 'auto'; a.addEventListener('error', function () { a.__err = true; if (S.sound && S.lang === lang) syncDub(false); });
+          a.src = clipCfg.audio[lang]; clipBox.appendChild(a); dubs[lang] = a;
+        });
       }
       media.addEventListener('error', function () { SC.clip = false; clipBox.classList.remove('is-on'); if (window.__decisionLog) window.__decisionLog.push({ type: 'clip-error', src: clipCfg.src }); });
       clipBox.appendChild(media); media.src = clipCfg.src;
@@ -280,7 +310,8 @@
     }
     function go(id, instant) {
       if (!VIEWS[id]) return false;
-      var changed = id !== S.view || S.leaving || S.sub > 0; S.view = id; S.sub = SC.sub = 0;
+      var changed = id !== S.view || S.leaving || S.sub > 0; if (id !== S.view) SC.beat = null;   // the story of « blind » loops by itself until a narration drives it
+      S.view = id; S.sub = SC.sub = 0;
       if (S.leaving) { S.leaving = false; stage.classList.remove('is-leaving'); }
       if (S.intro) endIntro(true);
       applyView(instant);
@@ -306,7 +337,7 @@
     }
     function prev() { if (S.leaving) { go(S.view); return; } var n = Math.ceil(pos()) - 1; if (n < 0) { edge('prev'); return; } go(SEQ[n]); }
     function edge(dir) { steps.classList.remove('is-edge'); void steps.offsetWidth; steps.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
-    function setLang(l) { if (l !== 'en' && l !== 'fr') return; S.lang = l; document.documentElement.lang = l; buildNav(); mark(); buildLabels(); bubbleKey = null; if (credit) credit.textContent = T('gag.clipcredit'); updateSubs(); if (S.panel) openPanel(S.panel); writeHash(); E.kick(); postState(); }
+    function setLang(l) { if (l !== 'en' && l !== 'fr') return; S.lang = l; document.documentElement.lang = l; buildNav(); mark(); buildLabels(); bubbleKey = null; if (credit) credit.textContent = T('gag.clipcredit'); updateSubs(); if (S.sound) syncDub(false); if (S.panel) openPanel(S.panel); writeHash(); E.kick(); postState(); }
     function setSequence(ids) {
       var seq = (Array.isArray(ids) ? ids : []).map(String).filter(function (id, i, a) { return VIEWS[id] && a.indexOf(id) === i; });
       SEQ = seq.length ? seq : DEFAULT_SEQ.slice();
@@ -420,6 +451,7 @@
       else if (m.type === 'lang') setLang(m.lang);
       else if (m.type === 'pause') pause(); else if (m.type === 'resume') resume();
       else if (m.type === 'clip') setSound(m.sound);
+      else if (m.type === 'beat') { SC.beat = SCN.BEAT[m.beat] ? { k: m.beat, t0: E.clock() } : null; E.kick(); }   // « blind »: the narration starts a beat of the story (scene.js)
       else if (m.type === 'state') postState();
     }
     window.addEventListener('message', onMsg);
@@ -441,7 +473,7 @@
       state: function () { return stateMsg('state'); },
       stats: function () { return { fps: E.fps, renderer: E.rendererName, webgl: E.webgl, software: E.software, frames: E.drawn, busy: E.busy(), paused: E.isPaused(), reduced: reduced, clip: SC.clip, sound: !!S.sound, sub: subBox.textContent, intro: S.intro, phase: S.phase }; },
       setSound: setSound, engine: E, views: ORDER.slice(), sequence: function () { return SEQ.slice(); }, clipTime: clipTime,
-      dispose: function () { clearTimers(); window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMsg); E.dispose(); } };
+      dispose: function () { clearTimers(); stopDubs(); window.removeEventListener('keydown', onKey); window.removeEventListener('message', onMsg); E.dispose(); } };
     window.DecisionSlide = api;
     var r = stateMsg('ready'); r.views = ORDER.slice(); r.labels = C.viewLabels; r.defaultSequence = DEFAULT_SEQ.slice(); post(r); S.booted = true;
     return api;
