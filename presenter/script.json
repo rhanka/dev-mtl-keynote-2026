@@ -1255,17 +1255,20 @@
     "pos": "tr"
    },
    "status": "draft",
+   "retake": true,
    "fr": [
-    "D'où deux nouveaux rôles, en grande entreprise.",
-    "L'architecte d'entreprise pour l'ontologie : il transforme les documents non structurés en graphe.",
-    "Et l'architecte d'entreprise pour l'IA : il conçoit l'usine agentique du refactoring infini.",
-    "Deux architectes. Ça tombe bien, c'est mon métier."
+    "D'où trois nouveaux rôles, en grande entreprise.",
+    "L'architecte d'entreprise pour l'ontologie : il conçoit les solutions qui extraient l'ontologie des documents et la font vivre.",
+    "L'architecte d'entreprise pour l'IA : il conçoit l'usine agentique qui refactore les processus en continu.",
+    "Entre les deux, côté métier, le Lead Transfo IA : il décide quoi déléguer, et à qui.",
+    "La même démarche arrive dans le développement : l'ontologie des processus et des logiciels de l'entreprise."
    ],
    "en": [
-    "Hence two new roles, in large companies.",
-    "The enterprise architect for ontology: turning unstructured documents into a graph.",
-    "And the enterprise architect for AI: designing the agentic factory for infinite refactoring.",
-    "Two architects. Conveniently, that is my trade."
+    "Hence three new roles, in large companies.",
+    "The enterprise architect for ontology: designing the solutions that extract the ontology from documents and keep it alive.",
+    "The enterprise architect for AI: designing the agentic factory that keeps refactoring processes.",
+    "Between the two, on the business side, the AI Transformation Lead: deciding what to delegate, and to whom.",
+    "The same approach is reaching software development: the ontology of the company's processes and software."
    ]
   },
   {

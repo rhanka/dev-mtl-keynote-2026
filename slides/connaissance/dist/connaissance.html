@@ -77,7 +77,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
 .kn-label--head { font-size: 33px; text-transform: none; }
 .kn-label--head small { font-size: 24px; }
 .kn-label--kw { font-size: 28px; font-weight: 700; padding: 8px 18px; border: 3px solid var(--ink-line); border-radius: 999px; background: #fff; }
-.kn-label--role { border-radius: 22px; padding: 10px 22px; }
+.kn-label--role { border-radius: 22px; padding: 8px 22px; }
+.kn-label--role small { white-space: normal; max-width: 19em; margin-inline: auto; text-wrap: balance; } /* a long role line wraps on two balanced lines */
 .kn-label--accent { color: var(--accent); }
 .kn-label--kw.kn-label--accent { border-color: var(--accent); }
 .kn-label--name { font-size: 26px; font-weight: 750; background: rgb(255 255 255 / .92); }
@@ -207,7 +208,7 @@ window.KN_TERMS = {
   'view.collab': { en: 'Working together, each with an agent', fr: 'Collaborer, chacun avec son agent' },
   'view.onto': { en: 'The ontology', fr: 'L\'ontologie' },
   'view.layers': { en: 'Products, processes, applications, data', fr: 'Produits, processus, applications, données' },
-  'view.roles': { en: 'Two new roles', fr: 'Deux nouveaux rôles' },
+  'view.roles': { en: 'Three new roles', fr: 'Trois nouveaux rôles' },
   'view.fin': { en: '∞ The question for the day', fr: '∞ La question pour la journée' },
 
   // ---- K4 · titles and subtitles ---------------------------------------------------------------
@@ -237,7 +238,7 @@ window.KN_TERMS = {
   's.onto': { en: 'The concepts of the business, shared by people and agents', fr: 'Les concepts du métier, partagés par les humains et les agents' },
   't.layers': { en: 'Products · Processes · Applications · Data', fr: 'Produits · Processus · Applications · Données' },
   's.layers': { en: 'The ontology ties them together', fr: 'L\'ontologie les relie' },
-  't.roles': { use: 'a', a: { en: 'Two new roles', fr: 'Deux nouveaux rôles' }, b: { en: 'Two new architects', fr: 'Deux nouveaux architectes' } },
+  't.roles': { use: 'a', a: { en: 'Three new roles', fr: 'Trois nouveaux rôles' }, b: { en: 'Two architects, one business lead', fr: 'Deux architectes, un lead métier' }, c: { en: 'Two new roles', fr: 'Deux nouveaux rôles' } },
   's.roles': { en: 'In large companies', fr: 'En grande entreprise' },
   's.fin.en': { en: 'What if the next great undertaking of software development were the engineering of knowledge and delegation? (translation)', fr: '' },
 
@@ -341,11 +342,13 @@ window.KN_TERMS = {
   'o.st2': { en: 'Final assembly', fr: 'Assemblage final' }, 'o.st2.s': { en: 'FAL · wing join', fr: 'FAL · jonction de l\'aile' },
   'o.st3': { en: 'Tests and delivery', fr: 'Essais et livraison' },
 
-  // ---- K10 · the two new roles -------------------------------------------------------------------
+  // ---- K10 · the new roles: two enterprise architects and, at the crossing, a business lead -------------------------------------------------------------------
   'r.onto': { use: 'a', a: { en: 'Enterprise architect · ontology', fr: 'Architecte d\'entreprise · ontologie' }, b: { en: 'Ontology architect', fr: 'Architecte ontologie' }, c: { en: 'Knowledge architect', fr: 'Architecte de la connaissance' } },
-  'r.onto.s': { en: 'turns unstructured documents into a graph', fr: 'transforme les documents non structurés en graphe' },
+  'r.onto.s': { en: 'designs how the ontology is extracted and its lifecycle', fr: 'conçoit l\'extraction de l\'ontologie et son cycle de vie' },
   'r.ai': { use: 'a', a: { en: 'Enterprise architect · AI', fr: 'Architecte d\'entreprise · IA' }, b: { en: 'AI architect', fr: 'Architecte IA' }, c: { en: 'Agentic factory architect', fr: 'Architecte de l\'usine agentique' } },
-  'r.ai.s': { en: 'designs the agentic factory for infinite refactoring', fr: 'conçoit l\'usine agentique du refactoring infini' },
+  'r.ai.s': { en: 'designs the agentic factory that keeps refactoring processes', fr: 'conçoit l\'usine agentique qui refactore les processus en continu' },
+  'r.lead': { use: 'a', a: { en: 'AI Transformation Lead', fr: 'Lead Transfo IA' }, b: { en: 'Head of AI Transformation', fr: 'Responsable de la transformation IA' } },
+  'r.lead.s': { en: 'decides what to delegate, and to whom', fr: 'décide quoi déléguer, et à qui' },
   'r.factory': { en: 'Agentic factory', fr: 'Usine agentique' },
 
   // ---- interface -------------------------------------------------------------------------------
@@ -485,7 +488,7 @@ window.KN_ABOUT = {
   collab: { kind: 'illus', en: 'Back to scenario B without the robots, on the white-collar side and inside the loop of the processes. Same fictional process: quality drafts a concession, engineering analyses it and decides, and the work order is updated in the MES. Two people of two teams, each working with an AI agent (in orange). Protocols exist between an agent and its tools (MCP) and between agents (A2A); the interaction between two people who each use an agent is still an open subject, and it is the speaker\'s motivation for creating h2a. Each person acts in a defined role and says when an agent did the work: the decision stays with a person (human in the loop). Speaker\'s view: when the agent writes into an application, a company policy is still missing (the gateway in dashes): a formal human in the loop that states which risk is accepted, for trust, for security and, in aerospace, for compliance. And every decision is traced with the context it was taken on, so that no decision stays hidden. The landmarks below are public texts; none of them describes a real company.', fr: 'Retour au scénario B sans les robots, côté cols blancs et dans la boucle des processus. Même processus fictif : la qualité rédige une dérogation, le bureau d\'études l\'analyse et décide, et l\'ordre de fabrication est mis à jour dans le MES. Deux personnes de deux équipes, chacune avec un agent IA (en orange). Des protocoles existent entre un agent et ses outils (MCP) et entre agents (A2A) ; l\'interaction entre deux personnes qui utilisent chacune un agent reste un sujet ouvert, et c\'est la motivation de l\'orateur pour créer h2a. Chacun agit dans un rôle défini et dit quand un agent a fait le travail : la décision reste à une personne (humain dans la boucle). Lecture de l\'orateur : quand l\'agent écrit dans une application, il manque encore une politique d\'entreprise (la porte en pointillés) : un humain dans la boucle encadré formellement, qui dit quel risque est accepté, pour la confiance, pour la sécurité et, en aéronautique, pour la conformité. Et chaque décision est tracée avec le contexte sur lequel elle a été prise, pour qu\'aucune décision ne reste cachée. Les repères ci-dessous sont des textes publics ; aucun ne décrit une entreprise réelle.', sources: ['aiAct14', 'aiAct12', 'easaAI', 'nistRmf', 'iso42001', 'prov', 'owaspAgentic', 'a2a', 'part21', 'en9100'] },
   onto: { kind: 'view', en: 'Back to the core: the ontology, the shared concepts of the business. The concepts shown are public aerospace vocabulary (aircraft and its manufacturer serial number, sub-assembly, assembly, part, work order, non-conformity, supplier, purchase order).', fr: 'Retour au cœur : l\'ontologie, les concepts partagés du métier. Les concepts montrés relèvent du vocabulaire public de l\'aéronautique (avion et son numéro de série constructeur, sous-ensemble, assemblage, pièce, ordre de fabrication, non-conformité, fournisseur, commande d\'achat).', sources: [] },
   layers: { kind: 'view', en: 'The same concepts are found in the product, in the processes, in the applications (PLM, ERP, MES) and in the data (engineering and manufacturing bills of materials, orders). The ontology is what ties them together. In orange, one example: a wing is a single concept (a sub-assembly), an item of the engineering bill of materials in the PLM, a purchase order with a supplier in the ERP and a work order in the MES, carried out on the final assembly line (FAL), after the pre-assembly line (pre-FAL) and before tests and delivery. Generic aircraft and generic chain: no programme, manufacturer or supplier is described.', fr: 'Les mêmes concepts se retrouvent dans le produit, dans les processus, dans les applications (PLM, ERP, MES) et dans les données (nomenclatures d\'études et de fabrication, ordres). L\'ontologie est ce qui les relie. En orange, un exemple : une aile est un seul concept (un sous-ensemble), un article de la nomenclature d\'études dans le PLM, une commande chez un fournisseur dans l\'ERP et un ordre de fabrication dans le MES, exécuté sur la ligne d\'assemblage final (FAL), après la ligne de pré-assemblage (pré-FAL) et avant les essais et la livraison. Avion générique et chaîne générique : aucun programme, constructeur ou fournisseur n\'est décrit.', sources: [] },
-  roles: { kind: 'view', en: 'Two new roles in large companies. The enterprise architect for ontology structures what is in unstructured documents. The enterprise architect for AI designs the agentic factory that carries the infinite refactoring.', fr: 'Deux nouveaux rôles en grande entreprise. L\'architecte d\'entreprise ontologie structure ce que contiennent les documents non structurés. L\'architecte d\'entreprise IA conçoit l\'usine agentique qui porte le refactoring infini.', sources: [] },
+  roles: { kind: 'view', en: 'Three new roles in large companies. The enterprise architect for ontology designs the solutions that extract the ontology from documents and keep it alive. The enterprise architect for AI designs the agentic factory that keeps refactoring processes. At the crossing of the loop, on the business side, the AI Transformation Lead decides what to delegate, and to whom. The same approach is reaching software development: the ontology of the company\'s processes and software.', fr: 'Trois nouveaux rôles en grande entreprise. L\'architecte d\'entreprise ontologie conçoit les solutions qui extraient l\'ontologie des documents et la font vivre. L\'architecte d\'entreprise IA conçoit l\'usine agentique qui refactore les processus en continu. Au croisement de la boucle, côté métier, le Lead Transfo IA décide quoi déléguer, et à qui. La même démarche arrive dans le développement : l\'ontologie des processus et des logiciels de l\'entreprise.', sources: [] },
   fin: { kind: 'quote', en: 'The last sentence of the keynote abstract, quoted from dev-mtl.ca.', fr: 'La dernière phrase du résumé de la keynote, citée depuis dev-mtl.ca.', sources: ['abstract'] }
 };
 
@@ -942,6 +945,7 @@ window.KN_WALKS = {
   // 'roles' keeps one pictogram of each layer around the ontology, in the left loop: a process (RP), an application (RA), a data
   // store (RD) and the aircraft (RAC, at the scale RACS of its size in 'layers'). KEEP: which one of each row of 'layers' stays.
   var KEEP = 1, RF = 1.3, RP = [394, 612], RA = [810, 538], RD = [810, 666], RAC = [734, 484], RACS = 0.8;
+  var LEAD = [960, 548]; // 'roles': the feet of the business lead, above the crossing of the sign
   // Aircraft in plan view, nose to the left. Points from brainstorm-produit/silhouette.svg (drawn from published overall
   // dimensions, 30 px per metre), centred, simplified; AC = centre and scale. Generic airliner: no name, no livery.
   var AC = [590, 507.5, 0.0902];
@@ -1292,7 +1296,9 @@ window.KN_WALKS = {
     E.part('roleL', function (p) { p.width(0.45); var n = function (k) { return ONTO[k]; }, r = 13;
       link(p, [RP[0] + 24 * RF + 3, RP[1]], n('assembly'), 0, r); link(p, n('wo'), [RA[0] - 21 * RF - 3, RA[1] + 4], r, 0); link(p, n('po'), [RD[0] - 16 * RF - 4, RD[1] - 2], r, 0);
       link(p, [RAC[0] - 22, RAC[1] + 15], n('aircraft'), 0, r + 4); });
-    // ---- the two new roles ----
+    // ---- the new roles: two enterprise architects (orange) and, above the crossing, the business lead (ink) with a decision diamond ----
+    E.part('lead', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
+      p.width(0.6); p.poly(P2([[37, -75], [48, -64], [37, -53], [26, -64]])); });
     E.part('archO', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar);
       p.width(0.6); p.at2(-36, -62, -0.25, 1, function (g) { rect(g, -9, -12, 9, 12); g.width(0.4); [-7, -3, 1, 5].forEach(function (y) { g.seg(V(-6, y), V(6, y)); }); }); });
     E.part('archA', function (p) { p.wob = 0.5; p.sub = 14; p.width(0.8); p.at2(0, 0, 0, PS, whiteCollar); p.width(0.6); sparkle(p, 37, -64, 10); });
@@ -1301,7 +1307,8 @@ window.KN_WALKS = {
       p.width(0.55); rect(p, -48, 10, -30, 40); [[-14, 6], [10, 6], [34, 6]].forEach(function (q) { rect(p, q[0], q[1], q[0] + 14, q[1] + 12); }); p.width(0.7); sparkle(p, 44, -34, 11); });
     E.part('rolelinks', function (p) { big(p); p.width(0.6);
       dashed(p, [[1048, 606], [1000, 604], [905, 600]], false, 7, 6); p.line(P2([[916, 594], [905, 600], [916, 607]]));
-      dashed(p, [[1332, 610], [1384, 612]], false, 7, 6); p.line(P2([[1374, 606], [1384, 612], [1374, 618]])); }, { bg: true });
+      dashed(p, [[1332, 610], [1384, 612]], false, 7, 6); p.line(P2([[1374, 606], [1384, 612], [1374, 618]]));
+      dashed(p, [[LEAD[0], LEAD[1] + 8], [LEAD[0], CY - 14]], false, 7, 6); p.line(P2([[LEAD[0] - 6, CY - 24], [LEAD[0], CY - 14], [LEAD[0] + 6, CY - 24]])); }, { bg: true });
   }
 
   // ============================ views ============================
@@ -1369,7 +1376,8 @@ window.KN_WALKS = {
     if (id === 'roles') { // one pictogram of each layer stays around the ontology; the other pictograms, the chain and the thread of 'layers' are gone
       put('oneP', { x: RP[0], y: RP[1], s: RF, z: 2 }); put('oneA', { x: RA[0], y: RA[1], s: RF, z: 2 }); put('oneD', { x: RD[0], y: RD[1], s: RF, z: 2 });
       put('acft', { x: RAC[0], y: RAC[1], s: RACS, z: 2 }); put('acftW', { x: RAC[0], y: RAC[1], s: RACS, z: 1.8 }); put('roleL', { z: 1.5 });
-      put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks'); }
+      put('archO', { x: 1095, y: 668, a: 1, z: 2 }); put('archA', { x: 1290, y: 672, a: 1, z: 2 }); put('factory', { x: 1455, y: 612, z: 2 }); put('rolelinks');
+      put('lead', { x: LEAD[0], y: LEAD[1], z: 2 }); }
     return { parts: st, cam: CAMS[id], dur: zoomOut || zoomIn ? 2400 : 0, late: zoomOut || zoomIn };
   }
 
@@ -1473,9 +1481,10 @@ window.KN_WALKS = {
   ];
   L.roles = [
     { k: 'o.onto', at: [562, 600], d: [0, -150], cls: 'zone', noline: true },
-    { k: 'r.onto', sub: 'r.onto.s', at: [1095, 668], fix: [900, 925], cls: 'kw accent role' },
-    { k: 'r.ai', sub: 'r.ai.s', at: [1290, 672], fix: [1500, 925], cls: 'kw accent role' },
-    { k: 'r.factory', at: [1455, 570], d: [0, -52], cls: 'tag' }
+    { k: 'r.onto', sub: 'r.onto.s', at: [1095, 668], fix: [925, 902], cls: 'kw accent role' },
+    { k: 'r.ai', sub: 'r.ai.s', at: [1290, 672], fix: [1500, 902], cls: 'kw accent role' },
+    { k: 'r.factory', at: [1455, 570], d: [0, -52], cls: 'tag' },
+    { k: 'r.lead', sub: 'r.lead.s', at: [LEAD[0], LEAD[1] - 142], fix: [960, 272], cls: 'kw role' }
   ];
   L.flat = []; L.exit = [];
 

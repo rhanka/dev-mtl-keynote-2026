@@ -22,6 +22,8 @@ ci-dessous porte l'identifiant utilisé dans ce fichier (K1…K10). Changer une 
 | K8 | Scénario B | « B · Même effectif, plus d'avions » + « hypothèse : démultiplier la production · à gérer : le changement » (partie en orange) + pastille « Favorisé » (EN « Preferred ») au-dessus du titre | « B · Garder les gens, démultiplier » + « hypothèse de scénario, pas une prévision » |
 | K10 | Rôle 1 | « Architecte d'entreprise · ontologie » | « Architecte ontologie » ; « Architecte de la connaissance » |
 | K10 | Rôle 2 | « Architecte d'entreprise · IA » | « Architecte IA » ; « Architecte de l'usine agentique » |
+| K10 | Rôle 3 (métier, depuis le 24 nov. 2026, section 10) | « Lead Transfo IA » (EN « AI Transformation Lead ») | « Responsable de la transformation IA » (EN « Head of AI Transformation ») |
+| K10 | Titre de la vue | « Trois nouveaux rôles » | « Deux architectes, un lead métier » ; « Deux nouveaux rôles » |
 
 Choix de dessin déjà faits, à valider :
 - Le signe ∞ sort de la ligne de fin de la slide « usine » (la ligne s'ouvre en deux boucles). Boucle gauche =
@@ -122,7 +124,7 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 | 9 | `robots` | 0:30 | Étape 2, dans les deux scénarios : on ajoute, en plus des IA, des robots pilotés par des IA. À gauche, même production, et cette fois deux postes de cols bleus sur dix disparaissent ; à droite, encore plus d'avions avec tout le monde. Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux. |
 | 10 | `onto` | 0:30 | On recentre sur le cœur : l'ontologie, les concepts du métier (avion, MSN, sous-ensemble, pièce, ordre de fabrication…). |
 | 11 | `layers` | 0:30 | Elle relie le produit, les processus, les applications et les données. Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES (fil orange, jusqu'à la ligne d'assemblage final). |
-| 12 | `roles` | 0:40 | Deux nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (les documents non structurés) et l'architecte d'entreprise IA (il conçoit l'usine agentique du refactoring infini). |
+| 12 | `roles` | 0:40 | Trois nouveaux rôles en grande entreprise : l'architecte d'entreprise ontologie (il conçoit les solutions qui extraient l'ontologie des documents et la font vivre), l'architecte d'entreprise IA (il conçoit l'usine agentique qui refactore les processus en continu) et, entre les deux, côté métier, le Lead Transfo IA (il décide quoi déléguer, et à qui). Pont vers le développement : l'ontologie des processus et des logiciels de l'entreprise. |
 | 13 | `fin` | 0:25 | Retour à l'infini et à la question du résumé : l'ingénierie de la connaissance et de la délégation. Suivant = slide « décision ». |
 
 ### Versions courtes
@@ -262,3 +264,53 @@ Trois demandes de l'orateur (24 nov. 2026) :
   correction dans `bpmn2`, qui porte la même marque.
 
 Narration inchangée.
+
+## 10. Vue `roles` : deux architectes et un lead métier (24 nov. 2026)
+
+Demande de l'orateur (24 nov. 2026) : « "ça tombe bien c'est mon métier". Retire, c'est pas mon genre. Ensuite, l'architecte
+d'entreprise sur l'ontologie ne transforme pas les documents en ontologie, il conçoit les solutions permettant d'extraire
+l'ontologie des documents et de gérer leur cycle de vie. [...] Il faudrait aussi mettre un rôle de lead business (IA, Data)
+qui apparaissent en 2026 [...] un truc permettant de faire un lien avec le développement ». Deux scénarios lui ont été
+proposés ; il a retenu le scénario A.
+
+Décisions :
+
+- **Trois rôles** : les deux architectes d'entreprise restent en orange dans la boucle droite, à leur place. Un troisième
+  rôle, côté métier, est debout au-dessus du croisement de la boucle : « Lead Transfo IA », « décide quoi déléguer, et à
+  qui ». Il est à l'encre (pas en orange) pour que « deux architectes » se lise d'un coup d'œil ; un losange de décision
+  (le même signe que dans les BPMN) à sa main, une flèche en pointillés vers le point du croisement. Le croisement est
+  l'endroit où la connaissance devient délégation : c'est la décision métier, reprise par la vue `fin` (« savoir décider »).
+- **Titre** : « Trois nouveaux rôles » (variantes : « Deux architectes, un lead métier », « Deux nouveaux rôles »). L'entrée
+  de la frise reste « Nouveaux rôles ».
+- **Architecte d'entreprise · ontologie** : « conçoit l'extraction de l'ontologie et son cycle de vie » (à l'écran) ;
+  narration : « il conçoit les solutions qui extraient l'ontologie des documents et la font vivre ». L'ancienne ligne
+  (« transforme les documents non structurés en graphe ») est retirée de l'écran, de la notice et de la narration.
+- **Architecte d'entreprise · IA** : « conçoit l'usine agentique qui refactore les processus en continu ».
+- Les deux lignes longues passent sur deux lignes équilibrées dans leur cartouche (elles ne tenaient plus côte à côte), remontés à y = 902 pour dégager le bouton du présentateur en bas de scène.
+- **Narration** (`connaissance/roles`, 25 min et 11 min) : « Ça tombe bien, c'est mon métier » est retiré. À la place, un
+  pont vers le développement : « La même démarche arrive dans le développement : l'ontologie des processus et des
+  logiciels de l'entreprise. » Le chapitre porte `retake: true` : la prise de voix date de l'ancien texte.
+- Le graphe de l'ontologie, ses quatre pictogrammes, les deux architectes et l'usine ne bougent pas. Position du lead dans
+  le monde de la slide : pieds en (960, 548), tête vers (960, 420) ; cartouche au centre de la scène (960, 272).
+
+Veille du 24 nov. 2026 (ce qui appuie les intitulés ; « lu » = page ouverte, « résultat » = vu dans les résultats de
+recherche seulement) :
+
+| Rôle | Côté | Diffusion | Source |
+|---|---|---|---|
+| Chief AI Officer | métier | établi | IBM Institute for Business Value, communiqué du 4 mai 2026 : 76 % des organisations sondées en 2026, 26 % en 2025 (2 000 dirigeants ; chiffre déclaratif, non recoupé) — lu : https://www.aap.com.au/aapreleases/cision20260504ae49325/ |
+| Chief Data & AI Officer | métier | établi | CDO Magazine, 5 août 2026 (nomination dans l'aéronautique) — lu : https://www.cdomagazine.tech/leadership-moves/ge-aerospace-appoints-anton-groom-chief-data-ai-officer |
+| Head / Lead of AI Transformation | métier | émergent | offres d'emploi de 2026 (gestion d'actifs, banque, conseil) — résultat ; aucun comptage agrégé trouvé |
+| Director / Manager of Ontology | tech | rare à émergent | billet du 29 oct. 2026 qui cite des offres et IT Jobs Watch (43 annonces au Royaume-Uni en six mois, 24 en 2025, 17 en 2024) — lu : https://amitkoth.com/director-of-ontology/ |
+| Ontology engineer / architect | tech | émergent | offres de 2026 — résultat |
+| Knowledge engineering | tech | discipline établie | KPMG, 2026 — lu : https://kpmg.com/us/en/articles/2026/knowledge-engineering.html |
+| Agentic AI architect | tech | émergent | offres de 2026 — résultat |
+| Architecte d'entreprise, rôle redéfini | tech | établi | Forrester, 25 août 2025 — lu : https://www.forrester.com/blogs/the-future-of-the-enterprise-architects-job/ ; CIO.com, 3 déc. 2025 — lu : https://www.cio.com/article/4096695/agentic-ais-rise-is-making-the-enterprise-architect-role-more-fluid.html |
+| Ontologie du cycle de développement | tech | pratique émergente | arXiv 2610.32851, 26 oct. 2026 (ontologie au niveau des artefacts logiciels, 241 dépôts) — lu : https://chatpaper.com/paper/367017 |
+
+À savoir avant de le dire sur scène :
+
+- « Data & Ontology Officer » : aucune occurrence trouvée. Non retenu à l'écran.
+- « Architecte SDLC ontologie » : la pratique est documentée, le titre de poste ne l'est pas (aucune offre trouvée). La
+  phrase de pont parle donc d'une démarche, pas d'un titre.
+- Le scénario B (quatre rôles, deux métier et deux tech) n'est pas retenu : une douzaine de blocs de texte autour de la boucle.
