@@ -104,6 +104,9 @@ button.us-label--block:hover { background: none; color: inherit; }
 .us-label--jargon p { font-size: 16.5px; line-height: 1.36; color: var(--muted); }
 .dc-hid { display: block; margin-top: 18px; padding: 12px 16px 13px; border: 3.4px solid var(--accent); border-radius: 14px 9px 16px 10px; background: #fff7f1; }
 .dc-hid b { display: block; font-size: 25px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
+.dc-rev { display: block; margin-top: 16px; padding: 10px 16px 11px; border: 2.6px dashed var(--navy-dark); border-radius: 12px 16px 10px 14px; }
+.dc-rev i { display: block; font-style: normal; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: var(--navy-dark); opacity: .75; }
+.dc-rev b { display: block; margin-top: 4px; font-size: 21px; line-height: 1.2; font-weight: 700; color: var(--navy-dark); }
 .dc-hid span { display: block; margin-top: 6px; font-size: 21px; line-height: 1.2; font-weight: 650; color: var(--accent); }
 /* Decide, right: the answer. B ticked, and the comment written under it */
 .us-label--opt .dc-cmt { display: none; color: var(--accent); font-weight: 700; font-size: 17px; letter-spacing: -.015em; }
