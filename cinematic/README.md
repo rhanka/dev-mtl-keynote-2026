@@ -287,6 +287,16 @@ brainstorm file is absent the product block already in the data file is kept).
   applications, data, pre-assembly, final assembly, wing, tests and delivery.
   Not shown in 3D: the supplier block of the 2D drawing, and its links aircraft -> concept and supplier -> concept.
 
+From the wall to the hangar (`people` -> `scen`, owner, 2026-11-24): no dip to black. `LAYOUT.views.scen.bridge`
+(`src/45-connaissance.js`) names the chapter it comes from and five steps, which are placements of the same parts
+(`scenIn0` … `scenIn4`); `src/80-main.js` plays them. The camera comes up to the wall until the slide fills the picture
+(0.7 s, the slide is paused so that the wall keeps the drawing of `people`); behind it the factory is changed for the
+shed and the twenty people stand flat on the wall where the slide draws them; the camera pulls back while they come out
+and stand as drawn (white collars behind, on the step); the two rows cross and change places; the group becomes two
+(at 2.8 s, just before « deux choix »); at 3.8 s the scene of `scen` takes over (people with an agent in orange, removed
+positions, heads, aircraft). The wall goes dark and sinks into the floor. `scen` -> `people` plays the same backwards.
+Not under reduced motion (the dip is kept), and another chapter asked for during a bridge ends it through the dip.
+
 Narrow windows (a tablet, 4:3): the presets marked `wide` and the stops that carry their own camera step back by
 (16/9) / aspect, at most 1.5, so that the width of the scene stays in the picture (`narrowK` in `src/80-main.js`).
 
