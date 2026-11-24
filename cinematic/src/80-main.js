@@ -138,8 +138,8 @@ function createCinematic(opts) {
   const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
   const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
-  function presetKey(mode, view) { if (mode === 'stage') return 'stage'; const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
-  function shellKey(mode, view) { const k = presetKey(mode, view); return k === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
+  function presetKey(mode, view) { if (mode === 'stage') return 'stage'; const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
+  function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return k === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
   function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
   function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
   function slideCam(out, W, H) {
@@ -235,7 +235,7 @@ function createCinematic(opts) {
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
     C.mode = m; C.shell = shell; C.lastView = C.view;
-    if (m === 'factory') { if (shell === 'B') C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
+    if (m === 'factory') { if (shell === 'B' && !LAYOUT.views[C.view].slide) C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
     if (hard || reduced) { C.pkey = key; hop = 0; applyPreset(); } else if (hop > 0 && hop < 0.3) C.pkeyNext = key; else if (moved) { C.pkeyNext = key; hop = 0.0001; }   // still leaving: the new mark replaces the one it was going to
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
@@ -269,7 +269,7 @@ function createCinematic(opts) {
     // chapter switch through a short dip to black
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
     applyDay(dt); ATM.uTime.value = time;
-    stepParts(dt, time); kit.camPos = camera.position; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
+    stepParts(dt, time); kit.camPos = camera.position; kit.camQuat = camera.quaternion; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
