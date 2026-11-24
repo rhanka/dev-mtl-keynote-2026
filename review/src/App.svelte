@@ -5,6 +5,9 @@
   //            (picker.js: any element, or a rectangle), the composer is the kit's CommentComposer.
   //   edit:    click a text, see the source string(s) it comes from, change, preview, confirm (EditPanel.svelte).
   // A thread is anchored on CommentTarget { kind: 'artifact', id: '<slide>:<view>', sectionKey: <a1 anchor> }.
+  // Online (cfg.remote, set by tools/build-site.mjs with REVIEW_REMOTE): the same comment mode against the remote service
+  // (review/remote/), for people signed in at auth.sent-tech.ca only; signed out, the menu offers the sign-in and nothing
+  // is fetched but /api/me. No text editing online.
   import { onMount, tick } from 'svelte';
   import CommentLayer from 'ds/CommentLayer.svelte';
   import CommentComposer from 'ds/CommentComposer.svelte';
@@ -16,9 +19,12 @@
   import EditPanel from './EditPanel.svelte';
 
   const cfg = window.DECK_REVIEW;
-  const Deck = window.Deck, api = cfg.api;
-  const me = { actorId: cfg.user.id, kind: 'human', displayLabel: cfg.user.label, color: '#1d4ed8' };
-  const adapter = createHttpCommentsAdapter({ base: api, actors: (id) => (id === me.actorId ? me : { actorId: id, kind: 'human', displayLabel: id, color: '#64748b' }) });
+  const remote = cfg.remote ? String(cfg.remote).replace(/\/$/, '') : '';
+  const Deck = window.Deck, api = remote ? remote + '/api' : cfg.api, opts = remote ? { credentials: 'include' } : {};
+  let user = $state(cfg.user || null); // local: the person at the keyboard; online: whoever is signed in (null: nobody)
+  const me = $derived(user ? { actorId: user.id, kind: 'human', displayLabel: user.label, color: '#1d4ed8' } : null);
+  const adapter = createHttpCommentsAdapter({ base: api, credentials: opts.credentials, onUnauthorized: () => { if (remote) { user = null; setMode('off'); } },
+    actors: (id, label) => (me && id === me.actorId ? me : { actorId: id, kind: 'human', displayLabel: label || id, color: '#64748b' }) });
   const TENANT = cfg.tenant || 'local';
 
   let lang = $state(document.documentElement.lang === 'en' ? 'en' : 'fr');
@@ -50,14 +56,27 @@
   function setMode(m) {
     if (m === mode) m = 'off';
     if (m === 'edit' && !canEdit) return;
+    if (m !== 'off' && !user) { if (!menuOpen && menuBtn) menuBtn.click(); return; } // signed out: the menu offers the sign-in
     if (pending) pending = null;
     mode = m; hover = band = editPick = null; activeThread = null; listOpen = false; error = '';
     document.body.classList.toggle('rv-on', m !== 'off'); document.body.dataset.rv = m;
     menuOpen = false;
     if (m !== 'off') { quiet = performance.now() + 1500; try { Deck.pause(); } catch (e) { /* no slide yet */ } if (m === 'comment') panelOpen = true; }
   }
-  async function loadConfig() { try { const c = await (await fetch(api + '/config')).json(); versions = c.versions || {}; } catch (e) { /* server gone */ } }
-  async function loadDeckThreads() { try { deckThreads = (await (await fetch(api + '/deck/threads')).json()).items || []; } catch (e) { deckThreads = []; } }
+  async function loadConfig() { if (remote) { versions = cfg.versions || {}; return; } try { const c = await (await fetch(api + '/config')).json(); versions = c.versions || {}; } catch (e) { /* server gone */ } }
+  const rank = (t) => { const k = (cfg.slides || []).indexOf(t.slide); return k < 0 ? 1e6 : k; };
+  async function loadDeckThreads() {
+    if (!user) { deckThreads = []; return; }
+    try { const items = (await (await fetch(api + '/deck/threads', opts)).json()).items || []; deckThreads = remote ? items.sort((a, b) => rank(a) - rank(b) || (a.rootMessageAt < b.rootMessageAt ? -1 : 1)) : items; } catch (e) { deckThreads = []; }
+  }
+  // Online: who is signed in (the one call an anonymous visitor's page makes), then that person's view of the deck.
+  async function loadMe() { try { user = (await (await fetch(api + '/me', opts)).json()).user || null; } catch (e) { user = null; } loadDeckThreads(); }
+  function signIn() { location.assign(remote + '/auth/login?return_to=' + encodeURIComponent(location.href)); }
+  async function signOut() {
+    menuOpen = false; setMode('off'); let url = '';
+    try { url = (await (await fetch(api + '/logout', { method: 'POST', headers: { 'x-review': '1' }, ...opts })).json()).url || ''; } catch (e) { /* service gone: signed out here anyway */ }
+    user = null; deckThreads = []; if (url) location.assign(url);
+  }
 
   onMount(() => {
     // One icon in the deck header, just left of the language switch (owner's choice), same box as the header's other icons (.tl: 40 x 40, 24 px drawing). It opens a small menu:
@@ -73,7 +92,7 @@
     document.addEventListener('pointerdown', away, true); window.addEventListener('blur', blur); window.addEventListener('resize', blur);
     const lg = document.getElementById('lang'); if (lg && lg.parentNode === hd) hd.insertBefore(box, lg); else hd.appendChild(box); window.dispatchEvent(new Event('resize')); // left of the language switch (owner's choice); the header refits with it
     const paint = $effect.root(() => { $effect(() => {
-      bt.title = L.menuTip; bt.setAttribute('aria-label', L.menuTip); bt.classList.toggle('on', mode !== 'off'); bt.dataset.mode = mode; bt.setAttribute('aria-expanded', String(menuOpen));
+      const tip = remote ? (user ? L.menuTipC : L.login) : L.menuTip; bt.title = tip; bt.setAttribute('aria-label', tip); bt.classList.toggle('on', mode !== 'off'); bt.dataset.mode = mode; bt.setAttribute('aria-expanded', String(menuOpen));
       cnt.textContent = openCount; cnt.hidden = !openCount;
     }); });
     menuBtn = bt;
@@ -81,14 +100,14 @@
     const poll = setInterval(sync, 350);
     const key = (e) => { // C / E toggle the modes, Escape leaves (outside the review UI, which keeps its own keys)
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === 'c' || e.key === 'C') { setMode('comment'); e.preventDefault(); e.stopImmediatePropagation(); }
+      if ((e.key === 'c' || e.key === 'C') && (user || !remote)) { setMode('comment'); e.preventDefault(); e.stopImmediatePropagation(); }
       else if ((e.key === 'e' || e.key === 'E') && canEdit) { setMode('edit'); e.preventDefault(); e.stopImmediatePropagation(); }
       else if (e.key === 'Escape' && menuOpen) { menuOpen = false; }
       else if (e.key === 'Escape' && mode !== 'off' && !pending) { setMode('off'); }
     };
     window.addEventListener('keydown', key, true);
     const loc = localize(rootEl, () => lang); const relang = $effect.root(() => { $effect(() => { void lang; loc.refresh(); }); });
-    sync(); loadConfig(); loadDeckThreads();
+    sync(); loadConfig(); if (remote) loadMe(); else loadDeckThreads();
     return () => { off(); clearInterval(poll); window.removeEventListener('keydown', key, true); paint(); relang(); loc.stop(); document.removeEventListener('pointerdown', away, true); window.removeEventListener('blur', blur); window.removeEventListener('resize', blur); box.remove(); };
   });
 
@@ -161,7 +180,9 @@
     <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div class="rv-menu" role="menu" aria-label={L.menuTip} bind:this={menuEl} style={`right:${menuAt.right}px;top:${menuAt.top}px;transform:scale(${menuAt.k})`}
       onkeydown={(e) => { const l = [...menuEl.querySelectorAll('.rv-mi')], k = l.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { l[(k + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); e.preventDefault(); } else if (e.key === 'Escape') { menuOpen = false; if (menuBtn) menuBtn.focus(); e.preventDefault(); } }}>
-      <button type="button" class="rv-mi" class:on={mode === 'comment'} role="menuitemradio" aria-checked={mode === 'comment'} data-m="comment" onclick={() => setMode('comment')}><span class="rv-ck" aria-hidden="true">{mode === 'comment' ? '✓' : ''}</span><span>{L.comment}</span><kbd>C</kbd></button>
+      {#if !user}<button type="button" class="rv-mi" role="menuitem" data-m="login" onclick={signIn}><span class="rv-ck" aria-hidden="true"></span><span>{L.login}</span><kbd>↗</kbd></button>{:else}
+      <button type="button" class="rv-mi" class:on={mode === 'comment'} role="menuitemradio" aria-checked={mode === 'comment'} data-m="comment" onclick={() => setMode('comment')}><span class="rv-ck" aria-hidden="true">{mode === 'comment' ? '✓' : ''}</span><span>{L.comment}</span><kbd>C</kbd></button>{/if}
+      {#if remote && user}<button type="button" class="rv-mi rv-hub" role="menuitem" data-m="logout" onclick={signOut}><span class="rv-ck" aria-hidden="true"></span><span>{L.logout} <small data-rv-raw>· {user.label}</small></span><kbd>↗</kbd></button>{/if}
       {#if canEdit}<button type="button" class="rv-mi" class:on={mode === 'edit'} role="menuitemradio" aria-checked={mode === 'edit'} data-m="edit" onclick={() => setMode('edit')}><span class="rv-ck" aria-hidden="true">{mode === 'edit' ? '✓' : ''}</span><span>{L.editText}</span><kbd>E</kbd></button>{/if}
       {#if cfg.hub}<a class="rv-mi rv-hub" role="menuitem" data-m="hub" href={cfg.hub} target="_blank" rel="noopener" onclick={() => { menuOpen = false; }}><span class="rv-ck" aria-hidden="true"></span><span>{L.hub}</span><kbd>↗</kbd></a>{/if}
     </div>
@@ -192,10 +213,10 @@
     {#if band}<div class="rv-band" style={px(band)}></div>{/if}
   {/if}
 
-  {#if mode === 'comment' && stage}
+  {#if mode === 'comment' && stage && me}
     <div class="rv-layer" class:rv-nopanel={!panelOpen}>
       {#key stage}
-        <CommentLayer rootEl={stage} mode="review" {target} artifactVersion={version} {comments} currentUser={me} canModerate={true}
+        <CommentLayer rootEl={stage} mode="review" {target} artifactVersion={version} {comments} currentUser={me} canModerate={remote ? !!user.admin : true}
           activeThreadId={activeThread} {panelOpen} onSelect={(id) => { activeThread = id; if (id) panelOpen = true; }} onPanelClose={() => { panelOpen = false; }}
           {onReply} {onResolve} {onReopen} {onEditComment} {onDeleteComment} />
       {/key}
