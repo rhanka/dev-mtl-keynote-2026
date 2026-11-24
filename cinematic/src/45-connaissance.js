@@ -4,11 +4,14 @@
 //           four-point star) beside them; a removed position is a pale outline with the agent's badge in it.
 //   robots  step 2 of the same scene: humanoid robots (src/42-robots.js) at a line between the people and the aircraft,
 //           in the numbers the slide draws; more blue collars in orange, two more outlines in A, a third row of aircraft in B.
-//   onto    the ontology as a wire graph (the strokes of the GraphRAG mirror) standing over the roof of the factory,
-//           beside the GraphRAG plate: the slide's concepts, positions and edges, each node with its name.
+//   onto    the ontology of the aircraft world, in the hall where the aircraft are built (not over the software
+//           factory, which has a graph of its own): a wire graph hanging over the line, the slide's concepts and
+//           edges, each node with its name. `layers` is the same place with the layers added around that graph.
 //   layers  the product: a simplified airliner (KN.product, dimensions in metres, generic names) over three stations
-//           (pre-assembly, final assembly where the wing is joined, tests and delivery), the wing in orange, and the
-//           dashed orange thread from the wing to three application panels (PLM, ERP, MES).
+//           (pre-assembly, final assembly where the wing is joined, tests and delivery), the wing in orange. Over the
+//           line hangs the slide's drawing: the ontology (the same concepts and edges as `onto`) in the middle, the
+//           processes on its left, the applications (PLM, ERP, MES) over their data on its right, pale dashed links
+//           from each layer to a concept, and the dashed orange thread wing -> sub-assembly -> PLM -> ERP -> MES.
 // Everything counted or named here is read from the slide at build time (tools/extract-connaissance.mjs -> KN):
 // words FR/EN, who has an agent, which positions go, how many robots and aircraft, the ontology, the stops.
 // Each scene is a view of LAYOUT like the views of the factory slide (parts, camera, stops), with `slide` naming the
@@ -178,7 +181,7 @@ function makeConnaissance(K, X) {
   };
   const GA = -28.5, GB = 28.5, st = (x, y, z, a) => ({ p: [x, y || 0, z || 0], r: 0, s: 1, a: a || 0 }), ROWY = (row) => 14.2 + row * 6;
   function scenView(id) {
-    const V = SC.views[id], two = id === 'robots', hy = two ? 28.6 : 24.3, parts = { floor: st(0), knDiv: st(0), knHeadA: st(GA, hy), knHeadB: st(GB, hy) }; parts[two ? 'knStep2' : 'knStep1'] = st(0, hy);   // the heads clear the top row of aircraft
+    const V = SC.views[id], two = id === 'robots', hy = two ? 28.6 : 24.3, parts = { floor: st(0), knHeadB: st(GB, hy) }; if (!two) { parts.knDiv = st(0); parts.knHeadA = st(GA, hy); } parts[two ? 'knStep2' : 'knStep1'] = st(0, hy);   // the heads clear the top row of aircraft
     Object.keys(V).forEach(function (k) {
       const gx = /^(p|ag|pl|rb)A/.test(k) ? GA : GB;
       if (SETS[k]) parts['kn' + k + (/ghost/.test(k) ? '' : V[k])] = st(gx);                                   // people: in ink or in accent, as the slide inks that part in this view
@@ -189,42 +192,25 @@ function makeConnaissance(K, X) {
   }
 
   // ======================= onto =======================
-  // The slide's drawing (stage px) on a plate of 60 x 26 units; the strokes are those of the GraphRAG mirror.
-  const ON = KN.onto, OS = 0.115, OC = [602, 622], opt = (k) => [(ON.nodes[k][0] - OC[0]) * OS, -(ON.nodes[k][1] - OC[1]) * OS, 0], orad = (k) => ON.nodes[k][2] * OS;
-  B.knOnto = function () {
-    const g = grp(), inner = grp(), ops = [], W = 30, H = 13, circle = (c, r, n, fill, w) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; pts.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, 0]); } ops.push({ w: w, pts: pts, closed: true, fill: fill }); };
-    ops.push({ w: 0.55, pts: [[-W, -H, -0.25], [W, -H, -0.25], [W, H, -0.25], [-W, H, -0.25]], closed: true });
-    ON.edges.forEach(function (e) { const a = opt(e[0]), b = opt(e[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, ra = orad(e[0]), rb = orad(e[1]); ops.push({ w: 0.6, pts: [[a[0] + ux * ra, a[1] + uy * ra, 0], [b[0] - ux * rb, b[1] - uy * rb, 0]] }); });
-    Object.keys(ON.nodes).forEach(function (k) { circle(opt(k), orad(k), 22, true, 0.9); if (k === 'aircraft') circle(opt(k), orad(k) * 0.6, 16, false, 0.55); });
-    const wires = grp(); wires.userData.dyn = true; X.wire(wires, ops, { plate: true }); mergeStatic(wires); inner.add(wires);
-    // the name of each concept, where the slide writes it
-    Object.keys(ON.nodes).forEach(function (k) { const c = opt(k), d = ON.d[k] || [0, -46], side = Math.abs(d[0]) > 30 ? Math.sign(d[0]) : 0, off = orad(k) + (side ? 0.8 : 1.75), l = Math.hypot(d[0], d[1]) || 1; tag(g, inner, c[0] + (side ? side * off : d[0] / l * off), c[1] - (side ? d[1] * OS * 0.5 : d[1] / l * off), 0.6, [{ t: term('o.' + k), w: 640 }], { h: 1.5, accent: k === 'aircraft', edge: side }); });
-    // a ring that goes from concept to concept, as the link of the mirror goes from station to node
-    const ring = dyn(new THREE.Mesh(new THREE.TorusGeometry(1, 0.07, 6, 28), ringMat)); inner.add(ring); let last = -1;
-    K.anim.push(function (t) { if (!g.visible) return; const i = Math.floor(t / 1.6) % ON.order.length, k = ON.order[i], s = (orad(k) + 0.75) * (1 + 0.1 * Math.sin(t * 6)); ring.scale.set(s, s, s); if (i !== last) { last = i; const c = opt(k); ring.position.set(c[0], c[1], 0.1); } });
-    inner.rotation.x = 0.16; inner.userData.dyn = true; g.add(inner); g.userData.anchor = inner;
-    // the ontology is the vocabulary of the graph beside it: a dashed link down to the corner of the GraphRAG plate
-    const a = V3(W, -H * 0.4, 0).applyEuler(inner.rotation), b = V3(-22 - ONTO_AT[0], 27.6 - ONTO_AT[1], 6 - ONTO_AT[2]), d = b.clone().sub(a), len = d.length(), link = grp(); d.normalize();
-    for (let s = 0.4; s + 0.9 < len; s += 1.7) { const p = a.clone().addScaledVector(d, s), q = a.clone().addScaledVector(d, s + 0.9), m = strut(link, ringMat, [p.x, p.y, p.z], [q.x, q.y, q.z], 0.09, true); m.castShadow = false; }
-    g.add(link);
-    return g;
-  };
-  const ONTO_AT = [-46, 44, 9];
+  // The slide's drawing (stage px, centred on OC); it hangs in the hall of the product (see knGraph below).
+  const ON = KN.onto, OC = [602, 622];
 
   // ======================= layers =======================
   // The airliner at scale AS (units per metre of the model: about a quarter of the scale of the people, so that three
   // stations hold under the shed), nose to the left as in the slide's plan view; the work goes from left to right.
   const AS = 0.92, LX = 41, LZ = -3, kOf = function (t, ph) { const u = ((t / 15 + ph) % 1 + 1) % 1; return u < 0.08 ? 0 : u < 0.42 ? smooth((u - 0.08) / 0.34) : u < 0.86 ? 1 : 1 - smooth((u - 0.86) / 0.14); };   // apart, coming together, held, apart again
-  function pad(g, k, accent) {
+  function pad(g, k, accent, sx) {
     const a = 18.5, b = 19, m = accent ? M.accent : M.paintY; box(g, m, 0, 0.03, b, a * 2, 0.05, 0.3, { noShadow: true }); box(g, m, 0, 0.03, -b, a * 2, 0.05, 0.3, { noShadow: true }); box(g, m, -a, 0.03, 0, 0.3, 0.05, b * 2, { noShadow: true }); box(g, m, a, 0.03, 0, 0.3, 0.05, b * 2, { noShadow: true });
-    tag(g, g, -17.5, 2.1, 21.2, [{ t: term(k) }].concat(T[k + '.s'] ? [{ t: term(k + '.s'), s: 0.66, c: accent ? '#ffb98a' : 'rgba(214,241,255,.9)', w: 480 }] : []), { h: 1.7, accent: accent, edge: 1 });   // a sign at the front corner of the station
+    tag(g, g, sx == null ? -17.5 : sx, 2.1, 21.2, [{ t: term(k) }].concat(T[k + '.s'] ? [{ t: term(k + '.s'), s: 0.66, c: accent ? '#ffb98a' : 'rgba(214,241,255,.9)', w: 480 }] : []), { h: 1.7, accent: accent, edge: 1 });   // a sign at the front corner of the station
   }
+  // the name of a layer of the slide (Product, Processes, Ontology, Applications, Data): a larger sign, in capitals
+  const zone = (g, k, x, y, z, accent) => tag(g, g, x, y, z, [{ t: (L) => term(k)(L).toUpperCase(), w: 720 }], { h: 2.3, accent: accent });
   const chevrons = (g) => { for (let i = 0; i < 3; i++) [-1, 1].forEach((sd) => { const m = box(g, M.paintW, -LX / 2 - 1.3 + i * 1.3, 0.03, sd * 0.78, 0.3, 0.05, 2.2, { noShadow: true }); m.rotation.y = sd * 0.75; }); };   // the way the work goes, painted on the floor before the station
-  const wingUp = (t) => 9 * (1 - kOf(t, 0.02));   // how far above its seat the wing of the middle station hangs
+  const wingUp = (t) => 6.5 * (1 - kOf(t, 0.02));   // how far above its seat the wing of the middle station hangs
   const meshOf = (ids, o) => dyn(sh(new THREE.Mesh(airGeo(ids, AS, o), paint)));
   // pre-assembly: the fuselage sections on their cradles close up into one fuselage
   B.knSt1 = function () {
-    const g = grp(), secs = [], n = SECTIONS.length; pad(g, 'o.st1');
+    const g = grp(), secs = [], n = SECTIONS.length; pad(g, 'o.st1', false, -5);
     SECTIONS.forEach(function (id, i) { const s = grp(); s.userData.dyn = true; s.add(meshOf([id], { caps: true, seg: 22 })); const r = P.asm[id].g.rings, xm = ((r[0][0] + r[r.length - 1][0]) / 2 - P.length / 2) * AS, zb = Math.max(r[0][2], r[r.length - 1][2]) * AS; sh(box(s, M.steelD, xm, 0, 0, 1.6, zb + 0.15, 2.6)); box(s, M.paintY, xm, 0, 0, 2.2, 0.25, 3.2); g.add(s); secs.push({ s: s, off: (i - (n - 1) / 2 + 0.25) * 1.9 }); });
     K.anim.push(function (t) { if (!g.visible) return; const k = 1 - kOf(t, 0); for (let i = 0; i < secs.length; i++) secs[i].s.position.x = secs[i].off * k; });
     return g;
@@ -233,7 +219,7 @@ function makeConnaissance(K, X) {
   B.knSt2 = function () {
     const g = grp(); pad(g, 'o.st2', true); g.add(meshOf(SECTIONS.concat(['gear']), { seg: 22 }));
     const wing = meshOf(['wing'], { accent: true }), tail = meshOf(['hstab', 'vstab']); g.add(wing, tail);
-    K.anim.push(function (t) { if (!g.visible) return; wing.position.y = wingUp(t); tail.position.y = 6.5 * (1 - kOf(t, 0.94)); });
+    K.anim.push(function (t) { if (!g.visible) return; wing.position.y = wingUp(t); tail.position.y = 3.5 * (1 - kOf(t, 0.94)); });
     chevrons(g);
     return g;
   };
@@ -244,28 +230,80 @@ function makeConnaissance(K, X) {
     chevrons(g);
     return g;
   };
-  // the three applications over the line, and the thread: the wing is an item in the first, an order in the second,
-  // a work order in the third
-  const APPS = ['plm', 'erp', 'mes'], AX = 15.5, AY = 23.5, AZ = -1, AW = 11.5, AH = 6.6;
+  // What hangs over the line is the slide's own drawing (view `layers` of slides/connaissance/src/scene.js), in one
+  // plane facing the open front of the shed: the ontology in the middle, the processes on its left, the applications
+  // over their data on its right. The product and its line are the stations on the floor.
+  const APPS = ['plm', 'erp', 'mes'], DATA = ['ebom', 'mbom', 'orders'], ACX = [19, 31.5, 44], AY = 29.5, AZ = -1, AW = 10, AH = 6, DY = 18.5, DR = 2.4, DH = 3.2, SX = 13.5, SY = 23.3;
+  const GX = -14, GY = 21.5, GS = 0.095, gpt = (k) => [GX + (ON.nodes[k][0] - OC[0]) * GS, GY - (ON.nodes[k][1] - OC[1]) * GS, AZ], grad = (k) => ON.nodes[k][2] * GS;
+  const HUB = 'subassembly', NR = grad(HUB) + 0.5, PROC = ['subassembly', 'assembly', 'part'], PX = -43, PW = 7.4, PH = 4.4;   // HUB: the concept the wing is (the slide's red thread goes through it)
+  // a dashed link between two points, shortened by ra at its start and rb at its end
+  function dashed(g, mat, a, b, ra, rb, r) {
+    const A = V3(a[0], a[1], a[2]), d = V3(b[0], b[1], b[2]).sub(A), len = d.length() - (rb || 0); d.normalize();
+    for (let q = (ra || 0) + 0.15; q + 0.5 < len; q += 1.75) { const p = A.clone().addScaledVector(d, q), e = A.clone().addScaledVector(d, Math.min(q + 1, len)), m = strut(g, mat, [p.x, p.y, p.z], [e.x, e.y, e.z], r || 0.11, true); m.castShadow = false; m.receiveShadow = false; }
+  }
+  // the ontology: pale wires, each concept with its name (the whole of `onto`, the middle of `layers`)
+  B.knGraph = function () {
+    const g = grp(), ops = [], circle = (c, r, n, fill, w) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; pts.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2]]); } ops.push({ w: w, pts: pts, closed: true, fill: fill }); };
+    ON.edges.forEach(function (e) { const a = gpt(e[0]), b = gpt(e[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, ra = grad(e[0]), rb = grad(e[1]); ops.push({ w: 0.6, pts: [[a[0] + ux * ra, a[1] + uy * ra, AZ], [b[0] - ux * rb, b[1] - uy * rb, AZ]] }); });
+    Object.keys(ON.nodes).forEach(function (k) { circle(gpt(k), grad(k), 22, true, 0.9); if (k === 'aircraft') circle(gpt(k), grad(k) * 0.6, 16, false, 0.55); });
+    const wires = grp(); wires.userData.dyn = true; X.wire(wires, ops, {}); mergeStatic(wires); g.add(wires);
+    // the name of each concept, on the side its links leave free
+    const NAME = { aircraft: [3.1, -1], subassembly: [-1.6, 1], assembly: [-1.2, -1], part: [-0.8, -1], supplier: [-3.2, -1], nc: [1.2, -1], wo: 1, po: 1 };
+    Object.keys(ON.nodes).forEach(function (k) { const c = gpt(k), r = grad(k), n = NAME[k] || [0, -1], side = n === 1; tag(g, g, c[0] + (side ? r + 0.5 : n[0]), c[1] + (side ? 0 : n[1] * (r + 1.2)), AZ + 0.5, [{ t: term('o.' + k), w: 620 }], { h: 1.25, edge: side ? 1 : 0 }); });
+    // a ring that goes from concept to concept, as in `onto`
+    const ring = dyn(new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 28), ringMat)); g.add(ring); let last = -1;
+    K.anim.push(function (t) { if (!g.visible) return; const i = Math.floor(t / 1.6) % ON.order.length, k = ON.order[i], s = (grad(k) + 0.9) * (1 + 0.08 * Math.sin(t * 6)); ring.scale.set(s, s, s); if (i !== last) { last = i; const c = gpt(k); ring.position.set(c[0], c[1], AZ + 0.1); } });
+    zone(g, 'o.onto', GX + 1.5, GY + 11.6, AZ + 0.4, true);
+    return g;
+  };
+  // the processes (three panels: a start, a task, a gateway, each level with the concept it meets), the pale links
+  // of the layers to the concepts, and the name of the product
+  B.knProc = function () {
+    const g = grp(), scr = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.92, emissive: 0xffffff, emissiveIntensity: 1.2 }), t = textTex(592, 352, function (x, w, h) {
+      x.fillStyle = '#07101b'; x.fillRect(0, 0, w, h); x.fillStyle = '#0f2233'; x.fillRect(0, 0, 84, h); x.strokeStyle = '#e9f7ff'; x.lineWidth = 12; x.lineJoin = 'round'; const y = h / 2;
+      x.beginPath(); x.arc(170, y, 34, 0, TAU); x.stroke(); x.strokeRect(266, y - 48, 112, 96); x.beginPath(); x.moveTo(498, y - 58); x.lineTo(556, y); x.lineTo(498, y + 58); x.lineTo(440, y); x.closePath(); x.stroke();
+      x.lineWidth = 8; x.beginPath(); x.moveTo(204, y); x.lineTo(266, y); x.moveTo(378, y); x.lineTo(440, y); x.stroke();
+    }); t.set(); scr.emissiveMap = t.tex;
+    PROC.forEach(function (k, i) {
+      const c = gpt(k), m = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), scr); m.position.set(PX, c[1], AZ + 0.2); g.add(m); sh(box(g, M.steelD, PX, c[1] - PH / 2 - 0.2, AZ, PW + 0.5, PH + 0.4, 0.3));
+      const up = i ? gpt(PROC[i - 1])[1] - PH / 2 - 0.2 : 41.5; [-2.6, 2.6].forEach((d) => strut(g, M.steelD, [PX + d, c[1] + PH / 2, AZ], [PX + d, up, AZ], 0.06));
+      dashed(g, ringMat, [PX + PW / 2 + 0.3, c[1], AZ + 0.3], [c[0], c[1], AZ + 0.3], 0.2, grad(k) + (k === HUB ? 0.9 : 0.4), 0.08);
+    });
+    // the applications and the data: two concepts meet the spine that joins each application to its data (src: knApps)
+    ['wo', 'nc'].forEach(function (k) { const c = gpt(k); dashed(g, ringMat, [c[0], c[1], AZ + 0.3], [SX, SY, AZ + 0.3], grad(k) + 0.4, 0.1, 0.08); });
+    zone(g, 'o.proc', PX, gpt(PROC[0])[1] + PH / 2 + 2.3, AZ + 0.4); zone(g, 'o.prod', -17.5, 8.8, LZ + 4);
+    return g;
+  };
+  // the three applications, each over its data, and the thread: the wing is one concept of the ontology, an item in
+  // the first application, an order in the second, a work order in the third
   B.knApps = function () {
     const g = grp(), scr = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.92, emissive: 0xffffff, emissiveIntensity: 1.35 }), t = textTex(1536, 288, function (x, w, h) {
       const cw = w / 3; x.fillStyle = '#07101b'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '680 150px ' + FONT;
       APPS.forEach(function (k, i) { x.fillStyle = '#0f2233'; x.fillRect(cw * i, 0, cw, 52); x.fillStyle = '#9fe6ff'; x.beginPath(); x.arc(cw * i + 34, 26, 9, 0, TAU); x.arc(cw * i + 66, 26, 9, 0, TAU); x.fill(); x.fillStyle = '#e9f7ff'; x.fillText(T['o.' + k].fr, cw * (i + 0.5), 52 + (h - 52) / 2 + 6); });
     }); t.set(); scr.emissiveMap = t.tex;
+    const store = new THREE.MeshStandardMaterial({ color: 0x16304a, roughness: 0.5, metalness: 0.2, emissive: 0x1b3d5e, emissiveIntensity: 0.9 }), rings = [];
     APPS.forEach(function (k, i) {
-      const x = (i - 1) * AX, ge = new THREE.PlaneGeometry(AW, AH), uv = ge.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, (i + uv.getX(q)) / 3);
-      const m = new THREE.Mesh(ge, scr); m.position.set(x, AY, AZ + 0.2); g.add(m); sh(box(g, M.steelD, x, AY - AH / 2 - 0.2, AZ, AW + 0.5, AH + 0.4, 0.3)); [-4, 4].forEach((d) => strut(g, M.steelD, [x + d, AY + AH / 2, AZ], [x + d, 41.5, AZ], 0.06));
-      tag(g, g, x, AY + AH / 2 + 1.9, AZ + 0.3, [{ t: term('o.th' + (i + 1)), w: 640 }], { h: 1.9, accent: true });
+      const x = ACX[i], ge = new THREE.PlaneGeometry(AW, AH), uv = ge.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, (i + uv.getX(q)) / 3);
+      const m = new THREE.Mesh(ge, scr); m.position.set(x, AY, AZ + 0.2); g.add(m); sh(box(g, M.steelD, x, AY - AH / 2 - 0.2, AZ, AW + 0.5, AH + 0.4, 0.3)); [-3.6, 3.6].forEach((d) => strut(g, M.steelD, [x + d, AY + AH / 2, AZ], [x + d, 41.5, AZ], 0.06));
+      tag(g, g, x, AY + AH / 2 + 1.75, AZ + 0.3, [{ t: term('o.th' + (i + 1)), w: 640 }], { h: 1.7, accent: true });
+      // its data: a store hanging under the application, with its name
+      sh(cyl(g, store, x, DY - DH / 2, AZ, DR, DH, 28)); [-1, 0, 1].forEach(function (q) { const r = new THREE.TorusGeometry(DR + 0.02, 0.085, 6, 36); r.rotateX(Math.PI / 2); r.translate(x, DY + q * DH / 2, AZ); rings.push(r); });
+      [-1.7, 1.7].forEach((d) => strut(g, M.steelD, [x + d, AY - AH / 2 - 0.2, AZ - 1.2], [x + d, DY + DH / 2, AZ - 1.2], 0.05));
+      tag(g, g, x, DY - DH / 2 - 1.45, AZ + 0.4, [{ t: term('o.' + DATA[i]), w: 620 }], { h: 1.4 });
+      dashed(g, ringMat, [x, SY, AZ + 0.3], [x, AY - AH / 2 - 0.25, AZ + 0.3], 0, 0, 0.08); dashed(g, ringMat, [x, SY, AZ + 0.3], [x, DY + DH / 2 + 0.1, AZ + 0.3], 0, 0, 0.08);
     });
-    // the thread, in dashes: wing -> first application, then from one application to the next. Its first stretch
-    // follows the wing while it comes down (a unit run of dashes, aimed and stretched, as the link of the mirror is).
-    const w0 = [(17.3 - P.length / 2) * AS, 3.5 * AS + 0.3, LZ + 8.6 * AS], p1 = [-AX - AW / 2 - 0.4, AY - 1, AZ + 0.4], dash = function (a, b) { const A = V3(a[0], a[1], a[2]), d = V3(b[0], b[1], b[2]).sub(A), len = d.length(); d.normalize(); for (let q = 0.2; q + 1 < len; q += 1.75) { const p = A.clone().addScaledVector(d, q), e = A.clone().addScaledVector(d, q + 1), m = strut(g, thread, [p.x, p.y, p.z], [e.x, e.y, e.z], 0.11, true); m.castShadow = false; m.receiveShadow = false; } };
-    dash([-AX + AW / 2 + 0.4, AY, AZ + 0.4], [-AW / 2 - 0.4, AY, AZ + 0.4]); dash([AW / 2 + 0.4, AY, AZ + 0.4], [AX - AW / 2 - 0.4, AY, AZ + 0.4]);
+    g.add(dyn(new THREE.Mesh(merged(rings), ringMat))); dashed(g, ringMat, [SX, SY, AZ + 0.3], [ACX[2], SY, AZ + 0.3], 0, 0, 0.08);
+    zone(g, 'o.apps', ACX[1], AY + AH / 2 + 4.7, AZ + 0.4); zone(g, 'o.data', ACX[1], DY - DH / 2 - 4.3, AZ + 0.4);
+    // the thread, in dashes: wing -> its concept -> first application, then from one application to the next. Its
+    // first stretch follows the wing while it comes down (a unit run of dashes, aimed and stretched).
+    const w0 = [(17.3 - P.length / 2) * AS, 3.5 * AS + 0.3, LZ + 8.6 * AS], hb = gpt(HUB), h1 = [hb[0], hb[1], AZ + 0.4], p1 = [ACX[0] - AW / 2 - 0.4, AY + 1.6, AZ + 0.4], p2 = [ACX[2] - AW / 2 - 0.4, AY + 1.6, AZ + 0.4];
+    dashed(g, thread, h1, p1, NR, 0); for (let i = 0; i < 2; i++) dashed(g, thread, [ACX[i] + AW / 2 + 0.35, AY + 1.6, AZ + 0.4], [ACX[i + 1] - AW / 2 - 0.35, AY + 1.6, AZ + 0.4], 0, 0);
+    const hubRing = new THREE.Mesh(new THREE.TorusGeometry(NR, 0.12, 6, 32), thread); hubRing.position.set(h1[0], h1[1], h1[2]); hubRing.castShadow = false; g.add(dyn(hubRing));
     const run = grp(), dashes = grp(), N = 17; run.userData.dyn = true; run.add(dashes); g.add(run); for (let i = 0; i < N; i++) { const m = box(dashes, thread, 0, (i + 0.2) / N, 0, 0.22, 0.58 / N, 0.22, { noShadow: true }); m.receiveShadow = false; } mergeStatic(dashes);
     const knot = dyn(new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.1, 6, 24), thread)); knot.rotation.x = Math.PI / 2; g.add(knot);
-    const pulse = dyn(new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), thread)), p2 = [AX - AW / 2 - 0.4, AY, AZ + 0.4], up = V3(0, 1, 0), d = V3(0, 0, 0); g.add(pulse);
-    const place = function (tt) { if (!g.visible) return; const y = w0[1] + wingUp(tt); knot.position.set(w0[0], y, w0[2]); d.set(p1[0] - w0[0], p1[1] - y, p1[2] - w0[2]); const len = d.length(); run.position.set(w0[0], y, w0[2]); run.quaternion.setFromUnitVectors(up, d.normalize()); run.scale.set(1, len, 1);
-      const u = (tt / 5) % 1, k = u < 0.6 ? 0 : 1, f = k ? (u - 0.6) / 0.4 : u / 0.6; if (k) pulse.position.set(lerp(p1[0], p2[0], f), lerp(p1[1], p2[1], f), p1[2]); else pulse.position.set(lerp(w0[0], p1[0], f), lerp(y, p1[1], f), lerp(w0[2], p1[2], f)); };
+    const pulse = dyn(new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), thread)), up = V3(0, 1, 0), d = V3(0, 0, 0); g.add(pulse);
+    const place = function (tt) { if (!g.visible) return; const y = w0[1] + wingUp(tt); knot.position.set(w0[0], y, w0[2]); d.set(h1[0] - w0[0], h1[1] - y, h1[2] - w0[2]); const len = d.length() - NR; run.position.set(w0[0], y, w0[2]); run.quaternion.setFromUnitVectors(up, d.normalize()); run.scale.set(1, len, 1);
+      const u = (tt / 6) % 1, k = u < 0.45 ? 0 : u < 0.75 ? 1 : 2, f = k === 0 ? u / 0.45 : k === 1 ? (u - 0.45) / 0.3 : (u - 0.75) / 0.25, a = k === 0 ? [w0[0], y, w0[2]] : k === 1 ? h1 : p1, b = k === 0 ? h1 : k === 1 ? p1 : p2; pulse.position.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)); };
     place(0); K.anim.push(place);
     return g;
   };
@@ -276,23 +314,23 @@ function makeConnaissance(K, X) {
   const PLACE = {
     scen: { A: ['knpAp0', [-4, 9.5, ZW], cam(-42, 19, 60, -27, 9, 5, 42)], removed: ['knpAghost', [slot(SC.GONE1[1])[0], 8.4, ZW], cam(-12, 12.5, 44, -17, 7, 12, 36)], B: ['knpBp0', [-4, 9.5, ZW], cam(18, 19, 60, 33, 9, 5, 42)], agents: ['knpBw1', [slot(SC.AIW[4])[0] + 1.75, 8.6, ZW], cam(28, 11.5, 40, 31.5, 6.8, 12, 34)] },
     robots: { robots: ['knrbB', [0, RR + 7.6, 0.4], cam(15, 20, 36, 28, 10.5, 2, 40)], A: ['knpAghost2', [slot(SC.GONE2[0])[0], RB + 8.5, ZB], cam(-9, 15, 42, -18, 8.5, 6, 38)], B: ['knplB1', [13.4, 0, 0], cam(16, 19, 62, 36, 15.5, -4, 44)], blue: ['knpBb1', [slot(SC.AIB[1])[0] + 1.75, RB + 8.6, ZB], cam(13, 15, 46, 27, 8.5, 6, 38)] },
-    layers: { product: ['knSt2', [0, 6.5, 0], cam(-8, 34, 86, 4, 9, -3, 46)], st1: ['knSt1', [0, 5, 0], cam(-50, 15, 44, -34, 4.5, -3, 40)], st2: ['knSt2', [0, 5, 0], cam(-9, 16, 46, 6, 5, -3, 40)], wing: ['knSt2', [(17.3 - P.length / 2) * AS, 3.6 * AS, 8.6 * AS], cam(-7, 11, 36, 5, 6, 0, 38)], apps: ['knApps', [AX + AW / 2, AY - AH / 2, AZ], cam(2, 19, 54, 14, 21.5, AZ, 40)], st3: ['knSt3', [0, 5, 0], cam(32, 15, 46, 47, 4.5, -3, 40)] },
-    onto: { onto: ['knOnto', [30, -13, 0], cam(-4, 58, 112, -8, 36, 6, 44)] }
+    layers: { product: ['knSt2', [-3, 0.2, 42], cam(1, 25, 90, 1, 16.5, AZ, 46)], onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 5, 23.5, 47, GX + 5, 21.6, AZ, 40)], proc: ['knProc', [PX + 5.6, gpt(PROC[0])[1] + PH / 2 + 2.3, AZ], cam(-31, 23, 46, -33, 22, AZ, 40)], data: ['knApps', [ACX[2] + DR, DY, AZ], cam(40, 20, 56, 47, 19.5, AZ, 40)], st1: ['knSt1', [0, 5, 0], cam(-50, 15, 44, -34, 4.5, -3, 40)], st2: ['knSt2', [0, 5, 0], cam(-9, 16, 46, 6, 5, -3, 40)], wing: ['knSt2', [(17.3 - P.length / 2) * AS, 3.6 * AS, 8.6 * AS], cam(-7, 11, 36, 5, 6, 0, 38)], apps: ['knApps', [ACX[2] + AW / 2, AY, AZ], cam(41, 27, 57, 48, 28.5, AZ, 40)], st3: ['knSt3', [0, 5, 0], cam(32, 15, 46, 47, 4.5, -3, 40)] },
+    onto: { onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 3, 24.5, 62, GX + 3, 19, AZ, 42)] }
   };
-  ON.order.forEach(function (k) { const c = opt(k); PLACE.onto[k] = ['knOnto', [c[0], c[1], 0.3], cam(ONTO_AT[0] + 9 + c[0] * 0.2, ONTO_AT[1] + 2, ONTO_AT[2] + 66, ONTO_AT[0] + 9 + c[0] * 0.2, ONTO_AT[1] - 1, ONTO_AT[2], 40)]; });
+  ON.order.forEach(function (k) { const c = gpt(k), x = GX + 4 + (c[0] - GX) * 0.25; PLACE.onto[k] = ['knGraph', [c[0], c[1], AZ + 0.3], cam(x, 23.5, 45, x, 21.6, AZ, 40)]; });
   const stops = (id) => KN.stops[id].map(function (s) { const pl = PLACE[id][s.id]; return Object.assign({}, s, { part: pl[0], at: pl[1], cam: pl[2] }); });
-  const base = LAYOUT.views.y26, title = (k) => ({ fr: T[k].fr, en: T[k].en });
+  const title = (k) => ({ fr: T[k].fr, en: T[k].en });
   function view(id, o) { LAYOUT.views[id] = Object.assign({ slide: 'connaissance', year: 2026, vision: false, title: title('t.' + id), labels: [], focus: stops(id) }, o); }
   const SHED_CAM = { t: [0, 9, 0], az: 0, el: 20, span: 76, fov: 24 };
   view('scen', { preset: 'scen', cam: SHED_CAM, parts: scenView('scen') });
   view('robots', { preset: 'scen', cam: SHED_CAM, parts: scenView('robots') });
-  view('layers', { preset: 'layers', cam: { t: [0, 8, 0], az: 0, el: 24, span: 78, fov: 24 }, parts: { floor: st(0), knSt1: st(-LX, 0, LZ), knSt2: st(0, 0, LZ, 1), knSt3: st(LX, 0, LZ), knApps: st(0) } });
-  // the ontology stands over the factory as it is in 2026 (same building, same stations, the wall dark)
-  view('onto', { preset: 'onto', shell: 'B', cam: base.cam, parts: Object.assign({}, base.parts, { knOnto: st(ONTO_AT[0], ONTO_AT[1], ONTO_AT[2]) }) });
+  // the ontology hangs in the same hall, over the same line: from `onto` to `layers` nothing moves, the layers come in
+  const HALL = { floor: st(0), knSt1: st(-LX, 0, LZ), knSt2: st(0, 0, LZ, 1), knSt3: st(LX, 0, LZ), knGraph: st(0) }, HALL_CAM = { t: [0, 14, 0], az: 0, el: 18, span: 96, fov: 24 };
+  view('onto', { preset: 'layers', cam: HALL_CAM, parts: HALL });
+  view('layers', { preset: 'layers', cam: HALL_CAM, parts: Object.assign({}, HALL, { knProc: st(0), knApps: st(0) }) });
   // where the avatar stands and where the camera settles (see PRESETS in src/80-main.js)
   Object.assign(PRESETS, {
     scen: { avatar: [0, 14.5], yaw: 0.1, heading: 180, pitch: 12, dist: 57, shoulder: 0, lift: 11, fov: 50, day: 'blue' },
-    layers: { avatar: [-20.5, 17.5], yaw: 0.25, heading: 180, pitch: 10, dist: 53, shoulder: 20.5, lift: 9, fov: 50, day: 'blue' },
-    onto: { avatar: [-14, 46], yaw: -0.5, heading: 192, pitch: -27, dist: 30, shoulder: -11, lift: 15, fov: 54, day: 'blue' }
+    layers: { avatar: [-20.5, 19], yaw: 0.25, heading: 180, pitch: 3, dist: 64, shoulder: 21.5, lift: 15.5, fov: 50, day: 'blue' }
   });
 }
