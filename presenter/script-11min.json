@@ -793,15 +793,20 @@
     "pos": "tr"
    },
    "status": "draft-from-labels",
+   "retake": true,
    "fr": [
-    "D'où deux nouveaux rôles, en grande entreprise.",
-    "L'architecte d'entreprise pour l'ontologie transforme les documents non structurés en graphe.",
-    "L'architecte d'entreprise pour l'IA conçoit l'usine agentique du refactoring infini."
+    "D'où trois nouveaux rôles, en grande entreprise.",
+    "L'architecte d'entreprise pour l'ontologie conçoit les solutions qui extraient l'ontologie des documents et la font vivre.",
+    "L'architecte d'entreprise pour l'IA conçoit l'usine agentique qui refactore les processus en continu.",
+    "Entre les deux, côté métier, le Lead Transfo IA décide quoi déléguer, et à qui.",
+    "La même démarche arrive dans le développement : l'ontologie des processus et des logiciels de l'entreprise."
    ],
    "en": [
-    "Hence two new roles, in large companies.",
-    "The enterprise architect for ontology turns unstructured documents into a graph.",
-    "The enterprise architect for AI designs the agentic factory for infinite refactoring."
+    "Hence three new roles, in large companies.",
+    "The enterprise architect for ontology designs the solutions that extract the ontology from documents and keep it alive.",
+    "The enterprise architect for AI designs the agentic factory that keeps refactoring processes.",
+    "Between the two, on the business side, the AI Transformation Lead decides what to delegate, and to whom.",
+    "The same approach is reaching software development: the ontology of the company's processes and software."
    ]
   },
   {
