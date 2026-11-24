@@ -10,6 +10,10 @@ const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[ar
 const srv = http.createServer((q, r) => { const p = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0])); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
+// REVIEW_REMOTE (a site built with online comments, review/REMOTE.md): the page asks the comments service who is signed
+// in. The check answers "nobody" itself, in every context, so that it never depends on that service.
+const REMOTE = (process.env.REVIEW_REMOTE || '').replace(/\/$/, '');
+if (REMOTE) { const open = b.newContext.bind(b); b.newContext = async (o) => { const ctx = await open(o); await ctx.route(REMOTE + '/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' }, body: '{"user":null}' })); return ctx; }; }
 const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
 // ---- the deck's own pause (site built without the presenter): the button is always there, pause lasts across slides, the deck steps ----
 async function pause(url, errs) {
@@ -89,7 +93,7 @@ if (live) {
 for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
   if (process.env.CHECK_ONLY === 'pause') { const e = []; await pause(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=pause: that part alone
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
-  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
+  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !(REMOTE && r.url().startsWith(REMOTE + '/')) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
   await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
   // The state is sampled every 100 ms, so a chapter shown between two clicks on a slow machine still counts as seen.

@@ -1,15 +1,16 @@
 // `CommentsAdapter` of the review core (the kit's only seam to a store) over the artifact comment routes of
 // @sentropic/comments (`createArtifactCommentsRouter`): GET/POST /artifacts/:id/comments, PATCH/DELETE .../:commentId,
-// POST .../threads/:threadId/close | reopen, PATCH .../threads/:threadId/assignee. The same adapter serves step 2: only
-// `base` changes (and the session that authenticates the calls).
+// POST .../threads/:threadId/close | reopen, PATCH .../threads/:threadId/assignee. The same adapter serves the remote
+// service (review/remote/): `base` is its /api, `credentials: 'include'` sends its session cookie.
 import { ReviewAdapterError, resolveAuthorshipFromFallback } from '@sentropic/design-system-review-core';
 
-export function createHttpCommentsAdapter({ base, actors }) {
+export function createHttpCommentsAdapter({ base, actors, credentials, onUnauthorized }) {
   const artifactOf = new Map(); // comment id / thread id -> artifact id (the routes are keyed by artifact)
   const view = (c) => { artifactOf.set(c.id, c.target.id); artifactOf.set(c.threadId, c.target.id);
-    return { ...c, authorship: resolveAuthorshipFromFallback(c, { resolveHumanActor: (id) => actors(id) }) }; };
+    return { ...c, authorship: resolveAuthorshipFromFallback(c, { resolveHumanActor: (id) => actors(id, c.author && c.author.id === id ? c.author.displayLabel : undefined) }) }; };
   async function call(method, path, body) {
-    const r = await fetch(base + path, { method, headers: { 'x-review': '1', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch(base + path, { method, headers: { 'x-review': '1', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, ...(credentials ? { credentials } : {}) });
+    if (r.status === 401 && onUnauthorized) onUnauthorized(); // online: the session ended
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new ReviewAdapterError(r.status === 404 ? 'NOT_FOUND' : r.status === 403 ? 'FORBIDDEN' : j.code === 'section_key_too_long' ? 'SECTION_KEY_TOO_LONG' : 'INVALID_BODY', r.status, j.error || ('HTTP ' + r.status));
     return j;

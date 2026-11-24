@@ -1,5 +1,6 @@
 // Bundles the review module (Svelte review kit of the design system + the deck glue in review/src) into ONE local script,
-// review/dist/review.js, styles included. Only review/server.mjs serves it; tools/build-site.mjs never sees it.
+// review/dist/review.js, styles included. review/server.mjs serves it; tools/build-site.mjs copies it into site/ only
+// when the site is built with REVIEW_REMOTE=<service URL> (online comments, off by default).
 //   node review/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +24,7 @@ export async function build() {
   });
   fs.mkdirSync(path.join(here, 'dist'), { recursive: true });
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')), css = r.outputFiles.find((f) => f.path.endsWith('.css'));
-  const out = '/* Local review module of the deck (review/). Never published. */\n' + (css ? '(function(){var s=document.createElement("style");s.setAttribute("data-review","");s.textContent=' + JSON.stringify(css.text) + ';document.head.appendChild(s);})();\n' : '') + js.text;
+  const out = '/* Review module of the deck (review/). */\n' + (css ? '(function(){var s=document.createElement("style");s.setAttribute("data-review","");s.textContent=' + JSON.stringify(css.text) + ';document.head.appendChild(s);})();\n' : '') + js.text;
   fs.writeFileSync(path.join(here, 'dist/review.js'), out);
   return out.length;
 }
