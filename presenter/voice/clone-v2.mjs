@@ -5,10 +5,10 @@
 //        [--only id,id] [--tries 3] [--raw] [--timbre] [--jobs 3] [--max-chars 450] [--redo] [--takes <narration-takes.json>]
 // --max-chars: a long chapter is sent as several requests cut at sentence ends (long requests sometimes garble their last words).
 // --redo: add --tries new candidates to the chapters of --only, then pick again among all candidates.
-// Output: <dir>/<file>.syn.t0.wav (normalized to -18 LUFS by a plain gain), <dir>/cand/ (all candidates + transcripts), <dir>/report.json
+// Output: <dir>/<file>.syn.t0.wav (levelled to -18 LUFS, <= 3 dB across chapter boundaries), <dir>/cand/ (all candidates + transcripts), <dir>/report.json
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { speak, calls } from './voxtral.mjs'; import { transcribe } from './stt.mjs'; import { hesitations, norm } from './hesit.mjs';
-import { measure, dist, loudness } from './measure.mjs'; import { speakFor, numberFor } from './speak-text.mjs';
+import { measure, dist } from './measure.mjs'; import { level, applySet } from './level.mjs'; import { speakFor, numberFor } from './speak-text.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), A = process.argv.slice(2);
 const arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : (A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true); };
 const out = path.resolve(arg('out')), ref = arg('ref'), voiceId = arg('voice-id'), mode = arg('mode', 'chapter'), tag = arg('tag', ''), tries = +arg('tries', 3), jobs = +arg('jobs', 3);
@@ -38,9 +38,8 @@ async function candidate(t, k) {
   const h = hesitations(wav, stt), m = measure(wav), w = wer(words(speakText(t.sentences[lang].join(' '))), words(stt.text));
   return { k, wav, filled: h.filled, longpause: h.longpause, stretched: h.stretched, repeat: h.repeat, hes: h.total, steady: h.steady, wer: +w.toFixed(3), sec: m.sec, f0Median: m.f0Median, pitchRangeSt: m.pitchRangeSt, pitchSdSt: m.pitchSdSt, energySdDb: m.energySdDb, lra: m.lra, mfcc: m.mfcc, text: stt.text, score: h.total * 10 + h.steady * 3 + w * 100 };
 }
-function install(t, c) { // plain gain to -18 LUFS, limiter only as a safety net: the dynamics stay as generated
-  const g = TARGET - loudness(c.wav).lufs, f = path.join(out, t.file[lang] + '.syn.t0.wav');
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', c.wav, '-af', `volume=${g.toFixed(2)}dB,alimiter=limit=0.89:level=false`, '-ar', '24000', '-ac', '1', '-c:a', 'pcm_s16le', f]); fs.chmodSync(f, 0o600);
+function install(t, c) { // slow EBU R128 levelling to -18 LUFS (preserves intra-chapter expression and exact sample count)
+  level(c.wav, path.join(out, t.file[lang] + '.syn.t0.wav'));
 }
 // A request sometimes stops before its last words: the candidate must end (and start) on the script's words.
 const edges = (t, c) => { const a = words(speakText(t.sentences[lang].join(' '))), b = words(c.text || ''); return a.slice(-2).join(' ') === b.slice(-2).join(' ') && a[1] === b[1]; };
@@ -80,4 +79,5 @@ const picks = takes.map((t) => report.chapters[t.id]).filter((r) => r && r.cands
 const sum = (k) => picks.reduce((s, c) => s + c[k], 0), avg = (k) => +(sum(k) / picks.length).toFixed(2);
 report.total = { chapters: picks.length, filled: sum('filled'), longpause: sum('longpause'), stretched: sum('stretched'), repeat: sum('repeat'), hes: sum('hes'), steady: sum('steady'), sec: +sum('sec').toFixed(1), wer: avg('wer'), pitchRangeSt: avg('pitchRangeSt'), pitchSdSt: avg('pitchSdSt'), energySdDb: avg('energySdDb'), lra: avg('lra') };
 report.settings = { lang, mode, tag, ref: ref ? path.relative(P, path.resolve(ref)) : null, voiceId: voiceId || null, tries, raw }; save();
+applySet(lang, out, { settleOnly: true });
 console.log('TOTAL', JSON.stringify(report.total), 'api calls this run', JSON.stringify(calls));
