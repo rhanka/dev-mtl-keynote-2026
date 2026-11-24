@@ -27,7 +27,6 @@ const STOPS = {
   ],
   robots: [
     { id: 'robots', t: 'p.robots', d: ['s.robots'], say: { fr: ['robots'], en: ['robots'] } },
-    { id: 'A', t: 'p.A', d: ['p.A.s'], say: { fr: ['à gauche'], en: ['on the left'] } },
     { id: 'B', t: 'p.B', d: ['p.fav', 'p.B.s', 'p.B.c'], say: { fr: ['à droite', "plus d'avions"], en: ['on the right', 'more aircraft'] } },
     { id: 'blue', t: 'p.blue', d: [['p.legend', 0]], say: { fr: ['des deux côtés', 'col bleu sur deux'], en: ['on both sides', 'blue collar in two'] } }
   ],
@@ -37,15 +36,18 @@ const STOPS = {
   ],
   layers: [
     { id: 'product', t: 't.layers', d: ['s.layers'], say: { fr: ['produit'], en: ['product'] } },
+    { id: 'onto', t: 'o.onto', d: ['s.onto'] },
+    { id: 'proc', t: 'o.proc', d: [] },
+    { id: 'apps', t: 'o.apps', d: ['o.plm', 'o.erp', 'o.mes'], say: { fr: ['PLM', 'ERP', 'MES'], en: ['PLM', 'ERP', 'MES'] } },
+    { id: 'data', t: 'o.data', d: ['o.ebom', 'o.mbom', 'o.orders'] },
     { id: 'st1', t: 'o.st1', d: ['o.st1.s'] },
     { id: 'st2', t: 'o.st2', d: ['o.st2.s'] },
     { id: 'wing', t: 'o.wing', d: ['o.th1', 'o.th2', 'o.th3'], say: { fr: ['aile'], en: ['wing'] } },
-    { id: 'apps', t: 'o.apps', d: ['o.plm', 'o.erp', 'o.mes'], say: { fr: ['PLM', 'ERP', 'MES'], en: ['PLM', 'ERP', 'MES'] } },
     { id: 'st3', t: 'o.st3', d: [] }
   ]
 };
 const TERMS_USED = ['t.scen', 's.scen', 't.robots', 's.robots', 't.onto', 's.onto', 't.layers', 's.layers', 'p.white', 'p.blue', 'p.A', 'p.A.s', 'p.B', 'p.B.s', 'p.B.c', 'p.fav', 'p.legend', 'p.step1', 'p.step2', 'p.robots', 'badge',
-  'o.aircraft', 'o.subassembly', 'o.assembly', 'o.part', 'o.wo', 'o.nc', 'o.supplier', 'o.po', 'o.onto', 'o.prod', 'o.apps', 'o.plm', 'o.erp', 'o.mes', 'o.wing', 'o.th1', 'o.th2', 'o.th3', 'o.sup', 'o.st1', 'o.st1.s', 'o.st2', 'o.st2.s', 'o.st3'];
+  'o.aircraft', 'o.subassembly', 'o.assembly', 'o.part', 'o.wo', 'o.nc', 'o.supplier', 'o.po', 'o.onto', 'o.prod', 'o.proc', 'o.apps', 'o.data', 'o.ebom', 'o.mbom', 'o.orders', 'o.plm', 'o.erp', 'o.mes', 'o.wing', 'o.th1', 'o.th2', 'o.th3', 'o.sup', 'o.st1', 'o.st1.s', 'o.st2', 'o.st2.s', 'o.st3'];
 
 export function extractConnaissance(prev) {
   const win = { THREE: { Vector3: function () {}, Matrix4: function () {} } };

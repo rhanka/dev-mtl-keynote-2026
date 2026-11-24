@@ -267,15 +267,20 @@ brainstorm file is absent the product block already in the data file is kept).
 - **`robots`** (same place, no dip): 6 humanoids per side (`src/42-robots.js`, tall and small) at a line on a deck behind
   the blue collars; blue collars with an agent turn orange (A 4 of 8, B 5 of 10), 2 more outlines in A, B gets a third row
   of aircraft (12). Stops: robots, A, B, blue collars.
-- **`onto`** (the 2026 factory): the ontology as a wire graph in the strokes of the GraphRAG mirror, standing over the
-  roof beside the GraphRAG plate and linked to it by a dashed line; the 8 concepts at the slide's positions with their
-  names, 12 edges. Stops: the whole, then one per concept (its line is the list of its neighbours in the drawing).
-- **`layers`** (shed): the simplified airliner over three stations, the work going left to right: pre-assembly (six
-  fuselage sections on cradles closing up), final assembly (the orange wing coming down, then the stabilisers), tests and
-  delivery (engines sliding under the wing). Three hanging panels PLM, ERP, MES with « article eBOM », « commande »,
-  « ordre de fab. », and the dashed orange thread from the wing to the first panel and on to the next ones; its first
-  stretch follows the wing. Stops: product, pre-assembly, final assembly, wing, applications, tests and delivery.
-  Not shown in 3D: the processes, the data stores and the supplier block of the 2D drawing.
+- **`onto`** (shed, the hall of the aircraft line; owner, 2026-11-24: not over the software factory, which has a
+  graph of its own): the ontology as a pale wire graph hanging over the three stations, the 8 concepts at the slide's
+  positions with their names, 12 edges, the sign « ONTOLOGIE ». Stops: the whole, then one per concept (its line is the
+  list of its neighbours in the drawing).
+- **`layers`** (same place, nothing moves, the layers come in around the graph, as the 2D drawing lays them out):
+  on the floor the product over three stations, the work going left to right: pre-assembly (six fuselage sections on
+  cradles closing up), final assembly (the orange wing coming down, then the stabilisers), tests and delivery (engines
+  sliding under the wing). Hanging: three process panels on the left, each tied to a concept (sub-assembly, assembly,
+  part); on the right PLM, ERP, MES with « article eBOM », « commande », « ordre de fab. », each over its data store
+  (eBOM, mBOM, Ordres) on a pale spine that two concepts meet (work order, non-conformity). Five signs name the layers:
+  PRODUIT, PROCESSUS, ONTOLOGIE, APPLICATIONS, DONNÉES. The dashed orange thread goes wing -> concept « sub-assembly »
+  (ringed in orange) -> PLM -> ERP -> MES; its first stretch follows the wing. Stops: the whole, ontology, processes,
+  applications, data, pre-assembly, final assembly, wing, tests and delivery.
+  Not shown in 3D: the supplier block of the 2D drawing, and its links aircraft -> concept and supplier -> concept.
 
 Narration: the stops are named by their terms plus a few words of `presenter/script.json` listed in
 `tools/extract-connaissance.mjs` (« à gauche », « à droite », « en orange », « aile », PLM…); `node tools/focus-map.mjs`
