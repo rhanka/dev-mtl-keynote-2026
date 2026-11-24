@@ -248,6 +248,52 @@ Every stop opened in French and in English (`tools/tour.mjs`), the narration tra
 (`tools/focus.mjs`): panel shown on each, no console error but the 404 the local deck already logged. 2D / 3D contact
 sheet: `shots/sheets/delegation-dry-2d-3d.jpg` (git-ignored).
 
+## Four chapters of the connaissance slide (`scen`, `robots`, `onto`, `layers`)
+
+Owner decision of 2026-11-23: these chapters are scenes of the same world instead of the LED wall (`src/45-connaissance.js`);
+the other views of that slide stay on the wall. Each is a view of the layout like the factory views (`slide: 'connaissance'`),
+so transitions (glide inside the building, dip to black between places), rain outside only, the tour and the narration plan
+are the existing ones. `tools/extract-connaissance.mjs` reads the slide at every build (`data/connaissance-layout.json`):
+words FR/EN from `terms.js`; who has an agent, which positions are removed, how many robots and aircraft, and the ontology
+(nodes, edges, label offsets) from `scene.js`; the airliner from `slides/connaissance/brainstorm-produit/model-simple.json`
+(metres; `screen` names only, the `backstage` fields are never copied and the build fails on a banned name; when that
+brainstorm file is absent the product block already in the data file is kept).
+
+- **`scen`** (shed): scenarios A and B side by side, 10 white collars on the floor and 10 blue collars on a step behind,
+  aircraft hanging in rows behind (A 4, B 8). People with an agent are orange with the slide's four-point star beside
+  them (A 5 of 7 white collars, B 8 of 10); the 3 removed positions of A are pale outlines with the ringed star. Signs in
+  the scene: the two heads with their hypothesis, « Favorisé » over B, the step, the legend and the standing notice.
+  Stops: A, removed positions, B, people with an agent.
+- **`robots`** (same place, no dip): 6 humanoids per side (`src/42-robots.js`, tall and small) at a line on a deck behind
+  the blue collars; blue collars with an agent turn orange (A 4 of 8, B 5 of 10), 2 more outlines in A, B gets a third row
+  of aircraft (12). Stops: robots, A, B, blue collars.
+- **`onto`** (the 2026 factory): the ontology as a wire graph in the strokes of the GraphRAG mirror, standing over the
+  roof beside the GraphRAG plate and linked to it by a dashed line; the 8 concepts at the slide's positions with their
+  names, 12 edges. Stops: the whole, then one per concept (its line is the list of its neighbours in the drawing).
+- **`layers`** (shed): the simplified airliner over three stations, the work going left to right: pre-assembly (six
+  fuselage sections on cradles closing up), final assembly (the orange wing coming down, then the stabilisers), tests and
+  delivery (engines sliding under the wing). Three hanging panels PLM, ERP, MES with « article eBOM », « commande »,
+  « ordre de fab. », and the dashed orange thread from the wing to the first panel and on to the next ones; its first
+  stretch follows the wing. Stops: product, pre-assembly, final assembly, wing, applications, tests and delivery.
+  Not shown in 3D: the processes, the data stores and the supplier block of the 2D drawing.
+
+Narration: the stops are named by their terms plus a few words of `presenter/script.json` listed in
+`tools/extract-connaissance.mjs` (« à gauche », « à droite », « en orange », « aile », PLM…); `node tools/focus-map.mjs`
+prints them and the plan of a `connaissance.*` track. `tools/tour.mjs` takes `connaissance:scen` etc.
+
+Measured on 2026-11-23 (headless Chromium, Radeon 8060S, 1920×1080, frame-rate limit off, load average 5 to 7, five tabs
+of one browser taking turns, median of three windows of 3 s, tour off):
+
+| Quality | `y26` | `scen` | `robots` | `onto` | `layers` |
+|---|---|---|---|---|---|
+| high | 123 | 178 | 153 | 182 | 193 |
+| medium | 151 | 249 | 205 | 214 | 289 |
+| low | 205 | 396 | 349 | 304 | 445 |
+| draw calls (high) | 437 | 196 | 354 | 389 | 242 |
+| triangles (high) | 286 000 | 456 000 | 591 000 | 231 000 | 170 000 |
+
+Contact sheets (2D beside 3D, every stop FR and EN): `shots/sheets/connaissance-<view>.jpg` (git-ignored).
+
 ## What it does on the machine
 
 - Quality levels `high` (full resolution, MSAA 4, 4096 shadow map, planar reflections, depth of field, light shafts),
@@ -319,6 +365,7 @@ src/40-factory.js    one builder per part id of the slide (building, stations, a
                      of the factory (GraphRAG), the stations recorded from the slide, the slab and the shed
 src/42-robots.js     the agents: two humanoid robots decoded from assets/robots.json, skeleton, levels of detail,
                      work cycle
+src/45-connaissance.js four chapters of the connaissance slide as scenes: scenarios, robots, ontology, product line
 src/46-delegation.js the view `dry` of the delegation slide as a scene: one belt, 40 instanced agents, conductor, desk, gauges
 src/50-avatar.js     glTF avatar, procedural animation from bone names, visemes, cues
 src/60-stage.js      the LED wall on the back wall of the hall, showing the live slide (CSS matrix3d behind a

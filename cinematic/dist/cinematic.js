@@ -7532,7 +7532,7 @@ function makeConnaissance(K, X) {
   const SHED_CAM = { t: [0, 9, 0], az: 0, el: 20, span: 76, fov: 24 };
   view('scen', { preset: 'scen', cam: SHED_CAM, parts: scenView('scen') });
   view('robots', { preset: 'scen', cam: SHED_CAM, parts: scenView('robots') });
-  // OFF view('layers', { preset: 'layers', cam: { t: [0, 8, 0], az: 0, el: 24, span: 78, fov: 24 }, parts: { floor: st(0), knSt1: st(-LX, 0, LZ), knSt2: st(0, 0, LZ, 1), knSt3: st(LX, 0, LZ), knApps: st(0) } });
+  view('layers', { preset: 'layers', cam: { t: [0, 8, 0], az: 0, el: 24, span: 78, fov: 24 }, parts: { floor: st(0), knSt1: st(-LX, 0, LZ), knSt2: st(0, 0, LZ, 1), knSt3: st(LX, 0, LZ), knApps: st(0) } });
   // the ontology stands over the factory as it is in 2026 (same building, same stations, the wall dark)
   view('onto', { preset: 'onto', shell: 'B', cam: base.cam, parts: Object.assign({}, base.parts, { knOnto: st(ONTO_AT[0], ONTO_AT[1], ONTO_AT[2]) }) });
   // where the avatar stands and where the camera settles (see PRESETS in src/80-main.js)
