@@ -327,6 +327,26 @@ function makeConnaissance(K, X) {
   function view(id, o) { LAYOUT.views[id] = Object.assign({ slide: 'connaissance', year: 2026, vision: false, title: title('t.' + id), labels: [], focus: stops(id) }, o); }
   const SHED_CAM = { t: [0, 9, 0], az: 0, el: 20, span: 76, fov: 24 };
   view('scen', { preset: 'scen', cam: SHED_CAM, parts: scenView('scen') });
+  // ---- from the wall to the hangar (owner, 2026-11-24): `people` is drawn on the LED wall, `scen` is this scene. The
+  // twenty people of the drawing leave the wall and stand in the hangar as drawn (white collars behind and higher, blue
+  // collars in front), the two rows change places, then the group becomes two, A and B; the heads, the agents, the
+  // removed positions and the aircraft come last. The steps are placements of the same parts, which glide from one to
+  // the next (src/80-main.js plays them, and plays them backwards from `scen` to `people`).
+  // WALL: where the slide draws its two rows on the wall (measured on the 16:9 page: 30 units for 1920 px).
+  const WHITE = every.filter(isW), BLUE = every.filter((i) => !isW(i)), WALL = { x: 1, z: SCREEN.z + 0.5, yW: 8.225, yB: 5.725, s: [0.311, 0.265, 0.08] };
+  B.knInW = B.knInW2 = people(WHITE, false); B.knInB = B.knInB2 = people(BLUE, false);
+  const onWall = (y, y0, z0) => ({ p: [WALL.x, y - y0 * WALL.s[1], WALL.z - z0 * WALL.s[2]], r: 0, s: WALL.s, a: 0 });
+  const STEPS = {
+    scenIn0: { floor: st(0), knInW: onWall(WALL.yW, 0, ZW), knInB: onWall(WALL.yB, RB, ZB) },                                                    // on the wall, flat, as drawn
+    scenIn1: { floor: st(0), knInW: st(0, RB, ZB - ZW), knInB: st(0, -RB, ZW - ZB), knRiserB: st(0) },                                      // in the hangar, as drawn: white collars behind, on the step
+    scenIn2: { floor: st(0), knInW: st(-SPX / 4, RB / 2, (ZB - ZW) / 2), knInB: st(SPX / 4, -RB / 2, (ZW - ZB) / 2), knRiserB: st(0) },   // the rows cross, one between the people of the other
+    scenIn3: { floor: st(0), knInW: st(0), knInB: st(0), knInW2: st(0), knInB2: st(0), knRiserB: st(0), knRiserA: st(0) },               // blue collars behind; the second group is there, inside the first
+    scenIn4: { floor: st(0), knInW: st(GB), knInB: st(GB), knInW2: st(GA), knInB2: st(GA), knRiserB: st(GB), knRiserA: st(GA), knDiv: st(0) }   // two groups
+  };
+  Object.keys(STEPS).forEach(function (id) { LAYOUT.views[id] = { slide: 'connaissance', year: 2026, vision: false, title: title('t.scen'), labels: [], focus: [], preset: 'scen', cam: SHED_CAM, parts: STEPS[id] }; });
+  // push: seconds the camera takes to come up to the wall; steps: [view, seconds after the cut]; wall: when the wall goes dark;
+  // split: when the avatar may come back (it stands between the two groups); snap / drop: parts shown / hidden at once at the end
+  LAYOUT.views.scen.bridge = { from: 'people', push: 0.7, steps: [['scenIn0', 0], ['scenIn1', 0.5], ['scenIn2', 1.3], ['scenIn3', 1.65], ['scenIn4', 2.1]], end: 3.1, wall: 1.3, split: 2.4, snap: /^knp/, drop: /^knIn/ };
   // B alone: the same shed (no dip to black), the avatar on the left of the group, the camera on the middle
   view('scenb', { preset: 'scenb', shell: 'S:scen', cam: SHED_CAM, parts: scenView('scenb') });
   view('robots', { preset: 'scenb', shell: 'S:scen', cam: SHED_CAM, parts: scenView('robots') });
