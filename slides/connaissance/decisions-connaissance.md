@@ -243,3 +243,22 @@ Séquence qui en résulte (cinq pas, une seule caméra pour les trois premiers) 
   laisse sans son jusqu'à une nouvelle prise.
 - Mode 3D : `scen` et `robots` gardent leur scène (dans `robots`, seul B est montré, à sa place de droite) ; `scenb` et
   `collab` s'affichent sur le mur, comme les vues sans scène.
+
+## 9. Vues `layers` et `roles`, marque humaine de « Décider » (24 nov. 2026)
+
+Trois demandes de l'orateur (24 nov. 2026) :
+
+- **`layers`** : « l'ontologie en orange devrait être plutôt probablement au milieu et en plus gros sur le graphe de
+  l'ontologie elle-même ». Le mot « Ontologie » passe du haut de la vue au milieu du graphe, juste à droite du concept
+  central, en 46 px, avec un halo de papier à la place d'un fond (les arêtes restent entières). Les autres titres ne changent pas.
+- **`roles`** : « garder les applications produits [...] en laissant juste un diagramme pour chaque (un BPMN, une application,
+  une donnée, un avion) sans mettre le titre produit etc. ». Autour du graphe, dans la boucle gauche : un pictogramme de
+  processus, une fenêtre d'application, un cylindre de données et l'avion, chacun relié à un concept par un trait en
+  pointillés, sans aucun mot. Pendant la transition depuis `layers`, ces quatre dessins glissent à leur place ; les autres
+  pictogrammes, la chaîne, le fil orange et les titres s'effacent. La boucle droite et les deux architectes ne changent pas.
+  Le mot « Ontologie » de `roles` reste au-dessus du graphe (décalé de 23 unités vers la gauche pour laisser l'avion à sa droite) :
+  à cette échelle, posé sur le graphe, il couvrirait plus de la moitié de ses arêtes.
+- **`collab`** : la marque humaine de « Décider » est dessinée devant le cadre orange, avec son fond de papier opaque. Même
+  correction dans `bpmn2`, qui porte la même marque.
+
+Narration inchangée.
