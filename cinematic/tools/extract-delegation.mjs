@@ -18,8 +18,10 @@ const DEC_TERMS = [
   'b.ok.k', 'b.q', 'q.phone', 'q.remote', 'q.session', 'q.2fa', 'q.8h',
   'b.oa', 'b.oa.s', 'b.oa.tag', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
+  'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
+  'z.decision', 'z.spec', 'z.plan', 'l.validated',
   't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
-  'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.unclassified', 'n.dec', 'n.note'
+  'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];
 
 function extractDecisionData() {
@@ -28,21 +30,25 @@ function extractDecisionData() {
   for (const k of DEC_TERMS) { const t = c.terms[k]; if (!t || t.fr == null || t.en == null) throw new Error('decision: no term ' + k); terms[k] = { fr: t.fr, en: t.en }; }
   const subs = {};
   if (c.clip && c.clip.vtt) for (const [l, f] of Object.entries(c.clip.vtt)) subs[l] = parseVtt(fs.readFileSync(path.join(decRoot, f), 'utf8'));
-  const clip = c.clip ? { src: 'slides/' + c.clip.src, poster: c.clip.poster ? 'slides/' + c.clip.poster : null, start: +c.clip.start || 0, end: +c.clip.end || 0, ratio: +c.clip.ratio || 2.449 } : null;
+  const audio = {};
+  if (c.clip && c.clip.audio) for (const [l, f] of Object.entries(c.clip.audio)) audio[l] = 'slides/' + f;
+  const clip = c.clip ? { src: 'slides/' + c.clip.src, poster: c.clip.poster ? 'slides/' + c.clip.poster : null, audio: Object.keys(audio).length ? audio : null, start: +c.clip.start || 0, end: +c.clip.end || 0, duration: +c.clip.duration || 18.7, ratio: +c.clip.ratio || 2.449 } : null;
   // aggregates only from decisions-2026.json (same calculation as slides/decision/tools/build.mjs)
   const decFile = path.join(decRoot, 'data/decisions-2026.json');
   let count = null;
   if (fs.existsSync(decFile)) {
     const d = JSON.parse(fs.readFileSync(decFile, 'utf8')), t = d.totals || {}, kn = {};
     for (const [k, v] of Object.entries(d.kindNature || {})) { if (v && typeof v === 'object') for (const [n, x] of Object.entries(v)) kn[k + '/' + n] = +x; else kn[k] = +v; }
-    const sp = d.operationalSplit && d.operationalSplit.byKind, g = (k) => kn[k] || 0;
-    const natures = sp ? ['design', 'build', 'run', 'unclassified'] : ['design', 'operational', 'unclassified'];
+    const sp = d.operationalSplit && d.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = d.countsByKindNatureNoUnclassified;
+    const te = d.timeEstimateV2 || d.timeEstimate;
+    const natures = nu && nu.simple && nu.dossier ? ['design', 'build', 'run'] : sp ? ['design', 'build', 'run'] : ['design', 'operational'];
     const cols = ['simple', 'dossier'].map((k) => {
-      const v = sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0, unclassified: g(k + '/unclassified') + (+sp[k].unclassified || 0) }
-        : { design: g(k + '/design'), operational: g(k + '/operational'), unclassified: g(k + '/unclassified') };
+      const v = nu && nu[k] ? { design: +nu[k].design, build: +nu[k].build, run: +nu[k].run }
+        : sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0 }
+          : { design: g(k + '/design'), operational: g(k + '/operational') };
       const col = { kind: k, v };
-      if (d.timeEstimate && d.timeEstimate.minutesByKindNature && d.timeEstimate.minutesByKindNature[k]) {
-        col.t = {}; for (const n of natures) col.t[n] = +d.timeEstimate.minutesByKindNature[k][n] || 0;
+      if (te && te.minutesByKindNature && te.minutesByKindNature[k]) {
+        col.t = {}; for (const n of natures) col.t[n] = +te.minutesByKindNature[k][n] || 0;
       }
       return col;
     });
@@ -51,7 +57,7 @@ function extractDecisionData() {
     const periodLabel = first && d.period && d.period.to ? Object.fromEntries(['en', 'fr'].map((l) => [l, day(first.month + '-01', l, { month: 'long' }) + ' → ' + day(d.period.to, l, { month: 'long', year: 'numeric' })])) : null;
     const l3 = d.last3Months;
     const recent = l3 && l3.from && Number.isFinite(+l3.perWorkedDay) ? { perWorkingDay: +l3.perWorkedDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(l3.from, l, { month: 'long' })])) } : null;
-    count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: d.timeEstimate ? +d.timeEstimate.totalHours : null, mosaic: { natures, cols } };
+    count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: te ? +te.totalHours : null, mosaic: { natures, cols } };
   }
   return { terms, tick: c.tick || 'b', clip, subs, count };
 }

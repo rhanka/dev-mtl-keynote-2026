@@ -16,7 +16,7 @@ function textVisemes(text, rate) {
 
 function makeAvatar(onReady, src) {
   const A = { root: new THREE.Group(), ready: false, walk: 0, talk: 0, point: 0, pointDir: V3(0, 0, 1), look: V3(0, 0, 1), lookK: 0, info: null, track: null, trackT: 0, playing: false, speed: 0 };
-  const bones = {}, rest = {}, morphs = [], vis = {}, extra = {}; let mixer = null, actions = null, phase = 0, blinkT = 2, order = [];
+  const bones = {}, rest = {}, morphs = [], vis = {}, extra = {}; let mixer = null, actions = null, phase = 0, blinkT = 2, order = [], wWalk = 0, wTalk = 0, lookY = 0, lookP = 0;
   const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), v1 = V3(0, 0, 0), v2 = V3(0, 0, 0), E = new THREE.Euler();
   function setup(gltf) {
     const model = gltf.scene; A.root.add(model); model.updateMatrixWorld(true);
@@ -36,9 +36,17 @@ function makeAvatar(onReady, src) {
     const child = { leftUpperArm: 'leftLowerArm', leftLowerArm: 'leftHand', rightUpperArm: 'rightLowerArm', rightLowerArm: 'rightHand', leftUpperLeg: 'leftLowerLeg', leftLowerLeg: 'leftFoot', rightUpperLeg: 'rightLowerLeg', rightLowerLeg: 'rightFoot' };
     Object.keys(child).forEach(function (b) { if (bones[b] && bones[child[b]]) rest[b].dir = bones[child[b]].getWorldPosition(V3(0, 0, 0)).sub(bones[b].getWorldPosition(v1)).applyQuaternion(inv).normalize(); });
     const clips = {}; (gltf.animations || []).forEach((c) => { clips[c.name.toLowerCase()] = c; });
-    if (clips.idle) { mixer = new THREE.AnimationMixer(model); actions = {}; ['idle', 'walk', 'talk'].forEach((n) => { if (clips[n]) { actions[n] = mixer.clipAction(clips[n]); actions[n].play(); actions[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }); }
+    const pick = (list) => { for (let i = 0; i < list.length; i++) if (clips[list[i]]) return clips[list[i]]; return null; };
+    const cIdle = pick(['idle', 'mocap.idle.1', 'mocap.idle.2', 'mocap.idle.3']), cWalk = pick(['walk', 'mocap.walk']), cTalk = pick(['talk', 'mocap.talk.1', 'mocap.talk.2']);
+    if (cIdle) {
+      mixer = new THREE.AnimationMixer(model); actions = {};
+      [['idle', cIdle], ['walk', cWalk], ['talk', cTalk]].forEach(function (pair) {
+        if (pair[1]) { const a = mixer.clipAction(pair[1]); a.play(); a.setEffectiveWeight(pair[0] === 'idle' ? 1 : 0); actions[pair[0]] = a; }
+      });
+      mixer.update(0);
+    }
     const tn = {}; morphs.forEach((m) => Object.keys(m.morphTargetDictionary).forEach((k) => { tn[k] = 1; }));
-    A.info = { bones: order.length, missingBones: ['hips', 'spine', 'head', 'leftUpperArm', 'leftLowerArm', 'rightUpperArm', 'rightLowerArm', 'leftUpperLeg', 'leftLowerLeg', 'rightUpperLeg', 'rightLowerLeg'].filter((b) => !bones[b]), morphTargets: Object.keys(tn).length, visemes: VISEMES.filter((v) => tn['viseme_' + v]).length, clips: Object.keys(clips), extras: (gltf.asset && gltf.asset.extras) || null, placeholder: !src };
+    A.info = { bones: order.length, missingBones: ['hips', 'spine', 'head', 'leftUpperArm', 'leftLowerArm', 'rightUpperArm', 'rightLowerArm', 'leftUpperLeg', 'leftLowerLeg', 'rightUpperLeg', 'rightLowerLeg'].filter((b) => !bones[b]), morphTargets: Object.keys(tn).length, visemes: VISEMES.filter((v) => tn['viseme_' + v]).length, clips: Object.keys(clips), mocap: !!mixer, extras: (gltf.asset && gltf.asset.extras) || null, placeholder: !src };
     A.ready = true; if (onReady) onReady(A);
   }
   const loader = new GLTFLoader();
@@ -72,13 +80,24 @@ function makeAvatar(onReady, src) {
     blinkT -= dt; const bl = blinkT < 0.12 ? Math.sin(Math.max(0, blinkT) / 0.12 * Math.PI) : 0; if (blinkT < 0) blinkT = 2.5 + Math.random() * 3; morph('eyeBlinkLeft', still ? 0 : bl); morph('eyeBlinkRight', still ? 0 : bl);
     A.talk = damp(A.talk, talking ? 1 : 0, 5, dt); if (!(A.track && A.playing)) A.cuePoint = 0; A.point = damp(A.point, Math.max(A.cuePoint || 0, A.manualPoint || 0), 6, dt);
     const w = A.walk, g = A.talk, p = A.point; phase += dt * (5.2 + A.speed * 0.25) * (w > 0.02 ? 1 : 0);
-    if (mixer) { if (actions.walk) actions.walk.setEffectiveWeight(w); if (actions.talk) actions.talk.setEffectiveWeight(g * (1 - w)); actions.idle.setEffectiveWeight(Math.max(0.001, 1 - w - (actions.talk ? g * (1 - w) : 0))); mixer.update(dt); return; }
+    v1.copy(A.look).applyQuaternion(qB.copy(A.root.quaternion).invert());
+    const yaT = clamp(Math.atan2(v1.x, v1.z), -0.55, 0.55) * A.lookK, paT = clamp(-Math.atan2(v1.y, Math.hypot(v1.x, v1.z)), -0.25, 0.25) * A.lookK;
+    lookY = still ? yaT : damp(lookY, yaT, 5, dt); lookP = still ? paT : damp(lookP, paT, 5, dt);
+    if (mixer) {
+      wWalk = still ? 0 : damp(wWalk, w, 8, dt); wTalk = still ? 0 : damp(wTalk, g * (1 - wWalk), 6, dt);
+      if (actions.walk) { actions.walk.setEffectiveWeight(wWalk); actions.walk.timeScale = clamp((A.speed || 12) / 11, 0.72, 1.55); }
+      if (actions.talk) actions.talk.setEffectiveWeight(wTalk * 0.78);
+      actions.idle.setEffectiveWeight(Math.max(0.05, 1 - wWalk - (actions.talk ? wTalk * 0.65 : 0)));
+      mixer.update(still ? 0 : dt);
+      if (bones.neck) bones.neck.quaternion.multiply(qA.setFromEuler(E.set(lookP * 0.35, lookY * 0.35, 0)));
+      if (bones.head) bones.head.quaternion.multiply(qA.setFromEuler(E.set(lookP * 0.55, lookY * 0.55, 0)));
+      return;
+    }
     const s = Math.sin(phase), c = Math.cos(phase), br = still ? 0 : Math.sin(t * 1.5), sway = still ? 0 : Math.sin(t * 0.6);
     for (const k in world) delete world[k];
     turn('hips', 0, sway * 0.02 * (1 - w) + s * 0.08 * w, sway * 0.012 * (1 - w)); turn('spine', 0.02 + 0.05 * w, -s * 0.06 * w, 0); turn('chest', br * 0.012 - 0.02, -s * 0.07 * w, 0);
-    // head looks towards a point (camera or station), within limits
-    v1.copy(A.look).applyQuaternion(qB.copy(A.root.quaternion).invert()); const ya = clamp(Math.atan2(v1.x, v1.z), -0.9, 0.9) * A.lookK, pa = clamp(-Math.atan2(v1.y, Math.hypot(v1.x, v1.z)), -0.4, 0.4) * A.lookK;
-    turn('neck', pa * 0.4 + g * Math.sin(t * 2.3) * 0.03, ya * 0.4, 0); turn('head', pa * 0.6 + g * Math.sin(t * 3.1) * 0.04, ya * 0.6, g * Math.sin(t * 1.7) * 0.03);
+    // head looks towards a point (camera or station), within natural limits
+    turn('neck', lookP * 0.4 + g * Math.sin(t * 2.3) * 0.03, lookY * 0.4, 0); turn('head', lookP * 0.6 + g * Math.sin(t * 3.1) * 0.04, lookY * 0.6, g * Math.sin(t * 1.7) * 0.03);
     // legs
     const la = 0.52 * s * w, ra = -la, kb = (x) => Math.max(0, x) * 0.95 * w;
     aim('leftUpperLeg', 0.02, -Math.cos(la), Math.sin(la)); aim('leftLowerLeg', 0.02, -Math.cos(la - kb(-c) - 0.06 * w), Math.sin(la - kb(-c) - 0.06 * w));
