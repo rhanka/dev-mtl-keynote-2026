@@ -116,7 +116,9 @@ tools/productivity.mjs recomputes data/productivity.json (gh + git clones in a c
   months Dec 2025 → Oct 2026: doubling time 1.9 months, R² 0.78). Pace of the fall (owner, 23 Nov: the constant
   time per month was too abrupt, 46 boxes a second at the end): a month lasts half an equal share of the window and
   half a share in proportion to its boxes, so the fall goes from about 3 to 26 boxes a second, the peak of the first
-  version; the last box lands 8.0 s into the period (`PACE` and `w6` in `src/scenes.js`); the zoom is continuous. Marks beside it: "2026" where its first box lands, then the month names. Legend:
+  version; the last box lands 8.0 s into the period (`PACE` and `w6` in `src/scenes.js`); the zoom is continuous. The ledger uses the
+  same pacing on its real monthly columns (132 boxes, 26 a second at most, last box 8.0 s into the period, before the end of the
+  French narration at 8.4 s). Marks beside it: "2026" where its first box lands, then the month names. Legend:
   "▭ = 1 year of my pre-AI output · agents included" (`v26.legend.y`).
   One line of text gives the effort equivalent (`v26.cocomo`), for the real-estate app alone: its 414,675 code lines
   (the "415 kSLOC" of its achievement box) through COCOMO II (post-architecture, nominal: PM = 2.94 × KSLOC^1.0997)

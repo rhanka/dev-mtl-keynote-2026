@@ -462,7 +462,47 @@ Durées (tour, période 2026 de 11 s, temps comptés depuis le début de la pér
 | Narration `bio/2026`, anglais | 12,16 s | 12,16 s |
 
 Sur la route (période de 13 s), la fenêtre est bornée de la même façon : dernière boîte à 8,0 s.
-Le registre (animation 3) garde ses colonnes par mois réel et sa fenêtre (0,66 à 9,46 s) : non couvert par ce lot.
+Le registre (animation 3) garde ses colonnes par mois réel et sa fenêtre (0,66 à 9,46 s) : non couvert par ce lot
+(traité en 4 quinquies).
+
+## 4 quinquies. Décision du 23 novembre 2026 : le registre finit avec la voix
+
+Décision du propriétaire (23 nov.) : le registre doit finir avec la voix. La dernière boîte se pose à la fin de la
+narration française de `bio/2026` ou un peu avant, et jamais après la narration anglaise.
+
+Constat : les colonnes de 2026 tombaient jusqu'à 9,5 s dans la période, alors que la narration française dure 8,40 s
+(`presenter/published/tracks/bio.2026.fr.json`) et l'anglaise 12,16 s (`bio.2026.en.json`). Chaque mois durait le
+même temps (0,8 s) : octobre posait 30 boîtes en 0,8 s, soit 37 par seconde, 5 sur un même temps de la grille.
+
+Ce qui est fait (registre seul ; la tour et la route ne changent pas, vérifié sur les temps de pose) :
+
+- Contenu inchangé : mêmes colonnes par mois réel (132 boîtes : 1, 2, 2, 3, 14, 22, 14, 7, 9, 30, 28, la dernière de
+  chaque colonne partielle), mêmes valeurs écrites, « +N », légende, compteurs, colonnes 2017-2025.
+- Cadence : la règle de la tour (4 quater). Un mois dure pour moitié une part égale de la fenêtre et pour moitié une
+  part proportionnelle à son nombre de boîtes (`PACE = 0.5`, `boxes26` dans `src/scenes.js`). La fenêtre de 2026 va
+  de 0,66 s à 8,03 s (elle allait à 9,46 s) : la même borne que la tour.
+- L'horloge des mois (mois affiché, compteurs, « +N ») suit la même déformation : elle arrive à novembre à 8,03 s. Les
+  étiquettes Sentropic, Engram, h2a, Canevas restent accrochées à mai, juin, juillet, août (2,4 à 5,1 s au lieu de
+  4,1 à 7,0 s).
+- Non modifié : les quatre encadrés de réalisations (2,4 à 7,2 s) et l'étiquette « temps libre » (8,6 s), communs aux
+  trois animations.
+
+Durées (registre, période 2026 de 11 s, temps comptés depuis le début de la période, boîtes posées sur la grille de
+0,125 s) :
+
+| | Avant | Après |
+|---|---|---|
+| Première boîte 2026 | 1,0 s | 0,875 s |
+| Dernière boîte 2026 | 9,5 s | 8,0 s |
+| Maximum de boîtes par seconde | 37 | 26 |
+| Maximum de boîtes sur un temps de la grille | 5 | 4 |
+| Cadence par mois (boîtes par seconde) | 1,3 à 37,5 | 2,8 à 25,6 |
+| Narration `bio/2026`, français | 8,40 s (les boîtes finissaient 1,1 s après) | 8,40 s (les boîtes finissent 0,4 s avant) |
+| Narration `bio/2026`, anglais | 12,16 s | 12,16 s (les boîtes finissent 4,2 s avant) |
+
+Vérification : images du registre en français et en anglais à 36, 38, 40, 41,5, 42,4, 43,5 et 45 s, avant et après.
+À 42,4 s (fin de la narration française), avant : octobre en cours de chute, novembre vide, compteur à 90 ; après :
+toutes les colonnes posées, compteur à 127, novembre affiché.
 
 ## 5. À confirmer par toi
 
