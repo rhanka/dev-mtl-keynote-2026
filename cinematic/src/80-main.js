@@ -153,6 +153,7 @@ function createCinematic(opts) {
   const FOOT = { table: [-7, 7, -9, 5.5], rack: [-3.2, 3.2, -2.7, 2.7], meter: [-1.6, 1.6, -1.6, 1.6], nhi: [-5.6, 5.6, -1.3, 1.3] };   // furniture the slide moves from one view (or variant) to the next: around where it stands now
   function blocked(x, z) {
     if (x < -240 || x > 118 || z < -300 || z > 300) return true;
+    if (kit.blocked && kit.blocked(parts, x, z)) return true;   // a scene of another slide (src/46-delegation.js)
     const building = C.shell === 'B' || C.shell === 'B27';
     if (building) for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return true; }
     if (!building) for (const k in parts) { const h = HALF[k] || HALF[k.replace(/\d+$/, '')], p = parts[k]; if (!h || p.o < 0.5) continue; const o = p.obj, dx = x - o.position.x, dz = z - o.position.z, c = Math.cos(o.rotation.y), s = Math.sin(o.rotation.y), lx = (dx * c - dz * s) / p.s[0], lz = (dx * s + dz * c) / p.s[2]; if (Math.abs(lx) < h[0] + 1 / p.s[0] && Math.abs(lz) < h[1] + 1 / p.s[2]) return true; }
@@ -193,6 +194,10 @@ function createCinematic(opts) {
   let stopI = -1; const FP = { pos: V3(0, 0, 0), target: V3(0, 0, 0), anchor: V3(0, 0, 0), cw: V3(0, 0, 0), c: V3(0, 0, 0), r: 8, fov: 36, dist: 30, thin: 0, ok: false, arrived: false, obj: null, at: null }, fbox = new THREE.Box3(), fsz = V3(0, 0, 0);
   function focusPose(i) {
     const st = focus.stops[i], p = st && parts[st.part]; FP.ok = false; if (!p || !p.to || p.to.o < 0.5 || p.o < 0.97) return false; const o = p.obj, ao = o.userData.anchor || o, wide = WIDE.test(st.part); FP.fov = 36;
+    if (st.cam) { // a stop that carries its own camera (world points: the scenes of other slides, src/46-delegation.js)
+      o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.fromArray(st.cam.p); FP.target.fromArray(st.cam.t);
+      if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.cw.copy(FP.anchor); FP.dist = FP.pos.distanceTo(FP.target); FP.fov = st.cam.fov || 36; FP.ok = true; return true;
+    }
     if (st.part === 'kgraph' && kit.mirror) { // the mirror on the roof: from above the forecourt, as the drawing shows it, so that the stations and their nodes are in one picture
       o.updateMatrixWorld(true); FP.anchor.fromArray(st.at); ao.localToWorld(FP.anchor); FP.pos.set(50, 62, 96); o.localToWorld(FP.pos); FP.target.set(30, 14, 0); o.localToWorld(FP.target);
       if (FP.at !== st) { FP.at = st; FP.obj = o; FP.arrived = false; } FP.cw.copy(FP.anchor); FP.dist = FP.pos.distanceTo(FP.target); FP.fov = 44; FP.ok = true; return true;
@@ -225,7 +230,7 @@ function createCinematic(opts) {
   // ---------- chapter ----------
   let pendingMode = null, dip = 0, slidePaused = false;
   // Every view of the factory slide is a scene of its own; every other chapter is the LED wall inside the factory.
-  function modeFor(slide, view) { return slide === 'usine' && LAYOUT.views[view] ? 'factory' : 'stage'; }
+  function modeFor(slide, view) { const v = LAYOUT.views[view]; return v && (v.slide || 'usine') === slide ? 'factory' : 'stage'; }   // v.slide: a view of another slide built as a scene (src/46-delegation.js)
   let hop = 0;   // the avatar leaves its mark and comes back on the next one while the camera glides there (same building, another place)
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
@@ -264,7 +269,7 @@ function createCinematic(opts) {
     // chapter switch through a short dip to black
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
     applyDay(dt); ATM.uTime.value = time;
-    stepParts(dt, time); kit.camPos = camera.position; kit.camFov = camera.fov; kit.quality = C.quality; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
+    stepParts(dt, time); kit.camPos = camera.position; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
@@ -285,7 +290,7 @@ function createCinematic(opts) {
     if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
       // the label's own point is out of the picture: the panel points at the middle of the part
       if (!vis && FP.arrived) { tA.copy(FP.cw).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8; } } focus.draw(W, H, sx, sy, vis, FP.ok && FP.arrived); }
-    post.ink = ink; post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? 1 : 0.55) * camK;
+    post.ink = ink; post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? (preset().aperture != null ? preset().aperture : 1) : 0.55) * camK;
     renderer.info.reset();
     post.render(scene, camera, env.hideInMirror.concat(kit.mirrorHide), { expo: day.expo * dipK, fade: fade, tint: day.tint, rays: 0.3 * (1 - ink), still: reduced, refl: ink < 0.9 });
     // frame rate watch: step the quality down, never up; give up below the lowest level
