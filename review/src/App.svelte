@@ -154,7 +154,8 @@
   }
   async function submit(body) {
     const p = pending; if (!p) return;
-    const c = await adapter.create({ tenant: TENANT, target: { kind: 'artifact', id: target.id, sectionKey: p.sectionKey }, body });
+    let c; try { c = await adapter.create({ tenant: TENANT, target: { kind: 'artifact', id: target.id, sectionKey: p.sectionKey }, body }); error = ''; }
+    catch (e) { error = String(e.message || e); return; } // e.g. the server refuses writes from an unverified e-mail
     pending = null; await reload(); activeThread = c.threadId; panelOpen = true;
   }
   const act = (fn) => async (...a) => { try { await fn(...a); error = ''; } catch (e) { error = String(e.message || e); throw e; } finally { await reload(); } };
