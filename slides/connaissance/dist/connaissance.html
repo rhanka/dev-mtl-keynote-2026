@@ -308,6 +308,7 @@ window.KN_TERMS = {
   'o.ebom': { en: 'eBOM', fr: 'eBOM' }, 'o.mbom': { en: 'mBOM', fr: 'mBOM' }, 'o.orders': { en: 'Orders', fr: 'Ordres' },
   // the product and its red thread (view layers): one wing, seen by three applications, joined on the final assembly line.
   // Generic names only: no programme, manufacturer or supplier name on the slide.
+  'o.prod': { en: 'Product', fr: 'Produit' },
   'o.wing': { en: 'Wing', fr: 'Aile' },
   'o.th1': { en: 'eBOM item', fr: 'article eBOM' }, 'o.th2': { en: 'purchase order', fr: 'commande' }, 'o.th3': { en: 'work order', fr: 'ordre de fab.' },
   'o.sup': { en: 'Supplier', fr: 'Fournisseur' },
@@ -894,13 +895,15 @@ window.KN_WALKS = {
   var OO = [600, 600];
   // 'layers' view: the ontology (the subject, drawn larger) at GO, the processes on its left, the applications and
   // the data on its right, the product above (plan view of an aircraft) and the industrial chain below.
-  var GO = [672.5, 640], OS = 1.15;
+  var GO = [682.5, 620.2], OS = 1.05;
   var NL = function (k) { var n = ONTO[k]; return [GO[0] + (n[0] - OO[0]) * OS, GO[1] + (n[1] - OO[1]) * OS, n[2] * OS]; }; // a node of the ontology as placed in 'layers'
-  var LP = [[397.5, NL('subassembly')[1]], [397.5, NL('assembly')[1]], [397.5, NL('part')[1]]], LA = [[897.5, 510], [972.5, 510], [1047.5, 510]], LD = [[897.5, 692.5], [972.5, 692.5], [1047.5, 692.5]];
+  var LP = [[422.5, NL('subassembly')[1]], [422.5, NL('assembly')[1]], [422.5, NL('part')[1]]], LA = [[905, 546], [977.5, 546], [1050, 546]], LD = [[905, 670], [977.5, 670], [1050, 670]];
+  // In this view the sign is stretched so that its left loop holds the whole drawing (the crossing is off the stage, on the right).
+  var LSIGN = { x: 1547.5, y: 637.5, s: [1300 / A, 0.9284, 1] };
   var LF = 1.25; // size of the process, application and data pictograms
   // Aircraft in plan view, nose to the left. Points from brainstorm-produit/silhouette.svg (drawn from published overall
   // dimensions, 30 px per metre), centred, simplified; AC = centre and scale. Generic airliner: no name, no livery.
-  var AC = [572.5, 501, 0.115];
+  var AC = [590, 507.5, 0.0902];
   var FUS = [[-523, 0], [-519, -9], [-506, -20], [-488, -30], [-470, -37], [-420, -49], [-367, -52], [256, -52], [314, -46], [379, -36], [449, -21], [524, -3]];
   var WING = [[[-148, 52], [60, 509], [107, 509], [14, 189], [32, 52]], [[60, 509], [129, 527], [143, 527], [107, 509], [60, 509]], [[9, 60], [-7, 189], [84, 498]], [[-126, 72], [65, 489]]];
   var ENGINE = [[[-139, 135], [-178, 131], [-214, 133], [-223, 137], [-223, 193], [-214, 197], [-178, 199], [-139, 195], [-103, 186]], [[-193, 131], [-193, 199]]];
@@ -908,7 +911,7 @@ window.KN_WALKS = {
   var FIN = [[290, 0], [347, -5], [476, -2], [482, 0], [476, 2], [347, 5]];
   var acP = function (q, side) { return [AC[0] + q[0] * AC[2], AC[1] + q[1] * (side || 1) * AC[2]]; };
   // The industrial chain: one supplier, then three blocks (pre-assembly line, final assembly line, tests and delivery).
-  var CHY = 777, CSUP = [582.5, CHY], CH = [[672.5, CHY], [777.5, CHY], [882.5, CHY]], CHW = 27, CHH = 15, CJOIN = 1; // CJOIN: the block where the wing is joined
+  var CHY = 748, CSUP = [577.5, CHY], CH = [[672.5, CHY], [777.5, CHY], [882.5, CHY]], CHW = 27, CHH = 12.5, CJOIN = 1; // CJOIN: the block where the wing is joined
 
   // ---------- people / scenarios geometry ----------
   var PS = 0.9, SP = 72, ROW2 = 170;            // person scale, spacing, second row offset
@@ -1173,7 +1176,8 @@ window.KN_WALKS = {
     var HUB = NL('subassembly');
     E.part('thread', function (p) { p.width(0.85);
       link(p, acP([20, 330]), HUB, 0, NR + 1, 6, 4.5);
-      link(p, HUB, [LA[0][0] - AW - 2, LA[0][1] + 3], NR + 1, 2, 6, 4.5);
+      var EL = [737.5, 544]; // a slight bend, so that the thread passes clear of the concept on its way
+      link(p, HUB, EL, NR + 1, 0, 6, 4.5); link(p, EL, [LA[0][0] - AW - 2, LA[0][1] + 3], 1.5, 2, 6, 4.5);
       link(p, [LA[0][0] + AW + 2, LA[0][1] + 3], [LA[1][0] - AW - 2, LA[1][1] + 3], 0, 0, 6, 4.5); link(p, [LA[1][0] + AW + 2, LA[1][1] + 3], [LA[2][0] - AW - 2, LA[2][1] + 3], 0, 0, 6, 4.5);
       link(p, HUB, [CH[CJOIN][0], CH[CJOIN][1] - CHH - 7], NR + 1, 2, 6, 4.5);
       p.noFill = true; p.width(1); circ(p, HUB[0], HUB[1], NR, 20);
@@ -1181,7 +1185,7 @@ window.KN_WALKS = {
     // ---- the chain: a supplier, then three blocks; the block where the wing is joined is a part of its own ----
     function block(p, c) { rrect(p, c[0] - CHW, c[1] - CHH, c[0] + CHW, c[1] + CHH, 2.5); p.line(P2([[c[0] - CHW + 7, c[1] - CHH], [c[0] - CHW + 7, c[1] - CHH - 5], [c[0] + CHW - 7, c[1] - CHH - 5], [c[0] + CHW - 7, c[1] - CHH]])); }
     E.part('chain', function (p) { p.width(0.6);
-      rrect(p, CSUP[0] - 20, CSUP[1] - 11, CSUP[0] + 20, CSUP[1] + 11, 2.5);
+      rrect(p, CSUP[0] - 20, CSUP[1] - 10, CSUP[0] + 20, CSUP[1] + 10, 2.5);
       CH.forEach(function (c, i) { if (i !== CJOIN) block(p, c); });
       p.width(0.45); dashed(p, [[CSUP[0] + 23, CSUP[1]], [CH[0][0] - CHW - 4, CSUP[1]]], false, 4, 3.4);
       arrow(p, [[CH[0][0] + CHW + 5, CHY], [CH[1][0] - CHW - 5, CHY]], 4); arrow(p, [[CH[1][0] + CHW + 5, CHY], [CH[2][0] - CHW - 5, CHY]], 4);
@@ -1252,7 +1256,7 @@ window.KN_WALKS = {
     }
     if (has('onto', 'roles')) put('onto', { z: 2 });
     if (id === 'layers') {
-      st.inf.o = 0.22; // the sign stays as a backdrop, lighter than the drawing in front of it
+      put('inf', LSIGN); // everything of this view sits inside the left loop
       put('onto', { x: GO[0], y: GO[1], s: OS, z: 2 });
       ['layerP', 'layerA', 'layerD', 'layerL', 'acft', 'chain'].forEach(function (k) { put(k, { z: 2 }); });
       put('acftW', { a: 1, z: 1.8 }); put('chainW', { a: 1, z: 2 }); put('thread', { a: 1, z: 3.4 });
@@ -1328,10 +1332,10 @@ window.KN_WALKS = {
     { k: 'o.wo', at: [696, 556], d: [10, -46], cls: 'name', noline: true }, { k: 'o.nc', at: [752, 618], d: [40, 0], cls: 'name', noline: true },
     { k: 'o.supplier', at: [604, 688], d: [0, 46], cls: 'name', noline: true }, { k: 'o.po', at: [690, 674], d: [40, 14], cls: 'name', noline: true }
   ];
-  var appT = LA[0][1] - 14 * LF, datB = LD[0][1] + 14 * LF, chB = CHY + CHH;
+  var appT = LA[0][1] - 14 * LF, datB = LD[0][1] + 14 * LF, chB = CHY + CHH - 4;
   L.layers = [
-    { k: 'o.onto', at: [GO[0] + 70, 470], cls: 'zone accent', noline: true },
-    { k: 'o.proc', at: [LP[0][0], LP[0][1] - 15 * LF], d: [0, -36], cls: 'zone', noline: true }, { k: 'o.apps', at: [LA[1][0], appT], d: [0, -72], cls: 'zone', noline: true }, { k: 'o.data', at: [LD[1][0], datB], d: [0, 64], cls: 'zone', noline: true },
+    { k: 'o.onto', at: [797.5, 490], cls: 'zone accent', noline: true }, { k: 'o.prod', at: [692, 509], cls: 'zone', noline: true },
+    { k: 'o.proc', at: [LP[0][0], LP[0][1] - 15 * LF], d: [0, -26], cls: 'zone', noline: true }, { k: 'o.apps', at: [LA[1][0], appT], d: [0, -44], cls: 'zone', noline: true }, { k: 'o.data', at: [LD[1][0], datB], d: [0, 64], cls: 'zone', noline: true },
     { k: 'o.plm', at: [LA[0][0], LA[0][1] + 3 * LF], cls: 'tag' }, { k: 'o.erp', at: [LA[1][0], LA[1][1] + 3 * LF], cls: 'tag' }, { k: 'o.mes', at: [LA[2][0], LA[2][1] + 3 * LF], cls: 'tag' },
     { k: 'o.ebom', at: [LD[0][0], datB], d: [0, 24], cls: 'tag' }, { k: 'o.mbom', at: [LD[1][0], datB], d: [0, 24], cls: 'tag' }, { k: 'o.orders', at: [LD[2][0], datB], d: [0, 24], cls: 'tag' },
     // the product and its red thread
