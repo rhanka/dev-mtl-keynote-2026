@@ -3,34 +3,34 @@ WEBVTT
 NOTE bio/1994
 
 1
-00:00:00.040 --> 00:00:02.695 line:88% align:center
+00:00:00.100 --> 00:00:03.472 line:88% align:center
 1994. J'ai dix-sept ans,
 et un livre inspirant
 
 2
-00:00:02.695 --> 00:00:05.120 line:88% align:center
+00:00:03.472 --> 00:00:06.550 line:88% align:center
 entre les mains : Haykin, Neural Networks.
 
 3
-00:00:05.200 --> 00:00:08.827 line:88% align:center
+00:00:07.000 --> 00:00:09.665 line:88% align:center
 Dedans, une machine apprend
 à lire des chiffres
 
 4
-00:00:08.827 --> 00:00:11.760 line:88% align:center
+00:00:09.665 --> 00:00:11.820 line:88% align:center
 manuscrits : le travail de Yann LeCun.
 
 5
-00:00:11.840 --> 00:00:15.304 line:88% align:center
+00:00:11.900 --> 00:00:15.302 line:88% align:center
 Un neurone, des poids, une erreur
 qu'on fait redescendre par
 
 6
-00:00:15.304 --> 00:00:18.480 line:88% align:center
+00:00:15.302 --> 00:00:18.420 line:88% align:center
 le gradient : à dix-sept ans,
 ça se comprend très bien.
 
 7
-00:00:18.560 --> 00:00:19.950 line:88% align:center
+00:00:18.500 --> 00:00:20.150 line:88% align:center
 C'est là que ça s'allume.
 

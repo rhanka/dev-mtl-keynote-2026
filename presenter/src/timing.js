@@ -1,6 +1,8 @@
 // Timing of the narration: pure functions shared by the browser player and the Node build (no DOM, no I/O).
 // A chapter is { id, fr: [sentence...], en: [sentence...], duration?, hold?, advance?, cues? } and may carry
-// `audio: { fr: { src, dur, segs: [[start, end]...], lip, kind }, en: {...} }` once the build has found recordings.
+// `audio: { fr: { src, dur, segs: [[start, end]...], lip, kind, marks, cueAt }, en: {...} }` once the build has found recordings
+// (marks: 'transcript' = segs are the word times of the take's transcript, 'pause' = found from the pauses of the audio;
+// cueAt[k] = time in the take of the word that cue k names, when the transcript has it).
 // Sentence i in French and sentence i in English say the same thing: that pairing is what lets French audio
 // drive English subtitles.
 (function (root) {
@@ -10,6 +12,8 @@
   T.GAP = 0.45;                      // silence after a sentence (s)
   T.LEAD = 0.4;                      // silence before the first sentence (s)
   T.TAIL = 0.8;                      // silence after the last sentence, before the chapter advances (s)
+  T.STATION_LEAD = 0.4;              // a station of the slide lights up this long before the word that names it (owner, 2026-11-23: "avant le mot")
+  T.SUB_LEAD = 0;                    // subtitles start on the first word of the sentence (a lead up to 0.15 s is acceptable)
   T.MIN_DWELL = 4;                   // a chapter without text still stays this long (s)
   T.LINE = 42;                       // characters per subtitle line (projector reading distance)
   T.LINES = 2;
@@ -37,7 +41,7 @@
       if (sents.length) t -= T.GAP; src = sents.length ? 'estimate' : 'none';
     }
     var narr = t, dur = Math.max(sents.length ? narr + T.TAIL : 0, ch.duration || 0, T.MIN_DWELL);
-    return { dur: dur, narr: narr, segs: segs, source: src };
+    return { dur: dur, narr: narr, segs: segs, source: src, voice: voice, sents: sents, cues: ch.cues || null, cueAt: (au && au.cueAt) || null };
   };
 
   // Greedy word wrap at LINE characters. A text "fits" a subtitle block when it wraps into at most LINES lines.
@@ -76,8 +80,8 @@
     tl.segs.forEach(function (g, i) {
       if (!words[i]) return;
       var bl = T.blocks(words[i]), total = bl.reduce(function (a, b) { return a + b.length; }, 0), nextS = tl.segs[i + 1] ? tl.segs[i + 1].s : Math.max(g.e + 0.6, tl.dur - 0.2);
-      var end = Math.min(nextS - 0.08, Math.max(g.e + 0.35, g.s + 1.2)), t = g.s; // keep the words up a little after the voice stops
-      bl.forEach(function (b, k) { var d = (end - g.s) * b.length / total, e = k === bl.length - 1 ? end : t + d; out.push({ s: t, e: e, text: b, i: i }); t = e; });
+      var end = Math.min(nextS - 0.08 - T.SUB_LEAD, Math.max(g.e + 0.35, g.s + 1.2)), t = Math.max(0, g.s - T.SUB_LEAD), t0 = t; // keep the words up a little after the voice stops
+      bl.forEach(function (b, k) { var d = (end - t0) * b.length / total, e = k === bl.length - 1 ? end : t + d; out.push({ s: t, e: e, text: b, i: i }); t = e; });
     });
     return out;
   };
@@ -129,7 +133,25 @@
   };
 
   // Time of a cue inside a chapter: seconds, 'end', or 's<i>[+x]' = x seconds after the start of sentence i.
-  T.cueTime = function (c, tl) { var a = c.at; if (typeof a === 'number') return a; if (a === 'end') return tl.narr; var m = /^s(\d+)([+-][\d.]+)?$/.exec(String(a)); if (m && tl.segs[+m[1]]) return tl.segs[+m[1]].s + (+m[2] || 0); return 0; };
+  // A cue may name a word of its sentence (word: 'harnais' or { fr: 'harnais', en: 'harness' }): it then fires on that
+  // word, from the take's transcript when the build found it (tl.cueAt), otherwise from the word's place in the sentence.
+  // A cue that lights a station ({ send: { type: 'station', id } }) fires T.STATION_LEAD seconds earlier.
+  T.cueTime = function (c, tl) {
+    var a = c.at, t, k, w, f; if (typeof a === 'number') return a; if (a === 'end') return tl.narr;
+    var m = /^s(\d+)([+-][\d.]+)?$/.exec(String(a)), g = m && tl.segs[+m[1]]; if (!g) return 0;
+    t = g.s; w = c.word && typeof c.word === 'object' ? c.word[tl.voice] : c.word;
+    if (w) { k = tl.cues ? tl.cues.indexOf(c) : -1; if (k >= 0 && tl.cueAt && tl.cueAt[k] != null) t = tl.cueAt[k]; else { f = tl.sents ? T.wordShare(tl.sents[+m[1]], w) : null; if (f) t = g.s + f * (g.e - g.s); } }
+    t += +m[2] || 0;
+    if (c.send && c.send.type === 'station' && c.send.id) t = Math.max(0, t - T.STATION_LEAD);
+    return t;
+  };
+  // Share of a sentence said before one of its words (0..1, by letters), null when the word is not in it.
+  T.plain = function (s) { s = String(s || '').toLowerCase(); if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return s.replace(/[^a-z0-9]+/g, ' ').replace(/^ | $/g, ''); };
+  T.wordShare = function (sentence, word) {
+    var s = T.plain(sentence).split(' '), w = T.plain(word).split(' '), n = 0, all = s.join('').length, i, q, ok; if (!w[0] || !all) return null;
+    for (i = 0; i + w.length <= s.length; i++) { ok = true; for (q = 0; q < w.length; q++) if (s[i + q] !== w[q]) { ok = false; break; } if (ok) return n / all; n += s[i].length; }
+    return null;
+  };
   // Where a time falls in the text: { sentence, offset (s after its start), word (words of it already said) }.
   T.anchor = function (ch, voice, tl, t) {
     var i = -1; tl.segs.forEach(function (g, k) { if (t >= g.s - 1e-6) i = k; }); if (i < 0) return { sentence: -1, offset: +t.toFixed(2), word: 0 };

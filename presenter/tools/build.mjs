@@ -7,9 +7,13 @@
 //   --audio private  the speaker's recordings from presenter/private/voice/<lang>/ (see kit-enregistrement.md).
 //                    Refused into presenter/dist unless --publish-voice is given: dist/ is what gets published.
 //   --voice-dir dir  with --audio private: read the takes from this folder instead (e.g. presenter/private/voice/fr-v2; {lang} is replaced by fr or en)
+//   --align-report f write the alignment measures (per chapter and language: source, sentence starts before / after) to this JSON file
+// Sentence windows and cue words of a recording come from the word times of its transcript when there is one (tools/align.mjs);
+// otherwise from the pauses of the audio. The build prints which chapters fell back.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
 const T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
+import * as AL from './align.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true; };
 const out = path.resolve(arg('out', path.join(P, 'dist'))), audioMode = arg('audio', 'none'), testChapters = String(arg('test-chapters', 'bio/1994,bio/2002,usine/y22')).split(',');
 if (audioMode === 'private' && out === path.join(P, 'dist') && !arg('publish-voice', false)) { console.error('Refused: --audio private into presenter/dist would publish the voice. Use --out presenter/private/build (or another private folder), or add --publish-voice once the speaker has validated the files.'); process.exit(2); }
@@ -22,6 +26,8 @@ for (const c of SC.chapters) {
   if ((c.fr || []).length !== (c.en || []).length) fail(c.id + ': fr has ' + (c.fr || []).length + ' sentences, en has ' + (c.en || []).length);
   for (const l of ['fr', 'en']) for (const s of c[l] || []) { if (T.blocks(s).some((b) => !T.fits(b))) warn(c.id + ' ' + l + ': a subtitle block does not fit ' + T.LINES + ' lines of ' + T.LINE + ' characters'); if (BANNED.test(s)) fail(c.id + ': banned word'); }
 }
+const cueWord = (q, lang) => (q.word == null ? null : typeof q.word === 'string' ? q.word : q.word[lang] || null), cueSent = (q) => { const m = /^s(\d+)/.exec(String(q.at)); return m ? +m[1] : -1; };
+for (const c of SC.chapters) for (const q of c.cues || []) if (q.word != null) for (const l of ['fr', 'en']) { const w = cueWord(q, l), i = cueSent(q), s = T.sentences(c, l)[i]; if (!w) fail(c.id + ': cue at ' + q.at + ' has no word for ' + l); else if (s == null) fail(c.id + ': cue word "' + w + '" needs at = s<i>'); else if (!AL.hasWord(s, w, l)) fail(c.id + ' ' + l + ': cue word "' + w + '" is not in sentence ' + i); else if (T.wordShare(s, w) == null) fail(c.id + ' ' + l + ': cue word "' + w + '" not found by the player in sentence ' + i); }
 // ---------- deck order (deck-data.js + catalog, when present) ----------
 const win = {}; let D = null, CAT = null;
 try { new Function('window', fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'))(win); D = win.DECK; } catch (e) { warn('deck/deck-data.js not read: script order used'); }
@@ -39,7 +45,8 @@ const byId = Object.fromEntries(SC.chapters.map((c) => [c.id, c])), chap = (k) =
 // ---------- audio ----------
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'vtt'), { recursive: true }); fs.mkdirSync(path.join(out, 'tracks'), { recursive: true });
 const run = (cmd, args, opt) => spawnSync(cmd, args, { maxBuffer: 1 << 30, ...opt });
-function analyse(file, sents, lang) {
+const probe = (f) => +String(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout).trim();
+function analyse(file, sents, lang, id) {
   const r = run('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-']); if (r.status !== 0) throw new Error('ffmpeg cannot read ' + file);
   const pcm = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1), N = 640, fps = 25, n = Math.floor(pcm.length / N), rms = new Float32Array(n), zc = new Float32Array(n);
   for (let f = 0; f < n; f++) { let s = 0, z = 0; for (let i = f * N; i < f * N + N; i++) { const v = pcm[i] / 32768; s += v * v; if (i > f * N && (pcm[i] >= 0) !== (pcm[i - 1] >= 0)) z++; } rms[f] = Math.sqrt(s / N); zc[f] = z / N; }
@@ -53,8 +60,22 @@ function analyse(file, sents, lang) {
   const est = sents.map((s) => T.say(s, lang) + T.GAP), sum = est.reduce((x, y) => x + y, 0); let acc = 0, snapped = 0; const cuts = [], used = new Set();
   for (let i = 0; i < sents.length - 1; i++) { acc += est[i]; const guess = first + (last - first) * acc / sum; let best = -1; inner.forEach((p, k) => { const c = (p[0] + p[1]) / 2; if (!used.has(k) && Math.abs(c - guess) < 2.5 && (best < 0 || Math.abs(c - guess) < Math.abs((inner[best][0] + inner[best][1]) / 2 - guess))) best = k; }); if (best >= 0) { used.add(best); cuts.push(inner[best]); snapped++; } else cuts.push([guess - 0.1, guess + 0.1]); }
   cuts.sort((x, y) => x[0] - y[0]);
-  const segs = sents.map((_, i) => [+(i ? cuts[i - 1][1] : first).toFixed(2), +(i < sents.length - 1 ? cuts[i][0] : last).toFixed(2)]);
-  return { dur: +dur.toFixed(2), segs, lip: { fps, o, w }, snapped, cuts: sents.length - 1, peak: Math.max(...rms) };
+  const pauseSegs = sents.map((_, i) => [+(i ? cuts[i - 1][1] : first).toFixed(2), +(i < sents.length - 1 ? cuts[i][0] : last).toFixed(2)]);
+  // word times of the transcript, when the take has one: each sentence starts on its first word and ends on its last
+  const tr = AL.findTranscript(file, id, lang); let al = null, why = 'no transcript';
+  if (tr) { if (tr.audio && Math.abs(probe(tr.audio) - dur) > 0.05) why = 'the transcript is of another audio (durations differ)'; else if (tr.segments[tr.segments.length - 1].end > dur + 0.5) why = 'the transcript runs past the audio'; else { al = AL.align(sents, tr.segments, lang); if (!al.ok) { why = 'the transcript is too far from the script (' + Math.round(al.ratio * 100) + ' % of the letters found)'; al = null; } } }
+  let segs = pauseSegs; const A = { source: al ? 'transcript' : 'pause', why: al ? null : why, sentences: sents.length };
+  if (al) {
+    segs = pauseSegs.map((p, i) => (al.sents[i].s == null ? p.slice() : [al.sents[i].s, al.sents[i].e]));
+    for (let i = 0; i < segs.length; i++) { if (i) { segs[i][0] = Math.max(segs[i][0], segs[i - 1][0] + 0.05); segs[i - 1][1] = Math.min(segs[i - 1][1], segs[i][0]); } segs[i][1] = Math.max(segs[i][1], segs[i][0] + 0.05); }
+    segs = segs.map((g) => [+g[0].toFixed(2), +Math.min(g[1], dur).toFixed(2)]);
+    const ref = al.sents.map((x) => x.s), err = (list) => list.map((g, i) => (ref[i] == null ? null : +(g[0] - ref[i]).toFixed(2))), mx = (e) => e.reduce((x, y) => (y == null ? x : Math.max(x, Math.abs(y))), 0);
+    A.ratio = al.ratio; A.transcript = path.relative(P, tr.file); A.before = err(pauseSegs); A.after = err(segs); A.maxBefore = mx(A.before); A.maxAfter = mx(A.after); A.worst = A.before.reduce((k, y, i) => (y != null && (k < 0 || Math.abs(y) > Math.abs(A.before[k])) ? i : k), -1);
+    A.unplaced = al.sents.map((x, i) => (x.s == null ? i : -1)).filter((i) => i >= 0); A.approx = al.sents.map((x, i) => (x.s != null && !x.exact ? i : -1)).filter((i) => i >= 0);
+    // independent check of the word times: distance from each sentence start to the nearest end of a pause in the audio
+    const ends = [first, ...pauses.map((p) => p[1])]; A.onset = ref.map((s) => (s == null ? null : +ends.reduce((b, e) => (Math.abs(e - s) < Math.abs(b) ? e - s : b), 99).toFixed(2)));
+  }
+  return { dur: +dur.toFixed(2), segs, lip: { fps, o, w }, snapped, cuts: sents.length - 1, peak: Math.max(...rms), align: A, wordTime: al ? al.wordTime : null };
 }
 function selectedVoiceDir(lang) { // presenter/voice/selected.json names the chosen set; falls back to private/voice/<lang>
   let set = null; try { set = JSON.parse(fs.readFileSync(path.join(P, 'voice/selected.json'), 'utf8'))[lang]; } catch { set = null; }
@@ -71,17 +92,20 @@ function testVoice(id, lang, sents) { // stock flite voice reading the text; Fre
   const r = run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'flite=textfile=' + tmp + ':voice=slt', '-ar', '22050', wav]); fs.rmSync(tmp, { force: true }); if (r.status !== 0) { warn('flite test voice unavailable: ' + String(r.stderr).slice(0, 120)); return null; }
   return { file: wav, kind: 'test', temp: true };
 }
-let nAudio = 0;
+let nAudio = 0; const ALIGN = {};
 if (audioMode !== 'none') for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
   const sents = T.sentences(c, lang); if (!sents.length) continue;
   const src = audioMode === 'private' ? findPrivate(c.id, lang) : testChapters.includes(c.id) ? testVoice(c.id, lang, sents) : null; if (!src) continue;
-  const a = analyse(src.file, sents, lang), name = 'audio/' + c.id.replace('/', '-') + '.' + lang + (src.kind === 'recorded' ? '' : '.' + src.kind) + '.m4a';
+  const a = analyse(src.file, sents, lang, c.id), name = 'audio/' + c.id.replace('/', '-') + '.' + lang + (src.kind === 'recorded' ? '' : '.' + src.kind) + '.m4a';
   fs.mkdirSync(path.join(out, 'audio'), { recursive: true });
   const r = run('ffmpeg', ['-v', 'error', '-y', '-i', src.file, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', '-map_metadata', '-1', path.join(out, name)]); if (r.status !== 0) { fail('cannot encode ' + src.file); continue; }
   if (src.temp) fs.rmSync(src.file);
-  (c.audio = c.audio || {})[lang] = { src: name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind }; nAudio++;
-  console.log('audio', c.id, lang, src.kind, a.dur + ' s', a.snapped + '/' + a.cuts + ' sentence boundaries on a real pause', a.peak > 0.98 ? 'CLIPPING' : '');
-  if (a.snapped < a.cuts) warn(c.id + ' ' + lang + ': ' + (a.cuts - a.snapped) + ' sentence boundaries estimated (no clear pause): check the subtitles of this chapter');
+  (c.audio = c.audio || {})[lang] = { src: name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind, marks: a.align.source }; nAudio++; (ALIGN[c.id] = ALIGN[c.id] || {})[lang] = a.align;
+  // cue words: the time of the word in this take (the player subtracts the station lead); null = not found, the player estimates it
+  if (a.wordTime && (c.cues || []).some((q) => q.word != null)) { c.audio[lang].cueAt = c.cues.map((q) => { if (q.word == null) return null; const t = a.wordTime(cueSent(q), cueWord(q, lang)); if (t == null) warn(c.id + ' ' + lang + ': cue word "' + cueWord(q, lang) + '" not found in the transcript: estimated inside its sentence'); return t == null ? null : +t.toFixed(2); }); }
+  console.log('audio', c.id, lang, src.kind, a.dur + ' s', a.align.source === 'transcript' ? 'word times (' + Math.round(a.align.ratio * 100) + ' % of the letters), sentence starts: pause method was off by up to ' + a.align.maxBefore.toFixed(2) + ' s, now ' + a.align.maxAfter.toFixed(2) + ' s' : 'PAUSE METHOD (' + a.align.why + '), ' + a.snapped + '/' + a.cuts + ' sentence boundaries on a real pause', a.peak > 0.98 ? 'CLIPPING' : '');
+  if (a.align.source === 'pause' && a.snapped < a.cuts) warn(c.id + ' ' + lang + ': ' + (a.cuts - a.snapped) + ' sentence boundaries estimated (no clear pause): check the subtitles of this chapter');
+  if (a.align.source === 'transcript' && a.align.unplaced.length) warn(c.id + ' ' + lang + ': sentence(s) ' + a.align.unplaced.join(', ') + ' not found in the transcript: pause method for them');
 }
 
 // ---------- outputs ----------
@@ -96,7 +120,7 @@ for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
   const tl = T.chapter(c, lang), au = c.audio && c.audio[lang];
   const track = { version: 1, id: c.id.replace('/', '.'), lang, audio: au ? '../' + au.src : null, voice: au ? au.kind : null, duration: +tl.dur.toFixed(2), text: T.sentences(c, lang).join(' '),
     sentences: tl.segs.map((g, i) => ({ t: +g.s.toFixed(2), d: +(g.e - g.s).toFixed(2), text: T.sentences(c, lang)[i], i })), visemes: T.visemes(c, lang, tl), visemeSource: au ? 'text+marks' : 'text', mouth: au ? au.lip : null,
-    cues: (c.cues || []).filter((q) => q.gesture || q.gaze || q.emotion).map((q) => { const t = typeof q.at === 'number' ? q.at : q.at === 'end' ? tl.narr : (() => { const m = /^s(\d+)([+-][\d.]+)?$/.exec(String(q.at)); return m && tl.segs[+m[1]] ? tl.segs[+m[1]].s + (+m[2] || 0) : 0; })(); return q.gesture ? { t: +t.toFixed(2), type: 'gesture', name: q.gesture, target: q.target } : q.gaze ? { t: +t.toFixed(2), type: 'gaze', target: q.gaze } : { t: +t.toFixed(2), type: 'emotion', name: q.emotion }; }) };
+    cues: (c.cues || []).filter((q) => q.gesture || q.gaze || q.emotion).map((q) => { const t = T.cueTime(q, tl); return q.gesture ? { t: +t.toFixed(2), type: 'gesture', name: q.gesture, target: q.target } : q.gaze ? { t: +t.toFixed(2), type: 'gaze', target: q.gaze } : { t: +t.toFixed(2), type: 'emotion', name: q.emotion }; }) };
   fs.writeFileSync(path.join(out, 'tracks', track.id + '.' + lang + '.json'), JSON.stringify(track));
   if (au) fs.writeFileSync(path.join(out, 'vtt', track.id + '.voice-' + lang + '.subs-' + (lang === 'fr' ? 'en' : 'fr') + '.vtt'), T.vtt([c], lang, lang === 'fr' ? 'en' : 'fr') + '\n');
 }
@@ -123,6 +147,12 @@ for (const s in rep.perSlide) { rep.perSlide[s].fr = Math.round(rep.perSlide[s].
 if (views) { const enc = (short) => { const runs = []; views.forEach((it) => { let r = runs[runs.length - 1]; if (!r || r.s !== it.s) runs.push(r = { s: it.s, v: [] }); const on = it.on && !(short && chap(it.s + '/' + it.v).short === false); r.v.push((on ? '' : '-') + it.v); }); return runs.map((r) => r.s + ':' + r.v.join(',')).join(';'); }; rep.shortDeckHash = '#deck=' + encodeURIComponent(enc(true)); }
 fs.writeFileSync(path.join(out, 'timing.json'), JSON.stringify(rep, null, 1) + '\n');
 const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+if (nAudio) { // alignment summary: which chapters use word times, which fell back to the pauses
+  const rows = Object.entries(ALIGN).flatMap(([id, o]) => Object.entries(o).map(([lang, a]) => ({ id, lang, ...a }))), fb = rows.filter((r) => r.source === 'pause');
+  for (const lang of ['fr', 'en']) { const r = rows.filter((x) => x.lang === lang), t = r.filter((x) => x.source === 'transcript'); if (r.length) console.log('align ' + lang + ': ' + t.length + '/' + r.length + ' takes on word times' + (t.length ? ' · sentence starts, largest distance to the transcript: pause method ' + Math.max(...t.map((x) => x.maxBefore)).toFixed(2) + ' s, now ' + Math.max(...t.map((x) => x.maxAfter)).toFixed(2) + ' s' : '')); }
+  console.log(fb.length ? 'FALLBACK to the pause method: ' + fb.map((r) => r.id + ' ' + r.lang + ' (' + r.why + ')').join(' · ') : 'no fallback to the pause method');
+  if (arg('align-report', false)) fs.writeFileSync(path.resolve(String(arg('align-report'))), JSON.stringify({ built: data.built, stationLead: T.STATION_LEAD, chapters: ALIGN }, null, 1) + '\n');
+}
 console.log('\nscript: ' + SC.status + ' · ' + orderAll.length + ' chapters in the default order · ' + nAudio + ' audio files (' + audioMode + ')');
 console.log('full   fr ' + mmss(rep.full.fr.sec) + ' (' + rep.full.fr.words + ' words)   en ' + mmss(rep.full.en.sec) + ' (' + rep.full.en.words + ' words)   slot ' + mmss(rep.budgetSec) + ' + ' + mmss(rep.qaSec) + ' Q&A');
 console.log('pace   fr at 130 wpm ' + mmss(rep.pace.fr130) + '   at 140 wpm ' + mmss(rep.pace.fr140) + '   (pauses and slide transitions included)');

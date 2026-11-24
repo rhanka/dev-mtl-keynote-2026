@@ -3,26 +3,26 @@ WEBVTT
 NOTE connaissance/bpmn2
 
 1
-00:00:00.000 --> 00:00:03.880 line:88% align:center
+00:00:00.000 --> 00:00:03.120 line:88% align:center
 One notch further: in this
 BPMN, we mark each task.
 
 2
-00:00:03.960 --> 00:00:05.960 line:88% align:center
+00:00:03.200 --> 00:00:06.020 line:88% align:center
 This one can go to an
 agent. That one cannot.
 
 3
-00:00:06.040 --> 00:00:08.880 line:88% align:center
+00:00:06.100 --> 00:00:08.920 line:88% align:center
 Here, five tasks out of
 seven go to an agent.
 
 4
-00:00:08.960 --> 00:00:11.360 line:88% align:center
+00:00:09.000 --> 00:00:12.520 line:88% align:center
 The two that remain? The rework,
 by hand, and the decision.
 
 5
-00:00:11.440 --> 00:00:13.750 line:88% align:center
+00:00:12.600 --> 00:00:13.800 line:88% align:center
 They stay human.
 
