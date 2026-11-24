@@ -11,7 +11,7 @@
   var BD = [16, 0, -9];               // decision board
   var ST = [78, 85, 92, 99, 106, 117];   // stations along the belt (x); the gate stands at 111.5
   var BZ = -4, BX0 = 73, BX1 = 122, GATE = 111.5;
-  var SC = { mode: 'blind', clip: false, sub: 0,
+  var SC = { mode: 'blind', clip: false, sub: 0, beat: null,
     // the diagram of the board, defined in the stage px of the exit frame and mapped onto the board:
     // K px per world unit around DG (board-local)
     K: 92.9, DG: [8.95, 14.3], optY: [10.1, 8.25, 6.4], optX: -1.5, split: -2.6, tick: 1, reduced: false,
@@ -25,14 +25,18 @@
   // "My decisions in 2026" (view count): a mosaic (Marimekko) in its own place above the board. Local units around CT,
   // 36 stage px per unit (camera span 30). Two columns, their width = the share of each form (simple questions |
   // decision dossiers); inside a column, from the top: design, build, run, not classified, their height = their share
-  // of the column. The cells come from the build (tools/build.mjs, decisions.mosaic), read from data/decisions-2026.json.
+  // of the column. The shares are estimated TIME (minutes of reading and deciding, cols[].t) when the count gives it,
+  // so that an area is time spent; otherwise the number of decisions. A cell keeps its number of decisions (n) and its
+  // minutes (m). The cells come from the build (tools/build.mjs, decisions.mosaic), read from data/decisions-2026.json.
   var CT = [16, 46, -9], EMPH = { 'simple/build': 1, 'dossier/design': 1 };
   function countLayout(D) {
-    var M = (D && D.mosaic) || { natures: [], cols: [] }, x0 = -6.4, x1 = 23.4, gap = 0.55, top = 5.3, base = -8.9, H = top - base, x = x0;
-    var tot = M.cols.map(function (c) { return M.natures.reduce(function (a, n) { return a + (+c.v[n] || 0); }, 0); }), all = tot.reduce(function (a, b) { return a + b; }, 0) || 1;
-    return { x0: x0, x1: x1, top: top, base: base, cols: M.cols.map(function (q, i) {
-      var w = (x1 - x0 - gap * (M.cols.length - 1)) * tot[i] / all, c = { kind: q.kind, x0: x, x1: x + w, n: tot[i], share: tot[i] / all, segs: [] }, y = top;
-      M.natures.forEach(function (n) { var v = +q.v[n] || 0; if (!v) return; var h = H * v / tot[i]; c.segs.push({ nat: n, n: v, pct: v / tot[i], y1: y, y0: y - h, emph: !!EMPH[q.kind + '/' + n] }); y -= h; });
+    var M = (D && D.mosaic) || { natures: [], cols: [] }, x0 = -6.4, x1 = 23.4, gap = 0.55, top = 5.3, base = -8.4, H = top - base, x = x0;
+    var time = M.cols.length > 0 && M.cols.every(function (c) { return !!c.t; }), W = function (c) { return time ? c.t : c.v; };
+    var sum = function (o) { return M.natures.reduce(function (a, n) { return a + (+o[n] || 0); }, 0); };
+    var tot = M.cols.map(function (c) { return sum(W(c)); }), all = tot.reduce(function (a, b) { return a + b; }, 0) || 1;
+    return { x0: x0, x1: x1, top: top, base: base, time: time, cols: M.cols.map(function (q, i) {
+      var w = (x1 - x0 - gap * (M.cols.length - 1)) * tot[i] / all, c = { kind: q.kind, x0: x, x1: x + w, n: sum(q.v), m: time ? tot[i] : null, share: tot[i] / all, segs: [] }, y = top;
+      M.natures.forEach(function (n) { var v = +W(q)[n] || 0; if (!v) return; var h = H * v / tot[i]; c.segs.push({ nat: n, n: +q.v[n] || 0, m: time ? v : null, pct: v / tot[i], y1: y, y0: y - h, emph: !!EMPH[q.kind + '/' + n] }); y -= h; });
       x += w + gap; return c;
     }) };
   }
@@ -46,9 +50,32 @@
   // what the bubble says at clock t: 'think' | 'A' | 'B' | 'next'
   function gagPhase(t) { var g = gcyc(t); if (g.u < 1.7) return 'think'; if (g.u < 3.6) return g.k ? 'B' : 'A'; return 'next'; }
 
-  // ---------- blind: the developer points at one sheet, the result flies to the bin ----------
-  var TP = 3.6;
-  function toss(t) { var c = Math.floor(t / TP); return { k: c % 2, u: (t - c * TP) / TP }; }
+  // ---------- blind: one story in four moments ----------
+  // 1) show: the agent presents A and B, with no stake shown on either card.
+  // 2) pick: the developer picks A without reading (eyes shut).
+  // 3) make (second half of pick): the AI turns and builds a stack of artefacts from that choice.
+  // 4) toss: that produced result — and NOT the ticked choice — goes to the bin because the hidden decision did not suit us.
+  // Loops by itself; when driven by narration cues (SC.beat = { k, t0 }), each beat plays once and holds its end state.
+  var BEAT = { wait: [0, 0], show: [0, 2.1], pick: [2.1, 7.5], toss: [7.5, 11.1] }, TP = 12.4;
+  var MADE = [3.3, 3.85, 4.4, 4.95, 5.5], GONE = [9.2, 8.9, 8.6, 8.3, 8.0], FLY = 1.0;
+  var FROM = [18.1, 3.1, 2.1], STACK = [[20.15, 0.35, 2.15], [22.1, 0.35, 2.15], [20.25, 1.95, 2.15], [22.0, 1.95, 2.15], [21.12, 3.55, 2.15]], BIN = [25.7, 2.1, 2.0];
+  function story(t) {   // seconds into the story
+    var b = SC.beat, r = b && BEAT[b.k];
+    if (SC.reduced) return 8.65;
+    if (!r) return t % TP;
+    return Math.min(r[1], r[0] + Math.max(0, t - b.t0));
+  }
+  function blind(t) {   // what the drawing needs at clock t
+    var u = story(t), pulse = function (a, d) { return Math.sin(clamp((u - a) / d, 0, 1) * PI); };
+    var work = ez((u - 3.1) / 0.35) * (1 - ez((u - 6.3) / 0.4));
+    var made = MADE.map(function (m) { return ez((u - m) / 0.48); });
+    var gone = GONE.map(function (g) { return ez((u - g) / FLY); });
+    var fade = 1 - ez((u - 11.55) / 0.55);
+    return { u: u, show: [pulse(0.15, 0.95), pulse(1.0, 0.95)], point: pulse(2.15, 1.25), blindPick: u >= 2.1 && u < 3.45,
+      sel: ez((u - 2.55) / 0.35) * fade, work: work, turn: ez((u - 3.05) / 0.45) * (1 - ez((u - 11.5) / 0.5)),
+      made: made, gone: gone, binned: ez((u - 8.85) / 1.35) * fade,
+      wave: pulse(7.75, 1.3), sad: ez((u - 7.65) / 0.5) * fade };
+  }
 
   // ---------- build: one agent stalls, the conductor relaunches it ----------
   var SP = 6.5;
@@ -86,7 +113,13 @@
       p.width(0.7); p.seg([0, 6.65, 0], [0, 7.3, 0]); p.circle([0, 7.55, 0], 0.26, 'xy', 8, true);
       p.width(1); p.strut([-1.3, 3.9, 0.1], [-1.2, 3.0, 1.7], 0.42); p.strut([1.3, 3.9, 0.1], [1.2, 3.0, 1.7], 0.42);
     }
-    E.part('claude', agent, { w: 0.9, anim: function (o, t, p) { o.position.y += Math.sin(t * 1.6 + p.i) * 0.1; } });
+    E.part('claude', agent, { w: 0.9, anim: function (o, t, p) {
+      if (SC.mode === 'blind') {
+        var q = blind(t);
+        o.rotation.y = lerp(-0.65, 0.58, q.turn) + (q.show[0] - q.show[1]) * 0.14 + Math.sin(t * 11) * 0.12 * q.work;
+        o.position.y += Math.sin(t * 1.6 + p.i) * 0.08 + Math.abs(Math.sin(t * 11)) * 0.22 * q.work;
+      } else o.position.y += Math.sin(t * 1.6 + p.i) * 0.1;
+    } });
     E.part('cond', agent, { w: 0.95, anim: function (o, t) { o.rotation.y += Math.sin(t * 0.8) * 0.3; } });
     E.part('podium', function (p) { // the conductor's desk: a round base and a slanted console
       p.cyl(0, 0, 0, 3.2, 1.0, 12, { bottom: true });
@@ -94,16 +127,55 @@
       p.width(0.5); [-1.4, -0.5, 0.4, 1.3].forEach(function (x) { p.seg([x, 3.82, 3.32], [x + 0.5, 3.82, 3.32]); });
     }, { w: 0.9 });
 
-    // ---------- blind: the two unread options on their stands, the result, the bin ----------
+    // ---------- blind: the two unread options on fixed stands, the produced stack of artefacts, the bin ----------
+    E.part('dstand', function (p) {
+      p.width(0.68);
+      [9.75, 13.45].forEach(function (x) {
+        p.seg([x - 1.5, 4.35, 0.05], [x + 1.5, 4.35, 0.05]);
+        p.seg([x - 0.85, 4.35, -0.05], [x - 1.35, 0, 0.35]);
+        p.seg([x + 0.85, 4.35, -0.05], [x + 1.35, 0, 0.35]);
+        p.seg([x, 4.35, -0.15], [x, 0, -0.95]);
+      });
+    }, { w: 0.85 });
     function sheet(ch) { return function (p) {
-      p.width(0.7); p.seg([-0.9, -1.95, -0.1], [-1.5, -5.2, 0.5]); p.seg([0.9, -1.95, -0.1], [1.5, -5.2, 0.5]); p.seg([0, -1.95, -0.2], [0, -5.2, -1.2]);
-      p.width(1); rect(p, 0, 0, 3.1, 3.9, 0, true); p.width(0.45); p.seg([-1, -1.45, 0.1], [1, -1.45, 0.1]); p.width(1.7); letter(p, ch, 0, -0.85, 0.1, 2.3);
+      p.width(1); rect(p, 0, 0, 2.85, 3.55, 0, true);
+      p.width(1.7); letter(p, ch, 0, -0.5, 0.1, 2.0);
+      // muted dashes where the stake should be: nothing readable is shown
+      p.width(0.45); p.seg([-0.92, -1.02, 0.1], [-0.22, -1.02, 0.1]); p.seg([0.1, -1.02, 0.1], [0.92, -1.02, 0.1]);
+      p.seg([-0.92, -1.38, 0.1], [0.52, -1.38, 0.1]);
     }; }
-    var pick = function (i) { return function (o, t) { var q = toss(t), on = q.k === i ? Math.sin(clamp(q.u * 3, 0, 1) * PI) : 0; o.scale.multiplyScalar(1 + on * 0.1); o.rotation.z = on * (i ? -0.06 : 0.06); }; };
+    var pick = function (i) { return function (o, t) { var q = blind(t), on = Math.max(q.show[i] * 0.78, i ? 0 : q.sel * 0.42); o.position.y += q.show[i] * 0.4; o.scale.multiplyScalar(1 + on * 0.1); o.rotation.z = q.show[i] * (i ? -0.07 : 0.07); }; };
     E.part('sha', sheet('A'), { w: 0.9, anim: pick(0) });
     E.part('shb', sheet('B'), { w: 0.9, anim: pick(1) });
-    E.part('dres', function (p) { p.box(0, -0.9, 0, 1.8, 1.8, 1.8, { bottom: true }); p.width(0.5); p.seg([-0.9, 0.92, 0], [0.9, 0.92, 0]); }, { w: 0.8, anim: function (o, t) { var u = toss(t).u; o.rotation.z = -u * 5; o.scale.multiplyScalar(u < 0.3 ? 0.001 : Math.min(1, (u - 0.3) * 8)); } });
-    E.part('dbin', function (p) { p.prism(p.ring(0, 0, 1.9, 1.9, 10), 0, 3, { every: 5 }); p.width(0.7); p.box(-2.9, 0, 1.2, 1.5, 1.5, 1.5, { bottom: true }); p.box(2.7, 0, 1.6, 1.3, 1.3, 1.3, { bottom: true }); }, { w: 0.85 });
+    E.part('dpad', function (p) { p.fc = [0.93, 0.94, 0.97]; p.box(0, 0, 0, 4.35, 0.35, 2.6, { bottom: true }); }, { w: 0.8 });
+    // what the agent produces from the choice: five artefact boxes stacked on the pallet, then tossed to the bin (top first)
+    [0, 1, 2, 3, 4].forEach(function (i) {
+      E.part('dres' + i, function (p) {
+        p.fc = (i === 1 || i === 4) ? [1, 0.92, 0.85] : [0.94, 0.96, 1];
+        p.box(0, 0, 0, 1.75, 1.55, 1.65, { bottom: true });
+        p.width(0.55); p.seg([-0.6, 1.1, 0.85], [0.55, 1.1, 0.85]); p.seg([-0.6, 0.72, 0.85], [0.25, 0.72, 0.85]);
+        if (i % 2 === 0) p.seg([-0.6, 0.38, 0.85], [0.42, 0.38, 0.85]);
+      }, { w: 0.82, anim: function (o, t) {
+        var q = blind(t), m = q.made[i], e = q.gone[i], s = Math.min(1, m * 2.5) * Math.min(1, (1 - e) * 6);
+        if (s < 0.02) { o.visible = false; return; }
+        o.rotation.z = (1 - m) * 0.35 - e * 4.6;
+        o.scale.multiplyScalar(s);
+      } });
+    });
+    E.part('dsel', function (p) { p.width(1.7); p.circle([0, 0.04, 0.15], 0.78, 'xy', 14, true); p.line([[-0.4, 0.02, 0.22], [-0.09, -0.3, 0.22], [0.44, 0.38, 0.22]]); }, { w: 1, anim: function (o, t) { var s = blind(t).sel; if (s < 0.02) { o.visible = false; return; } o.scale.multiplyScalar(s); } });   // the developer's tick on A (stays while the result is thrown away)
+    E.part('dbin', function (p) {
+      p.prism(p.ring(0, 0, 1.75, 1.75, 10), 0, 3.1, { every: 2 });
+      p.width(0.6); p.circle([0, 3.1, 0], 1.85, 'xz', 12, false);
+    }, { w: 0.88, anim: function (o, t) {
+      var q = blind(t), hit = 0;
+      q.gone.forEach(function (e) { if (e > 0.82 && e < 0.99) hit = Math.max(hit, Math.sin((e - 0.82) / 0.17 * PI)); });
+      o.scale.y *= 1 - hit * 0.07; o.scale.x *= 1 + hit * 0.05;
+    } });
+    E.part('dtrash', function (p) {
+      p.fc = [0.95, 0.96, 1];
+      p.at(-0.55, 0, 0.1, 0.3, 1, function () { p.box(0, 0, 0, 1.35, 1.1, 1.2); });
+      p.at(0.55, 0.15, -0.1, -0.35, 1, function () { p.fc = [1, 0.93, 0.86]; p.box(0, 0, 0, 1.3, 1.1, 1.2); });
+    }, { w: 0.78, anim: function (o, t) { var s = blind(t).binned; if (s < 0.02) { o.visible = false; return; } o.scale.multiplyScalar(s); } });
 
     // ---------- the decision board ----------
     // Local frame: x -19..19, y 1.2..21.7. Left third: the question as the AI asks it (dense text).
@@ -161,10 +233,10 @@
     var CL = countLayout((window.DECISION_DATA || {}).decisions), FILL = { design: [1, 0.9, 0.8], build: [0.89, 0.91, 0.98], run: [0.76, 0.8, 0.94], operational: [0.84, 0.86, 0.96], unclassified: [0.93, 0.93, 0.935] };
     var seg = function (p, c, g, z) { p.fc = FILL[g.nat] || [1, 1, 1]; rect(p, (c.x0 + c.x1) / 2, (g.y0 + g.y1) / 2, c.x1 - c.x0, g.y1 - g.y0, z, true); };
     E.part('cbar', function (p) { // ink: every cell of the mosaic but the two emphasized ones
-      p.width(0.9); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (!g.emph) seg(p, c, g, 0); }); });
+      p.wob = 0.05; p.width(0.9); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (!g.emph) seg(p, c, g, 0); }); });
     }, { w: 1 });
     E.part('cacc', function (p) { // accent outline: the largest cell of each column (simple questions: build; dossiers: design)
-      p.width(1.7); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (g.emph) seg(p, c, g, 0.05); }); });
+      p.wob = 0.05; p.width(1.7); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (g.emph) seg(p, c, g, 0.16); }); });
     }, { w: 1 });
     E.pool('arr', 2, function (p) { p.width(1.3); arrow(p, [[-2.4, 0, 0], [2.4, 0, 0]], 1); }, { w: 1 });
     E.pool('stamp', 2, function (p) { var pts = []; for (var i = 0; i < 12; i++) { var a = i / 12 * TAU; pts.push([Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0.2]); } p.width(1.2); p.line(pts, true); p.line([[-0.6, 0, 0.2], [-0.15, -0.5, 0.2], [0.65, 0.6, 0.2]]); }, { w: 1 });
@@ -217,11 +289,21 @@
     if (id === 'blind') {
       put('pad', 1.5, 0, 1.5);
       if (!SC.clip) put('ganchor', GX, 0, 2);
-      put('claude', 4.6, 0, 2, { r: 0.75, s: 1.22 });
-      put('sha', 9.6, 6.0, 2, { s: 1.15 }); put('shb', 13.6, 6.0, 2, { s: 1.15 });
-      put('dev', 19, 0, 2.2, { s: 1.22 });
-      if (!SC.reduced) st.dres = { pf: function (t) { var u = toss(t).u, e = ez((u - 0.3) / 0.65); return [lerp(20.2, 25.2, e), lerp(7, 2.6, e) + Math.sin(e * PI) * 4.5, 2]; } };
-      put('dbin', 25.2, 0, 2);
+      put('dev', 5.1, 0, 2.2, { s: 1.15 });
+      put('dstand', 0, 0, 1.85);
+      put('sha', 9.75, 6.22, 1.85, { s: 1.04 }); put('shb', 13.45, 6.22, 1.85, { s: 1.04 });
+      put('dsel', 10.78, 7.6, 2.05, { a: 1 });
+      put('claude', 17.2, 0, 2.0, { r: -0.65, s: 1.18 });
+      put('dpad', 21.12, 0, 2.15);
+      STACK.forEach(function (S, i) {
+        st['dres' + i] = { pf: function (t) {
+          var q = blind(t), m = q.made[i], e = q.gone[i];
+          var sx = lerp(FROM[0], S[0], m), sy = lerp(FROM[1], S[1], m) + Math.sin(m * PI) * 1.4, sz = lerp(FROM[2], S[2], m);
+          return [lerp(sx, BIN[0], e), lerp(sy, BIN[1], e) + Math.sin(e * PI) * 3.9, lerp(sz, BIN[2], e)];
+        } };
+      });
+      put('dbin', 25.7, 0, 2.0);
+      put('dtrash', 25.7, 2.55, 2.0);
     } else if (id === 'count') {
       put('cbar', CT[0], CT[1], CT[2]); put('cacc', CT[0], CT[1], CT[2], { a: 1 });
     } else if (id === 'arch') {
@@ -260,5 +342,5 @@
     return { parts: st, cam: CAMS[id] };
   }
 
-  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, toss: toss, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
+  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
 })();

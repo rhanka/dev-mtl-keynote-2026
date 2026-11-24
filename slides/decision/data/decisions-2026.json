@@ -254,5 +254,390 @@
       "heuristicUnclassifiedInSample": 4
     },
     "scopeContradiction": "not measured"
+  },
+  "last3Months": {
+    "from": "2026-09-01",
+    "to": "2026-11-24",
+    "decisions": 3737,
+    "workedDays": 84,
+    "perWorkedDay": 44.5
+  },
+  "timeEstimate": {
+    "model": {
+      "wordsPerMinute": 200,
+      "secondsPerDiagramItem": 4,
+      "overheadSimpleSec": 15,
+      "overheadDossierSec": 60
+    },
+    "minutesByKindNature": {
+      "simple": {
+        "design": 1347,
+        "build": 1804,
+        "run": 1594,
+        "unclassified": 741
+      },
+      "dossier": {
+        "design": 2056,
+        "build": 269,
+        "run": 338,
+        "unclassified": 84
+      }
+    },
+    "countsByKindNature": {
+      "simple": {
+        "design": 1049,
+        "build": 1374,
+        "run": 1180,
+        "unclassified": 590
+      },
+      "dossier": {
+        "design": 645,
+        "build": 88,
+        "run": 106,
+        "unclassified": 28
+      }
+    },
+    "totalHours": 137.2,
+    "hoursByKind": {
+      "simple": 91.4,
+      "dossier": 45.8
+    },
+    "dossierShareOfTime": 0.334,
+    "dossierShareOfDecisions": 0.171,
+    "secondsPerDecision": {
+      "simple": {
+        "median": 68,
+        "mean": 79
+      },
+      "dossier": {
+        "median": 145,
+        "mean": 190
+      }
+    },
+    "componentsMinutes": {
+      "reading": 6126,
+      "diagrams": 192,
+      "overhead": 1915
+    },
+    "minutesPerWorkedDay": {
+      "year": 30.5,
+      "last3Months": 72.6
+    },
+    "low": {
+      "model": {
+        "wordsPerMinute": 250,
+        "secondsPerDiagramItem": 3,
+        "overheadSimpleSec": 10,
+        "overheadDossierSec": 30
+      },
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1043,
+          "build": 1397,
+          "run": 1236,
+          "unclassified": 573
+        },
+        "dossier": {
+          "design": 1443,
+          "build": 188,
+          "run": 237,
+          "unclassified": 59
+        }
+      },
+      "totalHours": 102.9
+    },
+    "high": {
+      "model": {
+        "wordsPerMinute": 150,
+        "secondsPerDiagramItem": 5,
+        "overheadSimpleSec": 30,
+        "overheadDossierSec": 120
+      },
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1971,
+          "build": 2634,
+          "run": 2322,
+          "unclassified": 1086
+        },
+        "dossier": {
+          "design": 3158,
+          "build": 416,
+          "run": 519,
+          "unclassified": 131
+        }
+      },
+      "totalHours": 203.9
+    },
+    "coverage": {
+      "decisions": 5060,
+      "withMeasuredText": 5060,
+      "totalWords": 1225107,
+      "medianWords": {
+        "simple": 175,
+        "dossier": 245
+      },
+      "decisionsWithDiagramItems": 348,
+      "dossiers": 81,
+      "diagramsParsed": 157,
+      "diagramItemsParsed": 2112,
+      "diagramsImputed": 57,
+      "meanItemsPerParsedDiagram": 13.5,
+      "annexWordsNotCounted": 361189
+    },
+    "latencyCheck": {
+      "nativeDialogs": 2029,
+      "medianWallSeconds": 612,
+      "medianModelSeconds": 90,
+      "shareAnsweredNoFasterThanModel": 0.78
+    },
+    "method": {
+      "en": "Estimated attention time per decision = words to read / 200 words per minute + 4 s per diagram item (nodes + edges) + a fixed decision overhead (15 s for a simple question, 60 s for a dossier question). Words: for a native dialog, the question, option labels and descriptions plus the agent text shown just before it; for a plain-text request, the whole agent message; for a logged decision, its title, context, options and rationale; for a dossier, the main text of its latest revision shared equally between its questions. Diagram items are parsed from the diagram sources of 157 dossier diagrams; 57 diagrams of an older dossier format are imputed at the measured mean of 13.5 items. 'unclassified' groups decisions with no clear nature and operational ones that are neither build nor run. Low and high use 250 / 150 words per minute, 3 / 5 s per item and 10-30 / 30-120 s overhead.",
+      "fr": "Temps d'attention estimé par décision = mots à lire / 200 mots par minute + 4 s par élément de schéma (nœuds + liens) + un coût fixe de décision (15 s pour une question simple, 60 s pour une question de dossier). Mots : pour un dialogue natif, la question, les libellés et descriptions d'options et le texte de l'agent affiché juste avant ; pour une demande en texte libre, tout le message de l'agent ; pour une décision journalisée, son titre, son contexte, ses options et sa justification ; pour un dossier, le texte principal de sa dernière révision réparti également entre ses questions. Les éléments de schéma sont analysés depuis les sources de 157 schémas de dossiers ; 57 schémas d'un format de dossier plus ancien sont imputés à la moyenne mesurée de 13,5 éléments. « unclassified » regroupe les décisions sans nature nette et les opérationnelles ni build ni run. Bas et haut utilisent 250 / 150 mots par minute, 3 / 5 s par élément et 10-30 / 30-120 s de coût fixe."
+    },
+    "caveats": {
+      "en": [
+        "An estimate from sizes, not a measurement: no time is logged per decision.",
+        "Floor for dossiers: only the latest revision is counted (some were re-read over many revisions), and annexes and evidence (361189 words) are left out.",
+        "Time to write a free-text answer and thinking time beyond the fixed overhead are not counted.",
+        "Measured wall time between a native dialog and its answer has a median of about 10 minutes against about 90 seconds in the model: the gap is waiting and context switching, not reading; 78% of dialogs were answered no faster than the model's reading time."
+      ],
+      "fr": [
+        "Estimation à partir des tailles, pas une mesure : aucun temps n'est journalisé par décision.",
+        "Plancher pour les dossiers : seule la dernière révision est comptée (certains ont été relus sur de nombreuses révisions), et les annexes et preuves (361189 mots) sont exclues.",
+        "Le temps de rédaction d'une réponse libre et la réflexion au-delà du coût fixe ne sont pas comptés.",
+        "Le délai mesuré entre un dialogue natif et sa réponse a une médiane d'environ 10 minutes, contre environ 90 secondes dans le modèle : l'écart est de l'attente et du changement de contexte, pas de la lecture ; 78 % des dialogues ont reçu une réponse pas plus vite que le temps de lecture du modèle."
+      ]
+    }
+  },
+  "countsByKindNatureNoUnclassified": {
+    "simple": {
+      "design": 1158,
+      "build": 1633,
+      "run": 1402
+    },
+    "dossier": {
+      "design": 645,
+      "build": 101,
+      "run": 121
+    }
+  },
+  "timeEstimateV2": {
+    "model": {
+      "wordsPerMinuteSimple": 200,
+      "wordsPerMinuteDossier": 150,
+      "revisionFactor": 1.35,
+      "annexReadShare": 0.15,
+      "annexCapWords": 1000,
+      "secondsPerDiagram": 25,
+      "secondsPerDiagramItem": 6,
+      "overheadSimpleSec": 15,
+      "overheadDossierSec": 90,
+      "overheadDossierQuestionSec": 60
+    },
+    "minutesByKindNature": {
+      "simple": {
+        "design": 1484,
+        "build": 2129,
+        "run": 1873
+      },
+      "dossier": {
+        "design": 3812,
+        "build": 569,
+        "run": 708
+      }
+    },
+    "countsByKindNature": {
+      "simple": {
+        "design": 1158,
+        "build": 1633,
+        "run": 1402
+      },
+      "dossier": {
+        "design": 645,
+        "build": 101,
+        "run": 121
+      }
+    },
+    "totalHours": 176.3,
+    "hoursByKind": {
+      "simple": 91.4,
+      "dossier": 84.8
+    },
+    "dossierShareOfTime": 0.481,
+    "dossierShareOfDecisions": 0.171,
+    "secondsPerDecision": {
+      "simple": {
+        "median": 68,
+        "mean": 79
+      },
+      "dossier": {
+        "median": 324,
+        "mean": 352
+      }
+    },
+    "minutesPerDecision": {
+      "simple": {
+        "median": 1.13,
+        "mean": 1.31
+      },
+      "dossier": {
+        "median": 5.4,
+        "mean": 5.87
+      }
+    },
+    "minutesPerDossier": {
+      "all367": {
+        "dossiers": 367,
+        "median": 5.4,
+        "mean": 13.9
+      },
+      "multiQuestionFiles": {
+        "dossiers": 81,
+        "questions": 581,
+        "median": 39.4,
+        "mean": 43.7
+      },
+      "loggedDecisions": {
+        "dossiers": 286,
+        "questions": 286,
+        "mean": 5.4
+      }
+    },
+    "componentsMinutes": {
+      "reading": 7476,
+      "annexes": 137,
+      "diagrams": 496,
+      "overhead": 2466
+    },
+    "minutesPerWorkedDay": {
+      "year": 39.2,
+      "last3Months": 94.3
+    },
+    "low": {
+      "model": {
+        "wordsPerMinuteSimple": 240,
+        "wordsPerMinuteDossier": 180,
+        "revisionFactor": 1.15,
+        "annexReadShare": 0.05,
+        "annexCapWords": 400,
+        "secondsPerDiagram": 15,
+        "secondsPerDiagramItem": 4,
+        "overheadSimpleSec": 10,
+        "overheadDossierSec": 45,
+        "overheadDossierQuestionSec": 35
+      },
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1188,
+          "build": 1706,
+          "run": 1502
+        },
+        "dossier": {
+          "design": 2475,
+          "build": 369,
+          "run": 460
+        }
+      },
+      "hoursByKind": {
+        "simple": 73.3,
+        "dossier": 55.1
+      },
+      "totalHours": 128.3
+    },
+    "high": {
+      "model": {
+        "wordsPerMinuteSimple": 160,
+        "wordsPerMinuteDossier": 125,
+        "revisionFactor": 1.6,
+        "annexReadShare": 0.25,
+        "annexCapWords": 2000,
+        "secondsPerDiagram": 40,
+        "secondsPerDiagramItem": 8,
+        "overheadSimpleSec": 25,
+        "overheadDossierSec": 150,
+        "overheadDossierQuestionSec": 90
+      },
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1976,
+          "build": 2831,
+          "run": 2487
+        },
+        "dossier": {
+          "design": 5632,
+          "build": 842,
+          "run": 1046
+        }
+      },
+      "hoursByKind": {
+        "simple": 121.6,
+        "dossier": 125.3
+      },
+      "totalHours": 246.9
+    },
+    "coverage": {
+      "decisions": 5060,
+      "dossiersTotal": 367,
+      "multiQuestionDossierFiles": 81,
+      "loggedDossierDecisions": 286,
+      "diagramsTotal": 214,
+      "diagramsMermaidParsed": 111,
+      "diagramItemsMermaidParsed": 2108,
+      "diagramsImputed": 103,
+      "meanItemsPerParsedDiagram": 19,
+      "diagramItemsTotalCorrected": 4064,
+      "annexWordsTotal": 361189,
+      "annexWordsReadBase": 20625
+    },
+    "excludedUnclassifiedAlternative": {
+      "decisions": 4442,
+      "excluded": 618,
+      "countsByKindNature": {
+        "simple": {
+          "design": 1049,
+          "build": 1374,
+          "run": 1180
+        },
+        "dossier": {
+          "design": 645,
+          "build": 88,
+          "run": 106
+        }
+      },
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1347,
+          "build": 1804,
+          "run": 1594
+        },
+        "dossier": {
+          "design": 3812,
+          "build": 497,
+          "run": 624
+        }
+      },
+      "hoursByKind": {
+        "simple": 79.1,
+        "dossier": 82.2
+      },
+      "totalHours": 161.3
+    },
+    "method": {
+      "en": "Dossier-first attention model (V2). Simple questions keep 200 words/min + 15 s decision overhead (median 68 s, mean 79 s). Decision dossiers (367 distinct units: 81 multi-question dossier files carrying 581 questions + 286 single-question logged decisions) are evaluated as whole documents first, then allocated across their questions for the mosaic: dossier time = main words × 1.35 revision factor / 150 words/min + min(15% of annex words, 1000 words) / 150 words/min + diagrams × 25 s orientation + diagram items × 6 s + 90 s dossier framing + 60 s per question. The 46 non-Mermaid scene diagrams previously scored at 0 items and the 57 older-format diagrams are imputed at the true parsed Mermaid mean of 19.0 items/diagram (2108 items across 111 parsed diagrams, yielding 4064 items across 214 diagrams). Unclassified items (395 nature ties in simple questions + 223 build/run ties inside operational = 618) are reallocated proportionally in two hierarchical stages within each kind: simple nature ties follow observed design vs operational shares, then operational ties in simple and dossier follow observed build vs run shares, preserving all 5060 decisions (recommended over excluding the 618 items, which would drop 4442 decisions to 161.3 h). Low and high bounds use 240 / 160 wpm (simple), 180 / 125 wpm (dossier), 1.15 / 1.60 revision factor, 5% cap 400 / 25% cap 2000 annex words, 15 s + 4 s / 40 s + 8 s per diagram, and 45 + 35 s / 150 + 90 s dossier + question overhead.",
+      "fr": "Modèle d'attention raisonné par dossier (V2). Les questions simples conservent 200 mots/min + 15 s de décision (médiane 68 s, moyenne 79 s). Les dossiers de décision (367 unités distinctes : 81 fichiers de dossiers multi-questions portant 581 questions + 286 décisions unitaires journalisées) sont évalués à l'échelle du dossier complet avant répartition entre leurs questions pour la mosaïque : temps d'un dossier = mots du corps × facteur de révision 1,35 / 150 mots/min + min(15 % des mots d'annexes, 1000 mots) / 150 mots/min + schémas × 25 s d'orientation + éléments de schéma × 6 s + 90 s de cadrage par dossier + 60 s par question. Les 46 schémas de scène non-Mermaid précédemment comptés à 0 élément et les 57 schémas d'ancien format sont imputés à la vraie moyenne des 111 schémas Mermaid analysés, soit 19,0 éléments par schéma (2108 éléments sur 111 schémas, soit 4064 éléments sur 214 schémas). Les décisions non classées (395 égalités de nature en questions simples + 223 égalités build/run dans l'opérationnel = 618) sont réaffectées proportionnellement en deux étapes hiérarchiques dans chaque colonne : répartition design / opérationnel observée pour les 395 questions simples sans nature, puis répartition build / run observée au sein de l'opérationnel pour chaque forme, ce qui conserve les 5060 décisions (recommandé de préférence à l'exclusion des 618 items, qui ramènerait l'affichage à 4442 décisions et 161,3 h). Les bornes basse et haute utilisent 240 / 160 mots/min (simple), 180 / 125 mots/min (dossier), un facteur de révision 1,15 / 1,60, 5 % plafonné à 400 / 25 % plafonné à 2000 mots d'annexes, 15 s + 4 s / 40 s + 8 s par schéma, et 45 + 35 s / 150 + 90 s de cadrage et d'arbitrage."
+    },
+    "caveats": {
+      "en": [
+        "Still a parametric model from text and diagram sizes, not instrumented reading telemetry.",
+        "The 867 dossier questions mix two populations: 581 questions across 81 multi-question dossier series (median 39.4 min, mean 43.7 min across revisions, or about 6.0 min per question) and 286 single-question logged decisions (mean 5.4 min each), giving 5.87 min per dossier question overall and 13.9 min per distinct dossier unit (median 5.4 min).",
+        "Two-stage proportional reallocation preserves column totals (4193 + 867 = 5060) and prevents operational ties from leaking into design, but projects build/run onto the subset of operational requests that are administrative or methodological."
+      ],
+      "fr": [
+        "Reste un modèle paramétrique fondé sur les tailles de texte et de schémas, et non une télémétrie de lecture.",
+        "Les 867 questions de dossier mêlent deux sous-populations : 581 questions issues de 81 séries de fichiers multi-questions (médiane 39,4 min, moyenne 43,7 min sur leurs révisions, soit environ 6,0 min par question) et 286 décisions unitaires journalisées (moyenne 5,4 min chacune), soit 5,87 min en moyenne par question de dossier et 13,9 min par unité de dossier distincte (médiane 5,4 min).",
+        "La réaffectation proportionnelle à deux niveaux préserve les totaux par colonne (4193 + 867 = 5060) et évite de verser des égalités opérationnelles en design, mais projette build/run sur la part des demandes opérationnelles relevant de la méthode ou de l'administratif."
+      ]
+    }
   }
 }
