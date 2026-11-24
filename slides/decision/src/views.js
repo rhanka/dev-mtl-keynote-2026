@@ -16,17 +16,19 @@
   var ox = SC.optX + 0.9, sx = SC.split + 0.5, QC = SC.Q.cards;
   // "My decisions in 2026": every label is placed from the same layout as the drawing (scene.js, countLayout)
   var DEC = (window.DECISION_DATA || {}).decisions || {}, CL = window.DecisionScene.countLayout(DEC), CNT = [];
-  CNT.push({ html: 'big', cls: 'block big fix', part: 'cbar', at: [-23.3, 6.7, 0], d: [0, 0], ax: 0, ay: 0, w: 560, lead: false, kw: 'count' });
-  CL.bars.forEach(function (b) {
-    CNT.push({ html: 'mon', month: b.month, cls: 'tag fix', part: 'cbar', at: [b.x, CL.base - 0.62, 0], d: [0, 0], lead: false });
-    CNT.push({ html: 'num', n: b.n, cls: 'val fix', part: 'cbar', at: [b.x, CL.base + b.hs + (b.hd > 0 ? Math.max(b.hd, 0.16) : 0) + 0.52, 0], d: [0, 0], lead: false });
+  CNT.push({ html: 'big', cls: 'block big fix', part: 'cbar', at: [-23.3, 6.7, 0], d: [0, 0], ax: 0, ay: 0, w: 600, lead: false, kw: 'count' });
+  CNT.push({ html: 'ops', cls: 'block ops fix', part: 'cbar', at: [-23.3, -5.3, 0], d: [0, 0], ax: 0, ay: 0, w: 520, lead: false });
+  CL.cols.forEach(function (c, i) {
+    var narrow = c.x1 - c.x0 < 8;
+    CNT.push({ html: 'split', k: 'n.' + c.kind, n: c.n, right: i > 0, cls: 'split fix', part: 'cbar', at: [i ? c.x1 : c.x0, CL.top + 1.05, 0], d: [0, 0], ax: i ? 1 : 0, lead: false });
+    c.segs.forEach(function (g) {
+      var h = g.y1 - g.y0;
+      // a cell too thin for its number: the label goes outside, under the column
+      if (h < 0.75) { CNT.push({ html: 'seg', k: 'n.' + g.nat, n: g.n, pct: g.pct, cls: 'seg small out fix', part: 'cbar', at: [c.x1, CL.base - 0.62, 0.1], d: [0, 0], ax: 1, lead: false }); return; }
+      CNT.push({ html: 'seg', k: 'n.' + g.nat, n: g.n, pct: g.pct, cls: 'seg fix' + (narrow ? (h < 3.2 ? ' small tight' : ' narrow') : h < 1.7 ? ' small' : ''), part: 'cbar', at: [(c.x0 + c.x1) / 2, (g.y0 + g.y1) / 2, 0.1], d: [0, 0], lead: false });
+    });
   });
-  CL.strips.forEach(function (s) {
-    CNT.push({ html: 'split', k: s.ka, n: s.a, cls: 'split fix', part: 'cbar', at: [s.x0, s.y + 1.3, 0], d: [0, 0], ax: 0, lead: false });
-    CNT.push({ html: 'split', k: s.kb, n: s.b, right: true, cls: 'split fix' + (s.acc ? ' accent' : ''), part: 'cbar', at: [s.x1, s.y + 1.3, 0], d: [0, 0], ax: 1, lead: false });
-  });
-  if (+(DEC.totals || {}).unclassified > 0) CNT.push({ html: 'unclass', cls: 'tag fix', part: 'cbar', at: [23.3, -11.05, 0], d: [0, 0], ax: 1, lead: false });
-  if (!DEC.placeholder) CNT.push({ html: 'note', cls: 'note fix', part: 'cbar', at: [-23.3, -12.35, 0], d: [0, 0], ax: 0, lead: false, kw: 'count' });
+  if (!DEC.placeholder) CNT.push({ html: 'note', cls: 'note fix', part: 'cbar', at: [-23.3, -11.6, 0], d: [0, 0], ax: 0, lead: false, kw: 'count' });
   if (DEC.placeholder) CNT.push({ k: 'n.placeholder', cls: 'kw accent fix', part: 'cbar', at: [8.5, 7.1, 0], d: [0, 0], lead: false, kw: 'count' });
   var VIEWS = {
     blind: {

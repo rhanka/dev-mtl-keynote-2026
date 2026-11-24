@@ -43,3 +43,25 @@ Record timestamps are used, not file mtimes (mtime only as fallback for dossier 
 ## Extra fields beyond the requested schema
 
 `totals.answerUnknown`, `byMonth[].unclassified`, `highlights`, `reliability`.
+
+## Build vs run inside operational (added 2026-11-24)
+
+The 2 971 operational decisions are split by a second weighted keyword heuristic; nothing else changed.
+
+- `build` — making the software: commit, branch, pull request, merge, CI, tests, package release or publication, work trees, agent routing and reviews for development work, scope of a lot.
+- `run` — operating it: deployment to an environment, production, infrastructure, DNS, access, permissions and credentials, costs, monitoring, incidents, backups, scheduled services, workstation set-up.
+- `unclassified` — equal scores.
+
+Blind sample of 44 operational decisions: 31 scored (labeller gave build or run and the heuristic classified), 27 agree (87%). The labeller found 12 of 44 to be neither build nor run (administration, method, content); the heuristic left 4 of 44 unclassified, so both build and run are somewhat overstated. Whether a request contradicts an already granted scope: not measured.
+
+New fields: `kindNature`, `operationalSplit`.
+
+## Recommendation followed, per unique decision (added 2026-11-24)
+
+The first figure (`recommendedFollowedSharePerDialog`, 0.59) counted every answered dialog question separately: a free-text reply such as a rephrase request counted as "not followed", and a re-asked question was not tied to its final answer.
+
+`recommendedFollowedShareUnique` chains re-asked dialogs of a session into one decision (similar question or options; or the first attempt was closed, questioned or answered in free text and the next dialog comes within two hours on the same subject; different pull-request or version numbers are never chained). The outcome is the last recorded answer. Free-text answers are sorted by pattern into: rephrase or clarification request (not an outcome), agreement with the recommendation, option named in words, deferral, rejection, real alternative.
+
+Share = followed / unique decisions that had a recommended option and a recorded outcome. Decisions left without a recorded outcome (dialog closed, skipped, last word a clarification request) are outside the denominator; `shareFollowedIncludingUnresolved` puts them back.
+
+Blind check: 36 chains (12 multi-ask, 16 free-text, 8 option), 35 scored, 28 agree on chaining and outcome (80%); 9 of 12 multi-ask chains were correctly chained, after which the chaining rules were tightened. Free-text answers that endorse the recommendation with a nuance are mostly counted as alternatives, so the figure is a floor.

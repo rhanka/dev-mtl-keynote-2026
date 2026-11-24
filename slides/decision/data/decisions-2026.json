@@ -105,6 +105,18 @@
       "unclassified": 114
     }
   ],
+  "kindNature": {
+    "simple": {
+      "operational": 2749,
+      "design": 1049,
+      "unclassified": 395
+    },
+    "dossier": {
+      "operational": 222,
+      "design": 645,
+      "unclassified": 0
+    }
+  },
   "projects": 59,
   "hosts": {
     "claude": 3963,
@@ -129,7 +141,38 @@
       "withRecommendedOption": 1945,
       "recommendedFollowedShare": 0.588,
       "freeTextAnswerShare": 0.341,
-      "medianAnswerMinutes": 10.4
+      "medianAnswerMinutes": 10.4,
+      "recommendedFollowedSharePerDialog": 0.588,
+      "recommendedFollowedShareUnique": 0.669,
+      "recommendedUnique": {
+        "uniqueDecisions": 3052,
+        "withRecommendation": 1991,
+        "resolvedWithRecommendation": 1758,
+        "followed": 1176,
+        "otherOption": 183,
+        "freeTextAlternative": 369,
+        "rejectionOrDeferral": 22,
+        "noPreference": 8,
+        "unresolved": 233,
+        "shareFollowedIncludingUnresolved": 0.591,
+        "decisionsWithRephraseRequest": 195,
+        "rephraseShare": 0.064,
+        "reaskedChains": 138,
+        "reaskedWithRecommendationThenFollowed": 57,
+        "reaskedWithRecommendation": 103,
+        "blindCheck": {
+          "sample": 36,
+          "scored": 35,
+          "agree": 28,
+          "agreementRate": 0.8,
+          "multiAskChainsCorrect": "9 of 12",
+          "note": "measured before the last tightening of the chaining rules"
+        }
+      },
+      "recommendedMethod": {
+        "en": "Unique-decision figure: dialogs re-asked in the same session (similar question or options, or first attempt closed, rephrase requested or answered in free text) are chained into one decision whose outcome is the last recorded answer. Free-text answers are sorted into rephrase or clarification request (not an outcome), agreement with the recommendation, option named in words, deferral, rejection, or a real alternative. Share = followed / unique decisions that had a recommended option and a recorded outcome. Free-text answers that endorse the recommendation with a nuance are mostly counted as alternatives, so the figure is a floor.",
+        "fr": "Chiffre par décision unique : les dialogues reposés dans la même session (question ou options proches, ou première tentative fermée, reformulation demandée ou réponse en texte libre) sont chaînés en une seule décision, dont l'issue est la dernière réponse enregistrée. Les réponses en texte libre sont triées en demande de reformulation ou de clarification (pas une issue), accord avec la recommandation, option nommée en toutes lettres, report, refus, ou vraie alternative. Part = suivies / décisions uniques ayant une option recommandée et une issue enregistrée. Les réponses libres qui approuvent la recommandation avec une nuance sont le plus souvent comptées comme alternatives : le chiffre est un plancher."
+      }
     }
   },
   "reliability": {
@@ -160,7 +203,8 @@
       "Counts are decisions requested; 'answered' means an option or an explicit reply was recorded. For 441 dossier questions the answer is not recorded in the files read (answerUnknown).",
       "Decisions recorded in decision logs are written by agents on the owner's behalf; authorship of each outcome is not independently verifiable.",
       "Residual double counting between a dossier question, its native dialog and its log entry is possible (114 cross-source matches were merged).",
-      "Not covered: permission prompts, hosted artifacts, late-format sessions of one host (157 sessions), plain text of three other agent CLIs (no native question call found there), and decisions the owner took unprompted."
+      "Not covered: permission prompts, hosted artifacts, late-format sessions of one host (157 sessions), plain text of three other agent CLIs (no native question call found there), and decisions the owner took unprompted.",
+      "Build vs run inside operational is a second keyword heuristic: 87% agreement on the 31 scored items of a blind sample of 44; the labeller found 12 of 44 to be neither (administration, method, content), while the heuristic leaves only 7.5% unclassified, so build and run are both somewhat overstated. Whether a request contradicts an already granted scope was not measured."
     ],
     "fr": [
       "Janvier n'a pas de source : les transcriptions conservées commencent en février (un hôte) et en mai-juin (l'autre) ; les premiers mois sont sous-comptés.",
@@ -169,7 +213,46 @@
       "Les nombres sont des décisions demandées ; « répondue » signifie qu'une option ou une réponse explicite est enregistrée. Pour 441 questions de dossier, la réponse n'est pas enregistrée dans les fichiers lus (answerUnknown).",
       "Les décisions des journaux sont écrites par des agents au nom du propriétaire ; l'auteur de chaque issue n'est pas vérifiable indépendamment.",
       "Un double comptage résiduel reste possible entre une question de dossier, son dialogue natif et son entrée de journal (114 rapprochements entre sources ont été fusionnés).",
-      "Non couvert : demandes de permission, artefacts hébergés, sessions au format récent d'un hôte (157 sessions), texte libre de trois autres CLI d'agents (aucun appel de question native trouvé), et décisions prises spontanément par le propriétaire."
+      "Non couvert : demandes de permission, artefacts hébergés, sessions au format récent d'un hôte (157 sessions), texte libre de trois autres CLI d'agents (aucun appel de question native trouvé), et décisions prises spontanément par le propriétaire.",
+      "La séparation build / run dans l'opérationnel est une seconde heuristique de mots-clés : 87 % d'accord sur les 31 items notés d'un échantillon aveugle de 44 ; l'étiqueteur en a jugé 12 sur 44 ni build ni run (administratif, méthode, contenu), alors que l'heuristique n'en laisse que 7,5 % non classés : build et run sont donc tous deux un peu surestimés. La contradiction avec un périmètre déjà accordé n'a pas été mesurée."
     ]
+  },
+  "operationalSplit": {
+    "build": 1462,
+    "run": 1286,
+    "unclassified": 223,
+    "byKind": {
+      "simple": {
+        "build": 1374,
+        "run": 1180,
+        "unclassified": 195
+      },
+      "dossier": {
+        "build": 88,
+        "run": 106,
+        "unclassified": 28
+      }
+    },
+    "definitions": {
+      "en": {
+        "build": "making the software: commit, branch, pull request, merge, CI, tests, package release or publication, work trees, agent routing and reviews for development work, scope of a lot",
+        "run": "operating it: deployment to an environment, production, infrastructure, DNS, access, permissions and credentials, costs, monitoring, incidents, backups, scheduled services, workstation set-up",
+        "unclassified": "equal keyword scores"
+      },
+      "fr": {
+        "build": "fabriquer le logiciel : commit, branche, pull request, fusion, CI, tests, publication de paquet, worktrees, routage des agents et revues pour le développement, périmètre d'un lot",
+        "run": "l'exploiter : déploiement vers un environnement, production, infrastructure, DNS, accès, permissions et identifiants, coûts, supervision, incidents, sauvegardes, services planifiés, poste de travail",
+        "unclassified": "scores de mots-clés à égalité"
+      }
+    },
+    "reliability": {
+      "blindSample": 44,
+      "scored": 31,
+      "agree": 27,
+      "agreementRate": 0.87,
+      "labellerNeitherBuildNorRun": 12,
+      "heuristicUnclassifiedInSample": 4
+    },
+    "scopeContradiction": "not measured"
   }
 }

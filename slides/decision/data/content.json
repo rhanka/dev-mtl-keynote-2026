@@ -64,8 +64,8 @@
       "fr": "La décision cachée : une décision produit, et ma réponse"
     },
     "count": {
-      "en": "My decisions in 2026, counted",
-      "fr": "Mes décisions en 2026, comptées"
+      "en": "My decisions in 2026: design, build, run × simple question, dossier",
+      "fr": "Mes décisions en 2026 : design, build, run × question simple, dossier"
     },
     "arch": {
       "en": "Decide: the proposed architecture (zoom)",
@@ -446,8 +446,8 @@
       "fr": "Mes décisions en 2026"
     },
     "s.count": {
-      "en": "Every question from an agent is a decision to make.",
-      "fr": "Chaque question d’un agent est une décision à prendre."
+      "en": "Simple questions: mostly build and run. Dossiers: mostly design.",
+      "fr": "Questions simples : surtout du build et du run. Dossiers : surtout du design."
     },
     "st.counted": {
       "en": "Counted in my sessions",
@@ -466,8 +466,8 @@
       "fr": "janvier → novembre 2026"
     },
     "n.perday": {
-      "en": "per working day",
-      "fr": "par jour travaillé"
+      "en": "per working day, 2026 average",
+      "fr": "par jour travaillé, moyenne 2026"
     },
     "n.simple": {
       "en": "Simple questions",
@@ -481,45 +481,45 @@
       "en": "Design",
       "fr": "Design"
     },
-    "n.oper": {
-      "en": "Operational",
-      "fr": "Opérationnel"
-    },
-    "n.unclass": {
-      "en": "not classified",
-      "fr": "non classées"
-    },
-    "n.kind": {
-      "en": "By form",
-      "fr": "Par forme"
-    },
-    "n.nature": {
-      "en": "By nature",
-      "fr": "Par nature"
-    },
-    "n.month": {
-      "en": "Per month",
-      "fr": "Par mois"
-    },
     "n.placeholder": {
       "en": "Placeholder figures: the count is not in yet",
       "fr": "Chiffres provisoires : le comptage n’est pas encore arrivé"
-    },
-    "n.months": {
-      "en": "J F M A M J J A S O N D",
-      "fr": "J F M A M J J A S O N D"
     },
     "p.count": {
       "en": "How it was counted",
       "fr": "Comment c’est compté"
     },
-    "n.recent": {
-      "en": "since {from}: one every {min} min of work",
-      "fr": "depuis {from} : une toutes les {min} min de travail"
-    },
     "n.note": {
-      "en": "Local count, by heuristics: no source for January; part of the rise is better measurement since August.",
-      "fr": "Comptage local, par heuristiques : pas de source en janvier ; une partie de la hausse vient d’une meilleure mesure depuis août."
+      "en": "Local count, by keyword heuristics (81% to 87% agreement with hand labels on samples); no source for January.",
+      "fr": "Comptage local, par heuristiques de mots-clés (81 à 87 % d’accord avec un étiquetage manuel sur échantillons) ; pas de source en janvier."
+    },
+    "n.operational": {
+      "en": "Operational",
+      "fr": "Opérationnel"
+    },
+    "n.unclassified": {
+      "en": "not classified",
+      "fr": "non classé"
+    },
+    "n.ops": {
+      "en": "On operations, the AIs ask more questions.",
+      "fr": "En opérationnel, les IA posent davantage de questions."
+    },
+    "n.ops.s": {
+      "en": "Sometimes against the harness: merging, going to production, although the scopes are well defined. My observation, not measured.",
+      "fr": "Parfois en contradiction avec le harnais : merge, mise en production, malgré des périmètres bien définis. Mon constat, non mesuré."
+    },
+    "n.build": {
+      "en": "Build",
+      "fr": "Build"
+    },
+    "n.run": {
+      "en": "Run",
+      "fr": "Run"
+    },
+    "n.recent": {
+      "en": "per working day since {from}",
+      "fr": "par jour travaillé depuis {from}"
     }
   },
   "views": {
@@ -549,8 +549,8 @@
       "sources": [
         "count"
       ],
-      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions: simple questions (a few options, answered in the flow) and decision dossiers (a document to read before deciding); design decisions (product or technical direction) and operational ones. One bar per month, the dossiers in orange on top. A working day is a day on which he wrote at least one message. The method and its limits are in the panel \"How it was counted\".",
-      "fr": "Les décisions que les agents de l'orateur lui ont demandées en 2026, comptées dans ses propres sessions d'agents : des questions simples (quelques options, répondues dans le fil) et des dossiers de décision (un document à lire avant de décider) ; des décisions de design (orientation produit ou technique) et des décisions opérationnelles. Une barre par mois, les dossiers en orange au-dessus. Un jour travaillé est un jour où il a écrit au moins un message. La méthode et ses limites sont dans la fiche « Comment c'est compté »."
+      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions, on two axes. Width: the form, simple questions (a few options, answered in the flow) or decision dossiers (a document to read before deciding). Height, inside each column: the nature, design (product or technical direction), build (making the software), run (operating it), or not classified. One colour per nature, the same in both columns; the orange outline marks the largest cell of each column: build for the simple questions, design for the dossiers. On operations the AIs ask more questions; the speaker observes, without having measured it, that they are sometimes in contradiction with the harness (whether to merge, whether to go to production) although the scopes were well defined. A working day is a day on which he wrote at least one message. The full table, the method and its limits are in the panel \"How it was counted\".",
+      "fr": "Les décisions que les agents de l'orateur lui ont demandées en 2026, comptées dans ses propres sessions d'agents, sur deux axes. En largeur : la forme, questions simples (quelques options, répondues dans le fil) ou dossiers de décision (un document à lire avant de décider). En hauteur, dans chaque colonne : la nature, design (orientation produit ou technique), build (fabriquer le logiciel), run (l’exploiter), ou non classé. Une couleur par nature, la même dans les deux colonnes ; le contour orange marque la plus grande case de chaque colonne : le build pour les questions simples, le design pour les dossiers. En opérationnel, les IA posent davantage de questions ; l’orateur constate, sans l’avoir mesuré, qu’elles sont parfois en contradiction avec le harnais (faut-il merger, passer en production) alors que les périmètres étaient bien définis. Un jour travaillé est un jour où il a écrit au moins un message. Le tableau complet, la méthode et ses limites sont dans la fiche « Comment c'est compté »."
     },
     "arch": {
       "kind": "redrawn",

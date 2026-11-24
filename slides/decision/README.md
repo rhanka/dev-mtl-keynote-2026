@@ -21,8 +21,11 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
   → **Decide** (the hidden decision: a product decision asked as a technical formality, and the same decision made
   visible; time, focus, posture; the first `next` ticks the speaker's answer, B, and shows his one-line comment,
   the second moves on; `state` carries `sub`)
-  → **In 2026** (the decisions his agents asked him to make in 2026, counted: one big number, one bar per month,
-  two splits; figures read at build time from `data/decisions-2026.json`, a labelled placeholder without it)
+  → **In 2026** (the decisions his agents asked him to make in 2026, counted: one big number and a mosaic on
+  two axes (Marimekko): two columns, form (simple question / decision dossier), their width in proportion; in each, the
+  nature (design / build / run / not classified), same colour in both columns, the number written in each cell, an orange
+  outline on the largest cell of each column; one line for the speaker’s remark on operational questions (not measured);
+  the full table and the method are in the info panel; figures read at build time from `data/decisions-2026.json`, a labelled placeholder without it)
   → **Spec & plan** (decision → spec → plan, each validated by the human)
   → **Agents build** (agents appear along the line, a conductor relaunches the one that stalls, a human
   decision point stays on the line). One more view outside the walk: `arch`, the diagram enlarged (key `M`).

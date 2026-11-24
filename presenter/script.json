@@ -247,17 +247,18 @@
    "slideWait": 2,
    "fr": [
     "Et puis j'ai changé de méthode.",
-    "Depuis, ma production double tous les deux mois, agents inclus.",
+    "Entre 2025 et 2026, ma production a été multipliée par plus de dix, agents inclus.",
     "Sur mon temps libre.",
     "Comment ? C'est le sujet de ce matin."
    ],
    "en": [
     "And then I changed my method.",
-    "Since then, my output has doubled every two months, agents included.",
+    "Between 2025 and 2026, my output was multiplied by more than ten, agents included.",
     "In my spare time.",
     "How? That is this morning's subject."
    ],
-   "check": "Sentence 2 changed on 2026-11-23 (owner: \"ma production double tous les N mois\"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said \"tous les deux mois\". Since 2026-11-23 the first counter of the slide is the production index (127 units in 2026 to 23 Nov), no longer a commit count; neither is said; no multiple of an earlier year is said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
+   "check": "Sentence 2 changed on 2026-11-24 (owner: the doubling every two months is wrong as a statement; keep the 2025 vs 2026 observation, \"×10\"). Measured on the slide's own data (slides/bio/data/figures.json, collected 2026-11-22/23): commits 3,541 in 2025 and 37,116 in 2026 to 22 Nov = ×10.5; production index (commits and surviving lines, agents included) 4.77 in 2025 and 127.12 in 2026 to 23 Nov = ×26.6. \"Plus de dix\" holds for both measures; the slide's first counter shows the index (5, then 127), which is not said. The earlier wording came from a log-linear fit (doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78): no longer said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here.",
+   "retake": true
   },
   {
    "id": "usine/y22",
@@ -1330,8 +1331,7 @@
     "Our trade has changed: organize, manage knowledge, weigh risks, decide.",
     "And deciding takes focus time: understanding our own interest in each decision."
    ],
-   "check": "Rewritten on 24 Nov 2026 from his request: the theme is the hidden decision and focus time; throwing the result away is one sentence, not the leitmotiv (\"parfois on jette non pas la décision, mais le résultat de ce pour quoi on a pris la décision à l'aveugle, parce que la décision cachée ne nous convenait pas\"). First sentence and \"on s'est tous pris au jeu\": his words. Sentences 2 and 3 quote the clip shown on the left (subtitles of the slide); the film is not named aloud. The clip plays muted under the narration; he turns its sound on himself (S) if he lets it play alone. \"Organiser, gérer la connaissance, évaluer les risques, décider\": his abstract.",
-   "retake": true
+   "check": "Rewritten on 24 Nov 2026 from his request: the theme is the hidden decision and focus time; throwing the result away is one sentence, not the leitmotiv (\"parfois on jette non pas la décision, mais le résultat de ce pour quoi on a pris la décision à l'aveugle, parce que la décision cachée ne nous convenait pas\"). First sentence and \"on s'est tous pris au jeu\": his words. Sentences 2 and 3 quote the clip shown on the left (subtitles of the slide); the film is not named aloud. The clip plays muted under the narration; he turns its sound on himself (S) if he lets it play alone. \"Organiser, gérer la connaissance, évaluer les risques, décider\": his abstract."
   },
   {
    "id": "decision/decide",
@@ -1396,8 +1396,7 @@
     "And a posture: decide, postpone, ask, or delegate.",
     "There is still progress to make in the way AIs ask us questions."
    ],
-   "check": "Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; \"contrôle comportemental des adresses IP\" renders his \"sécurisation comportementale d'IP\". The cue ticks B on the word \"défaut\" / \"default\". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle.",
-   "retake": true
+   "check": "Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; \"contrôle comportemental des adresses IP\" renders his \"sécurisation comportementale d'IP\". The cue ticks B on the word \"défaut\" / \"default\". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle."
   },
   {
    "id": "decision/count",
@@ -1412,28 +1411,32 @@
    "fr": [
     "Alors j'ai compté, dans mes propres sessions de 2026.",
     "Cinq mille soixante décisions que mes agents m'ont demandées.",
-    "Près de dix-neuf par jour travaillé.",
-    "La plupart sont des questions simples : quelques options, une réponse dans le fil.",
-    "Huit cent soixante-sept passent par un dossier de décision : un document à lire avant de trancher.",
-    "Un tiers sont des décisions de design, produit ou technique ; le reste est surtout opérationnel.",
-    "Et ça s'accélère : depuis octobre, une décision toutes les treize minutes de travail.",
-    "Quand l'agent me recommandait une option, je ne l'ai suivie que six fois sur dix.",
-    "C'est un comptage local, par heuristiques : les premiers mois sont sous-comptés, et une partie de la hausse vient d'une meilleure mesure.",
-    "Mais l'ordre de grandeur est là : décider est devenu une part réelle de mon travail."
+    "En moyenne sur l'année : près de dix-neuf par jour travaillé.",
+    "Et la tendance d'aujourd'hui, depuis octobre : cinquante-sept par jour travaillé.",
+    "Quatre sur cinq sont des questions simples : quelques options, une réponse dans le fil.",
+    "Et ces questions simples, c'est surtout du build et du run : fabriquer le logiciel, puis l'exploiter.",
+    "Les autres passent par un dossier de décision : un document à lire avant de trancher.",
+    "Là, c'est l'inverse : trois sur quatre sont des décisions de design, produit ou technique.",
+    "Un constat, au passage : en opérationnel, les IA posent davantage de questions, parfois en contradiction avec le harnais : merger, passer en production, malgré un périmètre bien défini.",
+    "Et quand l'agent me recommandait une option, je ne l'ai suivie que deux fois sur trois.",
+    "C'est un comptage local, par heuristiques : un ordre de grandeur.",
+    "Mais il dit une chose : décider est devenu une part réelle de mon travail."
    ],
    "en": [
     "So I counted, in my own sessions of 2026.",
     "Five thousand and sixty decisions that my agents asked me to make.",
-    "Almost nineteen per working day.",
-    "Most are simple questions: a few options, an answer in the flow.",
-    "Eight hundred and sixty-seven go through a decision dossier: a document to read before deciding.",
-    "One third are design decisions, product or technical; the rest is mostly operational.",
-    "And it is speeding up: since October, one decision every thirteen minutes of work.",
-    "When the agent recommended an option, I followed it only six times out of ten.",
-    "It is a local count, by heuristics: the first months are undercounted, and part of the rise is better measurement.",
-    "But the order of magnitude is there: deciding has become a real part of my work."
+    "On average over the year: almost nineteen per working day.",
+    "And today's trend, since October: fifty-seven per working day.",
+    "Four out of five are simple questions: a few options, an answer in the flow.",
+    "And those simple questions are mostly build and run: making the software, then operating it.",
+    "The others go through a decision dossier: a document to read before deciding.",
+    "There, it is the reverse: three out of four are design decisions, product or technical.",
+    "One observation, in passing: on operations, the AIs ask more questions, sometimes in contradiction with the harness: merging, going to production, although the scope was well defined.",
+    "And when the agent recommended an option, I followed it only two times out of three.",
+    "It is a local count, by heuristics: an order of magnitude.",
+    "But it says one thing: deciding has become a real part of my work."
    ],
-   "check": "New chapter (24 Nov 2026): his request to quantify the decisions he took in 2026 (design or more operational). Every figure is read from slides/decision/data/decisions-2026.json (generated 2026-11-24): totals.all 5060, perWorkingDay 18.7, totals.dossiers 867, design 1694 of 5060 (33 %), operational 2971 (59 %), unclassified 395 (8 %), highlights.lastTwoMonths.minutesPerDecision 13.4, highlights.nativeQuestions.recommendedFollowedShare 0.588 (of 1945 native questions with a recommended option). A working day is a day with at least one message from him. The caveats said aloud are the first two of the file."
+   "check": "Rewritten on 24 Nov 2026 after his feedback on the view: the statistics are a mosaic, form (simple question / decision dossier) by nature (design / build / run / not classified); no monthly figure, no acceleration claim (\"one decision every thirteen minutes since October\" is no longer said: the view shows no month). Figures from slides/decision/data/decisions-2026.json: totals.all 5060; perWorkingDay 18.7 (average over the year, sentence 3); highlights.lastTwoMonths.perWorkingDay 57.4 (3157 decisions over 55 active days since 2026-10-01, sentence 4: his request of 24 Nov to give today's trend per worked day instead of minutes per decision); simple questions 4193 of 5060 (83 %, \"quatre sur cinq\"); simple questions: build 1374 + run 1180 = 2554 of 4193 (61 %, \"surtout\"), design 1049 (25 %); dossiers: design 645 of 867 (74 %, \"trois sur quatre\"); highlights.nativeQuestions.recommendedFollowedShareUnique 0.669 = 1176 followed of 1758 unique decisions that had a recommended option and a recorded outcome (\"deux fois sur trois\"; re-asked dialogs are chained into one decision; 67 % is a floor; the per-dialog figure was 0.588, formerly said \"six fois sur dix\"). Sentence 9 is his remark, said as an observation: operationally the AIs ask more questions, sometimes in contradiction with the harness (merge, production) although the scopes were well defined; it is not measured (operationalSplit.scopeContradiction: \"not measured\"). Build / run is a keyword heuristic (87 % agreement on a blind sample; both slightly over-estimated). A working day is a day with at least one message from him."
   },
   {
    "id": "decision/spec",
@@ -1553,8 +1556,7 @@
     "For that too, I publish a library: Focus.",
     "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams."
    ],
-   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the last two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide.",
-   "retake": true
+   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the last two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide."
   },
   {
    "id": "delegation/manage",

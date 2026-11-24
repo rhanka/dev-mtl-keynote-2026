@@ -11,17 +11,17 @@ Pour corriger : modifier `fr` et `en` dans `presenter/script.json` (même nombre
 | Slide | Chapitres | Français (130) | FR à 140 | Mots | Anglais | Version 11 min (FR) |
 |---|---|---|---|---|---|---|
 | Ouverture | 3 | 0:30 | 0:29 | 52 | 0:29 | 0:30 |
-| Ma bio | 7 | 2:06 | 1:58 | 218 | 1:52 | 1:49 |
+| Ma bio | 7 | 2:10 | 2:02 | 223 | 1:55 | 1:49 |
 | Usine 2022 → 2027 | 15 | 8:27 | 7:55 | 940 | 7:32 | 2:44 |
 | Ingénierie de la connaissance | 15 | 8:03 | 7:33 | 903 | 7:28 | 2:40 |
-| Savoir décider | 5 | 5:31 | 5:10 | 630 | 5:11 | 1:51 |
+| Savoir décider | 5 | 5:48 | 5:26 | 662 | 5:28 | 2:00 |
 | Déléguer, gérer son usine | 5 | 3:01 | 2:50 | 336 | 2:42 | 1:31 |
 | La journée | 5 | 2:06 | 1:58 | 224 | 1:59 | 0:58 |
-| **Total** | 55 | **29:44** | **27:53** | 3303 | 27:13 | 12:03 |
+| **Total** | 55 | **30:05** | **28:13** | 3340 | 27:33 | 12:13 |
 
 À ajouter aux deux totaux français : environ 5 s de transitions entre slides (le total de `build.mjs` les inclut). 
 
-Créneau : 30 min + 10 min de questions. Marge sur 30 min : 0:16 (transitions entre slides, rires, respiration).
+Créneau : 30 min + 10 min de questions. Marge sur 30 min : -1:-5 (transitions entre slides, rires, respiration).
 
 Chapitres marqués « coupe » : retirés si l'on veut gagner 4:16 sur la version longue.
 
@@ -50,7 +50,7 @@ Version 11 minutes : conservée telle quelle dans `presenter/script-11min.json` 
 
 À confirmer (note en anglais du script) : The slide ends on the book cover, which is the first picture of the bio.
 
-## Ma bio · 2:06
+## Ma bio · 2:10
 
 Le slide joue seul, et son texte est plus long que ses animations : l'autopilote fige l'image à la fin de chaque période, le temps que la phrase se termine, puis relâche. Le script lance l'animation 2 (« La route », 75 s). Durées mesurées des trois animations jouées seules (communiquées le 22 novembre) : 60,0 s, 76,8 s et 45,1 s.
 
@@ -64,8 +64,8 @@ Secondes nécessaires par période, pour dire le texte ci-dessous (à 130 mots p
 | 2016 | 25.2 s | 23.6 s | 10 s | 12.5 s | 6 s | +12.7 s |
 | 2022 | 13.9 s | 13.0 s | 7 s | 9 s | 5 s | +4.9 s |
 | 2025 | 10.7 s | 10.0 s | 6 s | 8 s | 5 s | +2.7 s |
-| 2026 | 14.5 s | 13.6 s | 11 s | 13 s | 11 s | non : dernière image, le texte finit dessus |
-| **Total** | **120 s** | **112 s** | 60 s | 75 s | 45 s | |
+| 2026 | 18.1 s | 17.0 s | 11 s | 13 s | 11 s | non : dernière image, le texte finit dessus |
+| **Total** | **124 s** | **116 s** | 60 s | 75 s | 45 s | |
 
 Pour que l'image ne se fige plus : donner à chaque période la durée de la colonne « Texte à 130 » (arrondie à la demi-seconde au-dessus) dans `slides/bio/data/story.json`, ou raccourcir le texte. Rien n'a été modifié dans `slides/`.
 
@@ -118,14 +118,14 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Sentence 3 changed on 2026-11-23 (owner: "3 ok"): the slide no longer gives a commit count; it shows the production index ("Mon rythme avant l'IA : 1 = une année de production"), 1 = the yearly mean 2017-2024 of commits and surviving lines, git, all his code outside client work (public and private non-client repositories), slides/bio/data/productivity.json. No figure is said. Sentences 1 and 2: final wording given for the bio (2026-11-22).
 
-### bio/2026 · 0:15 · 27 mots
+### bio/2026 · 0:19 · 32 mots
 
 - Et puis j'ai changé de méthode.
-- Depuis, ma production double tous les deux mois, agents inclus.
+- Entre 2025 et 2026, ma production a été multipliée par plus de dix, agents inclus.
 - Sur mon temps libre.
 - Comment ? C'est le sujet de ce matin.
 
-À confirmer (note en anglais du script) : Sentence 2 changed on 2026-11-23 (owner: "ma production double tous les N mois"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said "tous les deux mois". Since 2026-11-23 the first counter of the slide is the production index (127 units in 2026 to 23 Nov), no longer a commit count; neither is said; no multiple of an earlier year is said. Airbus is on the slide ("À temps plein : framework et usine agentique, Airbus") and is not spoken here.
+À confirmer (note en anglais du script) : Sentence 2 changed on 2026-11-24 (owner: the doubling every two months is wrong as a statement; keep the 2025 vs 2026 observation, "×10"). Measured on the slide's own data (slides/bio/data/figures.json, collected 2026-11-22/23): commits 3,541 in 2025 and 37,116 in 2026 to 22 Nov = ×10.5; production index (commits and surviving lines, agents included) 4.77 in 2025 and 127.12 in 2026 to 23 Nov = ×26.6. "Plus de dix" holds for both measures; the slide's first counter shows the index (5, then 127), which is not said. The earlier wording came from a log-linear fit (doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78): no longer said. Airbus is on the slide ("À temps plein : framework et usine agentique, Airbus") and is not spoken here.
 
 ## Usine 2022 → 2027 · 8:27
 
@@ -417,7 +417,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Second sentence: last sentence of the published abstract (French original; the English is a translation).
 
-## Savoir décider · 5:31
+## Savoir décider · 5:48
 
 ### decision/blind · 1:23 · 160 mots
 
@@ -460,20 +460,22 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; "contrôle comportemental des adresses IP" renders his "sécurisation comportementale d'IP". The cue ticks B on the word "défaut" / "default". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). "2 minutes": taken from his dossier (D6). Pronunciation of "WET-2.1" to settle.
 
-### decision/count · 1:08 · 132 mots
+### decision/count · 1:25 · 164 mots
 
 - Alors j'ai compté, dans mes propres sessions de 2026.
 - Cinq mille soixante décisions que mes agents m'ont demandées.
-- Près de dix-neuf par jour travaillé.
-- La plupart sont des questions simples : quelques options, une réponse dans le fil.
-- Huit cent soixante-sept passent par un dossier de décision : un document à lire avant de trancher.
-- Un tiers sont des décisions de design, produit ou technique ; le reste est surtout opérationnel.
-- Et ça s'accélère : depuis octobre, une décision toutes les treize minutes de travail.
-- Quand l'agent me recommandait une option, je ne l'ai suivie que six fois sur dix.
-- C'est un comptage local, par heuristiques : les premiers mois sont sous-comptés, et une partie de la hausse vient d'une meilleure mesure.
-- Mais l'ordre de grandeur est là : décider est devenu une part réelle de mon travail.
+- En moyenne sur l'année : près de dix-neuf par jour travaillé.
+- Et la tendance d'aujourd'hui, depuis octobre : cinquante-sept par jour travaillé.
+- Quatre sur cinq sont des questions simples : quelques options, une réponse dans le fil.
+- Et ces questions simples, c'est surtout du build et du run : fabriquer le logiciel, puis l'exploiter.
+- Les autres passent par un dossier de décision : un document à lire avant de trancher.
+- Là, c'est l'inverse : trois sur quatre sont des décisions de design, produit ou technique.
+- Un constat, au passage : en opérationnel, les IA posent davantage de questions, parfois en contradiction avec le harnais : merger, passer en production, malgré un périmètre bien défini.
+- Et quand l'agent me recommandait une option, je ne l'ai suivie que deux fois sur trois.
+- C'est un comptage local, par heuristiques : un ordre de grandeur.
+- Mais il dit une chose : décider est devenu une part réelle de mon travail.
 
-À confirmer (note en anglais du script) : New chapter (24 Nov 2026): his request to quantify the decisions he took in 2026 (design or more operational). Every figure is read from slides/decision/data/decisions-2026.json (generated 2026-11-24): totals.all 5060, perWorkingDay 18.7, totals.dossiers 867, design 1694 of 5060 (33 %), operational 2971 (59 %), unclassified 395 (8 %), highlights.lastTwoMonths.minutesPerDecision 13.4, highlights.nativeQuestions.recommendedFollowedShare 0.588 (of 1945 native questions with a recommended option). A working day is a day with at least one message from him. The caveats said aloud are the first two of the file.
+À confirmer (note en anglais du script) : Rewritten on 24 Nov 2026 after his feedback on the view: the statistics are a mosaic, form (simple question / decision dossier) by nature (design / build / run / not classified); no monthly figure, no acceleration claim ("one decision every thirteen minutes since October" is no longer said: the view shows no month). Figures from slides/decision/data/decisions-2026.json: totals.all 5060; perWorkingDay 18.7 (average over the year, sentence 3); highlights.lastTwoMonths.perWorkingDay 57.4 (3157 decisions over 55 active days since 2026-10-01, sentence 4: his request of 24 Nov to give today's trend per worked day instead of minutes per decision); simple questions 4193 of 5060 (83 %, "quatre sur cinq"); simple questions: build 1374 + run 1180 = 2554 of 4193 (61 %, "surtout"), design 1049 (25 %); dossiers: design 645 of 867 (74 %, "trois sur quatre"); highlights.nativeQuestions.recommendedFollowedShareUnique 0.669 = 1176 followed of 1758 unique decisions that had a recommended option and a recorded outcome ("deux fois sur trois"; re-asked dialogs are chained into one decision; 67 % is a floor; the per-dialog figure was 0.588, formerly said "six fois sur dix"). Sentence 9 is his remark, said as an observation: operationally the AIs ask more questions, sometimes in contradiction with the harness (merge, production) although the scopes were well defined; it is not measured (operationalSplit.scopeContradiction: "not measured"). Build / run is a keyword heuristic (87 % agreement on a blind sample; both slightly over-estimated). A working day is a day with at least one message from him.
 
 ### decision/spec · 0:28 · 53 mots
 
@@ -598,7 +600,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Soyez les éclaireurs.
 - Merci, et bonne journée à /dev/mtl.
 
-## Trame de clics · 30:09 en français, 27:38 en anglais
+## Trame de clics · 30:30 en français, 27:58 en anglais
 
 Tout ce qui fait avancer les slides, dans l'ordre, accroché au texte. Le lecteur la recalcule à chaque changement d'ordre (`Presenter.clicks()`) ; la version de l'ordre par défaut est dans `dist/click-track.json` (français et anglais). Temps depuis le début, à vitesse 1, sans enregistrement ; un changement de slide compte la transition du deck (colonne « Avant »).
 
@@ -635,78 +637,78 @@ Le lecteur suit cette trame comme un plan : un chapitre qui démarre en retard r
 | 2:26 | 2:13 |  | image figée (la phrase se termine) | phrase 3 + 0.6 s (mot 1) : « Mon unité de mesure : une année de production … » |  |  |
 | 2:31 | 2:17 |  | image relâchée | phrase 3 + 5.5 s (mot 10) : « Mon unité de mesure : une année de production … » |  |  |
 | 2:33 | 2:19 |  | le slide passe seul à la période suivante | phrase 3 + 7.0 s (mot 10) : « Mon unité de mesure : une année de production … » |  |  |
-| 2:33 | 2:19 | bio/2026 | le chapitre s'affiche | arrivée seule | 15.3 s |  |
-| 2:51 | 2:36 | usine/y22 | le chapitre s'affiche | après « suivant » | 41.5 s | 1.2 s |
-| 3:33 | 3:12 | usine/y25 | le chapitre s'affiche | après « suivant » | 29.1 s |  |
-| 4:02 | 3:37 | usine/y26 | le chapitre s'affiche | après « suivant » | 196.2 s |  |
-| 4:02 | 3:37 |  | message au slide : station | avant la première phrase |  |  |
-| 4:12 | 3:46 |  | message au slide : station | phrase 1 + 9.3 s (mot 18) : « Et maintenant, 2026. On va passer un peu de te… » |  |  |
-| 4:21 | 3:54 |  | message au slide : station | phrase 3 + 0.6 s (mot 1) : « Regardez à gauche : ce qui entre, ce sont des … » |  |  |
-| 4:27 | 3:59 |  | message au slide : station | phrase 4 + 0.8 s (mot 2) : « À l'entrée, un poste de garde : la cyber contr… » |  |  |
-| 4:33 | 4:04 |  | message au slide : station | phrase 5 : « Au centre, la boucle de production : des agent… » |  |  |
-| 4:42 | 4:13 |  | message au slide : station | phrase 6 + 3.0 s (mot 6) : « Qu'est-ce qui les tient sur la ligne ? Le harn… » |  |  |
-| 4:58 | 4:28 |  | message au slide : station | phrase 9 : « Et autour, tout ce dont on ne parlait pas il y… » |  |  |
-| 5:18 | 4:45 |  | message au slide : station | phrase 11 + 6.0 s (mot 12) : « Des identités non humaines : un badge par agen… » |  |  |
-| 5:23 | 4:50 |  | message au slide : station | phrase 12 + 4.8 s (mot 9) : « Du GraphRAG : la mémoire de l'usine, affichée … » |  |  |
-| 5:34 | 4:58 |  | message au slide : station | phrase 14 + 0.0 s (mot 0) : « Et du FinOps, parce que le token est devenu un… » |  |  |
-| 5:40 | 5:04 |  | message au slide : station | phrase 15 + 0.6 s (mot 1) : « À la sortie, la rampe : intégration et déploie… » |  |  |
-| 5:53 | 5:14 |  | message au slide : station | phrase 17 + 0.8 s (mot 2) : « Et au bout, la production. » |  |  |
-| 6:04 | 5:23 |  | message au slide : station | phrase 19 : « Aucun de ces chantiers ne relève de la filière… » |  |  |
-| 6:18 | 5:36 |  | message au slide : station | phrase 21 + 0.5 s (mot 1) : « Et là, en orange : c'est le seul accent de tou… » |  |  |
-| 6:32 | 5:49 |  | message au slide : station | phrase 23 : « Je sais, le mot usine peut faire grincer des d… » |  |  |
-| 7:18 | 6:30 | usine/small26 | le chapitre s'affiche | après « suivant » | 14.5 s |  |
-| 7:33 | 6:42 | usine/startup26 | le chapitre s'affiche | après « suivant » | 16.3 s |  |
-| 7:33 | 6:42 |  | message au slide : station | avant la première phrase |  |  |
-| 7:35 | 6:45 |  | message au slide : station | phrase 1 + 2.5 s (mot 5) : « Deuxième visite : les nouvelles startups. » |  |  |
-| 7:41 | 6:51 |  | message au slide : station | phrase 2 + 5.4 s (mot 11) : « Un product owner, quelques AI builders, et une… » |  |  |
-| 7:47 | 6:56 |  | message au slide : station | phrase 4 : « On y reviendra. » |  |  |
-| 7:49 | 6:59 | usine/svc26 | le chapitre s'affiche | après « suivant » | 17.6 s |  |
-| 7:49 | 6:59 |  | message au slide : station | avant la première phrase |  |  |
-| 7:57 | 7:06 |  | message au slide : station | phrase 2 + 4.8 s (mot 10) : « Un cœur ancien, et de l'IA dans chaque ligne d… » |  |  |
-| 8:06 | 7:15 | usine/svc27 | le chapitre s'affiche | après « suivant » | 17.5 s |  |
-| 8:24 | 7:30 | usine/mfg26 | le chapitre s'affiche | après « suivant » | 28.4 s |  |
-| 8:52 | 7:53 | usine/mfg27 | le chapitre s'affiche | après « suivant » | 19.1 s |  |
-| 9:11 | 8:10 | usine/mfg27b | le chapitre s'affiche | après « suivant » | 9.5 s |  |
-| 9:21 | 8:19 | usine/mfg27c | le chapitre s'affiche | après « suivant » | 8.2 s |  |
-| 9:29 | 8:26 | usine/y27 | le chapitre s'affiche | après « suivant » | 32.2 s |  |
-| 10:01 | 8:54 | usine/small27 | le chapitre s'affiche | après « suivant » | 13.9 s |  |
-| 10:15 | 9:08 | usine/brk | le chapitre s'affiche | après « suivant » | 29.0 s |  |
-| 10:44 | 9:35 | usine/seg | le chapitre s'affiche | après « suivant » | 33.9 s |  |
-| 10:44 | 9:35 |  | message au slide : station | avant la première phrase |  |  |
-| 10:47 | 9:39 |  | message au slide : station | phrase 1 + 2.8 s (mot 6) : « Il nous reste donc deux segments. » |  |  |
-| 10:52 | 9:43 |  | message au slide : station | phrase 3 : « De l'autre, l'autonomie du métier. » |  |  |
-| 11:21 | 10:10 | connaissance/inf | le chapitre s'affiche | après « suivant » | 42.4 s | 2.7 s |
-| 12:03 | 10:49 | connaissance/y26 | le chapitre s'affiche | après « suivant » | 88.5 s |  |
-| 13:32 | 12:12 | connaissance/bpmn | le chapitre s'affiche | après « suivant » | 27.5 s |  |
-| 13:59 | 12:37 | connaissance/bpmn2 | le chapitre s'affiche | après « suivant » | 23.2 s |  |
-| 14:23 | 12:59 | connaissance/field | le chapitre s'affiche | après « suivant » | 20.2 s |  |
-| 14:43 | 13:17 | connaissance/zones | le chapitre s'affiche | après « suivant » | 21.4 s |  |
-| 15:04 | 13:35 | connaissance/people | le chapitre s'affiche | après « suivant » | 20.4 s |  |
-| 15:25 | 13:53 | connaissance/scen | le chapitre s'affiche | après « suivant » | 43.3 s |  |
-| 16:08 | 14:33 | connaissance/scenb | le chapitre s'affiche | après « suivant » | 12.6 s |  |
-| 16:20 | 14:43 | connaissance/robots | le chapitre s'affiche | après « suivant » | 26.5 s |  |
-| 16:47 | 15:06 | connaissance/collab | le chapitre s'affiche | après « suivant » | 58.2 s |  |
-| 17:45 | 16:06 | connaissance/onto | le chapitre s'affiche | après « suivant » | 21.6 s |  |
-| 18:07 | 16:26 | connaissance/layers | le chapitre s'affiche | après « suivant » | 31.3 s |  |
-| 18:38 | 16:56 | connaissance/roles | le chapitre s'affiche | après « suivant » | 21.0 s |  |
-| 18:59 | 17:16 | connaissance/fin | le chapitre s'affiche | après « suivant » | 24.5 s |  |
-| 19:26 | 17:40 | decision/blind | le chapitre s'affiche | après « suivant » | 83.1 s | 2.1 s |
-| 20:49 | 18:57 | decision/decide | le chapitre s'affiche | après « suivant » | 99.0 s |  |
-| 21:48 | 19:56 |  | message au slide : next (coche) | phrase 12 + 1.4 s (mot 3) : « J'ai pris B, par défaut : une fois par apparei… » |  |  |
-| 22:28 | 20:29 | decision/count | le chapitre s'affiche | après « suivant » | 68.4 s |  |
-| 23:36 | 21:33 | decision/spec | le chapitre s'affiche | après « suivant » | 28.4 s |  |
-| 24:05 | 21:59 | decision/build | le chapitre s'affiche | après « suivant » | 51.9 s |  |
-| 24:59 | 22:54 | delegation/graph | le chapitre s'affiche | après « suivant » | 26.9 s | 2.7 s |
-| 25:26 | 23:15 | delegation/two | le chapitre s'affiche | après « suivant » | 79.0 s |  |
-| 26:45 | 24:26 | delegation/manage | le chapitre s'affiche | après « suivant » | 27.3 s |  |
-| 27:12 | 24:54 | delegation/dry | le chapitre s'affiche | après « suivant » | 24.8 s |  |
-| 27:37 | 25:14 | delegation/org | le chapitre s'affiche | après « suivant » | 23.2 s |  |
-| 28:03 | 25:39 | journee/timeline | le chapitre s'affiche | après « suivant » | 53.0 s | 2.7 s |
-| 28:56 | 26:29 | journee/concepts | le chapitre s'affiche | après « suivant » | 7.7 s |  |
-| 29:04 | 26:36 | journee/graph | le chapitre s'affiche | après « suivant » | 10.8 s |  |
-| 29:15 | 26:47 | journee/talks | le chapitre s'affiche | après « suivant » | 31.9 s |  |
-| 29:46 | 27:15 | journee/agenda | le chapitre s'affiche | après « suivant » | 22.6 s |  |
-| 30:09 | 27:38 |  | fin du fil | phrase 8 + 3.7 s (mot 6) : « Merci, et bonne journée à /dev/mtl. » |  |  |
+| 2:33 | 2:19 | bio/2026 | le chapitre s'affiche | arrivée seule | 18.9 s |  |
+| 2:55 | 2:39 | usine/y22 | le chapitre s'affiche | après « suivant » | 41.5 s | 1.2 s |
+| 3:36 | 3:14 | usine/y25 | le chapitre s'affiche | après « suivant » | 29.1 s |  |
+| 4:06 | 3:40 | usine/y26 | le chapitre s'affiche | après « suivant » | 196.2 s |  |
+| 4:06 | 3:40 |  | message au slide : station | avant la première phrase |  |  |
+| 4:15 | 3:48 |  | message au slide : station | phrase 1 + 9.3 s (mot 18) : « Et maintenant, 2026. On va passer un peu de te… » |  |  |
+| 4:24 | 3:57 |  | message au slide : station | phrase 3 + 0.6 s (mot 1) : « Regardez à gauche : ce qui entre, ce sont des … » |  |  |
+| 4:31 | 4:02 |  | message au slide : station | phrase 4 + 0.8 s (mot 2) : « À l'entrée, un poste de garde : la cyber contr… » |  |  |
+| 4:36 | 4:07 |  | message au slide : station | phrase 5 : « Au centre, la boucle de production : des agent… » |  |  |
+| 4:46 | 4:15 |  | message au slide : station | phrase 6 + 3.0 s (mot 6) : « Qu'est-ce qui les tient sur la ligne ? Le harn… » |  |  |
+| 5:02 | 4:31 |  | message au slide : station | phrase 9 : « Et autour, tout ce dont on ne parlait pas il y… » |  |  |
+| 5:21 | 4:47 |  | message au slide : station | phrase 11 + 6.0 s (mot 12) : « Des identités non humaines : un badge par agen… » |  |  |
+| 5:26 | 4:53 |  | message au slide : station | phrase 12 + 4.8 s (mot 9) : « Du GraphRAG : la mémoire de l'usine, affichée … » |  |  |
+| 5:37 | 5:01 |  | message au slide : station | phrase 14 + 0.0 s (mot 0) : « Et du FinOps, parce que le token est devenu un… » |  |  |
+| 5:44 | 5:06 |  | message au slide : station | phrase 15 + 0.6 s (mot 1) : « À la sortie, la rampe : intégration et déploie… » |  |  |
+| 5:57 | 5:17 |  | message au slide : station | phrase 17 + 0.8 s (mot 2) : « Et au bout, la production. » |  |  |
+| 6:07 | 5:25 |  | message au slide : station | phrase 19 : « Aucun de ces chantiers ne relève de la filière… » |  |  |
+| 6:21 | 5:39 |  | message au slide : station | phrase 21 + 0.5 s (mot 1) : « Et là, en orange : c'est le seul accent de tou… » |  |  |
+| 6:35 | 5:51 |  | message au slide : station | phrase 23 : « Je sais, le mot usine peut faire grincer des d… » |  |  |
+| 7:22 | 6:32 | usine/small26 | le chapitre s'affiche | après « suivant » | 14.5 s |  |
+| 7:36 | 6:45 | usine/startup26 | le chapitre s'affiche | après « suivant » | 16.3 s |  |
+| 7:36 | 6:45 |  | message au slide : station | avant la première phrase |  |  |
+| 7:39 | 6:48 |  | message au slide : station | phrase 1 + 2.5 s (mot 5) : « Deuxième visite : les nouvelles startups. » |  |  |
+| 7:45 | 6:54 |  | message au slide : station | phrase 2 + 5.4 s (mot 11) : « Un product owner, quelques AI builders, et une… » |  |  |
+| 7:50 | 6:58 |  | message au slide : station | phrase 4 : « On y reviendra. » |  |  |
+| 7:53 | 7:02 | usine/svc26 | le chapitre s'affiche | après « suivant » | 17.6 s |  |
+| 7:53 | 7:02 |  | message au slide : station | avant la première phrase |  |  |
+| 8:01 | 7:08 |  | message au slide : station | phrase 2 + 4.8 s (mot 10) : « Un cœur ancien, et de l'IA dans chaque ligne d… » |  |  |
+| 8:10 | 7:18 | usine/svc27 | le chapitre s'affiche | après « suivant » | 17.5 s |  |
+| 8:28 | 7:32 | usine/mfg26 | le chapitre s'affiche | après « suivant » | 28.4 s |  |
+| 8:56 | 7:55 | usine/mfg27 | le chapitre s'affiche | après « suivant » | 19.1 s |  |
+| 9:15 | 8:12 | usine/mfg27b | le chapitre s'affiche | après « suivant » | 9.5 s |  |
+| 9:25 | 8:22 | usine/mfg27c | le chapitre s'affiche | après « suivant » | 8.2 s |  |
+| 9:33 | 8:29 | usine/y27 | le chapitre s'affiche | après « suivant » | 32.2 s |  |
+| 10:05 | 8:57 | usine/small27 | le chapitre s'affiche | après « suivant » | 13.9 s |  |
+| 10:19 | 9:11 | usine/brk | le chapitre s'affiche | après « suivant » | 29.0 s |  |
+| 10:48 | 9:38 | usine/seg | le chapitre s'affiche | après « suivant » | 33.9 s |  |
+| 10:48 | 9:38 |  | message au slide : station | avant la première phrase |  |  |
+| 10:51 | 9:41 |  | message au slide : station | phrase 1 + 2.8 s (mot 6) : « Il nous reste donc deux segments. » |  |  |
+| 10:55 | 9:46 |  | message au slide : station | phrase 3 : « De l'autre, l'autonomie du métier. » |  |  |
+| 11:25 | 10:13 | connaissance/inf | le chapitre s'affiche | après « suivant » | 42.4 s | 2.7 s |
+| 12:07 | 10:52 | connaissance/y26 | le chapitre s'affiche | après « suivant » | 88.5 s |  |
+| 13:35 | 12:14 | connaissance/bpmn | le chapitre s'affiche | après « suivant » | 27.5 s |  |
+| 14:03 | 12:39 | connaissance/bpmn2 | le chapitre s'affiche | après « suivant » | 23.2 s |  |
+| 14:26 | 13:02 | connaissance/field | le chapitre s'affiche | après « suivant » | 20.2 s |  |
+| 14:46 | 13:20 | connaissance/zones | le chapitre s'affiche | après « suivant » | 21.4 s |  |
+| 15:08 | 13:37 | connaissance/people | le chapitre s'affiche | après « suivant » | 20.4 s |  |
+| 15:28 | 13:55 | connaissance/scen | le chapitre s'affiche | après « suivant » | 43.3 s |  |
+| 16:12 | 14:35 | connaissance/scenb | le chapitre s'affiche | après « suivant » | 12.6 s |  |
+| 16:24 | 14:46 | connaissance/robots | le chapitre s'affiche | après « suivant » | 26.5 s |  |
+| 16:51 | 15:09 | connaissance/collab | le chapitre s'affiche | après « suivant » | 58.2 s |  |
+| 17:49 | 16:09 | connaissance/onto | le chapitre s'affiche | après « suivant » | 21.6 s |  |
+| 18:10 | 16:29 | connaissance/layers | le chapitre s'affiche | après « suivant » | 31.3 s |  |
+| 18:42 | 16:59 | connaissance/roles | le chapitre s'affiche | après « suivant » | 21.0 s |  |
+| 19:03 | 17:18 | connaissance/fin | le chapitre s'affiche | après « suivant » | 24.5 s |  |
+| 19:29 | 17:43 | decision/blind | le chapitre s'affiche | après « suivant » | 83.1 s | 2.1 s |
+| 20:52 | 19:00 | decision/decide | le chapitre s'affiche | après « suivant » | 99.0 s |  |
+| 21:52 | 19:58 |  | message au slide : next (coche) | phrase 12 + 1.4 s (mot 3) : « J'ai pris B, par défaut : une fois par apparei… » |  |  |
+| 22:31 | 20:32 | decision/count | le chapitre s'affiche | après « suivant » | 85.4 s |  |
+| 23:57 | 21:53 | decision/spec | le chapitre s'affiche | après « suivant » | 28.4 s |  |
+| 24:25 | 22:18 | decision/build | le chapitre s'affiche | après « suivant » | 51.9 s |  |
+| 25:20 | 23:13 | delegation/graph | le chapitre s'affiche | après « suivant » | 26.9 s | 2.7 s |
+| 25:47 | 23:34 | delegation/two | le chapitre s'affiche | après « suivant » | 79.0 s |  |
+| 27:06 | 24:46 | delegation/manage | le chapitre s'affiche | après « suivant » | 27.3 s |  |
+| 27:33 | 25:14 | delegation/dry | le chapitre s'affiche | après « suivant » | 24.8 s |  |
+| 27:58 | 25:34 | delegation/org | le chapitre s'affiche | après « suivant » | 23.2 s |  |
+| 28:24 | 25:58 | journee/timeline | le chapitre s'affiche | après « suivant » | 53.0 s | 2.7 s |
+| 29:17 | 26:48 | journee/concepts | le chapitre s'affiche | après « suivant » | 7.7 s |  |
+| 29:24 | 26:56 | journee/graph | le chapitre s'affiche | après « suivant » | 10.8 s |  |
+| 29:35 | 27:07 | journee/talks | le chapitre s'affiche | après « suivant » | 31.9 s |  |
+| 30:07 | 27:35 | journee/agenda | le chapitre s'affiche | après « suivant » | 22.6 s |  |
+| 30:30 | 27:58 |  | fin du fil | phrase 8 + 3.7 s (mot 6) : « Merci, et bonne journée à /dev/mtl. » |  |  |
 
 Entre deux chapitres d'un même slide, l'action est toujours « suivant » pressé par l'autopilote à la fin du chapitre (non répété dans le tableau), sauf dans la bio, qui avance seule.
 
@@ -764,10 +766,10 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - Enterprise architecture, AI around aircraft.
 - My unit of measure: one year of output before AI.
 
-### bio/2026 · 0:14
+### bio/2026 · 0:17
 
 - And then I changed my method.
-- Since then, my output has doubled every two months, agents included.
+- Between 2025 and 2026, my output was multiplied by more than ten, agents included.
 - In my spare time.
 - How? That is this morning's subject.
 
@@ -1066,18 +1068,20 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - And a posture: decide, postpone, ask, or delegate.
 - There is still progress to make in the way AIs ask us questions.
 
-### decision/count · 1:04
+### decision/count · 1:21
 
 - So I counted, in my own sessions of 2026.
 - Five thousand and sixty decisions that my agents asked me to make.
-- Almost nineteen per working day.
-- Most are simple questions: a few options, an answer in the flow.
-- Eight hundred and sixty-seven go through a decision dossier: a document to read before deciding.
-- One third are design decisions, product or technical; the rest is mostly operational.
-- And it is speeding up: since October, one decision every thirteen minutes of work.
-- When the agent recommended an option, I followed it only six times out of ten.
-- It is a local count, by heuristics: the first months are undercounted, and part of the rise is better measurement.
-- But the order of magnitude is there: deciding has become a real part of my work.
+- On average over the year: almost nineteen per working day.
+- And today's trend, since October: fifty-seven per working day.
+- Four out of five are simple questions: a few options, an answer in the flow.
+- And those simple questions are mostly build and run: making the software, then operating it.
+- The others go through a decision dossier: a document to read before deciding.
+- There, it is the reverse: three out of four are design decisions, product or technical.
+- One observation, in passing: on operations, the AIs ask more questions, sometimes in contradiction with the harness: merging, going to production, although the scope was well defined.
+- And when the agent recommended an option, I followed it only two times out of three.
+- It is a local count, by heuristics: an order of magnitude.
+- But it says one thing: deciding has become a real part of my work.
 
 ### decision/spec · 0:26
 
