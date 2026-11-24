@@ -248,18 +248,6 @@
       "en": "decide · defer · ask · delegate",
       "fr": "décider · reporter · demander · déléguer"
     },
-    "b.rev.k": {
-      "en": "Rule for the agent",
-      "fr": "Règle pour l'agent"
-    },
-    "b.rev.a": {
-      "en": "Reversible: it settles and logs.",
-      "fr": "Réversible : il tranche et trace."
-    },
-    "b.rev.b": {
-      "en": "Irreversible: one batch, and it stops only when the batch is ready.",
-      "fr": "Irréversible : par lot, et il ne s'arrête que quand le lot est prêt."
-    },
     "l.decides": {
       "en": "decides",
       "fr": "décide"
