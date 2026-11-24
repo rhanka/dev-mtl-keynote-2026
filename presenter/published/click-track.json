@@ -1,7 +1,7 @@
 {
  "version": 1,
  "status": "draft",
- "built": "2026-11-23",
+ "built": "2026-11-24",
  "order": [
   "ouverture/conf",
   "ouverture/titre",
@@ -522,21 +522,21 @@
       "word": 0
      },
      {
-      "t": 251.94,
-      "rel": 10.09,
+      "t": 251.54,
+      "rel": 9.69,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "context",
        "view": "y26"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 9.29,
+      "word": 18
      },
      {
-      "t": 260.02,
-      "rel": 18.16,
+      "t": 260.64,
+      "rel": 18.79,
       "type": "send",
       "msg": {
        "type": "station",
@@ -544,12 +544,12 @@
        "view": "y26"
       },
       "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "offset": 0.62,
+      "word": 1
      },
      {
-      "t": 266.37,
-      "rel": 24.51,
+      "t": 267.19,
+      "rel": 25.34,
       "type": "send",
       "msg": {
        "type": "station",
@@ -557,8 +557,8 @@
        "view": "y26"
       },
       "sentence": 3,
-      "offset": 0,
-      "word": 0
+      "offset": 0.83,
+      "word": 2
      },
      {
       "t": 272.59,
@@ -574,8 +574,8 @@
       "word": 0
      },
      {
-      "t": 279.18,
-      "rel": 37.33,
+      "t": 282.15,
+      "rel": 40.3,
       "type": "send",
       "msg": {
        "type": "station",
@@ -583,8 +583,8 @@
        "view": "y26"
       },
       "sentence": 5,
-      "offset": 0,
-      "word": 0
+      "offset": 2.97,
+      "word": 6
      },
      {
       "t": 298.45,
@@ -600,34 +600,34 @@
       "word": 0
      },
      {
-      "t": 317.82,
-      "rel": 75.97,
+      "t": 317.64,
+      "rel": 75.79,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "graphrag",
        "view": "y26"
       },
-      "sentence": 11,
-      "offset": 0,
-      "word": 0
+      "sentence": 10,
+      "offset": 6.05,
+      "word": 12
      },
      {
-      "t": 322.66,
-      "rel": 80.81,
+      "t": 322.61,
+      "rel": 80.76,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "evals",
        "view": "y26"
       },
-      "sentence": 12,
-      "offset": 0,
-      "word": 0
+      "sentence": 11,
+      "offset": 4.79,
+      "word": 9
      },
      {
-      "t": 333.63,
-      "rel": 91.77,
+      "t": 333.66,
+      "rel": 91.81,
       "type": "send",
       "msg": {
        "type": "station",
@@ -635,12 +635,12 @@
        "view": "y26"
       },
       "sentence": 13,
-      "offset": 0,
+      "offset": 0.04,
       "word": 0
      },
      {
-      "t": 339.73,
-      "rel": 97.88,
+      "t": 340.34,
+      "rel": 98.49,
       "type": "send",
       "msg": {
        "type": "station",
@@ -648,12 +648,12 @@
        "view": "y26"
       },
       "sentence": 14,
-      "offset": 0,
-      "word": 0
+      "offset": 0.61,
+      "word": 1
      },
      {
-      "t": 352.19,
-      "rel": 110.34,
+      "t": 353,
+      "rel": 111.15,
       "type": "send",
       "msg": {
        "type": "station",
@@ -661,8 +661,8 @@
        "view": "y26"
       },
       "sentence": 16,
-      "offset": 0,
-      "word": 0
+      "offset": 0.81,
+      "word": 2
      },
      {
       "t": 363.6,
@@ -678,8 +678,8 @@
       "word": 0
      },
      {
-      "t": 377.09,
-      "rel": 135.23,
+      "t": 377.54,
+      "rel": 135.69,
       "type": "send",
       "msg": {
        "type": "station",
@@ -687,8 +687,8 @@
        "view": "y26"
       },
       "sentence": 20,
-      "offset": 0,
-      "word": 0
+      "offset": 0.45,
+      "word": 1
      },
      {
       "t": 391.73,
@@ -769,30 +769,30 @@
       "word": 0
      },
      {
-      "t": 455.81,
-      "rel": 3.28,
+      "t": 455.41,
+      "rel": 2.88,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "harness",
        "view": "startup26"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 2.48,
+      "word": 5
      },
      {
-      "t": 461.58,
-      "rel": 9.04,
+      "t": 461.18,
+      "rel": 8.64,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "evals",
        "view": "startup26"
       },
-      "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "sentence": 1,
+      "offset": 5.37,
+      "word": 11
      },
      {
       "t": 466.64,
@@ -847,17 +847,17 @@
       "word": 0
      },
      {
-      "t": 477.75,
-      "rel": 8.92,
+      "t": 477.35,
+      "rel": 8.52,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "decision",
        "view": "svc26"
       },
-      "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "sentence": 1,
+      "offset": 4.79,
+      "word": 10
      },
      {
       "t": 486.41,
@@ -1107,17 +1107,17 @@
       "word": 0
      },
      {
-      "t": 647.83,
-      "rel": 3.62,
+      "t": 647.43,
+      "rel": 3.22,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "harness",
        "view": "seg"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 2.82,
+      "word": 6
      },
      {
       "t": 651.63,
@@ -2323,21 +2323,21 @@
       "word": 0
      },
      {
-      "t": 226.08,
-      "rel": 8.59,
+      "t": 225.68,
+      "rel": 8.19,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "context",
        "view": "y26"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 7.79,
+      "word": 16
      },
      {
-      "t": 233.63,
-      "rel": 16.14,
+      "t": 234.33,
+      "rel": 16.84,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2345,12 +2345,12 @@
        "view": "y26"
       },
       "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "offset": 0.7,
+      "word": 2
      },
      {
-      "t": 238.61,
-      "rel": 21.11,
+      "t": 239.46,
+      "rel": 21.97,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2358,8 +2358,8 @@
        "view": "y26"
       },
       "sentence": 3,
-      "offset": 0,
-      "word": 0
+      "offset": 0.86,
+      "word": 2
      },
      {
       "t": 244.44,
@@ -2375,8 +2375,8 @@
       "word": 0
      },
      {
-      "t": 250.63,
-      "rel": 33.14,
+      "t": 252.91,
+      "rel": 35.42,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2384,8 +2384,8 @@
        "view": "y26"
       },
       "sentence": 5,
-      "offset": 0,
-      "word": 0
+      "offset": 2.28,
+      "word": 5
      },
      {
       "t": 268.25,
@@ -2401,21 +2401,21 @@
       "word": 0
      },
      {
-      "t": 285.08,
-      "rel": 67.59,
+      "t": 284.68,
+      "rel": 67.19,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "graphrag",
        "view": "y26"
       },
-      "sentence": 11,
-      "offset": 0,
-      "word": 0
+      "sentence": 10,
+      "offset": 5,
+      "word": 11
      },
      {
-      "t": 290.06,
-      "rel": 72.56,
+      "t": 290.19,
+      "rel": 72.69,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2423,25 +2423,25 @@
        "view": "y26"
       },
       "sentence": 12,
-      "offset": 0,
+      "offset": 0.13,
       "word": 0
      },
      {
-      "t": 298.46,
-      "rel": 80.97,
+      "t": 298.36,
+      "rel": 80.86,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "finops",
        "view": "y26"
       },
-      "sentence": 13,
-      "offset": 0,
-      "word": 0
+      "sentence": 12,
+      "offset": 8.3,
+      "word": 18
      },
      {
-      "t": 303.32,
-      "rel": 85.82,
+      "t": 303.9,
+      "rel": 86.41,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2449,12 +2449,12 @@
        "view": "y26"
       },
       "sentence": 14,
-      "offset": 0,
-      "word": 0
+      "offset": 0.58,
+      "word": 1
      },
      {
-      "t": 313.7,
-      "rel": 96.2,
+      "t": 314.48,
+      "rel": 96.99,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2462,8 +2462,8 @@
        "view": "y26"
       },
       "sentence": 16,
-      "offset": 0,
-      "word": 0
+      "offset": 0.79,
+      "word": 2
      },
      {
       "t": 322.67,
@@ -2479,8 +2479,8 @@
       "word": 0
      },
      {
-      "t": 335.26,
-      "rel": 117.77,
+      "t": 335.97,
+      "rel": 118.48,
       "type": "send",
       "msg": {
        "type": "station",
@@ -2488,8 +2488,8 @@
        "view": "y26"
       },
       "sentence": 20,
-      "offset": 0,
-      "word": 0
+      "offset": 0.71,
+      "word": 2
      },
      {
       "t": 348.52,
@@ -2570,30 +2570,30 @@
       "word": 0
      },
      {
-      "t": 405.58,
-      "rel": 3.11,
+      "t": 405.18,
+      "rel": 2.71,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "harness",
        "view": "startup26"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 2.31,
+      "word": 5
      },
      {
-      "t": 411.41,
-      "rel": 8.95,
+      "t": 411.01,
+      "rel": 8.55,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "evals",
        "view": "startup26"
       },
-      "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "sentence": 1,
+      "offset": 5.43,
+      "word": 12
      },
      {
       "t": 415.72,
@@ -2648,17 +2648,17 @@
       "word": 0
      },
      {
-      "t": 426.2,
-      "rel": 7.11,
+      "t": 425.8,
+      "rel": 6.71,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "decision",
        "view": "svc26"
       },
-      "sentence": 2,
-      "offset": 0,
-      "word": 0
+      "sentence": 1,
+      "offset": 4.03,
+      "word": 9
      },
      {
       "t": 435.2,
@@ -2908,17 +2908,17 @@
       "word": 0
      },
      {
-      "t": 579.3,
-      "rel": 3.85,
+      "t": 578.9,
+      "rel": 3.45,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "harness",
        "view": "seg"
       },
-      "sentence": 1,
-      "offset": 0,
-      "word": 0
+      "sentence": 0,
+      "offset": 3.05,
+      "word": 7
      },
      {
       "t": 583.29,

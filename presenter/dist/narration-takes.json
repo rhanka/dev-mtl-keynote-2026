@@ -1,7 +1,7 @@
 {
  "version": 1,
  "status": "draft",
- "built": "2026-11-23",
+ "built": "2026-11-24",
  "wpm": {
   "fr": 130,
   "en": 140
@@ -10,9 +10,9 @@
  "naming": "presenter/private/voice/<lang>/<file>.t<N>.wav",
  "targetSec": "French voice at 130 wpm with 0.45 s between sentences; targetSecAt140 = same text at 140 wpm; targetSecEn = English voice at 140 wpm",
  "totalSec": {
-  "fr": 1539.5,
-  "frAt140": 1441.5,
-  "en": 1398.5
+  "fr": 1569.6,
+  "frAt140": 1469.7,
+  "en": 1423.7
  },
  "takes": [
   {
@@ -405,20 +405,21 @@
     "fr": "usine-y26.fr",
     "en": "usine-y26.en"
    },
-   "fr": "Et maintenant, 2026. On va passer un peu de temps ici, parce que c'est là que nous sommes. Le principe tient en une phrase : l'humain fixe l'intention et gouverne, les agents tiennent la boucle. Regardez à gauche : ce qui entre, ce sont des intentions, des specs. Au centre, la boucle de production : des agents écrivent, testent, relisent, recommencent. Qu'est-ce qui les tient sur la ligne ? Le harnais. Le harnais, pour moi, c'est le manuel d'assemblage de l'usine. Pour chaque agent : ses outils, ses permissions, ses étapes, son budget, et le moment où il doit s'arrêter. Et autour, tout ce dont on ne parlait pas il y a deux ans. Une gateway MCP : une porte contrôlée entre les agents et leurs outils. Des identités non humaines : un badge par agent, qu'on peut lui retirer. Du GraphRAG : la mémoire de l'usine, affichée au mur. De l'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas. Et du FinOps, parce que le token est devenu une matière première. Aucun de ces chantiers ne relève de la filière IA historique. Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc. Et là, en orange : c'est le seul accent de tout le dessin, et ce n'est pas un hasard. L'humain ne relit plus tout. Il décide là où ça compte. Je sais, le mot usine peut faire grincer des dents. Je le prends au sens de Toyota : quand ça ne va pas, la ligne s'arrête et appelle un humain. Selon GitHub, en septembre, les agents ouvraient plus de quarante pour cent des pull requests. Et selon Gartner, soixante et onze pour cent des organisations veulent déployer de l'agentique d'ici un an. Vingt et un pour cent ont une gouvernance en place. Cinquante points d'écart. C'est notre sujet. Maintenant, cette usine ne se ressemble pas d'une entreprise à l'autre. Quatre visites rapides.",
-   "en": "And now, 2026. We will spend a little time here, because this is where we are. The principle fits in one sentence: humans set the intent and govern, agents run the loop. Look on the left: what comes in is intent, specs. In the centre, the production loop: agents write, test, review, start again. What keeps them on the line? The harness. The harness, to me, is the assembly manual of the factory. For each agent: its tools, its permissions, its steps, its budget, and the moment it must stop. And around it, everything we did not talk about two years ago. An MCP gateway: a controlled door between the agents and their tools. Non-human identities: one badge per agent, which can be taken away. GraphRAG: the memory of the factory, up on the wall. Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough. And FinOps, because the token has become a raw material. None of these undertakings belongs to the historical AI track. They belong to those who know how to design systems and reason about risk. You, that is. And there, in orange: the only accent in the whole drawing, and that is no accident. The human no longer reviews everything. The human decides where it counts. I know, the word factory can make people wince. I use it in Toyota's sense: when something is wrong, the line stops and calls a human. According to GitHub, in September, agents opened more than forty percent of pull requests. And according to Gartner, seventy-one percent of organizations want to deploy agentic systems within a year. Twenty-one percent have governance in place. A fifty-point gap. That is our subject. Now, this factory does not look the same from one company to the next. Four quick visits.",
-   "targetSec": 165.3,
-   "targetSecEn": 146.2,
-   "targetSecAt140": 154.6,
+   "fr": "Et maintenant, 2026. On va passer un peu de temps ici, parce que c'est là que nous sommes. Le principe tient en une phrase : l'humain fixe l'intention et gouverne, les agents tiennent la boucle. Regardez à gauche : ce qui entre, ce sont des intentions, des specs. À l'entrée, un poste de garde : la cyber contrôle ce qui entre. Au centre, la boucle de production : des agents écrivent, testent, relisent, recommencent. Qu'est-ce qui les tient sur la ligne ? Le harnais. Le harnais, pour moi, c'est le manuel d'assemblage de l'usine. Pour chaque agent : ses outils, ses permissions, ses étapes, son budget, et le moment où il doit s'arrêter. Et autour, tout ce dont on ne parlait pas il y a deux ans. Une gateway MCP : une porte contrôlée entre les agents et leurs outils. Des identités non humaines : un badge par agent, qu'on peut lui retirer. Du GraphRAG : la mémoire de l'usine, affichée au mur. De l'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas. Et du FinOps, parce que le token est devenu une matière première. À la sortie, la rampe : intégration et déploiement continus. Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous. Et au bout, la production. Là, ce sont les vulnérabilités qui explosent : plus de deux par semaine pour un système en production. Aucun de ces chantiers ne relève de la filière IA historique. Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc. Et là, en orange : c'est le seul accent de tout le dessin, et ce n'est pas un hasard. L'humain ne relit plus tout. Il décide là où ça compte. Je sais, le mot usine peut faire grincer des dents. Je le prends au sens de Toyota : quand ça ne va pas, la ligne s'arrête et appelle un humain. Selon GitHub, en septembre, les agents ouvraient plus de quarante pour cent des pull requests. Et selon Gartner, soixante et onze pour cent des organisations veulent déployer de l'agentique d'ici un an. Vingt et un pour cent ont une gouvernance en place. Cinquante points d'écart. C'est notre sujet. Maintenant, cette usine ne se ressemble pas d'une entreprise à l'autre. Quatre visites rapides.",
+   "en": "And now, 2026. We will spend a little time here, because this is where we are. The principle fits in one sentence: humans set the intent and govern, agents run the loop. Look on the left: what comes in is intent, specs. At the entrance, a guard post: cyber checks everything that comes through. In the centre, the production loop: agents write, test, review, start again. What keeps them on the line? The harness. The harness, to me, is the assembly manual of the factory. For each agent: its tools, its permissions, its steps, its budget, and the moment it must stop. And around it, everything we did not talk about two years ago. An MCP gateway: a controlled door between the agents and their tools. Non-human identities: one badge per agent, which can be taken away. GraphRAG: the memory of the factory, up on the wall. Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough. And FinOps, because the token has become a raw material. At the exit, the ramp: continuous integration and deployment. There, tests explode: agents write far more of them than we do. And at the end, production. There, vulnerabilities explode: more than two a week for a system in production. None of these undertakings belongs to the historical AI track. They belong to those who know how to design systems and reason about risk. You, that is. And there, in orange: the only accent in the whole drawing, and that is no accident. The human no longer reviews everything. The human decides where it counts. I know, the word factory can make people wince. I use it in Toyota's sense: when something is wrong, the line stops and calls a human. According to GitHub, in September, agents opened more than forty percent of pull requests. And according to Gartner, seventy-one percent of organizations want to deploy agentic systems within a year. Twenty-one percent have governance in place. A fifty-point gap. That is our subject. Now, this factory does not look the same from one company to the next. Four quick visits.",
+   "targetSec": 195.4,
+   "targetSecEn": 171.4,
+   "targetSecAt140": 182.8,
    "words": {
-    "fr": 323,
-    "en": 304
+    "fr": 381,
+    "en": 355
    },
    "sentences": {
     "fr": [
      "Et maintenant, 2026. On va passer un peu de temps ici, parce que c'est là que nous sommes.",
      "Le principe tient en une phrase : l'humain fixe l'intention et gouverne, les agents tiennent la boucle.",
      "Regardez à gauche : ce qui entre, ce sont des intentions, des specs.",
+     "À l'entrée, un poste de garde : la cyber contrôle ce qui entre.",
      "Au centre, la boucle de production : des agents écrivent, testent, relisent, recommencent.",
      "Qu'est-ce qui les tient sur la ligne ? Le harnais.",
      "Le harnais, pour moi, c'est le manuel d'assemblage de l'usine.",
@@ -429,6 +430,10 @@
      "Du GraphRAG : la mémoire de l'usine, affichée au mur.",
      "De l'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas.",
      "Et du FinOps, parce que le token est devenu une matière première.",
+     "À la sortie, la rampe : intégration et déploiement continus.",
+     "Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous.",
+     "Et au bout, la production.",
+     "Là, ce sont les vulnérabilités qui explosent : plus de deux par semaine pour un système en production.",
      "Aucun de ces chantiers ne relève de la filière IA historique.",
      "Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc.",
      "Et là, en orange : c'est le seul accent de tout le dessin, et ce n'est pas un hasard.",
@@ -445,6 +450,7 @@
      "And now, 2026. We will spend a little time here, because this is where we are.",
      "The principle fits in one sentence: humans set the intent and govern, agents run the loop.",
      "Look on the left: what comes in is intent, specs.",
+     "At the entrance, a guard post: cyber checks everything that comes through.",
      "In the centre, the production loop: agents write, test, review, start again.",
      "What keeps them on the line? The harness.",
      "The harness, to me, is the assembly manual of the factory.",
@@ -455,6 +461,10 @@
      "GraphRAG: the memory of the factory, up on the wall.",
      "Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough.",
      "And FinOps, because the token has become a raw material.",
+     "At the exit, the ramp: continuous integration and deployment.",
+     "There, tests explode: agents write far more of them than we do.",
+     "And at the end, production.",
+     "There, vulnerabilities explode: more than two a week for a system in production.",
      "None of these undertakings belongs to the historical AI track.",
      "They belong to those who know how to design systems and reason about risk. You, that is.",
      "And there, in orange: the only accent in the whole drawing, and that is no accident.",

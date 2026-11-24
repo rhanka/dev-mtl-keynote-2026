@@ -2,7 +2,7 @@
  "version": 1,
  "status": "draft",
  "_about": "Narration of the keynote, chapter by chapter: 25-minute version. DRAFT, not validated by the speaker. Developed from his own words (brief/owner-verbatims.json, the \"ce que dit l'orateur\" columns and quoted requests of slides/*/decisions-*.md, the published abstract and bio) and from what the slides show (slides/*/src, slides/*/data). Sentence i of `fr` and sentence i of `en` say the same thing: keep the two arrays the same length. The 11-minute version is kept in script-11min.json. Rebuild with `node presenter/tools/build.mjs`; review sheet: `node presenter/tools/review.mjs` → script-a-valider.md.",
- "_fields": "id = <slide>/<view> as in the deck catalog · duration = minimum seconds on the chapter (animation time) · advance: 'slide' = the slide moves on by itself, the autopilot only waits · hold = time at which a self-playing slide is frozen while the narration finishes ('s1+8.4' = 8.4 s after the start of sentence 1) · cues: [{ at, send | gesture | gaze | emotion | wait }] with at = seconds, 'end' or 's<i>[+x]' · sync = seconds of the slide's own animation for this period (information) · short: false = cut in the short version · subs.pos / avatar.pos = position in the overlay layout · check = what the speaker must confirm before recording. · cue.sub = the slide sub-step a 'next' cue brings (not pressed again if already made by hand) · defaults.autoplay / defaults.takeover ('follow' | 'pause') = behaviour of the player.",
+ "_fields": "id = <slide>/<view> as in the deck catalog · duration = minimum seconds on the chapter (animation time) · advance: 'slide' = the slide moves on by itself, the autopilot only waits · hold = time at which a self-playing slide is frozen while the narration finishes ('s1+8.4' = 8.4 s after the start of sentence 1) · cues: [{ at, send | gesture | gaze | emotion | wait }] with at = seconds, 'end' or 's<i>[+x]' · cue.word = a word of sentence <i> (at: 's<i>'), one string or { fr, en }: the cue fires on that word (word times of the take's transcript, else its place in the sentence) instead of the sentence start; a cue that lights a station (send.type 'station' with an id) fires 0.4 s before (T.STATION_LEAD) · sync = seconds of the slide's own animation for this period (information) · short: false = cut in the short version · subs.pos / avatar.pos = position in the overlay layout · check = what the speaker must confirm before recording. · cue.sub = the slide sub-step a 'next' cue brings (not pressed again if already made by hand) · defaults.autoplay / defaults.takeover ('follow' | 'pause') = behaviour of the player.",
  "budget": {
   "talkMin": 30,
   "qaMin": 10
@@ -345,6 +345,10 @@
     },
     {
      "at": "s2",
+     "word": {
+      "fr": "gauche",
+      "en": "left"
+     },
      "send": {
       "type": "station",
       "id": "inputs",
@@ -353,6 +357,10 @@
     },
     {
      "at": "s3",
+     "word": {
+      "fr": "poste",
+      "en": "guard"
+     },
      "send": {
       "type": "station",
       "id": "cyber",
@@ -369,6 +377,10 @@
     },
     {
      "at": "s5",
+     "word": {
+      "fr": "harnais",
+      "en": "harness"
+     },
      "send": {
       "type": "station",
       "id": "harness",
@@ -385,6 +397,7 @@
     },
     {
      "at": "s11",
+     "word": "GraphRAG",
      "send": {
       "type": "station",
       "id": "graphrag",
@@ -393,6 +406,10 @@
     },
     {
      "at": "s12",
+     "word": {
+      "fr": "évaluation",
+      "en": "evaluation"
+     },
      "send": {
       "type": "station",
       "id": "evals",
@@ -401,6 +418,7 @@
     },
     {
      "at": "s13",
+     "word": "FinOps",
      "send": {
       "type": "station",
       "id": "finops",
@@ -409,6 +427,10 @@
     },
     {
      "at": "s14",
+     "word": {
+      "fr": "rampe",
+      "en": "ramp"
+     },
      "send": {
       "type": "station",
       "id": "cicd",
@@ -417,6 +439,7 @@
     },
     {
      "at": "s16",
+     "word": "production",
      "send": {
       "type": "station",
       "id": "prod",
@@ -433,11 +456,16 @@
     },
     {
      "at": "s20",
+     "word": {
+      "fr": "là",
+      "en": "there"
+     },
      "gesture": "point",
      "target": "slide"
     },
     {
      "at": "s20",
+     "word": "orange",
      "send": {
       "type": "station",
       "id": "decision",

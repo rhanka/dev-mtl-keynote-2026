@@ -3,55 +3,55 @@ WEBVTT
 NOTE delegation/two
 
 1
-00:00:00.040 --> 00:00:02.424 line:88% align:center
+00:00:00.000 --> 00:00:02.427 line:88% align:center
 Two contributions, this
 year, from Andrej Karpathy.
 
 2
-00:00:02.424 --> 00:00:03.685 line:88% align:center
+00:00:02.427 --> 00:00:03.711 line:88% align:center
 Putting them together is my
 
 3
-00:00:03.685 --> 00:00:04.480 line:88% align:center
+00:00:03.711 --> 00:00:04.520 line:88% align:center
 reading, not his.
 
 4
-00:00:04.560 --> 00:00:09.590 line:88% align:center
+00:00:04.600 --> 00:00:09.650 line:88% align:center
 In April, the LLM Wiki: a knowledge base
 that the model writes and maintains.
 
 5
-00:00:09.880 --> 00:00:13.200 line:88% align:center
+00:00:09.900 --> 00:00:13.220 line:88% align:center
 He writes: "the wiki is a
 persistent, compounding artifact".
 
 6
-00:00:13.280 --> 00:00:17.310 line:88% align:center
+00:00:13.300 --> 00:00:17.350 line:88% align:center
 I read an ontology in it. And I
 publish a library for that: engram.
 
 7
-00:00:17.480 --> 00:00:20.475 line:88% align:center
+00:00:17.500 --> 00:00:20.506 line:88% align:center
 On 2 October, a post: "We'll
 be spending a lot more time
 
 8
-00:00:20.475 --> 00:00:23.310 line:88% align:center
+00:00:20.506 --> 00:00:23.350 line:88% align:center
 trying to understand the
 outputs of language models."
 
 9
-00:00:23.440 --> 00:00:30.400 line:88% align:center
+00:00:23.500 --> 00:00:27.350 line:88% align:center
 In other words: understanding what models
 produce becomes a large part of the job.
 
 10
-00:00:30.480 --> 00:00:32.228 line:88% align:center
+00:00:27.500 --> 00:00:30.866 line:88% align:center
 And he names four formats:
 controlled writing,
 
 11
-00:00:32.228 --> 00:00:33.710 line:88% align:center
+00:00:30.866 --> 00:00:33.720 line:88% align:center
 diagrams, HTML pages, explainer videos.
 
 12
@@ -65,11 +65,11 @@ of aerospace, born in
 the nineteen-eighties.
 
 14
-00:00:40.000 --> 00:00:42.230 line:88% align:center
+00:00:40.000 --> 00:00:42.250 line:88% align:center
 The assembly manual, once again.
 
 15
-00:00:42.480 --> 00:00:45.830 line:88% align:center
+00:00:42.400 --> 00:00:45.850 line:88% align:center
 For that too, I publish:
 focus, for decision dossiers.
 

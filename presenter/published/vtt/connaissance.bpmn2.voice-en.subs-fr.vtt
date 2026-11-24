@@ -3,26 +3,26 @@ WEBVTT
 NOTE connaissance/bpmn2
 
 1
-00:00:00.000 --> 00:00:03.910 line:88% align:center
+00:00:00.000 --> 00:00:04.050 line:88% align:center
 Un cran plus loin : dans ce
 BPMN, on marque chaque tâche.
 
 2
-00:00:04.360 --> 00:00:07.350 line:88% align:center
+00:00:04.300 --> 00:00:07.350 line:88% align:center
 Celle-ci, délégable à un
 agent. Celle-là, non.
 
 3
-00:00:07.720 --> 00:00:11.190 line:88% align:center
+00:00:07.700 --> 00:00:11.350 line:88% align:center
 Ici, cinq tâches sur
 sept passent à un agent.
 
 4
-00:00:11.560 --> 00:00:15.510 line:88% align:center
+00:00:11.500 --> 00:00:15.550 line:88% align:center
 Les deux qui restent ? La retouche,
 à la main, et la décision.
 
 5
-00:00:15.880 --> 00:00:17.080 line:88% align:center
+00:00:15.800 --> 00:00:17.000 line:88% align:center
 Elles restent humaines.
 

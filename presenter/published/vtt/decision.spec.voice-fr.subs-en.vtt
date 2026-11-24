@@ -3,29 +3,29 @@ WEBVTT
 NOTE decision/spec
 
 1
-00:00:00.040 --> 00:00:04.360 line:88% align:center
+00:00:00.000 --> 00:00:04.320 line:88% align:center
 Once the direction is decided, we have
 restructured what is needed to delegate.
 
 2
-00:00:04.440 --> 00:00:05.820 line:88% align:center
+00:00:04.400 --> 00:00:06.520 line:88% align:center
 The decision becomes a spec.
 
 3
-00:00:05.900 --> 00:00:08.880 line:88% align:center
+00:00:06.600 --> 00:00:08.920 line:88% align:center
 The spec becomes a plan, cut into lots.
 
 4
-00:00:08.960 --> 00:00:11.680 line:88% align:center
+00:00:09.000 --> 00:00:11.720 line:88% align:center
 And I validate each step:
 those are the orange marks.
 
 5
-00:00:11.760 --> 00:00:14.680 line:88% align:center
+00:00:11.800 --> 00:00:14.620 line:88% align:center
 Some call it spec-driven development.
 
 6
-00:00:14.760 --> 00:00:18.350 line:88% align:center
+00:00:14.700 --> 00:00:18.650 line:88% align:center
 I call it knowing what we
 decided before building it.
 
