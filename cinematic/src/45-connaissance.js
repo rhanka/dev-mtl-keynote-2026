@@ -1,9 +1,10 @@
-// Four chapters of the `connaissance` slide as real scenes instead of the LED wall (owner decision, 2026-11-23):
+// Five chapters of the `connaissance` slide as real scenes instead of the LED wall (owner decision, 2026-11-23):
 //   scen    two scenarios side by side, under the shed: white collars in front, blue collars behind, the aircraft they
 //           build hanging in rows; the people who work with an AI agent wear orange and have their agent (the slide's
 //           four-point star) beside them; a removed position is a pale outline with the agent's badge in it.
-//   robots  step 2 of the same scene: humanoid robots (src/42-robots.js) at a line between the people and the aircraft,
-//           in the numbers the slide draws; more blue collars in orange, two more outlines in A, a third row of aircraft in B.
+//   scenb   the same place: scenario A goes, B slides to the middle (the same parts, at another place: they glide).
+//   robots  step 2, still B alone in the middle: humanoid robots (src/42-robots.js) at a line between the people and
+//           the aircraft, in the number the slide draws; more blue collars in orange, a third row of aircraft.
 //   onto    the ontology of the aircraft world, in the hall where the aircraft are built (not over the software
 //           factory, which has a graph of its own): a wire graph hanging over the line, the slide's concepts and
 //           edges, each node with its name. `layers` is the same place with the layers added around that graph.
@@ -164,29 +165,31 @@ function makeConnaissance(K, X) {
     return g;
   }; };
   B.knrbA = robotsRow(0); B.knrbB = robotsRow(1);
-  B.knRbTag = function () { const g = grp(); tag(g, g, 0, RR + 5.2, 2, [{ t: term('p.robots') }], { h: 1.45 }); return g; };   // one sign between the two lines (the slide writes it on each side)
+  B.knRbTag = function () { const g = grp(); tag(g, g, 16.6, RR + 5.2, 2, [{ t: term('p.robots') }], { h: 1.45, edge: 1 }); return g; };   // at the right end of the line, as the slide writes it
   const TZ = -12, HZ = 11;   // the aircraft hang behind; the heads stand over the people, near the plane the camera focuses on
   B.knHeadA = function () { const g = grp(); tag(g, g, 0, 0, HZ, [{ t: term('p.A') }, { t: term('p.A.s'), s: 0.62, c: 'rgba(214,241,255,.9)', w: 480 }], { h: 1.9 }); return g; };
-  B.knHeadB = function () { const g = grp(); tag(g, g, 0, 0, HZ, [{ t: term('p.B') }, { t: (L) => term('p.B.s')(L) + ' · ' + term('p.B.c')(L), s: 0.62, c: '#ffb98a', w: 480 }], { h: 1.9 }); tag(g, g, 0, 3.65, HZ, [{ t: (L) => term('p.fav')(L).toUpperCase(), s: 0.8, w: 700 }], { h: 1.9, pill: true, accent: true }); return g; };
+  B.knHeadB = function () { const g = grp(); tag(g, g, 0, 0, HZ, [{ t: term('p.B') }, { t: (L) => term('p.B.s')(L) + ' · ' + term('p.B.c')(L), s: 0.62, c: '#ffb98a', w: 480 }], { h: 1.9 }); return g; };
+  B.knFav = function () { const g = grp(); tag(g, g, 0, 3.65, HZ, [{ t: (L) => term('p.fav')(L).toUpperCase(), s: 0.8, w: 700 }], { h: 1.9, pill: true, accent: true }); return g; };   // a part of its own: over B, or beside the step when B is alone
   const stepTag = (k) => function () { const g = grp(); tag(g, g, 0, 3.65, HZ, [{ t: (L) => term(k)(L).toUpperCase(), s: 0.8, w: 700 }], { h: 1.9, pill: true }); return g; };
   B.knStep1 = stepTag('p.step1'); B.knStep2 = stepTag('p.step2');
-  // the floor of the two scenarios: the dashed line between them, the step of the blue collars on each side, the
-  // legend and the standing notice of the illustration chapters
-  B.knDiv = function () {
-    const g = grp(); for (let z = -24; z < 25; z += 2.6) box(g, M.paintW, 0, 0.03, z, 0.3, 0.05, 1.5, { noShadow: true });
-    [GA, GB].forEach(function (x) { sh(box(g, M.steelD, x, 0, ZB, 10 * SPX + 2, RB - 0.25, 6)); sh(box(g, M.paintW, x, RB - 0.25, ZB, 10 * SPX + 2.4, 0.25, 6.4)); box(g, M.paintY, x, RB, ZB + 3.05, 10 * SPX + 2.4, 0.05, 0.3, { noShadow: true }); });
-    tag(g, g, GA - 2, 1.5, 22.6, [{ t: lineOf('p.legend', 0), s: 0.8, c: '#ffb98a' }, { t: lineOf('p.legend', 1), s: 0.8, c: 'rgba(214,241,255,.92)', w: 480 }], { h: 1.25 });
-    tag(g, g, GB, 1.3, 22.6, [{ t: term('badge'), s: 0.8, w: 640 }], { h: 1.3, pill: true, accent: true, dash: true });
-    return g;
-  };
+  // the floor of the scenarios, each a part of its own so that B can stand alone in the middle: the dashed line between
+  // the two, the step of the blue collars of one scenario, the legend (two lines, or its first line when no position
+  // is removed) and the standing notice of the illustration chapters
+  B.knDiv = function () { const g = grp(); for (let z = -24; z < 25; z += 2.6) box(g, M.paintW, 0, 0.03, z, 0.3, 0.05, 1.5, { noShadow: true }); return g; };
+  B.knRiserA = B.knRiserB = function () { const g = grp(); sh(box(g, M.steelD, 0, 0, ZB, 10 * SPX + 2, RB - 0.25, 6)); sh(box(g, M.paintW, 0, RB - 0.25, ZB, 10 * SPX + 2.4, 0.25, 6.4)); box(g, M.paintY, 0, RB, ZB + 3.05, 10 * SPX + 2.4, 0.05, 0.3, { noShadow: true }); return g; };
+  B.knLegend = function () { const g = grp(); tag(g, g, -2, 1.5, 22.6, [{ t: lineOf('p.legend', 0), s: 0.8, c: '#ffb98a' }, { t: lineOf('p.legend', 1), s: 0.8, c: 'rgba(214,241,255,.92)', w: 480 }], { h: 1.25 }); return g; };
+  B.knLegendB = function () { const g = grp(); tag(g, g, 0, 1.3, 22.6, [{ t: lineOf('p.legend', 0), s: 0.8, c: '#ffb98a' }], { h: 1.25 }); return g; };
+  B.knBadge = function () { const g = grp(); tag(g, g, 0, 1.3, 22.6, [{ t: term('badge'), s: 0.8, w: 640 }], { h: 1.3, pill: true, accent: true, dash: true }); return g; };
   const GA = -28.5, GB = 28.5, st = (x, y, z, a) => ({ p: [x, y || 0, z || 0], r: 0, s: 1, a: a || 0 }), ROWY = (row) => 14.2 + row * 6;
   function scenView(id) {
-    const V = SC.views[id], two = id === 'robots', hy = two ? 28.6 : 24.3, parts = { floor: st(0), knHeadB: st(GB, hy) }; if (!two) { parts.knDiv = st(0); parts.knHeadA = st(GA, hy); } parts[two ? 'knStep2' : 'knStep1'] = st(0, hy);   // the heads clear the top row of aircraft
+    const V = SC.views[id], rob = id === 'robots', two = id === 'scen', gb = two ? GB : 0, hy = rob ? 28.6 : 24.3, parts = { floor: st(0), knHeadB: st(gb, hy), knRiserB: st(gb) };   // the heads clear the top row of aircraft
+    if (two) Object.assign(parts, { knDiv: st(0), knHeadA: st(GA, hy), knRiserA: st(GA), knLegend: st(GA), knBadge: st(GB), knStep1: st(0, hy), knFav: st(GB, hy) });
+    else { Object.assign(parts, { knLegendB: st(-21), knBadge: st(13), knFav: st(rob ? 9.5 : 0, hy) }); if (rob) parts.knStep2 = st(-9.5, hy); }   // B alone: its signs come with it; step and badge side by side over it
     Object.keys(V).forEach(function (k) {
-      const gx = /^(p|ag|pl|rb)A/.test(k) ? GA : GB;
+      const gx = /^(p|ag|pl|rb)A/.test(k) ? GA : gb;
       if (SETS[k]) parts['kn' + k + (/ghost/.test(k) ? '' : V[k])] = st(gx);                                   // people: in ink or in accent, as the slide inks that part in this view
-      else if (/^rb/.test(k)) { parts['kn' + k] = st(gx); parts.knRbTag = st(0); }
-      else if (/^pl/.test(k)) parts['kn' + k] = st(gx, ROWY(k === 'plA' ? (two ? 1 : 0.5) : +k.slice(3) - 1), TZ);   // A's one row: level with the middle of B's rows, as drawn
+      else if (/^rb/.test(k)) { parts['kn' + k] = st(gx); parts.knRbTag = st(gx); }
+      else if (/^pl/.test(k)) parts['kn' + k] = st(gx, ROWY(k === 'plA' ? 0.5 : +k.slice(3) - 1), TZ);   // A's one row: level with the middle of B's rows, as drawn
     });
     return parts;
   }
@@ -313,9 +316,10 @@ function makeConnaissance(K, X) {
   // per stop: the part it belongs to, the point its panel is tied to (in that part) and where the camera stands (world)
   const PLACE = {
     scen: { A: ['knpAp0', [-4, 9.5, ZW], cam(-42, 19, 60, -27, 9, 5, 42)], removed: ['knpAghost', [slot(SC.GONE1[1])[0], 8.4, ZW], cam(-12, 12.5, 44, -17, 7, 12, 36)], B: ['knpBp0', [-4, 9.5, ZW], cam(18, 19, 60, 33, 9, 5, 42)], agents: ['knpBw1', [slot(SC.AIW[4])[0] + 1.75, 8.6, ZW], cam(28, 11.5, 40, 31.5, 6.8, 12, 34)] },
-    robots: { robots: ['knrbB', [0, RR + 7.6, 0.4], cam(15, 20, 36, 28, 10.5, 2, 40)], A: ['knpAghost2', [slot(SC.GONE2[0])[0], RB + 8.5, ZB], cam(-9, 15, 42, -18, 8.5, 6, 38)], B: ['knplB1', [13.4, 0, 0], cam(16, 19, 62, 36, 15.5, -4, 44)], blue: ['knpBb1', [slot(SC.AIB[1])[0] + 1.75, RB + 8.6, ZB], cam(13, 15, 46, 27, 8.5, 6, 38)] },
-    layers: { product: ['knSt2', [-3, 0.2, 42], cam(1, 25, 90, 1, 16.5, AZ, 46)], onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 5, 23.5, 47, GX + 5, 21.6, AZ, 40)], proc: ['knProc', [PX + 5.6, gpt(PROC[0])[1] + PH / 2 + 2.3, AZ], cam(-31, 23, 46, -33, 22, AZ, 40)], data: ['knApps', [ACX[2] + DR, DY, AZ], cam(40, 20, 56, 47, 19.5, AZ, 40)], st1: ['knSt1', [0, 5, 0], cam(-50, 15, 44, -34, 4.5, -3, 40)], st2: ['knSt2', [0, 5, 0], cam(-9, 16, 46, 6, 5, -3, 40)], wing: ['knSt2', [(17.3 - P.length / 2) * AS, 3.6 * AS, 8.6 * AS], cam(-7, 11, 36, 5, 6, 0, 38)], apps: ['knApps', [ACX[2] + AW / 2, AY, AZ], cam(41, 27, 57, 48, 28.5, AZ, 40)], st3: ['knSt3', [0, 5, 0], cam(32, 15, 46, 47, 4.5, -3, 40)] },
-    onto: { onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 3, 24.5, 62, GX + 3, 19, AZ, 42)] }
+    scenb: { B: ['knpBp0', [-4, 9.5, ZW], cam(-10.5, 19, 60, 4.5, 9, 5, 42)], agents: ['knpBw1', [slot(SC.AIW[4])[0] + 1.75, 8.6, ZW], cam(-0.5, 11.5, 40, 3, 6.8, 12, 34)] },
+    robots: { robots: ['knrbB', [0, RR + 7.6, 0.4], cam(-13.5, 20, 36, -0.5, 10.5, 2, 40)], B: ['knplB1', [13.4, 0, 0], cam(-12.5, 19, 62, 7.5, 15.5, -4, 44)], blue: ['knpBb1', [slot(SC.AIB[1])[0] + 1.75, RB + 8.6, ZB], cam(-15.5, 15, 46, -1.5, 8.5, 6, 38)] },
+    layers: { product: ['knSt2', [-3, 0.2, 42], cam(1, 25, 90, 1, 16.5, AZ, 46)], onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 8, 23.5, 47, GX + 8, 21.6, AZ, 40)], proc: ['knProc', [PX + 5.6, gpt(PROC[0])[1] + PH / 2 + 2.3, AZ], cam(-31, 23, 46, -33, 22, AZ, 40)], data: ['knApps', [ACX[2] + DR, DY, AZ], cam(42, 20, 58, 49, 19.5, AZ, 40)], st1: ['knSt1', [0, 5, 0], cam(-50, 15, 44, -34, 4.5, -3, 40)], st2: ['knSt2', [0, 5, 0], cam(-9, 16, 46, 6, 5, -3, 40)], wing: ['knSt2', [(17.3 - P.length / 2) * AS, 3.6 * AS, 8.6 * AS], cam(-7, 11, 36, 5, 6, 0, 38)], apps: ['knApps', [ACX[2] + AW / 2, AY, AZ], cam(44, 27, 61, 51, 28.5, AZ, 40)], st3: ['knSt3', [0, 5, 0], cam(32, 15, 46, 47, 4.5, -3, 40)] },
+    onto: { onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 7.5, 21, 36, GX + 7.5, 20.5, AZ, 50)] }
   };
   ON.order.forEach(function (k) { const c = gpt(k), x = GX + 4 + (c[0] - GX) * 0.25; PLACE.onto[k] = ['knGraph', [c[0], c[1], AZ + 0.3], cam(x, 23.5, 45, x, 21.6, AZ, 40)]; });
   const stops = (id) => KN.stops[id].map(function (s) { const pl = PLACE[id][s.id]; return Object.assign({}, s, { part: pl[0], at: pl[1], cam: pl[2] }); });
@@ -323,14 +327,18 @@ function makeConnaissance(K, X) {
   function view(id, o) { LAYOUT.views[id] = Object.assign({ slide: 'connaissance', year: 2026, vision: false, title: title('t.' + id), labels: [], focus: stops(id) }, o); }
   const SHED_CAM = { t: [0, 9, 0], az: 0, el: 20, span: 76, fov: 24 };
   view('scen', { preset: 'scen', cam: SHED_CAM, parts: scenView('scen') });
-  view('robots', { preset: 'scen', cam: SHED_CAM, parts: scenView('robots') });
+  // B alone: the same shed (no dip to black), the avatar on the left of the group, the camera on the middle
+  view('scenb', { preset: 'scenb', shell: 'S:scen', cam: SHED_CAM, parts: scenView('scenb') });
+  view('robots', { preset: 'scenb', shell: 'S:scen', cam: SHED_CAM, parts: scenView('robots') });
   // the ontology hangs in the same hall, over the same line: from `onto` to `layers` nothing moves, the layers come in
   const HALL = { floor: st(0), knSt1: st(-LX, 0, LZ), knSt2: st(0, 0, LZ, 1), knSt3: st(LX, 0, LZ), knGraph: st(0) }, HALL_CAM = { t: [0, 14, 0], az: 0, el: 18, span: 96, fov: 24 };
-  view('onto', { preset: 'layers', cam: HALL_CAM, parts: HALL });
+  view('onto', { preset: 'onto', shell: 'S:layers', cam: HALL_CAM, parts: HALL });   // close on the graph; the camera pulls back for `layers`
   view('layers', { preset: 'layers', cam: HALL_CAM, parts: Object.assign({}, HALL, { knProc: st(0), knApps: st(0) }) });
   // where the avatar stands and where the camera settles (see PRESETS in src/80-main.js)
   Object.assign(PRESETS, {
-    scen: { avatar: [0, 14.5], yaw: 0.1, heading: 180, pitch: 12, dist: 57, shoulder: 0, lift: 11, fov: 50, day: 'blue' },
-    layers: { avatar: [-20.5, 19], yaw: 0.25, heading: 180, pitch: 3, dist: 64, shoulder: 21.5, lift: 15.5, fov: 50, day: 'blue' }
+    scen: { avatar: [0, 14.5], yaw: 0.1, heading: 180, pitch: 12, dist: 57, shoulder: 0, lift: 11, fov: 50, day: 'blue', wide: true },   // wide: on a narrow window the camera steps back to keep the width (src/80-main.js)
+    scenb: { avatar: [-24.5, 16], yaw: 0.35, heading: 180, pitch: 12, dist: 55, shoulder: 24.5, lift: 11.5, fov: 50, day: 'blue', wide: true },
+    onto: { avatar: [-34, 9], yaw: 0.5, heading: 180, pitch: 1, dist: 27, shoulder: 21.5, lift: 19.5, fov: 50, day: 'blue', wide: true },
+    layers: { avatar: [-20.5, 19], yaw: 0.25, heading: 180, pitch: 3, dist: 64, shoulder: 21.5, lift: 15.5, fov: 50, day: 'blue', wide: true }
   });
 }
