@@ -23,6 +23,7 @@ if (/^(import|export)\b/m.test(gltf)) throw new Error('GLTFLoader: module syntax
 
 if (process.env.LAYOUT !== 'keep') { const next = JSON.stringify(extractLayout()), file = path.join(root, 'data/usine-layout.json'); if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== next) { fs.writeFileSync(file, next); console.log('data/usine-layout.json refreshed from slides/usine/src'); } }
 { const { extractDelegation } = await import('./extract-delegation.mjs'), next = JSON.stringify(extractDelegation()), file = path.join(root, 'data/delegation-layout.json'); if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== next) { fs.writeFileSync(file, next); console.log('data/delegation-layout.json refreshed from slides/delegation'); } }   // the view `dry` of the delegation slide (src/46-delegation.js)
+{ const { extractConnaissance } = await import('./extract-connaissance.mjs'), file = path.join(root, 'data/connaissance-layout.json'), next = extractConnaissance(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null); if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== next) { fs.writeFileSync(file, next); console.log('data/connaissance-layout.json refreshed from slides/connaissance'); } }   // four views of the connaissance slide (src/45-connaissance.js)
 const srcs = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
 const glb = path.join(root, 'assets/avatar-placeholder.glb'), robots = path.join(root, 'assets/robots.json');
 const banned = new RegExp('honn' + '[eê]t', 'i');
@@ -34,6 +35,7 @@ let out = '/* mode cinematique - /dev/mtl 2026 keynote. Built by cinematic/tools
   'const LAYOUT=' + rd('data/usine-layout.json') + ';\n' +
   'const ROBOTS=' + (fs.existsSync(robots) ? fs.readFileSync(robots, 'utf8') : 'null') + ';\n' +
   'const AVATAR_B64="' + (fs.existsSync(glb) ? fs.readFileSync(glb).toString('base64') : '') + '";\n';
+out += 'const KN=' + rd('data/connaissance-layout.json') + ';\n';
 out += 'const DELEGATION=' + rd('data/delegation-layout.json') + ';\n';
 for (const f of srcs) { const s = rd('src/' + f); if (banned.test(s)) throw new Error('banned word in ' + f); out += '\n// ---- src/' + f + ' ----\n' + s + '\n'; }
 out += '\n})();\n';
