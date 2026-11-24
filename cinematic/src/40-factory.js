@@ -441,6 +441,7 @@ function makeFactoryKit(post) {
     return g;
   };
   K.shed = SHED;
+  if (typeof makeConnaissance === 'function') makeConnaissance(K, { B: B, wire: wire, mats: { steelD: steelD, paintW: paintW, paintY: paintY, teal: teal, accent: accent } });   // four views of the connaissance slide (src/45-connaissance.js)
   if (typeof makeDelegation === 'function') makeDelegation(K, B, { steelD: steelD, paintW: paintW, paintY: paintY, cardboard: cardboard, orangeGlow: orangeGlow, screenMat: screenMat, plane: plane, sh: sh });   // the view `dry` of the delegation slide (src/46-delegation.js)
 
   K.build = function (id) { const m = /^([a-z0-9]+?)(\d*)$/.exec(id), base = B[id] ? id : (m && B[m[1]] ? m[1] : null); return base ? { base: base, make: (accentK) => { const o = B[base](+(m && m[2]) || 0, accentK); return /^(r|h|hl|hw|hs|b|arworker|arview)$/.test(base) ? o : mergeStatic(o); } } : null; };
