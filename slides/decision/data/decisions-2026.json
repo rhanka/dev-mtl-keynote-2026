@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-11-24T17:22:07.680Z",
+  "period": {
+    "from": "2026-01-01",
+    "to": "2026-11-24"
+  },
+  "totals": {
+    "all": 5060,
+    "simpleQuestions": 4193,
+    "dossiers": 867,
+    "design": 1694,
+    "operational": 2971,
+    "unclassified": 395,
+    "answered": 3631,
+    "unanswered": 988,
+    "answerUnknown": 441
+  },
+  "byMonth": [
+    {
+      "month": "2026-01",
+      "simple": 0,
+      "dossier": 0,
+      "design": 0,
+      "operational": 0,
+      "unclassified": 0
+    },
+    {
+      "month": "2026-02",
+      "simple": 24,
+      "dossier": 0,
+      "design": 10,
+      "operational": 11,
+      "unclassified": 3
+    },
+    {
+      "month": "2026-03",
+      "simple": 13,
+      "dossier": 0,
+      "design": 5,
+      "operational": 3,
+      "unclassified": 5
+    },
+    {
+      "month": "2026-04",
+      "simple": 124,
+      "dossier": 0,
+      "design": 63,
+      "operational": 34,
+      "unclassified": 27
+    },
+    {
+      "month": "2026-05",
+      "simple": 153,
+      "dossier": 0,
+      "design": 64,
+      "operational": 76,
+      "unclassified": 13
+    },
+    {
+      "month": "2026-06",
+      "simple": 192,
+      "dossier": 38,
+      "design": 85,
+      "operational": 116,
+      "unclassified": 29
+    },
+    {
+      "month": "2026-07",
+      "simple": 194,
+      "dossier": 53,
+      "design": 65,
+      "operational": 168,
+      "unclassified": 14
+    },
+    {
+      "month": "2026-08",
+      "simple": 420,
+      "dossier": 112,
+      "design": 173,
+      "operational": 312,
+      "unclassified": 47
+    },
+    {
+      "month": "2026-09",
+      "simple": 471,
+      "dossier": 109,
+      "design": 173,
+      "operational": 371,
+      "unclassified": 36
+    },
+    {
+      "month": "2026-10",
+      "simple": 1074,
+      "dossier": 198,
+      "design": 395,
+      "operational": 770,
+      "unclassified": 107
+    },
+    {
+      "month": "2026-11",
+      "simple": 1528,
+      "dossier": 357,
+      "design": 661,
+      "operational": 1110,
+      "unclassified": 114
+    }
+  ],
+  "projects": 59,
+  "hosts": {
+    "claude": 3963,
+    "codex": 314,
+    "unattributed": 783
+  },
+  "perWorkingDay": 18.7,
+  "highlights": {
+    "activeDays": 270,
+    "activeHours": 2719,
+    "minutesPerDecision": 32.2,
+    "lastTwoMonths": {
+      "from": "2026-10-01",
+      "decisions": 3157,
+      "activeDays": 55,
+      "perWorkingDay": 57.4,
+      "minutesPerDecision": 13.4
+    },
+    "peakDayDecisions": 315,
+    "nativeQuestions": {
+      "answered": 2941,
+      "withRecommendedOption": 1945,
+      "recommendedFollowedShare": 0.588,
+      "freeTextAnswerShare": 0.341,
+      "medianAnswerMinutes": 10.4
+    }
+  },
+  "reliability": {
+    "plainTextDetectionPrecision": {
+      "sample": 38,
+      "correct": 35
+    },
+    "natureClassification": {
+      "blindSample": 60,
+      "scored": 48,
+      "agree": 39,
+      "agreementRate": 0.81
+    },
+    "answeredHeuristicPlainText": {
+      "sample": 14,
+      "agree": 12
+    }
+  },
+  "method": {
+    "en": "A decision = one question put to the owner by an AI coding agent: each question of a native question dialog, each closing question detected in plain text right before an owner reply, each structured decision in a decision log, and each question of a decision dossier. Sources were read locally (agent transcripts, append-only decision logs, dossier files), de-duplicated across copies, resumed sessions and sources, then classified design vs operational with a weighted keyword heuristic checked on a hand-labelled sample. A working day is a day with at least one owner message; minutes per decision uses clock hours with at least one owner message.",
+    "fr": "Une décision = une question posée au propriétaire par un agent de code : chaque question d'un dialogue natif, chaque question finale détectée en texte libre juste avant une réponse du propriétaire, chaque décision structurée d'un journal de décisions, et chaque question d'un dossier de décision. Les sources sont lues en local (transcriptions d'agents, journaux de décisions en ajout seul, fichiers de dossiers), dédoublonnées entre copies, sessions reprises et sources, puis classées conception ou opérationnel par une heuristique de mots-clés pondérés, contrôlée sur un échantillon étiqueté à la main. Un jour travaillé est un jour avec au moins un message du propriétaire ; les minutes par décision utilisent les heures d'horloge avec au moins un message du propriétaire."
+  },
+  "caveats": {
+    "en": [
+      "January has no source: the earliest retained transcripts start in February (one host) and May-June (the other); early months are undercounted.",
+      "Plain-text requests are detected by pattern (precision 35/38 on a hand-checked sample, recall roughly 70%); a message with several questions counts once. The switch to native question dialogs from August makes later months better measured, so part of the growth is instrumentation.",
+      "Design vs operational is a keyword heuristic: 81% agreement with hand labels on a blind sample of 60 (48 scored); ties in dossiers default to design.",
+      "Counts are decisions requested; 'answered' means an option or an explicit reply was recorded. For 441 dossier questions the answer is not recorded in the files read (answerUnknown).",
+      "Decisions recorded in decision logs are written by agents on the owner's behalf; authorship of each outcome is not independently verifiable.",
+      "Residual double counting between a dossier question, its native dialog and its log entry is possible (114 cross-source matches were merged).",
+      "Not covered: permission prompts, hosted artifacts, late-format sessions of one host (157 sessions), plain text of three other agent CLIs (no native question call found there), and decisions the owner took unprompted."
+    ],
+    "fr": [
+      "Janvier n'a pas de source : les transcriptions conservées commencent en février (un hôte) et en mai-juin (l'autre) ; les premiers mois sont sous-comptés.",
+      "Les demandes en texte libre sont détectées par motifs (précision 35/38 sur un échantillon vérifié à la main, rappel d'environ 70 %) ; un message à plusieurs questions compte une fois. Le passage aux dialogues natifs à partir d'août rend les derniers mois mieux mesurés : une partie de la croissance vient de l'instrumentation.",
+      "Conception ou opérationnel : heuristique de mots-clés, 81 % d'accord avec l'étiquetage manuel sur un échantillon aveugle de 60 (48 notés) ; les égalités dans les dossiers vont à conception.",
+      "Les nombres sont des décisions demandées ; « répondue » signifie qu'une option ou une réponse explicite est enregistrée. Pour 441 questions de dossier, la réponse n'est pas enregistrée dans les fichiers lus (answerUnknown).",
+      "Les décisions des journaux sont écrites par des agents au nom du propriétaire ; l'auteur de chaque issue n'est pas vérifiable indépendamment.",
+      "Un double comptage résiduel reste possible entre une question de dossier, son dialogue natif et son entrée de journal (114 rapprochements entre sources ont été fusionnés).",
+      "Non couvert : demandes de permission, artefacts hébergés, sessions au format récent d'un hôte (157 sessions), texte libre de trois autres CLI d'agents (aucun appel de question native trouvé), et décisions prises spontanément par le propriétaire."
+    ]
+  }
+}

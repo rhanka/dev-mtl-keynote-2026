@@ -22,6 +22,19 @@
       cards: [[330, 381, 440, 170], [330, 699, 440, 170], [960, 540, 591, 261], [1590, 381, 440, 170], [1590, 699, 440, 170]],
       arrows: [[[550, 381], [607, 381], [607, 483], [664, 483]], [[550, 699], [607, 699], [607, 597], [664, 597]], [[1256, 483], [1313, 483], [1313, 381], [1370, 381]], [[1256, 597], [1313, 597], [1313, 699], [1370, 699]]]
     } };
+  // "My decisions in 2026" (view count): a flat chart in its own place above the board. Local units around CT,
+  // 36 stage px per unit (camera span 30): x0..x1 the month bars, base their baseline, H the tallest bar.
+  var CT = [16, 46, -9];
+  function countLayout(D) {
+    var m = (D && D.byMonth) || [], n = Math.max(1, m.length), x0 = -6.4, x1 = 23.4, base = -4.6, H = 9.6, slot = (x1 - x0) / n, w = Math.min(slot * 0.62, 1.9), max = 1, T = (D && D.totals) || {};
+    m.forEach(function (q) { max = Math.max(max, (+q.simple || 0) + (+q.dossier || 0)); });
+    var frac = function (a, b) { a = +a || 0; b = +b || 0; return a + b > 0 ? Math.min(0.97, Math.max(0.03, a / (a + b))) : 0.5; };
+    return { x0: x0, x1: x1, base: base, H: H, max: max,
+      bars: m.map(function (q, i) { var s = +q.simple || 0, d = +q.dossier || 0; return { x: x0 + slot * (i + 0.5), w: w, hs: s / max * H, hd: d / max * H, n: s + d, month: String(q.month || '') }; }),
+      // two split strips under the chart: by form (simple questions | dossiers), by nature (design | operational)
+      strips: [{ x0: -23.3, x1: -1.9, y: -9.9, h: 0.9, f: frac(T.simpleQuestions, T.dossiers), a: T.simpleQuestions, b: T.dossiers, ka: 'n.simple', kb: 'n.dossier', acc: true },
+        { x0: 1.9, x1: 23.3, y: -9.9, h: 0.9, f: frac(T.design, T.operational), a: T.design, b: T.operational, ka: 'n.design', kb: 'n.oper', acc: false }] };
+  }
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var ez = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   var lerp = function (a, b, k) { return a + (b - a) * k; };
@@ -142,6 +155,18 @@
       p.width(0.5);
       for (var i = 0; i < 5; i++) { var y = 10 - i * 1.7; p.line([[-3.4, y - 0.45, 0.15], [-2.5, y - 0.45, 0.15], [-2.5, y + 0.45, 0.15], [-3.4, y + 0.45, 0.15]], true); p.seg([-1.8, y, 0.15], [3.4 - (i % 2) * 1.3, y, 0.15]); if (i < 2) { p.width(1); p.line([[-3.25, y, 0.2], [-3, y - 0.3, 0.2], [-2.6, y + 0.35, 0.2]]); p.width(0.5); } }
     });
+    // ---------- count: my decisions in 2026 (data/decisions-2026.json, inlined at build time) ----------
+    var CL = countLayout((window.DECISION_DATA || {}).decisions), SOFT = [0.9, 0.91, 0.97], WARM = [1, 0.88, 0.78];
+    E.part('cbar', function (p) { // ink: baseline, the simple questions of each month, the two strips
+      var z = 0; p.width(0.9); p.seg([CL.x0 - 0.5, CL.base, z], [CL.x1 + 0.3, CL.base, z]);
+      p.width(0.85); p.fc = SOFT; CL.bars.forEach(function (b) { if (b.hs > 0.03) rect(p, b.x, CL.base + b.hs / 2, b.w, b.hs, z, true); });
+      CL.strips.forEach(function (s) { var xm = s.x0 + (s.x1 - s.x0) * s.f; p.fc = SOFT; rect(p, (s.x0 + xm) / 2, s.y, xm - s.x0, s.h, z, true); if (!s.acc) { p.fc = [1, 1, 1]; rect(p, (xm + s.x1) / 2, s.y, s.x1 - xm, s.h, z, true); } });
+    }, { w: 1 });
+    E.part('cacc', function (p) { // accent: the decision dossiers, on top of each month and in the first strip
+      var z = 0.05; p.width(0.95); p.fc = WARM;
+      CL.bars.forEach(function (b) { if (b.hd > 0) { var h = Math.max(b.hd, 0.16); rect(p, b.x, CL.base + b.hs + h / 2, b.w, h, z, true); } });
+      CL.strips.forEach(function (s) { if (!s.acc) return; var xm = s.x0 + (s.x1 - s.x0) * s.f; rect(p, (xm + s.x1) / 2, s.y, s.x1 - xm, s.h, z, true); });
+    }, { w: 1 });
     E.pool('arr', 2, function (p) { p.width(1.3); arrow(p, [[-2.4, 0, 0], [2.4, 0, 0]], 1); }, { w: 1 });
     E.pool('stamp', 2, function (p) { var pts = []; for (var i = 0; i < 12; i++) { var a = i / 12 * TAU; pts.push([Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0.2]); } p.width(1.2); p.line(pts, true); p.line([[-0.6, 0, 0.2], [-0.15, -0.5, 0.2], [0.65, 0.6, 0.2]]); }, { w: 1 });
 
@@ -178,6 +203,7 @@
     blind: { t: [2.2, 6.6, 0], az: 3, el: 7, span: 31.5, fov: 14 },
     decide: { t: [16, 13.6, -9], az: 0, el: 4, span: 30, fov: 12 },
     arch: { t: [BD[0] + SC.DG[0], SC.DG[1], BD[2]], az: 0, el: 0, span: 1080 / SC.K, fov: 8 },
+    count: { t: CT, az: 0, el: 0, span: 30, fov: 12 },
     spec: { t: [34.6, 11.2, -8], az: 4, el: 7, span: 49, fov: 13 },
     build: { t: [95.2, 6.4, -2], az: 11, el: 17, span: 48.5, fov: 14 }
   };
@@ -197,6 +223,8 @@
       put('dev', 19, 0, 2.2, { s: 1.22 });
       if (!SC.reduced) st.dres = { pf: function (t) { var u = toss(t).u, e = ez((u - 0.3) / 0.65); return [lerp(20.2, 25.2, e), lerp(7, 2.6, e) + Math.sin(e * PI) * 4.5, 2]; } };
       put('dbin', 25.2, 0, 2);
+    } else if (id === 'count') {
+      put('cbar', CT[0], CT[1], CT[2]); put('cacc', CT[0], CT[1], CT[2], { a: 1 });
     } else if (id === 'arch') {
       put('barch', BD[0], BD[1], BD[2]);
     } else {
@@ -233,5 +261,5 @@
     return { parts: st, cam: CAMS[id] };
   }
 
-  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, toss: toss, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
+  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, toss: toss, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
 })();

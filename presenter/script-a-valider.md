@@ -11,19 +11,19 @@ Pour corriger : modifier `fr` et `en` dans `presenter/script.json` (même nombre
 | Slide | Chapitres | Français (130) | FR à 140 | Mots | Anglais | Version 11 min (FR) |
 |---|---|---|---|---|---|---|
 | Ouverture | 3 | 0:30 | 0:29 | 52 | 0:29 | 0:30 |
-| Ma bio | 7 | 2:08 | 2:00 | 217 | 1:54 | 1:49 |
-| Usine 2022 → 2027 | 15 | 7:57 | 7:27 | 882 | 7:06 | 2:44 |
-| Ingénierie de la connaissance | 13 | 6:27 | 6:03 | 718 | 5:53 | 2:18 |
-| Savoir décider | 4 | 3:50 | 3:36 | 430 | 3:38 | 1:10 |
-| Déléguer, gérer son usine | 5 | 2:53 | 2:42 | 319 | 2:33 | 1:23 |
+| Ma bio | 7 | 2:06 | 1:58 | 218 | 1:52 | 1:49 |
+| Usine 2022 → 2027 | 15 | 8:27 | 7:55 | 940 | 7:32 | 2:44 |
+| Ingénierie de la connaissance | 15 | 8:03 | 7:33 | 903 | 7:28 | 2:40 |
+| Savoir décider | 5 | 5:31 | 5:10 | 630 | 5:11 | 1:51 |
+| Déléguer, gérer son usine | 5 | 3:01 | 2:50 | 336 | 2:42 | 1:31 |
 | La journée | 5 | 2:06 | 1:58 | 224 | 1:59 | 0:58 |
-| **Total** | 52 | **25:51** | **24:15** | 2842 | 23:33 | 10:52 |
+| **Total** | 55 | **29:44** | **27:53** | 3303 | 27:13 | 12:03 |
 
 À ajouter aux deux totaux français : environ 5 s de transitions entre slides (le total de `build.mjs` les inclut). 
 
-Créneau : 30 min + 10 min de questions. Marge sur 30 min : 4:09 (transitions entre slides, rires, respiration).
+Créneau : 30 min + 10 min de questions. Marge sur 30 min : 0:16 (transitions entre slides, rires, respiration).
 
-Chapitres marqués « coupe » : retirés si l'on veut gagner 3:00 sur la version longue.
+Chapitres marqués « coupe » : retirés si l'on veut gagner 4:16 sur la version longue.
 
 Version 11 minutes : conservée telle quelle dans `presenter/script-11min.json` ; pour la jouer : `node presenter/tools/build.mjs --script presenter/script-11min.json`.
 
@@ -50,7 +50,7 @@ Version 11 minutes : conservée telle quelle dans `presenter/script-11min.json` 
 
 À confirmer (note en anglais du script) : The slide ends on the book cover, which is the first picture of the bio.
 
-## Ma bio · 2:08
+## Ma bio · 2:06
 
 Le slide joue seul, et son texte est plus long que ses animations : l'autopilote fige l'image à la fin de chaque période, le temps que la phrase se termine, puis relâche. Le script lance l'animation 2 (« La route », 75 s). Durées mesurées des trois animations jouées seules (communiquées le 22 novembre) : 60,0 s, 76,8 s et 45,1 s.
 
@@ -63,9 +63,9 @@ Secondes nécessaires par période, pour dire le texte ci-dessous (à 130 mots p
 | 2008 | 12.4 s | 11.6 s | 8 s | 10 s | 5 s | +2.4 s |
 | 2016 | 25.2 s | 23.6 s | 10 s | 12.5 s | 6 s | +12.7 s |
 | 2022 | 13.9 s | 13.0 s | 7 s | 9 s | 5 s | +4.9 s |
-| 2025 | 11.4 s | 10.7 s | 6 s | 8 s | 5 s | +3.4 s |
-| 2026 | 15.4 s | 14.4 s | 11 s | 13 s | 11 s | non : dernière image, le texte finit dessus |
-| **Total** | **122 s** | **114 s** | 60 s | 75 s | 45 s | |
+| 2025 | 10.7 s | 10.0 s | 6 s | 8 s | 5 s | +2.7 s |
+| 2026 | 14.5 s | 13.6 s | 11 s | 13 s | 11 s | non : dernière image, le texte finit dessus |
+| **Total** | **120 s** | **112 s** | 60 s | 75 s | 45 s | |
 
 Pour que l'image ne se fige plus : donner à chaque période la durée de la colonne « Texte à 130 » (arrondie à la demi-seconde au-dessus) dans `slides/bio/data/story.json`, ou raccourcir le texte. Rien n'a été modifié dans `slides/`.
 
@@ -110,24 +110,24 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Wording of the bio slide ("Architecture · séparation de l'A220, Bombardier → Airbus"): a separation with the transfer of the A220, never "M&A", "fusion" or "merger"; no detail on his work; the date is his own.
 
-### bio/2025 · 0:12 · 18 mots
+### bio/2025 · 0:11 · 18 mots
 
 - Mi-2025, freelance.
 - Archi d'entreprise, IA autour des avions.
-- Mon rythme avant l'IA : environ 3 000 commits par an.
+- Mon unité de mesure : une année de production avant l'IA.
 
-À confirmer (note en anglais du script) : Final wording given for the bio (2026-11-22); shown on the slide ("Mon rythme avant l'IA : environ 3 000 commits par an"; years shown: 2020, 2021, 2024, 2025, GitHub, public repositories).
+À confirmer (note en anglais du script) : Sentence 3 changed on 2026-11-23 (owner: "3 ok"): the slide no longer gives a commit count; it shows the production index ("Mon rythme avant l'IA : 1 = une année de production"), 1 = the yearly mean 2017-2024 of commits and surviving lines, git, all his code outside client work (public and private non-client repositories), slides/bio/data/productivity.json. No figure is said. Sentences 1 and 2: final wording given for the bio (2026-11-22).
 
-### bio/2026 · 0:16 · 26 mots
+### bio/2026 · 0:15 · 27 mots
 
 - Et puis j'ai changé de méthode.
-- En 2026 : plus de 37 000 commits, agents inclus.
+- Depuis, ma production double tous les deux mois, agents inclus.
 - Sur mon temps libre.
 - Comment ? C'est le sujet de ce matin.
 
-À confirmer (note en anglais du script) : Final wording given for the bio (2026-11-22). 37,116 commits in 2026 to 22 Nov (git, public repositories, agents included); no multiple of an earlier year is said. Airbus is on the slide ("À temps plein : framework et usine agentique, Airbus") and is not spoken here.
+À confirmer (note en anglais du script) : Sentence 2 changed on 2026-11-23 (owner: "ma production double tous les N mois"): doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78, from the log-linear fit of the monthly production index (commits and surviving lines, agents included) over Dec 2025 to Oct 2026, slides/bio/data/productivity.json; said "tous les deux mois". Since 2026-11-23 the first counter of the slide is the production index (127 units in 2026 to 23 Nov), no longer a commit count; neither is said; no multiple of an earlier year is said. Airbus is on the slide ("À temps plein : framework et usine agentique, Airbus") and is not spoken here.
 
-## Usine 2022 → 2027 · 7:57
+## Usine 2022 → 2027 · 8:27
 
 ### usine/y22 · 0:41 · 78 mots
 
@@ -149,11 +149,12 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Faros: vendor telemetry, report labelled Q2 2026 (median review time about 5x); tying it to "late 2025" is an approximation (brief/film-scenarios.md). The usine slide projects no figure: this one is spoken only. "La dernière édition de /dev/mtl" in late 2025: to confirm. No "goulot" quotation is attributed to anyone.
 
-### usine/y26 · 2:46 · 323 mots
+### usine/y26 · 3:16 · 381 mots
 
 - Et maintenant, 2026. On va passer un peu de temps ici, parce que c'est là que nous sommes.
 - Le principe tient en une phrase : l'humain fixe l'intention et gouverne, les agents tiennent la boucle.
 - Regardez à gauche : ce qui entre, ce sont des intentions, des specs.
+- À l'entrée, un poste de garde : la cyber contrôle ce qui entre.
 - Au centre, la boucle de production : des agents écrivent, testent, relisent, recommencent.
 - Qu'est-ce qui les tient sur la ligne ? Le harnais.
 - Le harnais, pour moi, c'est le manuel d'assemblage de l'usine.
@@ -164,6 +165,10 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Du GraphRAG : la mémoire de l'usine, affichée au mur.
 - De l'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas.
 - Et du FinOps, parce que le token est devenu une matière première.
+- À la sortie, la rampe : intégration et déploiement continus.
+- Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous.
+- Et au bout, la production.
+- Là, ce sont les vulnérabilités qui explosent : plus de deux par semaine pour un système en production.
 - Aucun de ces chantiers ne relève de la filière IA historique.
 - Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc.
 - Et là, en orange : c'est le seul accent de tout le dessin, et ce n'est pas un hasard.
@@ -176,7 +181,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Cinquante points d'écart. C'est notre sujet.
 - Maintenant, cette usine ne se ressemble pas d'une entreprise à l'autre. Quatre visites rapides.
 
-À confirmer (note en anglais du script) : His words: "on va passer un peu de temps", "le harnais comme manuel d'assemblage" (brief/owner-verbatims.json), and the six undertakings of his abstract ("ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. "Le seul accent du dessin": panel text of the human decision; check against the final drawing.
+À confirmer (note en anglais du script) : His words: "on va passer un peu de temps", "le harnais comme manuel d'assemblage" (brief/owner-verbatims.json), and the six undertakings of his abstract ("ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. "Le seul accent du dessin": panel text of the human decision; check against the final drawing. Stations and talks of the day: slides/usine/data/talks-y26.json (owner-validated, 23 Nov 2026); each `station` cue lights on the slide the station that the sentence names, with the window of its talks. Guard post "la cyber", ramp "intégration et déploiement continus" (the label says CI/CD) and "la production" are the three stations added to the drawing. "Les tests qui explosent, les agents en écrivent bien plus que nous": the speaker's own statement, no figure, no source. "Plus de deux [vulnérabilités] par semaine pour un système en production": the speaker's own figure; no public source gives a count per system in production. Public context for the trend, across all products and not per system: 48,185 CVE records published in 2025, a record, about 132 a day (count by Jerry Gamblin, reported by The Stack, 5 Jan 2026, https://www.thestack.technology/cves-in-2025-analysis/); 245 vulnerabilities added in 2025 to the CISA Known Exploited Vulnerabilities catalogue, about 4.7 a week, against 185 in 2024 (count by Cyble, reported by SecurityWeek, 5 Jan 2026, https://www.securityweek.com/cisa-kev-catalog-expanded-20-in-2025-topping-1480-entries/; the catalogue: https://www.cisa.gov/known-exploited-vulnerabilities-catalog). 2026 volumes: not checked.
 
 ### usine/small26 · 0:14 · 26 mots · coupe
 
@@ -264,7 +269,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Aligner ces deux segments, ce n'est pas fait. C'est le chantier.
 - Et pour le mener, il faut parler de connaissance.
 
-## Ingénierie de la connaissance · 6:27
+## Ingénierie de la connaissance · 8:03
 
 ### connaissance/inf · 0:42 · 80 mots
 
@@ -319,10 +324,10 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : On the drawing: tasks 1, 3, 4, 5, 7 are marked delegable; "Retoucher" and "Décider" stay human (scene.js).
 
-### connaissance/field · 0:19 · 35 mots · coupe
+### connaissance/field · 0:20 · 37 mots · coupe
 
 - Maintenant, on dézoome.
-- Trois mille processus, redocumentés par l'IA.
+- Trois mille processus, analysés et renforcés avec l'IA.
 - Et à côté, un graphe qui relie les processus et les concepts.
 - Trois mille, c'est le nombre de mon illustration : ce n'est le plan d'aucune entreprise.
 
@@ -339,37 +344,62 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Et la même question pour chaque tâche : qui la fait demain ?
 - Ce n'est pas une question technique. C'est pourtant à nous qu'on la pose.
 
-### connaissance/scen · 0:31 · 55 mots
+### connaissance/scen · 0:43 · 81 mots
 
 - Étape 1. Même technologie, deux choix.
 - À gauche : la même production avec moins de postes, pour la rentabilité.
-- Dans ce dessin, la moitié des cols blancs, pas plus de 30 % des cols bleus.
-- À droite : on garde tout le monde, et on démultiplie la production d'avions.
+- Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas.
+- Ce scénario-là sera rarement retenu.
+- À droite, celui qu'on favorisera généralement : on garde tout le monde, et l'IA sert la croissance.
+- En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer.
 - C'est une illustration, pas le plan d'une entreprise.
 
-À confirmer (note en anglais du script) : French text fixed by the owner (decisions-connaissance.md, step 8): do not reword. The percentages are the hypothesis shown on the slide ("cols blancs −50 %, cols bleus −30 %").
+À confirmer (note en anglais du script) : Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged "Rarement retenu"; B is badged "Généralement favorisé" and carries "à gérer : le changement"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide.
 
-### connaissance/robots · 0:25 · 46 mots
+### connaissance/scenb · 0:13 · 23 mots · coupe
 
-- Étape 2, dans les deux scénarios : en plus des IA, des robots pilotés par des IA arrivent sur la ligne.
-- À gauche, la même production, avec les robots à côté des personnes qui restent.
-- À droite, encore plus d'avions, avec les robots et tout le monde.
+- Je me concentre donc sur ce scénario : le même effectif, plus d'avions.
+- L'IA au service de la croissance, et tout le monde reste.
 
-À confirmer (note en anglais du script) : French text fixed by the owner (decisions-connaissance.md, step 9): do not reword.
+À confirmer (note en anglais du script) : Owner request of 24 Nov 2026: focus on B (B at the centre) before the robotic era. On the drawing (scene.js, view scenb): A is gone, B alone at the centre with its badge "Généralement favorisé", two rows of aircraft, no robot.
 
-### connaissance/onto · 0:18 · 33 mots · coupe
+### connaissance/robots · 0:26 · 49 mots
+
+- Étape 2 : c'est dans ce scénario qu'arrive l'ère robotique.
+- En plus des IA, des robots pilotés par des IA rejoignent la ligne.
+- Encore plus d'avions, avec les robots et tout le monde.
+- Tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux.
+
+À confirmer (note en anglais du script) : Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step.
+
+### connaissance/collab · 0:58 · 111 mots · coupe
+
+- Je reviens un instant à ce scénario sans les robots, du côté des cols blancs.
+- Deux personnes, de deux équipes, dans le même processus : chacune travaille avec son agent.
+- Entre agents, les protocoles existent. Entre humains qui utilisent chacun leur agent, tout reste à faire.
+- C'est ce qui m'a conduit à créer h2a.
+- Chacun tient un rôle défini, et dit quand son agent a travaillé : l'humain reste dans la boucle.
+- Et dès que l'agent écrit dans une application, ici le MES, il manque encore une politique d'entreprise.
+- Quel risque accepte-t-on ? Confiance, sécurité et, en aéronautique, conformité.
+- Enfin, chaque décision est tracée, avec le contexte qui l'a fondée : pas de décision cachée.
+
+À confirmer (note en anglais du script) : Owner request of 24 Nov 2026 (slides/connaissance/brainstorm-whitecollar/proposition.md). On the drawing (scene.js, view collab): right loop only, no robot; the fictional non-conformity process of view bpmn reduced to two lanes (quality, engineering); two white collars in orange, each with an agent badge, linked by an orange double arrow (same ink as the hand-over between the two lanes); the task Decide carries the human mark; the write to the MES goes through a gateway in dashes (the policy that is still to be written) and a log sheet (the trace). To confirm by the speaker: h2a is named in the narration only, not on the slide; 'the protocols exist' refers to MCP and A2A (sources in proposition.md).
+
+### connaissance/onto · 0:22 · 40 mots · coupe
 
 - Revenons au cœur : l'ontologie, les concepts du métier.
-- L'avion, le tronçon, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur.
+- L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles.
 - Partagés par les humains et par les agents : le même vocabulaire pour tous.
 
-### connaissance/layers · 0:25 · 47 mots
+### connaissance/layers · 0:31 · 60 mots
 
-- Et c'est elle qui relie trois couches que l'on gère séparément.
-- Les processus. Les applications : le PLM, l'ERP, le MES. Les données.
+- Et c'est elle qui relie le produit, les processus, les applications et les données.
+- Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de fabrication dans le MES.
 - Quand l'ontologie tient, un agent sait de quoi on parle.
 - C'est moins spectaculaire qu'un nouveau modèle.
 - C'est ce qui fait qu'il sert à quelque chose.
+
+À confirmer (note en anglais du script) : Follows decisions-connaissance.md, step 11. On the drawing (scene.js, view layers): an aircraft in plan view with its wing in orange, one orange thread from the wing to one concept of the ontology (sub-assembly), then to the PLM (eBOM item), the ERP (purchase order), the MES (work order) and down to the final assembly block of a three-block chain (pre-assembly, final assembly, tests and delivery). To confirm: the wing is joined on the final assembly line; this is deduced from two public sources (the pre-assembly area prepares fuselage sections; the major components come together on the final line), no source says it in so many words. Generic aircraft: no programme, manufacturer or supplier is named.
 
 ### connaissance/roles · 0:21 · 39 mots
 
@@ -387,47 +417,63 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Second sentence: last sentence of the published abstract (French original; the English is a translation).
 
-## Savoir décider · 3:50
+## Savoir décider · 5:31
 
-### decision/blind · 0:51 · 93 mots
+### decision/blind · 1:23 · 160 mots
 
 - Le frein de tous ces refactorings, c'est de savoir décider.
+- Regardez la scène, à gauche.
+- Cinq options impensables. Le président n'en lit aucune : « numéro trois ! »
+- Élu pour diriger, pas pour lire.
 - Et là, on s'est tous pris au jeu.
-- L'assistant propose A ou B.
-- On n'a pas le temps de lire. On choisit A.
-- On regarde le résultat, on le jette, on redemande.
-- Suivant !
-- Regardez le dirigeant, à gauche : deux dossiers fermés, un tampon, et il n'en ouvre aucun.
-- Qui, ici, n'a jamais fait ça ?
-- Moi le premier.
-- Pourtant, notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider.
-- Le développeur est passé de codeur à décideur.
-- Encore faut-il qu'il décide vraiment.
+- L'agent propose A ou B. On n'a pas le temps de lire. On choisit A.
+- Mais le vrai sujet, ce n'est pas de choisir vite.
+- C'est la décision cachée : celle que l'agent a déjà prise, ou cadrée, pour nous, sans montrer l'enjeu.
+- Derrière A ou B, il y a souvent une orientation produit, parfois une orientation technique.
+- Si on ne la voit pas, on décide à l'aveugle.
+- Et parfois, on finit par jeter : non pas la décision, mais le résultat de ce qu'on a décidé à l'aveugle, parce que la décision cachée ne nous convenait pas.
+- Notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider.
+- Et décider demande un temps de focus : comprendre notre intérêt dans chaque décision.
 
-À confirmer (note en anglais du script) : First sentence and "on s'est tous pris au jeu": his words (storyboard of decisions-decision.md). "Organiser, gérer la connaissance, évaluer les risques, décider": his abstract. The drawing is an original gag; the film it echoes is not named aloud. "Moi le premier": follows from his "on s'est tous pris au jeu"; remove if he prefers.
+À confirmer (note en anglais du script) : Rewritten on 24 Nov 2026 from his request: the theme is the hidden decision and focus time; throwing the result away is one sentence, not the leitmotiv ("parfois on jette non pas la décision, mais le résultat de ce pour quoi on a pris la décision à l'aveugle, parce que la décision cachée ne nous convenait pas"). First sentence and "on s'est tous pris au jeu": his words. Sentences 2 and 3 quote the clip shown on the left (subtitles of the slide); the film is not named aloud. The clip plays muted under the narration; he turns its sound on himself (S) if he lets it play alone. "Organiser, gérer la connaissance, évaluer les risques, décider": his abstract.
 
-### decision/decide · 1:39 · 185 mots
+### decision/decide · 1:39 · 186 mots
 
-- Pas de décision dans le vide.
-- Je vous montre une vraie question, qu'un agent m'a posée en plein travail.
-- À gauche, telle qu'il l'a posée, mot pour mot.
-- Une contresignature, des identifiants, des révisions, deux empreintes recalculées.
+- Je vous montre une vraie décision cachée.
+- Je développe un remote control pour ma propre CLI : c'est mon produit.
+- En plein travail, un agent me demande de contresigner un contrat.
+- Des identifiants, des révisions, deux empreintes recalculées.
 - Et à la fin : « Acceptez-vous ce couple comme contrat WET-2.1 contresigné ? »
 - Avec une option recommandée, bien sûr : oui, je contresigne.
-- Qui a envie de lire ça ? Et surtout : à quoi est-ce que je m'engage ?
-- À droite, ce que la décision voulait dire, selon ma lecture.
-- Acceptes-tu de te ré-enrôler en double authentification toutes les huit heures, pour ton propre remote control ?
-- Un schéma : le téléphone, le remote control, la session d'agent.
-- Trois options : oui, toutes les huit heures ; non, une fois par appareil ; ou une autre durée.
+- Ce que la question ne dit pas : cette option réactive une double authentification, toutes les huit heures.
+- C'est une décision produit, et l'ergonomie de mon produit n'est nulle part dans la question.
+- À droite, la même décision, rendue visible.
+- Une question simple, un schéma, trois options.
 - Là, je peux répondre.
+- J'ai pris B, par défaut : une fois par appareil.
+- Avec un commentaire : configurable selon l'environnement, et une contre-mesure de sécurité, un contrôle comportemental des adresses IP.
 - Et en bas, ce que l'humain apporte.
 - Du temps : deux minutes, annoncées.
-- Du focus : une question à la fois.
+- Du focus : une question à la fois, en comprenant mon intérêt dans la décision.
 - Et une posture : décider, reporter, demander, ou déléguer.
 - Il y a encore du progrès à faire sur la façon dont les IA nous posent les questions.
-- C'est, je crois, un des vrais sujets de l'année qui vient.
 
-À confirmer (note en anglais du script) : The real question now on the slide: left = the WET-2.1 wording, quoted word for word from the slide (content.json, `b.ai.text`; "(Recommandé)" is on the slide); right = the 8-hour re-enrolment, presented as the speaker's reading. The cue ticks an option at "Là, je peux répondre": which box is ticked is decision D1 and is not confirmed by him; the narration does not say which one he chose. Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). "2 minutes": taken from his dossier (D6). Pronunciation of "WET-2.1" to settle.
+À confirmer (note en anglais du script) : Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; "contrôle comportemental des adresses IP" renders his "sécurisation comportementale d'IP". The cue ticks B on the word "défaut" / "default". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). "2 minutes": taken from his dossier (D6). Pronunciation of "WET-2.1" to settle.
+
+### decision/count · 1:08 · 132 mots
+
+- Alors j'ai compté, dans mes propres sessions de 2026.
+- Cinq mille soixante décisions que mes agents m'ont demandées.
+- Près de dix-neuf par jour travaillé.
+- La plupart sont des questions simples : quelques options, une réponse dans le fil.
+- Huit cent soixante-sept passent par un dossier de décision : un document à lire avant de trancher.
+- Un tiers sont des décisions de design, produit ou technique ; le reste est surtout opérationnel.
+- Et ça s'accélère : depuis octobre, une décision toutes les treize minutes de travail.
+- Quand l'agent me recommandait une option, je ne l'ai suivie que six fois sur dix.
+- C'est un comptage local, par heuristiques : les premiers mois sont sous-comptés, et une partie de la hausse vient d'une meilleure mesure.
+- Mais l'ordre de grandeur est là : décider est devenu une part réelle de mon travail.
+
+À confirmer (note en anglais du script) : New chapter (24 Nov 2026): his request to quantify the decisions he took in 2026 (design or more operational). Every figure is read from slides/decision/data/decisions-2026.json (generated 2026-11-24): totals.all 5060, perWorkingDay 18.7, totals.dossiers 867, design 1694 of 5060 (33 %), operational 2971 (59 %), unclassified 395 (8 %), highlights.lastTwoMonths.minutesPerDecision 13.4, highlights.nativeQuestions.recommendedFollowedShare 0.588 (of 1945 native questions with a recommended option). A working day is a day with at least one message from him. The caveats said aloud are the first two of the file.
 
 ### decision/spec · 0:28 · 53 mots
 
@@ -452,7 +498,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 
 À confirmer (note en anglais du script) : Survey: Pan et al., "Measuring Agents in Production", arXiv 2512.04123 ("68% execute at most 10 steps before human intervention"), quoted in the slide panel.
 
-## Déléguer, gérer son usine · 2:53
+## Déléguer, gérer son usine · 3:01
 
 ### delegation/graph · 0:27 · 49 mots
 
@@ -461,7 +507,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Et des relations typées : précise, implémente, dépend de, décidée par.
 - Les noms que vous voyez sont publics : ce sont mes librairies, sur npm et sur GitHub.
 
-### delegation/two · 1:10 · 132 mots
+### delegation/two · 1:19 · 149 mots
 
 - Deux apports, cette année, d'Andrej Karpathy. Le rapprochement, c'est ma lecture, pas la sienne.
 - En avril, le LLM Wiki : une base de connaissance que le modèle écrit et entretient.
@@ -472,9 +518,10 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Et il nomme quatre formats : une écriture contrôlée, des diagrammes, des pages HTML, des vidéos explicatives.
 - L'écriture contrôlée, c'est l'ASD-STE100 : l'anglais simplifié de l'aéronautique, né dans les années quatre-vingt.
 - Le manuel d'assemblage, encore lui.
-- Pour ça aussi, je publie : focus, pour les dossiers de décision.
+- Pour ça aussi, je publie une librairie : Focus.
+- Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs.
 
-À confirmer (note en anglais du script) : LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. "Ontologies = LLM Wiki" and "Décisions = ASD-STE100" are the speaker's reading. "80%" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English.
+À confirmer (note en anglais du script) : LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. "Ontologies = LLM Wiki" and "Décisions = ASD-STE100" are the speaker's reading. "80%" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the last two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; "two minutes per question" is the reading budget shown on the decision slide.
 
 ### delegation/manage · 0:27 · 49 mots
 
@@ -551,7 +598,7 @@ Pour que l'image ne se fige plus : donner à chaque période la durée de la col
 - Soyez les éclaireurs.
 - Merci, et bonne journée à /dev/mtl.
 
-## Trame de clics · 26:16 en français, 23:58 en anglais
+## Trame de clics · 30:09 en français, 27:38 en anglais
 
 Tout ce qui fait avancer les slides, dans l'ordre, accroché au texte. Le lecteur la recalcule à chaque changement d'ordre (`Presenter.clicks()`) ; la version de l'ordre par défaut est dans `dist/click-track.json` (français et anglais). Temps depuis le début, à vitesse 1, sans enregistrement ; un changement de slide compte la transition du deck (colonne « Avant »).
 
@@ -584,55 +631,82 @@ Le lecteur suit cette trame comme un plan : un chapitre qui démarre en retard r
 | 2:11 | 1:59 |  | image figée (la phrase se termine) | phrase 2 + 3.0 s (mot 5) : « Architecture pour la séparation de l'A220, de … » |  |  |
 | 2:18 | 2:05 |  | image relâchée | phrase 3 + 4.3 s (mot 7) : « Et je pivote, à nouveau, vers l'IA. » |  |  |
 | 2:20 | 2:07 |  | le slide passe seul à la période suivante | phrase 3 + 5.8 s (mot 7) : « Et je pivote, à nouveau, vers l'IA. » |  |  |
-| 2:20 | 2:07 | bio/2025 | le chapitre s'affiche | arrivée seule | 12.2 s |  |
-| 2:26 | 2:13 |  | image figée (la phrase se termine) | phrase 3 + 0.6 s (mot 1) : « Mon rythme avant l'IA : environ 3 000 commits … » |  |  |
-| 2:32 | 2:18 |  | image relâchée | phrase 3 + 6.2 s (mot 10) : « Mon rythme avant l'IA : environ 3 000 commits … » |  |  |
-| 2:34 | 2:19 |  | le slide passe seul à la période suivante | phrase 3 + 7.7 s (mot 10) : « Mon rythme avant l'IA : environ 3 000 commits … » |  |  |
-| 2:34 | 2:19 | bio/2026 | le chapitre s'affiche | arrivée seule | 16.2 s |  |
-| 2:53 | 2:37 | usine/y22 | le chapitre s'affiche | après « suivant » | 41.5 s | 1.2 s |
-| 3:34 | 3:13 | usine/y25 | le chapitre s'affiche | après « suivant » | 29.1 s |  |
-| 4:03 | 3:39 | usine/y26 | le chapitre s'affiche | après « suivant » | 166.1 s |  |
-| 6:50 | 6:06 | usine/small26 | le chapitre s'affiche | après « suivant » | 14.5 s |  |
-| 7:04 | 6:19 | usine/startup26 | le chapitre s'affiche | après « suivant » | 16.3 s |  |
-| 7:20 | 6:35 | usine/svc26 | le chapitre s'affiche | après « suivant » | 17.6 s |  |
-| 7:38 | 6:51 | usine/svc27 | le chapitre s'affiche | après « suivant » | 17.5 s |  |
-| 7:55 | 7:06 | usine/mfg26 | le chapitre s'affiche | après « suivant » | 28.4 s |  |
-| 8:24 | 7:29 | usine/mfg27 | le chapitre s'affiche | après « suivant » | 19.1 s |  |
-| 8:43 | 7:46 | usine/mfg27b | le chapitre s'affiche | après « suivant » | 9.5 s |  |
-| 8:52 | 7:55 | usine/mfg27c | le chapitre s'affiche | après « suivant » | 8.2 s |  |
-| 9:01 | 8:02 | usine/y27 | le chapitre s'affiche | après « suivant » | 32.2 s |  |
-| 9:33 | 8:31 | usine/small27 | le chapitre s'affiche | après « suivant » | 13.9 s |  |
-| 9:47 | 8:44 | usine/brk | le chapitre s'affiche | après « suivant » | 29.0 s |  |
-| 10:16 | 9:12 | usine/seg | le chapitre s'affiche | après « suivant » | 33.9 s |  |
-| 10:52 | 9:46 | connaissance/inf | le chapitre s'affiche | après « suivant » | 42.4 s | 2.7 s |
-| 11:35 | 10:25 | connaissance/y26 | le chapitre s'affiche | après « suivant » | 88.5 s |  |
-| 13:03 | 11:48 | connaissance/bpmn | le chapitre s'affiche | après « suivant » | 27.5 s |  |
-| 13:31 | 12:13 | connaissance/bpmn2 | le chapitre s'affiche | après « suivant » | 23.2 s |  |
-| 13:54 | 12:35 | connaissance/field | le chapitre s'affiche | après « suivant » | 19.3 s |  |
-| 14:13 | 12:52 | connaissance/zones | le chapitre s'affiche | après « suivant » | 21.4 s |  |
-| 14:35 | 13:10 | connaissance/people | le chapitre s'affiche | après « suivant » | 20.4 s |  |
-| 14:55 | 13:28 | connaissance/scen | le chapitre s'affiche | après « suivant » | 30.7 s |  |
-| 15:26 | 13:56 | connaissance/robots | le chapitre s'affiche | après « suivant » | 24.9 s |  |
-| 15:51 | 14:18 | connaissance/onto | le chapitre s'affiche | après « suivant » | 18.3 s |  |
-| 16:09 | 14:36 | connaissance/layers | le chapitre s'affiche | après « suivant » | 25.2 s |  |
-| 16:34 | 14:58 | connaissance/roles | le chapitre s'affiche | après « suivant » | 21.0 s |  |
-| 16:55 | 15:18 | connaissance/fin | le chapitre s'affiche | après « suivant » | 24.5 s |  |
-| 17:22 | 15:42 | decision/blind | le chapitre s'affiche | après « suivant » | 50.9 s | 2.1 s |
-| 18:13 | 16:31 | decision/decide | le chapitre s'affiche | après « suivant » | 98.9 s |  |
-| 19:21 | 17:35 |  | message au slide : next (coche) | phrase 12 + 1.5 s (mot 3) : « Là, je peux répondre. » |  |  |
-| 19:52 | 18:02 | decision/spec | le chapitre s'affiche | après « suivant » | 28.4 s |  |
-| 20:20 | 18:28 | decision/build | le chapitre s'affiche | après « suivant » | 51.9 s |  |
-| 21:15 | 19:23 | delegation/graph | le chapitre s'affiche | après « suivant » | 26.9 s | 2.7 s |
-| 21:41 | 19:44 | delegation/two | le chapitre s'affiche | après « suivant » | 70.4 s |  |
-| 22:52 | 20:46 | delegation/manage | le chapitre s'affiche | après « suivant » | 27.3 s |  |
-| 23:19 | 21:14 | delegation/dry | le chapitre s'affiche | après « suivant » | 24.8 s |  |
-| 23:44 | 21:34 | delegation/org | le chapitre s'affiche | après « suivant » | 23.2 s |  |
-| 24:10 | 21:59 | journee/timeline | le chapitre s'affiche | après « suivant » | 53.0 s | 2.7 s |
-| 25:03 | 22:49 | journee/concepts | le chapitre s'affiche | après « suivant » | 7.7 s |  |
-| 25:11 | 22:56 | journee/graph | le chapitre s'affiche | après « suivant » | 10.8 s |  |
-| 25:21 | 23:07 | journee/talks | le chapitre s'affiche | après « suivant » | 31.9 s |  |
-| 25:53 | 23:35 | journee/agenda | le chapitre s'affiche | après « suivant » | 22.6 s |  |
-| 26:16 | 23:58 |  | fin du fil | phrase 8 + 3.7 s (mot 6) : « Merci, et bonne journée à /dev/mtl. » |  |  |
+| 2:20 | 2:07 | bio/2025 | le chapitre s'affiche | arrivée seule | 11.5 s |  |
+| 2:26 | 2:13 |  | image figée (la phrase se termine) | phrase 3 + 0.6 s (mot 1) : « Mon unité de mesure : une année de production … » |  |  |
+| 2:31 | 2:17 |  | image relâchée | phrase 3 + 5.5 s (mot 10) : « Mon unité de mesure : une année de production … » |  |  |
+| 2:33 | 2:19 |  | le slide passe seul à la période suivante | phrase 3 + 7.0 s (mot 10) : « Mon unité de mesure : une année de production … » |  |  |
+| 2:33 | 2:19 | bio/2026 | le chapitre s'affiche | arrivée seule | 15.3 s |  |
+| 2:51 | 2:36 | usine/y22 | le chapitre s'affiche | après « suivant » | 41.5 s | 1.2 s |
+| 3:33 | 3:12 | usine/y25 | le chapitre s'affiche | après « suivant » | 29.1 s |  |
+| 4:02 | 3:37 | usine/y26 | le chapitre s'affiche | après « suivant » | 196.2 s |  |
+| 4:02 | 3:37 |  | message au slide : station | avant la première phrase |  |  |
+| 4:12 | 3:46 |  | message au slide : station | phrase 1 + 9.3 s (mot 18) : « Et maintenant, 2026. On va passer un peu de te… » |  |  |
+| 4:21 | 3:54 |  | message au slide : station | phrase 3 + 0.6 s (mot 1) : « Regardez à gauche : ce qui entre, ce sont des … » |  |  |
+| 4:27 | 3:59 |  | message au slide : station | phrase 4 + 0.8 s (mot 2) : « À l'entrée, un poste de garde : la cyber contr… » |  |  |
+| 4:33 | 4:04 |  | message au slide : station | phrase 5 : « Au centre, la boucle de production : des agent… » |  |  |
+| 4:42 | 4:13 |  | message au slide : station | phrase 6 + 3.0 s (mot 6) : « Qu'est-ce qui les tient sur la ligne ? Le harn… » |  |  |
+| 4:58 | 4:28 |  | message au slide : station | phrase 9 : « Et autour, tout ce dont on ne parlait pas il y… » |  |  |
+| 5:18 | 4:45 |  | message au slide : station | phrase 11 + 6.0 s (mot 12) : « Des identités non humaines : un badge par agen… » |  |  |
+| 5:23 | 4:50 |  | message au slide : station | phrase 12 + 4.8 s (mot 9) : « Du GraphRAG : la mémoire de l'usine, affichée … » |  |  |
+| 5:34 | 4:58 |  | message au slide : station | phrase 14 + 0.0 s (mot 0) : « Et du FinOps, parce que le token est devenu un… » |  |  |
+| 5:40 | 5:04 |  | message au slide : station | phrase 15 + 0.6 s (mot 1) : « À la sortie, la rampe : intégration et déploie… » |  |  |
+| 5:53 | 5:14 |  | message au slide : station | phrase 17 + 0.8 s (mot 2) : « Et au bout, la production. » |  |  |
+| 6:04 | 5:23 |  | message au slide : station | phrase 19 : « Aucun de ces chantiers ne relève de la filière… » |  |  |
+| 6:18 | 5:36 |  | message au slide : station | phrase 21 + 0.5 s (mot 1) : « Et là, en orange : c'est le seul accent de tou… » |  |  |
+| 6:32 | 5:49 |  | message au slide : station | phrase 23 : « Je sais, le mot usine peut faire grincer des d… » |  |  |
+| 7:18 | 6:30 | usine/small26 | le chapitre s'affiche | après « suivant » | 14.5 s |  |
+| 7:33 | 6:42 | usine/startup26 | le chapitre s'affiche | après « suivant » | 16.3 s |  |
+| 7:33 | 6:42 |  | message au slide : station | avant la première phrase |  |  |
+| 7:35 | 6:45 |  | message au slide : station | phrase 1 + 2.5 s (mot 5) : « Deuxième visite : les nouvelles startups. » |  |  |
+| 7:41 | 6:51 |  | message au slide : station | phrase 2 + 5.4 s (mot 11) : « Un product owner, quelques AI builders, et une… » |  |  |
+| 7:47 | 6:56 |  | message au slide : station | phrase 4 : « On y reviendra. » |  |  |
+| 7:49 | 6:59 | usine/svc26 | le chapitre s'affiche | après « suivant » | 17.6 s |  |
+| 7:49 | 6:59 |  | message au slide : station | avant la première phrase |  |  |
+| 7:57 | 7:06 |  | message au slide : station | phrase 2 + 4.8 s (mot 10) : « Un cœur ancien, et de l'IA dans chaque ligne d… » |  |  |
+| 8:06 | 7:15 | usine/svc27 | le chapitre s'affiche | après « suivant » | 17.5 s |  |
+| 8:24 | 7:30 | usine/mfg26 | le chapitre s'affiche | après « suivant » | 28.4 s |  |
+| 8:52 | 7:53 | usine/mfg27 | le chapitre s'affiche | après « suivant » | 19.1 s |  |
+| 9:11 | 8:10 | usine/mfg27b | le chapitre s'affiche | après « suivant » | 9.5 s |  |
+| 9:21 | 8:19 | usine/mfg27c | le chapitre s'affiche | après « suivant » | 8.2 s |  |
+| 9:29 | 8:26 | usine/y27 | le chapitre s'affiche | après « suivant » | 32.2 s |  |
+| 10:01 | 8:54 | usine/small27 | le chapitre s'affiche | après « suivant » | 13.9 s |  |
+| 10:15 | 9:08 | usine/brk | le chapitre s'affiche | après « suivant » | 29.0 s |  |
+| 10:44 | 9:35 | usine/seg | le chapitre s'affiche | après « suivant » | 33.9 s |  |
+| 10:44 | 9:35 |  | message au slide : station | avant la première phrase |  |  |
+| 10:47 | 9:39 |  | message au slide : station | phrase 1 + 2.8 s (mot 6) : « Il nous reste donc deux segments. » |  |  |
+| 10:52 | 9:43 |  | message au slide : station | phrase 3 : « De l'autre, l'autonomie du métier. » |  |  |
+| 11:21 | 10:10 | connaissance/inf | le chapitre s'affiche | après « suivant » | 42.4 s | 2.7 s |
+| 12:03 | 10:49 | connaissance/y26 | le chapitre s'affiche | après « suivant » | 88.5 s |  |
+| 13:32 | 12:12 | connaissance/bpmn | le chapitre s'affiche | après « suivant » | 27.5 s |  |
+| 13:59 | 12:37 | connaissance/bpmn2 | le chapitre s'affiche | après « suivant » | 23.2 s |  |
+| 14:23 | 12:59 | connaissance/field | le chapitre s'affiche | après « suivant » | 20.2 s |  |
+| 14:43 | 13:17 | connaissance/zones | le chapitre s'affiche | après « suivant » | 21.4 s |  |
+| 15:04 | 13:35 | connaissance/people | le chapitre s'affiche | après « suivant » | 20.4 s |  |
+| 15:25 | 13:53 | connaissance/scen | le chapitre s'affiche | après « suivant » | 43.3 s |  |
+| 16:08 | 14:33 | connaissance/scenb | le chapitre s'affiche | après « suivant » | 12.6 s |  |
+| 16:20 | 14:43 | connaissance/robots | le chapitre s'affiche | après « suivant » | 26.5 s |  |
+| 16:47 | 15:06 | connaissance/collab | le chapitre s'affiche | après « suivant » | 58.2 s |  |
+| 17:45 | 16:06 | connaissance/onto | le chapitre s'affiche | après « suivant » | 21.6 s |  |
+| 18:07 | 16:26 | connaissance/layers | le chapitre s'affiche | après « suivant » | 31.3 s |  |
+| 18:38 | 16:56 | connaissance/roles | le chapitre s'affiche | après « suivant » | 21.0 s |  |
+| 18:59 | 17:16 | connaissance/fin | le chapitre s'affiche | après « suivant » | 24.5 s |  |
+| 19:26 | 17:40 | decision/blind | le chapitre s'affiche | après « suivant » | 83.1 s | 2.1 s |
+| 20:49 | 18:57 | decision/decide | le chapitre s'affiche | après « suivant » | 99.0 s |  |
+| 21:48 | 19:56 |  | message au slide : next (coche) | phrase 12 + 1.4 s (mot 3) : « J'ai pris B, par défaut : une fois par apparei… » |  |  |
+| 22:28 | 20:29 | decision/count | le chapitre s'affiche | après « suivant » | 68.4 s |  |
+| 23:36 | 21:33 | decision/spec | le chapitre s'affiche | après « suivant » | 28.4 s |  |
+| 24:05 | 21:59 | decision/build | le chapitre s'affiche | après « suivant » | 51.9 s |  |
+| 24:59 | 22:54 | delegation/graph | le chapitre s'affiche | après « suivant » | 26.9 s | 2.7 s |
+| 25:26 | 23:15 | delegation/two | le chapitre s'affiche | après « suivant » | 79.0 s |  |
+| 26:45 | 24:26 | delegation/manage | le chapitre s'affiche | après « suivant » | 27.3 s |  |
+| 27:12 | 24:54 | delegation/dry | le chapitre s'affiche | après « suivant » | 24.8 s |  |
+| 27:37 | 25:14 | delegation/org | le chapitre s'affiche | après « suivant » | 23.2 s |  |
+| 28:03 | 25:39 | journee/timeline | le chapitre s'affiche | après « suivant » | 53.0 s | 2.7 s |
+| 28:56 | 26:29 | journee/concepts | le chapitre s'affiche | après « suivant » | 7.7 s |  |
+| 29:04 | 26:36 | journee/graph | le chapitre s'affiche | après « suivant » | 10.8 s |  |
+| 29:15 | 26:47 | journee/talks | le chapitre s'affiche | après « suivant » | 31.9 s |  |
+| 29:46 | 27:15 | journee/agenda | le chapitre s'affiche | après « suivant » | 22.6 s |  |
+| 30:09 | 27:38 |  | fin du fil | phrase 8 + 3.7 s (mot 6) : « Merci, et bonne journée à /dev/mtl. » |  |  |
 
 Entre deux chapitres d'un même slide, l'action est toujours « suivant » pressé par l'autopilote à la fin du chapitre (non répété dans le tableau), sauf dans la bio, qui avance seule.
 
@@ -684,16 +758,16 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - Architecture for the A220 carve-out, from Bombardier to Airbus.
 - And I pivot to AI, again.
 
-### bio/2025 · 0:11
+### bio/2025 · 0:10
 
 - Mid-2025, freelance.
 - Enterprise architecture, AI around aircraft.
-- My pace before AI: about 3,000 commits a year.
+- My unit of measure: one year of output before AI.
 
-### bio/2026 · 0:15
+### bio/2026 · 0:14
 
 - And then I changed my method.
-- In 2026: more than 37,000 commits, agents included.
+- Since then, my output has doubled every two months, agents included.
 - In my spare time.
 - How? That is this morning's subject.
 
@@ -715,11 +789,12 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - Telemetry from a vendor, Faros, measures a median review time multiplied by five.
 - We produced faster. We did not decide faster.
 
-### usine/y26 · 2:27
+### usine/y26 · 2:52
 
 - And now, 2026. We will spend a little time here, because this is where we are.
 - The principle fits in one sentence: humans set the intent and govern, agents run the loop.
 - Look on the left: what comes in is intent, specs.
+- At the entrance, a guard post: cyber checks everything that comes through.
 - In the centre, the production loop: agents write, test, review, start again.
 - What keeps them on the line? The harness.
 - The harness, to me, is the assembly manual of the factory.
@@ -730,6 +805,10 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - GraphRAG: the memory of the factory, up on the wall.
 - Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough.
 - And FinOps, because the token has become a raw material.
+- At the exit, the ramp: continuous integration and deployment.
+- There, tests explode: agents write far more of them than we do.
+- And at the end, production.
+- There, vulnerabilities explode: more than two a week for a system in production.
 - None of these undertakings belongs to the historical AI track.
 - They belong to those who know how to design systems and reason about risk. You, that is.
 - And there, in orange: the only accent in the whole drawing, and that is no accident.
@@ -869,10 +948,10 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - The two that remain? The rework, by hand, and the decision.
 - They stay human.
 
-### connaissance/field · 0:17
+### connaissance/field · 0:18
 
 - Now we zoom out.
-- Three thousand processes, re-documented by AI.
+- Three thousand processes, analysed and strengthened with AI.
 - And beside them, a graph that links processes and concepts.
 - Three thousand is the number of my illustration: it is no company's plan.
 
@@ -889,30 +968,49 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - And the same question for every task: who does it tomorrow?
 - It is not a technical question. Yet we are the ones being asked.
 
-### connaissance/scen · 0:28
+### connaissance/scen · 0:40
 
 - Step 1. Same technology, two choices.
 - On the left: the same output with fewer positions, for profitability.
-- In this drawing, half of the white collars, no more than 30% of the blue collars.
-- On the right: we keep everyone, and we multiply aircraft output.
+- In this drawing, three white-collar positions out of ten disappear; the blue collars do not move.
+- That scenario will rarely be chosen.
+- On the right, the one that will generally be preferred: we keep everyone, and AI serves growth.
+- In orange, the people who work with an AI agent. That change has to be managed.
 - It is an illustration, not a company's plan.
 
-### connaissance/robots · 0:22
+### connaissance/scenb · 0:11
 
-- Step 2, in both scenarios: on top of the AIs, robots piloted by AIs arrive on the line.
-- On the left, the same output, with the robots beside the people who remain.
-- On the right, even more aircraft, with the robots and everyone.
+- So I focus on this scenario: the same workforce, more aircraft.
+- AI in the service of growth, and everyone stays.
 
-### connaissance/onto · 0:18
+### connaissance/robots · 0:23
+
+- Step 2: the robotic era arrives in this scenario.
+- On top of the AIs, robots piloted by AIs join the line.
+- Even more aircraft, with the robots and everyone.
+- Not everyone has an agent: about three white collars in four, one blue collar in two.
+
+### connaissance/collab · 1:00
+
+- Let me go back for a moment to this scenario without the robots, on the white-collar side.
+- Two people, from two teams, in the same process: each one works with an agent.
+- Between agents, the protocols exist. Between people who each use an agent, everything is still to be done.
+- That is what led me to create h2a.
+- Each one holds a defined role, and says when the agent did the work: the human stays in the loop.
+- And as soon as the agent writes into an application, here the MES, a company policy is still missing.
+- Which risk do we accept? Trust, security and, in aerospace, compliance.
+- Finally, every decision is traced, with the context it was based on: no hidden decision.
+
+### connaissance/onto · 0:20
 
 - Back to the core: the ontology, the concepts of the business.
-- The aircraft, the section, the part, the work order, the non-conformity, the supplier.
+- The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies.
 - Shared by people and by agents: the same vocabulary for all.
 
-### connaissance/layers · 0:23
+### connaissance/layers · 0:30
 
-- And it is what ties together three layers that we manage separately.
-- Processes. Applications: PLM, ERP, MES. Data.
+- And it is what ties together the product, the processes, the applications, the data.
+- Take a wing: an item in the PLM, a purchase order in the ERP, a work order in the MES.
 - When the ontology holds, an agent knows what we are talking about.
 - It is less spectacular than a new model.
 - It is what makes the model useful.
@@ -931,41 +1029,55 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - Knowledge, we have just talked about.
 - Delegation requires one thing: knowing how to decide.
 
-### decision/blind · 0:49
+### decision/blind · 1:17
 
 - What slows down all this refactoring is knowing how to decide.
+- Watch the scene on the left.
+- Five unthinkable options. The president reads none of them: "number three!"
+- Elected to lead, not to read.
 - And here, we have all been caught up in the game.
-- The assistant proposes A or B.
-- No time to read. We pick A.
-- We look at the result, throw it away, ask again.
-- Next!
-- Look at the executive on the left: two closed folders, a stamp, and he opens neither.
-- Who here has never done that?
-- I did, first of all.
-- And yet our trade has changed: organize, manage knowledge, weigh risks, decide.
-- The developer went from coder to decider.
-- Provided the deciding is real.
+- The agent proposes A or B. No time to read. We pick A.
+- But the real subject is not choosing fast.
+- It is the hidden decision: the one the agent has already taken, or framed, for us, without showing what is at stake.
+- Behind A or B there is often a product direction, sometimes a technical one.
+- If we do not see it, we decide blind.
+- And sometimes we end up throwing something away: not the decision, but the result of what we decided blind, because the hidden decision did not suit us.
+- Our trade has changed: organize, manage knowledge, weigh risks, decide.
+- And deciding takes focus time: understanding our own interest in each decision.
 
-### decision/decide · 1:31
+### decision/decide · 1:32
 
-- No decision in a vacuum.
-- Let me show you a real question, asked by an agent in the middle of its work.
-- On the left, as it was asked, word for word.
-- A countersignature, identifiers, revisions, two recomputed hashes.
+- Let me show you a real hidden decision.
+- I am building a remote control for my own CLI: it is my product.
+- In the middle of its work, an agent asks me to countersign a contract.
+- Identifiers, revisions, two recomputed hashes.
 - And at the end: "Do you accept this pair as the countersigned WET-2.1 contract?"
 - With a recommended option, of course: yes, I countersign.
-- Who feels like reading that? And above all: what am I committing to?
-- On the right, what the decision meant, in my reading.
-- Do you accept to re-enrol in two-factor authentication every eight hours, for your own remote control?
-- A diagram: the phone, the remote control, the agent session.
-- Three options: yes, every eight hours; no, once per device; or another duration.
+- What the question does not say: that option turns two-factor authentication back on, every eight hours.
+- It is a product decision, and the ergonomics of my product are nowhere in the question.
+- On the right, the same decision, made visible.
+- One plain question, one diagram, three options.
 - Now I can answer.
+- I took B, the default: once per device.
+- With one comment: configurable per environment, and a security counter-measure, behavioural checks on IP addresses.
 - And at the bottom, what the human brings.
 - Time: two minutes, announced.
-- Focus: one question at a time.
+- Focus: one question at a time, understanding my own interest in the decision.
 - And a posture: decide, postpone, ask, or delegate.
 - There is still progress to make in the way AIs ask us questions.
-- It is, I believe, one of the real subjects of the coming year.
+
+### decision/count · 1:04
+
+- So I counted, in my own sessions of 2026.
+- Five thousand and sixty decisions that my agents asked me to make.
+- Almost nineteen per working day.
+- Most are simple questions: a few options, an answer in the flow.
+- Eight hundred and sixty-seven go through a decision dossier: a document to read before deciding.
+- One third are design decisions, product or technical; the rest is mostly operational.
+- And it is speeding up: since October, one decision every thirteen minutes of work.
+- When the agent recommended an option, I followed it only six times out of ten.
+- It is a local count, by heuristics: the first months are undercounted, and part of the rise is better measurement.
+- But the order of magnitude is there: deciding has become a real part of my work.
 
 ### decision/spec · 0:26
 
@@ -995,7 +1107,7 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - And typed relations: specifies, implements, depends on, decided by.
 - The names you see are public: they are my libraries, on npm and on GitHub.
 
-### delegation/two · 1:03
+### delegation/two · 1:11
 
 - Two contributions, this year, from Andrej Karpathy. Putting them together is my reading, not his.
 - In April, the LLM Wiki: a knowledge base that the model writes and maintains.
@@ -1006,7 +1118,8 @@ Entre deux chapitres d'un même slide, l'action est toujours « suivant » press
 - And he names four formats: controlled writing, diagrams, HTML pages, explainer videos.
 - Controlled writing is ASD-STE100: the simplified English of aerospace, born in the nineteen-eighties.
 - The assembly manual, once again.
-- For that too, I publish: focus, for decision dossiers.
+- For that too, I publish a library: Focus.
+- It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams.
 
 ### delegation/manage · 0:28
 

@@ -75,6 +75,15 @@ Rien n'est appelé « STE » à droite : le texte français suit les mêmes prin
 
 ## 5. Extrait du film : droits et mode d'emploi
 
+> **Mise à jour du 24/11/2026 (décision D4 prise par l'orateur).** L'extrait est intégré : 18,7 s, à gauche du
+> premier chapitre, sous-titré en français et en anglais, son coupé par défaut (touche `S`). Déclaration de
+> l'orateur : « J'ai reçu l'autorisation de la conférence de réutiliser ». Provenance, encodage et limites de cette
+> autorisation (elle vient de la conférence, pas de l'ayant droit du film) : `media/README.md`. Les points
+> ci-dessous sur la captation YouTube et sur la publication en ligne restent valables. Le gag dessiné ne s'affiche
+> plus que si l'extrait ne peut pas être lu. Le même jour : le fil du discours passe à la décision cachée et au temps
+> de focus (« résultat jeté » devient une remarque), la vue « Décider » montre la décision produit cachée et la
+> réponse de l'orateur (B par défaut, avec un commentaire), et une vue « En 2026 » compte ses décisions de l'année.
+
 - Le film appartient à 20th Century Studios (Disney). Rien du film n'est téléchargé, intégré, décalqué ni imité
   ici : le gag dessiné est original (dirigeant anonyme, sans visage ; dossiers A et B ; tampon).
 - **Risque YouTube.** La captation part sur YouTube. Content ID reconnaît l'image même sans le son et même sur

@@ -291,14 +291,14 @@
       f4: '<rect x="12" y="18" width="84" height="56" rx="6"/><path d="M46 34v24l22-12zM30 90h48M54 74v16"/>'
     };
     function buildTwo() {
-      var chip = function (lib, url, show) { return '<a class="dg-link" href="' + esc(url) + '" target="_blank" rel="noopener"><small>' + esc(T('two.lib')) + '</small><b>' + esc(lib) + '</b><span>' + esc(show) + '</span></a>'; };
+      var chip = function (lib, url, show, note) { return '<a class="dg-link' + (note ? ' dg-link--note' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener"><small>' + esc(T('two.lib')) + '</small><b>' + esc(lib) + '</b>' + (note ? '<em>' + esc(T(note)) + '</em>' : '') + '<span>' + esc(show) + '</span></a>'; };
       two.innerHTML = '<div class="dg-two__kick"><span>' + esc(T('two.kicker')) + '</span><button class="dg-chip">' + esc(T('two.view')) + '</button></div>' +
         '<div class="dg-two__div"></div>' +
         '<div class="dg-two__l"><h2><span>' + esc(T('two.l.title')) + '</span><i>=</i><em>' + esc(T('two.l.eq')) + '</em></h2>' +
         '<div class="dg-two__foot"><p>' + esc(T('two.l.src')) + '</p>' + chip('@sentropic/engram', 'https://github.com/rhanka/engram', 'github.com/rhanka/engram') + '</div></div>' +
         '<div class="dg-two__r"><h2><span>' + esc(T('two.r.title')) + '</span><i>=</i><em>' + esc(T('two.r.eq')) + '</em></h2><ol>' +
         ['f1', 'f2', 'f3', 'f4'].map(function (k, i) { return '<li><svg viewBox="0 0 108 100">' + ICONS[k] + '</svg><div><b>' + (i + 1) + '. ' + esc(T('two.' + k)) + '</b><span>' + esc(T('two.' + k + 's')) + '</span></div></li>'; }).join('') +
-        '</ol><div class="dg-two__foot"><p>' + esc(T('two.r.src')) + '</p>' + chip('@sentropic/focus', 'https://www.npmjs.com/package/@sentropic/focus', 'npmjs.com/package/@sentropic/focus') + chip('@sentropic/artifacts', 'https://www.npmjs.com/package/@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts') + '</div></div>';
+        '</ol><div class="dg-two__foot"><p>' + esc(T('two.r.src')) + '</p>' + chip('@sentropic/focus', 'https://www.npmjs.com/package/@sentropic/focus', 'npmjs.com/package/@sentropic/focus', 'two.focus') + chip('@sentropic/artifacts', 'https://www.npmjs.com/package/@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts') + '</div></div>';
       two.querySelector('.dg-chip').addEventListener('click', function () { openPanel({ type: 'view' }); });
     }
 

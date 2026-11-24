@@ -79,3 +79,52 @@ button.us-label--block:hover { background: none; color: inherit; }
 .us-label--pill.us-label--accent { border-color: var(--accent); }
 .us-chip--reading { border-color: var(--accent); color: var(--accent); }
 .us-st--owner { background: #fff; color: var(--orange-dark); border: 1.5px solid var(--orange-dark); }
+
+/* ---- 24 Nov 2026: the clip with its subtitles, the hidden decision, my decisions in 2026 ---- */
+/* the clip: the picture (2.45:1) and, under it, a band for the subtitles in the language of the slide */
+.dc-clip { left: 50px; top: 330px; width: 850px; height: auto; display: flex; flex-direction: column; }
+.dc-clip video, .dc-clip img { height: var(--clip-h, 450px); object-fit: cover; flex: none; }
+.dc-clip__sub { display: none; height: 92px; padding: 0 20px; align-items: center; justify-content: center; text-align: center; color: #fff; font-size: 27px; line-height: 1.22; font-weight: 600; }
+.dc-clip.has-sub .dc-clip__sub { display: flex; }
+.dc-clip__credit { right: 12px; bottom: auto; top: calc(var(--clip-h, 450px) - 24px); font-size: 13px; color: rgb(255 255 255 / .85); text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.ss-snd { all: unset; cursor: pointer; flex: none; width: 40px; height: 36px; display: grid; place-items: center; border: 2px solid var(--navy); border-radius: 8px; color: var(--navy); margin-right: -24px; }
+.ss-snd:disabled { visibility: hidden; }
+.ss-snd .w { display: none; }
+.ss-snd.is-on { background: var(--navy); color: #fff; }
+.ss-snd.is-on .w { display: inline; }
+.ss-snd.is-on .x { display: none; }
+.ss-snd:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+.us-label--two small { font-size: 22px; font-weight: 650; color: var(--accent); text-align: center; }
+.us-label--two { text-align: center; }
+
+/* Decide, left: the hidden decision */
+.dc-kick--acc { color: var(--accent); font-size: 19px; }
+.dc-kick--s { font-size: 14.5px; margin: 16px 0 5px; }
+.dc-ctx { display: block; font-size: 29px; line-height: 1.14; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+.us-label--jargon p { font-size: 16.5px; line-height: 1.36; color: var(--muted); }
+.dc-hid { display: block; margin-top: 18px; padding: 12px 16px 13px; border: 3.4px solid var(--accent); border-radius: 14px 9px 16px 10px; background: #fff7f1; }
+.dc-hid b { display: block; font-size: 25px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
+.dc-hid span { display: block; margin-top: 6px; font-size: 21px; line-height: 1.2; font-weight: 650; color: var(--accent); }
+/* Decide, right: the answer. B ticked, and the comment written under it */
+.us-label--opt .dc-cmt { display: none; color: var(--accent); font-weight: 700; font-size: 17px; letter-spacing: -.015em; }
+.us-label--opt-on .dc-cmt { display: block; }
+.us-label--opt-on .dc-os { display: none; }
+
+/* My decisions in 2026 */
+.us-chip--counted { border-color: var(--navy); color: var(--navy); }
+.us-label--big { text-align: left; }
+.dc-big { display: block; font-size: 190px; line-height: .92; font-weight: 850; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
+.dc-big__c { display: block; margin-top: 14px; font-size: 34px; line-height: 1.12; font-weight: 750; color: var(--navy-dark); }
+.dc-big__p { display: block; margin-top: 6px; font-size: 24px; font-weight: 500; color: var(--muted); }
+.dc-big__d { display: block; margin-top: 22px; font-size: 30px; font-weight: 550; color: var(--ink); }
+.dc-big__d b { color: var(--accent); font-weight: 800; font-size: 40px; }
+button.us-label--big:hover .dc-big, button.us-label--big:hover .dc-big__c { color: var(--navy); }
+.us-label--val { background: none; padding: 0; font-size: 21px; font-weight: 750; color: var(--navy); font-variant-numeric: tabular-nums; }
+.us-label--tag { background: none; }
+.us-label--split { background: none; padding: 0; font-size: 28px; font-weight: 550; color: var(--navy-dark); }
+.us-label--split b { font-size: 36px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.us-label--split.us-label--accent { color: var(--accent); }
+.dc-big__r { display: block; margin-top: 8px; font-size: 25px; line-height: 1.2; font-weight: 650; color: var(--accent); }
+.us-label--note { background: none; padding: 0; font-size: 19px; font-weight: 500; color: var(--muted); }
+.us-label--note u { text-underline-offset: 3px; color: var(--navy-light); }
+button.us-label--note:hover { background: none; color: var(--navy); }
