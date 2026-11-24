@@ -94,7 +94,8 @@ function createCinematic(opts) {
       const st = vp[pid]; let p = parts[pid];
       if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5 }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
       const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s; p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, o: 1 };
-      if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
+      if (p.o < 0.01 && !instant && st.from) { p.obj.position.fromArray(st.from); p.obj.rotation.y = st.r; p.s = s.slice(); p.o = 0.6; }   // a part that comes in from somewhere (a row rolling in), not on the spot
+      else if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
       if (instant) { p.o = 1; p.obj.visible = true; }
     });
     // an agent placed around a conveyor (the slide puts it on the ellipse 26 x 13.8 of the loop) is told how far the belt is: a humanoid steps up to it (-1: mounted above the floor, behind a counter)
@@ -146,7 +147,8 @@ function createCinematic(opts) {
   function slideCam(out, W, H) {
     const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
     if (C.mode === 'stage') { const f = stage.fillCam(40); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
-    else { const c = (LAYOUT.views[C.view] || LAYOUT.views.y26).cam, dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
+    else { const v = LAYOUT.views[C.lastView] || LAYOUT.views[C.view] || LAYOUT.views.y26, c = (dive && dive.ph === 0 && v.diveCam && v.diveCam[C.view]) || v.cam,   // diveCam: on the way to that chapter of the wall, the scene is laid on that chapter's drawing
+      dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
     out.fov = 2 * Math.atan(Math.tan(out.fov * DEG / 2) * k) / DEG;
   }
   const RECTS = [[-66, -21, -26, 25.5], [-66, 66, -27, -22.5], [63, 66, -25, -10], [-18.5, -11.5, 11, 19], [-1.5, 17.5, 25, 35]];
@@ -182,7 +184,6 @@ function createCinematic(opts) {
     const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
     const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
     tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist * (preset().wide ? narrowK() : 1)); if (tB.y < 1.4) tB.y = 1.4;
-    if (bridgeCam(dt)) { FP.ok = false; return; }
     if (stopI >= 0 && focusPose(stopI)) { // guided: ease to the stop (a cut under reduced motion), the avatar looks at it
       const k = reduced ? 1 : 1 - Math.exp(-3.3 * dt); U.pos.lerp(FP.pos, k); U.target.lerp(FP.target, k); U.fov = lerp(U.fov, FP.fov, k); cam.back = 1.4;
       FP.arrived = U.pos.distanceTo(FP.pos) < 0.05 * FP.dist + 0.4; avatar.look.copy(FP.target).sub(avatar.root.position); return;
@@ -233,46 +234,7 @@ function createCinematic(opts) {
   let pendingMode = null, dip = 0, slidePaused = false;
   // Every view of the factory slide is a scene of its own; every other chapter is the LED wall inside the factory.
   function modeFor(slide, view) { const v = LAYOUT.views[view]; return v && (v.slide || 'usine') === slide ? 'factory' : 'stage'; }   // v.slide: a view of another slide built as a scene (src/46-delegation.js)
-  // ---------- a bridge between a chapter on the wall and a scene (view.bridge, src/45-connaissance.js) ----------
-  // No dip to black: the camera comes up to the wall until the slide fills the picture, the building is changed behind
-  // it, and the camera pulls back into the scene while the parts of the steps glide from the wall to their places; the
-  // wall goes dark and sinks into the floor. From the scene to the wall, the same backwards.
-  let bridge = null; const FILL = { pos: V3((SCREEN.x0 + SCREEN.x1) / 2, (SCREEN.y0 + SCREEN.y1) / 2, SCREEN.z + 17), target: V3((SCREEN.x0 + SCREEN.x1) / 2, (SCREEN.y0 + SCREEN.y1) / 2, SCREEN.z), from: V3(0, 0, 0), fromT: V3(0, 0, 0) }, PULL = 1.3, RISE = 0.8;
-  function bridgeFor(s0, v0, s1, v1) {
-    if (reduced || !C.active || C.tx !== 1 || dip > 0 || s0 !== s1 || cam.mode !== 'follow') return null; const a = LAYOUT.views[v1], b = LAYOUT.views[v0];
-    if (a && a.bridge && a.bridge.from === v0 && (a.slide || 'usine') === s1 && C.mode === 'stage') return { b: a.bridge, dir: 1, view: v1, t: -a.bridge.push, i: -1 };
-    if (b && b.bridge && b.bridge.from === v1 && (b.slide || 'usine') === s0 && C.mode === 'factory' && C.lastView === v0) return { b: b.bridge, dir: -1, view: v0, t: 0, i: b.bridge.steps.length };
-    return null;
-  }
-  function bridgeSnap(show, hide) { for (const pid in parts) { const p = parts[pid]; if (!p.to) continue; if (show.test(pid) && p.to.o > 0.5) { p.o = 1; p.obj.visible = true; p.obj.position.fromArray(p.to.p); p.s = p.to.s.slice(); } else if (hide.test(pid) && p.to.o < 0.5) { p.o = 0; p.obj.visible = false; } } }
-  function bridgeEnd() { bridge = null; stage.group.position.y = 0; }
-  function stepBridge(dt) {
-    const b = bridge.b, S = b.steps, was = bridge.t, t = bridge.t = was + dt;
-    if (bridge.dir > 0) {
-      if (t < 0) return;
-      if (was < 0) { C.mode = 'factory'; C.shell = shellKey('factory', bridge.view); C.lastView = bridge.view; C.pkey = presetKey('factory', bridge.view); hop = 0; applyPreset(); }   // the cut, behind the slide that fills the picture
-      while (bridge.i + 1 < S.length && t >= S[bridge.i + 1][1]) { bridge.i++; setFactoryView(S[bridge.i][0], bridge.i === 0, false); }
-      stage.group.position.y = -26 * smooth((t - b.wall - 0.25) / RISE);
-      if (t >= b.end) { setFactoryView(bridge.view, false, false); bridgeSnap(b.snap, b.drop); bridgeEnd(); }
-      return;
-    }
-    // backwards: the last step first, at the times of the way in counted from the end; then up to the wall, and the cut
-    if (bridge.i === S.length) { bridge.i--; setFactoryView(S[bridge.i][0], false, false); bridgeSnap(b.drop, b.snap); }
-    while (bridge.i > 0 && t >= b.end - S[bridge.i][1]) { bridge.i--; setFactoryView(S[bridge.i][0], false, false); }
-    const back = b.end - b.wall - 0.25 - RISE; stage.group.position.y = -26 * (1 - smooth((t - back) / RISE));
-    if (t >= b.end + b.push) { C.mode = 'stage'; C.shell = shellKey('stage', C.view); C.lastView = C.view; setFactoryView(C.base || 'y26', true, true); C.pkey = 'stage'; hop = 0; applyPreset(); cam.back = 2.6; bridgeEnd(); }
-  }
-  // what the bridge asks of the frame: the wall standing in the scene, the wall lit, the avatar's size, the camera's pose
-  function bridgeWall() { return !!bridge && (bridge.dir > 0 ? bridge.t >= 0 : bridge.t >= bridge.b.end - bridge.b.wall - 0.25 - RISE); }
-  function bridgeLit() { return !!bridge && (bridge.dir > 0 ? bridge.t < bridge.b.wall : bridge.t >= bridge.b.end - bridge.b.wall); }
-  function bridgeAvatar() { if (!bridge) return 1; const b = bridge.b; return bridge.dir > 0 ? (bridge.t < 0 ? 1 : smooth((bridge.t - b.split) / 0.5)) : 1 - smooth(bridge.t / 0.3); }
-  function bridgeCam(dt) {   // true: the bridge holds the camera
-    if (!bridge) return false; const b = bridge.b, t = bridge.t;
-    if (bridge.dir > 0 && t < 0) { const k = 1 - Math.exp(-5.5 * dt); U.pos.lerp(FILL.pos, k); U.target.lerp(FILL.target, k); U.fov = lerp(U.fov, 50, k); return true; }
-    if (bridge.dir > 0 && t < PULL) { const k = smooth(t / PULL); U.pos.copy(FILL.pos).lerp(tB, k); U.target.copy(FILL.target).lerp(tA, k); U.fov = lerp(50, cam.fov, k); return true; }
-    if (bridge.dir < 0) { const t0 = b.end - PULL + b.push; if (t < t0) { FILL.from.copy(U.pos); FILL.fromT.copy(U.target); return false; } const k = smooth((t - t0) / PULL); U.pos.copy(FILL.from).lerp(FILL.pos, k); U.target.copy(FILL.fromT).lerp(FILL.target, k); U.fov = lerp(U.fov, 50, k); return true; }
-    return false;
-  }
+  let dive = null; const DIVE_T = { out: 1.3, hold: 1.1, holdOut: 0.35, in: 2.6 };   // seconds: to the slide alone; the slide plays (before a scene / before the wall); back into the picture
   let hop = 0;   // the avatar leaves its mark and comes back on the next one while the camera glides there (same building, another place)
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
@@ -282,9 +244,13 @@ function createCinematic(opts) {
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
   C.setChapter = function (slide, view) {
-    if (slide === C.slide && view === C.view) return; const s0 = C.slide, v0 = C.view; C.slide = slide; C.view = view;
-    if (bridge) { const fwd = bridge.dir > 0 && bridge.t < 0; bridgeEnd(); if (!fwd) C.shell = ''; }   // another chapter during a bridge: through the dip
-    else { bridge = bridgeFor(s0, v0, slide, view); if (bridge) { focus.reset(); kick(); return; } }
+    if (slide === C.slide && view === C.view) return; const s0 = C.slide; C.slide = slide; C.view = view;
+    // The dive (owner, 2026-11-24), between a chapter on the wall and a scene whose view says `dive`: no dip to black.
+    // The picture goes to the slide alone, as when the mode is left (from the wall: the camera frames the screen while the
+    // slide plays its own transition on it; from a scene: the scene becomes the drawing it is laid on), the place is
+    // changed under the slide, and the picture comes back as when the mode is entered.
+    if (dive) { if (dive.ph < 2) { kick(); return; } dive = null; }   // still on its way to the slide: the latest chapter is the one it will show
+    else if (!reduced && C.active && C.tx === 1 && !C.dir && dip === 0 && hop === 0 && s0 === slide && cam.mode === 'follow' && modeFor(slide, view) !== C.mode) { const fv = LAYOUT.views[C.mode === 'factory' ? C.lastView : view]; if (fv && fv.dive) { dive = { ph: 0, t: 0, out: C.mode === 'factory' }; C.dir = -1; focus.reset(); kick(); return; } }
     if (!C.active && C.tx === 0) return;
     const m = modeFor(slide, view), hard = shellKey(m, view) !== C.shell;   // another building: through a short dip to black
     if ((hard && !reduced) || (pendingMode && dip > 0 && dip < 0.5)) { pendingMode = true; if (dip === 0) dip = 0.001; } else { pendingMode = null; applyChapter(false); }
@@ -308,7 +274,9 @@ function createCinematic(opts) {
     const now = performance.now(); raf = 0; if (C.dead || C.lost) return;
     const rawDt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; const dt = rawDt; if (!reduced) time += dt; frames++;
     // transition scalar
-    if (warm > 0) { warm--; } else if (C.dir) { C.tx = clamp(C.tx + C.dir * dt / (reduced ? 0.35 : (C.dir > 0 ? ENTER : EXIT)), 0, 1); if (C.tx === 1 && C.dir > 0) C.dir = 0; if (C.tx === 0 && C.dir < 0) { hide(); return; } }
+    if (warm > 0) { warm--; } else if (C.dir) { C.tx = clamp(C.tx + C.dir * dt / (reduced ? 0.35 : dive ? (C.dir > 0 ? DIVE_T.in : DIVE_T.out) : (C.dir > 0 ? ENTER : EXIT)), 0, 1); if (C.tx === 1 && C.dir > 0) { C.dir = 0; dive = null; }
+      if (C.tx === 0 && C.dir < 0) { if (!dive) { hide(); return; } C.dir = 0; dive.ph = 1; dive.t = 0; applyChapter(true); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } }   // the slide alone: the place is changed under it
+    else if (dive && dive.ph === 1) { dive.t += dt; if (dive.t >= (dive.out ? DIVE_T.holdOut : DIVE_T.hold)) { dive.ph = 2; C.dir = 1; } }
     const tx = C.tx, fac = C.mode === 'factory', fade = warm > 0 ? 0 : reduced ? tx : smooth(tx / 0.1), ink = fac && !reduced ? 1 - smooth((tx - 0.1) / 0.32) : 0, camK = reduced ? 1 : smooth((tx - 0.36) / 0.64);
     // chapter switch through a short dip to black
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
@@ -316,22 +284,20 @@ function createCinematic(opts) {
     stepParts(dt, time); kit.camPos = camera.position; kit.camQuat = camera.quaternion; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
-    if (bridge) stepBridge(dt);
     if (hop > 0) { const was = hop; hop += dt / 1.1; if (was < 0.3 && hop >= 0.3) { C.pkey = C.pkeyNext; applyPreset(); cam.back = 1.7; } if (hop >= 1) hop = 0; }
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
-    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && hop === 0 && !pendingMode && !bridge && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && hop === 0 && !pendingMode && !dive && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
-    avatar.root.scale.setScalar(hop > 0 ? Math.max(0.001, hop < 0.3 ? 1 - smooth(hop / 0.3) : smooth((hop - 0.55) / 0.45)) : Math.max(0.001, bridgeAvatar()));
+    avatar.root.scale.setScalar(hop > 0 ? Math.max(0.001, hop < 0.3 ? 1 - smooth(hop / 0.3) : smooth((hop - 0.55) / 0.45)) : 1);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
     env.update(time, camera, day, post.h, 1, C.shell === 'S:brk' || C.shell === 'S:seg' ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
-    stage.group.visible = (C.shell === 'B' || bridgeWall()) && ink < 0.5;   // not in the drawing: it comes with the hall
-    const mapped = stage.update(camera, W, H, (!fac && tx > 0) || (fac && bridgeLit()), camK, day.lamps);
+    stage.group.visible = C.shell === 'B' && ink < 0.5;   // not in the drawing: it comes with the hall
+    const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
     // the slide under an opaque factory picture does not need to draw
-    // (on a bridge the wall keeps the picture it had; on the way back it draws again once it is lit)
-    const wantPause = bridge ? !(bridge.dir < 0 && bridgeLit()) : fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
+    const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
     labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, stopI >= 0 ? 0 : 7, avatar.root.position);
     if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
       // the label's own point is out of the picture: the panel points at the middle of the part
@@ -347,7 +313,7 @@ function createCinematic(opts) {
     if (statsOn) stats.textContent = fps.toFixed(0) + ' fps · ' + C.quality + ' · ' + post.w + '×' + post.h + '\n' + renderer.info.render.calls + ' calls · ' + (renderer.info.render.triangles / 1000).toFixed(0) + 'k tris\n' + gpu.slice(0, 70) + '\n' + C.mode + ' ' + (C.slide || '') + '/' + (C.view || '') + ' ' + dayName;
     dirty = false;
     const moving = C.dir || dip > 0 || hop > 0 || dayK < 1 || av.moving > 0.01 || keysDown() || cam.mode !== 'follow' || stopI >= 0 || cam.back > 0;
-    if (C.dir > 0 && C.tx === 0) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
+    if ((C.dir > 0 && C.tx === 0) || dive) raf = requestAnimationFrame(frame); else if (C.tx > 0 && (!reduced || moving || frames < 4 || !avatar.ready || partsBusy() || (avatar.track && avatar.playing))) raf = requestAnimationFrame(frame); else if (C.tx > 0) idleWait();
   }
   function partsBusy() { for (const k in parts) { const p = parts[k]; if (p.to && Math.abs(p.o - p.to.o) > 0.004) return true; } return false; }
   function keysDown() { for (const k in keys) if (keys[k]) return true; return false; }
