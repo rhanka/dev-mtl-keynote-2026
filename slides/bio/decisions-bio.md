@@ -78,7 +78,7 @@ Scène fixe : le personnage et la saynète à gauche, la pile à droite, grand m
 | 36-39 s | 2022 : debout sur l'avion, de la France à Montréal (feuille d'érable) | « 2022 : je traverse l'Atlantique et je m'installe à Montréal. » |
 | 39-43 s | Trois boîtes : Bombardier, A220, Airbus ; la boîte A220 se détache de Bombardier et rejoint Airbus (aucune fusion) : « Architecture · A220 carve-out, Bombardier → Airbus », ampoule : « …and I pivot to AI, again » | « Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA. » |
 | 43-49 s | 2025 : enseigne « Sent Tech », « Freelance · mid-2025 », avion ; neuf barres étiquetées, 2017 à 2025, les bonnes années (2020, 2021, 2025) en orange, avec « Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an » et en petit « 2020, 2021, 2025 : moyenne 3 344 · source : GitHub, dépôts publics » | « Mi-2025, freelance. Archi d'entreprise, IA autour des avions. Mon rythme avant l'IA, les bonnes années : environ 3 000 commits par an. » |
-| 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs (« 37 116 commits en 2026 », jamais additionnés aux années précédentes) ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. Depuis, ma production double tous les deux mois, agents inclus. » (laisser tourner) |
+| 49-58 s | 2026 : il danse, les boîtes pleuvent sur le tempo, la pile dézoome ; mois courant et quatre compteurs (« 37 116 commits en 2026 », jamais additionnés aux années précédentes) ; quatre réalisations apparaissent une à une | « Et puis j'ai changé de méthode. Entre 2025 et 2026, ma production a été multipliée par plus de dix, agents inclus. » (laisser tourner) |
 | 58-60 s | « In my spare time. Full time: agentic framework & factory, Airbus », titre final « How? A factory. » | « Sur mon temps libre. Comment ? C'est le sujet de ce matin. » |
 
 - Force : la plus lisible du fond de la salle (un seul point d'attention à la fois, pile toujours visible avec ses
@@ -330,7 +330,12 @@ Indice mensuel (périmètre « tous », valeur du mois × 12 ÷ référence annu
   variantes tombent entre 1,7 et 2,1 mois : « tous les deux mois » tient. Le R² de 0,78 dit que la série réelle n'est pas
   une exponentielle régulière : une poussée en mai-juin, un creux de juillet à septembre, un nouveau sommet en octobre.
   Le slide montre la courbe lissée, comme demandé, pas ces à-coups.
-- Narration : « Depuis, ma production double tous les deux mois, agents inclus. » (chapitre `bio/2026` de
+- **Mise à jour du 24/11/2026.** L'orateur écarte la phrase sur le doublement (« objectivement faux » comme
+  énoncé) et garde le constat 2025 contre 2026. Narration actuelle : « Entre 2025 et 2026, ma production a été
+  multipliée par plus de dix, agents inclus. » Mesuré sur les données du slide : commits 3 541 → 37 116 (× 10,5) ;
+  indice de production 4,77 → 127,12 (× 26,6). Le slide n'affiche aucun texte sur le doublement ; l'ajustement
+  ci-dessus ne sert plus qu'à lisser la chute des boîtes. La ligne ci-dessous est l'ancienne formulation.
+- Narration (ancienne) : « Depuis, ma production double tous les deux mois, agents inclus. » (chapitre `bio/2026` de
   `presenter/script.json`, français et anglais ; l'audio est à régénérer). Variante plus prudente si tu préfères :
   « Depuis, ma production double à peu près tous les deux mois. »
 

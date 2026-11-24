@@ -22,18 +22,19 @@
       cards: [[330, 381, 440, 170], [330, 699, 440, 170], [960, 540, 591, 261], [1590, 381, 440, 170], [1590, 699, 440, 170]],
       arrows: [[[550, 381], [607, 381], [607, 483], [664, 483]], [[550, 699], [607, 699], [607, 597], [664, 597]], [[1256, 483], [1313, 483], [1313, 381], [1370, 381]], [[1256, 597], [1313, 597], [1313, 699], [1370, 699]]]
     } };
-  // "My decisions in 2026" (view count): a flat chart in its own place above the board. Local units around CT,
-  // 36 stage px per unit (camera span 30): x0..x1 the month bars, base their baseline, H the tallest bar.
-  var CT = [16, 46, -9];
+  // "My decisions in 2026" (view count): a mosaic (Marimekko) in its own place above the board. Local units around CT,
+  // 36 stage px per unit (camera span 30). Two columns, their width = the share of each form (simple questions |
+  // decision dossiers); inside a column, from the top: design, build, run, not classified, their height = their share
+  // of the column. The cells come from the build (tools/build.mjs, decisions.mosaic), read from data/decisions-2026.json.
+  var CT = [16, 46, -9], EMPH = { 'simple/build': 1, 'dossier/design': 1 };
   function countLayout(D) {
-    var m = (D && D.byMonth) || [], n = Math.max(1, m.length), x0 = -6.4, x1 = 23.4, base = -4.6, H = 9.6, slot = (x1 - x0) / n, w = Math.min(slot * 0.62, 1.9), max = 1, T = (D && D.totals) || {};
-    m.forEach(function (q) { max = Math.max(max, (+q.simple || 0) + (+q.dossier || 0)); });
-    var frac = function (a, b) { a = +a || 0; b = +b || 0; return a + b > 0 ? Math.min(0.97, Math.max(0.03, a / (a + b))) : 0.5; };
-    return { x0: x0, x1: x1, base: base, H: H, max: max,
-      bars: m.map(function (q, i) { var s = +q.simple || 0, d = +q.dossier || 0; return { x: x0 + slot * (i + 0.5), w: w, hs: s / max * H, hd: d / max * H, n: s + d, month: String(q.month || '') }; }),
-      // two split strips under the chart: by form (simple questions | dossiers), by nature (design | operational)
-      strips: [{ x0: -23.3, x1: -1.9, y: -9.9, h: 0.9, f: frac(T.simpleQuestions, T.dossiers), a: T.simpleQuestions, b: T.dossiers, ka: 'n.simple', kb: 'n.dossier', acc: true },
-        { x0: 1.9, x1: 23.3, y: -9.9, h: 0.9, f: frac(T.design, T.operational), a: T.design, b: T.operational, ka: 'n.design', kb: 'n.oper', acc: false }] };
+    var M = (D && D.mosaic) || { natures: [], cols: [] }, x0 = -6.4, x1 = 23.4, gap = 0.55, top = 5.3, base = -8.9, H = top - base, x = x0;
+    var tot = M.cols.map(function (c) { return M.natures.reduce(function (a, n) { return a + (+c.v[n] || 0); }, 0); }), all = tot.reduce(function (a, b) { return a + b; }, 0) || 1;
+    return { x0: x0, x1: x1, top: top, base: base, cols: M.cols.map(function (q, i) {
+      var w = (x1 - x0 - gap * (M.cols.length - 1)) * tot[i] / all, c = { kind: q.kind, x0: x, x1: x + w, n: tot[i], share: tot[i] / all, segs: [] }, y = top;
+      M.natures.forEach(function (n) { var v = +q.v[n] || 0; if (!v) return; var h = H * v / tot[i]; c.segs.push({ nat: n, n: v, pct: v / tot[i], y1: y, y0: y - h, emph: !!EMPH[q.kind + '/' + n] }); y -= h; });
+      x += w + gap; return c;
+    }) };
   }
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var ez = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -156,16 +157,14 @@
       for (var i = 0; i < 5; i++) { var y = 10 - i * 1.7; p.line([[-3.4, y - 0.45, 0.15], [-2.5, y - 0.45, 0.15], [-2.5, y + 0.45, 0.15], [-3.4, y + 0.45, 0.15]], true); p.seg([-1.8, y, 0.15], [3.4 - (i % 2) * 1.3, y, 0.15]); if (i < 2) { p.width(1); p.line([[-3.25, y, 0.2], [-3, y - 0.3, 0.2], [-2.6, y + 0.35, 0.2]]); p.width(0.5); } }
     });
     // ---------- count: my decisions in 2026 (data/decisions-2026.json, inlined at build time) ----------
-    var CL = countLayout((window.DECISION_DATA || {}).decisions), SOFT = [0.9, 0.91, 0.97], WARM = [1, 0.88, 0.78];
-    E.part('cbar', function (p) { // ink: baseline, the simple questions of each month, the two strips
-      var z = 0; p.width(0.9); p.seg([CL.x0 - 0.5, CL.base, z], [CL.x1 + 0.3, CL.base, z]);
-      p.width(0.85); p.fc = SOFT; CL.bars.forEach(function (b) { if (b.hs > 0.03) rect(p, b.x, CL.base + b.hs / 2, b.w, b.hs, z, true); });
-      CL.strips.forEach(function (s) { var xm = s.x0 + (s.x1 - s.x0) * s.f; p.fc = SOFT; rect(p, (s.x0 + xm) / 2, s.y, xm - s.x0, s.h, z, true); if (!s.acc) { p.fc = [1, 1, 1]; rect(p, (xm + s.x1) / 2, s.y, s.x1 - xm, s.h, z, true); } });
+    // one fill per nature, the same in both columns; "not classified" is a light grey
+    var CL = countLayout((window.DECISION_DATA || {}).decisions), FILL = { design: [1, 0.9, 0.8], build: [0.89, 0.91, 0.98], run: [0.76, 0.8, 0.94], operational: [0.84, 0.86, 0.96], unclassified: [0.93, 0.93, 0.935] };
+    var seg = function (p, c, g, z) { p.fc = FILL[g.nat] || [1, 1, 1]; rect(p, (c.x0 + c.x1) / 2, (g.y0 + g.y1) / 2, c.x1 - c.x0, g.y1 - g.y0, z, true); };
+    E.part('cbar', function (p) { // ink: every cell of the mosaic but the two emphasized ones
+      p.width(0.9); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (!g.emph) seg(p, c, g, 0); }); });
     }, { w: 1 });
-    E.part('cacc', function (p) { // accent: the decision dossiers, on top of each month and in the first strip
-      var z = 0.05; p.width(0.95); p.fc = WARM;
-      CL.bars.forEach(function (b) { if (b.hd > 0) { var h = Math.max(b.hd, 0.16); rect(p, b.x, CL.base + b.hs + h / 2, b.w, h, z, true); } });
-      CL.strips.forEach(function (s) { if (!s.acc) return; var xm = s.x0 + (s.x1 - s.x0) * s.f; rect(p, (xm + s.x1) / 2, s.y, s.x1 - xm, s.h, z, true); });
+    E.part('cacc', function (p) { // accent outline: the largest cell of each column (simple questions: build; dossiers: design)
+      p.width(1.7); CL.cols.forEach(function (c) { c.segs.forEach(function (g) { if (g.emph) seg(p, c, g, 0.05); }); });
     }, { w: 1 });
     E.pool('arr', 2, function (p) { p.width(1.3); arrow(p, [[-2.4, 0, 0], [2.4, 0, 0]], 1); }, { w: 1 });
     E.pool('stamp', 2, function (p) { var pts = []; for (var i = 0; i < 12; i++) { var a = i / 12 * TAU; pts.push([Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0.2]); } p.width(1.2); p.line(pts, true); p.line([[-0.6, 0, 0.2], [-0.15, -0.5, 0.2], [0.65, 0.6, 0.2]]); }, { w: 1 });

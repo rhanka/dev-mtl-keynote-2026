@@ -124,7 +124,29 @@ button.us-label--big:hover .dc-big, button.us-label--big:hover .dc-big__c { colo
 .us-label--split { background: none; padding: 0; font-size: 28px; font-weight: 550; color: var(--navy-dark); }
 .us-label--split b { font-size: 36px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .us-label--split.us-label--accent { color: var(--accent); }
-.dc-big__r { display: block; margin-top: 8px; font-size: 25px; line-height: 1.2; font-weight: 650; color: var(--accent); }
+.dc-big__d--now { margin-top: 2px; }
 .us-label--note { background: none; padding: 0; font-size: 19px; font-weight: 500; color: var(--muted); }
 .us-label--note u { text-underline-offset: 3px; color: var(--navy-light); }
 button.us-label--note:hover { background: none; color: var(--navy); }
+
+/* count, second version (24 Nov 2026): a mosaic form x nature (design / build / run / not classified) instead of the monthly bars */
+.us-label--seg { background: none; padding: 0; text-align: center; color: var(--navy-dark); font-size: 30px; font-weight: 600; white-space: nowrap; }
+.us-label--seg b { font-size: 50px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-right: 12px; }
+.us-label--seg i { font-style: normal; font-weight: 500; color: var(--ink); margin-left: 12px; }
+.us-label--seg i::before { content: "· "; }
+.us-label--seg.us-label--narrow b, .us-label--seg.us-label--narrow span, .us-label--seg.us-label--narrow i { display: block; margin: 0; }
+.us-label--seg.us-label--narrow { font-size: 22px; line-height: 1.15; }
+.us-label--seg.us-label--narrow b { font-size: 40px; line-height: 1; margin-bottom: 4px; }
+.us-label--seg.us-label--narrow i::before { content: ""; }
+.us-label--seg.us-label--small { font-size: 22px; }
+.us-label--seg.us-label--small b { font-size: 26px; margin-right: 8px; }
+.us-label--ops { text-align: left; padding: 13px 18px 14px; border: 3.4px solid var(--ink-line); border-radius: 14px 9px 16px 10px; background: #fff; white-space: normal; }
+.us-label--ops b { display: block; font-size: 25px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
+.us-label--ops span { display: block; margin-top: 7px; font-size: 20.5px; line-height: 1.24; font-weight: 500; color: var(--ink); }
+.us-label--seg.us-label--tight.us-label--small { font-size: 21px; }
+.us-label--seg.us-label--tight.us-label--small b { font-size: 26px; margin-right: 7px; }
+.us-label--seg.us-label--tight.us-label--small i { display: none; }
+.us-label--seg.us-label--out { font-size: 19px; font-weight: 550; color: var(--ink); }
+.us-label--seg.us-label--out b { font-size: 21px; margin-right: 6px; }
+.us-label--seg.us-label--out i { display: none; }
+.us-label--seg.us-label--out::after { content: " ↑"; color: var(--muted); }
