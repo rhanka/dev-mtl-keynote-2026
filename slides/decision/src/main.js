@@ -101,8 +101,7 @@
     function labelHtml(l) {
       if (l.html === 'jargon') return '<i class="dc-kick dc-kick--acc">' + esc(T('b.hid.k')) + '</i><b class="dc-ctx">' + esc(T('b.hid.ctx')) + '</b>' +
         '<i class="dc-kick dc-kick--s">' + esc(T('b.ai.k')) + '</i><p lang="fr">' + esc(T('b.ai.text')) + '</p>' +
-        '<span class="dc-hid"><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>' +
-        '<span class="dc-rev"><i>' + esc(T('b.rev.k')) + '</i><b>' + esc(T('b.rev.a')) + '</b><b>' + esc(T('b.rev.b')) + '</b></span>';
+        '<span class="dc-hid"><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>';
       if (l.html === 'big') return '<b class="dc-big">' + num(DEC.totals && DEC.totals.all) + '</b><span class="dc-big__c">' + esc(T('n.all')) + '</span><span class="dc-big__p">' + esc(DEC.periodLabel ? tr(DEC.periodLabel) : T('n.period')) + '</span>' +
         (DEC.perWorkingDay != null || DEC.placeholder ? '<span class="dc-big__d"><b>≈ ' + num(DEC.perWorkingDay) + '</b> ' + esc(T('n.perday')) + '</span>' : '') +
         (DEC.recent && DEC.recent.perWorkingDay != null ? '<span class="dc-big__d dc-big__d--now"><b>≈ ' + num(DEC.recent.perWorkingDay) + '</b> ' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from))) + '</span>' : '') +
