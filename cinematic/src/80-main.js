@@ -139,8 +139,9 @@ function createCinematic(opts) {
   const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
   const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
-  function presetKey(mode, view) { if (mode === 'stage') return 'stage'; const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
-  function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return k === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
+  function presetKey(mode, view) { if (mode === 'stage') { const k = 'stage:' + C.slide + '/' + view; return PRESETS[k] ? k : 'stage'; }   // a chapter on the wall may have its own mark and camera (src/46-delegation.js)
+    const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
+  function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return mode === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
   function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
   function narrowK() { return clamp((16 / 9) / (W / H), 1, 1.5); }   // a window narrower than 16:9 (a tablet): a wide scene is looked at from further away, to keep its width in the picture
   function applyPreset() { const p = preset(); av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
@@ -239,23 +240,25 @@ function createCinematic(opts) {
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
     C.mode = m; C.shell = shell; C.lastView = C.view;
+    if (kit.setSub) kit.setSub(0);
     if (m === 'factory') { if (shell === 'B' && !LAYOUT.views[C.view].slide) C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
     if (hard || reduced) { C.pkey = key; hop = 0; applyPreset(); } else if (hop > 0 && hop < 0.3) C.pkeyNext = key; else if (moved) { C.pkeyNext = key; hop = 0.0001; }   // still leaving: the new mark replaces the one it was going to
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
   C.setChapter = function (slide, view) {
-    if (slide === C.slide && view === C.view) return; const s0 = C.slide; C.slide = slide; C.view = view;
+    if (slide === C.slide && view === C.view) return; C.slide = slide; C.view = view;
     // The dive (owner, 2026-11-24), between a chapter on the wall and a scene whose view says `dive`: no dip to black.
     // The picture goes to the slide alone, as when the mode is left (from the wall: the camera frames the screen while the
     // slide plays its own transition on it; from a scene: the scene becomes the drawing it is laid on), the place is
     // changed under the slide, and the picture comes back as when the mode is entered.
     if (dive) { if (dive.ph < 2) { kick(); return; } dive = null; }   // still on its way to the slide: the latest chapter is the one it will show
-    else if (!reduced && C.active && C.tx === 1 && !C.dir && dip === 0 && hop === 0 && s0 === slide && cam.mode === 'follow' && modeFor(slide, view) !== C.mode) { const fv = LAYOUT.views[C.mode === 'factory' ? C.lastView : view]; if (fv && fv.dive) { dive = { ph: 0, t: 0, out: C.mode === 'factory' }; C.dir = -1; focus.reset(); kick(); return; } }
+    else if (!reduced && C.active && C.tx === 1 && !C.dir && dip === 0 && hop === 0 && cam.mode === 'follow' && modeFor(slide, view) !== C.mode) { const fv = LAYOUT.views[C.mode === 'factory' ? C.lastView : view]; if (fv && fv.dive) { dive = { ph: 0, t: 0, out: C.mode === 'factory' }; C.dir = -1; focus.reset(); kick(); return; } }
     if (!C.active && C.tx === 0) return;
     const m = modeFor(slide, view), hard = shellKey(m, view) !== C.shell;   // another building: through a short dip to black
     if ((hard && !reduced) || (pendingMode && dip > 0 && dip < 0.5)) { pendingMode = true; if (dip === 0) dip = 0.001; } else { pendingMode = null; applyChapter(false); }
     kick();
   };
+  C.setSub = function (n) { if (kit.setSub) kit.setSub(n); dirty = true; kick(); };
   C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); focus.setLang(l); drawSign(); hudText(); kick(); };
   function hudText() { const s = STR[C.lang]; hud.innerHTML = '<b>' + s.tag + '</b> · ' + s[dayName] + (cam.mode !== 'follow' ? ' · ' + s[cam.mode] : focus.src ? ' · ' + s[focus.src] : '') + ' · ' + s.synth + '<br><span class="cine-help">' + s.help + '</span>'; }
   let helpT = 0; function showHelp() { hud.classList.add('is-help'); clearTimeout(helpT); helpT = setTimeout(function () { hud.classList.remove('is-help'); }, 6000); }
