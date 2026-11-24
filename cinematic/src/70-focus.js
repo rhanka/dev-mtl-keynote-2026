@@ -143,7 +143,7 @@ function makeFocus(host, reduced) {
     F.shown = i; F.bw = 0;
   }
   function fold() { if (!F.open) return; F.open = false; el.classList.remove('is-open'); if (reduced) { el.style.display = 'none'; return; } el.classList.add('is-closing'); clearTimeout(F.closeT); F.closeT = setTimeout(function () { el.classList.remove('is-closing'); if (!F.open) el.style.display = 'none'; }, 230); }
-  function unfold(i, side) { clearTimeout(F.closeT); fill(i); F.side = side; el.classList.remove('is-closing'); el.classList.toggle('is-left', side < 0); el.style.display = 'block'; void box.offsetWidth; el.classList.add('is-open'); F.open = true; }
+  function unfold(i, side) { clearTimeout(F.closeT); fill(i); F.side = side; F.sided = false; el.classList.remove('is-closing'); el.classList.toggle('is-left', side < 0); el.style.display = 'block'; void box.offsetWidth; el.classList.add('is-open'); F.open = true; }
   F.setView = function (id) { const v = id && LAYOUT.views[id]; F.view = v ? id : null; F.stops = v ? v.focus || [] : []; F.cur = -1; F.src = null; F.tourI = -1; F.tourT = 0; F.quiet = 0; F.forced = false; F.planView = null; fold(); };
   F.setLang = function (l) { F.lang = l; if (F.open && F.shown >= 0) fill(F.shown); };
   F.interrupt = function () { F.hands = FOCUS_HANDS; F.forced = false; };               // the visitor took the camera
@@ -173,6 +173,7 @@ function makeFocus(host, reduced) {
     if (F.cur < 0) return; if (arrived) F.arrived = true;
     if (!F.open && vis && (reduced || (F.since > 0.55 && (F.arrived || F.since > 1.5)))) unfold(F.cur, x < W * 0.56 ? 1 : -1);
     if (!F.open) return; if (!vis) { fold(); F.since = 0.3; return; }
+    if (arrived && !F.sided) { F.sided = true; const sd = x < W * 0.56 ? 1 : -1; if (sd !== F.side) { F.side = sd; el.classList.toggle('is-left', sd < 0); } }   // unfolded while the camera was still on its way: the side is chosen again where the stop ends up
     if (!F.bw) { F.bw = box.offsetWidth; F.bh = box.offsetHeight; }
     const gap = Math.max(46, W * 0.05), m = 14, bx = clamp(F.side > 0 ? x + gap : x - gap - F.bw, m, Math.max(m, W - m - F.bw)), by = clamp(y - F.bh * 0.42 - H * 0.07, m, Math.max(m, H - Math.max(m, H * 0.066) - F.bh));   // clear of the caption at the bottom of the window
     const ex = F.side > 0 ? bx : bx + F.bw, ey = by + Math.min(26, F.bh / 2), kx = ex - F.side * Math.min(26, Math.abs(ex - x) * 0.4);

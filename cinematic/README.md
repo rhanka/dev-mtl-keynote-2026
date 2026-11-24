@@ -248,7 +248,7 @@ Every stop opened in French and in English (`tools/tour.mjs`), the narration tra
 (`tools/focus.mjs`): panel shown on each, no console error but the 404 the local deck already logged. 2D / 3D contact
 sheet: `shots/sheets/delegation-dry-2d-3d.jpg` (git-ignored).
 
-## Four chapters of the connaissance slide (`scen`, `robots`, `onto`, `layers`)
+## Five chapters of the connaissance slide (`scen`, `scenb`, `robots`, `onto`, `layers`)
 
 Owner decision of 2026-11-23: these chapters are scenes of the same world instead of the LED wall (`src/45-connaissance.js`);
 the other views of that slide stay on the wall. Each is a view of the layout like the factory views (`slide: 'connaissance'`),
@@ -264,12 +264,17 @@ brainstorm file is absent the product block already in the data file is kept).
   them (A 5 of 7 white collars, B 8 of 10); the 3 removed positions of A are pale outlines with the ringed star. Signs in
   the scene: the two heads with their hypothesis, « Favorisé » over B, the step, the legend and the standing notice.
   Stops: A, removed positions, B, people with an agent.
-- **`robots`** (same place, no dip): 6 humanoids per side (`src/42-robots.js`, tall and small) at a line on a deck behind
-  the blue collars; blue collars with an agent turn orange (A 4 of 8, B 5 of 10), 2 more outlines in A, B gets a third row
-  of aircraft (12). Stops: robots, A, B, blue collars.
+- **`scenb`** (same shed, no dip): scenario A leaves, B glides to the middle with its head, « Favorisé », the first
+  line of the legend and the standing notice; the avatar steps to the left of the group. Stops: B, people with an agent.
+- **`robots`** (same place): B alone in the middle; 6 humanoids (`src/42-robots.js`, tall and small) at a line on a deck
+  behind the blue collars; blue collars with an agent turn orange (5 of 10), a third row of aircraft (12), the step and
+  « Favorisé » side by side. Stops: robots, B, blue collars.
+- `collab` stays on the LED wall (a dip to black before and after: another place). On wall chapters the dashed link of
+  the GraphRAG mirror is not shown: it swept in front of the wall.
 - **`onto`** (shed, the hall of the aircraft line; owner, 2026-11-24: not over the software factory, which has a
   graph of its own): the ontology as a pale wire graph hanging over the three stations, the 8 concepts at the slide's
-  positions with their names, 12 edges, the sign « ONTOLOGIE ». Stops: the whole, then one per concept (its line is the
+  positions with their names, 12 edges, the sign « ONTOLOGIE ». The camera stands close, on the graph (preset `onto`),
+  and pulls back for `layers`. Stops: the whole, then one per concept (its line is the
   list of its neighbours in the drawing).
 - **`layers`** (same place, nothing moves, the layers come in around the graph, as the 2D drawing lays them out):
   on the floor the product over three stations, the work going left to right: pre-assembly (six fuselage sections on
@@ -281,6 +286,9 @@ brainstorm file is absent the product block already in the data file is kept).
   (ringed in orange) -> PLM -> ERP -> MES; its first stretch follows the wing. Stops: the whole, ontology, processes,
   applications, data, pre-assembly, final assembly, wing, tests and delivery.
   Not shown in 3D: the supplier block of the 2D drawing, and its links aircraft -> concept and supplier -> concept.
+
+Narrow windows (a tablet, 4:3): the presets marked `wide` and the stops that carry their own camera step back by
+(16/9) / aspect, at most 1.5, so that the width of the scene stays in the picture (`narrowK` in `src/80-main.js`).
 
 Narration: the stops are named by their terms plus a few words of `presenter/script.json` listed in
 `tools/extract-connaissance.mjs` (« à gauche », « à droite », « en orange », « aile », PLM…); `node tools/focus-map.mjs`

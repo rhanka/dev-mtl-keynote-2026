@@ -25,10 +25,14 @@ const STOPS = {
     { id: 'B', t: 'p.B', d: ['p.fav', 'p.B.s', 'p.B.c'], say: { fr: ['à droite', 'favorise'], en: ['on the right', 'favour'] } },
     { id: 'agents', t: ['p.legend', 0], d: [], say: { fr: ['en orange', 'agent IA'], en: ['in orange', 'AI agent'] } }
   ],
+  scenb: [
+    { id: 'B', t: 'p.B', d: ['p.fav', 'p.B.s', 'p.B.c'], say: { fr: ['ce scénario'], en: ['this scenario'] } },
+    { id: 'agents', t: ['p.legend', 0], d: [], say: { fr: ['en orange', 'agent IA', 'croissance'], en: ['in orange', 'AI agent', 'growth'] } }
+  ],
   robots: [
     { id: 'robots', t: 'p.robots', d: ['s.robots'], say: { fr: ['robots'], en: ['robots'] } },
-    { id: 'B', t: 'p.B', d: ['p.fav', 'p.B.s', 'p.B.c'], say: { fr: ['à droite', "plus d'avions"], en: ['on the right', 'more aircraft'] } },
-    { id: 'blue', t: 'p.blue', d: [['p.legend', 0]], say: { fr: ['des deux côtés', 'col bleu sur deux'], en: ['on both sides', 'blue collar in two'] } }
+    { id: 'B', t: 'p.B', d: ['p.fav', 'p.B.s', 'p.B.c'], say: { fr: ["plus d'avions"], en: ['more aircraft'] } },
+    { id: 'blue', t: 'p.blue', d: [['p.legend', 0]], say: { fr: ['col bleu sur deux'], en: ['blue collar in two'] } }
   ],
   onto: [
     { id: 'onto', t: 't.onto', d: ['s.onto'], say: { fr: ['ontologie', 'vocabulaire'], en: ['ontology', 'vocabulary'] } }
@@ -46,7 +50,7 @@ const STOPS = {
     { id: 'st3', t: 'o.st3', d: [] }
   ]
 };
-const TERMS_USED = ['t.scen', 's.scen', 't.robots', 's.robots', 't.onto', 's.onto', 't.layers', 's.layers', 'p.white', 'p.blue', 'p.A', 'p.A.s', 'p.B', 'p.B.s', 'p.B.c', 'p.fav', 'p.legend', 'p.step1', 'p.step2', 'p.robots', 'badge',
+const TERMS_USED = ['t.scen', 's.scen', 't.scenb', 's.scenb', 't.robots', 's.robots', 't.onto', 's.onto', 't.layers', 's.layers', 'p.white', 'p.blue', 'p.A', 'p.A.s', 'p.B', 'p.B.s', 'p.B.c', 'p.fav', 'p.legend', 'p.step1', 'p.step2', 'p.robots', 'badge',
   'o.aircraft', 'o.subassembly', 'o.assembly', 'o.part', 'o.wo', 'o.nc', 'o.supplier', 'o.po', 'o.onto', 'o.prod', 'o.proc', 'o.apps', 'o.data', 'o.ebom', 'o.mbom', 'o.orders', 'o.plm', 'o.erp', 'o.mes', 'o.wing', 'o.th1', 'o.th2', 'o.th3', 'o.sup', 'o.st1', 'o.st1.s', 'o.st2', 'o.st2.s', 'o.st3'];
 
 export function extractConnaissance(prev) {
@@ -68,7 +72,7 @@ export function extractConnaissance(prev) {
   // ---- the two scenarios ----
   const pl = /function planes\(p, n\)[\s\S]*?E\.part\('plA', function \(p\) \{ planes\(p, (\d+)\); \}\);/.exec(src); if (!pl) throw new Error('connaissance/scene.js: aircraft rows not found');
   const scen = { AIW: c.AIW, AIB: c.AIB, GONE1: c.GONE1, GONE2: c.GONE2, robots: c.NRB, perRow: +pl[1], views: {} };
-  ['scen', 'robots'].forEach(function (id) { const st = S.states(id).parts, o = {}; Object.keys(st).forEach((k) => { if (/^(p[AB]|ag[AB]|pl[AB]|rb[AB])/.test(k)) o[k] = st[k].a ? 1 : 0; }); scen.views[id] = o; });
+  ['scen', 'scenb', 'robots'].forEach(function (id) { const st = S.states(id).parts, o = {}; Object.keys(st).forEach((k) => { if (/^(p[AB]|ag[AB]|pl[AB]|rb[AB])/.test(k)) o[k] = st[k].a ? 1 : 0; }); scen.views[id] = o; });
 
   // ---- the ontology ----
   const onto = { nodes: {}, edges: c.OEDGES, order: S.labels.onto.map((l) => l.k.slice(2)), d: {} };
