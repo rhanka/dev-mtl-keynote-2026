@@ -65,3 +65,77 @@ The first figure (`recommendedFollowedSharePerDialog`, 0.59) counted every answe
 Share = followed / unique decisions that had a recommended option and a recorded outcome. Decisions left without a recorded outcome (dialog closed, skipped, last word a clarification request) are outside the denominator; `shareFollowedIncludingUnresolved` puts them back.
 
 Blind check: 36 chains (12 multi-ask, 16 free-text, 8 option), 35 scored, 28 agree on chaining and outcome (80%); 9 of 12 multi-ask chains were correctly chained, after which the chaining rules were tightened. Free-text answers that endorse the recommendation with a nuance are mostly counted as alternatives, so the figure is a floor.
+
+## Smoothed rate and time estimate (added 2026-11-24)
+
+**Last three months.** `last3Months` = decisions dated 2026-09-01 → 2026-11-24 divided by worked days in that window (same definition: a local day with at least one owner message). The year average (`perWorkingDay`) is unchanged.
+
+**Time estimate.** No time is logged per decision, so `timeEstimate` is a model from sizes:
+
+`seconds = words / 200 wpm × 60 + 4 s × (diagram nodes + edges) + overhead (15 s simple, 60 s dossier)`
+
+| Constant | Base | Low | High | Why |
+| --- | --- | --- | --- | --- |
+| Reading speed | 200 wpm | 250 | 150 | careful reading of technical prose in a second register (options, trade-offs); skim vs study |
+| Per diagram item | 4 s | 3 | 5 | locate a node or follow an edge and read its label |
+| Overhead, simple question | 15 s | 10 | 30 | pick an option or type a short reply |
+| Overhead, dossier question | 60 s | 30 | 120 | weigh options against the recommendation |
+
+What counts as words:
+
+| Source | Words |
+| --- | --- |
+| Native dialog | question, option labels and descriptions, plus the agent text shown just before the dialog (shared between the questions of the call) |
+| Plain-text request | the whole agent message |
+| Logged decision | title, context, options, rationale |
+| Dossier | main text of the latest revision, shared equally between its questions; annexes and evidence excluded |
+
+Diagram items: nodes + edges parsed from the diagram sources of 157 dossier diagrams (mean 13.5 items). 57 diagrams of an older dossier format only reference a scene by name and are imputed at that mean. Decisions merged across sources add up their parts with a single overhead.
+
+`minutesByKindNature` uses four natures: design, build, run, unclassified. `unclassified` groups decisions with no clear nature (395) and operational ones that are neither build nor run (223).
+
+Sanity check against measured latency: the wall time between a native dialog and its answer has a median of about 10 minutes, against about 90 seconds in the model; 78% of dialogs were answered no faster than the model's reading time. The wall time includes waiting and context switching, so it bounds the estimate from above rather than validating it.
+
+Limits: an estimate, not a measurement; a floor for dossiers (one revision counted, annexes excluded); writing free-text answers and thinking beyond the fixed overhead are not counted.
+
+## Dossier-first time estimate V2 and removal of unclassified (added 2026-11-24)
+
+### Why `timeEstimate` (V1) understated decision dossiers
+
+Auditing V1 against the underlying corpus reveals five compounding biases on the `dossier` column (`867` decisions = `581` questions from `81` multi-question dossier files + `286` single-question logged decisions, i.e. `367` distinct dossier units):
+
+1. **Per-question reporting vs whole-dossier reading.** The `81` dossier files contain a median of `5` questions (mean `7.26`), `2 456` main-body words (mean `3 028`, `79%` above `1 000` words) and `2` diagrams (mean `2.64`). Dividing body words and diagrams by the accumulated question count across revisions and pooling them with `286` compact logged decisions (mean `323` words, `0` parsed diagrams) produced an apparent median of `245` words and `145 s` (`2.4 min`, mean `190 s` = `3.2 min`) per dossier decision, and omitted any per-dossier framing cost.
+2. **Iterative revisions ignored (`1.0×`).** Dossiers are revised across multiple passes (`876` dossier JSON files on disk and revision events in decision logs); counting only the largest single revision ignores re-reading of modified sections and options.
+3. **Diagram comprehension understated and partially unparsed.** First, `46` scene-based diagrams in `12` newer-format dossiers were not Mermaid strings and scored `0` items (only `4` items across `46` diagrams), deflating the apparent mean from `19.0` items/diagram (`2 108` items across `111` parsed Mermaid diagrams) to `13.5` and under-imputing the `57` older-format diagrams (`4 064` corrected items across `214` diagrams vs `2 879` in V1). Second, `4 s` per node/edge with zero orientation overhead allotted only `3.2 h` (`192 min`) to all `214` architecture diagrams combined.
+4. **Uniform `200 wpm` speed.** Appropriate for in-flow simple questions (`68 s` median, `79 s` mean, kept unchanged in V2), `200 wpm` is too fast for dense architectural prose, option matrices and contract trade-offs (`150 wpm` in V2).
+5. **Annexes excluded (`0%` of `361 189` words).** `57` of `81` dossier files carry annexes or evidence (median `1 422` words when present). Full reading of raw evidence dumps is unrealistic, but selective verification is non-zero (modelled as `15%` of annex words, capped at `1 000` words per dossier).
+
+### Revised model (`timeEstimateV2`)
+
+Simple questions are unchanged (`words / 200 wpm × 60 + 15 s`). Each of the `367` dossiers is evaluated as a whole document first, then divided across its questions for the mosaic:
+
+`dossier_seconds = (main_words × 1.35 + min(0.15 × annex_words, 1000)) / 150 wpm × 60 + diagrams × 25 s + diagram_items × 6 s + 90 s + questions × 60 s`
+
+| Constant | Base | Low | High | Rationale |
+| --- | --- | --- | --- | --- |
+| Reading speed, simple | 200 wpm | 240 | 160 | conversational / in-context reading of prompt and options |
+| Reading speed, dossier | 150 wpm | 180 | 125 | analytical reading of dense specifications and trade-offs |
+| Revision factor (dossiers) | 1.35× | 1.15× | 1.60× | full first pass plus selective re-reading of revised sections |
+| Annex reading (dossiers) | 15% (cap 1 000 w) | 5% (cap 400 w) | 25% (cap 2 000 w) | targeted evidence checks without counting full machine dumps |
+| Diagram orientation + per item | 25 s + 6 s/item | 15 s + 4 s | 40 s + 8 s | ~2.3 min for a 19-item architecture diagram (~5–7 min for 2–3 diagrams) |
+| Overhead, simple question | 15 s | 10 s | 25 s | choose an option or write a short reply (`~79 s` mean total) |
+| Overhead, dossier + per question | 90 s + 60 s/q | 45 s + 35 s/q | 150 s + 90 s/q | context framing once per dossier plus arbitration per question |
+
+Resulting totals (`5 060` decisions): **`176.3 h`** (low **`128.3 h`**, high **`246.9 h`**), with **`91.4 h`** on simple questions (`1.31 min` = `79 s` mean, `68 s` median) and **`84.8 h`** on dossiers (`48.1%` of total time vs `33.4%` in V1). Per dossier question (`867`), the mean rises from `3.17 min` (`190 s`) to **`5.87 min` (`352 s`, median `5.4 min`)**. Across the `367` distinct dossier units, the median is **`5.4 min`** and the mean **`13.9 min`** (`5.4 min` mean on the `286` single-question logged decisions; `39.4 min` median / `43.7 min` mean across all revisions of the `81` multi-question dossier series, i.e. `~6.0 min` per question).
+
+### Removing `unclassified` (`countsByKindNatureNoUnclassified`)
+
+The `618` unclassified items in the 4-nature table combine `395` simple questions with tied top-level `design` vs `operational` scores (`0` in dossiers) and `223` operational items (`195` simple, `28` dossier) with tied `build` vs `run` scores. Two options were evaluated:
+
+- **Option A — Two-stage hierarchical proportional reallocation (recommended, written to `countsByKindNatureNoUnclassified` and `timeEstimateV2`):**
+  1. Split the `395` top-level simple ties between `design` and `operational` according to observed simple shares (`1 049 : 2 749` → `+109` design = `1 158`, `+286` operational = `3 035`). Dossier `design` (`645`) and `operational` (`222`) have zero top-level ties and stay exact.
+  2. Split total `operational` within each kind according to observed `build : run` shares (`1 374 : 1 180` in simple → `1 633` build, `1 402` run; `88 : 106` in dossier → `101` build, `121` run).
+  - Preserves `4 193 + 867 = 5 060` decisions (required for mosaic column totals to match `totals`) and `176.3 h`, while preventing known-operational ties (especially all `28` in dossiers) from leaking into `design`.
+- **Option B — Explicit exclusion (`timeEstimateV2.excludedUnclassifiedAlternative`):** drops the `618` unclassified decisions, leaving `4 442` classified decisions (`3 603` simple + `839` dossier) and `161.3 h` (`79.1 h` simple + `82.2 h` dossier). Rejected as primary display because it undercounts total attention time by `8.5%` and creates a discrepancy with the `5 060` headline count.
+
+New fields: `countsByKindNatureNoUnclassified`, `timeEstimateV2` (all prior fields unchanged).

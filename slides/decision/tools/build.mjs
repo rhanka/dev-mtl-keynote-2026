@@ -18,7 +18,7 @@ if (content.clip && content.clip.vtt) {
   for (const [lang, f] of Object.entries(content.clip.vtt)) subs[lang] = parseVtt(rd(f));
   if (!subs.en || !subs.fr || subs.en.length !== subs.fr.length || !subs.en.length) throw new Error('clip subtitles: en and fr must have the same number of cues');
   subs.en.forEach((c, i) => { if (c.from !== subs.fr[i].from || c.to !== subs.fr[i].to || !(c.to > c.from) || !c.text || !subs.fr[i].text) throw new Error('clip subtitles: cue ' + (i + 1) + ' differs between en and fr'); });
-  for (const f of [content.clip.src, content.clip.poster]) if (f && !fs.existsSync(path.join(root, f))) throw new Error('clip: missing file ' + f);
+  for (const f of [content.clip.src, content.clip.poster, ...Object.values(content.clip.audio || {})]) if (f && !fs.existsSync(path.join(root, f))) throw new Error('clip: missing file ' + f);
 }
 
 // ---------- "my decisions in 2026": data/decisions-2026.json, written by the count; a labelled placeholder without it ----------
@@ -42,22 +42,46 @@ if (fs.existsSync(decFile)) {
     decisions.operationalSplit = { build: +os.build, run: +os.run, unclassified: +os.unclassified || 0, byKind: { simple: os.byKind.simple, dossier: os.byKind.dossier } };
     // definitions and measured reliability of the split go to the method panel, not to the picture
     const rl = os.reliability || {}, pc = rl.agreementRate != null ? Math.round(rl.agreementRate * 100) : null;
-    decisions.splitNote = { en: 'Build = ' + os.definitions.en.build + '. Run = ' + os.definitions.en.run + '.' + (pc != null ? ' Build / run is a keyword heuristic: ' + pc + '% agreement with hand labels on a blind sample of ' + rl.blindSample + ' (' + rl.scored + ' scored); both build and run are slightly over-estimated.' : '') + ' Whether a question contradicts the harness was not measured: that remark is the speaker’s statement.',
-      fr: 'Build = ' + os.definitions.fr.build + '. Run = ' + os.definitions.fr.run + '.' + (pc != null ? ' Build / run : heuristique de mots-clés, ' + pc + ' % d’accord avec l’étiquetage manuel sur un échantillon aveugle de ' + rl.blindSample + ' (' + rl.scored + ' notés) ; build et run sont tous deux légèrement surestimés.' : '') + ' La contradiction avec le harnais n’a pas été mesurée : cette remarque est une déclaration de l’orateur.' };
+    decisions.splitNote = { en: 'Build = ' + os.definitions.en.build + '. Run = ' + os.definitions.en.run + '.' + (pc != null ? ' Build / run is a keyword heuristic: ' + pc + '% agreement with hand labels on a blind sample of ' + rl.blindSample + ' (' + rl.scored + ' scored); both build and run are slightly over-estimated.' : '') + ' That AIs have asked more questions in auto mode over recent months is the speaker’s observation, not measured here.',
+      fr: 'Build = ' + os.definitions.fr.build + '. Run = ' + os.definitions.fr.run + '.' + (pc != null ? ' Build / run : heuristique de mots-clés, ' + pc + ' % d’accord avec l’étiquetage manuel sur un échantillon aveugle de ' + rl.blindSample + ' (' + rl.scored + ' notés) ; build et run sont tous deux légèrement surestimés.' : '') + ' Le fait que les IA posent davantage de questions en mode auto depuis quelques mois est un constat de l’orateur, non mesuré ici.' };
   } else console.log('note: no operationalSplit in decisions-2026.json: operational is shown as one segment');
-  // the mosaic of the view: form (columns) x nature (cells). With the split: design / build / run / not classified, where
-  // "not classified" = no nature found + operational that is neither build nor run. Every cell is read here, none is typed.
-  const sp = decisions.operationalSplit && decisions.operationalSplit.byKind, g = (k) => kn[k] || 0;
-  decisions.mosaic = { natures: sp ? ['design', 'build', 'run', 'unclassified'] : ['design', 'operational', 'unclassified'],
-    cols: ['simple', 'dossier'].map((k) => ({ kind: k, v: sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0, unclassified: g(k + '/unclassified') + (+sp[k].unclassified || 0) } : { design: g(k + '/design'), operational: g(k + '/operational'), unclassified: g(k + '/unclassified') } })) };
+  // the mosaic of the view: form (columns) x nature (cells). countsByKindNatureNoUnclassified gives design / build / run
+  // after two-stage pro-rata reallocation of unclassified items, preserving the 5 060 total; every cell is read here.
+  const sp = decisions.operationalSplit && decisions.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = d.countsByKindNatureNoUnclassified;
+  if (nu && nu.simple && nu.dossier) {
+    decisions.mosaic = { natures: ['design', 'build', 'run'],
+      cols: ['simple', 'dossier'].map((k) => ({ kind: k, v: { design: +nu[k].design, build: +nu[k].build, run: +nu[k].run } })) };
+  } else {
+    decisions.mosaic = { natures: sp ? ['design', 'build', 'run', 'unclassified'] : ['design', 'operational', 'unclassified'],
+      cols: ['simple', 'dossier'].map((k) => ({ kind: k, v: sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0, unclassified: g(k + '/unclassified') + (+sp[k].unclassified || 0) } : { design: g(k + '/design'), operational: g(k + '/operational'), unclassified: g(k + '/unclassified') } })) };
+  }
   const cell = (c, n) => decisions.mosaic.cols[c].v[n] || 0, colSum = (c) => decisions.mosaic.natures.reduce((a, n) => a + cell(c, n), 0);
   if (colSum(0) !== +t.simpleQuestions || colSum(1) !== +t.dossiers) throw new Error('decisions-2026.json: the mosaic does not add up to the totals');
+  // The surfaces of the mosaic are estimated TIME (reading and deciding), not counts: timeEstimateV2.minutesByKindNature,
+  // written by the count with its dossier-first model and a low / high range.
+  const te = d.timeEstimateV2 || d.timeEstimate;
+  if (te && te.minutesByKindNature) {
+    decisions.mosaic.cols.forEach((c, i) => { c.t = {}; for (const n of decisions.mosaic.natures) { const m = +(te.minutesByKindNature[c.kind] || {})[n]; if (!Number.isFinite(m)) throw new Error('decisions-2026.json: timeEstimate has no minutes for ' + c.kind + '/' + n); c.t[n] = m;
+      if (te.countsByKindNature && +(te.countsByKindNature[c.kind] || {})[n] !== cell(i, n)) throw new Error('decisions-2026.json: timeEstimate counts differ from the mosaic for ' + c.kind + '/' + n); } });
+    const hk = te.hoursByKind || {}, lo = te.low || {}, hi = te.high || {}, pct = (x) => Math.round(+x * 100);
+    const spSec = (te.secondsPerDecision || {}).simple || {}, dsMin = (te.minutesPerDecision || {}).dossier || {}, dsSec = (te.secondsPerDecision || {}).dossier || {};
+    const simpleSec = Number.isFinite(+spSec.median) && Number.isFinite(+spSec.mean) ? Math.round(((+spSec.median + +spSec.mean) / 2) / 5) * 5 : Number.isFinite(+spSec.mean) ? Math.round(+spSec.mean / 5) * 5 : null;
+    const dossierMin = Number.isFinite(+dsMin.mean) ? Math.round(+dsMin.mean) : Number.isFinite(+dsSec.mean) ? Math.round(+dsSec.mean / 60) : null;
+    for (const [k, v] of Object.entries({ totalHours: te.totalHours, low: lo.totalHours, high: hi.totalHours, simple: hk.simple, dossier: hk.dossier, shareTime: te.dossierShareOfTime, shareDecisions: te.dossierShareOfDecisions })) if (!Number.isFinite(+v)) throw new Error('decisions-2026.json: timeEstimate.' + k + ' is not a number');
+    decisions.time = { hours: +te.totalHours, low: +lo.totalHours, high: +hi.totalHours, byKind: { simple: +hk.simple, dossier: +hk.dossier }, shareDecisions: +te.dossierShareOfDecisions, shareTime: +te.dossierShareOfTime, simpleSec, dossierMin };
+    const h = (x) => Math.round(+x);
+    decisions.timeNote = { en: 'Areas of the mosaic = estimated time of reading and deciding (V2 model), about ' + h(te.totalHours) + ' h in all (range ' + h(lo.totalHours) + ' to ' + h(hi.totalHours) + ' h): simple questions ' + h(hk.simple) + ' h' + (simpleSec ? ' (~' + simpleSec + ' s per question)' : '') + ', decision dossiers ' + h(hk.dossier) + ' h' + (dossierMin ? ' (~' + dossierMin + ' min per dossier question)' : '') + '. Dossiers represent ' + pct(te.dossierShareOfDecisions) + '% of the decisions and ' + pct(te.dossierShareOfTime) + '% of the time (nearly half). ' + ((te.method || {}).en || ''),
+      fr: 'Surfaces de la mosaïque = temps estimé de lecture et de décision (modèle V2), environ ' + h(te.totalHours) + ' h au total (fourchette de ' + h(lo.totalHours) + ' à ' + h(hi.totalHours) + ' h) : questions simples ' + h(hk.simple) + ' h' + (simpleSec ? ' (≈ ' + simpleSec + ' s par question)' : '') + ', dossiers de décision ' + h(hk.dossier) + ' h' + (dossierMin ? ' (≈ ' + dossierMin + ' min par question de dossier)' : '') + '. Les dossiers font ' + pct(te.dossierShareOfDecisions) + ' % des décisions et ' + pct(te.dossierShareOfTime) + ' % du temps (près de la moitié). ' + ((te.method || {}).fr || '') };
+    const tc = te.caveats || {}; if (tc.en || tc.fr) for (const l of ['en', 'fr']) decisions.timeNote[l] += ' ' + [].concat(tc[l] || []).join(' ');
+  } else console.log('note: no timeEstimate in decisions-2026.json: the areas of the mosaic are counts');
   // the full table (nature x form, with totals) goes to the method panel as text
   const NAT = { en: { design: 'Design', build: 'Build', run: 'Run', operational: 'Operational', unclassified: 'Not classified' }, fr: { design: 'Design', build: 'Build', run: 'Run', operational: 'Opérationnel', unclassified: 'Non classé' } };
   const nf = (l, n) => new Intl.NumberFormat(l === 'fr' ? 'fr-CA' : 'en-GB').format(n).replace(/[\u00a0\u202f]/g, ' ');
+  const unN = (+t.unclassified || 0) + (os ? +os.unclassified || 0 : 0);
   decisions.tableNote = Object.fromEntries(['en', 'fr'].map((l) => [l, (l === 'fr' ? 'Tableau (questions simples + dossiers de décision = total) : ' : 'Table (simple questions + decision dossiers = total): ') +
     decisions.mosaic.natures.map((n) => NAT[l][n] + ' ' + nf(l, cell(0, n)) + ' + ' + nf(l, cell(1, n)) + ' = ' + nf(l, cell(0, n) + cell(1, n))).join(l === 'fr' ? ' ; ' : '; ') + (l === 'fr' ? ' ; total ' : '; total ') + nf(l, colSum(0)) + ' + ' + nf(l, colSum(1)) + ' = ' + nf(l, colSum(0) + colSum(1)) + '.' +
-    (sp ? (l === 'fr' ? ' « Non classé » réunit les décisions sans nature trouvée et l’opérationnel ni build ni run.' : ' "Not classified" gathers the decisions with no nature found and the operational ones that are neither build nor run.') : '')]));
+    (nu ? (l === 'fr' ? ' Les ' + nf(l, unN) + ' décisions non classées par les heuristiques (' + nf(l, +t.unclassified || 0) + ' sans nature nette et ' + nf(l, os ? +os.unclassified || 0 : 0) + ' demandes opérationnelles à égalité build / run) ont été réparties au prorata dans chaque colonne.' : ' The ' + nf(l, unN) + ' decisions left unclassified by the heuristics (' + nf(l, +t.unclassified || 0) + ' nature ties and ' + nf(l, os ? +os.unclassified || 0 : 0) + ' operational build / run ties) were reallocated pro rata within each column.')
+      : sp ? (l === 'fr' ? ' « Non classé » réunit les décisions sans nature trouvée et l’opérationnel ni build ni run.' : ' "Not classified" gathers the decisions with no nature found and the operational ones that are neither build nor run.') : '')]));
   const knSum = (re) => Object.entries(kn).filter(([k]) => re.test(k)).reduce((a, [, v]) => a + +v, 0);
   if (knSum(/^simple\//) !== +t.simpleQuestions || knSum(/^dossier\//) !== +t.dossiers || knSum(/\/design$/) !== +t.design || knSum(/\/operational$/) !== +t.operational) throw new Error('decisions-2026.json: kindNature does not add up to the totals');
   // period and the pace of the last two months, worded once here for both languages
@@ -65,8 +89,16 @@ if (fs.existsSync(decFile)) {
   // the period starts at the first month that has a source (January 2026 has none)
   const first = d.byMonth.find((m) => +m.simple + +m.dossier > 0);
   if (first && d.period && d.period.to) decisions.periodLabel = Object.fromEntries(['en', 'fr'].map((l) => [l, day(first.month + '-01', l, { month: 'long' }) + ' → ' + day(d.period.to, l, { month: 'long', year: 'numeric' })]));
-  const two = (d.highlights || {}).lastTwoMonths;
-  if (two && two.from && Number.isFinite(+two.minutesPerDecision)) decisions.recent = { minutes: +two.minutesPerDecision, perWorkingDay: two.perWorkingDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(two.from, l, { month: 'long' })])) };
+  // today's pace, smoothed over the last three months (last3Months, written by the count)
+  const l3 = d.last3Months;
+  if (l3 && l3.from && Number.isFinite(+l3.perWorkedDay)) {
+    decisions.recent = { perWorkingDay: +l3.perWorkedDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(l3.from, l, { month: 'long' })])) };
+    decisions.paceNote = {
+      en: 'Pace: ' + d.perWorkingDay + ' decisions per working day over the year, ' + l3.perWorkedDay + ' per working day smoothed over the last three months (' + nf('en', l3.decisions) + ' decisions across ' + l3.workedDays + ' worked days, ' + l3.from + ' → ' + l3.to + ').',
+      fr: 'Rythme : ' + String(d.perWorkingDay).replace('.', ',') + ' décisions par jour travaillé sur l’année, ' + String(l3.perWorkedDay).replace('.', ',') + ' par jour travaillé lissé sur les trois derniers mois (' + nf('fr', l3.decisions) + ' décisions sur ' + l3.workedDays + ' jours travaillés, ' + l3.from + ' → ' + l3.to + ').'
+    };
+  }
+  else console.log('note: no last3Months in decisions-2026.json: the pace of the last three months is not shown');
   // share of the agent's recommendations he followed, per unique decision (re-asked dialogs chained): method to the panel
   const nq = (d.highlights || {}).nativeQuestions || {}, ru = nq.recommendedUnique || {};
   if (Number.isFinite(+nq.recommendedFollowedShareUnique)) { const pu = Math.round(nq.recommendedFollowedShareUnique * 100), pd = Number.isFinite(+nq.recommendedFollowedSharePerDialog) ? Math.round(nq.recommendedFollowedSharePerDialog * 100) : null;
@@ -77,11 +109,11 @@ if (fs.existsSync(decFile)) {
 } else {
   console.log('WARNING: data/decisions-2026.json is absent: the view "count" shows a labelled PLACEHOLDER (no figure)');
   decisions = { placeholder: true, totals: {}, perWorkingDay: null,
-    byMonth: [], mosaic: { natures: ['design', 'build', 'run', 'unclassified'], cols: [{ kind: 'simple', v: { design: 2, build: 3, run: 2, unclassified: 1 } }, { kind: 'dossier', v: { design: 3, build: 1, run: 1 } }] },
+    byMonth: [], mosaic: { natures: ['design', 'build', 'run'], cols: [{ kind: 'simple', v: { design: 2, build: 3, run: 2 } }, { kind: 'dossier', v: { design: 3, build: 1, run: 1 } }] },
     method: { en: 'Placeholder: the count of the decisions of 2026 is not in this build yet. The areas are a drawing, not data.', fr: 'Provisoire : le comptage des décisions de 2026 n’est pas encore dans cette version. Les surfaces sont un dessin, pas des données.' }, caveats: { en: '', fr: '' } };
 }
 const flat = (v) => Array.isArray(v) ? v.join('\n') : String(v == null ? '' : v);
-if (content.panels.count) for (const l of ['en', 'fr']) content.panels.count[l] = [flat((decisions.method || {})[l]), (decisions.tableNote || {})[l], (decisions.splitNote || {})[l], (decisions.recoNote || {})[l], flat((decisions.caveats || {})[l])].filter(Boolean).join('\n');
+if (content.panels.count) for (const l of ['en', 'fr']) content.panels.count[l] = [flat((decisions.method || {})[l]), (decisions.paceNote || {})[l], (decisions.timeNote || {})[l], (decisions.tableNote || {})[l], (decisions.splitNote || {})[l], (decisions.recoNote || {})[l], flat((decisions.caveats || {})[l])].filter(Boolean).join('\n');
 
 // ---------- consistency checks ----------
 const ctx = { DecisionScene: null };

@@ -7,6 +7,9 @@
     "loop": true,
     "duration": 18.7,
     "ratio": 2.449,
+    "audio": {
+      "fr": "media/five-options.fr.m4a"
+    },
     "vtt": {
       "en": "media/five-options.en.vtt",
       "fr": "media/five-options.fr.vtt"
@@ -446,8 +449,8 @@
       "fr": "Mes décisions en 2026"
     },
     "s.count": {
-      "en": "Simple questions: mostly build and run. Dossiers: mostly design.",
-      "fr": "Questions simples : surtout du build et du run. Dossiers : surtout du design."
+      "en": "Estimated time of reading and deciding.",
+      "fr": "Temps estimé de lecture et de décision."
     },
     "st.counted": {
       "en": "Counted in my sessions",
@@ -490,24 +493,16 @@
       "fr": "Comment c’est compté"
     },
     "n.note": {
-      "en": "Local count, by keyword heuristics (81% to 87% agreement with hand labels on samples); no source for January.",
-      "fr": "Comptage local, par heuristiques de mots-clés (81 à 87 % d’accord avec un étiquetage manuel sur échantillons) ; pas de source en janvier."
+      "en": "Local count, by keyword heuristics (81% to 87% agreement with hand labels); no source for January.",
+      "fr": "Comptage local, par heuristiques de mots-clés (81 à 87 % d’accord avec un étiquetage manuel) ; pas de source en janvier."
     },
     "n.operational": {
       "en": "Operational",
       "fr": "Opérationnel"
     },
-    "n.unclassified": {
-      "en": "not classified",
-      "fr": "non classé"
-    },
     "n.ops": {
-      "en": "On operations, the AIs ask more questions.",
-      "fr": "En opérationnel, les IA posent davantage de questions."
-    },
-    "n.ops.s": {
-      "en": "Sometimes against the harness: merging, going to production, although the scopes are well defined. My observation, not measured.",
-      "fr": "Parfois en contradiction avec le harnais : merge, mise en production, malgré des périmètres bien définis. Mon constat, non mesuré."
+      "en": "For a few months, AIs have asked more questions in auto mode.",
+      "fr": "Depuis quelques mois, les IA posent davantage de questions en mode auto."
     },
     "n.build": {
       "en": "Build",
@@ -518,8 +513,24 @@
       "fr": "Run"
     },
     "n.recent": {
-      "en": "per working day since {from}",
-      "fr": "par jour travaillé depuis {from}"
+      "en": "per working day, last 3 months",
+      "fr": "par jour travaillé, 3 derniers mois"
+    },
+    "n.time": {
+      "en": "of reading and deciding, estimated",
+      "fr": "de lecture et de décision, estimé"
+    },
+    "n.dec": {
+      "en": "decisions",
+      "fr": "décisions"
+    },
+    "n.half": {
+      "en": "nearly half the time",
+      "fr": "près de la moitié du temps"
+    },
+    "n.key": {
+      "en": "Dossiers are {sd} of decisions yet {half}: {dm} per dossier question vs {ss} per simple question.",
+      "fr": "Les dossiers font {sd} des décisions mais {half} : {dm} par question de dossier contre {ss} par question simple."
     }
   },
   "views": {
@@ -530,8 +541,8 @@
         "clipsrc",
         "film"
       ],
-      "en": "Deciding blind is not only picking A or B without reading. Behind the two options there is often a hidden decision: one the agent took, or framed, for us, without showing what is at stake. Sometimes what we throw away afterwards is not the decision but the result of what we decided blind, because the hidden decision did not suit us. On the left: a short film excerpt, with subtitles in the language of the deck; its sound is off unless the speaker turns it on (S).",
-      "fr": "Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire. Derrière les deux options, il y a souvent une décision cachée : une décision que l'agent a prise, ou cadrée, pour nous, sans montrer l'enjeu. Parfois, ce que l'on jette ensuite, ce n'est pas la décision mais le résultat de ce qu'on a décidé à l'aveugle, parce que la décision cachée ne nous convenait pas. À gauche : un court extrait de film, sous-titré dans la langue du deck ; son coupé, sauf si l'orateur l'active (S)."
+      "en": "Deciding blind is not only picking A or B without reading. Behind the two options there is often a hidden decision: one the agent took, or framed, for us, without showing what is at stake. The agent builds artefacts from that choice; later, what goes to the bin is that produced work, not the ticked choice, because the hidden decision did not suit us. On the left: a short film excerpt, with subtitles in the language of the deck; its sound is off unless the speaker turns it on (S).",
+      "fr": "Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire. Derrière les deux options, il y a souvent une décision cachée : une décision que l'agent a prise, ou cadrée, pour nous, sans montrer l'enjeu. L'agent produit alors des artefacts à partir de ce choix ; plus tard, c'est ce produit construit, et non le choix coché, qui part à la corbeille, parce que la décision cachée ne nous convenait pas. À gauche : un court extrait de film, sous-titré dans la langue du deck ; son coupé, sauf si l'orateur l'active (S)."
     },
     "decide": {
       "kind": "reading",
@@ -549,8 +560,8 @@
       "sources": [
         "count"
       ],
-      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions, on two axes. Width: the form, simple questions (a few options, answered in the flow) or decision dossiers (a document to read before deciding). Height, inside each column: the nature, design (product or technical direction), build (making the software), run (operating it), or not classified. One colour per nature, the same in both columns; the orange outline marks the largest cell of each column: build for the simple questions, design for the dossiers. On operations the AIs ask more questions; the speaker observes, without having measured it, that they are sometimes in contradiction with the harness (whether to merge, whether to go to production) although the scopes were well defined. A working day is a day on which he wrote at least one message. The full table, the method and its limits are in the panel \"How it was counted\".",
-      "fr": "Les décisions que les agents de l'orateur lui ont demandées en 2026, comptées dans ses propres sessions d'agents, sur deux axes. En largeur : la forme, questions simples (quelques options, répondues dans le fil) ou dossiers de décision (un document à lire avant de décider). En hauteur, dans chaque colonne : la nature, design (orientation produit ou technique), build (fabriquer le logiciel), run (l’exploiter), ou non classé. Une couleur par nature, la même dans les deux colonnes ; le contour orange marque la plus grande case de chaque colonne : le build pour les questions simples, le design pour les dossiers. En opérationnel, les IA posent davantage de questions ; l’orateur constate, sans l’avoir mesuré, qu’elles sont parfois en contradiction avec le harnais (faut-il merger, passer en production) alors que les périmètres étaient bien définis. Un jour travaillé est un jour où il a écrit au moins un message. Le tableau complet, la méthode et ses limites sont dans la fiche « Comment c'est compté »."
+      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions. The large figure is their number (5,060). The mosaic shows where the time went: every area is an estimated time of reading and deciding (176 h in all, range 128 to 247 h). Width: the form, simple questions (about 91 h) vs decision dossiers (about 85 h). Height, inside each column: design, build and run; decisions left unclassified by the keyword heuristics were reallocated pro rata within each column so that all 5,060 decisions are accounted for. Each cell gives its estimated hours, with its number of decisions in small print; the orange outline marks the largest cell of each column (build for simple questions, design for dossiers). Dossiers are 17% of the decisions yet nearly half the time: about 6 min per dossier question against about 75 s per simple question. For a few months AIs have asked more questions in auto mode (the speaker’s observation, not measured). The V2 time model, its range, the pro-rata reallocation and the limits are in \"How it was counted\".",
+      "fr": "Les décisions que les agents de l’orateur lui ont demandées en 2026, comptées dans ses propres sessions d’agents. Le grand chiffre est leur nombre (5 060). La mosaïque montre où est passé le temps : chaque surface est un temps estimé de lecture et de décision (176 h au total, fourchette de 128 à 247 h). En largeur : la forme, questions simples (environ 91 h) contre dossiers de décision (environ 85 h). En hauteur, dans chaque colonne : design, build et run ; les décisions non classées par les heuristiques de mots-clés ont été réparties au prorata dans chaque colonne pour conserver les 5 060 décisions. Chaque case donne ses heures estimées, avec le nombre de décisions en petit ; le contour orange marque la plus grande case de chaque colonne (build pour les questions simples, design pour les dossiers). Les dossiers font 17 % des décisions mais près de la moitié du temps : environ 6 min par question de dossier contre environ 75 s par question simple. Depuis quelques mois, les IA posent davantage de questions en mode auto (constat de l’orateur, non mesuré). Le modèle de temps V2, sa fourchette, la répartition au prorata et les limites sont dans la fiche « Comment c’est compté »."
     },
     "arch": {
       "kind": "redrawn",
@@ -725,7 +736,7 @@
     },
     "clipsrc": {
       "status": "secondary",
-      "label": "Sequence designated by the speaker: from 0:40 of this video (576×240). The file shown is the same passage from a 1080p upload of the scene ((private config), 53.8 s to 72.5 s). Neither is an official channel of the rights holder.",
+      "label": "Sequence designated by the speaker: from 0:40 of this video (576×240). The picture shown is the same passage from a 1080p upload ((private config), 53.8 s to 72.5 s); the French audio track (FR dub, Dubbing Brothers, 2007) comes from (private config) (41.0 s to 58.9 s, rate-aligned). None is an official channel of the rights holder.",
       "url": "(designated upload: address in the private presenter/private/clip-sources.json)"
     },
     "answer": {
