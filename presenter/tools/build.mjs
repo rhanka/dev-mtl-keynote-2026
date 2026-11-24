@@ -95,6 +95,7 @@ function testVoice(id, lang, sents) { // stock flite voice reading the text; Fre
 let nAudio = 0; const ALIGN = {};
 if (audioMode !== 'none') for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
   const sents = T.sentences(c, lang); if (!sents.length) continue;
+  if (c.retake) { if (lang === 'fr') warn(c.id + ': retake flag, the voice take is left out (text changed after the take)'); continue; }
   const src = audioMode === 'private' ? findPrivate(c.id, lang) : testChapters.includes(c.id) ? testVoice(c.id, lang, sents) : null; if (!src) continue;
   const a = analyse(src.file, sents, lang, c.id), name = 'audio/' + c.id.replace('/', '-') + '.' + lang + (src.kind === 'recorded' ? '' : '.' + src.kind) + '.m4a';
   fs.mkdirSync(path.join(out, 'audio'), { recursive: true });

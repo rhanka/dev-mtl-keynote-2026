@@ -2,7 +2,7 @@
  "version": 1,
  "status": "draft",
  "_about": "Narration of the keynote, chapter by chapter: 25-minute version. DRAFT, not validated by the speaker. Developed from his own words (brief/owner-verbatims.json, the \"ce que dit l'orateur\" columns and quoted requests of slides/*/decisions-*.md, the published abstract and bio) and from what the slides show (slides/*/src, slides/*/data). Sentence i of `fr` and sentence i of `en` say the same thing: keep the two arrays the same length. The 11-minute version is kept in script-11min.json. Rebuild with `node presenter/tools/build.mjs`; review sheet: `node presenter/tools/review.mjs` → script-a-valider.md.",
- "_fields": "id = <slide>/<view> as in the deck catalog · duration = minimum seconds on the chapter (animation time) · advance: 'slide' = the slide moves on by itself, the autopilot only waits · hold = time at which a self-playing slide is frozen while the narration finishes ('s1+8.4' = 8.4 s after the start of sentence 1) · cues: [{ at, send | gesture | gaze | emotion | wait }] with at = seconds, 'end' or 's<i>[+x]' · cue.word = a word of sentence <i> (at: 's<i>'), one string or { fr, en }: the cue fires on that word (word times of the take's transcript, else its place in the sentence) instead of the sentence start; a cue that lights a station (send.type 'station' with an id) fires 0.4 s before (T.STATION_LEAD) · sync = seconds of the slide's own animation for this period (information) · short: false = cut in the short version · subs.pos / avatar.pos = position in the overlay layout · check = what the speaker must confirm before recording. · cue.sub = the slide sub-step a 'next' cue brings (not pressed again if already made by hand) · defaults.autoplay / defaults.takeover ('follow' | 'pause') = behaviour of the player.",
+ "_fields": "id = <slide>/<view> as in the deck catalog · duration = minimum seconds on the chapter (animation time) · advance: 'slide' = the slide moves on by itself, the autopilot only waits · hold = time at which a self-playing slide is frozen while the narration finishes ('s1+8.4' = 8.4 s after the start of sentence 1) · cues: [{ at, send | gesture | gaze | emotion | wait }] with at = seconds, 'end' or 's<i>[+x]' · cue.word = a word of sentence <i> (at: 's<i>'), one string or { fr, en }: the cue fires on that word (word times of the take's transcript, else its place in the sentence) instead of the sentence start; a cue that lights a station (send.type 'station' with an id) fires 0.4 s before (T.STATION_LEAD) · sync = seconds of the slide's own animation for this period (information) · short: false = cut in the short version · subs.pos / avatar.pos = position in the overlay layout · check = what the speaker must confirm before recording. · cue.sub = the slide sub-step a 'next' cue brings (not pressed again if already made by hand) · defaults.autoplay / defaults.takeover ('follow' | 'pause') = behaviour of the player. · retake: true = the text of the chapter changed after its voice take was made: the build leaves the take out (the chapter runs on its clock, with subtitles) until a new take exists and the flag is removed",
  "budget": {
   "talkMin": 30,
   "qaMin": 10
@@ -1103,7 +1103,8 @@
     "Étape 1. Même technologie, deux choix.",
     "À gauche : la même production avec moins de postes, pour la rentabilité.",
     "Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas.",
-    "À droite, le scénario que je favorise : on garde tout le monde, et on démultiplie la production d'avions.",
+    "Ce scénario-là sera rarement retenu.",
+    "À droite, celui qu'on favorisera généralement : on garde tout le monde, et l'IA sert la croissance.",
     "En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer.",
     "C'est une illustration, pas le plan d'une entreprise."
    ],
@@ -1111,11 +1112,34 @@
     "Step 1. Same technology, two choices.",
     "On the left: the same output with fewer positions, for profitability.",
     "In this drawing, three white-collar positions out of ten disappear; the blue collars do not move.",
-    "On the right, the scenario I favour: we keep everyone, and we multiply aircraft output.",
+    "That scenario will rarely be chosen.",
+    "On the right, the one that will generally be preferred: we keep everyone, and AI serves growth.",
     "In orange, the people who work with an AI agent. That change has to be managed.",
     "It is an illustration, not a company's plan."
    ],
-   "check": "Follows decisions-connaissance.md, step 8. On the drawing (scene.js): A removes 3 of 10 white-collar positions and no blue-collar one; B is badged \"Favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide."
+   "check": "Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged \"Rarement retenu\"; B is badged \"Généralement favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide.",
+   "retake": true
+  },
+  {
+   "id": "connaissance/scenb",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "short": false,
+   "status": "draft",
+   "fr": [
+    "Je me concentre donc sur ce scénario : le même effectif, plus d'avions.",
+    "L'IA au service de la croissance, et tout le monde reste."
+   ],
+   "en": [
+    "So I focus on this scenario: the same workforce, more aircraft.",
+    "AI in the service of growth, and everyone stays."
+   ],
+   "check": "Owner request of 24 Nov 2026: focus on B (B at the centre) before the robotic era. On the drawing (scene.js, view scenb): A is gone, B alone at the centre with its badge \"Généralement favorisé\", two rows of aircraft, no robot."
   },
   {
    "id": "connaissance/robots",
@@ -1128,18 +1152,52 @@
    },
    "status": "draft",
    "fr": [
-    "Étape 2, dans les deux scénarios : en plus des IA, des robots pilotés par des IA arrivent sur la ligne.",
-    "À gauche, la même production : cette fois, deux postes de cols bleus sur dix disparaissent.",
-    "À droite, encore plus d'avions, avec les robots et tout le monde.",
-    "Des deux côtés, tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux."
+    "Étape 2 : c'est dans ce scénario qu'arrive l'ère robotique.",
+    "En plus des IA, des robots pilotés par des IA rejoignent la ligne.",
+    "Encore plus d'avions, avec les robots et tout le monde.",
+    "Tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux."
    ],
    "en": [
-    "Step 2, in both scenarios: on top of the AIs, robots piloted by AIs arrive on the line.",
-    "On the left, the same output: this time, two blue-collar positions out of ten disappear.",
-    "On the right, even more aircraft, with the robots and everyone.",
-    "On both sides, not everyone has an agent: about three white collars in four, one blue collar in two."
+    "Step 2: the robotic era arrives in this scenario.",
+    "On top of the AIs, robots piloted by AIs join the line.",
+    "Even more aircraft, with the robots and everyone.",
+    "Not everyone has an agent: about three white collars in four, one blue collar in two."
    ],
-   "check": "Follows decisions-connaissance.md, step 9. On the drawing (scene.js): A removes 2 of 10 blue-collar positions in this step (white collars as in step 1); orange figures with a star: A 5 of 7 white collars and 4 of 8 blue collars, B 8 of 10 and 5 of 10."
+   "check": "Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step.",
+   "retake": true
+  },
+  {
+   "id": "connaissance/collab",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "short": false,
+   "status": "draft",
+   "fr": [
+    "Je reviens un instant à ce scénario sans les robots, du côté des cols blancs.",
+    "Deux personnes, de deux équipes, dans le même processus : chacune travaille avec son agent.",
+    "Entre agents, les protocoles existent. Entre humains qui utilisent chacun leur agent, tout reste à faire.",
+    "C'est ce qui m'a conduit à créer h2a.",
+    "Chacun tient un rôle défini, et dit quand son agent a travaillé : l'humain reste dans la boucle.",
+    "Et dès que l'agent écrit dans une application, ici le MES, il manque encore une politique d'entreprise.",
+    "Quel risque accepte-t-on ? Confiance, sécurité et, en aéronautique, conformité.",
+    "Enfin, chaque décision est tracée, avec le contexte qui l'a fondée : pas de décision cachée."
+   ],
+   "en": [
+    "Let me go back for a moment to this scenario without the robots, on the white-collar side.",
+    "Two people, from two teams, in the same process: each one works with an agent.",
+    "Between agents, the protocols exist. Between people who each use an agent, everything is still to be done.",
+    "That is what led me to create h2a.",
+    "Each one holds a defined role, and says when the agent did the work: the human stays in the loop.",
+    "And as soon as the agent writes into an application, here the MES, a company policy is still missing.",
+    "Which risk do we accept? Trust, security and, in aerospace, compliance.",
+    "Finally, every decision is traced, with the context it was based on: no hidden decision."
+   ],
+   "check": "Owner request of 24 Nov 2026 (slides/connaissance/brainstorm-whitecollar/proposition.md). On the drawing (scene.js, view collab): right loop only, no robot; the fictional non-conformity process of view bpmn reduced to two lanes (quality, engineering); two white collars in orange, each with an agent badge, linked by an orange double arrow (same ink as the hand-over between the two lanes); the task Decide carries the human mark; the write to the MES goes through a gateway in dashes (the policy that is still to be written) and a log sheet (the trace). To confirm by the speaker: h2a is named in the narration only, not on the slide; 'the protocols exist' refers to MCP and A2A (sources in proposition.md)."
   },
   {
    "id": "connaissance/onto",

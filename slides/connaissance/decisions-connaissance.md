@@ -107,7 +107,7 @@ Aucune source n'emploie « agents dormants ». La frise affiche « Agent Muse ·
 - Les opinions (stabilisation vue des startups, inertie par désorganisation, refactoring de l'industrie du
   logiciel) portent la pastille « Lecture de l'orateur ».
 
-## 4. Déroulé avec minutage (parcours complet : 13 pas, environ 8 min)
+## 4. Déroulé avec minutage (parcours complet : 13 pas avant l'ajout de la vue `collab`, environ 8 min)
 
 | Pas | Vue | Durée | Ce que dit l'orateur |
 |---|---|---|---|
@@ -198,3 +198,48 @@ https://www.airbus.com/en/newsroom/press-releases/2026-10-airbus-marks-mirabel-s
 Narration (`presenter/script.json`, chapitre `connaissance/layers`) : « Et c'est elle qui relie le produit, les processus, les
 applications et les données. Prenez une aile : c'est un article dans le PLM, une commande dans l'ERP et un ordre de
 fabrication dans le MES. » ; la suite du chapitre ne change pas.
+
+## 7. Vue `collab` : les cols blancs, chacun avec son agent (proposition, 24 nov. 2026)
+
+Demande de l'orateur (24 nov. 2026) : entre `robots` et `onto`, revenir à la version sans robots et montrer le travail
+collaboratif des cols blancs, dans la boucle droite, sous les processus. Statut : `draft`, à valider par l'orateur.
+Le détail, la correspondance concept → élément affiché → source et les limites sont dans
+`brainstorm-whitecollar/proposition.md`.
+
+- **K11 · mots de la vue** (`t.collab`, `s.collab`, `w.*` dans `src/terms.js`). Titre retenu : « Collaborer, chacun avec son
+  agent » ; option b : « Entre humains, avec leurs agents ». Politique : « Politique d'entreprise : à écrire » ; option b :
+  « Politique d'entreprise ».
+- Même processus fictif que K6, réduit à deux couloirs (Qualité, Bureau d'études) et quatre tâches ; les mots sont ceux de K6.
+- Application retenue : le MES, parce que la dernière tâche du processus est « Mettre à jour l'OF ».
+- h2a est dit par l'orateur (narration) et écrit dans le panneau « à propos de cette vue » ; il n'est pas sur le dessin.
+- La vue est rangée dans l'entrée d'en-tête « Deux scénarios » de la slide (huit entrées, touches 1 à 8) ; dans le deck elle a
+  son propre onglet, « Collaboration ».
+- Narration : `presenter/script.json`, chapitre `connaissance/collab` (huit phrases, FR et EN) ; pas encore de prise de voix.
+- Le parcours complet passe de 13 à 14 pas ; les parcours courts (`short`, `mini`) ne changent pas.
+
+À confirmer par l'orateur : les six questions ouvertes à la fin de `brainstorm-whitecollar/proposition.md`.
+
+## 8. Scénarios : A rarement retenu, B généralement favorisé, la robotique dans B seulement (24 nov. 2026)
+
+Demande de l'orateur (24 nov. 2026, sur la vue `robots`) : « le scénario [A] sera rarement favorisé, mais on favorisera
+généralement le scénario B (utiliser l'IA pour la croissance). Et ne focaliser sur la robotique que sur le scénario B,
+c'est-à-dire qu'on focalise dessus (on met le scénario au centre) avant de passer à l'ère robotique. »
+
+Séquence qui en résulte (cinq pas, une seule caméra pour les trois premiers) :
+
+| Pas | Vue | Ce qui est montré |
+|---|---|---|
+| 1 | `scen` | A et B côte à côte ; A porte « Rarement retenu », B « Généralement favorisé » |
+| 2 | `scenb` (nouvelle) | A s'efface, B glisse au centre, sans robots |
+| 3 | `robots` | les robots pilotés par des IA arrivent dans B seulement ; un col bleu sur deux a un agent |
+| 4 | `collab` (nouvelle, section 7) | retour à B sans robots, côté cols blancs, dans la boucle droite |
+| 5 | `onto` | inchangée |
+
+- Les mots disent « rarement » et « généralement », jamais que B est la seule voie (`p.rare`, `p.fav`, `t.scenb`, `s.scenb`).
+  Option b de `p.fav` : « Favorisé » seul.
+- L'étape 2 du scénario A (deux postes de cols bleus supprimés, robots dans A) n'est plus dessinée ni dite.
+- Narration modifiée : `connaissance/scen` et `connaissance/robots` ; nouvelle : `connaissance/scenb`. Les prises de voix
+  de `scen` et `robots` datent de l'ancien texte : le script porte `retake: true` sur ces deux chapitres et le build les
+  laisse sans son jusqu'à une nouvelle prise.
+- Mode 3D : `scen` et `robots` gardent leur scène (dans `robots`, seul B est montré, à sa place de droite) ; `scenb` et
+  `collab` s'affichent sur le mur, comme les vues sans scène.
