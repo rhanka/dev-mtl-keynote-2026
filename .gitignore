@@ -15,5 +15,7 @@ presenter/shots/
 cinematic/shots/
 deck/shots/
 review/dist/
+review/remote/dist/
+review/remote/data/
 review/shots/
 review/.server.json
