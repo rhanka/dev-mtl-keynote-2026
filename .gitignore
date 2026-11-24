@@ -22,3 +22,5 @@ review/.server.json
 
 # h2a run logs (local)
 .h2a/
+site.build-*/
+site.old-*/

@@ -3,7 +3,10 @@
 // A slide is published under the file name given by its `file` in deck/deck-data.js (default `slides/<id>.html`),
 // taken from `slides/<id>/dist/`: `file: 'slides/usine-qa.html'` ships `slides/usine/dist/usine-qa.html` instead of `usine.html`.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { spawnSync } from 'node:child_process';
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), out = path.join(root, 'site');
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), site = path.join(root, 'site');
+// Built aside, then swapped in at the end: the local server keeps serving a complete site/ while a build runs (several builds may run at once).
+const out = path.join(root, 'site.build-' + process.pid); let swapped = false;
+process.on('exit', () => { if (!swapped) fs.rmSync(out, { recursive: true, force: true }); });
 const deckSrc = fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'); const win = {}; new Function('window', deckSrc)(win); const D = win.DECK;
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -96,3 +99,5 @@ if (REMOTE) {
   fs.writeFileSync(idx, h.slice(0, k) + '<script src="review/config.js"></script><script src="review/review.js" defer></script>' + h.slice(k));
   console.log('online comments: review module included, service ' + REMOTE);
 }
+// Swap the finished build in (two renames, so site/ is never missing for more than an instant).
+{ const old = path.join(root, 'site.old-' + process.pid); if (fs.existsSync(site)) fs.renameSync(site, old); fs.renameSync(out, site); swapped = true; fs.rmSync(old, { recursive: true, force: true }); }
