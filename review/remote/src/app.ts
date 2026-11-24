@@ -52,7 +52,7 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     const s = db.prepare('SELECT sub FROM sessions WHERE token_hash = ? AND expires_at > ?').get(sha256(token), now()) as { sub: string } | undefined;
     return s ? userBySub(s.sub) : undefined;
   };
-  const publicUser = (u: User) => ({ id: u.sub, label: labelOfUser(u), admin: isAdmin(u) });
+  const publicUser = (u: User) => ({ id: u.sub, label: labelOfUser(u), admin: isAdmin(u), canWrite: u.email_verified === 1 });
   const isAdmin = (u: User | undefined) => !!u && !!u.email && u.email_verified === 1 && admins.has(u.email.toLowerCase());
   /** Removes what has expired; called at start and from time to time by the server. */
   const sweep = () => { db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now()); db.prepare('DELETE FROM auth_tx WHERE expires_at <= ?').run(now()); };
@@ -117,6 +117,8 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
   api.use('*', async (c, next) => {
     if (c.req.method === 'GET' || c.req.method === 'HEAD') return next();
     const u = sessionUser(c); if (!u) return next(); // the routes answer 401 themselves
+    // Owner decision (2026-11-24): writing needs an e-mail the IdP has verified; reading stays open to any signed-in account.
+    if (u.email_verified !== 1 && !new URL(c.req.url).pathname.endsWith('/logout')) return c.json({ code: 'email_unverified', error: 'A verified e-mail is required to comment' }, 403);
     const t = now(), list = (recent.get(u.sub) || []).filter((x) => x > t - 60000);
     if (list.length >= cfg.writesPerMinute) return c.json({ code: 'rate_limited', error: 'Too many writes, try again in a minute' }, 429);
     list.push(t); recent.set(u.sub, list); if (recent.size > 5000) recent.clear();
@@ -134,7 +136,7 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     const u = sessionUser(c); if (!u) return c.json({ code: 'unauthenticated', error: 'Authentication required' }, 401);
     return c.json({ items: store.deckThreads(tenantOf(u.sub)).map(({ artifactId, ...s }) => ({ ...s, slide: artifactId.split(':')[0], view: artifactId.split(':').slice(1).join(':') })) });
   });
-  // Policy: any account signed in at the IdP reads and writes; a person edits / deletes only their own comments,
+  // Policy: any account signed in at the IdP reads; writing needs a verified e-mail; a person edits / deletes only their own comments,
   // unless listed in ADMIN_EMAILS (with an e-mail the IdP has verified).
   api.route('/', createArtifactCommentsRouter({
     store,

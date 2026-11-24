@@ -67,7 +67,7 @@ test('sign-in: PKCE authorization request, verified id_token, HttpOnly host cook
   assert.equal(r.status, 302); assert.equal(r.headers.get('location'), SITE + '/#bio');
   const set = r.headers.getSetCookie().find((c) => c.startsWith(cookieNames.session + '='))!;
   assert.equal(cookieNames.session, '__Host-kc_session'); assert.match(set, /; Path=\/; HttpOnly; SameSite=Lax; Secure; Max-Age=3600$/); assert.ok(!/Domain=/i.test(set));
-  assert.deepEqual((await (await a.call('GET', '/api/me')).json()).user, { id: 'sub-ada', label: 'Ada L.', admin: false });
+  assert.deepEqual((await (await a.call('GET', '/api/me')).json()).user, { id: 'sub-ada', label: 'Ada L.', admin: false, canWrite: true });
   assert.equal((await a.call('GET', '/api/config')).status, 200);
 });
 test('sign-in: return_to outside the allowlist falls back to the deck', async () => {
@@ -119,6 +119,17 @@ test('an unverified e-mail never moderates', async () => {
   await a.login(ada); await o.login({ sub: 'sub-fake', email: 'owner@example.org', email_verified: false });
   const c = (await (await a.call('POST', art, { body: { content: 'mine' } })).json()).comment;
   assert.equal((await o.call('DELETE', art + '/' + c.id)).status, 403);
+});
+test('an unverified e-mail reads but does not write, and can still sign out', async () => {
+  const { jar } = await setup(), a = jar(), u = jar();
+  await a.login(ada); await u.login({ sub: 'sub-unverified', email: 'new@example.org', email_verified: false });
+  await a.call('POST', art, { body: { content: 'visible' } });
+  assert.deepEqual((await (await u.call('GET', art)).json()).items.map((x: any) => x.body), ['visible']);
+  const w = await u.call('POST', art, { body: { content: 'nope' } });
+  assert.equal(w.status, 403); assert.equal((await w.json()).code, 'email_unverified');
+  assert.equal((await (await u.call('GET', '/api/me')).json()).user.canWrite, false);
+  assert.equal((await (await a.call('GET', '/api/me')).json()).user.canWrite, true);
+  assert.equal((await u.call('POST', '/api/logout')).status, 200);
 });
 test('guards: foreign origin, missing x-review header, CORS preflight, body size, write rate', async () => {
   const { jar } = await setup({ writesPerMinute: 2 }), a = jar(); await a.login(ada);
