@@ -692,6 +692,24 @@
    ]
   },
   {
+   "id": "connaissance/scenb",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "br"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Le plus souvent, on favorise le scénario B : l'IA pour la croissance."
+   ],
+   "en": [
+    "Most often, scenario B is preferred: AI for growth."
+   ]
+  },
+  {
    "id": "connaissance/robots",
    "subs": {
     "pos": "bottom",
@@ -702,10 +720,30 @@
    },
    "status": "draft-from-labels",
    "fr": [
-    "Étape 2, dans les deux scénarios : des robots pilotés par des IA arrivent sur la ligne."
+    "Étape 2, dans ce scénario : des robots pilotés par des IA arrivent sur la ligne."
    ],
    "en": [
-    "Step 2, in both scenarios: robots piloted by AIs arrive on the line."
+    "Step 2, in this scenario: robots piloted by AIs arrive on the line."
+   ]
+  },
+  {
+   "id": "connaissance/collab",
+   "subs": {
+    "pos": "bottom",
+    "covers": true
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft-from-labels",
+   "short": false,
+   "fr": [
+    "Sans les robots, côté cols blancs : deux personnes, deux équipes, chacune avec son agent.",
+    "Un rôle défini, un agent déclaré, une politique d'entreprise, et chaque décision tracée."
+   ],
+   "en": [
+    "Without the robots, on the white-collar side: two people, two teams, each with an agent.",
+    "A defined role, a declared agent, a company policy, and every decision traced."
    ]
   },
   {

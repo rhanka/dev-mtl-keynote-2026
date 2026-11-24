@@ -6,25 +6,25 @@
   "fr": 130,
   "en": 140
  },
- "chapters": 52,
+ "chapters": 54,
  "full": {
   "fr": {
-   "sec": 997,
-   "words": 2967
+   "sec": 1097,
+   "words": 3086
   },
   "en": {
-   "sec": 1185,
-   "words": 2867
+   "sec": 1270,
+   "words": 3000
   }
  },
  "short": {
   "fr": {
-   "sec": 881,
-   "words": 2634
+   "sec": 909,
+   "words": 2619
   },
   "en": {
-   "sec": 1047,
-   "words": 2546
+   "sec": 1061,
+   "words": 2536
   }
  },
  "perSlide": {
@@ -44,9 +44,9 @@
    "en": 352
   },
   "connaissance": {
-   "chapters": 13,
-   "fr": 243,
-   "en": 311
+   "chapters": 15,
+   "fr": 343,
+   "en": 396
   },
   "decision": {
    "chapters": 4,
@@ -73,6 +73,8 @@
   "connaissance/bpmn",
   "connaissance/field",
   "connaissance/people",
+  "connaissance/scenb",
+  "connaissance/collab",
   "connaissance/onto",
   "delegation/dry",
   "journee/concepts"
@@ -80,8 +82,8 @@
  "overflow": [],
  "pace": {
   "note": "French narration at the two ends of the natural range, pauses and slide transitions included",
-  "fr130": 997,
-  "fr140": 997
+  "fr130": 1097,
+  "fr140": 1088
  },
- "shortDeckHash": "#deck=ouverture%3Aconf%2Ctitre%2Cqui%3Bbio%3A1994%2C2002%2C2008%2C2016%2C2022%2C2025%2C2026%3Busine%3Ay22%2Cy25%2Cy26%2C-small26%2C-startup26%2Csvc26%2Csvc27%2Cmfg26%2Cmfg27%2C-mfg27b%2C-mfg27c%2Cy27%2C-small27%2Cbrk%2Cseg%2C-small25%2C-startup25%2C-startup27%2C-svc25%2C-mfg25%3Bconnaissance%3Ainf%2Cy26%2C-bpmn%2Cbpmn2%2C-field%2Czones%2C-people%2Cscen%2Crobots%2C-onto%2Clayers%2Croles%2Cfin%3Bdecision%3Ablind%2Cdecide%2Cspec%2Cbuild%2C-arch%3Bdelegation%3Agraph%2Ctwo%2Cmanage%2C-dry%2Corg%2C-frame%3Bjournee%3Atimeline%2C-concepts%2Cgraph%2Ctalks%2Cagenda%2C-founding%2C-studies%2C-people%2C-bios%2C-linkedin%2C-companies"
+ "shortDeckHash": "#deck=ouverture%3Aconf%2Ctitre%2Cqui%3Bbio%3A1994%2C2002%2C2008%2C2016%2C2022%2C2025%2C2026%3Busine%3Ay22%2Cy25%2Cy26%2C-small26%2C-startup26%2Csvc26%2Csvc27%2Cmfg26%2Cmfg27%2C-mfg27b%2C-mfg27c%2Cy27%2C-small27%2Cbrk%2Cseg%2C-small25%2C-startup25%2C-startup27%2C-svc25%2C-mfg25%3Bconnaissance%3Ainf%2Cy26%2C-bpmn%2Cbpmn2%2C-field%2Czones%2C-people%2Cscen%2C-scenb%2Crobots%2C-collab%2C-onto%2Clayers%2Croles%2Cfin%3Bdecision%3Ablind%2Cdecide%2Cspec%2Cbuild%2C-arch%3Bdelegation%3Agraph%2Ctwo%2Cmanage%2C-dry%2Corg%2C-frame%3Bjournee%3Atimeline%2C-concepts%2Cgraph%2Ctalks%2Cagenda%2C-founding%2C-studies%2C-people%2C-bios%2C-linkedin%2C-companies"
 }

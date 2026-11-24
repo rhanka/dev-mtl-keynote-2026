@@ -109,14 +109,23 @@
 
   // ---------- people / scenarios geometry ----------
   var PS = 0.9, SP = 72, ROW2 = 170;            // person scale, spacing, second row offset
-  var GA = [484, 1225], GB = [1436, 1225], GC = [960, 1085]; // group origin = first-row feet line, centre x
+  var GA = [484, 1225], GB = [1436, 1225], GC = [960, 1085], GM = [960, 1225]; // GM: scenario B once it is alone, at the centre // group origin = first-row feet line, centre x
   var slot = function (i) { return [(i % 10 - 4.5) * SP, i < 10 ? 0 : ROW2]; };
-  // scenario A. Step 1 (AI agents): 3 of 10 white-collar positions are removed, no blue-collar one.
-  // Step 2 (robots piloted by AI): 2 of 10 blue-collar positions are removed as well.
+  // scenario A. Step 1 (AI agents): 3 of 10 white-collar positions are removed, no blue-collar one. A is shown in 'scen' only:
+  // the walk then keeps B alone ('scenb'), and the robots of step 2 arrive in B ('robots'). GONE2 and the parts of A's step 2
+  // (pAghost2, agAtake2, agAb, rbA) are no longer placed by any view; they are kept for the 3D scene, which reads them.
   var GONE1 = [7, 8, 9], GONE2 = [18, 19];
   // who works with an AI agent (same pattern in A and B): about 3 in 4 white collars from step 1, 1 in 2 blue collars from step 2
   var AIW = [0, 1, 3, 4, 6, 7, 8, 9], AIB = [10, 12, 14, 16, 18];
   var PLY = [1568, 1626, 1684], RBY = 1530, NRB = 6, RSP = 84, PUP = -116;
+
+  // ---------- 'collab' view: two white collars of two teams, each with an agent, under one process (right loop) ----------
+  // CW: the pool (two lanes: quality, engineering); CT: its four tasks; CG: the policy gate on the way to the application CAP
+  // (the MES, where the agent writes the work order); CJ: the trace; CPA / CPB: the two people (feet), CS their scale.
+  var CW = { x0: 1085, x1: 1450, y0: 500, y1: 606, hx: 1145, l1: 526.5, l2: 579.5 }, CTW = 58, CTH = 26;
+  var CT = { q1: [1205, CW.l1], e1: [1271, CW.l2], e2: [1343, CW.l2], e3: [1415, CW.l2] };
+  var CG = [1481, CW.l2], CAP = [1535, CW.l2], CJ = [1481, 692], CAF = 1.25;
+  var CPA = [CT.q1[0], 744], CPB = [CT.e2[0], 744], CS = 0.52, CHEST = 702, CAGA = [CPA[0] - 43, CHEST], CAGB = [CPB[0] + 43, CHEST], CAGS = 0.6;
 
   // ============================ drawing helpers ============================
   function origin(p, o) { p.m.multiply(new THREE.Matrix4().makeTranslation(-o[0], -o[1], 0)); }
@@ -331,6 +340,44 @@
     ['rbA', 'rbB'].forEach(function (id) { E.part(id, function (p) { p.wob = 0.5; p.sub = 14; p.width(0.72); for (var i = 0; i < NRB; i++) p.at2((i - (NRB - 1) / 2) * RSP, 0, 0, 0.8, robot); }); }); // same drawing on both sides
     E.part('divider', function (p) { big(p); p.width(0.6); dashed(p, [[960, 1052], [960, 1712]], false, 12, 10); }, { bg: true });
 
+    // ---- collaboration between white collars (view 'collab'): the process in ink; the people, their agents, the hand-over
+    //      between the two teams and what is still missing (the policy gate) in the accent ink ----
+    var chw = CTW / 2, chh = CTH / 2, agent = function (g) { g.width(0.8); circ(g, 0, 0, 17, 20, true); g.width(0.7); sparkle(g, 0, 0, 11); g.width(0.5); sparkle(g, 10.5, -10.5, 3.6); };
+    E.part('cwPool', function (p) {
+      p.width(0.85); rect(p, CW.x0, CW.y0, CW.x1, CW.y1); p.seg(V(CW.hx, CW.y0), V(CW.hx, CW.y1));
+      p.width(0.5); p.seg(V(CW.x0, (CW.y0 + CW.y1) / 2), V(CW.x1, (CW.y0 + CW.y1) / 2));
+      p.width(0.55);
+      arrow(p, [[1164, CW.l1], [CT.q1[0] - chw, CW.l1]], 5);                                             // start -> draft the concession
+      arrow(p, [[CT.e1[0] + chw, CW.l2], [CT.e2[0] - chw, CW.l2]], 5); arrow(p, [[CT.e2[0] + chw, CW.l2], [CT.e3[0] - chw, CW.l2]], 5); // analyse -> decide -> update the work order
+      arrow(p, [[CT.e3[0] + chw, CW.l2], [CG[0] - 11, CW.l2]], 5); arrow(p, [[CG[0] + 11, CW.l2], [CAP[0] - 21 * CAF - 1.5, CW.l2]], 5);   // the write: through the gate, into the application
+      p.width(0.7); circ(p, 1158, CW.l1, 6, 14, true);
+      Object.keys(CT).forEach(function (k) { rrect(p, CT[k][0] - chw, CT[k][1] - chh, CT[k][0] + chw, CT[k][1] + chh, 3.5); });
+      p.width(0.6); ['q1', 'e1', 'e3'].forEach(function (k) { sparkle(p, CT[k][0] - chw, CT[k][1] - chh, 6.6); }); // the tasks done by an agent
+      p.at2(CAP[0], CAP[1], 0, CAF, function (g) { g.width(0.6); rrect(g, -21, -14, 21, 14, 2.5); g.width(0.4); g.seg(V(-21, -8), V(21, -8)); circ(g, -17, -11, 1.1, 6); circ(g, -13.5, -11, 1.1, 6); }); // the application (same pictogram as in 'layers')
+      // the trace: a log sheet under the gate
+      p.at2(CJ[0], CJ[1], 0, 1.35, function (g) { g.width(0.6); rect(g, -10, -12, 10, 12); g.width(0.4); [-7, -3, 1, 5].forEach(function (y, i) { g.seg(V(-6.5, y), V(i === 3 ? 1 : 6.5, y)); }); circ(g, -6.5, 8.6, 0.9, 6); });
+      p.width(0.5); dashed(p, [[CG[0], CG[1] + 13], [CJ[0], CJ[1] - 19]], false, 4.5, 3.6);
+    }, { w: 1, nolag: true });
+    E.part('cwAcc', function (p) {
+      p.width(0.95);
+      arrow(p, [[CT.q1[0] + chw, CW.l1], [CT.e1[0], CW.l1], [CT.e1[0], CW.l2 - chh]], 6);                 // the hand-over between the two teams, in the process
+      var ax = CPA[0] + 23, bx = CPB[0] - 23;                                                             // the same hand-over, between the two people
+      arrow(p, [[ax + 8, CHEST], [bx, CHEST]], 6); arrow(p, [[bx - 8, CHEST], [ax, CHEST]], 6);
+      p.width(0.5); dashed(p, [[CPA[0], CPA[1] - 151 * CS], [CPA[0], CW.l1 + chh + 2]], false, 4.5, 3.6); dashed(p, [[CPB[0], CPB[1] - 151 * CS], [CPB[0], CW.l2 + chh + 4]], false, 4.5, 3.6); // each one under the task of their role
+      // the decision stays with a person (same mark as in 'bpmn2')
+      p.noFill = true; var x = CT.e2[0], y = CT.e2[1]; p.width(1.25); rrect(p, x - chw - 2.4, y - chh - 2.4, x + chw + 2.4, y + chh + 2.4, 4.5);
+      p.noFill = false; p.width(0.6); var ux = x - chw + 1.5, uy = y - chh + 0.5; p.poly(P2([[ux - 5.6, uy + 6.4], [ux - 3.2, uy + 0.8], [ux + 3.2, uy + 0.8], [ux + 5.6, uy + 6.4]])); circ(p, ux, uy - 2.4, 3.5, 8, true);
+      // the policy gate: a gateway in dashes, because it is not written yet
+      p.noFill = true; p.width(0.8); dashed(p, [[CG[0], CG[1] - 11], [CG[0] + 11, CG[1]], [CG[0], CG[1] + 11], [CG[0] - 11, CG[1]]], true, 3.6, 2.6); p.noFill = false;
+    }, { nolag: true });
+    E.part('cwPpl', function (p) { p.wob = 0.5; p.sub = 14;
+      [[CPA, CAGA, 1], [CPB, CAGB, -1]].forEach(function (q) {
+        p.at2(q[0][0], q[0][1], 0, CS, function (g) { g.width(0.72); whiteCollar(g); });
+        p.at2(q[1][0], q[1][1], 0, CAGS, agent);
+        p.width(0.55); p.seg(V(q[1][0] + q[2] * (17 * CAGS + 1.5), CHEST), V(q[0][0] - q[2] * 17.5, CHEST)); // each person and their own agent
+      });
+    }, { nolag: true });
+
     // ---- ontology ----
     E.part('onto', function (p) { origin(p, OO); p.width(0.7);
       OEDGES.forEach(function (e) { var a = ONTO[e[0]], b = ONTO[e[1]]; p.seg(V(a[0], a[1], -0.5), V(b[0], b[1], -0.5)); });
@@ -407,7 +454,7 @@
     inf: HOME, fin: HOME, flat: HOME, exit: HOME, field: HOME, zones: HOME,
     y26: cam(960, -168, 1920),
     bpmn: CBP, bpmn2: CBP,
-    people: cam(960, 772, 2560), scen: CSC, robots: CSC,
+    people: cam(960, 772, 2560), scen: CSC, scenb: CSC, robots: CSC, collab: cam(1296, 592, 700),
     onto: cam(585, 560, 660), layers: cam(712.5, 590, 960), roles: cam(960, 585, 1500)
   };
   function states(id, from) {
@@ -415,7 +462,7 @@
     function put(k, e) { var o = ORIGINS[k] || [0, 0], x = o[0], y = o[1], z = 0, s = {}; if (e) for (var q in e) { if (q === 'x') x = e.x; else if (q === 'y') y = e.y; else if (q === 'z') z = e.z; else s[q] = e[q]; } s.p = [x, -y, z]; st[k] = s; return s; }
     var has = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] === id) return true; return false; };
     put('inf', id === 'flat' ? { s: [890 / A, 0.0001, 1] } : null);
-    if (has('inf', 'fin', 'exit', 'field', 'zones', 'people', 'roles')) put('dot', { a: 1, z: 1 });
+    if (has('inf', 'fin', 'exit', 'field', 'zones', 'people', 'roles', 'collab')) put('dot', { a: 1, z: 1 });
     if (has('inf', 'fin')) for (var m = 0; m < 6; m++) (function (m) { st['mv' + m] = { pf: function (t) { var q = lem((m / 6 + t * 0.035) * TAU), k = ENG.byId.inf.cur.s; return [CX + (q[0] - CX) * k[0], -(CY + (q[1] - CY) * k[1]), 0.5]; } }; })(m);
     if (id === 'y26') ['axis26', 'stairs', 'orgcurve'].forEach(function (k) { put(k); }), put('gap', { a: 1 });
     // the detailed BPMN: full size in its two views, otherwise folded into one sheet of the field
@@ -434,20 +481,24 @@
     if (zoomOut || zoomIn) { var tv = { s: zoomOut ? 1 / K : 1, o: 0, z: 1, via: { s: zoomOut ? 1 : 1 / K, o: 0.85 } }; put('tiles', tv); put('tilesH', { s: tv.s, o: 0, z: 1.2, a: 1, via: tv.via }); }
     if (id === 'zones') { put('zones', { a: 1, z: 1 }); put('zlinks', { a: 1, z: 0.6 }); }
     if (id === 'people') ['pBw', 'pBb', 'pBp'].forEach(function (k) { put(k, { x: GC[0], y: GC[1] - 30, s: 1.25, z: 2 }); });
-    if (has('scen', 'robots')) {
+    if (has('scen', 'scenb', 'robots')) {
       // accent ink (a: 1) and a star = a person with an AI agent; plain ink = no agent; ink dashes = a position removed.
-      // Step 1: agents for about 3 in 4 white collars. Step 2 (robots): also for 1 in 2 blue collars. Same shares in A and B.
-      var s2 = id === 'robots', at = function (g, e) { e = e || {}; e.x = g[0]; e.y = g[1]; if (e.z == null) e.z = 2; return e; };
-      put('pBw', at(GB, { a: 1 })); put('agBw', at(GB, { a: 1 })); put('pBb', at(GB, { a: s2 ? 1 : 0 })); put('pBp', at(GB)); if (s2) put('agBb', at(GB, { a: 1 }));
-      put('pAw', at(GA, { a: 1 })); put('agAw', at(GA, { a: 1 })); put('pAb', at(GA, { a: s2 ? 1 : 0 })); put('pAp', at(GA)); if (s2) put('agAb', at(GA, { a: 1 }));
-      put('pAghost', at(GA, { o: 0.5 })); put('agAtake', at(GA, { z: 3 }));
-      if (!s2) put('pAstep', at(GA)); else { put('pAghost2', at(GA, { o: 0.5 })); put('agAtake2', at(GA, { z: 3 })); }
-      var up = id === 'robots' ? 0 : PUP; // step 2: the aircraft move down and the robots take their place on the line, on both sides
-      put('plA', { x: GA[0], y: id === 'robots' ? PLY[1] : PLY[0] + up + 29, z: 2 }); // A: one row, level with the middle of B's rows
-      put('plB1', { x: GB[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: GB[0], y: PLY[1] + up, z: 2 });
-      put('divider');
-      if (id === 'robots') { put('rbA', { x: GA[0], y: RBY, z: 2 }); put('rbB', { x: GB[0], y: RBY, z: 2 }); put('plB3', { x: GB[0], y: PLY[2], z: 2 }); }
+      // 'scen': A and B side by side, agents for about 3 in 4 white collars. 'scenb': A goes, B slides to the centre.
+      // 'robots' (step 2): in B only, robots join the line and 1 blue collar in 2 gets an agent as well.
+      var s2 = id === 'robots', two = id === 'scen', gb = two ? GB : GM, at = function (g, e) { e = e || {}; e.x = g[0]; e.y = g[1]; if (e.z == null) e.z = 2; return e; };
+      put('pBw', at(gb, { a: 1 })); put('agBw', at(gb, { a: 1 })); put('pBb', at(gb, { a: s2 ? 1 : 0 })); put('pBp', at(gb)); if (s2) put('agBb', at(gb, { a: 1 }));
+      var up = s2 ? 0 : PUP; // step 2: the aircraft move down and the robots take their place on the line
+      put('plB1', { x: gb[0], y: PLY[0] + up, z: 2 }); put('plB2', { x: gb[0], y: PLY[1] + up, z: 2 });
+      if (s2) { put('rbB', { x: gb[0], y: RBY, z: 2 }); put('plB3', { x: gb[0], y: PLY[2], z: 2 }); }
+      if (two) {
+        put('pAw', at(GA, { a: 1 })); put('agAw', at(GA, { a: 1 })); put('pAb', at(GA)); put('pAp', at(GA)); put('pAstep', at(GA));
+        put('pAghost', at(GA, { o: 0.5 })); put('agAtake', at(GA, { z: 3 }));
+        put('plA', { x: GA[0], y: PLY[0] + up + 29, z: 2 }); // A: one row, level with the middle of B's rows
+        put('divider');
+      }
     }
+    // back to the right loop, without the robots: orange = a person working with an agent (as in the scenarios), and what links or is asked of them
+    if (id === 'collab') { put('cwPool', { z: 2 }); put('cwAcc', { a: 1, z: 2.6 }); put('cwPpl', { a: 1, z: 2 }); }
     if (has('onto', 'roles')) put('onto', { z: 2 });
     if (id === 'layers') {
       put('inf', LSIGN); // everything of this view sits inside the left loop
@@ -508,18 +559,34 @@
     { k: 'p.blue', at: [GC[0] - 5 * SP * 1.25 - 10, GC[1] - 30 + ROW2 * 1.25 - 80], d: [-40, 0], cls: 'name' },
     { k: 'l.proc', at: [1335, 600], cls: 'zone' }
   ];
-  var sc = function (step) { return [
-    { k: 'p.A', sub: 'p.A.s', fix: [484, 303], cls: 'zone head' },
-    { k: 'p.B', sub: 'p.B.s', hot: 'p.B.c', fix: [1436, 303], cls: 'zone head' },
-    { k: 'p.fav', fix: [1436, 245], cls: 'kw accent step' },
-    { k: step === 1 ? 'p.step1' : 'p.step2', fix: [960, 245], cls: 'kw step' },
+  L.scen = [
+    { k: 'p.A', sub: 'p.A.s', fix: [GA[0], 303], cls: 'zone head' },
+    { k: 'p.B', sub: 'p.B.s', hot: 'p.B.c', fix: [GB[0], 303], cls: 'zone head' },
+    { k: 'p.rare', fix: [GA[0], 245], cls: 'kw step' }, { k: 'p.fav', fix: [GB[0], 245], cls: 'kw accent step' },
+    { k: 'p.step1', fix: [960, 245], cls: 'kw step' },
     { k: 'p.legend', fix: [484, 966], cls: 'tag legend' }
-  ]; };
-  L.scen = sc(1);
-  L.robots = sc(2).concat([
-    { k: 'p.robots', at: [GA[0] + (NRB - 1) / 2 * RSP + 34, RBY - 56], d: [30, 0], cls: 'rob left' },
-    { k: 'p.robots', at: [GB[0] - (NRB - 1) / 2 * RSP - 34, RBY - 56], d: [-30, 0], cls: 'rob right' }
+  ];
+  // B alone, at the centre: its head and badge follow it; the legend keeps its first line only (no position is removed in B)
+  var scB = [
+    { k: 'p.B', sub: 'p.B.s', hot: 'p.B.c', fix: [GM[0], 303], cls: 'zone head' },
+    { k: 'p.legendB', fix: [330, 966], cls: 'tag legend' }
+  ];
+  L.scenb = scB.concat([{ k: 'p.fav', fix: [GM[0], 245], cls: 'kw accent step' }]);
+  L.robots = scB.concat([
+    { k: 'p.step2', fix: [GM[0] - 150, 245], cls: 'kw step' }, { k: 'p.fav', fix: [GM[0] + 135, 245], cls: 'kw accent step' },
+    { k: 'p.robots', at: [GM[0] + (NRB - 1) / 2 * RSP + 34, RBY - 56], d: [30, 0], cls: 'rob left' }
   ]);
+  L.collab = [
+    { k: 'b.pool', at: [CW.x0, CW.y0], d: [30, -30], cls: 'tag left' },
+    { k: 'b.lane2', at: [(CW.x0 + CW.hx) / 2, CW.l1], cls: 'lane' }, { k: 'b.lane3', at: [(CW.x0 + CW.hx) / 2, CW.l2], cls: 'lane' },
+    { k: 'b.t4', at: CT.q1, cls: 'task' }, { k: 'b.t5', at: CT.e1, cls: 'task' }, { k: 'b.t6', at: CT.e2, cls: 'task hot' }, { k: 'b.t7', at: CT.e3, cls: 'task' },
+    { k: 'o.mes', at: [CAP[0], CAP[1] + 3 * CAF], cls: 'tag' },
+    { k: 'w.h2h', sub: 'w.h2h.s', at: [(CPA[0] + CPB[0]) / 2, 640], cls: 'name accent', noline: true },
+    { k: 'w.agent', at: CAGA, d: [0, 44], cls: 'tag' }, { k: 'w.agent', at: CAGB, d: [0, 44], cls: 'tag' },
+    { k: 'w.policy', sub: 'w.policy.s', at: [CG[0], CG[1] - 11], fix: [1656, 368], cls: 'kw accent gov' },
+    { k: 'w.trace', sub: 'w.trace.s', at: CJ, d: [44, 0], cls: 'name left', noline: true },
+    { k: 'w.src', fix: [1588, 1042], cls: 'tag' }
+  ];
   L.onto = [
     { k: 'o.aircraft', at: [600, 598], d: [0, -52], cls: 'name', noline: true }, { k: 'o.subassembly', at: [512, 556], d: [-10, -46], cls: 'name', noline: true },
     { k: 'o.assembly', at: [452, 612], d: [-40, 0], cls: 'name', noline: true }, { k: 'o.part', at: [520, 668], d: [-20, 46], cls: 'name', noline: true },
@@ -554,7 +621,7 @@
     inf: { t: 't.inf', s: 's.inf', kind: 'view' }, y26: { t: 't.y26', s: 's.y26', kind: 'dated' },
     bpmn: { t: 't.bpmn', s: 's.bpmn', kind: 'illus', badge: 1 }, bpmn2: { t: 't.bpmn2', s: 's.bpmn2', kind: 'illus', badge: 1 },
     field: { t: 't.field', s: 's.field', kind: 'illus', badge: 1 }, zones: { t: 't.zones', s: 's.zones', kind: 'illus', badge: 1 },
-    people: { t: 't.people', s: 's.people', kind: 'illus', badge: 1 }, scen: { t: 't.scen', s: 's.scen', kind: 'illus', badge: 1 }, robots: { t: 't.robots', s: 's.robots', kind: 'illus', badge: 1 },
+    people: { t: 't.people', s: 's.people', kind: 'illus', badge: 1 }, scen: { t: 't.scen', s: 's.scen', kind: 'illus', badge: 1 }, scenb: { t: 't.scenb', s: 's.scenb', kind: 'illus', badge: 1 }, robots: { t: 't.robots', s: 's.robots', kind: 'illus', badge: 1 }, collab: { t: 't.collab', s: 's.collab', kind: 'illus', badge: 1 },
     onto: { t: 't.onto', s: 's.onto', kind: 'view' }, layers: { t: 't.layers', s: 's.layers', kind: 'view' }, roles: { t: 't.roles', s: 's.roles', kind: 'view' },
     fin: { quote: true, kind: 'quote' }
   };

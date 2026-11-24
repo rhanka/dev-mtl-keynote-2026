@@ -147,3 +147,7 @@ button.kn-label:focus-visible, .kn-title:focus-visible { outline: 3px solid var(
 .kn-label--chain.kn-label--accent small { color: var(--accent); }
 .kn-lg { display: block; } .kn-lg--hot, .kn-hot { color: var(--accent); } .kn-hot { font-weight: 750; }
 .kn-label--legend { white-space: pre-line; text-transform: none; letter-spacing: 0; font-size: 21px; line-height: 1.35; text-align: left; }
+/* view collab: the policy that is still to be written (dashed, like every absence in this slide) */
+.kn-label--kw.kn-label--gov { border-style: dashed; border-radius: 22px; padding: 10px 14px; white-space: normal; width: 452px; font-size: 26px; }
+.kn-label--gov small { font-size: 20px; }
+.kn-label--name small { font-size: 21px; font-weight: 550; }
