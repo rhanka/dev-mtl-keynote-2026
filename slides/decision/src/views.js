@@ -14,6 +14,20 @@
   }
   var oy = SC.optY;
   var ox = SC.optX + 0.9, sx = SC.split + 0.5, QC = SC.Q.cards;
+  // "My decisions in 2026": every label is placed from the same layout as the drawing (scene.js, countLayout)
+  var DEC = (window.DECISION_DATA || {}).decisions || {}, CL = window.DecisionScene.countLayout(DEC), CNT = [];
+  CNT.push({ html: 'big', cls: 'block big fix', part: 'cbar', at: [-23.3, 6.7, 0], d: [0, 0], ax: 0, ay: 0, w: 560, lead: false, kw: 'count' });
+  CL.bars.forEach(function (b) {
+    CNT.push({ html: 'mon', month: b.month, cls: 'tag fix', part: 'cbar', at: [b.x, CL.base - 0.62, 0], d: [0, 0], lead: false });
+    CNT.push({ html: 'num', n: b.n, cls: 'val fix', part: 'cbar', at: [b.x, CL.base + b.hs + (b.hd > 0 ? Math.max(b.hd, 0.16) : 0) + 0.52, 0], d: [0, 0], lead: false });
+  });
+  CL.strips.forEach(function (s) {
+    CNT.push({ html: 'split', k: s.ka, n: s.a, cls: 'split fix', part: 'cbar', at: [s.x0, s.y + 1.3, 0], d: [0, 0], ax: 0, lead: false });
+    CNT.push({ html: 'split', k: s.kb, n: s.b, right: true, cls: 'split fix' + (s.acc ? ' accent' : ''), part: 'cbar', at: [s.x1, s.y + 1.3, 0], d: [0, 0], ax: 1, lead: false });
+  });
+  if (+(DEC.totals || {}).unclassified > 0) CNT.push({ html: 'unclass', cls: 'tag fix', part: 'cbar', at: [23.3, -11.05, 0], d: [0, 0], ax: 1, lead: false });
+  if (!DEC.placeholder) CNT.push({ html: 'note', cls: 'note fix', part: 'cbar', at: [-23.3, -12.35, 0], d: [0, 0], ax: 0, lead: false, kw: 'count' });
+  if (DEC.placeholder) CNT.push({ k: 'n.placeholder', cls: 'kw accent fix', part: 'cbar', at: [8.5, 7.1, 0], d: [0, 0], lead: false, kw: 'count' });
   var VIEWS = {
     blind: {
       title: 't.blind', sub: 's.blind', chip: 'view', chapter: 'blind',
@@ -21,7 +35,7 @@
         { k: 'gag.closed', cls: 'kw', part: 'ganchor', at: [0, 0, 0], d: [0, 40], kw: 'gag', lead: false },
         { k: 'l.dev', sub: 'l.devsub', cls: 'zone accent', part: 'dev', at: [0, 7.5, 0], d: [40, -50], ax: 0.5, ay: 1, kw: 'dev', lead: false },
         { k: 'l.claude', cls: 'name', part: 'claude', at: [0, 0, 0], d: [0, 44], lead: false },
-        { k: 'l.options', cls: 'plain', part: 'sha', at: [0.4, 2.1, 0], d: [0, -46] },
+        { k: 'l.options', sub: 'l.hidden', cls: 'plain two', part: 'sha', at: [0.4, 2.1, 0], d: [0, -46] },
         { k: 'l.thrown', cls: 'plain', part: 'dbin', at: [0, 0, 1.9], d: [0, 48], lead: false }
       ]
     },
@@ -44,6 +58,10 @@
         { k: 'l.dev', sub: 'l.decides', cls: 'name accent fix', part: 'dev', at: [0, 7.6, 0], d: [0, -34], lead: false },
         { k: 'l.claude', cls: 'name fix', part: 'claude', at: [0, 7.9, 0], d: [0, -30], lead: false }
       ]
+    },
+    count: {
+      title: 't.count', sub: 's.count', chip: DEC.placeholder ? 'placeholder' : 'counted', chapter: 'count',
+      labels: CNT
     },
     arch: {
       title: 't.arch', sub: 's.arch', chip: 'redrawn', chapter: 'decide', compact: true,

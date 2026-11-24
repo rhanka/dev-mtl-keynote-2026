@@ -2,7 +2,7 @@
 
 One self-contained file: `dist/decision.html` (scripts, styles, font and data inlined, under 1 MB, no network).
 It opens by double-click (`file://`), also works served over HTTP(S), and embeds in an `<iframe>`.
-It is exactly one slide: it enters on its first step, walks 4 steps, and tells its host when "next" is pressed
+It is exactly one slide: it enters on its first step, walks 5 steps, and tells its host when "next" is pressed
 past the last step or "prev" before the first.
 
 Deck order: bio → usine → connaissance → **decision** → delegation → journee.
@@ -16,9 +16,13 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
 ## Open and drive
 
 - Double-click `dist/decision.html`, or `<iframe src="decision.html">` (`dist/host-demo.html` is a tiny test host).
-- Walk: **Choosing blind** (the gag or the supplied clip; the developer and Claude; result thrown away)
-  → **Decide** (a real question as the AI asked it, and what it meant, presented for a human; time, focus,
-  posture; the first `next` makes the developer tick an option, the second moves on; `state` carries `sub`)
+- Walk: **Choosing blind** (the clip with its subtitles, or the drawn gag if it cannot be played; the developer and
+  the agent: behind A or B, a hidden decision)
+  → **Decide** (the hidden decision: a product decision asked as a technical formality, and the same decision made
+  visible; time, focus, posture; the first `next` ticks the speaker's answer, B, and shows his one-line comment,
+  the second moves on; `state` carries `sub`)
+  → **In 2026** (the decisions his agents asked him to make in 2026, counted: one big number, one bar per month,
+  two splits; figures read at build time from `data/decisions-2026.json`, a labelled placeholder without it)
   → **Spec & plan** (decision → spec → plan, each validated by the human)
   → **Agents build** (agents appear along the line, a conductor relaunches the one that stalls, a human
   decision point stays on the line). One more view outside the walk: `arch`, the diagram enlarged (key `M`).
@@ -30,7 +34,8 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
 | `←` `↑` `PageUp` `Backspace` | previous step |
 | swipe left / right | next / previous |
 | `Home` / `End` | first / last step |
-| `1` `2` `3` `4` | the four chapters |
+| `1` `2` `3` `4` `5` | the five chapters |
+| `S`, or the loudspeaker button of the header | first chapter: sound of the clip on / off (on: it restarts and plays once with sound) |
 | `M` | Decide: zoom on the diagram and back |
 | click a pill or an underlined label | detail panel: text, quote, sources with their status |
 | `I`, or click the headline | "about this view": status and sources |
@@ -43,11 +48,14 @@ URL options: `#view=build`, `#step=2`, `#view=decide&lang=en` (French is the def
 `?motion=reduce` forces reduced motion (the OS setting is honored anyway); `?intro=0` skips the entry frame;
 `?clip=media/file.webm&from=3&to=11` tries a clip without rebuilding.
 
-View ids: `blind decide arch spec build`.
+View ids: `blind decide count arch spec build`.
 
 ## The clip (media slot)
 
-The left half of the first chapter shows an original drawn gag by default. To show a clip instead:
+The left half of the first chapter shows the clip set in `data/content.json` (`media/five-options.mp4`; provenance,
+rights statement and encoding in `media/README.md`). Its subtitles are the two WebVTT files next to it
+(`clip.vtt.en`, `clip.vtt.fr`: same cues, same times); the build inlines them and the slide shows the cue of the
+current language under the picture (`<track>` is not used: it does not load on `file://`). To use another clip:
 
 1. Put the file in `media/` (for example `media/clip.webm` or `media/clip.mp4`; a `.gif` also works).
 2. In `data/content.json`, set one line: `"clip": { "src": "media/clip.webm", "start": 3, "end": 11, ... }`.
@@ -55,8 +63,11 @@ The left half of the first chapter shows an original drawn gag by default. To sh
    `from` / `to` in seconds counted from `start`, in English and French. For a GIF, `duration` is its length.
 3. `node tools/build.mjs` (copies `media/` to `dist/media/`; the clip is never inlined).
 
-The clip plays muted, only while the first chapter is on screen, and pauses when the slide is hidden.
-If the file is missing or cannot be decoded, the drawn gag is shown. Rights: see `decisions-decision.md`.
+The clip plays muted in a loop, only while the first chapter is on screen, and pauses when the slide is hidden, so
+that its sound never covers the narration. `S`, the loudspeaker button of the header (mirrored in the deck header) or
+the host message `{ slide: 'decision', type: 'clip', sound: true }` restart it once with sound; it is muted again at
+its end and when the chapter is left. If the file is missing or cannot be decoded (a browser without H.264), the
+drawn gag is shown. Rights: see `media/README.md` and `decisions-decision.md`.
 
 ## Host API (postMessage) — same contract as `slides/journee` and `slides/usine`, plus `sequence`
 
@@ -102,6 +113,7 @@ motion. `prefers-reduced-motion`: views switch without animation and nothing mov
 
 ```
 data/content.json   every word shown (EN / FR), the walk, the chapters, panel texts, sources with status, the clip
+data/decisions-2026.json  the count of the decisions of 2026 (aggregates only; method note: decisions-2026.md)
 data/speakers-2026.json   copy of slides/journee/data (the abstract quotes are checked against it at build time)
 src/scene.js        the drawings (parts) and where each one stands in each view; entry / exit numbers
 src/views.js        per view: headline, status chip, labels and what they point at
@@ -111,7 +123,7 @@ src/main.js         stage, header, labels, bubble, media slot, entry and exit fr
 src/engine.js       copy of slides/usine/src/engine.js (line renderer, tweening, camera, Canvas2D fallback)
 src/decision.base.css   shell and label rules copied from slides/usine/src/usine.css; src/decision.css: this slide
 assets/             dev/mtl logo, Inter Variable, three.module.min.js (copies of slides/usine/assets)
-media/              the speaker's clip (test-clip.webm / .gif are generated test patterns)
+media/              the clip, its poster and subtitles, README.md (provenance); test-clip.* are generated test patterns
 tools/build.mjs     node tools/build.mjs -> dist/decision.html, dist/host-demo.html, dist/media/
 tools/shots.mjs     node tools/shots.mjs views|live|mid|sizes|iframe|stress|input|clip|fps  (Chrome over CDP)
 tools/own-chrome.sh sh tools/own-chrome.sh gpu <modes>: same, in a throwaway headless Chrome with the hardware GPU
