@@ -1117,8 +1117,7 @@
     "In orange, the people who work with an AI agent. That change has to be managed.",
     "It is an illustration, not a company's plan."
    ],
-   "check": "Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged \"Rarement retenu\"; B is badged \"Généralement favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide.",
-   "retake": true
+   "check": "Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged \"Rarement retenu\"; B is badged \"Généralement favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide."
   },
   {
    "id": "connaissance/scenb",
@@ -1163,8 +1162,7 @@
     "Even more aircraft, with the robots and everyone.",
     "Not everyone has an agent: about three white collars in four, one blue collar in two."
    ],
-   "check": "Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step.",
-   "retake": true
+   "check": "Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step."
   },
   {
    "id": "connaissance/collab",
