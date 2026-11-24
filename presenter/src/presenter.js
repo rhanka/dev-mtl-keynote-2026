@@ -94,7 +94,7 @@
     if (ch.advance === 'slide' && ch.hold == null) S.adj = 0;
   }
   function startChapter(key, forward) {
-    unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = ''; note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
+    unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = ''; S.breathUntil = 0; note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
     loadAudio(); if (S.mode === 'playing') playAudio();
     if (av) { av.gaze('slide'); av.gesture('point', 'slide', 1.6); setTimeout(function () { if (av && S.key === key) av.gaze('audience'); }, 1800); }
     emit({ type: 'speak', track: track(), t: 0 }); paint();
@@ -112,6 +112,8 @@
     if (c.send) { sendSlide(S.key.split('/')[0], JSON.parse(JSON.stringify(c.send))); note_('send', { msg: c.send }); }
     if (av && c.gesture) av.gesture(c.gesture, c.target, c.seconds); if (av && c.gaze) av.gaze(c.gaze); if (av && c.emotion) av.emotion(c.emotion);
     if (c.wait) pause();
+    // c.breath = seconds the narration stays silent while the slide plays something with its own sound (e.g. a film clip); the clock and the voice resume after.
+    if (c.breath) { S.breathUntil = performance.now() + c.breath * 1000; if (S.audio) S.audio.pause(); note_('breath', { s: c.breath }); }
   }
 
   // ---------- the clock ----------
@@ -135,6 +137,10 @@
     if (S.expect) { // waiting for the deck to arrive on the next chapter
       if (now - S.waitFrom > 4500) advance();
       mouth(false); return;
+    }
+    if (S.breathUntil) { // a breath: the voice waits, the slide plays
+      if (now < S.breathUntil) { if (S.audio && !S.audio.paused) S.audio.pause(); mouth(false); return; }
+      S.breathUntil = 0; lastTick = now; dt = 0; playAudio();
     }
     var ch = S.ch, tl = S.tl, before = S.t;
     if (S.audio && !S.audio.paused && S.audio.readyState >= 2) S.t = S.audio.ended ? Math.max(S.t + dt * O.speed, tl.narr) : S.audio.currentTime; else S.t += dt * O.speed;
