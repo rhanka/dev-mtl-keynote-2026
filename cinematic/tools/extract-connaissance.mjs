@@ -59,7 +59,7 @@ export function extractConnaissance(prev) {
   let src = fs.readFileSync(path.join(kn, 'src/scene.js'), 'utf8'); const hook = 'window.KnScene = {';
   if (src.indexOf(hook) < 0) throw new Error('connaissance/scene.js: export not found');
   // the geometry constants of the scenarios and of the ontology are local to the slide's closure: read from inside it
-  src = src.replace(hook, hook + ' __c: { ONTO: ONTO, OEDGES: OEDGES, GONE1: GONE1, GONE2: GONE2, AIW: AIW, AIB: AIB, NRB: NRB },');
+  src = src.replace(hook, hook + ' __c: { ONTO: ONTO, OEDGES: OEDGES, GONE1: GONE1, GONE2: GONE2, AIW: AIW, AIB: AIB, NRB: NRB, SP: SP, ROW2: ROW2, PLY: PLY, PUP: PUP, RBY: RBY, GA: GA, GB: GB, GO: GO, OS: OS, OO: OO },');
   new Function('window', src)(win);
   const TERMS = win.KN_TERMS, S = win.KnScene, c = S.__c;
   const used = (k) => { const t = TERMS[k]; if (!t) throw new Error('connaissance/terms.js: unknown term ' + k); return t.use ? t[t.use] : t; };
@@ -107,7 +107,10 @@ export function extractConnaissance(prev) {
     product = { from: 'slides/connaissance/brainstorm-produit/model-simple.json (' + M.meta.date + '), screen names only', length: dim.fuselageLength, span: dim.wingspan, height: dim.overallHeight, asm: asm, stations: stations.sort((a, b) => a.seq - b.seq), thread: M.redThread.assembly };
   }
   if (!product) throw new Error('no product model: slides/connaissance/brainstorm-produit/model-simple.json is absent and data/connaissance-layout.json has none');
-  const out = { generatedFrom: 'slides/connaissance/src (terms.js, scene.js) and brainstorm-produit/model-simple.json', terms: terms, scen: scen, onto: onto, stops: stops, product: product };
+  // ---- where the slide draws things (stage px) and how it frames them: the scenes are laid on these drawings ----
+  const camOf = (id) => { const q = S.cams[id]; return { x: q.t[0], y: -q.t[1], w: q.span * 16 / 9 }; };   // centre and width shown, px
+  const draw = { sp: c.SP, row2: c.ROW2, ply: c.PLY, pup: c.PUP, rby: c.RBY, ga: c.GA, gb: c.GB, go: c.GO, os: c.OS, oo: c.OO, cams: { scen: camOf('scen'), onto: camOf('onto'), layers: camOf('layers'), roles: camOf('roles') } };
+  const out = { draw: draw, generatedFrom: 'slides/connaissance/src (terms.js, scene.js) and brainstorm-produit/model-simple.json', terms: terms, scen: scen, onto: onto, stops: stops, product: product };
   // generic names only: no programme, manufacturer or supplier name may reach the built file
   const json = JSON.stringify(out, (k, v) => (typeof v === 'number' ? r3(v) : v));
   const banned = new RegExp(['air' + 'bus', 'bomb' + 'ardier', 'boe' + 'ing', 'a2' + '20', 'bd-?5' + '00', 'c ?ser' + 'ies', 'pra' + 'tt', 'sp' + 'irit', 'sho' + 'rt br', 'lieb' + 'herr', 'ale' + 'nia', 'back' + 'stage'].join('|'), 'i');

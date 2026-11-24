@@ -259,8 +259,8 @@ words FR/EN from `terms.js`; who has an agent, which positions are removed, how 
 (metres; `screen` names only, the `backstage` fields are never copied and the build fails on a banned name; when that
 brainstorm file is absent the product block already in the data file is kept).
 
-- **`scen`** (shed): scenarios A and B side by side, 10 white collars on the floor and 10 blue collars on a step behind,
-  aircraft hanging in rows behind (A 4, B 8). People with an agent are orange with the slide's four-point star beside
+- **`scen`** (shed): scenarios A and B side by side, as drawn: 10 white collars on a step behind, 10 blue collars in
+  front, the aircraft on the floor in rows in front of them (A 4, B 8, with a count sign). People with an agent are orange with the slide's four-point star beside
   them (A 5 of 7 white collars, B 8 of 10); the 3 removed positions of A are pale outlines with the ringed star. Signs in
   the scene: the two heads with their hypothesis, « Favorisé » over B, the step, the legend and the standing notice.
   Stops: A, removed positions, B, people with an agent.
@@ -287,15 +287,21 @@ brainstorm file is absent the product block already in the data file is kept).
   applications, data, pre-assembly, final assembly, wing, tests and delivery.
   Not shown in 3D: the supplier block of the 2D drawing, and its links aircraft -> concept and supplier -> concept.
 
-From the wall to the hangar (`people` -> `scen`, owner, 2026-11-24): no dip to black. `LAYOUT.views.scen.bridge`
-(`src/45-connaissance.js`) names the chapter it comes from and five steps, which are placements of the same parts
-(`scenIn0` … `scenIn4`); `src/80-main.js` plays them. The camera comes up to the wall until the slide fills the picture
-(0.7 s, the slide is paused so that the wall keeps the drawing of `people`); behind it the factory is changed for the
-shed and the twenty people stand flat on the wall where the slide draws them; the camera pulls back while they come out
-and stand as drawn (white collars behind, on the step); the two rows cross and change places; the group becomes two
-(at 2.8 s, just before « deux choix »); at 3.8 s the scene of `scen` takes over (people with an agent in orange, removed
-positions, heads, aircraft). The wall goes dark and sinks into the floor. `scen` -> `people` plays the same backwards.
-Not under reduced motion (the dip is kept), and another chapter asked for during a bridge ends it through the dip.
+The dive (owner, 2026-11-24), between a chapter on the wall and a scene whose view says `dive` (`scen`, `scenb`,
+`robots`, `onto`, `layers`): no dip to black and no visible change of building. It is the mode's own way out and way
+in, one after the other (`dive` in `src/80-main.js`). From the wall: the camera frames the screen exactly while the
+slide plays its own transition on it (1.3 s, then 1.1 s more), the place is changed under the slide, and the picture
+comes back as when the mode is entered: the scene as a drawing, faded over the slide, then the scene (2.6 s). From a
+scene: the scene becomes the drawing, fades to the slide, and the camera pulls back from the wall.
+For the two pictures to lie one over the other, the scenes are laid on the slide's drawings (`draw` in
+`data/connaissance-layout.json`: spacings, rows and the slide's cameras, read from `scene.js`):
+- scenarios: white collars behind on a step, blue collars in front, then the robots' line, then the aircraft on the
+  floor in rows, seen from 38° above (what is lower in the drawing stands nearer); a count sign per scenario (4, 8, 12
+  aircraft), the rows that A does not have in orange, and the third row rolls in from the side in `robots`;
+- `onto` and `layers`: the graph hangs in a plane, the slide's camera looks straight at it, node on node (in `layers`
+  only the ontology is laid on the drawing: the screens and stores of the scene are larger than drawn);
+- `layers` -> `roles`: the camera pulls back until the graph lies on the ontology of `roles` (`diveCam`), then the fade.
+Not under reduced motion (the dip is kept).
 
 Narrow windows (a tablet, 4:3): the presets marked `wide` and the stops that carry their own camera step back by
 (16/9) / aspect, at most 1.5, so that the width of the scene stays in the picture (`narrowK` in `src/80-main.js`).
