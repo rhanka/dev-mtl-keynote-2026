@@ -1,11 +1,13 @@
-// Moteur de simulation déterministe fidèle à sim.mjs (graine 20261127).
-// Produit des répondants synthétiques paramétrables (20 à 1 000, part qui n'ouvre pas le lien 8–15 %)
-// et agrège en direct avec les réponses manuelles du téléphone.
+// Moteur de simulation déterministe v2 (graine 20261127).
+// Double variable latente (z_ent entreprise, z_perso = z_ent + avance perso),
+// répartition contexte (entreprise / perso / les deux) et profondeur (~2 min / 6–8 min),
+// agrégation stricte (< 5 masqué, perso jamais mélangé aux colonnes secteur entreprise)
+// et graphe deux couches (secteurs entreprise + Pratique perso).
 
 import questionnaires from '../data/questionnaires.json';
 
 export const Q = questionnaires;
-
+export const QUESTIONNAIRE_ID = 'v2';
 export const TYPES = ['manuf', 'services', 'pme', 'startup', 'autre'];
 export const LOW_N_THRESHOLD = 120;
 export const MIN_CELL = 5;
@@ -15,28 +17,57 @@ export const ASSUMPTIONS = {
   seed: 20261127,
   defaultOpeners: 350,
   defaultNoOpenPct: 10,
+  defaultDeepPct: 38,
   minCell: MIN_CELL,
   typeMix: { manuf: 0.14, services: 0.30, pme: 0.24, startup: 0.20, autre: 0.12 },
-  mu: { manuf: -0.6, services: -0.25, pme: 0.1, startup: 0.8, autre: 0 },
+  scopeMix: { enterprise: 0.52, personal: 0.26, both: 0.22 },
+  perQuestionToggleRate: 0.08,
+  openFeedbackRate: 0.22,
+  mu: { manuf: -0.55, services: -0.2, pme: 0.12, startup: 0.8, autre: 0.15 },
   sd: 0.9,
+  personalBoostMean: 0.75,
+  personalBoostSd: 0.55,
   enrollment: {
     windowMinutes: 30,
     returnWithin30m: 0.45,
     returnHazardScale: 0.5,
     finishPushRate: 0.97,
-    partialPushRate: 0.42,
-    partialSkipRate: 0.12,
+    partialPushRate: 0.65,
+    partialSkipRate: 0.1,
   },
-  dropHazard: { single: 0.020, scale: 0.024, multi: 0.042, fatiguePerQuestion: 0.24 },
+  dropHazard: { single: 0.016, scale: 0.02, multi: 0.032, fatiguePerQuestion: 0.12 },
   nameRate: { manuf: 0.12, services: 0.10, pme: 0.28, startup: 0.38, autre: 0.08 },
 };
 
-export function getFormat(formatId) {
-  return Q.formats.find((f) => f.id === formatId) || Q.formats[2];
+export function getQuestionnaire() {
+  return Q.questionnaire;
 }
 
-export function getScoredQuestions(formatId) {
-  return getFormat(formatId).questions.filter((q) => q.type !== 'text');
+export function getThemes() {
+  return Q.themes || [];
+}
+
+export function getScoredQuestions() {
+  return Q.questionnaire.questions.filter((q) => q.type !== 'text');
+}
+
+export function getCoreQuestions() {
+  return getScoredQuestions().filter((q) => q.tier === 'core');
+}
+
+export function getOpenQuestion() {
+  return Q.questionnaire.questions.find((q) => q.id === 'open_feedback') || null;
+}
+
+export function getDeepQuestionsForThemes(selectedThemes, defaultScope, respondentType) {
+  const themeSet = new Set(selectedThemes || []);
+  const skipOrg = defaultScope === 'personal' || respondentType === 'autre';
+  return getScoredQuestions().filter((q) => {
+    if (q.tier !== 'deep') return false;
+    if (!q.deepTheme || !themeSet.has(q.deepTheme)) return false;
+    if (skipOrg && q.skipIfPersonalOnly) return false;
+    return true;
+  });
 }
 
 function rng(seed) {
@@ -93,112 +124,206 @@ export function shuffleOptionsForRespondent(question, seedStr) {
   return [...movable, ...fixed];
 }
 
-function createPerson(R, i) {
-  const type = R.pick(ASSUMPTIONS.typeMix);
-  const z = ASSUMPTIONS.mu[type] + ASSUMPTIONS.sd * R.norm();
-
+function drawContextualLayer(R, type, z, isPersonal) {
+  const pBoost = isPersonal ? 0.35 : 0;
   const codeL = {
-    claude: -0.3 + 0.9 * z,
-    codex: -0.8 + 0.8 * z,
-    muse: -2.6 + 0.5 * z,
-    agy: -2.0 + 0.6 * z,
-    opencode: -2.2 + 0.9 * z + adj(type, { startup: 0.4 }),
-    kimi: -3.0 + 0.7 * z,
-    glm: -3.3 + 0.7 * z,
-    vibe: -2.6 + 0.4 * z,
-    ide: 0.25 + 0.2 * z + adj(type, { services: 0.5, manuf: 0.4 }),
+    claude: -0.25 + 0.9 * z + pBoost,
+    codex: -0.75 + 0.8 * z + pBoost * 0.6,
+    muse: -2.4 + 0.5 * z + pBoost * 0.4,
+    agy: -1.8 + 0.65 * z + pBoost * 0.5,
+    opencode: -2.0 + 0.85 * z + adj(type, { startup: 0.35 }) + pBoost * 0.6,
+    kimi: -2.9 + 0.7 * z,
+    glm: -3.2 + 0.7 * z,
+    vibe: -2.5 + 0.45 * z,
+    ide: 0.35 + 0.2 * z + adj(type, { services: 0.45, manuf: 0.35 }),
   };
-  let code = Object.keys(codeL).filter((k) => R.bern(codeL[k]));
-  if (!code.length) code = ['aucun'];
+  let code_tools = Object.keys(codeL).filter((k) => R.bern(codeL[k]));
+  if (!code_tools.length) code_tools = ['aucun'];
+
+  const memory = R.soft({
+    none: 0.5 - 0.8 * z,
+    files: 0.6 + 0.55 * z + adj(type, { startup: 0.2 }),
+    vector: -0.5 + 0.5 * z + adj(type, { services: 0.3 }),
+    graph: -1.6 + 0.75 * z + pBoost * 0.5,
+    nsp: -1.1 - 0.5 * z,
+  });
+
+  const autonomy = R.ord(z + 0.55 * R.norm(), [-0.35, 0.45, 1.35], ['c0', 'c1', 'c2', 'c3']);
+
+  const hidden_decision =
+    autonomy === 'c0' && R.r() < 0.6
+      ? 'hd_na'
+      : R.soft({
+          hd_often: -0.6 + 0.75 * z + adj(type, { startup: 0.25 }),
+          hd_sometimes: 0.5 + 0.35 * z,
+          hd_rarely: 0.25 - 0.35 * z,
+          hd_na: -0.6 - 0.85 * z,
+        });
+
+  const role_shift = R.soft({
+    rs_code: 0.35 + 0.1 * z + adj(type, { pme: 0.2 }),
+    rs_review: 0.45 + 0.25 * z + adj(type, { services: 0.2 }),
+    rs_spec: -0.1 + 0.65 * z + adj(type, { startup: 0.2 }),
+    rs_decide: -0.4 + 0.8 * z + adj(type, { startup: 0.25 }),
+    rs_same: 0.1 - 0.85 * z + adj(type, { manuf: 0.25 }),
+  });
+
+  const sdlc = R.ord(z + 0.6 * R.norm(), [-0.95, -0.1, 0.8, 1.7], ['m1', 'm2', 'm3', 'm4', 'm5']);
 
   const genL = {
     chatgpt: 0.6 + 0.2 * z,
-    copilot: -0.2 - 0.2 * z + adj(type, { services: 0.9, manuf: 1.0, startup: -0.8 }),
-    gemini: -0.5 + 0.15 * z + adj(type, { pme: 0.3 }),
-    claude: -0.4 + 0.7 * z + adj(type, { startup: 0.4 }),
-    lechat: -2.0 + 0.1 * z,
+    copilot: isPersonal ? -0.9 : -0.15 - 0.2 * z + adj(type, { services: 0.85, manuf: 0.9, startup: -0.8 }),
+    gemini: -0.45 + 0.2 * z,
+    claude: -0.2 + 0.75 * z + pBoost,
+    lechat: -1.9 + 0.15 * z,
+    open_local: -1.4 + 0.65 * z + pBoost * 0.8,
   };
-  let gen = Object.keys(genL).filter((k) => R.bern(genL[k]));
-  if (!gen.length) gen = ['aucune'];
+  let gen_ai = Object.keys(genL).filter((k) => R.bern(genL[k]));
+  if (!gen_ai.length) gen_ai = ['aucune'];
 
-  const review_bottleneck =
-    code[0] === 'aucun' && R.r() < 0.7
-      ? 'r_na'
-      : R.soft({
-          r_manual: 0.55 - 0.45 * z + adj(type, { manuf: 0.35, services: 0.2 }),
-          r_queue: 0.35 + 0.2 * z + adj(type, { services: 0.35, pme: 0.2 }),
-          r_tests: -0.15 + 0.65 * z + adj(type, { startup: 0.25 }),
-          r_ai: -0.95 + 0.85 * z + adj(type, { startup: 0.35 }),
-          r_na: -1.1 - 0.9 * z,
-        });
-
-  const frame = R.pick(
-    {
-      manuf: { fourni: 0.45, tolere: 0.15, nondecl: 0.22, interdit: 0.18 },
-      services: { fourni: 0.55, tolere: 0.15, nondecl: 0.18, interdit: 0.12 },
-      pme: { fourni: 0.45, tolere: 0.35, nondecl: 0.15, interdit: 0.05 },
-      startup: { fourni: 0.60, tolere: 0.33, nondecl: 0.05, interdit: 0.02 },
-      autre: { fourni: 0.25, tolere: 0.55, nondecl: 0.10, interdit: 0.10 },
-    }[type]
-  );
-
-  const memory = R.soft({
-    none: 0.55 - 0.8 * z,
-    files: 0.55 + 0.55 * z + adj(type, { startup: 0.2 }),
-    vector: -0.55 + 0.5 * z + adj(type, { services: 0.35 }),
-    graph: -1.75 + 0.75 * z + adj(type, { services: 0.15, startup: 0.15 }),
-    nsp: -1.05 - 0.5 * z,
-  });
-  const context_practice =
-    code[0] === 'aucun' && memory === 'nsp'
-      ? 'ctx_none'
-      : { none: 'ctx_prompt', files: 'ctx_rules', vector: 'ctx_docs', graph: 'ctx_graph', nsp: 'ctx_none' }[memory];
-
-  const spec_practice = R.soft({
-    sp_chat: 0.6 - 0.35 * z,
-    sp_plan: 0.25 + 0.55 * z + adj(type, { startup: 0.2 }),
-    sp_spec: -0.65 + 0.75 * z + adj(type, { services: 0.35, startup: 0.15 }),
-    sp_none: -0.35 - 0.95 * z + adj(type, { manuf: 0.25 }),
-  });
-
-  const quotas = R.soft({
-    q_week: -0.75 + 0.95 * z + adj(type, { startup: 0.35 }),
-    q_month: 0.05 + 0.45 * z,
-    q_never: 0.45 - 0.55 * z,
-    q_nsp: -0.65 - 0.65 * z + adj(type, { manuf: 0.3, services: 0.25 }),
-  });
-
-  const autonomy = R.ord(z + 0.6 * R.norm(), [-0.4, 0.5, 1.2, 1.8], ['a0', 'a1', 'a2', 'a3', 'a4']);
-  const cAut = { a0: 'c0', a1: 'c1', a2: 'c2', a3: 'c3', a4: 'c3' }[autonomy];
-
-  const sdlc = R.ord(z + 0.6 * R.norm(), [-1.0, -0.1, 0.8, 1.7], ['m1', 'm2', 'm3', 'm4', 'm5']);
   const governance = R.ord(
-    0.55 * z + adj(type, { services: 0.45, manuf: 0.3, startup: -0.15, pme: -0.2 }) + 0.75 * R.norm(),
+    0.55 * z + (isPersonal ? -0.35 : adj(type, { services: 0.45, manuf: 0.3, startup: -0.15 })) + 0.75 * R.norm(),
     [-0.6, 0.25, 1.05, 1.85],
     ['g1', 'g2', 'g3', 'g4', 'g5']
   );
-  const business = R.ord(
-    0.6 * z + adj(type, { services: 0.2, startup: 0.3, manuf: 0.1 }) + 0.8 * R.norm(),
-    [-0.8, 0.1, 0.9, 1.7],
-    ['b1', 'b2', 'b3', 'b4', 'b5']
-  );
 
-  const org_intent = R.soft({
-    i_growth: 0.75 + 0.35 * z + adj(type, { startup: 0.45, pme: 0.25 }),
-    i_quality: 0.2 + 0.15 * z + adj(type, { manuf: 0.45, services: 0.25 }),
-    i_cost: -0.55 - 0.1 * z + adj(type, { services: 0.45, manuf: 0.2 }),
-    i_explore: 0.1 - 0.55 * z + adj(type, { pme: 0.15, autre: 0.3 }),
-    i_nsp: -1.1 - 0.3 * z,
+  const revL = {
+    r_manual: 0.25 - 0.45 * z,
+    r_queue: -0.1 + 0.2 * z + adj(type, { services: 0.3 }),
+    r_tests: -0.1 + 0.65 * z,
+    r_ai: -0.75 + 0.85 * z + pBoost * 0.4,
+  };
+  let review_bottleneck = Object.keys(revL).filter((k) => R.bern(revL[k]));
+  if (!review_bottleneck.length) review_bottleneck = ['r_na'];
+
+  const scL = {
+    sc_tests: 0.1 + 0.65 * z,
+    sc_deps: -0.3 + 0.5 * z + adj(type, { services: 0.35, manuf: 0.25 }),
+    sc_mcp: -1.3 + 0.85 * z,
+    sc_evals: -1.6 + 0.85 * z,
+  };
+  let supply_chain_gate = Object.keys(scL).filter((k) => R.bern(scL[k]));
+  if (!supply_chain_gate.length) supply_chain_gate = ['sc_none'];
+
+  const ctxL = {
+    ctx_prompt: 0.6 - 0.4 * z,
+    ctx_rules: 0.15 + 0.75 * z,
+    ctx_specs: -0.45 + 0.75 * z,
+    ctx_docs: -0.65 + 0.55 * z,
+    ctx_graph: -1.55 + 0.8 * z,
+  };
+  let context_practice = Object.keys(ctxL).filter((k) => R.bern(ctxL[k]));
+  if (!context_practice.length) context_practice = ['ctx_none'];
+
+  const doc_maintenance = R.soft({
+    dm_oral: 0.25 - 0.6 * z,
+    dm_human: 0.65 - 0.15 * z,
+    dm_co: -0.1 + 0.75 * z,
+    dm_wiki: -1.35 + 0.9 * z + pBoost * 0.3,
+  });
+
+  const human_agent_collab = R.soft({
+    hc_informal: 0.65 - 0.35 * z,
+    hc_declare: 0.2 + 0.4 * z,
+    hc_shared: -0.8 + 0.85 * z,
+    hc_solo: isPersonal ? 0.9 : -0.6 - 0.3 * z,
+  });
+
+  const spec_practice = R.soft({
+    sp_chat: 0.55 - 0.35 * z,
+    sp_plan: 0.3 + 0.55 * z,
+    sp_spec: -0.55 + 0.75 * z,
+    sp_none: -0.4 - 0.9 * z,
   });
 
   const decision_trace = R.soft({
-    dt_flow: 0.55 - 0.45 * z,
-    dt_pr: 0.35 + 0.1 * z + adj(type, { pme: 0.15 }),
-    dt_spec: -0.25 + 0.55 * z + adj(type, { services: 0.35, manuf: 0.2 }),
-    dt_dossier: -1.35 + 0.8 * z + adj(type, { startup: 0.2, services: 0.15 }),
+    dt_flow: 0.5 - 0.45 * z,
+    dt_pr: 0.35 + 0.1 * z,
+    dt_spec: -0.25 + 0.55 * z,
+    dt_dossier: -1.3 + 0.85 * z,
+  });
+
+  const reversibility_routing = R.soft({
+    rv_same: 0.5 - 0.45 * z,
+    rv_config: -0.1 + 0.55 * z,
+    rv_gate: -0.75 + 0.85 * z,
+    rv_na: -0.5 - 0.7 * z,
+  });
+
+  const agent_rec_follow = R.soft({
+    ar_accept: -0.2 - 0.3 * z,
+    ar_check: 0.75 + 0.4 * z,
+    ar_reframe: -0.1 + 0.6 * z,
+    ar_na: -0.6 - 0.7 * z,
+  });
+
+  const cfL = {
+    cf_concise: 0.35 + 0.45 * z,
+    cf_diagrams: -0.1 + 0.55 * z,
+    cf_html: -0.9 + 0.75 * z,
+    cf_focus: -0.85 + 0.7 * z,
+  };
+  let comprehension_formats = Object.keys(cfL).filter((k) => R.bern(cfL[k]));
+  if (!comprehension_formats.length) comprehension_formats = ['cf_raw'];
+
+  const quotas = R.soft({
+    q_week: -0.7 + 0.95 * z + pBoost * 0.4,
+    q_month: 0.1 + 0.45 * z,
+    q_never: 0.45 - 0.55 * z,
+    q_nsp: -0.7 - 0.65 * z,
   });
 
   const dormant = R.ord(z + 0.7 * R.norm(), [-0.3, 0.9, 1.7], ['d0', 'd1', 'd2', 'd3']);
+
+  const compute_cost = R.soft({
+    cc_flat: 0.75 - 0.35 * z + (isPersonal ? 0.6 : 0),
+    cc_alert: 0.15 + 0.35 * z,
+    cc_routing: -0.55 + 0.75 * z,
+    cc_finops: -1.4 + 0.8 * z,
+    cc_nsp: -0.45 - 0.5 * z,
+  });
+
+  const network_limits = R.soft({
+    nl_rate: 0.35 + 0.55 * z,
+    nl_net: isPersonal ? -1.4 : 0.15 + adj(type, { services: 0.75, manuf: 0.6 }),
+    nl_host: -0.35 + 0.6 * z,
+    nl_none: 0.1 - 0.6 * z,
+  });
+
+  const cicd_pressure = R.soft({
+    ci_low: 0.45 - 0.4 * z,
+    ci_volume: 0.3 + 0.45 * z,
+    ci_limits: -0.35 + 0.65 * z,
+    ci_rearch: -1.1 + 0.75 * z,
+    ci_na: isPersonal ? 0.5 : -0.9 - 0.5 * z,
+  });
+
+  const pipeline_time = R.soft({
+    pt_u5: 0.15 + 0.3 * z + (isPersonal ? 0.8 : 0),
+    pt_15: 0.55 + 0.1 * z,
+    pt_45: 0.1 + adj(type, { services: 0.45, manuf: 0.4 }),
+    pt_o45: -0.85 + adj(type, { services: 0.5, manuf: 0.6 }),
+    pt_na: isPersonal ? 0.25 : -0.9,
+  });
+
+  const career_time_split = R.soft({
+    ts_code: 0.4 - 0.65 * z,
+    ts_review: 0.35 + 0.35 * z,
+    ts_spec: -0.15 + 0.55 * z,
+    ts_orchestrate: -0.55 + 0.9 * z + pBoost * 0.4,
+    ts_other: -0.75 - 0.1 * z,
+  });
+
+  const skillCandidates = [
+    { id: 'sk_arch', score: 0.5 + 0.35 * z + R.norm() * 0.6 },
+    { id: 'sk_context', score: 0.45 + 0.5 * z + R.norm() * 0.6 },
+    { id: 'sk_review', score: 0.2 + 0.25 * z + R.norm() * 0.6 },
+    { id: 'sk_product', score: 0.1 + 0.4 * z + R.norm() * 0.6 },
+    { id: 'sk_orchestrate', score: 0.25 + 0.65 * z + pBoost * 0.4 + R.norm() * 0.6 },
+    { id: 'sk_core', score: 0.05 - 0.35 * z + R.norm() * 0.6 },
+  ];
+  skillCandidates.sort((a, b) => b.score - a.score);
+  const career_skills_priority = skillCandidates.slice(0, R.r() < 0.82 ? 2 : 1).map((x) => x.id);
 
   const blocker = R.pick(
     {
@@ -210,49 +335,204 @@ function createPerson(R, i) {
     }[type]
   );
 
-  const hidden_decision =
-    cAut === 'c0' && R.r() < 0.65
-      ? 'hd_na'
-      : R.soft({
-          hd_often: -0.65 + 0.75 * z + adj(type, { startup: 0.25 }),
-          hd_sometimes: 0.45 + 0.4 * z,
-          hd_rarely: 0.25 - 0.35 * z,
-          hd_na: -0.55 - 0.9 * z,
-        });
+  return {
+    code_tools,
+    memory,
+    hidden_decision,
+    autonomy,
+    role_shift,
+    sdlc,
+    gen_ai,
+    governance,
+    review_bottleneck,
+    supply_chain_gate,
+    context_practice,
+    doc_maintenance,
+    human_agent_collab,
+    spec_practice,
+    decision_trace,
+    reversibility_routing,
+    agent_rec_follow,
+    comprehension_formats,
+    quotas,
+    dormant,
+    compute_cost,
+    network_limits,
+    cicd_pressure,
+    pipeline_time,
+    career_time_split,
+    career_skills_priority,
+    blocker,
+  };
+}
 
-  const role_shift = R.soft({
-    rs_code: 0.35 + 0.1 * z + adj(type, { pme: 0.2 }),
-    rs_review: 0.45 + 0.25 * z + adj(type, { services: 0.2 }),
-    rs_spec: -0.15 + 0.65 * z + adj(type, { services: 0.15, startup: 0.2 }),
-    rs_decide: -0.45 + 0.8 * z + adj(type, { startup: 0.25, manuf: 0.1 }),
-    rs_same: 0.15 - 0.85 * z + adj(type, { manuf: 0.25 }),
+function createPerson(R, i, deepPct) {
+  const type = R.pick(ASSUMPTIONS.typeMix);
+  const defaultScope = type === 'autre' && R.r() < 0.55 ? 'personal' : R.pick(ASSUMPTIONS.scopeMix);
+  const zEnt = ASSUMPTIONS.mu[type] + ASSUMPTIONS.sd * R.norm();
+  const zPerso = zEnt + Math.max(0, ASSUMPTIONS.personalBoostMean + ASSUMPTIONS.personalBoostSd * R.norm());
+  const zEff = defaultScope === 'personal' ? zPerso : defaultScope === 'both' ? (zEnt + zPerso) / 2 : zEnt;
+
+  const entLayer = drawContextualLayer(R, type, zEnt, false);
+  const perLayer = drawContextualLayer(R, type, zPerso, true);
+
+  // Global (non-contextual) questions
+  const ai_impact_year =
+    R.r() < 0.04
+      ? 'imp_nsp'
+      : R.ord(zEff + 0.7 * R.norm(), [-1.55, -0.75, 0.05, 1.15], [
+          'imp_vneg',
+          'imp_neg',
+          'imp_neutral',
+          'imp_pos',
+          'imp_vpos',
+        ]);
+
+  const career_role_change = R.soft({
+    rc_none: 0.3 - 0.7 * zEff,
+    rc_tasks: 0.75 + 0.15 * zEff,
+    rc_scope: 0.25 + 0.65 * zEff + adj(type, { startup: 0.35 }),
+    rc_title: -0.85 + 0.6 * zEff + adj(type, { services: 0.2 }),
+    rc_solo: -1.1 + 0.55 * zEff + adj(type, { autre: 1.4 }),
+    rc_na: -1.6 - 0.3 * zEff,
   });
+
+  const business = R.ord(
+    0.6 * zEnt + adj(type, { services: 0.2, startup: 0.3, manuf: 0.1 }) + 0.8 * R.norm(),
+    [-0.8, 0.1, 0.9, 1.7],
+    ['b1', 'b2', 'b3', 'b4', 'b5']
+  );
+
+  const career_title_evolution = R.soft({
+    te_none: 0.55 - 0.55 * zEnt + adj(type, { manuf: 0.3 }),
+    te_broad: 0.6 + 0.25 * zEnt + adj(type, { pme: 0.25 }),
+    te_tech: -0.15 + 0.55 * zEnt + adj(type, { services: 0.3, startup: 0.35 }),
+    te_biz: -0.75 + 0.7 * zEnt + adj(type, { startup: 0.45 }),
+    te_na: -1.3 - 0.3 * zEnt,
+  });
+
+  const career_decision_scope = R.soft({
+    ds_same: 0.45 - 0.55 * zEff,
+    ds_rev: 0.45 + 0.45 * zEff,
+    ds_prod: 0.05 + 0.7 * zEff + adj(type, { startup: 0.35 }),
+    ds_less: -0.85 - 0.2 * zEff,
+    ds_na: -1.4,
+  });
+
+  const career_junior_hiring = R.soft({
+    jh_less: 0.4 + 0.2 * zEnt + adj(type, { startup: 0.25, services: 0.2 }),
+    jh_changed: 0.65 + 0.4 * zEnt,
+    jh_more: -0.9 + 0.2 * zEnt,
+    jh_same: -0.15 - 0.45 * zEnt,
+    jh_na: -0.6 - 0.2 * zEnt,
+  });
+
+  const career_employer_training = R.soft({
+    tr_none: 0.35 - 0.45 * zEnt + adj(type, { pme: 0.25 }),
+    tr_tools: 0.65 + 0.1 * zEnt,
+    tr_sessions: 0.15 + 0.45 * zEnt + adj(type, { services: 0.3 }),
+    tr_structured: -1.1 + 0.75 * zEnt + adj(type, { services: 0.25, startup: 0.2 }),
+    tr_na: -1.3,
+  });
+
+  const career_outlook =
+    R.r() < 0.05
+      ? 'co_nsp'
+      : R.ord(zEff + 0.85 * R.norm(), [-1.4, -0.55, 0.25, 1.25], [
+          'co_vneg',
+          'co_neg',
+          'co_neutral',
+          'co_pos',
+          'co_vpos',
+        ]);
+
+  const cognitive_load =
+    R.r() < 0.04
+      ? 'cl_nsp'
+      : R.ord(-0.15 + 0.25 * zEff + 0.9 * R.norm(), [-1.25, -0.35, 0.45, 1.35], [
+          'cl_m2',
+          'cl_m1',
+          'cl_0',
+          'cl_p1',
+          'cl_p2',
+        ]);
+
+  const scout_posture = R.soft({
+    sc_org: -0.45 + 0.75 * zEnt + adj(type, { startup: 0.35 }),
+    sc_tech: 0.55 + 0.35 * zEnt,
+    sc_inert: 0.3 - 0.15 * zEnt + adj(type, { services: 0.35, manuf: 0.35 }),
+    sc_no: 0.0 - 0.65 * zEnt,
+    sc_na: -1.2,
+  });
+
+  const depthMode = R.r() < deepPct / 100 ? 'deep' : 'fast';
+  const allThemeIds = getThemes().map((t) => t.id);
+  let selectedThemes = [];
+  if (depthMode === 'deep') {
+    if (R.r() < 0.42) {
+      selectedThemes = allThemeIds.slice();
+    } else {
+      const k = 1 + Math.floor(R.r() * 3);
+      const pool = allThemeIds.slice();
+      for (let j = pool.length - 1; j > 0; j--) {
+        const swap = Math.floor(R.r() * (j + 1));
+        [pool[j], pool[swap]] = [pool[swap], pool[j]];
+      }
+      selectedThemes = pool.slice(0, k);
+    }
+  }
 
   return {
     i,
     type,
-    z,
+    defaultScope,
+    depthMode,
+    selectedThemes,
     named: R.r() < ASSUMPTIONS.nameRate[type],
-    ans: {
-      A: { type, code_tools: code, gen_ai: gen, review_bottleneck, frame, context_practice, spec_practice, quotas, autonomy },
-      B: { type, sdlc, governance, business, memory, org_intent, decision_trace, dormant, blocker },
-      C: { type, code_tools: code, sdlc, memory, hidden_decision, autonomy: cAut, quotas, role_shift },
+    hasOpenFeedback: R.r() < ASSUMPTIONS.openFeedbackRate,
+    globalAns: {
+      type,
+      ai_impact_year,
+      career_role_change,
+      business,
+      career_title_evolution,
+      career_decision_scope,
+      career_junior_hiring,
+      career_employer_training,
+      career_outlook,
+      cognitive_load,
+      scout_posture,
     },
+    entLayer,
+    perLayer,
   };
 }
 
-// Génère la cohorte déterministe des répondants pour un format, un effectif et un taux de non-ouverture e-mail.
-export function generateCohort(formatId, openers = ASSUMPTIONS.defaultOpeners, noOpenPct = ASSUMPTIONS.defaultNoOpenPct) {
-  const f = getFormat(formatId);
-  const fi = Q.formats.findIndex((x) => x.id === f.id);
+function answerForQuestion(q, p, D) {
+  if (!q.contextual) {
+    return p.globalAns[q.id];
+  }
+  if (p.defaultScope === 'both') {
+    return { enterprise: p.entLayer[q.id], personal: p.perLayer[q.id] };
+  }
+  const toggled = D.r() < ASSUMPTIONS.perQuestionToggleRate;
+  const scope = p.defaultScope === 'personal' ? (toggled ? 'enterprise' : 'personal') : toggled ? 'personal' : 'enterprise';
+  return scope === 'personal' ? { personal: p.perLayer[q.id] } : { enterprise: p.entLayer[q.id] };
+}
+
+export function generateCohort(
+  openers = ASSUMPTIONS.defaultOpeners,
+  noOpenPct = ASSUMPTIONS.defaultNoOpenPct,
+  deepPct = ASSUMPTIONS.defaultDeepPct
+) {
   const R = mk(rng(ASSUMPTIONS.seed));
-  const people = Array.from({ length: openers }, (_, i) => createPerson(R, i));
+  const people = Array.from({ length: openers }, (_, i) => createPerson(R, i, deepPct));
   const enr = ASSUMPTIONS.enrollment;
   const noOpenRate = Math.max(0.08, Math.min(0.15, noOpenPct / 100));
   const E = mk(rng(ASSUMPTIONS.seed + 30));
   const enrolledByPerson = people.map(() => E.r() >= noOpenRate);
-  const D = mk(rng(ASSUMPTIONS.seed + 101 * (fi + 1)));
-  const qs = f.questions.filter((q) => q.type !== 'text');
+  const D = mk(rng(ASSUMPTIONS.seed + 303));
+  const coreQs = getCoreQuestions();
   const h = ASSUMPTIONS.dropHazard;
 
   return people.map((p, pi) => {
@@ -263,32 +543,48 @@ export function generateCohort(formatId, openers = ASSUMPTIONS.defaultOpeners, n
         submitted: false,
         complete: false,
         partial: false,
+        defaultScope: p.defaultScope,
+        depthMode: p.depthMode,
+        selectedThemes: p.selectedThemes,
         type: undefined,
         a: {},
         named: false,
+        hasOpenFeedback: false,
         manual: false,
       };
     }
+
+    const deepQs =
+      p.depthMode === 'deep'
+        ? getDeepQuestionsForThemes(p.selectedThemes, p.defaultScope, p.type)
+        : [];
+    const qs = [...coreQs, ...deepQs];
+
     const draft = {};
     let stoppedAt = qs.length;
     for (let k = 0; k < qs.length; k++) {
-      const hz = h[qs[k].type] * (1 + h.fatiguePerQuestion * k);
-      if (D.r() < hz) {
+      // Fatigue réduite pour la sous-cohorte volontaire deep après Q8
+      const baseHz = h[qs[k].type] || 0.016;
+      const fatigueScale = k < coreQs.length ? 1 + h.fatiguePerQuestion * k : 0.45 * (1 + 0.04 * (k - coreQs.length));
+      if (D.r() < baseHz * fatigueScale) {
         stoppedAt = k;
         break;
       }
-      draft[qs[k].id] = p.ans[f.id][qs[k].id];
+      draft[qs[k].id] = answerForQuestion(qs[k], p, D);
     }
+
     let returned = false;
     if (stoppedAt < qs.length && D.r() < enr.returnWithin30m) {
       returned = true;
       for (let k = stoppedAt; k < qs.length; k++) {
-        const hz2 = h[qs[k].type] * enr.returnHazardScale * (1 + h.fatiguePerQuestion * (k - stoppedAt));
+        const hz2 = (h[qs[k].type] || 0.016) * enr.returnHazardScale;
         if (D.r() < hz2) break;
-        draft[qs[k].id] = p.ans[f.id][qs[k].id];
+        draft[qs[k].id] = answerForQuestion(qs[k], p, D);
       }
     }
+
     const nDraft = Object.keys(draft).length;
+    const finishedCore = coreQs.every((q) => draft[q.id] !== undefined);
     let submitted = false;
     let complete = false;
     let partial = false;
@@ -298,16 +594,13 @@ export function generateCohort(formatId, openers = ASSUMPTIONS.defaultOpeners, n
         complete = true;
       }
     } else if (draft.type !== undefined) {
-      if (D.r() < enr.partialPushRate) {
+      const pushRate = finishedCore ? enr.partialPushRate : 0.35;
+      if (D.r() < pushRate) {
         submitted = true;
         partial = true;
-        for (const q of qs.slice(1)) {
-          if (draft[q.id] !== undefined && Object.keys(draft).length > 2 && D.r() < enr.partialSkipRate) {
-            delete draft[q.id];
-          }
-        }
       }
     }
+
     const a = submitted ? draft : {};
     return {
       enrolled: true,
@@ -315,20 +608,62 @@ export function generateCohort(formatId, openers = ASSUMPTIONS.defaultOpeners, n
       submitted,
       complete,
       partial,
+      defaultScope: p.defaultScope,
+      depthMode: p.depthMode,
+      selectedThemes: p.selectedThemes,
       type: a.type,
       a,
       named: submitted && p.named,
+      hasOpenFeedback: submitted && p.hasOpenFeedback,
       manual: false,
     };
   });
 }
 
-const asArr = (v) => (Array.isArray(v) ? v : v === undefined ? [] : [v]);
+const asArr = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+const isCtxObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
-// Agrège les lignes (simulées + saisies manuelles) en statistiques et graphe engram.
-export function analyseRows(formatId, rows) {
-  const f = getFormat(formatId);
-  const qs = f.questions.filter((q) => q.type !== 'text');
+function extractScoped(q, rawVal, defaultScope) {
+  if (rawVal === undefined || rawVal === null) return { enterprise: [], personal: [], any: [] };
+  if (q.contextual) {
+    if (isCtxObj(rawVal)) {
+      const ent = asArr(rawVal.enterprise);
+      const per = asArr(rawVal.personal);
+      return { enterprise: ent, personal: per, any: [...new Set([...ent, ...per])] };
+    }
+    const vals = asArr(rawVal);
+    return defaultScope === 'personal'
+      ? { enterprise: [], personal: vals, any: vals }
+      : { enterprise: vals, personal: [], any: vals };
+  }
+  const vals = isCtxObj(rawVal) ? [] : asArr(rawVal);
+  if (defaultScope === 'personal') return { enterprise: [], personal: vals, any: vals };
+  if (defaultScope === 'both') return { enterprise: vals, personal: vals, any: vals };
+  return { enterprise: vals, personal: [], any: vals };
+}
+
+function maskCell(count, denom) {
+  if (count < MIN_CELL || denom < MIN_CELL) return { n: null, pct: null, masked: true };
+  return { n: count, pct: Math.round((100 * count) / denom), masked: false };
+}
+
+function themeVisual(section, theme) {
+  if (theme === 'code_tools' || theme === 'general_ai') return { shape: 'circle', tone: 'category2', family: 'tools' };
+  if (
+    theme === 'maturity_sdlc' ||
+    theme === 'maturity_governance' ||
+    theme === 'maturity_business' ||
+    theme === 'autonomy'
+  ) {
+    return { shape: 'square', tone: 'category3', family: 'levels' };
+  }
+  if (section === 'carriere') return { shape: 'diamond', tone: 'category6', family: 'career' };
+  return { shape: 'diamond', tone: 'category5', family: 'practices' };
+}
+
+// Agrège les lignes (simulées + saisies manuelles) en statistiques et graphe deux couches.
+export function analyseRows(rows) {
+  const qs = getScoredQuestions();
   const enrolled = rows.filter((r) => r.enrolled);
   const returned = rows.filter((r) => r.returned);
   const started = rows.filter((r) => r.submitted && r.type);
@@ -336,6 +671,18 @@ export function analyseRows(formatId, rows) {
   const partial = started.filter((r) => r.partial);
   const manualCount = started.filter((r) => r.manual).length;
   const lowN = started.length < LOW_N_THRESHOLD;
+
+  const byScope = { enterprise: 0, personal: 0, both: 0 };
+  const byDepth = { fast: 0, deep: 0 };
+  let openRawCount = 0;
+  for (const r of started) {
+    if (r.defaultScope === 'personal') byScope.personal++;
+    else if (r.defaultScope === 'both') byScope.both++;
+    else byScope.enterprise++;
+    if (r.depthMode === 'deep') byDepth.deep++;
+    else byDepth.fast++;
+    if (r.hasOpenFeedback) openRawCount++;
+  }
 
   const funnel = {
     openers: rows.length,
@@ -349,53 +696,172 @@ export function analyseRows(formatId, rows) {
     draftExpired: enrolled.length - started.length,
     manualCount,
     lowN,
+    byScope,
+    byDepth,
+    openFeedbackCount: openRawCount >= MIN_CELL ? openRawCount : null,
   };
 
-  const stats = qs.map((q) => {
-    const ans = started.filter((r) => r.a[q.id] !== undefined);
-    const nByType = Object.fromEntries(TYPES.map((t) => [t, ans.filter((r) => r.type === t).length]));
-    const options = q.options.map((o) => {
-      const sel = ans.filter((r) => asArr(r.a[q.id]).includes(o.id));
+  const rawStats = qs.map((q) => {
+    const nByType = Object.fromEntries(TYPES.map((t) => [t, 0]));
+    const optMap = new Map(
+      q.options.map((o) => [
+        o.id,
+        { n: 0, byType: Object.fromEntries(TYPES.map((t) => [t, 0])), enterprise: 0, personal: 0 },
+      ])
+    );
+    let qn = 0;
+    let nEnterprise = 0;
+    let nPersonal = 0;
+
+    for (const r of started) {
+      const ext = extractScoped(q, r.a[q.id], r.defaultScope || 'enterprise');
+      if (ext.any.length === 0) continue;
+      qn++;
+      if (q.id === 'type') {
+        if (r.type && r.type in nByType) nByType[r.type]++;
+      } else if (ext.enterprise.length > 0 && r.type && r.type in nByType) {
+        nByType[r.type]++;
+      }
+      if (ext.enterprise.length > 0) nEnterprise++;
+      if (ext.personal.length > 0) nPersonal++;
+
+      for (const oid of ext.any) {
+        const entry = optMap.get(oid);
+        if (!entry) continue;
+        entry.n++;
+        if (q.id === 'type' && r.type && r.type in entry.byType) entry.byType[r.type]++;
+      }
+      for (const oid of ext.enterprise) {
+        const entry = optMap.get(oid);
+        if (!entry) continue;
+        entry.enterprise++;
+        if (q.id !== 'type' && r.type && r.type in entry.byType) entry.byType[r.type]++;
+      }
+      for (const oid of ext.personal) {
+        const entry = optMap.get(oid);
+        if (!entry) continue;
+        entry.personal++;
+      }
+    }
+
+    return {
+      q,
+      n: qn,
+      nByType,
+      nEnterprise,
+      nPersonal,
+      options: q.options.map((o) => {
+        const c = optMap.get(o.id);
+        return {
+          id: o.id,
+          short: o.short,
+          fr: o.fr,
+          en: o.en,
+          n: c.n,
+          byType: c.byType,
+          enterprise: c.enterprise,
+          personal: c.personal,
+        };
+      }),
+    };
+  });
+
+  const stats = rawStats.map((rs) => ({
+    id: rs.q.id,
+    tier: rs.q.tier,
+    deepTheme: rs.q.deepTheme,
+    section: rs.q.section,
+    theme: rs.q.theme,
+    type: rs.q.type,
+    scaleKind: rs.q.scaleKind,
+    neutralOptionId: rs.q.neutralOptionId,
+    nonSubstantive: rs.q.nonSubstantive,
+    contextual: Boolean(rs.q.contextual),
+    label: rs.q.label,
+    moment: rs.q.moment,
+    n: rs.n,
+    nByType: lowN ? null : Object.fromEntries(TYPES.map((t) => [t, rs.nByType[t] < MIN_TYPE_SIZE ? null : rs.nByType[t]])),
+    nByScope: { enterprise: rs.nEnterprise, personal: rs.nPersonal },
+    options: rs.options.map((o) => {
+      const room = maskCell(o.n, rs.n);
+      const byType = lowN
+        ? null
+        : Object.fromEntries(
+            TYPES.map((t) => {
+              const denom = rs.nByType[t];
+              if (denom < MIN_TYPE_SIZE) return [t, { n: null, pct: null, masked: true }];
+              return [t, maskCell(o.byType[t], denom)];
+            })
+          );
       return {
         id: o.id,
         short: o.short,
         fr: o.fr,
         en: o.en,
-        n: sel.length,
-        byType: Object.fromEntries(TYPES.map((t) => [t, sel.filter((r) => r.type === t).length])),
+        n: room.n,
+        pct: room.pct,
+        masked: room.masked,
+        byType,
+        byScope: {
+          enterprise: maskCell(o.enterprise, rs.nEnterprise),
+          personal: maskCell(o.personal, rs.nPersonal),
+        },
       };
-    });
-    return { id: q.id, theme: q.theme, type: q.type, label: q.label, moment: q.moment, n: ans.length, nByType, options };
-  });
+    }),
+  }));
 
-  // Graphe engram (types d'organisation -> réponses pondérées + co-réponses)
+  // Graphe deux couches (Entreprise secteurs + Pratique perso -> réponses)
   const nodes = [];
   const edges = [];
 
   if (started.length > 0) {
+    const entSubs = started.filter((r) => r.defaultScope !== 'personal').length;
+    const perSubs = started.filter((r) => r.defaultScope !== 'enterprise').length;
+    const hasTwoLayers = entSubs >= MIN_CELL && perSubs >= MIN_CELL;
+
     if (lowN) {
-      nodes.push({
-        id: 'room:all',
-        label: 'Salle entière',
-        kind: 'company_type',
-        group: 'company_type',
-        tone: 'category1',
-        shape: 'hexagon',
-        weight: Math.max(1.8, Math.sqrt(started.length / 20)),
-        rawCount: started.length,
-      });
+      if (hasTwoLayers) {
+        nodes.push({
+          id: 'scope:enterprise',
+          label: 'En entreprise',
+          kind: 'company_type',
+          group: 'company_type',
+          tone: 'category1',
+          shape: 'hexagon',
+          weight: Math.max(1.5, Math.sqrt(entSubs / 18)),
+          rawCount: entSubs,
+        });
+        nodes.push({
+          id: 'scope:personal',
+          label: 'Pratique perso',
+          kind: 'personal_root',
+          group: 'personal_root',
+          tone: 'category8',
+          shape: 'hexagon',
+          weight: Math.max(1.5, Math.sqrt(perSubs / 18)),
+          rawCount: perSubs,
+        });
+      } else if (started.length >= MIN_CELL) {
+        nodes.push({
+          id: 'room:all',
+          label: 'Salle entière',
+          kind: 'company_type',
+          group: 'company_type',
+          tone: 'category1',
+          shape: 'hexagon',
+          weight: Math.max(1.8, Math.sqrt(started.length / 20)),
+          rawCount: started.length,
+        });
+      }
     } else {
-      const typeTones = {
-        manuf: 'category1',
-        services: 'category2',
-        pme: 'category3',
-        startup: 'category4',
-        autre: 'category5',
-      };
-      for (let idx = 0; idx < qs[0].options.length; idx++) {
-        const o = qs[0].options[idx];
-        const so = stats[0].options.find((x) => x.id === o.id);
-        if (!so || so.n < MIN_CELL) continue;
+      const typeTones = { manuf: 'category1', services: 'category2', pme: 'category3', startup: 'category4', autre: 'category5' };
+      const entByType = Object.fromEntries(TYPES.map((t) => [t, 0]));
+      for (const r of started) {
+        if (r.defaultScope !== 'personal' && r.type && r.type in entByType) entByType[r.type]++;
+      }
+      for (const o of qs[0].options) {
+        const cnt = entByType[o.id] || 0;
+        if (cnt < MIN_TYPE_SIZE) continue;
         nodes.push({
           id: `type:${o.id}`,
           label: o.short,
@@ -403,161 +869,182 @@ export function analyseRows(formatId, rows) {
           group: 'company_type',
           tone: typeTones[o.id] || 'category1',
           shape: 'hexagon',
-          weight: Math.max(1.4, Math.sqrt(so.n / 16)),
-          fx: 110 + idx * 175,
-          fy: idx % 2 === 0 ? 185 : 275,
-          rawCount: so.n,
+          weight: Math.max(1.4, Math.sqrt(cnt / 16)),
+          rawCount: cnt,
+        });
+      }
+      if (perSubs >= MIN_CELL) {
+        nodes.push({
+          id: 'scope:personal',
+          label: 'Pratique perso',
+          kind: 'personal_root',
+          group: 'personal_root',
+          tone: 'category8',
+          shape: 'hexagon',
+          weight: Math.max(1.4, Math.sqrt(perSubs / 16)),
+          rawCount: perSubs,
         });
       }
     }
 
-    const themeVisual = (theme) => {
-      if (theme === 'code_tools' || theme === 'general_ai') return { shape: 'circle', tone: 'category2', family: 'tools' };
-      if (theme === 'maturity_sdlc' || theme === 'maturity_governance' || theme === 'maturity_business' || theme === 'autonomy') {
-        return { shape: 'square', tone: 'category6', family: 'levels' };
-      }
-      return { shape: 'diamond', tone: 'category7', family: 'practices' };
-    };
-
-    // Sélection des nœuds réponses ayant au moins MIN_CELL réponses (limité aux plus représentatifs pour la lisibilité)
     const answerNodes = [];
-    for (const q of qs.slice(1)) {
-      const st = stats.find((s) => s.id === q.id);
-      if (!st || st.n === 0) continue;
-      const vis = themeVisual(q.theme);
-      // Garde les 3 réponses principales de chaque question (≥ 5 réponses) pour un graphe clair et lisible
-      const topOpts = st.options
+    for (let qi = 1; qi < rawStats.length; qi++) {
+      const rs = rawStats[qi];
+      if (rs.n < MIN_CELL) continue;
+      const vis = themeVisual(rs.q.section, rs.q.theme);
+      const topOpts = rs.options
         .filter((so) => so.n >= MIN_CELL)
         .sort((a, b) => b.n - a.n)
         .slice(0, 3);
+
       for (const so of topOpts) {
-        const nodeId = `${q.id}:${so.id}`;
-        const share = so.n / Math.max(1, st.n);
+        const nodeId = `${rs.q.id}:${so.id}`;
+        const share = so.n / Math.max(1, rs.n);
         answerNodes.push({
           id: nodeId,
           label: so.short,
-          kind: q.theme,
+          kind: rs.q.theme,
           group: vis.family,
           tone: vis.tone,
           shape: vis.shape,
           weight: Math.max(0.7, Math.sqrt(share * 4.5)),
           rawCount: so.n,
           pct: Math.round(share * 100),
+          tier: rs.q.tier,
+          deepTheme: rs.q.deepTheme,
+          questionId: rs.q.id,
         });
+
         if (lowN) {
-          edges.push({
-            source: 'room:all',
-            target: nodeId,
-            relation: `${so.n} (${Math.round(share * 100)} %)`,
-            weight: so.n,
-            width: Math.max(1.2, Math.min(4.5, 1 + share * 4)),
-            kind: 'answers',
-          });
+          if (hasTwoLayers) {
+            if (so.enterprise >= MIN_CELL && rs.nEnterprise >= MIN_CELL) {
+              const sEnt = so.enterprise / rs.nEnterprise;
+              edges.push({
+                source: 'scope:enterprise',
+                target: nodeId,
+                relation: `${so.enterprise} (${Math.round(sEnt * 100)} %)`,
+                weight: so.enterprise,
+                width: Math.max(1.4, Math.min(4.5, 1 + sEnt * 4)),
+                kind: 'answers',
+                scope: 'enterprise',
+              });
+            }
+            if (so.personal >= MIN_CELL && rs.nPersonal >= MIN_CELL) {
+              const sPer = so.personal / rs.nPersonal;
+              edges.push({
+                source: 'scope:personal',
+                target: nodeId,
+                relation: `${so.personal} (${Math.round(sPer * 100)} %)`,
+                weight: so.personal,
+                width: Math.max(1.4, Math.min(4.5, 1 + sPer * 4)),
+                kind: 'answers',
+                scope: 'personal',
+                dash: 'long-dash',
+              });
+            }
+          } else if (started.length >= MIN_CELL) {
+            edges.push({
+              source: 'room:all',
+              target: nodeId,
+              relation: `${so.n} (${Math.round(share * 100)} %)`,
+              weight: so.n,
+              width: Math.max(1.4, Math.min(4.5, 1 + share * 4)),
+              kind: 'answers',
+              scope: 'enterprise',
+            });
+          }
         } else {
+          const entBase = rs.nEnterprise > 0 ? so.enterprise / rs.nEnterprise : share;
           for (const t of TYPES) {
             const c = so.byType[t];
-            if (c < MIN_CELL || st.nByType[t] < MIN_TYPE_SIZE) continue;
-            const typeShare = c / st.nByType[t];
-            const lift = typeShare / Math.max(0.001, share);
-            if (lift < 1.15) continue;
+            if (c < MIN_CELL || rs.nByType[t] < MIN_TYPE_SIZE) continue;
+            const typeShare = c / rs.nByType[t];
+            const lift = typeShare / Math.max(0.001, entBase);
+            if (lift < 1.1) continue;
             edges.push({
               source: `type:${t}`,
               target: nodeId,
               relation: `${Math.round(typeShare * 100)} % · ×${lift.toFixed(2)} (${c})`,
               weight: c,
               lift: +lift.toFixed(2),
-              width: Math.max(1.2, Math.min(4.5, 1 + (c / Math.max(15, started.length * 0.14)) * 2.5)),
-              emphasis: lift >= 1.35,
+              width: Math.max(1.4, Math.min(4.8, 1 + (c / Math.max(15, started.length * 0.14)) * 2.5)),
+              emphasis: lift >= 1.3,
               kind: 'answers',
+              scope: 'enterprise',
             });
           }
-        }
-      }
-    }
-
-    const answerIdSet = new Set(answerNodes.map((n) => n.id));
-    nodes.push(...answerNodes);
-
-    // Co-réponses entre réponses (uniquement si effectif suffisant et hors mode lowN)
-    if (!lowN && started.length >= 40) {
-      const sets = started.map((r) =>
-        qs.slice(1).flatMap((q) => (r.a[q.id] === undefined ? [] : asArr(r.a[q.id]).map((v) => `${q.id}:${v}`)))
-      );
-      const cnt = new Map();
-      const pc = new Map();
-      for (const s of sets) {
-        const filtered = s.filter((k) => answerIdSet.has(k));
-        for (const a of filtered) cnt.set(a, (cnt.get(a) || 0) + 1);
-        for (let i = 0; i < filtered.length; i++) {
-          for (let j = i + 1; j < filtered.length; j++) {
-            const a = filtered[i];
-            const b = filtered[j];
-            if (a.split(':')[0] === b.split(':')[0]) continue;
-            const k = a < b ? `${a}|${b}` : `${b}|${a}`;
-            pc.set(k, (pc.get(k) || 0) + 1);
+          if (so.personal >= MIN_CELL && rs.nPersonal >= MIN_CELL) {
+            const perShare = so.personal / rs.nPersonal;
+            const lift = perShare / Math.max(0.001, share);
+            if (perShare >= 0.15 || lift >= 1.1) {
+              edges.push({
+                source: 'scope:personal',
+                target: nodeId,
+                relation: `${Math.round(perShare * 100)} % perso (${so.personal})`,
+                weight: so.personal,
+                lift: +lift.toFixed(2),
+                width: Math.max(1.4, Math.min(4.8, 1 + (so.personal / Math.max(15, started.length * 0.14)) * 2.5)),
+                emphasis: lift >= 1.25,
+                kind: 'answers',
+                scope: 'personal',
+                dash: 'long-dash',
+              });
+            }
           }
         }
       }
-      const coThreshold = Math.max(MIN_CELL, Math.round(started.length * 0.05));
-      const co = [];
-      for (const [k, c] of pc) {
-        if (c < coThreshold) continue;
-        const [a, b] = k.split('|');
-        const lift = (c / started.length) / (((cnt.get(a) || 1) / started.length) * ((cnt.get(b) || 1) / started.length));
-        if (lift >= 1.25) {
-          co.push({
-            source: a,
-            target: b,
-            relation: `co-réponse ×${lift.toFixed(2)} (${c})`,
-            weight: c,
-            lift: +lift.toFixed(2),
-            dash: 'dashed',
-            weak: true,
-            width: 1.5,
-            kind: 'co_answered',
-          });
-        }
-      }
-      co.sort((x, y) => y.lift * Math.log(y.weight) - x.lift * Math.log(x.weight));
-      edges.push(...co.slice(0, 10));
     }
 
-    // Ne garde que les nœuds réponses qui ont au moins un lien (évite les nœuds isolés)
+    nodes.push(...answerNodes);
     if (edges.length > 0) {
       const connected = new Set();
       for (const e of edges) {
         connected.add(e.source);
         connected.add(e.target);
       }
-      const kept = nodes.filter((n) => n.kind === 'company_type' || connected.has(n.id));
-      return { id: f.id, funnel, stats, graph: { nodes: kept, edges } };
+      const kept = nodes.filter(
+        (n) => n.kind === 'company_type' || n.kind === 'personal_root' || connected.has(n.id)
+      );
+      return { id: QUESTIONNAIRE_ID, funnel, stats, graph: { nodes: kept, edges } };
     }
   }
 
-  return { id: f.id, funnel, stats, graph: { nodes, edges } };
+  return { id: QUESTIONNAIRE_ID, funnel, stats, graph: { nodes, edges } };
 }
 
-// Helper de réinjection sécurisée des pourcentages depuis les agrégats courants (jamais un chiffre inventé).
-// Compatible avec les agrégats simulés (nombres bruts) et live API (cellules { n, pct, masked } ou null).
-function pctOf(analysis, qid, optionIds, typeId = null) {
+function pctOf(analysis, qid, optionIds, { typeId = null, scope = null } = {}) {
   const st = analysis.stats.find((s) => s.id === qid);
   if (!st || !st.n) return null;
   const ids = Array.isArray(optionIds) ? optionIds : [optionIds];
+
+  if (scope) {
+    const denom = st.nByScope?.[scope] ?? 0;
+    if (denom < MIN_CELL) return null;
+    let sum = 0;
+    for (const oid of ids) {
+      const o = st.options.find((x) => x.id === oid);
+      const cell = o?.byScope?.[scope];
+      if (!cell || cell.masked || typeof cell.n !== 'number') return null;
+      sum += cell.n;
+    }
+    if (sum < MIN_CELL) return null;
+    return Math.min(100, Math.round((100 * sum) / denom));
+  }
+
   if (typeId) {
     const denom = st.nByType ? st.nByType[typeId] : null;
     if (analysis.funnel.lowN || typeof denom !== 'number' || denom < MIN_TYPE_SIZE) return null;
     let sum = 0;
     for (const oid of ids) {
       const o = st.options.find((x) => x.id === oid);
-      if (!o || !o.byType) return null;
-      const cell = o.byType[typeId];
-      const val = typeof cell === 'number' ? cell : cell && !cell.masked ? cell.n : null;
-      if (typeof val !== 'number') return null;
-      sum += val;
+      const cell = o?.byType?.[typeId];
+      if (!cell || cell.masked || typeof cell.n !== 'number') return null;
+      sum += cell.n;
     }
     if (sum < MIN_CELL) return null;
-    return Math.round((100 * sum) / denom);
+    return Math.min(100, Math.round((100 * sum) / denom));
   }
+
   let sum = 0;
   for (const oid of ids) {
     const o = st.options.find((x) => x.id === oid);
@@ -565,272 +1052,154 @@ function pctOf(analysis, qid, optionIds, typeId = null) {
     sum += o.n;
   }
   if (sum < MIN_CELL) return null;
-  return Math.round((100 * sum) / st.n);
+  return Math.min(100, Math.round((100 * sum) / st.n));
 }
 
 const fmtPct = (v, lang) => (v === null ? (lang === 'fr' ? '< 5 rép.' : '< 5 resp.') : lang === 'fr' ? `${v} %` : `${v}%`);
 
-// Produit une analyse simulée réaliste au même gabarit que le module LLM (titre, 3 à 5 constats
-// avec chiffre réinjecté et secteur, 1 à 2 tensions, 1 phrase cycle de développement, mention IA).
-// Aucun appel réseau ; tous les chiffres sont réinjectés depuis les agrégats courants.
-export function buildAgentDossier(formatId, analysis, lang = 'fr', generatedAt = new Date().toISOString()) {
+// Produit une analyse simulée réaliste v2 (tous les chiffres réinjectés depuis les agrégats courants).
+export function buildAgentDossier(analysis, lang = 'fr', generatedAt = new Date().toISOString()) {
   const fr = lang === 'fr';
   const lowN = analysis.funnel.lowN;
   const notice = fr
     ? 'Analyse générée par IA à partir des agrégats (simulation locale, sans appel réseau)'
     : 'AI-generated analysis from aggregates (local simulation, no network call)';
-  const baseMeta = {
-    source: 'simulation',
-    model: 'gemini-4-hydrogen-high',
-    provider: 'local-simulation',
-    generatedAt,
-    notice,
-  };
 
-  if (formatId === 'A') {
-    const ide = pctOf(analysis, 'code_tools', 'ide');
-    const claude = pctOf(analysis, 'code_tools', 'claude');
-    const claudeSt = pctOf(analysis, 'code_tools', 'claude', 'startup');
-    const claudeMn = pctOf(analysis, 'code_tools', 'claude', 'manuf');
-    const revPressure = pctOf(analysis, 'review_bottleneck', ['r_manual', 'r_queue']);
-    const shadow = pctOf(analysis, 'frame', 'nondecl');
-    const shadowSrv = pctOf(analysis, 'frame', 'nondecl', 'services');
-    const promptOnly = pctOf(analysis, 'context_practice', 'ctx_prompt');
-    const specs = pctOf(analysis, 'spec_practice', 'sp_spec');
-    const quotas = pctOf(analysis, 'quotas', ['q_week', 'q_month']);
-    const qWeekSt = pctOf(analysis, 'quotas', 'q_week', 'startup');
-
-    const findings = [
-      {
-        sector: 'room',
-        text: fr
-          ? `Salle entière : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE et ${fmtPct(claude, 'fr')} utilisent Claude Code.`
-          : `Whole room: ${fmtPct(ide, 'en')} use an IDE agent and ${fmtPct(claude, 'en')} use Claude Code.`,
-      },
-      ...(!lowN && claudeSt !== null && claudeMn !== null
-        ? [
-            {
-              sector: 'startup',
-              text: fr
-                ? `Secteur startup : ${fmtPct(claudeSt, 'fr')} utilisent Claude Code, contre ${fmtPct(claudeMn, 'fr')} en manufacturier.`
-                : `Startup sector: ${fmtPct(claudeSt, 'en')} use Claude Code, versus ${fmtPct(claudeMn, 'en')} in manufacturing.`,
-            },
-          ]
-        : []),
-      {
-        sector: 'room',
-        text: fr
-          ? `Salle entière : ${fmtPct(revPressure, 'fr')} relisent ligne à ligne ou voient la file de revue grandir.`
-          : `Whole room: ${fmtPct(revPressure, 'en')} review line by line or see review queues grow.`,
-      },
-      ...(!lowN && shadowSrv !== null
-        ? [
-            {
-              sector: 'services',
-              text: fr
-                ? `Secteur services : ${fmtPct(shadowSrv, 'fr')} utilisent un compte personnel non déclaré.`
-                : `Services sector: ${fmtPct(shadowSrv, 'en')} use an undeclared personal account.`,
-            },
-          ]
-        : []),
-      {
-        sector: !lowN && qWeekSt !== null ? 'startup' : 'room',
-        text: fr
-          ? !lowN && qWeekSt !== null
-            ? `Secteur startup : ${fmtPct(qWeekSt, 'fr')} ont atteint un quota cette semaine (${fmtPct(quotas, 'fr')} ce mois-ci dans la salle).`
-            : `Salle entière : ${fmtPct(quotas, 'fr')} ont atteint une limite de quota ce mois-ci.`
-          : !lowN && qWeekSt !== null
-            ? `Startup sector: ${fmtPct(qWeekSt, 'en')} hit a token quota this week (${fmtPct(quotas, 'en')} this month in the room).`
-            : `Whole room: ${fmtPct(quotas, 'en')} hit a token quota limit this month.`,
-      },
-    ].slice(0, 5);
-
-    return {
-      ...baseMeta,
-      title: fr
-        ? 'Outils adoptés, revue sous pression et quotas actifs'
-        : 'Adopted tools, review pressure, and active quotas',
-      findings,
-      tensions: fr
-        ? [
-            {
-              text: `Écart de cadrage : ${fmtPct(promptOnly, 'fr')} ne donnent que le chat, contre ${fmtPct(specs, 'fr')} avec une spec en lots.`,
-            },
-            {
-              text: `Usage hors cadre : ${fmtPct(shadow, 'fr')} de la salle travaillent avec un compte personnel non déclaré.`,
-            },
-          ]
-        : [
-            {
-              text: `Framing gap: ${fmtPct(promptOnly, 'en')} give chat prompts only, versus ${fmtPct(specs, 'en')} using batched specs.`,
-            },
-            {
-              text: `Ungoverned usage: ${fmtPct(shadow, 'en')} of the room rely on an undeclared personal account.`,
-            },
-          ],
-      lifecycleTakeaway: fr
-        ? 'Ajoutez des tests automatisés et un plan validé avant le code pour absorber la revue.'
-        : 'Add automated tests and an approved plan before coding to absorb review load.',
-    };
-  }
-
-  if (formatId === 'B') {
-    const sdlcHigh = pctOf(analysis, 'sdlc', ['m4', 'm5']);
-    const sdlcSt = pctOf(analysis, 'sdlc', ['m4', 'm5'], 'startup');
-    const sdlcMn = pctOf(analysis, 'sdlc', ['m4', 'm5'], 'manuf');
-    const govLow = pctOf(analysis, 'governance', ['g1', 'g2']);
-    const memNone = pctOf(analysis, 'memory', 'none');
-    const growth = pctOf(analysis, 'org_intent', 'i_growth');
-    const cost = pctOf(analysis, 'org_intent', 'i_cost');
-    const dtFlow = pctOf(analysis, 'decision_trace', 'dt_flow');
-    const dormNew = pctOf(analysis, 'dormant', 'd0');
-    const blkSecMn = pctOf(analysis, 'blocker', 'securite', 'manuf');
-    const blkQualSt = pctOf(analysis, 'blocker', 'qualite', 'startup');
-
-    const findings = [
-      {
-        sector: 'room',
-        text: fr
-          ? `Salle entière : ${fmtPct(sdlcHigh, 'fr')} intègrent déjà les agents dans le cycle logiciel.`
-          : `Whole room: ${fmtPct(sdlcHigh, 'en')} already integrate agents into the software lifecycle.`,
-      },
-      ...(!lowN && sdlcSt !== null && sdlcMn !== null
-        ? [
-            {
-              sector: 'startup',
-              text: fr
-                ? `Secteur startup : ${fmtPct(sdlcSt, 'fr')} atteignent les niveaux avancés du cycle, contre ${fmtPct(sdlcMn, 'fr')} en manufacturier.`
-                : `Startup sector: ${fmtPct(sdlcSt, 'en')} reach advanced lifecycle levels, versus ${fmtPct(sdlcMn, 'en')} in manufacturing.`,
-            },
-          ]
-        : []),
-      {
-        sector: 'room',
-        text: fr
-          ? `Salle entière : ${fmtPct(govLow, 'fr')} n’ont aucune règle ou seulement une charte générale.`
-          : `Whole room: ${fmtPct(govLow, 'en')} have no rule or only a general policy.`,
-      },
-      ...(!lowN && blkSecMn !== null && blkQualSt !== null
-        ? [
-            {
-              sector: 'manuf',
-              text: fr
-                ? `Secteur manufacturier : ${fmtPct(blkSecMn, 'fr')} citent la sécurité en premier frein (qualité à ${fmtPct(blkQualSt, 'fr')} en startup).`
-                : `Manufacturing sector: ${fmtPct(blkSecMn, 'en')} cite security as top blocker (quality at ${fmtPct(blkQualSt, 'en')} in startups).`,
-            },
-          ]
-        : []),
-      {
-        sector: 'room',
-        text: fr
-          ? `Salle entière : ${fmtPct(growth, 'fr')} visent la croissance à équipe fixe, contre ${fmtPct(cost, 'fr')} pour la baisse des coûts.`
-          : `Whole room: ${fmtPct(growth, 'en')} target growth with the same team size, versus ${fmtPct(cost, 'en')} for cost cutting.`,
-      },
-    ].slice(0, 5);
-
-    return {
-      ...baseMeta,
-      title: fr
-        ? 'Adoption rapide, harnais et mémoire en retard'
-        : 'Fast adoption, harness and memory lagging behind',
-      findings,
-      tensions: fr
-        ? [
-            {
-              text: `Contexte volatil : ${fmtPct(memNone, 'fr')} repartent sans mémoire et ${fmtPct(dtFlow, 'fr')} tranchent sans trace.`,
-            },
-            {
-              text: `Agents dormants peu connus : ${fmtPct(dormNew, 'fr')} découvrent encore cette approche.`,
-            },
-          ]
-        : [
-            {
-              text: `Volatile context: ${fmtPct(memNone, 'en')} start without memory and ${fmtPct(dtFlow, 'en')} decide without a trace.`,
-            },
-            {
-              text: `Unfamiliar dormant agents: ${fmtPct(dormNew, 'en')} are still new to this approach.`,
-            },
-          ],
-      lifecycleTakeaway: fr
-        ? 'Écrivez les règles métier et tracez les choix clés avant d’élargir l’autonomie des agents.'
-        : 'Write down domain rules and trace key choices before expanding agent autonomy.',
-    };
-  }
-
-  // Format C (recommandé)
+  const impactPos = pctOf(analysis, 'ai_impact_year', ['imp_pos', 'imp_vpos']);
+  const impactNeg = pctOf(analysis, 'ai_impact_year', ['imp_neg', 'imp_vneg']);
   const ide = pctOf(analysis, 'code_tools', 'ide');
-  const claude = pctOf(analysis, 'code_tools', 'claude');
-  const sdlcLow = pctOf(analysis, 'sdlc', ['m1', 'm2']);
-  const sdlcHigh = pctOf(analysis, 'sdlc', ['m4', 'm5']);
+  const claudeEnt = pctOf(analysis, 'code_tools', 'claude', { scope: 'enterprise' });
+  const claudePer = pctOf(analysis, 'code_tools', 'claude', { scope: 'personal' });
   const memNone = pctOf(analysis, 'memory', 'none');
   const hidden = pctOf(analysis, 'hidden_decision', ['hd_often', 'hd_sometimes']);
-  const hiddenSt = pctOf(analysis, 'hidden_decision', ['hd_often', 'hd_sometimes'], 'startup');
+  const hiddenSt = pctOf(analysis, 'hidden_decision', ['hd_often', 'hd_sometimes'], { typeId: 'startup' });
   const deleg = pctOf(analysis, 'autonomy', ['c2', 'c3']);
-  const quotas = pctOf(analysis, 'quotas', ['q_week', 'q_month']);
-  const roleShift = pctOf(analysis, 'role_shift', ['rs_spec', 'rs_decide']);
+  const roleChanged = pctOf(analysis, 'career_role_change', ['rc_scope', 'rc_title', 'rc_solo']);
+  const roleShiftUp = pctOf(analysis, 'role_shift', ['rs_spec', 'rs_decide']);
+  const trainingGap = pctOf(analysis, 'career_employer_training', ['tr_none', 'tr_tools']);
 
   const findings = [
-    {
-      sector: 'room',
-      text: fr
-        ? `Salle entière : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE et ${fmtPct(claude, 'fr')} utilisent Claude Code.`
-        : `Whole room: ${fmtPct(ide, 'en')} use an IDE agent and ${fmtPct(claude, 'en')} use Claude Code.`,
-    },
-    {
-      sector: 'room',
-      text: fr
-        ? `Salle entière : ${fmtPct(sdlcLow, 'fr')} restent aux essais initiaux contre ${fmtPct(sdlcHigh, 'fr')} avec agents intégrés au cycle.`
-        : `Whole room: ${fmtPct(sdlcLow, 'en')} stay at early trials versus ${fmtPct(sdlcHigh, 'en')} with agents built into the lifecycle.`,
-    },
+    ...(impactPos !== null
+      ? [
+          {
+            sector: 'room',
+            text: fr
+              ? `Salle entière : ${fmtPct(impactPos, 'fr')} jugent l’effet de l’IA générative positif sur l’année${impactNeg !== null ? ` (contre ${fmtPct(impactNeg, 'fr')} négatif)` : ''}.`
+              : `Whole room: ${fmtPct(impactPos, 'en')} rate generative AI as having a positive effect this year${impactNeg !== null ? ` (versus ${fmtPct(impactNeg, 'en')} negative)` : ''}.`,
+          },
+        ]
+      : []),
+    ...(ide !== null
+      ? [
+          {
+            sector: 'room',
+            text: fr
+              ? `Salle entière : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE ; ${fmtPct(deleg, 'fr')} délèguent par lot autonome ou en parallèle.`
+              : `Whole room: ${fmtPct(ide, 'en')} use an IDE agent; ${fmtPct(deleg, 'en')} delegate autonomous batches or parallel agents.`,
+          },
+        ]
+      : []),
     ...(!lowN && hiddenSt !== null
       ? [
           {
             sector: 'startup',
             text: fr
-              ? `Secteur startup : ${fmtPct(hiddenSt, 'fr')} ont déjà jeté le travail d’un agent à cause d’une décision cachée.`
-              : `Startup sector: ${fmtPct(hiddenSt, 'en')} have thrown away agent work due to a hidden decision.`,
+              ? `Secteur startup : ${fmtPct(hiddenSt, 'fr')} ont déjà jeté le travail d’un agent à cause d’une décision cachée (${fmtPct(hidden, 'fr')} dans la salle).`
+              : `Startup sector: ${fmtPct(hiddenSt, 'en')} have thrown away agent output due to a hidden decision (${fmtPct(hidden, 'en')} in the room).`,
+          },
+        ]
+      : hidden !== null
+        ? [
+            {
+              sector: 'room',
+              text: fr
+                ? `Salle entière : ${fmtPct(hidden, 'fr')} ont déjà jeté le travail d’un agent à cause d’une décision cachée.`
+                : `Whole room: ${fmtPct(hidden, 'en')} have already thrown away agent work due to a hidden decision.`,
+            },
+          ]
+        : []),
+    ...(roleChanged !== null
+      ? [
+          {
+            sector: 'room',
+            text: fr
+              ? `Salle entière : ${fmtPct(roleChanged, 'fr')} constatent un périmètre élargi, un nouveau rôle ou un passage solo cette année.`
+              : `Whole room: ${fmtPct(roleChanged, 'en')} report an expanded scope, a new role, or solo work this year.`,
           },
         ]
       : []),
-    {
-      sector: 'room',
-      text: fr
-        ? `Salle entière : ${fmtPct(deleg, 'fr')} délèguent par lot autonome et ${fmtPct(quotas, 'fr')} ont atteint un quota ce mois-ci.`
-        : `Whole room: ${fmtPct(deleg, 'en')} delegate autonomous batches and ${fmtPct(quotas, 'en')} hit a quota this month.`,
-    },
-    {
-      sector: 'room',
-      text: fr
-        ? `Salle entière : ${fmtPct(roleShift, 'fr')} voient grandir surtout les specs et la décision.`
-        : `Whole room: ${fmtPct(roleShift, 'en')} see specs and decision-making growing most.`,
-    },
-  ].slice(0, 5);
-
-  return {
-    ...baseMeta,
-    title: fr
-      ? 'Outils présents, mémoire absente et décisions cachées'
-      : 'Tools in place, missing memory, and hidden decisions',
-    findings,
-    tensions: fr
+    ...(roleShiftUp !== null
       ? [
           {
-            text: `Tension mémoire-délégation : ${fmtPct(memNone, 'fr')} repartent de zéro alors que ${fmtPct(deleg, 'fr')} délèguent déjà des lots.`,
-          },
-          {
-            text: `Coût des choix implicites : ${fmtPct(hidden, 'fr')} de la salle ont déjà jeté la sortie d’un agent.`,
+            sector: 'room',
+            text: fr
+              ? `Salle entière : ${fmtPct(roleShiftUp, 'fr')} voient grandir surtout les specs, la connaissance et la décision.`
+              : `Whole room: ${fmtPct(roleShiftUp, 'en')} see specs, knowledge, and decision-making growing most.`,
           },
         ]
+      : []),
+  ].slice(0, 5);
+
+  const tensions = [
+    ...(claudePer !== null && claudeEnt !== null
+      ? [
+          {
+            text: fr
+              ? `Écart éclaireur Perso ↔ Entreprise : Claude Code atteint ${fmtPct(claudePer, 'fr')} en pratique perso contre ${fmtPct(claudeEnt, 'fr')} en entreprise.`
+              : `Scout gap Personal ↔ Company: Claude Code reaches ${fmtPct(claudePer, 'en')} in personal practice versus ${fmtPct(claudeEnt, 'en')} at work.`,
+          },
+        ]
+      : []),
+    ...(memNone !== null && deleg !== null
+      ? [
+          {
+            text: fr
+              ? `Tension mémoire-autonomie : ${fmtPct(memNone, 'fr')} repartent sans mémoire alors que ${fmtPct(deleg, 'fr')} délèguent déjà des lots autonomes.`
+              : `Memory-autonomy tension: ${fmtPct(memNone, 'en')} start without memory while ${fmtPct(deleg, 'en')} already delegate autonomous batches.`,
+          },
+        ]
+      : []),
+    ...(roleChanged !== null && trainingGap !== null
+      ? [
+          {
+            text: fr
+              ? `Rôle en mutation sans formation : ${fmtPct(roleChanged, 'fr')} voient leur rôle évoluer mais ${fmtPct(trainingGap, 'fr')} n’ont aucune formation structurée.`
+              : `Role shift without training: ${fmtPct(roleChanged, 'en')} see their role evolving while ${fmtPct(trainingGap, 'en')} lack structured training.`,
+          },
+        ]
+      : []),
+  ].slice(0, 2);
+
+  if (tensions.length === 0) {
+    tensions.push({
+      text: fr
+        ? 'L’adoption des outils avance plus vite que la structuration du contexte et l’accompagnement des rôles.'
+        : 'Tool adoption moves faster than structured context and role enablement.',
+    });
+  }
+
+  return {
+    source: 'simulation',
+    model: 'gemini-4-hydrogen-high',
+    provider: 'local-simulation',
+    generatedAt,
+    notice,
+    title: fr
+      ? 'Bilan de la salle : outils adoptés, avance perso et rôles en mouvement'
+      : 'Room summary: adopted tools, personal lead, and shifting roles',
+    findings: findings.length
+      ? findings
       : [
           {
-            text: `Memory-delegation gap: ${fmtPct(memNone, 'en')} start from scratch while ${fmtPct(deleg, 'en')} already delegate batches.`,
-          },
-          {
-            text: `Cost of implicit choices: ${fmtPct(hidden, 'en')} of the room have already discarded agent output.`,
+            sector: 'room',
+            text: fr
+              ? 'Les résultats détaillés s’affichent dès que les cellules dépassent 5 réponses.'
+              : 'Detailed results appear once cells reach 5 responses.',
           },
         ],
+    tensions,
     lifecycleTakeaway: fr
-      ? 'Versionnez le contexte du dépôt et rendez chaque choix explicite avant de lancer un agent.'
-      : 'Commit repository context and make every choice explicit before launching an agent.',
+      ? 'Versionnez le contexte, tracez les décisions irréversibles et transformez l’avance perso en pratiques d’équipe.'
+      : 'Commit context, trace irreversible decisions, and turn personal lead into team practices.',
   };
 }

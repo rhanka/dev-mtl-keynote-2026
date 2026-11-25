@@ -4,16 +4,18 @@
   import Button from 'ds/Button.svelte';
   import Card from 'ds/Card.svelte';
   import CheckboxGroup from 'ds/CheckboxGroup.svelte';
+  import ContentSwitcher from 'ds/ContentSwitcher.svelte';
   import Divider from 'ds/Divider.svelte';
-  import Grid from 'ds/Grid.svelte';
   import Inline from 'ds/Inline.svelte';
   import Input from 'ds/Input.svelte';
   import Modal from 'ds/Modal.svelte';
   import ProgressBar from 'ds/ProgressBar.svelte';
+  import Radio from 'ds/Radio.svelte';
   import RadioGroup from 'ds/RadioGroup.svelte';
   import Stack from 'ds/Stack.svelte';
   import Stepper from 'ds/Stepper.svelte';
   import Tag from 'ds/Tag.svelte';
+  import TileGroup from 'ds/TileGroup.svelte';
   import Typography from 'ds/Typography.svelte';
   import UnorderedList from 'ds/UnorderedList.svelte';
 
@@ -24,7 +26,12 @@
     submitRemotePoll,
   } from './api-client.js';
   import { UI } from './i18n.js';
-  import { getFormat, getScoredQuestions, shuffleOptionsForRespondent } from './sim-engine.js';
+  import {
+    Q,
+    getCoreQuestions,
+    getQuestionnaire,
+    shuffleOptionsForRespondent,
+  } from './sim-engine.js';
   import {
     DRAFT_TTL_MS,
     clearDraft,
@@ -35,7 +42,6 @@
   } from './storage.js';
 
   let {
-    formatId = 'C',
     lang = 'fr',
     resetToken = 0,
     mode = 'simulation',
@@ -48,16 +54,19 @@
   } = $props();
 
   const isLive = $derived(mode === 'live' && Boolean(apiBase));
-
   const t = $derived(UI[lang] || UI.fr);
-  const fmt = $derived(getFormat(formatId));
-  const questions = $derived(getScoredQuestions(formatId));
+  const questionnaire = $derived(getQuestionnaire());
+  const questions = $derived(getCoreQuestions());
 
-  // Étapes : 'email' | 'link_sent' | 'questions' | 'thanks'
+  // Étapes P0 : 'email' | 'link_sent' | 'entry_scope' | 'entry_depth' | 'questions' | 'thanks'
   let step = $state('email');
   let email = $state('');
   let company = $state('');
   let emailError = $state('');
+  let defaultScope = $state(''); // aucune pré-sélection à l'entrée
+  let scopeError = $state('');
+  let depthMode = $state('fast');
+  let perQuestionScope = $state({}); // { [qid]: 'enterprise' | 'personal' }
   let qIndex = $state(0);
   let answers = $state({});
   let expiresAt = $state(0);
@@ -66,20 +75,21 @@
   let returnedSession = $state(false);
   let partialModalOpen = $state(false);
   let submitError = $state('');
-  let submittedInfo = $state(null); // { mode: 'complete'|'partial', count, total }
+  let submittedInfo = $state(null);
   let passkeySaved = $state(false);
-  let lastFormat = $state('');
   let lastReset = $state(0);
   let liveLoaded = $state(false);
   let liveBusy = $state(false);
 
-  // Réinitialise l'état du téléphone lors d'un changement de série ou d'une réinitialisation globale
   $effect(() => {
-    if (formatId !== lastFormat || resetToken !== lastReset) {
-      lastFormat = formatId;
+    if (resetToken !== lastReset) {
       lastReset = resetToken;
       liveLoaded = false;
       step = 'email';
+      defaultScope = '';
+      scopeError = '';
+      depthMode = 'fast';
+      perQuestionScope = {};
       qIndex = 0;
       answers = {};
       expiresAt = 0;
@@ -92,7 +102,7 @@
     }
   });
 
-  // En mode live : si déjà authentifié via auth.sent-tech.ca, restaure le brouillon distant
+  // Mode live : restaure le brouillon distant si déjà connecté
   $effect(() => {
     if (!isLive || !me?.authenticated || liveLoaded) return;
     liveLoaded = true;
@@ -106,23 +116,25 @@
         }
         if (res.draft) {
           answers = { ...(res.draft.answers || {}) };
+          defaultScope = res.draft.defaultScope || '';
+          depthMode = res.draft.depthMode || 'fast';
           qIndex = Math.min(res.draft.qIndex || 0, Math.max(0, questions.length - 1));
           expiresAt = res.draft.expiresAt || res.sessionExpiresAt || Date.now() + DRAFT_TTL_MS;
           restoredBanner = Object.keys(answers).length > 0;
           returnedSession = Boolean(res.draft.returned);
+          step = defaultScope ? 'questions' : 'entry_scope';
         } else {
           expiresAt = res.sessionExpiresAt || Date.now() + DRAFT_TTL_MS;
+          step = 'entry_scope';
         }
-        step = 'questions';
       } catch (e) {
         submitError = e instanceof Error ? e.message : String(e);
       }
     })();
   });
 
-  // Compte à rebours 30 min (mis à jour toutes les secondes tant que le brouillon est ouvert)
   $effect(() => {
-    if (step !== 'questions' && step !== 'link_sent') return;
+    if (step !== 'questions' && step !== 'link_sent' && step !== 'entry_scope' && step !== 'entry_depth') return;
     nowMs = Date.now();
     const timer = setInterval(() => {
       nowMs = Date.now();
@@ -133,10 +145,9 @@
   const existingDraft = $derived.by(() => {
     const trimmed = email.trim();
     if (!trimmed || !trimmed.includes('@')) return null;
-    // Dépendance à nowMs et resetToken pour rafraîchir si expiré
     void nowMs;
     void resetToken;
-    return loadDraft(formatId, trimmed);
+    return loadDraft(trimmed);
   });
 
   const remainingMs = $derived(expiresAt > 0 ? Math.max(0, expiresAt - nowMs) : 0);
@@ -150,23 +161,90 @@
   }
 
   const stepIndex = $derived(
-    step === 'email' ? 0 : step === 'link_sent' ? 1 : step === 'questions' ? 2 : 3
+    step === 'email'
+      ? 0
+      : step === 'link_sent'
+        ? 1
+        : step === 'entry_scope' || step === 'entry_depth'
+          ? 2
+          : step === 'questions'
+            ? 3
+            : 4
+  );
+
+  const scopeTileItems = $derived(
+    (Q.entry?.scope?.options || []).map((o) => ({
+      value: o.id,
+      label: o[lang] || o.fr,
+      description: o.description ? o.description[lang] || o.description.fr : undefined,
+    }))
+  );
+
+  const depthTileItems = $derived(
+    (Q.entry?.depth?.options || []).map((o) => ({
+      value: o.id,
+      label: o[lang] || o.fr,
+      description: o.description ? o.description[lang] || o.description.fr : undefined,
+    }))
   );
 
   const currentQuestion = $derived(questions[qIndex] || questions[0]);
 
+  const activeScopeForCurrent = $derived.by(() => {
+    if (!currentQuestion || !currentQuestion.contextual) return 'enterprise';
+    const override = perQuestionScope[currentQuestion.id];
+    if (override === 'enterprise' || override === 'personal') return override;
+    return defaultScope === 'personal' ? 'personal' : 'enterprise';
+  });
+
+  const scopeSwitcherItems = $derived([
+    { value: 'enterprise', label: t.phone.scopeEnterprise },
+    { value: 'personal', label: t.phone.scopePersonal },
+  ]);
+
   const displayedOptions = $derived.by(() => {
     if (!currentQuestion) return [];
-    const opts = shuffleOptionsForRespondent(currentQuestion, `${formatId}:${email.trim().toLowerCase()}`);
+    const opts = shuffleOptionsForRespondent(currentQuestion, `v2:${email.trim().toLowerCase()}`);
     return opts.map((o) => ({ value: o.id, label: o[lang] || o.fr }));
   });
 
-  const answeredCount = $derived(
-    questions.filter((q) => {
-      const v = answers[q.id];
-      return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== '';
-    }).length
-  );
+  const bipolarMainOptions = $derived.by(() => {
+    if (!currentQuestion || currentQuestion.scaleKind !== 'bipolar') return displayedOptions;
+    const ns = new Set(currentQuestion.nonSubstantive || []);
+    return displayedOptions.filter((o) => !ns.has(o.value));
+  });
+
+  const bipolarNspOptions = $derived.by(() => {
+    if (!currentQuestion || currentQuestion.scaleKind !== 'bipolar') return [];
+    const ns = new Set(currentQuestion.nonSubstantive || []);
+    return displayedOptions.filter((o) => ns.has(o.value));
+  });
+
+  function isQuestionAnswered(q) {
+    const v = answers[q.id];
+    if (v === undefined || v === null || v === '') return false;
+    if (q.contextual && typeof v === 'object' && !Array.isArray(v)) {
+      const e = v.enterprise;
+      const p = v.personal;
+      const hasE = Array.isArray(e) ? e.length > 0 : e !== undefined && e !== '';
+      const hasP = Array.isArray(p) ? p.length > 0 : p !== undefined && p !== '';
+      return hasE || hasP;
+    }
+    return Array.isArray(v) ? v.length > 0 : true;
+  }
+
+  const answeredCount = $derived(questions.filter((q) => isQuestionAnswered(q)).length);
+
+  function getActiveValue(q, scopeKey) {
+    const v = answers[q.id];
+    if (q.contextual) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        return v[scopeKey];
+      }
+      return undefined;
+    }
+    return v;
+  }
 
   function isValidEmail(val) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || '').trim());
@@ -175,6 +253,9 @@
   function persistDraft(nextAnswers, nextQIndex, nextExpires) {
     if (isLive) {
       void saveRemoteDraft(apiBase, {
+        defaultScope: defaultScope || null,
+        depthMode,
+        selectedThemes: [],
         answers: nextAnswers,
         qIndex: nextQIndex,
         ...(company.trim() ? { companyName: company.trim() } : {}),
@@ -184,7 +265,11 @@
       return;
     }
     if (!email.trim()) return;
-    saveDraft(formatId, email.trim(), {
+    saveDraft(email.trim(), {
+      defaultScope: defaultScope || null,
+      depthMode,
+      selectedThemes: [],
+      perQuestionScope,
       answers: nextAnswers,
       qIndex: nextQIndex,
       company: company.trim(),
@@ -206,15 +291,21 @@
       }
       return;
     }
-    const found = loadDraft(formatId, cleaned);
+    const found = loadDraft(cleaned);
     if (found) {
       answers = { ...(found.answers || {}) };
+      defaultScope = found.defaultScope || '';
+      depthMode = found.depthMode || 'fast';
+      perQuestionScope = { ...(found.perQuestionScope || {}) };
       qIndex = Math.min(found.qIndex || 0, Math.max(0, questions.length - 1));
       expiresAt = found.expiresAt;
       returnedSession = true;
       restoredBanner = true;
     } else {
       answers = {};
+      defaultScope = '';
+      depthMode = 'fast';
+      perQuestionScope = {};
       qIndex = 0;
       expiresAt = Date.now() + DRAFT_TTL_MS;
       returnedSession = false;
@@ -228,11 +319,14 @@
     const found = existingDraft;
     if (!found) return;
     answers = { ...(found.answers || {}) };
+    defaultScope = found.defaultScope || '';
+    depthMode = found.depthMode || 'fast';
+    perQuestionScope = { ...(found.perQuestionScope || {}) };
     qIndex = Math.min(found.qIndex || 0, Math.max(0, questions.length - 1));
     expiresAt = found.expiresAt;
     returnedSession = true;
     restoredBanner = true;
-    step = 'questions';
+    step = defaultScope ? 'questions' : 'entry_scope';
   }
 
   function handleOpenFromLink() {
@@ -240,31 +334,75 @@
       expiresAt = Date.now() + DRAFT_TTL_MS;
     }
     persistDraft(answers, qIndex, expiresAt);
+    step = defaultScope && Object.keys(answers).length > 0 ? 'questions' : 'entry_scope';
+  }
+
+  function handleScopeNext() {
+    if (!defaultScope) {
+      scopeError = t.phone.entryScopeError;
+      return;
+    }
+    scopeError = '';
+    persistDraft(answers, qIndex, expiresAt);
+    step = 'entry_depth';
+  }
+
+  function handleDepthStart() {
+    persistDraft(answers, qIndex, expiresAt);
     step = 'questions';
   }
 
-  function handleSingleChange(qid, val) {
+  function handleQuestionScopeSwitch(nextScope) {
+    if (!currentQuestion || !currentQuestion.contextual) return;
+    const prevScope = activeScopeForCurrent;
+    if (nextScope === prevScope) return;
+    perQuestionScope = { ...perQuestionScope, [currentQuestion.id]: nextScope };
+    // En mode mono-réponse (enterprise ou personal), déplacer la réponse courante vers le nouveau contexte
+    if (defaultScope !== 'both') {
+      const existing = answers[currentQuestion.id];
+      if (existing && typeof existing === 'object' && !Array.isArray(existing) && existing[prevScope] !== undefined && existing[nextScope] === undefined) {
+        const nextAns = { ...answers, [currentQuestion.id]: { [nextScope]: existing[prevScope] } };
+        answers = nextAns;
+        persistDraft(nextAns, qIndex, expiresAt);
+        return;
+      }
+    }
+    persistDraft(answers, qIndex, expiresAt);
+  }
+
+  function setQuestionAnswer(q, scopeKey, val) {
     submitError = '';
-    const next = { ...answers, [qid]: val };
+    let next;
+    if (q.contextual) {
+      const prevObj = answers[q.id] && typeof answers[q.id] === 'object' && !Array.isArray(answers[q.id]) ? answers[q.id] : {};
+      const updated = defaultScope === 'both' ? { ...prevObj, [scopeKey]: val } : { [scopeKey]: val };
+      next = { ...answers, [q.id]: updated };
+    } else {
+      next = { ...answers, [q.id]: val };
+    }
     answers = next;
     persistDraft(next, qIndex, expiresAt);
   }
 
-  function handleMultiChange(q, nextValues) {
-    submitError = '';
+  function handleSingleChange(q, scopeKey, val) {
+    setQuestionAnswer(q, scopeKey, val);
+  }
+
+  function handleMultiChange(q, scopeKey, nextValues) {
     const excl = new Set(q.exclusive || []);
-    const prev = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+    const rawPrev = getActiveValue(q, scopeKey);
+    const prev = Array.isArray(rawPrev) ? rawPrev : [];
     let resolved = nextValues;
-    // Si une option exclusive vient d'être cochée, elle remplace le reste
     const newlyAddedExcl = nextValues.find((v) => excl.has(v) && !prev.includes(v));
     if (newlyAddedExcl) {
       resolved = [newlyAddedExcl];
     } else if (nextValues.some((v) => !excl.has(v))) {
       resolved = nextValues.filter((v) => !excl.has(v));
     }
-    const next = { ...answers, [q.id]: resolved };
-    answers = next;
-    persistDraft(next, qIndex, expiresAt);
+    if (typeof q.maxSelections === 'number' && resolved.length > q.maxSelections) {
+      resolved = resolved.slice(0, q.maxSelections);
+    }
+    setQuestionAnswer(q, scopeKey, resolved);
   }
 
   function goPrev() {
@@ -272,6 +410,8 @@
     if (qIndex > 0) {
       qIndex -= 1;
       persistDraft(answers, qIndex, expiresAt);
+    } else {
+      step = 'entry_depth';
     }
   }
 
@@ -296,18 +436,22 @@
     }
     const cleanAnswers = {};
     for (const q of questions) {
-      const v = answers[q.id];
-      if (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== '') {
-        cleanAnswers[q.id] = Array.isArray(v) ? v.slice() : v;
+      if (isQuestionAnswered(q)) {
+        cleanAnswers[q.id] = answers[q.id];
       }
     }
     const count = Object.keys(cleanAnswers).length;
     const isComplete = submitMode === 'complete' && count === questions.length;
+    const effectiveScope = defaultScope || 'enterprise';
+
     if (isLive) {
       liveBusy = true;
       submitError = '';
       try {
         const res = await submitRemotePoll(apiBase, {
+          defaultScope: effectiveScope,
+          depthMode: 'fast',
+          selectedThemes: [],
           answers: cleanAnswers,
           partial: !isComplete,
           ...(company.trim() ? { companyName: company.trim() } : {}),
@@ -328,19 +472,24 @@
       }
       return;
     }
+
     const row = {
       enrolled: true,
       returned: returnedSession,
       submitted: true,
       complete: isComplete,
       partial: !isComplete,
+      defaultScope: effectiveScope,
+      depthMode: 'fast',
+      selectedThemes: [],
       type: cleanAnswers.type,
       a: cleanAnswers,
       named: Boolean(company.trim()),
+      hasOpenFeedback: false,
       manual: true,
     };
-    onManualSubmit?.(formatId, row);
-    clearDraft(formatId, email.trim());
+    onManualSubmit?.(row);
+    clearDraft(email.trim());
     passkeySaved = hasPasskey(email.trim());
     submittedInfo = { mode: isComplete ? 'complete' : 'partial', count, total: questions.length };
     partialModalOpen = false;
@@ -356,6 +505,10 @@
     email = '';
     company = '';
     emailError = '';
+    defaultScope = '';
+    scopeError = '';
+    depthMode = 'fast';
+    perQuestionScope = {};
     answers = {};
     qIndex = 0;
     expiresAt = 0;
@@ -374,9 +527,9 @@
       <Stack gap={4}>
         <Inline justify="between" align="center" wrap={true} gap={2}>
           <Typography variant="h4" as="h2">
-            {fmt.id} · {fmt.name[lang] || fmt.name.fr}
+            {questionnaire.name[lang] || questionnaire.name.fr}
           </Typography>
-          {#if step === 'questions' && expiresAt > 0}
+          {#if (step === 'questions' || step === 'entry_scope' || step === 'entry_depth') && expiresAt > 0}
             <Tag tone={draftExpired ? 'error' : 'info'} size="sm">
               {t.phone.draftBadge(formatCountdown(remainingMs))}
             </Tag>
@@ -455,6 +608,61 @@
               </Button>
             </Inline>
           </Stack>
+        {:else if step === 'entry_scope'}
+          <Stack gap={4}>
+            <Typography variant="h5" as="h3">{t.phone.entryScopeTitle}</Typography>
+
+            <TileGroup
+              name="poll-entry-scope"
+              legend={Q.entry.scope.label[lang] || Q.entry.scope.label.fr}
+              items={scopeTileItems}
+              value={defaultScope || undefined}
+              onchange={(val) => {
+                defaultScope = val;
+                scopeError = '';
+              }}
+            />
+
+            <Alert
+              tone="info"
+              title={Q.entry.scope.privacyNotice[lang] || Q.entry.scope.privacyNotice.fr}
+            />
+
+            {#if scopeError}
+              <Alert tone="error" title={scopeError} />
+            {/if}
+
+            <Inline justify="end" gap={2}>
+              <Button variant="primary" type="button" onclick={handleScopeNext}>
+                {t.phone.entryContinueBtn}
+              </Button>
+            </Inline>
+          </Stack>
+        {:else if step === 'entry_depth'}
+          <Stack gap={4}>
+            <Typography variant="h5" as="h3">{t.phone.entryDepthTitle}</Typography>
+
+            <TileGroup
+              name="poll-entry-depth"
+              legend={Q.entry.depth.label[lang] || Q.entry.depth.label.fr}
+              items={depthTileItems}
+              value={depthMode}
+              onchange={(val) => (depthMode = val)}
+            />
+
+            <Typography variant="caption" tone="secondary">
+              {Q.entry.depth.timingNote[lang] || Q.entry.depth.timingNote.fr}
+            </Typography>
+
+            <Inline justify="between" wrap={true} gap={2}>
+              <Button variant="secondary" type="button" onclick={() => (step = 'entry_scope')}>
+                {t.phone.entryBackBtn}
+              </Button>
+              <Button variant="primary" type="button" onclick={handleDepthStart}>
+                {t.phone.entryStartBtn}
+              </Button>
+            </Inline>
+          </Stack>
         {:else if step === 'questions' && currentQuestion}
           <Stack gap={4}>
             {#if draftExpired}
@@ -478,23 +686,76 @@
               />
             </Stack>
 
+            {#if currentQuestion.contextual}
+              <Stack gap={1}>
+                <Inline justify="between" align="center" wrap={true} gap={2}>
+                  <Typography variant="caption" weight="semibold" tone="secondary">
+                    {t.phone.perQuestionScopeLabel}
+                  </Typography>
+                  <ContentSwitcher
+                    items={scopeSwitcherItems}
+                    value={activeScopeForCurrent}
+                    label={t.phone.perQuestionScopeLabel}
+                    size="sm"
+                    onchange={handleQuestionScopeSwitch}
+                  />
+                </Inline>
+                <Typography variant="caption" tone="secondary">
+                  {t.phone.perQuestionScopeHint}
+                </Typography>
+              </Stack>
+            {/if}
+
             {#if currentQuestion.type === 'multi'}
+              {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
               <CheckboxGroup
-                name={`q-${formatId}-${currentQuestion.id}`}
+                name={`q-v2-${currentQuestion.id}-${activeScopeForCurrent}`}
                 legend={currentQuestion.label[lang] || currentQuestion.label.fr}
-                helperText={t.phone.multiHint}
+                helperText={currentQuestion.helperText?.[lang] ||
+                  currentQuestion.helperText?.fr ||
+                  (currentQuestion.maxSelections ? t.phone.multiMaxHint(currentQuestion.maxSelections) : t.phone.multiHint)}
                 options={displayedOptions}
-                value={Array.isArray(answers[currentQuestion.id]) ? answers[currentQuestion.id] : []}
-                onchange={(vals) => handleMultiChange(currentQuestion, vals)}
+                value={Array.isArray(curVal) ? curVal : []}
+                onchange={(vals) => handleMultiChange(currentQuestion, activeScopeForCurrent, vals)}
               />
+            {:else if currentQuestion.scaleKind === 'bipolar'}
+              {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
+              <Stack gap={3}>
+                <RadioGroup
+                  name={`q-v2-${currentQuestion.id}`}
+                  legend={currentQuestion.label[lang] || currentQuestion.label.fr}
+                  helperText={currentQuestion.helperText?.[lang] || currentQuestion.helperText?.fr || t.phone.scaleHint}
+                  options={bipolarMainOptions}
+                  value={typeof curVal === 'string' ? curVal : ''}
+                  onchange={(val) => handleSingleChange(currentQuestion, activeScopeForCurrent, val)}
+                />
+                {#if bipolarNspOptions.length > 0}
+                  <Divider />
+                  <Stack gap={2}>
+                    <Typography variant="caption" tone="secondary">{t.phone.bipolarNspLabel}</Typography>
+                    {#each bipolarNspOptions as nspOpt (nspOpt.value)}
+                      <Radio
+                        name={`q-v2-${currentQuestion.id}`}
+                        value={nspOpt.value}
+                        label={nspOpt.label}
+                        checked={curVal === nspOpt.value}
+                        onchange={() => handleSingleChange(currentQuestion, activeScopeForCurrent, nspOpt.value)}
+                      />
+                    {/each}
+                  </Stack>
+                {/if}
+              </Stack>
             {:else}
+              {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
               <RadioGroup
-                name={`q-${formatId}-${currentQuestion.id}`}
+                name={`q-v2-${currentQuestion.id}-${activeScopeForCurrent}`}
                 legend={currentQuestion.label[lang] || currentQuestion.label.fr}
-                helperText={currentQuestion.type === 'scale' ? t.phone.scaleHint : t.phone.singleHint}
+                helperText={currentQuestion.helperText?.[lang] ||
+                  currentQuestion.helperText?.fr ||
+                  (currentQuestion.type === 'scale' ? t.phone.scaleHint : t.phone.singleHint)}
                 options={displayedOptions}
-                value={typeof answers[currentQuestion.id] === 'string' ? answers[currentQuestion.id] : ''}
-                onchange={(val) => handleSingleChange(currentQuestion.id, val)}
+                value={typeof curVal === 'string' ? curVal : ''}
+                onchange={(val) => handleSingleChange(currentQuestion, activeScopeForCurrent, val)}
               />
             {/if}
 
@@ -503,7 +764,7 @@
             {/if}
 
             <Inline justify="between" align="center" wrap={true} gap={2}>
-              <Button variant="secondary" type="button" disabled={qIndex === 0} onclick={goPrev}>
+              <Button variant="secondary" type="button" onclick={goPrev}>
                 {t.phone.prevBtn}
               </Button>
 
@@ -515,7 +776,7 @@
                 <Button
                   variant="primary"
                   type="button"
-                  disabled={answeredCount === 0}
+                  disabled={answeredCount === 0 || liveBusy}
                   onclick={() => doSubmit('complete')}
                 >
                   {t.phone.submitAllBtn}

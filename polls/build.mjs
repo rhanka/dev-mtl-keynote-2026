@@ -151,10 +151,15 @@ html, body {
   flex-wrap: wrap;
   max-width: 100%;
 }
-.poll-chart-wrap svg {
+.poll-chart-wrap svg:not(.st-graphLegend__icon) {
   display: block;
   width: 100%;
   max-width: 720px;
+  height: auto;
+}
+.poll-chart-wrap .st-graphLegend svg {
+  width: auto;
+  max-width: none;
   height: auto;
 }
 .poll-chart-compact {

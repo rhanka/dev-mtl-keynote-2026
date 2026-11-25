@@ -1,14 +1,15 @@
 // Storage abstraction (PollStore) + SQLite implementation using Node 22 built-in node:sqlite.
 // Privacy separation:
 //   - Email HMACs live ONLY in enrollments, drafts, draft_company_names, sessions, submission_keys (wiped by purge()).
-//   - Anonymous responses live in submissions (no email, no company_name).
+//   - Anonymous responses live in submissions (no email, no company_name, no open_feedback).
 //   - Optional company_name lives in company_names (never returned by any public API).
+//   - Optional scrubbed open_feedback lives in open_feedback_entries (NO email_hmac, NO submission_id, never exposed raw).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { DEFAULT_FORMAT, isFormatId } from './analytics.ts';
-import type { AnswersMap, FormatId, StoredSubmission } from './analytics.ts';
+import { DEFAULT_FORMAT, isDepthMode, isFormatId, isScopeMode } from './analytics.ts';
+import type { AnswersMap, DepthMode, FormatId, ScopeMode, StoredSubmission } from './analytics.ts';
 import type { PollAnalysisDossier } from './analysis.ts';
 
 export type PollStatus = 'open' | 'closed';
@@ -30,6 +31,9 @@ export type SessionRecord = {
 
 export type DraftRecord = {
   formatId: FormatId;
+  defaultScope: ScopeMode | null;
+  depthMode: DepthMode;
+  selectedThemes: string[];
   answers: AnswersMap;
   qIndex: number;
   hasCompanyName: boolean;
@@ -73,26 +77,42 @@ export interface PollStore {
   getDraft(emailHmac: string, nowMs: number): DraftRecord | null;
   saveDraft(
     emailHmac: string,
-    input: { formatId: FormatId; answers: AnswersMap; qIndex: number; companyName?: string | null; nowMs: number; ttlMs: number }
+    input: {
+      formatId: FormatId;
+      defaultScope?: ScopeMode | null;
+      depthMode?: DepthMode;
+      selectedThemes?: string[];
+      answers: AnswersMap;
+      qIndex: number;
+      companyName?: string | null;
+      nowMs: number;
+      ttlMs: number;
+    }
   ): DraftRecord;
 
   // Submissions (idempotent per emailHmac)
   hasSubmitted(emailHmac: string): boolean;
+  getDraftCompanyName(emailHmac: string, nowMs: number): string | null;
   submit(input: {
     emailHmac: string;
     formatId: FormatId;
     respondentType: string | null;
+    defaultScope?: ScopeMode;
+    depthMode?: DepthMode;
+    selectedThemes?: string[];
     answers: AnswersMap;
     isComplete: boolean;
     answeredCount: number;
     companyName?: string | null;
+    openFeedbackClean?: string | null;
     nowMs: number;
   }): SubmitResult;
 
   // Read aggregates
   listSubmissions(formatId: FormatId): StoredSubmission[];
-  getFunnelCounts(): { enrolled: number; returnedWithin30m: number };
+  getFunnelCounts(): { enrolled: number; returnedWithin30m: number; openFeedbackCount: number };
   getCompanyNameCount(): number;
+  getOpenFeedbackCount(): number;
 
   // Analysis dossier (validated anonymous summary)
   getAnalysis(): PollAnalysisDossier | null;
@@ -138,6 +158,9 @@ CREATE TABLE IF NOT EXISTS enrollments (
 CREATE TABLE IF NOT EXISTS drafts (
   email_hmac TEXT PRIMARY KEY,
   format_id TEXT NOT NULL,
+  default_scope TEXT,
+  depth_mode TEXT NOT NULL DEFAULT 'fast',
+  selected_themes_json TEXT NOT NULL DEFAULT '[]',
   answers_json TEXT NOT NULL,
   q_index INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL,
@@ -157,6 +180,9 @@ CREATE TABLE IF NOT EXISTS submissions (
   submission_id TEXT PRIMARY KEY,
   format_id TEXT NOT NULL,
   respondent_type TEXT,
+  default_scope TEXT NOT NULL DEFAULT 'enterprise',
+  depth_mode TEXT NOT NULL DEFAULT 'fast',
+  selected_themes_json TEXT NOT NULL DEFAULT '[]',
   answers_json TEXT NOT NULL,
   is_complete INTEGER NOT NULL,
   answered_count INTEGER NOT NULL,
@@ -170,7 +196,23 @@ CREATE TABLE IF NOT EXISTS company_names (
   company_name TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS open_feedback_entries (
+  feedback_id TEXT PRIMARY KEY,
+  format_id TEXT NOT NULL,
+  text_clean TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 `;
+
+function parseStringArray(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export class SqlitePollStore implements PollStore {
   readonly db: DatabaseSync;
@@ -184,10 +226,25 @@ export class SqlitePollStore implements PollStore {
     this.db = new DatabaseSync(filePath);
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     this.db.exec(SCHEMA);
-    // Initialize defaults if not already restored from S3
+    this.ensureV2Columns();
     this.db.prepare('INSERT OR IGNORE INTO poll_meta (key, value) VALUES (?, ?)').run('format', defaultFormat);
     this.db.prepare('INSERT OR IGNORE INTO poll_meta (key, value) VALUES (?, ?)').run('status', 'open');
     this.db.prepare('INSERT OR IGNORE INTO poll_meta (key, value) VALUES (?, ?)').run('writes', '0');
+  }
+
+  private ensureV2Columns(): void {
+    const ensure = (table: string, col: string, ddl: string) => {
+      const cols = this.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+      if (!cols.some((c) => c.name === col)) {
+        this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${ddl}`);
+      }
+    };
+    ensure('drafts', 'default_scope', 'TEXT');
+    ensure('drafts', 'depth_mode', "TEXT NOT NULL DEFAULT 'fast'");
+    ensure('drafts', 'selected_themes_json', "TEXT NOT NULL DEFAULT '[]'");
+    ensure('submissions', 'default_scope', "TEXT NOT NULL DEFAULT 'enterprise'");
+    ensure('submissions', 'depth_mode', "TEXT NOT NULL DEFAULT 'fast'");
+    ensure('submissions', 'selected_themes_json', "TEXT NOT NULL DEFAULT '[]'");
   }
 
   private tx<T>(fn: () => T): T {
@@ -332,11 +389,29 @@ export class SqlitePollStore implements PollStore {
     this.db.prepare('DELETE FROM draft_company_names WHERE expires_at <= ?').run(nowMs);
   }
 
+  getDraftCompanyName(emailHmac: string, nowMs: number): string | null {
+    const row = this.db
+      .prepare('SELECT company_name FROM draft_company_names WHERE email_hmac = ? AND expires_at > ?')
+      .get(emailHmac, nowMs) as { company_name: string } | undefined;
+    return row ? row.company_name : null;
+  }
+
   getDraft(emailHmac: string, nowMs: number): DraftRecord | null {
     const row = this.db
-      .prepare('SELECT format_id, answers_json, q_index, updated_at, expires_at FROM drafts WHERE email_hmac = ?')
+      .prepare(
+        'SELECT format_id, default_scope, depth_mode, selected_themes_json, answers_json, q_index, updated_at, expires_at FROM drafts WHERE email_hmac = ?'
+      )
       .get(emailHmac) as
-      | { format_id: string; answers_json: string; q_index: number; updated_at: number; expires_at: number }
+      | {
+          format_id: string;
+          default_scope: string | null;
+          depth_mode: string;
+          selected_themes_json: string;
+          answers_json: string;
+          q_index: number;
+          updated_at: number;
+          expires_at: number;
+        }
       | undefined;
     if (!row) return null;
     if (row.expires_at <= nowMs) {
@@ -352,6 +427,9 @@ export class SqlitePollStore implements PollStore {
       .get(emailHmac) as { returned: number } | undefined;
     return {
       formatId: isFormatId(row.format_id) ? row.format_id : this.getFormat(),
+      defaultScope: isScopeMode(row.default_scope) ? row.default_scope : null,
+      depthMode: isDepthMode(row.depth_mode) ? row.depth_mode : 'fast',
+      selectedThemes: parseStringArray(row.selected_themes_json),
       answers: JSON.parse(row.answers_json) as AnswersMap,
       qIndex: row.q_index,
       hasCompanyName: !!comp,
@@ -365,6 +443,9 @@ export class SqlitePollStore implements PollStore {
     emailHmac: string,
     input: {
       formatId: FormatId;
+      defaultScope?: ScopeMode | null;
+      depthMode?: DepthMode;
+      selectedThemes?: string[];
       answers: AnswersMap;
       qIndex: number;
       companyName?: string | null;
@@ -378,18 +459,35 @@ export class SqlitePollStore implements PollStore {
         .get(emailHmac) as { expires_at: number } | undefined;
       const expiresAt =
         existing && existing.expires_at > input.nowMs ? existing.expires_at : input.nowMs + input.ttlMs;
+      const defaultScope = input.defaultScope ?? null;
+      const depthMode: DepthMode = input.depthMode ?? 'fast';
+      const selectedThemes = input.selectedThemes ?? [];
+
       this.db
         .prepare(
-          `INSERT INTO drafts (email_hmac, format_id, answers_json, q_index, updated_at, expires_at)
-           VALUES (?, ?, ?, ?, ?, ?)
+          `INSERT INTO drafts (email_hmac, format_id, default_scope, depth_mode, selected_themes_json, answers_json, q_index, updated_at, expires_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(email_hmac) DO UPDATE SET
              format_id = excluded.format_id,
+             default_scope = excluded.default_scope,
+             depth_mode = excluded.depth_mode,
+             selected_themes_json = excluded.selected_themes_json,
              answers_json = excluded.answers_json,
              q_index = excluded.q_index,
              updated_at = excluded.updated_at,
              expires_at = excluded.expires_at`
         )
-        .run(emailHmac, input.formatId, JSON.stringify(input.answers), input.qIndex, input.nowMs, expiresAt);
+        .run(
+          emailHmac,
+          input.formatId,
+          defaultScope,
+          depthMode,
+          JSON.stringify(selectedThemes),
+          JSON.stringify(input.answers),
+          input.qIndex,
+          input.nowMs,
+          expiresAt
+        );
 
       if (input.companyName !== undefined) {
         if (input.companyName) {
@@ -410,9 +508,11 @@ export class SqlitePollStore implements PollStore {
       const enr = this.db
         .prepare('SELECT returned FROM enrollments WHERE email_hmac = ?')
         .get(emailHmac) as { returned: number } | undefined;
-      this.bumpWrites();
       return {
         formatId: input.formatId,
+        defaultScope,
+        depthMode,
+        selectedThemes,
         answers: input.answers,
         qIndex: input.qIndex,
         hasCompanyName: !!comp,
@@ -432,10 +532,14 @@ export class SqlitePollStore implements PollStore {
     emailHmac: string;
     formatId: FormatId;
     respondentType: string | null;
+    defaultScope?: ScopeMode;
+    depthMode?: DepthMode;
+    selectedThemes?: string[];
     answers: AnswersMap;
     isComplete: boolean;
     answeredCount: number;
     companyName?: string | null;
+    openFeedbackClean?: string | null;
     nowMs: number;
   }): SubmitResult {
     return this.tx(() => {
@@ -469,15 +573,22 @@ export class SqlitePollStore implements PollStore {
         if (dc) finalCompany = dc.company_name;
       }
 
+      const defaultScope: ScopeMode = input.defaultScope ?? 'enterprise';
+      const depthMode: DepthMode = input.depthMode ?? 'fast';
+      const selectedThemes = input.selectedThemes ?? [];
+
       this.db
         .prepare(
-          `INSERT INTO submissions (submission_id, format_id, respondent_type, answers_json, is_complete, answered_count, returned, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO submissions (submission_id, format_id, respondent_type, default_scope, depth_mode, selected_themes_json, answers_json, is_complete, answered_count, returned, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           submissionId,
           input.formatId,
           input.respondentType,
+          defaultScope,
+          depthMode,
+          JSON.stringify(selectedThemes),
           JSON.stringify(input.answers),
           input.isComplete ? 1 : 0,
           input.answeredCount,
@@ -492,6 +603,13 @@ export class SqlitePollStore implements PollStore {
         this.db
           .prepare('INSERT INTO company_names (submission_id, format_id, company_name, created_at) VALUES (?, ?, ?, ?)')
           .run(submissionId, input.formatId, finalCompany, input.nowMs);
+      }
+
+      // Open feedback is stored WITHOUT email_hmac and WITHOUT submission_id (strict unlinkability)
+      if (input.openFeedbackClean) {
+        this.db
+          .prepare('INSERT INTO open_feedback_entries (feedback_id, format_id, text_clean, created_at) VALUES (?, ?, ?, ?)')
+          .run(crypto.randomUUID(), input.formatId, input.openFeedbackClean, input.nowMs);
       }
 
       // Clear draft once submitted
@@ -511,12 +629,15 @@ export class SqlitePollStore implements PollStore {
   listSubmissions(formatId: FormatId): StoredSubmission[] {
     const rows = this.db
       .prepare(
-        'SELECT submission_id, format_id, respondent_type, answers_json, is_complete, answered_count, returned, created_at FROM submissions WHERE format_id = ?'
+        'SELECT submission_id, format_id, respondent_type, default_scope, depth_mode, selected_themes_json, answers_json, is_complete, answered_count, returned, created_at FROM submissions WHERE format_id = ?'
       )
       .all(formatId) as {
       submission_id: string;
       format_id: string;
       respondent_type: string | null;
+      default_scope: string;
+      depth_mode: string;
+      selected_themes_json: string;
       answers_json: string;
       is_complete: number;
       answered_count: number;
@@ -527,6 +648,9 @@ export class SqlitePollStore implements PollStore {
       submissionId: r.submission_id,
       formatId: isFormatId(r.format_id) ? r.format_id : formatId,
       respondentType: r.respondent_type,
+      defaultScope: isScopeMode(r.default_scope) ? r.default_scope : 'enterprise',
+      depthMode: isDepthMode(r.depth_mode) ? r.depth_mode : 'fast',
+      selectedThemes: parseStringArray(r.selected_themes_json),
       answers: JSON.parse(r.answers_json) as AnswersMap,
       isComplete: r.is_complete === 1,
       answeredCount: r.answered_count,
@@ -535,13 +659,21 @@ export class SqlitePollStore implements PollStore {
     }));
   }
 
-  getFunnelCounts(): { enrolled: number; returnedWithin30m: number } {
+  getOpenFeedbackCount(): number {
+    const row = this.db
+      .prepare('SELECT COUNT(*) AS c FROM open_feedback_entries WHERE format_id = ?')
+      .get(this.getFormat()) as { c: number };
+    return row.c || 0;
+  }
+
+  getFunnelCounts(): { enrolled: number; returnedWithin30m: number; openFeedbackCount: number } {
     const row = this.db
       .prepare('SELECT COUNT(*) AS enrolled, SUM(CASE WHEN returned = 1 THEN 1 ELSE 0 END) AS returned FROM enrollments')
       .get() as { enrolled: number; returned: number | null };
     return {
       enrolled: row.enrolled || 0,
       returnedWithin30m: row.returned || 0,
+      openFeedbackCount: this.getOpenFeedbackCount(),
     };
   }
 
@@ -581,6 +713,7 @@ export class SqlitePollStore implements PollStore {
         DELETE FROM submission_keys;
         DELETE FROM submissions;
         DELETE FROM company_names;
+        DELETE FROM open_feedback_entries;
         DELETE FROM poll_meta WHERE key = 'analysis_json';
       `);
       if (opts.formatId && isFormatId(opts.formatId)) {
