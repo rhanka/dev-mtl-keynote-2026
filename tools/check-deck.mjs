@@ -7,7 +7,23 @@ const require = createRequire(import.meta.url); const { chromium } = require(pro
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json' };
 const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[arg + 1] : process.env.DECK_URL; if (live && !live.endsWith('/')) live += '/';
-const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; const p = path.join(root, u === '/' ? 'index.html' : path.normalize(u)); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
+let mockAuthCode = 0; const mockSseRes = new Set();
+const srv = http.createServer((q, r) => {
+  const u = q.url.split('?')[0];
+  if (mockAuthCode && u === '/api/sync/state') {
+    r.writeHead(mockAuthCode, { 'content-type': 'application/json' });
+    return r.end(mockAuthCode === 200 ? '{"rev":0}' : '{"error":"auth"}');
+  }
+  if (mockAuthCode && u === '/api/sync/stream') {
+    if (mockAuthCode !== 200) { r.writeHead(mockAuthCode, { 'content-type': 'application/json' }); return r.end('{"error":"auth"}'); }
+    r.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    r.write('event: state\ndata: {"rev":0}\n\n');
+    mockSseRes.add(r);
+    q.on('close', () => mockSseRes.delete(r));
+    return;
+  }
+  const p = path.join(root, u === '/' ? 'index.html' : path.normalize(u)); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+}).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
 // REVIEW_REMOTE (online comments, review/REMOTE.md) and SYNC_REMOTE (multi-screen sync, review/remote/SYNC.md):
@@ -115,7 +131,9 @@ async function play(url, errs) {
   await p.evaluate(() => { window.__ev = []; Deck.on((e) => __ev.push(e.type + (e.by ? ':' + e.by : e.phase ? ':' + e.phase : ''))); });
   await p.locator('#nav .sec-b').nth(1).click(); await p.waitForFunction(() => Deck.state().run === 1 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(1500); const c = await box();
   ok(c.mode === 'playing', 'a header click while playing keeps playing from there (' + c.mode + ' at ' + c.at + ')');
-  await p.keyboard.press('Space'); await p.waitForTimeout(900); const d = await box();
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => Presenter.state().mode === 'paused' && Math.round(document.getElementById('view').getBoundingClientRect().width) === 1600, null, { timeout: 5000 }).catch(() => {});
+  const d = await box();
   ok(d.mode === 'paused' && d.btn === 'false', 'Space pauses (' + d.mode + ')'); ok(a.view !== d.view && d.view === '0,0,1600,900', 'slide at full size when paused, reduced while playing (' + a.view + ' / ' + d.view + ')');
   await p.locator('#nav .sec-b').nth(2).click(); await p.waitForFunction(() => Deck.state().run === 2 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(800); const e = await box();
   ok(e.mode === 'paused', 'a header click while paused stays paused (' + e.mode + ')');
@@ -124,7 +142,8 @@ async function play(url, errs) {
   await p.click('#tplay'); await p.waitForTimeout(900); const g = await box(); ok(g.mode === 'playing', 'the header button resumes (' + g.mode + ')');
   ok([a, c, d, e, f, g].every((x) => x.hd === a.hd), 'the header does not move between play and pause (' + a.hd + ')');
   // Without voice-over (sound=false): avatar & right column disappear, slide widens and centers (16:9 kept); subtitles stay inside the bottom blue band.
-  await p.evaluate(() => Presenter.set('sound', true)); await p.waitForTimeout(500);
+  await p.evaluate(() => Presenter.set('sound', true));
+  await p.waitForFunction(() => Math.round(document.getElementById('view').getBoundingClientRect().width) <= 1380, null, { timeout: 5000 }).catch(() => {});
   const sOn = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), r: Math.round(v.right), w: Math.round(v.width), b: Math.round(v.bottom), av: !av.hidden }; });
   await p.evaluate(() => Presenter.set('sound', false));
   await p.waitForFunction((w0) => Math.round(document.getElementById('view').getBoundingClientRect().width) > w0 + 10, sOn.w, { timeout: 3000 }).catch(() => {});
@@ -169,6 +188,62 @@ async function play(url, errs) {
   });
   ok(fwdAt === 'usine/y25' && backInfo.at === 'usine/y22' && backInfo.idx === backInfo.len - 1, 'presenter seekSentence: last sentence advances to next chapter, first sentence rewinds to previous chapter last sentence (' + fwdAt + ' → ' + JSON.stringify(backInfo) + ')');
 
+  // N15: unified keyboard navigation with focus inside slide iframe (1 key = 1 action: arrows, Shift+arrows, Home + confirm, ?)
+  {
+    await p.evaluate(() => { Presenter.pause(); Deck.go('usine', 'y22'); Presenter.goSentence(0); });
+    await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+    await p.evaluate(() => Presenter.goSentence(0));
+    await p.waitForTimeout(200);
+    // Focus inside the active slide iframe
+    await p.evaluate(() => { const f = document.querySelector('#stage iframe.on'); if (f) f.focus(); });
+    const sentIdxOf = () => p.evaluate(() => {
+      const st = Presenter.state(), sents = (st.track && st.track.sentences) || [];
+      let idx = -1; sents.forEach((g, k) => { if (st.t >= g.t - 0.05) idx = k; });
+      return { at: Deck.state().slide + '/' + Deck.state().view, idx: idx < 0 ? 0 : idx };
+    });
+    const k0 = await sentIdxOf();
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(220);
+    const kDown = await sentIdxOf();
+    await p.keyboard.press('ArrowUp'); await p.waitForTimeout(220);
+    const kUp = await sentIdxOf();
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(() => Deck.state().view === 'y25', null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(220);
+    const kRight = await sentIdxOf();
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForFunction(() => Deck.state().view === 'y22', null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(220);
+    const kLeft = await sentIdxOf();
+    await p.keyboard.press('Shift+ArrowRight');
+    await p.waitForFunction(() => Deck.state().slide === 'connaissance' && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
+    const kShiftR = await sentIdxOf();
+    await p.keyboard.press('Shift+ArrowLeft');
+    await p.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
+    const kShiftL = await sentIdxOf();
+    // ? opens help modal, Escape closes it
+    await p.keyboard.press('?'); await p.waitForTimeout(150);
+    const helpOpen = await p.locator('#dk-help').isVisible();
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    const helpClosed = !(await p.locator('#dk-help').isVisible());
+    // Home from slide <= 3 (usine, run 2) returns immediately without confirmation modal
+    await p.keyboard.press('Home');
+    await p.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
+    const homeDirect = await p.evaluate(() => ({ run: Deck.state().run, modal: !!(document.getElementById('dk-home-confirm') && !document.getElementById('dk-home-confirm').hidden) }));
+    // Home from slide > 3 (decision, run 4) opens lightweight confirmation; cancel stays, confirm returns to start
+    await p.evaluate(() => Deck.go('decision', 'count'));
+    await p.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 12000 });
+    await p.keyboard.press('Home'); await p.waitForTimeout(150);
+    const homeAsk = await p.locator('#dk-home-confirm').isVisible();
+    await p.click('#dk-home-cancel'); await p.waitForTimeout(150);
+    const stayedAfterCancel = await p.evaluate(() => Deck.state().slide === 'decision');
+    await p.click('#thome'); await p.waitForTimeout(150);
+    const btnAsk = await p.locator('#dk-home-confirm').isVisible();
+    await p.click('#dk-home-ok');
+    await p.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
+    const afterConfirm = await p.evaluate(() => Deck.state().run === 0);
+    ok(k0.at === 'usine/y22' && kDown.at === 'usine/y22' && kDown.idx === k0.idx + 1 && kUp.at === 'usine/y22' && kUp.idx === k0.idx && kRight.at === 'usine/y25' && kLeft.at === 'usine/y22' && kShiftR.at.startsWith('connaissance/') && kShiftL.at.startsWith('usine/') && helpOpen && helpClosed && homeDirect.run === 0 && !homeDirect.modal && homeAsk && stayedAfterCancel && btnAsk && afterConfirm, 'N15 deck keyboard (focus in iframe): ↓/↑ sentence, →/← step, Shift+→/← slide, ? help, Home/#thome + confirm past slide 3 (' + JSON.stringify({ k0, kDown, kUp, kRight, kLeft, kShiftR, kShiftL, helpOpen, helpClosed, homeDirect, homeAsk, stayedAfterCancel, btnAsk, afterConfirm }) + ')');
+  }
+
   // 20 s idle check in default manual mode on bio, usine, decision/blind, delegation: none may auto-advance; decision/blind clip starts only on click.
   const idleTargets = ['bio/1994', 'usine/y22', 'decision/blind', 'delegation/graph'];
   const idlePages = await Promise.all(idleTargets.map(async (target) => {
@@ -183,6 +258,7 @@ async function play(url, errs) {
     const r = await pg.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, mode: Presenter.state().mode }));
     let clipBefore = null, clipAfter = null;
     if (target === 'decision/blind') {
+      await pg.bringToFront();
       const df = pg.frames().find((f) => /slides\/decision/.test(f.url()));
       clipBefore = df ? await df.evaluate(() => !!document.querySelector('.dc-clip.is-playing')) : null;
       await pg.click('#tnext');
@@ -246,16 +322,23 @@ async function sync(url, errs) {
   await pSpk.waitForTimeout(400);
   const spkInit = await pSpk.evaluate(() => {
     const topTxt = document.querySelector('.sync-top')?.textContent || '';
+    const optBtns = [...document.querySelectorAll('.sync-opt-row .sync-icon-btn')];
+    const optRects = optBtns.map((b) => b.getBoundingClientRect());
+    const optRows = new Set(optRects.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size;
     return {
-      manual: DeckSync.state().mode === 'manual' && !Presenter.state().playing && document.getElementById('sync-m-manual').classList.contains('is-on'),
-      noNoise: !/SPEAKER · MUET|REMOTE · MUET|Écran éveillé|Local \(aucun/i.test(topTxt),
+      manual: DeckSync.state().mode === 'manual' && !Presenter.state().playing && document.getElementById('sync-mode-btn')?.dataset.mode === 'manual',
+      noNoise: !/SPEAKER · MUET|REMOTE · MUET|Écran éveillé|non connecté|Se connecter|Local|distant/i.test(topTxt),
+      hasAuthIcon: !!document.getElementById('sync-auth-btn'),
       chronoTxt: document.getElementById('sync-chrono-btn')?.textContent || '',
       remainTxt: document.getElementById('sync-remain')?.textContent || '',
       budgetTxt: document.getElementById('sync-budget')?.textContent || '',
-      chronoRun: DeckSync.chrono().running
+      chronoRun: DeckSync.chrono().running,
+      optCount: optBtns.length,
+      optRows,
+      optMinDim: Math.min(...optRects.flatMap((r) => [Math.round(r.width), Math.round(r.height)]))
     };
   });
-  ok(spkInit.manual && spkInit.noNoise && /écoulé/.test(spkInit.chronoTxt) && /reste .* à pitcher/.test(spkInit.remainTxt) && /sur 30:00/.test(spkInit.budgetTxt) && !spkInit.chronoRun, 'sync: speaker starts in Manuel mode with clean top bar and clear real/theoretical chrono (' + JSON.stringify(spkInit) + ')');
+  ok(spkInit.manual && spkInit.noNoise && spkInit.hasAuthIcon && /écoulé/.test(spkInit.chronoTxt) && /reste .* à pitcher/.test(spkInit.remainTxt) && /sur 30:00/.test(spkInit.budgetTxt) && !spkInit.chronoRun && spkInit.optCount >= 6 && spkInit.optRows === 1 && spkInit.optMinDim >= 44, 'sync: speaker starts in Manuel mode with clean top bar (timings + auth icon) and single-line >=44px icon bar (' + JSON.stringify(spkInit) + ')');
   const spkAt = () => pSpk.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const scrAt = () => pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const ch0 = await spkAt();
@@ -263,9 +346,9 @@ async function sync(url, errs) {
   // Next button auto-starts chrono on first Suivant + BLE ring/clicker PageDown propagation
   await pSpk.click('#sync-next');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch0, { timeout: 10000 });
-  const ch1 = await spkAt();
+  const ch1 = await spkAt(), scrCh1 = await scrAt();
   const chronoAutoStarted = await pSpk.evaluate(() => DeckSync.chrono().running);
-  ok(ch1 !== ch0 && (await scrAt()) === ch1 && chronoAutoStarted, 'sync: speaker next propagates to screen and auto-starts chrono (' + ch0 + ' → ' + ch1 + ')');
+  ok(ch1 !== ch0 && scrCh1 === ch1 && chronoAutoStarted, 'sync: speaker next propagates to screen and auto-starts chrono (' + ch0 + ' → ' + ch1 + ', scr=' + scrCh1 + ', chrono=' + chronoAutoStarted + ')');
   await pSpk.keyboard.press('PageDown');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch1, { timeout: 10000 });
   const ch2 = await spkAt();
@@ -283,8 +366,8 @@ async function sync(url, errs) {
   const hybScr = await pScr.evaluate(() => ({ play: Presenter.state().playing, audio: Presenter.state().audio, sound: Presenter.state().sound, mode: DeckSync.state().mode }));
   ok(hybSpk.play && !hybSpk.audio && !hybSpk.sound && hybScr.play && !hybScr.audio && !hybScr.sound && hybScr.mode === 'silent', 'sync: Space starts hybrid autoplay (narration muted, speaker & screen synced)');
 
-  // Voice-off mode: ONLY screen enables Presenter sound; speaker stays structurally muted
-  await pSpk.click('#sync-m-voice');
+  // Voice-off mode via cyclical icon button #sync-mode-btn: ONLY screen enables Presenter sound; speaker stays structurally muted
+  await pSpk.click('#sync-mode-btn'); // silent -> voice
   await pScr.waitForFunction(() => DeckSync.state().mode === 'voice' && Presenter.state().sound === true, null, { timeout: 5000 });
   const vSpk = await pSpk.evaluate(() => ({ can: DeckSync.canEmitSound, audio: Presenter.state().audio, sound: Presenter.state().sound, els: document.querySelectorAll('audio').length }));
   const vScr = await pScr.evaluate(() => ({ can: DeckSync.canEmitSound, sound: Presenter.state().sound }));
@@ -381,13 +464,14 @@ async function sync(url, errs) {
   await pSil.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   const silInfo = await pSil.evaluate(() => ({ can: DeckSync.canEmitSound, subs: Presenter.state().subs, gate: !!document.getElementById('sync-gate'), audio: Presenter.state().audio }));
   ok(!silInfo.can && !silInfo.gate && !silInfo.audio && silInfo.subs === 'off', 'sync: screen with #sound=0&subs=off is muted and pins subtitles off');
+  await pSil.close();
 
   // Hybrid nominal case on decision/blind: owner speaks live (narration muted), clip propagates with sound ONLY to armed screen
   await pSpk.evaluate(() => DeckSync.go('decision/blind'));
   await pScr.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'blind' && !Deck.state().transition, null, { timeout: 15000 });
-  await pSpk.waitForTimeout(300);
+  await pSpk.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'blind' && !Deck.state().transition && !document.querySelector('.sync-clip-btn').hidden, null, { timeout: 15000 });
   await pSpk.click('.sync-clip-btn');
-  await pScr.waitForFunction(() => DeckSync.state().clip === true, null, { timeout: 5000 });
+  await pScr.waitForFunction(() => DeckSync.state().clip === true, null, { timeout: 10000 });
   const blindSpk = await pSpk.evaluate(() => ({ audio: Presenter.state().audio, sound: Presenter.state().sound, can: DeckSync.canEmitSound }));
   const blindScr = await pScr.evaluate(() => ({ clip: DeckSync.state().clip, audio: Presenter.state().audio, sound: Presenter.state().sound, can: DeckSync.canEmitSound, armed: DeckSync.armed() }));
   ok(!blindSpk.audio && !blindSpk.sound && !blindSpk.can && blindScr.clip && !blindScr.audio && !blindScr.sound && blindScr.can && blindScr.armed, 'sync: hybrid mode on decision/blind — narration muted, clip triggered on armed screen only');
@@ -419,10 +503,9 @@ async function sync(url, errs) {
   // Playing mode: ⏭ on last sentence advances to next chapter while staying playing
   await pSpk.keyboard.press('Space');
   await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
-  await pSpk.waitForTimeout(250);
   await pSpk.click('#sync-next-s');
   await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && Presenter.state().playing === true, null, { timeout: 10000 });
-  const playAdvOk = await pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view === 'usine/y25' && Presenter.state().playing === true);
+  const playAdvOk = await pScr.evaluate(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && Presenter.state().playing === true);
   await pSpk.keyboard.press('Space');
   await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
   ok(atLast === y22Len - 1 && afterNextS.spk === 'usine/y25' && afterNextS.scr === 'usine/y25' && afterNextS.sent === 0 && afterPrevS.spk === 'usine/y22' && afterPrevS.scr === 'usine/y22' && afterPrevS.spkSent === y22Len - 1 && afterPrevS.scrSent === y22Len - 1 && altBackSent === y22Len - 1 && playAdvOk, 'sync: ⏭ on last sentence advances chapter (manual, playing, Alt+.) and ⏮ on first returns to previous last sentence (' + JSON.stringify({ y22Len, atLast, afterNextS, afterPrevS, altBackSent, playAdvOk }) + ')');
@@ -467,8 +550,31 @@ async function sync(url, errs) {
   await pSpk.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
   const remTopClean = await pRem.evaluate(() => {
     const topTxt = document.querySelector('.sync-top')?.textContent || '';
-    return !/REMOTE · MUET|Écran éveillé|Local \(aucun/i.test(topTxt) && /écoulé/.test(document.getElementById('sync-chrono-btn')?.textContent || '') && /reste .* à pitcher/.test(document.getElementById('sync-remain')?.textContent || '') && /sur 30:00/.test(document.getElementById('sync-budget')?.textContent || '');
+    const optBtns = [...document.querySelectorAll('.sync-shell-remote .sync-opt-row .sync-icon-btn')];
+    const optRects = optBtns.map((b) => b.getBoundingClientRect());
+    const optRows = new Set(optRects.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size;
+    const optMaxR = Math.max(...optRects.map((r) => Math.round(r.right)));
+    const optMinDim = Math.min(...optRects.flatMap((r) => [Math.round(r.width), Math.round(r.height)]));
+    return {
+      noNoise: !/REMOTE · MUET|SPEAKER · MUET|Écran éveillé|non connecté|Se connecter|Local|distant/i.test(topTxt),
+      hasAuth: !!document.getElementById('sync-auth-btn'),
+      chrono: /écoulé/.test(document.getElementById('sync-chrono-btn')?.textContent || ''),
+      remain: /reste .* à pitcher/.test(document.getElementById('sync-remain')?.textContent || ''),
+      budget: /sur 30:00/.test(document.getElementById('sync-budget')?.textContent || ''),
+      optRows, optMinDim, optFits390: optMaxR <= 390
+    };
   });
+  // Verify 360px portrait width fits single-line >=44px icon bar without wrapping or overflow
+  await pRem.setViewportSize({ width: 360, height: 780 });
+  await pRem.waitForTimeout(200);
+  const opt360 = await pRem.evaluate(() => {
+    const optBtns = [...document.querySelectorAll('.sync-shell-remote .sync-opt-row .sync-icon-btn')];
+    const rects = optBtns.map((b) => b.getBoundingClientRect());
+    const rows = new Set(rects.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size;
+    return { rows, minDim: Math.min(...rects.flatMap((r) => [Math.round(r.width), Math.round(r.height)])), maxR: Math.max(...rects.map((r) => Math.round(r.right))), minL: Math.min(...rects.map((r) => Math.round(r.left))) };
+  });
+  await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.waitForTimeout(200);
   await pRem.click('#sync-chrono-btn');
   await pSpk.waitForFunction(() => DeckSync.chrono().running === true, null, { timeout: 5000 });
   await pRem.waitForTimeout(300);
@@ -482,7 +588,129 @@ async function sync(url, errs) {
   const chronoSyncRes = await pSpk.evaluate(() => ({ run: DeckSync.chrono().running, base: DeckSync.chrono().baseMs, resetVis: !document.getElementById('sync-chrono-reset').hidden }));
   await pSpk.click('#sync-chrono-reset');
   await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
-  ok(remTopClean && !chronoSyncRes.run && chronoSyncRes.base > 0 && chronoSyncRes.resetVis, 'sync: remote/speaker clean top bar + shared chrono start/long-press-pause/reset across tabs (' + JSON.stringify({ remTopClean, chronoSyncRes }) + ')');
+  ok(remTopClean.noNoise && remTopClean.hasAuth && remTopClean.chrono && remTopClean.remain && remTopClean.budget && remTopClean.optRows === 1 && remTopClean.optMinDim >= 44 && remTopClean.optFits390 && opt360.rows === 1 && opt360.minDim >= 44 && opt360.minL >= 0 && opt360.maxR <= 360 && !chronoSyncRes.run && chronoSyncRes.base > 0 && chronoSyncRes.resetVis, 'sync: P0/P0bis clean top bar, single-line >=44px icon dock at 360px/390px + shared chrono start/long-press-pause/reset (' + JSON.stringify({ remTopClean, opt360, chronoSyncRes }) + ')');
+
+  // N15 sync keyboard (ArrowDown/Up = sentence, ArrowRight/Left = step, Shift+Arrow = slide) + Home button with optional chrono reset
+  await pSpk.evaluate(() => DeckSync.go('usine/y22'));
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+  await pSpk.keyboard.press('ArrowDown');
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  const spkDown = await pSpk.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  await pSpk.keyboard.press('ArrowUp');
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 5000 });
+  const spkUp = await pSpk.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  await pSpk.keyboard.press('Shift+ArrowRight');
+  await pScr.waitForFunction(() => Deck.state().slide === 'connaissance' && !Deck.state().transition, null, { timeout: 12000 });
+  const spkShiftR = await spkAt();
+  await pSpk.keyboard.press('Shift+ArrowLeft');
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 12000 });
+  const spkShiftL = await spkAt();
+  // Home button from slide > 3 (decision/count) with running chrono: default keeps chrono, checked resets chrono
+  await pSpk.evaluate(() => { DeckSync.startChrono(); DeckSync.go('decision/count'); });
+  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.click('#sync-home-btn'); await pSpk.waitForTimeout(150);
+  const spkHomeModal = await pSpk.evaluate(() => ({ open: !document.getElementById('dk-home-confirm')?.hidden, chkChecked: !!document.getElementById('dk-home-reset-chrono')?.checked }));
+  await pSpk.click('#dk-home-ok');
+  await pScr.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
+  const keptChrono = await pSpk.evaluate(() => Deck.state().run === 0 && DeckSync.chrono().running === true);
+  await pSpk.evaluate(() => DeckSync.go('decision/count'));
+  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.click('#sync-home-btn'); await pSpk.waitForTimeout(150);
+  await pSpk.check('#dk-home-reset-chrono');
+  await pSpk.click('#dk-home-ok');
+  await pScr.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
+  const resetChrono = await pSpk.evaluate(() => Deck.state().run === 0 && !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0);
+  ok(spkDown.at === 'usine/y22' && spkDown.s === 1 && spkUp.at === 'usine/y22' && spkUp.s === 0 && spkShiftR.startsWith('connaissance/') && spkShiftL.startsWith('usine/') && spkHomeModal.open && !spkHomeModal.chkChecked && keptChrono && resetChrono, 'N15 sync keyboard (↓/↑ sentence, Shift+→/← slide) + #sync-home-btn confirm & optional chrono reset (' + JSON.stringify({ spkDown, spkUp, spkShiftR, spkShiftL, spkHomeModal, keptChrono, resetChrono }) + ')');
+
+  // N15 smartphone touch swipe (390x844 portrait + 844x390 landscape): thumbnail = slide/step, pitch = sentence, vertical = no action, double-tap thumbnail = play/pause
+  await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.evaluate(() => DeckSync.go('usine/y22'));
+  await pRem.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
+  const swipeEl = async (pg, sel, dx, dy) => pg.evaluate(({ sel, dx, dy }) => {
+    const el = document.querySelector(sel);
+    const r = el.getBoundingClientRect();
+    const sx = Math.round(r.left + r.width * 0.5), sy = Math.round(r.top + r.height * 0.5);
+    const mk = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [mk(sx, sy)], changedTouches: [mk(sx, sy)] }));
+    el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [mk(sx + dx * 0.5, sy + dy * 0.5)], changedTouches: [mk(sx + dx * 0.5, sy + dy * 0.5)] }));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [mk(sx + dx, sy + dy)] }));
+  }, { sel, dx, dy });
+  // Pitch horizontal swipe left -> sentence 0 -> 1 (same slide), vertical swipe -> ignored, swipe right -> sentence 1 -> 0
+  await swipeEl(pRem, '.sync-pitch', -90, 4);
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  const swPitchNext = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  await swipeEl(pRem, '.sync-pitch', 10, -95);
+  await pRem.waitForTimeout(200);
+  const swPitchVert = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  await swipeEl(pRem, '.sync-pitch', 90, 4);
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 5000 });
+  const swPitchPrev = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  // Slide thumbnail horizontal swipe left -> next step (usine/y22 -> usine/y25), swipe right -> back to usine/y22
+  await swipeEl(pRem, '#sync-stage-slot', -90, 2);
+  await pScr.waitForFunction(() => Deck.state().view === 'y25', null, { timeout: 8000 });
+  await pRem.waitForFunction(() => Deck.state().view === 'y25' && !Deck.state().transition, null, { timeout: 8000 });
+  const swThumbNext = await scrAt();
+  await swipeEl(pRem, '#sync-stage-slot', 90, 2);
+  await pScr.waitForFunction(() => Deck.state().view === 'y22', null, { timeout: 8000 });
+  await pRem.waitForFunction(() => Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 8000 });
+  const swThumbPrev = await scrAt();
+  // Double-tap thumbnail -> toggles play then pause (two discrete taps paced from Node so background-tab timer throttling never skews them)
+  const tapThumb = async () => pRem.evaluate(() => {
+    const el = document.getElementById('sync-stage-slot'), r = el.getBoundingClientRect();
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    const t = new Touch({ identifier: 2, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], changedTouches: [t] }));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [t] }));
+  });
+  const dblTapThumb = async () => { await tapThumb(); await pRem.waitForTimeout(70); await tapThumb(); };
+  await dblTapThumb();
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  const thumbPlayOn = await pScr.evaluate(() => Presenter.state().playing);
+  await pRem.waitForTimeout(150);
+  await dblTapThumb();
+  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
+  const thumbPlayOff = await pScr.evaluate(() => Presenter.state().playing);
+  // Landscape swipe (844x390): slide area swipe -> step, sentence bar swipe -> sentence, single-line icon bar present
+  await pRem.setViewportSize({ width: 844, height: 390 });
+  await pRem.waitForTimeout(250);
+  const landOpts = await pRem.evaluate(() => {
+    const btns = [...document.querySelectorAll('#sync-land-opts .sync-icon-btn')];
+    const rects = btns.map((b) => b.getBoundingClientRect());
+    return { count: btns.length, rows: new Set(rects.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size, minDim: Math.min(...rects.flatMap((r) => [Math.round(r.width), Math.round(r.height)])), topTxt: document.getElementById('sync-land-clock')?.textContent || '' };
+  });
+  await swipeEl(pRem, '#sync-land-bar', -90, 3);
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  const swLandPitch = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
+  await swipeEl(pRem, '#sync-zone-next', -95, 3);
+  await pScr.waitForFunction(() => Deck.state().view === 'y25', null, { timeout: 8000 });
+  const swLandSlide = await scrAt();
+  ok(swPitchNext.at === 'usine/y22' && swPitchNext.s === 1 && swPitchVert.s === 1 && swPitchPrev.s === 0 && swThumbNext === 'usine/y25' && swThumbPrev === 'usine/y22' && thumbPlayOn && !thumbPlayOff && landOpts.count >= 6 && landOpts.rows === 1 && landOpts.minDim >= 44 && !/non connecté|Se connecter|Écran éveillé|REMOTE/i.test(landOpts.topTxt) && swLandPitch.at === 'usine/y22' && swLandPitch.s === 1 && swLandSlide === 'usine/y25', 'N15 smartphone swipe (390x844 & 844x390): thumbnail=slide, pitch=sentence, vertical=ignored, dbltap=play/pause, landscape single-line icon bar (' + JSON.stringify({ swPitchNext, swPitchVert, swPitchPrev, swThumbNext, swThumbPrev, thumbPlayOn, thumbPlayOff, landOpts, swLandPitch, swLandSlide }) + ')');
+
+  // P0 connection icon states: 200 -> connected (green), 401 -> unauth (gray outline), 403 -> forbidden (orange)
+  if (!live) {
+    const authStates = {};
+    const selfOrigin = new URL(url).origin;
+    for (const [code, expectStatus] of [[200, 'connected'], [401, 'unauth'], [403, 'forbidden']]) {
+      mockAuthCode = code;
+      const ctxA = await b.newContext({ viewport: { width: 390, height: 844 } });
+      const pA = await ctxA.newPage(); pA.on('pageerror', (e) => errs.push(e.message));
+      await pA.goto(url + '?role=remote&sync=' + encodeURIComponent(selfOrigin), { waitUntil: 'domcontentloaded' });
+      await pA.waitForFunction((st) => document.getElementById('sync-auth-btn')?.dataset.authStatus === st, expectStatus, { timeout: 15000 }).catch(() => {});
+      await pA.waitForTimeout(200);
+      authStates[code] = await pA.evaluate(() => {
+        const b = document.getElementById('sync-auth-btn');
+        const topTxt = document.querySelector('.sync-top')?.textContent || '';
+        return { status: b?.dataset.authStatus, tip: b?.title, text: (b?.textContent || '').trim(), noLongText: !/non connecté|Se connecter|Écran éveillé|REMOTE/i.test(topTxt) };
+      });
+      await ctxA.close();
+      for (const r of mockSseRes) { try { r.end(); } catch {} }
+      mockSseRes.clear();
+    }
+    mockAuthCode = 0;
+    ok(authStates[200]?.status === 'connected' && authStates[200]?.text === '' && authStates[200]?.noLongText && authStates[401]?.status === 'unauth' && authStates[401]?.text === '' && authStates[401]?.noLongText && authStates[403]?.status === 'forbidden' && authStates[403]?.text === '' && authStates[403]?.noLongText, 'P0 auth icon states (200=connected, 401=unauth, 403=forbidden) with zero long text in top bar (' + JSON.stringify(authStates) + ')');
+  }
 
   await ctx.close();
 
@@ -509,7 +737,7 @@ async function sync(url, errs) {
     lang: document.documentElement.lang,
     voice: Presenter.state().voice,
     subs: Presenter.state().subs,
-    manualOn: document.getElementById('sync-m-manual')?.classList.contains('is-on'),
+    manualOn: document.getElementById('sync-mode-btn')?.dataset.mode === 'manual',
     lsP: localStorage.getItem('kd-presenter-v1')
   }));
   await pMob.waitForTimeout(20000);

@@ -52,19 +52,52 @@
     else if (m.type === 'mode') { var a = apiName && window[apiName]; try { if (a && a.setHold) a.setHold(!!m.paused); if (a && m.paused && m.stop && a.pause) a.pause(); } catch (e) { /* slide not started yet */ } }
     else if (m.type === 'tool' || m.type === 'nav') { var h = header(), b = h && (m.type === 'tool' ? tools(h) : navItems(h))[m.index]; if (b) b.click(); soon(); }
   });
-  // Keys. Capture phase: the language, organiser and play / pause keys (L, O, K) belong to the deck (a slide switching its language alone
-  // would leave the deck header and the other slides in the other language).
-  var NAV = { ArrowRight: 1, ArrowLeft: 1, ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, ' ': 1, Backspace: 1, Enter: 1 };
+  // Keys. Capture phase: deck navigation keys belong to the deck so each key triggers exactly one action
+  // (no double firing between slide iframe, deck, presenter and sync).
   function typing(e) { var t = e.target; return t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); }
+  function inScrollPanel(t) {
+    while (t && t !== document.body && t !== document.documentElement) {
+      if (t.classList && (t.classList.contains('is-open') || t.getAttribute('role') === 'dialog')) {
+        if (t.scrollHeight > t.clientHeight + 4) return true;
+      }
+      t = t.parentElement;
+    }
+    return false;
+  }
   window.addEventListener('keydown', function (e) {
     if (!hosted) return;
-    if (e.code === 'KeyX' && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) window.parent.postMessage({ source: 'slide', type: 'cinematic-toggle' }, '*'); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
-    var k = e.key;
-    if (k === ' ' && space && !(e.target && /^(BUTTON|A)$/.test(e.target.tagName))) k = 'k';
-    if (k === 'o' || k === 'O' || k === 'l' || k === 'L' || k === 'k' || k === 'K') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) post({ type: 'key', key: k.toLowerCase(), handled: false }); return; }
-    // After the slide's own handlers: tell the deck whether the slide took the key.
-    if (NAV[k] || k === 'Escape') setTimeout(function () { post({ type: 'key', key: k, handled: e.defaultPrevented, shift: e.shiftKey }); }, 0);
+    if (e.code === 'KeyX' && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) window.parent.postMessage({ source: 'slide', type: 'cinematic-toggle' }, '*'); return; }
+    if (e.ctrlKey || e.metaKey || typing(e)) return;
+    if (e.altKey) {
+      if (e.code === 'Comma' || e.code === 'Period') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!e.repeat) post({ type: 'key', key: e.code === 'Period' ? 'ArrowDown' : 'ArrowUp', handled: false, shift: false });
+      }
+      return;
+    }
+    var k = e.key, btnFocus = !!(e.target && /^(BUTTON|A)$/.test(e.target.tagName));
+    if (k === ' ' && space && !btnFocus) k = 'k';
+    if (k === 'o' || k === 'O' || k === 'l' || k === 'L' || k === 'k' || k === 'K' || k === '?') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) post({ type: 'key', key: k === '?' ? '?' : k.toLowerCase(), handled: false, shift: false });
+      return;
+    }
+    if (k === 'Home') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) post({ type: 'key', key: 'Home', handled: false, shift: false });
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'ArrowLeft') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) post({ type: 'key', key: k, handled: false, shift: !!e.shiftKey });
+      return;
+    }
+    if ((k === 'PageDown' || k === 'PageUp' || k === 'ArrowDown' || k === 'ArrowUp') && !inScrollPanel(e.target)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) post({ type: 'key', key: k, handled: false, shift: !!e.shiftKey });
+      return;
+    }
+    if (k === 'Escape') setTimeout(function () { post({ type: 'key', key: k, handled: e.defaultPrevented, shift: !!e.shiftKey }); }, 0);
   }, true);
   window.addEventListener('pointerdown', function (e) { if (hosted && e.isTrusted) post({ type: 'pointer' }); }, true);
   post({ type: 'bridge' });

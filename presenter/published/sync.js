@@ -296,7 +296,7 @@
   }
 
   // ---------- Remote sync transport (Lot 2, SSE + POST via SyncRemote) ----------
-  var remoteStatus = 'offline'; // 'connected' | 'unauth' | 'offline'
+  var remoteStatus = 'offline'; // 'connected' | 'unauth' | 'forbidden' | 'offline'
   var remoteRev = 0;
   var remoteInFlight = 0;
   var remoteStop = null;
@@ -330,12 +330,21 @@
 
   function remoteStatusLabel() {
     if (remoteStatus === 'connected') return 'distant : connecté';
+    if (remoteStatus === 'forbidden') return 'distant : non autorisé';
     if (remoteStatus === 'unauth') return 'distant : non connecté';
     return 'distant : hors ligne';
   }
 
   function remoteLoginLabel() {
     return 'Se connecter (' + (SYNC_HOST || 'sync.sent-tech.ca') + ')';
+  }
+
+  function authIconState() {
+    if (!SYNC_ORIGIN) return { kind: 'offline', tip: 'Synchro locale uniquement', canLogin: false };
+    if (remoteStatus === 'connected') return { kind: 'connected', tip: 'Connecté et autorisé', canLogin: false };
+    if (remoteStatus === 'forbidden') return { kind: 'forbidden', tip: 'Connecté mais non autorisé', canLogin: true };
+    if (remoteStatus === 'unauth') return { kind: 'unauth', tip: 'Non connecté — toucher pour se connecter', canLogin: true };
+    return { kind: 'unauth', tip: 'Synchro hors ligne — toucher pour se connecter', canLogin: true };
   }
 
   function openRemoteLogin() {
@@ -387,7 +396,7 @@
   }
 
   function scheduleRemoteRetry() {
-    if (!SYNC_ORIGIN || remoteStatus === 'unauth') return;
+    if (!SYNC_ORIGIN || remoteStatus === 'unauth' || remoteStatus === 'forbidden') return;
     clearTimeout(remoteRetryTimer);
     var delay = remoteRetryMs;
     remoteRetryMs = Math.min(15000, Math.round(remoteRetryMs * 1.7));
@@ -473,9 +482,14 @@
         });
     probe.then(function (res) {
       remoteProbing = false;
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 401) {
         stopRemoteStream();
         setRemoteStatus('unauth');
+        return;
+      }
+      if (res.status === 403) {
+        stopRemoteStream();
+        setRemoteStatus('forbidden');
         return;
       }
       if (!res.ok) {
@@ -508,9 +522,12 @@
       }
     }).catch(function (err) {
       remoteInFlight = Math.max(0, remoteInFlight - 1);
-      if (err && (err.status === 401 || err.status === 403)) {
+      if (err && err.status === 401) {
         stopRemoteStream();
         setRemoteStatus('unauth');
+      } else if (err && err.status === 403) {
+        stopRemoteStream();
+        setRemoteStatus('forbidden');
       } else {
         stopRemoteStream();
         setRemoteStatus('offline');
@@ -792,6 +809,60 @@
     }, 90);
   }
 
+  function doSlideJump(dir) {
+    var seq = claimPilot();
+    var chronoStarted = dir > 0 ? ensureChronoStarted() : false;
+    if (dir > 0 && Deck.nextSlide) Deck.nextSlide();
+    else if (dir < 0 && Deck.prevSlide) Deck.prevSlide();
+    else if (dir > 0) Deck.next();
+    else Deck.prev();
+    if (chronoStarted) render();
+    setTimeout(function () {
+      if (seq !== actionSeq) return;
+      var afterCh = deckChapter() || state.chapter;
+      var afterSub = slideSub[afterCh] || 0;
+      if (afterCh !== state.chapter) {
+        state.chapter = afterCh;
+        state.sub = afterSub;
+        state.sentence = 0;
+        state.clip = false;
+        if (MUTED_ROLE) silenceClips();
+        broadcast('nav');
+      } else if (chronoStarted) {
+        broadcast('chrono');
+      }
+    }, 90);
+  }
+  function doNextSlide() { doSlideJump(1); }
+  function doPrevSlide() { doSlideJump(-1); }
+
+  function doGoHome(resetChrono) {
+    var ord = Presenter.order();
+    var first = ord[0];
+    if (!first) return;
+    claimPilot();
+    state.chapter = first;
+    state.sub = 0;
+    state.sentence = 0;
+    state.clip = false;
+    if (resetChrono) {
+      state.chronoRunning = false;
+      state.chronoBaseMs = 0;
+      state.chronoStartAt = 0;
+    }
+    navGuard = { chapter: first, sentence: 0, until: performance.now() + 10000 };
+    var parts = first.split('/');
+    if (parts.length >= 2) Deck.go(parts[0], parts.slice(1).join('/'));
+    if (Presenter.goSentence) Presenter.goSentence(0);
+    if (MUTED_ROLE) silenceClips();
+    broadcast('nav');
+  }
+
+  function doCycleMode() {
+    var next = state.mode === 'manual' ? 'silent' : state.mode === 'silent' ? 'voice' : 'manual';
+    doSetMode(next);
+  }
+
   function doGoto(key) {
     if (!key) return;
     claimPilot();
@@ -1054,38 +1125,7 @@
     });
   }
 
-  // ---------- keyboard & Bluetooth ring / clicker support ----------
-  // Rings / presentation clickers send standard keyboard events (ArrowRight/Left, PageDown/PageUp, Space).
-  function handleKey(e) {
-    if (e.ctrlKey || e.metaKey) return;
-    var tag = e.target && e.target.tagName ? e.target.tagName : '';
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
-
-    if (e.altKey) {
-      if (ROLE === 'speaker' || ROLE === 'remote') {
-        if (e.code === 'Comma') { e.preventDefault(); e.stopPropagation(); doSentence(-1); return; }
-        if (e.code === 'Period') { e.preventDefault(); e.stopPropagation(); doSentence(1); return; }
-      }
-      return;
-    }
-
-    var k = e.key;
-    var inIframe = !!(e.view && e.view !== window);
-    if (ROLE === 'speaker' || ROLE === 'remote') {
-      if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); doNext(); return; }
-      if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); doPrev(); return; }
-      if (!inIframe && (k === ' ' || k === 'k' || k === 'K')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
-      if (!inIframe && (k === 'l' || k === 'L')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doToggleLang(); return; }
-    } else if (ROLE === 'screen') {
-      // Fallback pilot directly on projector screen (Space / arrows / clicker)
-      if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); e.stopPropagation(); doNext(); return; }
-      if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); e.stopPropagation(); doPrev(); return; }
-      if (!inIframe && (k === ' ' || k === 'k' || k === 'K')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
-    }
-  }
-  window.addEventListener('keydown', handleKey, true);
-
-  // Hook same-origin slide iframes for both structural muting AND ring/clicker key capture.
+  // ---------- iframe structural muting (keyboard is centralized in deck.js + bridge.js so each key fires once) ----------
   function hookIframe(f) {
     if (!f || f.__kdSyncHooked) return;
     f.__kdSyncHooked = true;
@@ -1094,10 +1134,6 @@
         var w = f.contentWindow;
         if (!w) return;
         if (MUTED_ROLE) lockMediaWindow(w);
-        if (!w.__kdSyncKey) {
-          w.__kdSyncKey = true;
-          w.addEventListener('keydown', handleKey, true);
-        }
       } catch (e) { /* cross-origin / file:// */ }
     };
     f.addEventListener('load', attach);
@@ -1151,9 +1187,12 @@
           connectRemote();
         } else if (ROLE === 'remote' && window.SyncRemote && window.SyncRemote.getState) {
           window.SyncRemote.getState(SYNC_ORIGIN).then(function (res) {
-            if (res.status === 401 || res.status === 403) {
+            if (res.status === 401) {
               stopRemoteStream();
               setRemoteStatus('unauth');
+            } else if (res.status === 403) {
+              stopRemoteStream();
+              setRemoteStatus('forbidden');
             } else if (res.ok && res.state) {
               handleRemoteState(res.state, false);
             }
@@ -1169,6 +1208,105 @@
 
   var SVG_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   var SVG_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  var SVG_AUTH_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20c.4-4 3.4-6.5 7.5-6.5s7.1 2.5 7.5 6.5z"/></svg>';
+  var SVG_AUTH_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.8"/><path d="M5 19.5c.6-3.7 3.3-6 7-6s6.4 2.3 7 6"/></svg>';
+  var SVG_HOME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18 5l-8 7 8 7V5z" fill="currentColor"/></svg>';
+  var SVG_MODE_MANUAL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6.5a1.2 1.2 0 1 1 2.4 0V11M10.4 11V5a1.2 1.2 0 1 1 2.4 0v6M12.8 11V6a1.2 1.2 0 1 1 2.4 0v5.5M15.2 11.5V8a1.2 1.2 0 1 1 2.4 0v6.2c0 3.5-2.5 5.8-5.8 5.8-2.6 0-4.4-1.3-5.6-3.5l-1.7-3.1a1.3 1.3 0 0 1 2.1-1.5L8 13.5"/></svg>';
+  var SVG_MODE_HYBRID = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" opacity=".32" stroke="none"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor" stroke="none"/></svg>';
+  var SVG_MODE_VOICE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="10" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6"/></svg>';
+  var SVG_CC = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10.5 9.8a2.3 2.3 0 1 0 0 4.4M17 9.8a2.3 2.3 0 1 0 0 4.4"/></svg>';
+  var SVG_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5s1.3-6.1 3.8-8.5z"/></svg>';
+  var SVG_FS_ENTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var SVG_FS_EXIT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  var SVG_HELP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>';
+
+  function haptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 15); } catch (e) { /* unsupported */ }
+  }
+
+  function makeIconBtn(id, cls, svg, label, fn, badgeText) {
+    var b = el('button', 'sync-icon-btn ' + (cls || ''));
+    b.type = 'button';
+    if (id) b.id = id;
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    var ic = el('span', 'sync-ic');
+    ic.innerHTML = svg;
+    b.appendChild(ic);
+    if (badgeText != null) {
+      var bg = el('span', 'sync-ibadge', badgeText);
+      b.appendChild(bg);
+      b._badge = bg;
+    }
+    b._ic = ic;
+    b.addEventListener('click', function (e) { e.stopPropagation(); fn(); b.blur(); });
+    return b;
+  }
+
+  function makeAuthIconBtn(id, cls) {
+    var b = makeIconBtn(id, 'sync-auth-btn ' + (cls || ''), SVG_AUTH_OFF, 'Non connecté — toucher pour se connecter', function () {
+      var st = authIconState();
+      if (st.canLogin) openRemoteLogin();
+    });
+    b.dataset.authStatus = 'unauth';
+    return b;
+  }
+
+  function flashEl(node) {
+    if (!node) return;
+    node.classList.remove('is-swipe-flash');
+    void node.offsetWidth;
+    node.classList.add('is-swipe-flash');
+    setTimeout(function () { if (node) node.classList.remove('is-swipe-flash'); }, 220);
+  }
+
+  function bindSwipe(target, opts) {
+    if (!target) return;
+    var startX = 0, startY = 0, startT = 0, active = false, vertical = false;
+    var lastTapT = 0, lastTapX = 0, lastTapY = 0;
+    function getPt(e) {
+      var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+      return t ? { x: t.clientX, y: t.clientY } : null;
+    }
+    target.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length > 1) { active = false; return; }
+      if (opts.ignore && opts.ignore(e.target)) { active = false; return; }
+      if (opts.ignoreInteractive && e.target && e.target.closest && e.target.closest('button,a,input,select,textarea')) { active = false; return; }
+      var pt = getPt(e); if (!pt) return;
+      startX = pt.x; startY = pt.y; startT = performance.now(); active = true; vertical = false;
+    }, { passive: true });
+    target.addEventListener('touchmove', function (e) {
+      if (!active) return;
+      var pt = getPt(e); if (!pt) return;
+      var dx = pt.x - startX, dy = pt.y - startY;
+      if (!vertical && Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+        vertical = true;
+      }
+    }, { passive: true });
+    target.addEventListener('touchcancel', function () { active = false; vertical = false; }, { passive: true });
+    target.addEventListener('touchend', function (e) {
+      if (!active) return;
+      active = false;
+      var pt = getPt(e); if (!pt) return;
+      var dx = pt.x - startX, dy = pt.y - startY, dt = performance.now() - startT;
+      if (!vertical && dt < 900 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        lastTapT = 0;
+        if (opts.onSwipe) opts.onSwipe(dx < 0 ? 1 : -1);
+        haptic(opts.vibeMs || 15);
+        return;
+      }
+      if (opts.onDoubleTap && !vertical && dt < 320 && Math.abs(dx) < 18 && Math.abs(dy) < 18) {
+        var now = performance.now();
+        if (lastTapT && now - lastTapT < 360 && Math.hypot(pt.x - lastTapX, pt.y - lastTapY) < 42) {
+          lastTapT = 0;
+          opts.onDoubleTap();
+          haptic(25);
+        } else {
+          lastTapT = now; lastTapX = pt.x; lastTapY = pt.y;
+        }
+      }
+    }, { passive: true });
+  }
 
   function isHeaderVisible() {
     var hd = document.getElementById('hd');
@@ -1397,7 +1535,7 @@
     var root = el('div', 'sync-shell sync-shell-' + ROLE);
     root.id = 'sync-ui';
 
-    // Top bar: clear timings only (real chrono vs theoretical remaining + delta + total slot), plus alert icon only on real sync issue
+    // Top bar: ONLY timings (real chrono vs theoretical remaining + delta + slot) + ONE connection icon (no text labels)
     var top = el('header', 'sync-top');
     var left = el('div', 'sync-top-left');
     var chronoBtn = el('button', 'sync-chrono-btn', '⏱ 0:00 écoulé');
@@ -1415,23 +1553,8 @@
     chronoReset.hidden = true;
     chronoReset.addEventListener('click', function (e) { e.stopPropagation(); doChronoReset(); chronoReset.blur(); });
 
-    var remoteAlert = el('span', 'sync-remote-alert', '⚠');
-    remoteAlert.id = 'sync-remote-alert';
-    remoteAlert.setAttribute('role', 'status');
-    remoteAlert.hidden = true;
-
-    var loginBtn = el('button', 'sync-login-btn', remoteLoginLabel());
-    loginBtn.type = 'button';
-    loginBtn.id = 'sync-login-btn';
-    loginBtn.hidden = true;
-    loginBtn.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); loginBtn.blur(); });
-
-    left.append(chronoBtn, chronoReset, remoteAlert, loginBtn);
-
-    var meta = el('div', 'sync-top-meta');
-    var chapIdx = el('span', 'sync-chap-idx', '1 / 1');
-    var chapTitle = el('span', 'sync-chap-title', '');
-    meta.append(chapIdx, chapTitle);
+    var authBtn = makeAuthIconBtn('sync-auth-btn', 'sync-top-auth');
+    left.append(chronoBtn, chronoReset, authBtn);
 
     var clockBox = el('div', 'sync-clock-box');
     var remain = el('span', 'sync-remain', 'reste 0:00 à pitcher');
@@ -1445,7 +1568,7 @@
     clockSub.append(delta, budget);
     clockBox.append(remain, clockSub);
 
-    top.append(left, meta, clockBox);
+    top.append(left, clockBox);
 
     // Main content
     var main = el('div', 'sync-main');
@@ -1465,13 +1588,16 @@
     // Pitch / teleprompter column
     var pitch = el('section', 'sync-pitch');
     var pitchHead = el('div', 'sync-pitch-head');
+    var chapIdx = ROLE === 'speaker' ? el('span', 'sync-chap-idx', '1 / 1') : null;
+    var chapTitle = ROLE === 'speaker' ? el('span', 'sync-chap-title', '') : null;
     var sentMeta = el('span', 'sync-sent-meta', '');
     var modePill = el('span', 'sync-mode-pill', '');
     var clipBtn = el('button', 'sync-clip-btn', '▶ Clip vidéo (écran)');
     clipBtn.type = 'button';
     clipBtn.hidden = true;
     clipBtn.addEventListener('click', function () { doToggleClip(); clipBtn.blur(); });
-    pitchHead.append(sentMeta, modePill, clipBtn);
+    if (ROLE === 'speaker') pitchHead.append(chapIdx, chapTitle, sentMeta, modePill, clipBtn);
+    else pitchHead.append(sentMeta, modePill, clipBtn);
 
     var nowLabel = el('div', 'sync-lbl', 'EN COURS');
     var nowText = el('p', 'sync-now', '—');
@@ -1502,7 +1628,9 @@
     if (ROLE === 'remote') {
       var r1 = el('div', 'sync-thumb-row');
       bPrevS.textContent = '⏮';
+      bPrevS.setAttribute('aria-label', 'Phrase précédente');
       bNextS.textContent = '⏭';
+      bNextS.setAttribute('aria-label', 'Phrase suivante');
       r1.append(bPrevS, bPlay, bNextS);
       var r2 = el('div', 'sync-thumb-row sync-thumb-nav');
       r2.append(bPrev, bNext);
@@ -1511,28 +1639,62 @@
       navRow.append(bPrev, bPrevS, bPlay, bNextS, bNext);
     }
 
-    var optRow = el('div', 'sync-opt-row');
-    var modeGrp = el('div', 'sync-seg');
-    var bManual = makeBtn('sync-m-manual', 'Manuel', 'sync-seg-b', function () { doSetMode('manual'); });
-    var bSilent = makeBtn('sync-m-silent', 'Hybride', 'sync-seg-b', function () { doSetMode('silent'); });
-    var bVoice = makeBtn('sync-m-voice', 'Voix off', 'sync-seg-b', function () { doSetMode('voice'); });
-    modeGrp.append(bManual, bSilent, bVoice);
+    function buildIconBar(prefix) {
+      var row = el('div', 'sync-opt-row' + (prefix ? ' sync-land-opts' : ''));
+      if (prefix) row.id = 'sync-land-opts';
+      row.setAttribute('role', 'toolbar');
+      row.setAttribute('aria-label', 'Options');
+      var idOf = function (base) { return prefix ? (prefix + '-' + base) : ('sync-' + base); };
+      var iHome = makeIconBtn(idOf('home-btn'), 'sync-opt-icon', SVG_HOME, 'Revenir au début (Origine)', function () {
+        if (Deck.requestHome) Deck.requestHome(); else doGoHome(false);
+      });
+      var iMode = makeIconBtn(idOf('mode-btn'), 'sync-opt-icon sync-mode-icon', SVG_MODE_MANUAL, 'Mode : Manuel (toucher pour changer)', doCycleMode);
+      iMode.dataset.mode = state.mode;
+      var iSubs = makeIconBtn(idOf('subs-btn'), 'sync-opt-icon', SVG_CC, 'Sous-titres : FR', doCycleSubs, 'FR');
+      var iSound = makeIconBtn(idOf('sound-btn'), 'sync-opt-icon', SVG_SOUND_OFF, 'Voix de l’écran : coupée', doToggleSound);
+      var iLang = makeIconBtn(idOf('lang-btn'), 'sync-opt-icon', SVG_GLOBE, 'Langue : FR', doToggleLang, 'FR');
+      var iFs = makeIconBtn(idOf('fs-btn'), 'sync-opt-icon sync-btn-fs', SVG_FS_ENTER, 'Plein écran', doToggleRemoteFullscreen);
+      var iHelp = makeIconBtn(idOf('help-btn'), 'sync-opt-icon', SVG_HELP, 'Aide et raccourcis (?)', function () {
+        if (Deck.toggleHelp) Deck.toggleHelp();
+      });
+      row.append(iHome, iMode, iSubs, iSound, iLang, iFs, iHelp);
+      row.addEventListener('click', function (e) { e.stopPropagation(); });
+      return { row: row, bHome: iHome, bMode: iMode, bSubs: iSubs, bSound: iSound, bLang: iLang, bFs: iFs, bHelp: iHelp };
+    }
 
-    var bSubs = makeBtn('sync-subs-btn', 'ST FR', 'sync-btn-opt', doCycleSubs);
-    var bSound = makeBtn('sync-sound-btn', '🔇 Voix écran', 'sync-btn-opt', doToggleSound);
-    var bLang = makeBtn('sync-lang-btn', 'FR', 'sync-btn-opt', doToggleLang);
-    var bFs = ROLE === 'remote' ? makeBtn('sync-fs-btn', '⛶ Plein écran', 'sync-btn-opt sync-btn-fs', doToggleRemoteFullscreen) : null;
-
-    optRow.append(modeGrp, bSubs, bSound, bLang);
-    if (bFs) optRow.appendChild(bFs);
-    dock.append(navRow, optRow);
+    var optBar = buildIconBar('');
+    dock.append(navRow, optBar.row);
 
     root.append(top, main, dock);
     document.body.appendChild(root);
 
-    // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + top timing strip + hideable bottom sentence strip
-    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landLogin = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
-    var landClock = null, landChrono = null, landRemain = null, landDelta = null, landBudget = null, landAlert = null;
+    // Portrait smartphone swipe gestures (thumbnail = step/slide + double tap = play/pause, pitch = sentence)
+    if (ROLE === 'remote') {
+      bindSwipe(stageSlot, {
+        vibeMs: 15,
+        onSwipe: function (dir) {
+          flashEl(stageSlot);
+          if (dir > 0) doNext();
+          else doPrev();
+        },
+        onDoubleTap: function () {
+          flashEl(stageSlot);
+          doTogglePlay();
+        }
+      });
+      bindSwipe(pitch, {
+        ignoreInteractive: true,
+        vibeMs: 12,
+        onSwipe: function (dir) {
+          flashEl(pitch);
+          doSentence(dir);
+        }
+      });
+    }
+
+    // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + swipe + top timing pill + hideable bottom sentence strip + single-line icon bar
+    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landToggle = null, landFlash = null, fsHint = null;
+    var landClock = null, landChrono = null, landRemain = null, landDelta = null, landBudget = null, landAuth = null, landOptBar = null;
     if (ROLE === 'remote') {
       landRoot = el('div', 'sync-land');
       landRoot.id = 'sync-land';
@@ -1546,13 +1708,15 @@
       zNext.id = 'sync-zone-next';
       zNext.setAttribute('aria-label', 'Suivant');
 
-      var tapTimer = 0;
+      var tapTimer = 0, lastLandSwipeAt = 0;
       function onZoneTap(dir) {
+        if (performance.now() - lastLandSwipeAt < 450) return;
         if (!wakeLock) requestWakeLock();
         if (tapTimer) {
           clearTimeout(tapTimer);
           tapTimer = 0;
           doTogglePlay();
+          haptic(25);
           flashLand(state.playing ? '▶' : '⏸');
           return;
         }
@@ -1577,9 +1741,8 @@
       landDelta = el('span', 'sync-delta sync-land-delta', '');
       landDelta.hidden = true;
       landBudget = el('span', 'sync-land-budget', 'sur 30:00');
-      landAlert = el('span', 'sync-remote-alert', '⚠');
-      landAlert.hidden = true;
-      landClock.append(landChrono, landRemain, landDelta, landBudget, landAlert);
+      landAuth = makeAuthIconBtn('sync-land-auth', 'sync-land-auth');
+      landClock.append(landChrono, landRemain, landDelta, landBudget, landAuth);
 
       landFlash = el('div', 'sync-land-flash');
       landFlash.id = 'sync-land-flash';
@@ -1597,14 +1760,6 @@
       landNext.hidden = true;
       landCopy.append(landText, landNext);
 
-      landExit = el('button', 'sync-land-btn sync-land-exit', '✕');
-      landExit.type = 'button';
-      landExit.id = 'sync-land-exit';
-      landExit.title = 'Quitter le plein écran';
-      landExit.setAttribute('aria-label', 'Quitter le plein écran');
-      landExit.hidden = true;
-      landExit.addEventListener('click', function (e) { e.stopPropagation(); doToggleRemoteFullscreen(); landExit.blur(); });
-
       landToggle = el('button', 'sync-land-btn sync-land-toggle', 'Masquer');
       landToggle.type = 'button';
       landToggle.id = 'sync-land-toggle';
@@ -1621,15 +1776,34 @@
         if (!landBarHidden) fitPitch(true);
       });
 
-      landLogin = el('button', 'sync-login-btn sync-land-login', remoteLoginLabel());
-      landLogin.type = 'button';
-      landLogin.id = 'sync-land-login';
-      landLogin.hidden = true;
-      landLogin.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); landLogin.blur(); });
-
-      landBar.append(landCopy, landLogin, landExit, landToggle);
-      landRoot.append(zPrev, zNext, landClock, landFlash, landBar);
+      landBar.append(landCopy, landToggle);
+      landOptBar = buildIconBar('sync-land');
+      landRoot.append(zPrev, zNext, landClock, landFlash, landBar, landOptBar.row);
       document.body.appendChild(landRoot);
+
+      // Landscape swipe gestures: slide area = step/slide, sentence strip = sentence
+      bindSwipe(landRoot, {
+        vibeMs: 15,
+        ignore: function (t) {
+          return !!(t && t.closest && t.closest('#sync-land-bar,#sync-land-clock,#sync-land-opts'));
+        },
+        onSwipe: function (dir) {
+          lastLandSwipeAt = performance.now();
+          if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
+          flashLand(dir > 0 ? '▶' : '◀');
+          if (dir > 0) doNext();
+          else doPrev();
+        }
+      });
+      bindSwipe(landBar, {
+        ignoreInteractive: true,
+        vibeMs: 12,
+        onSwipe: function (dir) {
+          lastLandSwipeAt = performance.now();
+          flashLand(dir > 0 ? '⏭' : '⏮');
+          doSentence(dir);
+        }
+      });
 
       fsHint = el('div', 'sync-fs-hint');
       fsHint.id = 'sync-fs-hint';
@@ -1638,16 +1812,16 @@
     }
 
     ui = {
-      root: root, chronoBtn: chronoBtn, chronoReset: chronoReset, remoteAlert: remoteAlert, loginBtn: loginBtn,
+      root: root, chronoBtn: chronoBtn, chronoReset: chronoReset, authBtn: authBtn,
       chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, delta: delta, budget: budget,
       stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
       sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
-      bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
-      bSubs: bSubs, bSound: bSound, bLang: bLang, bFs: bFs,
-      landRoot: landRoot, landClock: landClock, landChrono: landChrono, landRemain: landRemain, landDelta: landDelta, landBudget: landBudget, landAlert: landAlert,
-      landBar: landBar, landText: landText, landNext: landNext, landLogin: landLogin, landToggle: landToggle,
-      landExit: landExit, landFlash: landFlash, fsHint: fsHint
+      bPlay: bPlay, optBar: optBar, landOptBar: landOptBar,
+      bHome: optBar.bHome, bMode: optBar.bMode, bSubs: optBar.bSubs, bSound: optBar.bSound, bLang: optBar.bLang, bFs: optBar.bFs, bHelp: optBar.bHelp,
+      landRoot: landRoot, landClock: landClock, landChrono: landChrono, landRemain: landRemain, landDelta: landDelta, landBudget: landBudget, landAuth: landAuth,
+      landBar: landBar, landText: landText, landNext: landNext, landToggle: landToggle,
+      landFlash: landFlash, fsHint: fsHint
     };
 
     if (ROLE === 'remote') {
@@ -1718,13 +1892,22 @@
 
   function updateRemoteFullscreenUI() {
     var fs = isDocFullscreen();
-    if (ui.bFs) {
-      ui.bFs.textContent = fs ? '✕ Plein écran' : '⛶ Plein écran';
-      ui.bFs.classList.toggle('is-on', fs);
+    var fsSvg = fs ? SVG_FS_EXIT : SVG_FS_ENTER;
+    var fsTip = fs ? 'Quitter le plein écran' : 'Plein écran';
+    [ui.optBar, ui.landOptBar].forEach(function (bar) {
+      if (!bar || !bar.bFs) return;
+      if (bar.bFs.dataset.fs !== (fs ? '1' : '0')) {
+        bar.bFs.dataset.fs = fs ? '1' : '0';
+        bar.bFs._ic.innerHTML = fsSvg;
+      }
+      bar.bFs.title = fsTip;
+      bar.bFs.setAttribute('aria-label', fsTip);
+      bar.bFs.classList.toggle('is-on', fs);
+    });
+    if (ROLE === 'remote') {
+      if (!wakeLock) requestWakeLock();
+      updateRemoteOrientation();
     }
-    if (ui.landExit) ui.landExit.hidden = !fs;
-    if (!wakeLock) requestWakeLock();
-    updateRemoteOrientation();
   }
 
   function updateRemoteOrientation() {
@@ -1766,8 +1949,7 @@
   }
 
   function doToggleRemoteFullscreen() {
-    if (ROLE !== 'remote') return;
-    if (!wakeLock) requestWakeLock();
+    if (ROLE === 'remote' && !wakeLock) requestWakeLock();
     if (isDocFullscreen()) {
       var ex = document.exitFullscreen || document.webkitExitFullscreen;
       if (ex) {
@@ -1776,31 +1958,33 @@
           if (ep && typeof ep.catch === 'function') ep.catch(function () {});
         } catch (e) { /* ignore */ }
       }
-      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      if (ROLE === 'remote') {
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      }
       return;
     }
     var target = document.documentElement;
     var req = target.requestFullscreen || target.webkitRequestFullscreen;
     if (!req) {
-      showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+      if (ROLE === 'remote') showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
       return;
     }
     try {
       var p = req.call(target);
       if (p && typeof p.then === 'function') {
         p.then(function () {
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          if (ROLE === 'remote' && screen.orientation && typeof screen.orientation.lock === 'function') {
             try {
               var lp = screen.orientation.lock('landscape');
               if (lp && typeof lp.catch === 'function') lp.catch(function () {});
             } catch (e) { /* ignore */ }
           }
         }).catch(function () {
-          showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+          if (ROLE === 'remote') showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
         });
       }
     } catch (e) {
-      showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+      if (ROLE === 'remote') showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
     }
   }
 
@@ -1853,39 +2037,33 @@
   else if (ROLE === '3d') build3dUI();
 
   // ---------- render ----------
+  function syncAuthButton(btn) {
+    if (!btn) return;
+    var st = authIconState();
+    var hide = !SYNC_ORIGIN;
+    btn.hidden = hide;
+    if (hide) return;
+    if (btn.dataset.authStatus !== st.kind) {
+      btn.dataset.authStatus = st.kind;
+      btn._ic.innerHTML = st.kind === 'connected' || st.kind === 'forbidden' ? SVG_AUTH_ON : SVG_AUTH_OFF;
+    }
+    btn.title = st.tip;
+    btn.setAttribute('aria-label', st.tip);
+  }
+
   function renderRemoteUI() {
     if (ui.remotePill) {
       ui.remotePill.hidden = !SYNC_ORIGIN;
       ui.remotePill.textContent = remoteStatusLabel();
       ui.remotePill.dataset.remoteStatus = remoteStatus;
     }
-    var showLogin = remoteStatus === 'unauth' && !!SYNC_ORIGIN;
-    var showAlert = !!SYNC_ORIGIN && remoteStatus !== 'connected' && cspAllowsOrigin(SYNC_ORIGIN);
-    var alertTip = remoteStatus === 'unauth' ? 'Synchro distante : connexion requise' : 'Synchro distante hors ligne';
-    if (ui.remoteAlert) {
-      var changedA = ui.remoteAlert.hidden !== !showAlert;
-      ui.remoteAlert.hidden = !showAlert;
-      ui.remoteAlert.dataset.remoteStatus = remoteStatus;
-      ui.remoteAlert.title = alertTip;
-      ui.remoteAlert.setAttribute('aria-label', alertTip);
-      if (changedA) syncStagePosition();
-    }
-    if (ui.landAlert) {
-      ui.landAlert.hidden = !showAlert;
-      ui.landAlert.dataset.remoteStatus = remoteStatus;
-      ui.landAlert.title = alertTip;
-      ui.landAlert.setAttribute('aria-label', alertTip);
-    }
+    var showLogin = (remoteStatus === 'unauth' || remoteStatus === 'forbidden') && !!SYNC_ORIGIN;
     if (ui.loginBtn) {
-      var changedVis = ui.loginBtn.hidden !== !showLogin;
       ui.loginBtn.hidden = !showLogin;
       ui.loginBtn.textContent = remoteLoginLabel();
-      if (changedVis) syncStagePosition();
     }
-    if (ui.landLogin) {
-      ui.landLogin.hidden = !showLogin;
-      ui.landLogin.textContent = remoteLoginLabel();
-    }
+    syncAuthButton(ui.authBtn);
+    syncAuthButton(ui.landAuth);
     if (ROLE === 'screen' && ui.cornerBar) {
       ui.cornerBar.classList.toggle('is-quiet', !showLogin && state.playing);
     }
@@ -1971,8 +2149,8 @@
     var idx = tt.index >= 0 ? tt.index + 1 : 1;
     var count = tt.count || 1;
 
-    ui.chapIdx.textContent = idx + ' / ' + count;
-    ui.chapTitle.textContent = chapterLabel(state.chapter) + ' (' + state.chapter + ')';
+    if (ui.chapIdx) ui.chapIdx.textContent = idx + ' / ' + count;
+    if (ui.chapTitle) ui.chapTitle.textContent = chapterLabel(state.chapter);
 
     // Real chrono vs theoretical remaining time & delta
     var realSec = chronoElapsedSec();
@@ -2060,17 +2238,51 @@
       ui.landNext.hidden = !nextSent;
     }
 
-    // Controls active states
+    // Controls active states (single-line compact icon bar in portrait, landscape, and speaker)
     ui.bPlay.textContent = state.playing ? (ROLE === 'remote' ? '⏸' : '⏸ Pause') : (ROLE === 'remote' ? '▶' : '▶ Lecture');
+    ui.bPlay.setAttribute('aria-label', state.playing ? 'Pause' : 'Lecture');
     ui.bPlay.classList.toggle('is-playing', state.playing);
-    ui.bManual.classList.toggle('is-on', state.mode === 'manual');
-    ui.bSilent.classList.toggle('is-on', state.mode === 'silent');
-    ui.bVoice.classList.toggle('is-on', state.mode === 'voice');
-    ui.bSubs.textContent = 'ST ' + (state.subs === 'off' ? 'OFF' : state.subs.toUpperCase());
-    ui.bSubs.classList.toggle('is-on', state.subs !== 'off');
-    ui.bSound.textContent = state.sound ? '🔊 Voix écran' : '🔇 Voix écran';
-    ui.bSound.classList.toggle('is-on', state.sound);
-    ui.bLang.textContent = state.lang.toUpperCase();
+    var modeSvg = state.mode === 'voice' ? SVG_MODE_VOICE : state.mode === 'silent' ? SVG_MODE_HYBRID : SVG_MODE_MANUAL;
+    var modeTip = state.mode === 'voice'
+      ? 'Mode : Voix off (toucher pour Manuel)'
+      : state.mode === 'silent'
+        ? 'Mode : Hybride — clips sonores (toucher pour Voix off)'
+        : 'Mode : Manuel (toucher pour Hybride)';
+    var subsBadge = state.subs === 'off' ? '—' : state.subs.toUpperCase();
+    var subsTip = state.subs === 'off' ? 'Sous-titres : désactivés' : ('Sous-titres : ' + state.subs.toUpperCase());
+    var soundSvg = state.sound ? SVG_SOUND_ON : SVG_SOUND_OFF;
+    var soundTip = state.sound ? 'Voix de l’écran : activée' : 'Voix de l’écran : coupée';
+    var langBadge = state.lang.toUpperCase();
+    var langTip = state.lang === 'fr' ? 'Langue : Français (toucher pour EN)' : 'Langue : Anglais (toucher pour FR)';
+    [ui.optBar, ui.landOptBar].forEach(function (bar) {
+      if (!bar) return;
+      if (bar.bMode.dataset.mode !== state.mode) {
+        bar.bMode.dataset.mode = state.mode;
+        bar.bMode._ic.innerHTML = modeSvg;
+      }
+      bar.bMode.title = modeTip;
+      bar.bMode.setAttribute('aria-label', modeTip);
+      bar.bMode.classList.toggle('is-on', state.mode !== 'manual');
+
+      bar.bSubs.dataset.subs = state.subs;
+      bar.bSubs._badge.textContent = subsBadge;
+      bar.bSubs.title = subsTip;
+      bar.bSubs.setAttribute('aria-label', subsTip);
+      bar.bSubs.classList.toggle('is-on', state.subs !== 'off');
+
+      if (bar.bSound.dataset.sound !== (state.sound ? 'on' : 'off')) {
+        bar.bSound.dataset.sound = state.sound ? 'on' : 'off';
+        bar.bSound._ic.innerHTML = soundSvg;
+      }
+      bar.bSound.title = soundTip;
+      bar.bSound.setAttribute('aria-label', soundTip);
+      bar.bSound.classList.toggle('is-on', !!state.sound);
+
+      bar.bLang.dataset.lang = state.lang;
+      bar.bLang._badge.textContent = langBadge;
+      bar.bLang.title = langTip;
+      bar.bLang.setAttribute('aria-label', langTip);
+    });
 
     // Upcoming chapters list on speaker
     if (ui.upcoming) {
@@ -2140,9 +2352,13 @@
     landscape: isRemoteLandscape,
     next: doNext,
     prev: doPrev,
+    nextSlide: doNextSlide,
+    prevSlide: doPrevSlide,
+    goHome: doGoHome,
     go: doGoto,
     togglePlay: doTogglePlay,
     setMode: doSetMode,
+    cycleMode: doCycleMode,
     sentence: doSentence,
     toggleSound: doToggleSound,
     cycleSubs: doCycleSubs,

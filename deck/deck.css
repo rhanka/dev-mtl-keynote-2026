@@ -116,3 +116,34 @@ body.pz-play #wip{display:none}
 /* Densest level (a slide with a dozen short header labels, e.g. Connaissance): a smaller type, so every label shows. */
 .hd[data-lv="8"]{--fs:13px;--gap:9px}
 .hd[data-lv="8"] .hi{letter-spacing:0}
+.hd-tp .tp-home,.hd-tp .tp-help{width:32px;opacity:.7}.hd-tp .tp-home:hover,.hd-tp .tp-help:hover{opacity:1;color:var(--orange)}
+/* Lightweight modal dialogs: Home confirmation & Keyboard/swipe help (high z-index to sit above sync-shell / sync-land) */
+.dk-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(11,13,50,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dk-modal[hidden]{display:none}
+.dk-card{width:min(460px,100%);max-height:90vh;overflow:auto;padding:20px 22px;border-radius:14px;background:#fff;color:var(--fg);border:1.5px solid var(--line);box-shadow:0 20px 50px rgba(1,5,94,.32);font-family:"Inter Variable",Inter,system-ui,sans-serif}
+body.sync-on .dk-card{background:#111547;color:#f5f6ff;border-color:#353d8c;box-shadow:0 20px 56px #000a}
+.dk-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dk-card h2{margin:0;font-size:18px;font-weight:800;color:var(--navy)}
+body.sync-on .dk-card h2{color:#fff}
+.dk-card-close{min-width:36px;min-height:36px;padding:4px 10px;border-radius:8px;font-weight:700}
+body.sync-on .dk-card-close{background:#1b2166;color:#f5f6ff;border-color:#4952a8}
+.dk-card p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#4a5070}
+body.sync-on .dk-card p{color:#c9cff2}
+.dk-check{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer}
+body.sync-on .dk-check{background:#1a2060;color:#eef0ff}
+.dk-check input{width:18px;height:18px;accent-color:var(--orange);margin:0;cursor:pointer}
+.dk-actions{display:flex;justify-content:flex-end;gap:10px}
+.dk-actions button{min-height:42px;padding:8px 16px;border-radius:10px;font-weight:700}
+.dk-actions .dk-pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.dk-actions .dk-pri:hover{background:#d4621f;border-color:#d4621f}
+body.sync-on .dk-actions button:not(.dk-pri){background:#1b2166;color:#eef0ff;border-color:#4952a8}
+.dk-help-list{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 12px}
+.dk-help-list tr{border-bottom:1px solid var(--line)}
+body.sync-on .dk-help-list tr{border-color:#282e70}
+.dk-help-list tr:last-child{border-bottom:0}
+.dk-help-list td{padding:7px 4px;vertical-align:top}
+.dk-help-list td:first-child{white-space:nowrap;padding-right:12px;font-weight:700;color:var(--navy)}
+body.sync-on .dk-help-list td:first-child{color:#ffb085}
+.dk-help-list kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--soft);font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--navy)}
+body.sync-on .dk-help-list kbd{background:#1c2266;border-color:#4a54a8;color:#fff}
+.dk-help-sub{margin:10px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
