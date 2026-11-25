@@ -87,7 +87,7 @@ button.us-label--block:hover { background: none; color: inherit; }
 .dc-clip.is-on.is-docked { opacity: 1; transform: translate(-124px, 150px) scale(.5); }
 .dc-clip video, .dc-clip img { height: var(--clip-h, 637px); object-fit: contain; flex: none; }
 .dc-clip__sub { display: none; height: 104px; padding: 0 36px; align-items: center; justify-content: center; text-align: center; color: #fff; font-size: 32px; line-height: 1.24; font-weight: 600; }
-.dc-clip.has-sub .dc-clip__sub { display: flex; }
+.dc-clip.has-sub.is-playing:not(.is-hosted):not(.is-docked) .dc-clip__sub { display: flex; }
 .dc-clip.is-hosted .dc-clip__sub, .dc-clip.is-docked .dc-clip__sub { display: none; }
 .dc-clip__credit { right: 16px; bottom: auto; top: calc(var(--clip-h, 637px) - 28px); font-size: 14px; color: rgb(255 255 255 / .85); text-shadow: 0 0 4px #000, 0 0 2px #000; }
 @media (prefers-reduced-motion: reduce) { .dc-clip, .dc-clip.is-docked, .us-layer, .us-leaders.is-on { transition: none; animation: none; } }
