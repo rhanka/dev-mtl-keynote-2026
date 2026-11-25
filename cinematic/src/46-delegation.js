@@ -254,12 +254,12 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     if (out && short) { x.fillStyle = '#ff9d5c'; x.textAlign = 'right'; FIT(x, short, bh * 0.62, 750, bw * 0.6); x.fillText(short, bx + bw - bh * 0.3, by + bh / 2 + 2); x.textAlign = 'left'; }
   }
 
-  // ---- persistent suspended gauge board (`manage`, `dry`, `org`, dark standby elsewhere in S:dev) ----
+  // ---- persistent suspended gauge board (`manage`, `dry`, `org`, verification quote on `decision/build`, dark standby elsewhere in S:dev) ----
   B.dgboard = function () {
     const g = new THREE.Group(), W = 38, H = 17.2, y0 = 8.4, T = DG.board;
     box(g, M.steelD, 0, y0 - 0.4, -0.36, W + 1, H + 0.8, 0.5); [-14, 14].forEach((x) => box(g, M.steelD, x, 0, -0.36, 0.8, y0 - 0.4, 0.6));
     const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
-    let last = '', dim = 1, dimTo = 1;
+    let last = '', dim = 1, dimTo = 1, mode = 'gauges';
     const mat = M.screenMat(1400, 648, function (x, w, h) {
       x.fillStyle = '#090c16'; x.fillRect(0, 0, w, h);
       if (dimTo >= 0.9) {
@@ -268,7 +268,31 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         for (let gy = 70; gy < h; gy += 70) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
         return;
       }
-      const L = lang(), org = ST.isOrg; x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
+      const L = lang(), org = ST.isOrg;
+      if (mode === 'quote') {
+        const dt = (DG.decision && DG.decision.terms) || {}, qObj = dt['l.nadella'], cObj = dt['l.nadella.cite'];
+        const qTxt = qObj ? (qObj[L] || qObj.fr) : '', cTxt = cObj ? (cObj[L] || cObj.fr) : '';
+        const lit = ST.gateLit > 0.25;
+        x.fillStyle = '#0c101d'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = lit ? 'rgba(232,116,50,.55)' : 'rgba(159,230,255,.26)'; x.lineWidth = 3;
+        x.strokeRect(22, 22, w - 44, h - 44);
+        x.textAlign = 'left'; x.textBaseline = 'top';
+        x.font = '560 48px ' + FONT;
+        const lines = wrapLines(x, qTxt, w - 210, 4), lh = 64, citeGap = 24, blockH = lines.length * lh + citeGap + 38;
+        const yStart = Math.max(64, Math.round((496 - blockH) / 2) + 18);
+        x.fillStyle = lit ? '#ff9d5c' : '#e87432';
+        x.fillRect(84, yStart + 6, 7, blockH - 10);
+        x.fillStyle = '#f4f7ff';
+        lines.forEach((ln, j) => x.fillText(ln, 116, yStart + j * lh));
+        if (cTxt) {
+          const sig = '— ' + cTxt;
+          x.fillStyle = lit ? '#ffd9c2' : '#ffb98a';
+          FIT(x, sig, 32, 620, w - 210);
+          x.fillText(sig, 116, yStart + lines.length * lh + citeGap);
+        }
+        return;
+      }
+      x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
       const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 52, 650, w - 110); x.fillText(tt, 54, 64); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(54, 112, w - 108, 3);
       x.fillStyle = '#fff'; x.font = '750 215px ' + FONT; const n = String(ST.count); x.fillText(n, 50, 290); const cw = x.measureText(n).width; x.font = '560 62px ' + FONT; x.fillText(T.agents[L], 50 + cw + 20, 336);
       T.gauges.forEach(function (gk, i) { const y = 192 + i * 96; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 54, 620, 250); x.fillText(gk[L], 640, y + 2); bar(x, 910, y - 32, 436, 62, ST.lev[i], T.short[L].toUpperCase(), org); });
@@ -295,13 +319,17 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     }, 1.25);
     mat.roughness = 0.85; mat.metalness = 0.0;
     M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
-    g.userData.setState = function (st, instant) { dimTo = (st && (st.dim || st.parked || st.inactive)) ? 1 : 0; if (instant) dim = dimTo; };
+    g.userData.setState = function (st, instant) {
+      dimTo = (st && (st.dim || st.parked || st.inactive)) ? 1 : 0;
+      if (st && !st.parked && !st.inactive) mode = st.mode || 'gauges';
+      if (instant) dim = dimTo;
+    };
     K.anim.push(function () {
       if (!g.visible) return;
       dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
       mat.emissiveIntensity = lerp(1.22, 0.02, dim); trim.visible = dim < 0.7;
       const off = dimTo >= 0.9 ? '1' : '0';
-      const key = off + (off === '1' ? '' : lang() + ST.isDry + ST.isOrg + ST.count + ST.lev.map((l) => Math.round(l * 260)).join());
+      const key = off + mode + (off === '1' ? '' : lang() + (mode === 'quote' ? (ST.gateLit > 0.25 ? '1' : '0') : ST.isDry + ST.isOrg + ST.count + ST.lev.map((l) => Math.round(l * 260)).join()));
       if (key !== last) { last = key; mat.userData.t.set(); }
     });
     return g;
