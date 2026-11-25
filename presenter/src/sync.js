@@ -924,7 +924,7 @@
     document.body.appendChild(root);
 
     // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + hideable bottom sentence strip
-    var landRoot = null, landBar = null, landText = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
+    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
     if (ROLE === 'remote') {
       landRoot = el('div', 'sync-land');
       landRoot.id = 'sync-land';
@@ -965,8 +965,13 @@
       landBar.id = 'sync-land-bar';
       landBar.addEventListener('click', function (e) { e.stopPropagation(); });
 
-      landText = el('span', 'sync-land-text', '—');
+      landCopy = el('div', 'sync-land-copy');
+      landText = el('p', 'sync-land-text', '—');
       landText.id = 'sync-land-text';
+      landNext = el('p', 'sync-land-next', '');
+      landNext.id = 'sync-land-next';
+      landNext.hidden = true;
+      landCopy.append(landText, landNext);
 
       landExit = el('button', 'sync-land-btn sync-land-exit', '✕');
       landExit.type = 'button';
@@ -991,7 +996,7 @@
         landToggle.blur();
       });
 
-      landBar.append(landText, landExit, landToggle);
+      landBar.append(landCopy, landExit, landToggle);
       landRoot.append(zPrev, zNext, landFlash, landBar);
       document.body.appendChild(landRoot);
 
@@ -1009,7 +1014,7 @@
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
       bSubs: bSubs, bSound: bSound, bLang: bLang, bFs: bFs,
-      landRoot: landRoot, landBar: landBar, landText: landText, landToggle: landToggle,
+      landRoot: landRoot, landBar: landBar, landText: landText, landNext: landNext, landToggle: landToggle,
       landExit: landExit, landFlash: landFlash, fsHint: fsHint
     };
 
@@ -1262,6 +1267,10 @@
       }
     }
     ui.nextText.textContent = nextSent || 'Fin de la présentation.';
+    if (ui.landNext) {
+      ui.landNext.textContent = nextSent ? (nextSent.indexOf('→') === 0 ? nextSent : '→ ' + nextSent) : '';
+      ui.landNext.hidden = !nextSent;
+    }
 
     // Controls active states
     ui.bPlay.textContent = state.playing ? (ROLE === 'remote' ? '⏸' : '⏸ Pause') : (ROLE === 'remote' ? '▶' : '▶ Lecture');
