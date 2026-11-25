@@ -22,55 +22,59 @@ The human gate follows one simple
 rule: reversible or irreversible.
 
 5
-00:00:13.600 --> 00:00:17.301 line:88% align:center
-At Doctolib, their Product Builders settle
-reversible decisions on their own —
+00:00:13.600 --> 00:00:15.403 line:88% align:center
+At Doctolib, their Product Builders
+settle reversible decisions
 
 6
-00:00:17.301 --> 00:00:21.050 line:88% align:center
-informing instead of asking permission —
-and leave irreversible ones to the PM.
+00:00:15.403 --> 00:00:16.920 line:88% align:center
+on their own, informing
+instead of asking permission.
 
 7
+00:00:17.000 --> 00:00:21.050 line:88% align:center
+And leave irreversible ones to the PM.
+
+8
 00:00:21.300 --> 00:00:24.030 line:88% align:center
 On my line, it is the same
 split between the agent and me:
 
-8
+9
 00:00:24.030 --> 00:00:27.090 line:88% align:center
 what is reversible is settled,
 logged, and confirmed in one go at
 
-9
+10
 00:00:27.090 --> 00:00:30.150 line:88% align:center
 the end of the line; what is
 irreversible comes to me in batches.
 
-10
+11
 00:00:30.500 --> 00:00:33.320 line:88% align:center
 When it goes wrong, we go back to
 the decision, not to the code.
 
-11
+12
 00:00:33.400 --> 00:00:36.820 line:88% align:center
 The number of agents and the
 duration, here, are an illustration.
 
-12
+13
 00:00:36.900 --> 00:00:39.756 line:88% align:center
 One marker, from a survey
 of teams in production:
 
-13
+14
 00:00:39.756 --> 00:00:44.420 line:88% align:center
 sixty-eight percent of agents execute at
 most ten steps before a human steps in.
 
-14
+15
 00:00:44.500 --> 00:00:47.120 line:88% align:center
 The factory runs. But we watch it run.
 
-15
+16
 00:00:47.200 --> 00:00:50.250 line:88% align:center
 Now let us take that architecture
 again, the one on the board.
