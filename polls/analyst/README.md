@@ -15,9 +15,9 @@ Script Node 22 exécuté sur le laptop de scène pendant la keynote `/dev/mtl 20
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `POLLS_API_URL` | `https://polls.sent-tech.ca` | URL du service de sondage |
-| `POLLS_ADMIN_TOKEN` | — | Jeton admin court (Secret `keynote-polls-analysis`, clé `ADMIN_ANALYSIS_TOKEN`) |
-| `POLLS_ADMIN_COOKIE` | — | Alternative : en-tête `Cookie` d’une session OIDC admin |
+| `POLLS_API_URL` | `https://feedbacks.sent-tech.ca` | URL du service feedbacks + sondage |
+| `POLLS_ADMIN_TOKEN` | — | Jeton admin optionnel (`ADMIN_ANALYSIS_TOKEN`, sinon `POLLS_ADMIN_COOKIE`) |
+| `POLLS_ADMIN_COOKIE` | — | En-tête `Cookie` d’une session OIDC admin (`__Host-kc_session`, aucun nouveau Secret requis) |
 | `LLM_MESH_URL` | `http://127.0.0.1:3002` | Passerelle h2a locale |
 | `LLM_MESH_TOKEN` | — | Jeton Bearer / `x-api-key` lu en env (`H2A_GATEWAY_TOKEN` ou `ANTHROPIC_API_KEY` acceptés) |
 | `LLM_API_STYLE` | `openai` | `openai` (`/v1/chat/completions`) ou `anthropic` (`/v1/messages`) |
@@ -33,10 +33,10 @@ Script Node 22 exécuté sur le laptop de scène pendant la keynote `/dev/mtl 20
 npm --prefix polls run server:build
 
 # Test à blanc sans publier sur le serveur
-POLLS_API_URL=https://polls.sent-tech.ca LLM_MESH_TOKEN="$TOKEN" node polls/analyst/run.mjs --once --dry-run
+POLLS_API_URL=https://feedbacks.sent-tech.ca LLM_MESH_TOKEN="$TOKEN" node polls/analyst/run.mjs --once --dry-run
 
-# Veille en direct sur le laptop de scène
-POLLS_API_URL=https://polls.sent-tech.ca \
+# Veille en direct sur le laptop de scène (via cookie admin ou jeton optionnel)
+POLLS_API_URL=https://feedbacks.sent-tech.ca \
 POLLS_ADMIN_TOKEN="$ADMIN_ANALYSIS_TOKEN" \
 LLM_MESH_TOKEN="$H2A_GATEWAY_TOKEN" \
 node polls/analyst/run.mjs
