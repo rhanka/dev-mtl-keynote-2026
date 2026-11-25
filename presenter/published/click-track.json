@@ -1600,6 +1600,18 @@
       "word": 12
      },
      {
+      "t": 1225.57,
+      "rel": 23.85,
+      "type": "send",
+      "msg": {
+       "type": "beat",
+       "beat": "hidden"
+      },
+      "sentence": 5,
+      "offset": 0.65,
+      "word": 1
+     },
+     {
       "t": 1248.7,
       "rel": 46.97,
       "type": "send",
@@ -3577,6 +3589,18 @@
       "sentence": 3,
       "offset": 4.86,
       "word": 11
+     },
+     {
+      "t": 1117.9,
+      "rel": 22.28,
+      "type": "send",
+      "msg": {
+       "type": "beat",
+       "beat": "hidden"
+      },
+      "sentence": 5,
+      "offset": 0.77,
+      "word": 2
      },
      {
       "t": 1140.34,

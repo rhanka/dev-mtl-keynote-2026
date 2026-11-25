@@ -1564,7 +1564,6 @@
   },
   {
    "id": "decision/build",
-   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -1625,7 +1624,6 @@
   },
   {
    "id": "delegation/two",
-   "retake": true,
    "subs": {
     "pos": "top",
     "covers": true
