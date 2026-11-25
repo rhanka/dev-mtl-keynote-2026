@@ -9,6 +9,13 @@
 //   OIDC_CLIENT_SECRET      unset for public PKCE client
 //   EMAIL_HMAC_SECRET       secret key for HMAC-SHA256 of participant emails              (required in prod)
 //   ADMIN_EMAILS            comma-separated verified admin emails (Secret)
+//   ADMIN_ANALYSIS_TOKEN    optional short admin token for stage laptop POST /api/polls/admin/analysis (Secret)
+//   LLM_MESH_URL            optional in-process LLM gateway URL (unset on Friday pod: stage laptop runs polls/analyst)
+//   LLM_MESH_TOKEN          optional token for LLM_MESH_URL (Secret, never logged)
+//   LLM_API_STYLE           openai (default) | anthropic
+//   LLM_MODEL               default gemini-4-hydrogen-high
+//   LLM_FALLBACK_MODEL      default muse-ember-1.0
+//   LLM_TIMEOUT_SECONDS     max LLM analysis timeout before fallback (default 60)
 //   POLL_FORMAT             active series: A, B or C                                      (default C)
 //   DATA_DIR                SQLite emptyDir mount                                         (default ./data)
 //   SESSION_TTL_MINUTES     participant session lifetime                                  (default 30)
@@ -23,6 +30,12 @@ import path from 'node:path';
 import { DEFAULT_FORMAT, isFormatId } from './analytics.ts';
 import { createPollApp } from './app.ts';
 import { streamListener } from './http.ts';
+import {
+  DEFAULT_LLM_MODEL,
+  FALLBACK_LLM_MODEL,
+  createHttpGatewayAdapter,
+} from './llm-adapter.ts';
+import type { LlmAdapter } from './llm-adapter.ts';
 import { createOidc } from './oidc.ts';
 import { createSnapshotManager, restoreLatestDb } from './s3.ts';
 import type { S3Config } from './s3.ts';
@@ -104,6 +117,19 @@ const snap = async (why: string, opts: { force?: boolean; final?: boolean } = {}
 
 const sessionTtlMin = +(env.SESSION_TTL_MINUTES || 30) || 30;
 const adminSessionTtlHrs = +(env.ADMIN_SESSION_TTL_HOURS || 12) || 12;
+const llmUrl = (env.LLM_MESH_URL || '').trim();
+const llmTimeoutSec = Math.max(5, +(env.LLM_TIMEOUT_SECONDS || 60) || 60);
+const llmAdapter: LlmAdapter | null = llmUrl
+  ? createHttpGatewayAdapter({
+      baseUrl: llmUrl,
+      token: (env.LLM_MESH_TOKEN || env.H2A_GATEWAY_TOKEN || '').trim() || undefined,
+      apiStyle: env.LLM_API_STYLE === 'anthropic' ? 'anthropic' : 'openai',
+      defaultModel: (env.LLM_MODEL || DEFAULT_LLM_MODEL).trim(),
+      fallbackModel: (env.LLM_FALLBACK_MODEL || FALLBACK_LLM_MODEL).trim(),
+      timeoutMs: llmTimeoutSec * 1000,
+    })
+  : null;
+
 const poll = createPollApp(
   {
     publicUrl,
@@ -111,6 +137,9 @@ const poll = createPollApp(
     siteOrigins: list(env.SITE_ORIGINS).length ? list(env.SITE_ORIGINS) : [new URL(siteUrl).origin],
     emailHmacSecret,
     adminEmails: list(env.ADMIN_EMAILS),
+    adminAnalysisToken: (env.ADMIN_ANALYSIS_TOKEN || '').trim() || undefined,
+    llmAdapter,
+    analysisTimeoutMs: llmTimeoutSec * 1000,
     sessionTtlSec: sessionTtlMin * 60,
     adminSessionTtlSec: adminSessionTtlHrs * 3600,
     draftTtlSec: sessionTtlMin * 60,

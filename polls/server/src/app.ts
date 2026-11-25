@@ -6,13 +6,21 @@
 //   /api/polls/draft                                       GET/PUT 30-min participant draft
 //   /api/polls/submit                                      POST complete or explicit partial subset (idempotent)
 //   /api/polls/results                                     GET  public aggregates (< 5 masked, lowN < 120)
+//   /api/polls/analysis                                    GET  public validated analysis dossier (LLM or rules fallback)
 //   /api/polls/graph[?format=engram]                       GET  live weighted graph or NetworkX node-link Engram JSON
-//   /api/polls/stream                                      GET  public SSE stream of live aggregates + 15 s ping
-//   /api/polls/admin/{open,close,reset,purge}              POST admin controls (verified ADMIN_EMAILS)
+//   /api/polls/stream                                      GET  public SSE stream of live aggregates + analysis + 15 s ping
+//   /api/polls/admin/{open,close,reset,purge,analysis}     POST admin controls (verified ADMIN_EMAILS or ADMIN_ANALYSIS_TOKEN)
 import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import {
+  buildAggregateCatalog,
+  buildRuleBasedAnalysis,
+  runAnalysisPass,
+  validateAndReinjectAnalysis,
+} from './analysis.ts';
+import type { PollAnalysisDossier } from './analysis.ts';
 import {
   FORMAT_IDS,
   QUESTIONNAIRES,
@@ -26,6 +34,8 @@ import {
   validateAnswers,
 } from './analytics.ts';
 import type { EngramGraph, LiveGraphPayload, PollResults } from './analytics.ts';
+import { DEFAULT_LLM_TIMEOUT_MS } from './llm-adapter.ts';
+import type { LlmAdapter } from './llm-adapter.ts';
 import { hmacSha256, randomToken, sha256 } from './oidc.ts';
 import type { Oidc } from './oidc.ts';
 import type { SnapshotStatus } from './s3.ts';
@@ -37,6 +47,11 @@ export type PollAppConfig = {
   siteOrigins: string[];       // allowed CORS / Origin allowlist
   emailHmacSecret: string;     // secret key for HMAC-SHA256 of participant emails (never logged)
   adminEmails: string[];       // verified IdP emails allowed to manage the poll
+  adminAnalysisToken?: string; // optional short admin token for stage laptop POST /api/polls/admin/analysis
+  llmAdapter?: LlmAdapter | null; // optional in-process LLM adapter (unset when stage laptop runs polls/analyst)
+  analysisMinResponses?: number;  // periodic LLM analysis threshold while open, default 100
+  analysisIntervalMs?: number;    // periodic LLM analysis cadence, default 60000 ms (0 disables timer)
+  analysisTimeoutMs?: number;     // max LLM analysis timeout before fallback, default 60000 ms
   sessionTtlSec: number;       // default 1800 (30 min)
   adminSessionTtlSec?: number; // default 43200 (12 h)
   draftTtlSec?: number;        // default 1800 (30 min)
@@ -73,6 +88,10 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   const pingMs = cfg.pingMs ?? 15000;
   const broadcastDebounceMs = cfg.broadcastDebounceMs ?? 150;
   const maxClients = cfg.maxClients ?? 200;
+  const adminAnalysisToken = (cfg.adminAnalysisToken || '').trim();
+  const analysisMinResponses = cfg.analysisMinResponses ?? 100;
+  const analysisIntervalMs = cfg.analysisIntervalMs ?? 60_000;
+  const analysisTimeoutMs = cfg.analysisTimeoutMs ?? DEFAULT_LLM_TIMEOUT_MS;
 
   const secure = cfg.publicUrl.startsWith('https://');
   const pre = secure ? '__Host-' : '';
@@ -168,6 +187,7 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   const sseSnapshotFrame = () => {
     const results = getResults();
     const graph = getLiveGraph();
+    const analysis = store.getAnalysis();
     return enc.encode(
       'event: snapshot\ndata: ' +
         JSON.stringify({
@@ -175,6 +195,7 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
           status: results.status,
           results,
           graph,
+          analysis,
         }) +
         '\n\n'
     );
@@ -204,10 +225,73 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     }
   };
 
+  // ---------- periodic & close-triggered LLM analysis (when in-process adapter is configured) ----------
+  let lastValidLlm: PollAnalysisDossier | null = null;
+  let lastAnalyzedRev = -1;
+  let lastPeriodicAt = 0;
+  let analysisInFlight: Promise<PollAnalysisDossier> | null = null;
+
+  const initSaved = store.getAnalysis();
+  if (initSaved && initSaved.source === 'llm') {
+    lastValidLlm = initSaved;
+    lastAnalyzedRev = initSaved.rev;
+  }
+
+  const triggerAnalysis = async (why: 'periodic' | 'close'): Promise<PollAnalysisDossier> => {
+    if (analysisInFlight) return analysisInFlight;
+    const task = (async () => {
+      const results = getResults();
+      const res = await runAnalysisPass(results, cfg.llmAdapter ?? null, {
+        timeoutMs: analysisTimeoutMs,
+        lastValid: lastValidLlm,
+        nowIso: new Date(now()).toISOString(),
+      });
+      if (!res.usedFallback && res.dossier.source === 'llm') {
+        lastValidLlm = res.dossier;
+      }
+      lastAnalyzedRev = results.rev;
+      if (why === 'periodic') lastPeriodicAt = now();
+      store.setAnalysis(res.dossier);
+      scheduleBroadcast(true);
+      return res.dossier;
+    })();
+    analysisInFlight = task;
+    try {
+      return await task;
+    } finally {
+      if (analysisInFlight === task) analysisInFlight = null;
+    }
+  };
+
+  const runPeriodicAnalysisIfDue = async (): Promise<PollAnalysisDossier | null> => {
+    if (!cfg.llmAdapter) return null;
+    if (store.getStatus() !== 'open') return null;
+    const results = getResults();
+    if (results.funnel.submitted < analysisMinResponses) return null;
+    if (results.rev === lastAnalyzedRev) return null;
+    const t = now();
+    if (lastPeriodicAt > 0 && t - lastPeriodicAt < analysisIntervalMs) return null;
+    return triggerAnalysis('periodic');
+  };
+
+  let periodicAnalysisTimer: ReturnType<typeof setInterval> | null = null;
+  if (cfg.llmAdapter && analysisIntervalMs > 0) {
+    periodicAnalysisTimer = setInterval(() => {
+      void runPeriodicAnalysisIfDue().catch((e) => {
+        console.error('periodic analysis failed:', e instanceof Error ? e.message : e);
+      });
+    }, Math.min(analysisIntervalMs, 15_000));
+    periodicAnalysisTimer.unref?.();
+  }
+
   const close = () => {
     if (broadcastTimer) {
       clearTimeout(broadcastTimer);
       broadcastTimer = null;
+    }
+    if (periodicAnalysisTimer) {
+      clearInterval(periodicAnalysisTimer);
+      periodicAnalysisTimer = null;
     }
     for (const sub of [...subscribers]) sub.close();
   };
@@ -364,7 +448,7 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   api.use(
     '*',
     bodyLimit({
-      maxSize: 16 * 1024,
+      maxSize: 32 * 1024,
       onError: (c) => c.json({ code: 'too_large', error: 'Request body too large' }, 413),
     })
   );
@@ -384,6 +468,27 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
       return { ok: false, res: c.json({ code: 'forbidden', error: 'Admin access required' }, 403) };
     }
     return auth;
+  };
+
+  const requireAdminOrAnalysisToken = (c: Context): { ok: true } | { ok: false; res: Response } => {
+    const session = getSession(c);
+    if (session) {
+      if (session.isAdmin) return { ok: true };
+      return { ok: false, res: c.json({ code: 'forbidden', error: 'Admin access required' }, 403) };
+    }
+    if (adminAnalysisToken) {
+      const authHeader = (c.req.header('authorization') || '').trim();
+      const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+      const alt = (c.req.header('x-admin-token') || '').trim();
+      const candidate = bearer || alt;
+      if (candidate && safeEqual(candidate, adminAnalysisToken)) {
+        return { ok: true };
+      }
+      if (candidate) {
+        return { ok: false, res: c.json({ code: 'forbidden', error: 'Invalid admin token' }, 403) };
+      }
+    }
+    return { ok: false, res: c.json({ code: 'unauthenticated', error: 'Authentication required' }, 401) };
   };
 
   // ---------- session endpoints ----------
@@ -589,8 +694,18 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     });
   });
 
-  // ---------- public live aggregates & graph ----------
+  // ---------- public live aggregates, analysis & graph ----------
   api.get('/polls/results', (c) => c.json(getResults()));
+
+  api.get('/polls/analysis', (c) => {
+    const results = getResults();
+    return c.json({
+      analysis: store.getAnalysis(),
+      status: results.status,
+      rev: results.rev,
+      submitted: results.funnel.submitted,
+    });
+  });
 
   api.get('/polls/graph', (c) => {
     if (c.req.query('format') === 'engram') {
@@ -676,7 +791,19 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     const auth = requireAdmin(c);
     if (!auth.ok) return auth.res;
     store.setStatus('closed', now());
-    scheduleBroadcast(true);
+    if (cfg.llmAdapter) {
+      await triggerAnalysis('close');
+    } else {
+      const existing = store.getAnalysis();
+      if (!existing || existing.formatId !== store.getFormat() || existing.source !== 'llm') {
+        const fallback = buildRuleBasedAnalysis(getResults(), {
+          nowIso: new Date(now()).toISOString(),
+          fallbackReason: 'awaiting_stage_analyst',
+        });
+        store.setAnalysis(fallback);
+      }
+      scheduleBroadcast(true);
+    }
     if (cfg.onPollClose) {
       try {
         await cfg.onPollClose();
@@ -684,7 +811,72 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
         console.error('onPollClose hook failed:', e instanceof Error ? e.message : e);
       }
     }
-    return c.json({ ok: true, status: 'closed', rev: store.getDataVersion() });
+    return c.json({
+      ok: true,
+      status: 'closed',
+      rev: store.getDataVersion(),
+      analysis: store.getAnalysis(),
+    });
+  });
+
+  api.post('/polls/admin/analysis', async (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    let raw: unknown;
+    try {
+      raw = await c.req.json();
+    } catch {
+      return c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400);
+    }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return c.json({ code: 'invalid_body', error: 'Body must be a JSON object' }, 400);
+    }
+    const body = raw as Record<string, unknown>;
+    const results = getResults();
+    const nowIso = new Date(now()).toISOString();
+
+    if (body.source === 'rules-fallback' || body.mode === 'fallback') {
+      const reason = typeof body.fallbackReason === 'string' ? body.fallbackReason.slice(0, 180) : 'requested_fallback';
+      const fallback = buildRuleBasedAnalysis(results, { nowIso, fallbackReason: reason });
+      store.setAnalysis(fallback);
+      scheduleBroadcast(true);
+      return c.json({ ok: true, analysis: fallback });
+    }
+
+    if (body.rawModelOutput !== undefined) {
+      const catalog = buildAggregateCatalog(results);
+      const model = typeof body.model === 'string' && body.model.trim() ? body.model.trim().slice(0, 80) : 'unknown-model';
+      const provider =
+        typeof body.provider === 'string' && body.provider.trim() ? body.provider.trim().slice(0, 80) : 'stage-analyst';
+      const usageRaw = body.usage as { inputTokens?: unknown; outputTokens?: unknown } | undefined;
+      const usage =
+        usageRaw && typeof usageRaw === 'object'
+          ? {
+              inputTokens: typeof usageRaw.inputTokens === 'number' ? usageRaw.inputTokens : undefined,
+              outputTokens: typeof usageRaw.outputTokens === 'number' ? usageRaw.outputTokens : undefined,
+            }
+          : undefined;
+      const checked = validateAndReinjectAnalysis(body.rawModelOutput, catalog, {
+        source: 'llm',
+        model,
+        provider,
+        generatedAt: nowIso,
+        usage,
+      });
+      if (!checked.ok) {
+        return c.json({ code: 'invalid_analysis', error: checked.reason }, 422);
+      }
+      lastValidLlm = checked.dossier;
+      lastAnalyzedRev = results.rev;
+      store.setAnalysis(checked.dossier);
+      scheduleBroadcast(true);
+      return c.json({ ok: true, analysis: checked.dossier });
+    }
+
+    return c.json(
+      { code: 'invalid_body', error: 'Provide rawModelOutput (for server-side reinjection) or source: "rules-fallback"' },
+      400
+    );
   });
 
   api.post('/polls/admin/reset', async (c) => {
@@ -706,6 +898,9 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
       return c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400);
     }
     store.reset({ formatId: nextFormat, nowMs: now() });
+    lastValidLlm = null;
+    lastAnalyzedRev = -1;
+    lastPeriodicAt = 0;
     scheduleBroadcast(true);
     return c.json({
       ok: true,
@@ -741,6 +936,9 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     sweep: () => store.sweepExpired(now()),
     close,
     getResults,
+    getAnalysis: () => store.getAnalysis(),
+    triggerAnalysis,
+    runPeriodicAnalysisIfDue,
     getLiveGraph,
     getEngramGraph,
     subscriberCount: () => subscribers.size,

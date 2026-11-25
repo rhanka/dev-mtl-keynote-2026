@@ -9,6 +9,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { DEFAULT_FORMAT, isFormatId } from './analytics.ts';
 import type { AnswersMap, FormatId, StoredSubmission } from './analytics.ts';
+import type { PollAnalysisDossier } from './analysis.ts';
 
 export type PollStatus = 'open' | 'closed';
 
@@ -92,6 +93,10 @@ export interface PollStore {
   listSubmissions(formatId: FormatId): StoredSubmission[];
   getFunnelCounts(): { enrolled: number; returnedWithin30m: number };
   getCompanyNameCount(): number;
+
+  // Analysis dossier (validated anonymous summary)
+  getAnalysis(): PollAnalysisDossier | null;
+  setAnalysis(dossier: PollAnalysisDossier | null): void;
 
   // Admin maintenance
   reset(opts?: { formatId?: FormatId; nowMs?: number }): void;
@@ -545,6 +550,27 @@ export class SqlitePollStore implements PollStore {
     return row.c || 0;
   }
 
+  getAnalysis(): PollAnalysisDossier | null {
+    const raw = this.getMeta('analysis_json');
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as PollAnalysisDossier;
+    } catch {
+      return null;
+    }
+  }
+
+  setAnalysis(dossier: PollAnalysisDossier | null): void {
+    this.tx(() => {
+      if (dossier === null) {
+        this.db.prepare("DELETE FROM poll_meta WHERE key = 'analysis_json'").run();
+      } else {
+        this.setMeta('analysis_json', JSON.stringify(dossier));
+      }
+      this.bumpWrites();
+    });
+  }
+
   reset(opts: { formatId?: FormatId; nowMs?: number } = {}): void {
     const nowMs = opts.nowMs ?? Date.now();
     this.tx(() => {
@@ -555,6 +581,7 @@ export class SqlitePollStore implements PollStore {
         DELETE FROM submission_keys;
         DELETE FROM submissions;
         DELETE FROM company_names;
+        DELETE FROM poll_meta WHERE key = 'analysis_json';
       `);
       if (opts.formatId && isFormatId(opts.formatId)) {
         this.setMeta('format', opts.formatId);

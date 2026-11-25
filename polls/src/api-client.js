@@ -72,6 +72,10 @@ export function fetchResults(apiBase) {
   return jsonFetch(`${apiBase}/api/polls/results`);
 }
 
+export function fetchAnalysis(apiBase) {
+  return jsonFetch(`${apiBase}/api/polls/analysis`);
+}
+
 export function fetchGraph(apiBase, format = '') {
   const q = format ? `?format=${encodeURIComponent(format)}` : '';
   return jsonFetch(`${apiBase}/api/polls/graph${q}`);
