@@ -49,6 +49,19 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-wake{display:none;padding:3px 8px;border-radius:999px;background:#18215c;color:#95a0dd;font-size:11px;font-weight:600}
 .sync-wake.is-on{display:inline-flex;color:#ffe09c}
 
+/* Remote sync status pill & login button (all roles) */
+.sync-remote{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#171c52;color:var(--sy-muted);font-size:12px;font-weight:600;white-space:nowrap}
+.sync-remote::before{content:"";width:8px;height:8px;border-radius:50%;background:#6b74b2;flex:none}
+.sync-remote[data-remote-status="connected"]{color:#b9f5d2}
+.sync-remote[data-remote-status="connected"]::before{background:var(--sy-green)}
+.sync-remote[data-remote-status="unauth"]{color:#ffe09c}
+.sync-remote[data-remote-status="unauth"]::before{background:var(--sy-amber)}
+.sync-remote[data-remote-status="offline"]{color:var(--sy-muted)}
+.sync-remote[data-remote-status="offline"]::before{background:#6b74b2}
+.sync-login-btn{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;border:1.5px solid var(--sy-orange);background:var(--sy-orange);color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.sync-login-btn:hover{background:#d4621f;border-color:#d4621f}
+.sync-login-btn[hidden]{display:none}
+
 .sync-top-meta{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;justify-content:center}
 .sync-chap-idx{font-size:16px;font-weight:700;color:var(--sy-orange);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sync-chap-title{font-size:15px;color:#dfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -104,15 +117,17 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-seg .sync-seg-b.is-on{background:var(--sy-orange);color:#fff}
 
 /* ---------- Remote (smartphone portrait, thumb targets >= 56 px) ---------- */
-.sync-shell-remote .sync-top{padding:5px 10px;gap:8px;flex-wrap:nowrap}
-.sync-shell-remote .sync-top-left{flex:1;flex-wrap:nowrap;min-width:0;gap:5px}
-.sync-shell-remote .sync-badge{flex:none;padding:3px 7px;font-size:11px;white-space:nowrap}
-.sync-shell-remote .sync-peers{display:inline-block;padding:3px 7px;font-size:11px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sync-shell-remote .sync-peers::before{display:inline-block;vertical-align:middle;margin-right:5px}
+.sync-shell-remote .sync-top{padding:5px 8px;gap:6px;flex-wrap:wrap}
+.sync-shell-remote .sync-top-left{flex:1;flex-wrap:wrap;min-width:0;gap:4px}
+.sync-shell-remote .sync-badge{flex:none;padding:2px 6px;font-size:10px;white-space:nowrap}
+.sync-shell-remote .sync-peers{display:none}
+.sync-shell-remote .sync-remote{padding:2px 6px;font-size:10px;gap:4px}
+.sync-shell-remote .sync-remote::before{width:6px;height:6px}
+.sync-shell-remote .sync-login-btn{padding:3px 9px;font-size:11px}
 .sync-shell-remote .sync-top-meta{display:none}
-.sync-shell-remote .sync-clock-box{gap:6px}
-.sync-shell-remote .sync-remain{font-size:19px}
-.sync-shell-remote .sync-margin{font-size:11px;padding:2px 5px}
+.sync-shell-remote .sync-clock-box{gap:5px}
+.sync-shell-remote .sync-remain{font-size:17px}
+.sync-shell-remote .sync-margin{font-size:10px;padding:2px 5px}
 .sync-shell-remote .sync-main{display:flex;flex-direction:column;gap:6px;padding:6px 10px}
 .sync-shell-remote .sync-side{flex:none;align-items:center}
 .sync-shell-remote .sync-stage-slot{width:min(100%,calc(11vh * 16 / 9));max-height:11vh;aspect-ratio:16/9}
@@ -193,5 +208,8 @@ body.sync-role-remote.sync-remote-land #stage{left:0!important;top:0!important;r
 .sync-subs.is-show{opacity:1}
 .sync-subs span{display:inline-block;max-width:44ch;padding:.22em .75em .28em;border-radius:.3em;background:#0b0d32eb;color:#fff;font:600 clamp(20px,2.35vw,56px)/1.22 "Inter Variable",Inter,system-ui,sans-serif;text-align:center;text-wrap:balance}
 
-/* ---------- 3D role ---------- */
-.sync-3d-pill{position:fixed;right:12px;bottom:10px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(11,13,50,.72);color:#cfd5f8;font:600 12px/1.3 "Inter Variable",Inter,system-ui,sans-serif;pointer-events:none}
+/* ---------- Screen & 3D remote status / login corner bar ---------- */
+.sync-corner-bar{position:fixed;right:12px;bottom:10px;z-index:42;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-family:"Inter Variable",Inter,system-ui,sans-serif;transition:opacity .35s ease}
+.sync-corner-bar.is-quiet{opacity:0;pointer-events:none}
+.sync-corner-bar .sync-remote{background:rgba(11,13,50,.82);border:1px solid rgba(174,182,230,.22)}
+.sync-3d-pill{padding:4px 10px;border-radius:999px;background:rgba(11,13,50,.72);color:#cfd5f8;font:600 12px/1.3 "Inter Variable",Inter,system-ui,sans-serif;pointer-events:none}

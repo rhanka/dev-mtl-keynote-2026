@@ -1,7 +1,7 @@
 {
   "name": "/dev/mtl Keynote Remote",
   "short_name": "Keynote Remote",
-  "start_url": "../#role=remote",
+  "start_url": "../?role=remote",
   "scope": "../",
   "display": "fullscreen",
   "background_color": "#0b0d32",
