@@ -1443,7 +1443,6 @@
     }
    ],
    "status": "draft",
-   "retake": true,
    "fr": [
     "Je vous montre une vraie décision cachée.",
     "Je développe un remote control pour ma propre CLI : c'est mon produit.",
@@ -1501,7 +1500,6 @@
     "pos": "br"
    },
    "status": "draft",
-   "retake": true,
    "fr": [
     "Alors j'ai compté, dans mes propres sessions de 2026.",
     "Cinq mille soixante décisions que mes agents m'ont demandées.",
