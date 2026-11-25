@@ -25,6 +25,7 @@
   import {
     buildLoginUrl,
     fetchDraft,
+    getPollReturnUrl,
     saveRemoteDraft,
     submitRemotePoll,
   } from './api-client.js';
@@ -51,15 +52,18 @@
     lang = 'fr',
     resetToken = 0,
     mode = 'simulation',
+    surface = 'demo',
     apiBase = '',
     me = null,
     pollStatus = 'open',
+    liveChecked = true,
     onManualSubmit,
     onLiveSubmitted,
     onGoToRoom,
   } = $props();
 
   const isLive = $derived(mode === 'live' && Boolean(apiBase));
+  const PENDING_COMPANY_KEY = 'devmtl_poll_pending_company';
   const t = $derived(UI[lang] || UI.fr);
   const questionnaire = $derived(getQuestionnaire());
   const coreQuestions = $derived(getCoreQuestions());
@@ -139,10 +143,21 @@
   $effect(() => {
     if (!isLive || !me?.authenticated || liveLoaded) return;
     liveLoaded = true;
+    try {
+      const pending = sessionStorage.getItem(PENDING_COMPANY_KEY);
+      if (pending && !company.trim()) company = pending;
+    } catch {
+      // sessionStorage indisponible
+    }
     (async () => {
       try {
         const res = await fetchDraft(apiBase);
         if (res.submitted) {
+          try {
+            sessionStorage.removeItem(PENDING_COMPANY_KEY);
+          } catch {
+            // ignore
+          }
           submittedInfo = { mode: 'complete', count: coreQuestions.length, total: coreQuestions.length };
           step = 'thanks';
           return;
@@ -336,6 +351,10 @@
     });
   }
 
+  const liveLoginUrl = $derived(
+    isLive && isValidEmail(email.trim()) ? buildLoginUrl(apiBase, getPollReturnUrl(), email.trim()) : ''
+  );
+
   function handleSendLink(e) {
     e?.preventDefault?.();
     const cleaned = email.trim();
@@ -344,10 +363,19 @@
       return;
     }
     emailError = '';
+    submitError = '';
     if (isLive) {
-      if (typeof window !== 'undefined') {
-        window.location.href = buildLoginUrl(apiBase, window.location.href, cleaned);
+      if (pollStatus === 'closed') {
+        submitError = t.livePollClosed;
+        return;
       }
+      try {
+        if (company.trim()) sessionStorage.setItem(PENDING_COMPANY_KEY, company.trim());
+        else sessionStorage.removeItem(PENDING_COMPANY_KEY);
+      } catch {
+        // ignore
+      }
+      step = 'link_sent';
       return;
     }
     const found = loadDraft(cleaned);
@@ -591,6 +619,11 @@
           count: res.answeredCount ?? count,
           total: res.totalQuestions ?? questions.length,
         };
+        try {
+          sessionStorage.removeItem(PENDING_COMPANY_KEY);
+        } catch {
+          // ignore
+        }
         partialModalOpen = false;
         step = 'thanks';
         onLiveSubmitted?.();
@@ -676,72 +709,106 @@
         <Divider />
 
         {#if step === 'email'}
-          <form onsubmit={handleSendLink}>
-            <Stack gap={4}>
-              <Stack gap={1}>
-                <Typography variant="h5" as="h3">{t.phone.emailTitle}</Typography>
-                <Typography variant="body-sm" tone="secondary">{t.phone.emailIntro}</Typography>
+          {#if isLive && surface === 'participant' && !liveChecked}
+            <Typography variant="body-sm" tone="secondary">{t.phone.liveCheckingSession}</Typography>
+          {:else}
+            <form onsubmit={handleSendLink}>
+              <Stack gap={4}>
+                <Stack gap={1}>
+                  <Typography variant="h5" as="h3">{t.phone.emailTitle}</Typography>
+                  <Typography variant="body-sm" tone="secondary">{t.phone.emailIntro}</Typography>
+                </Stack>
+
+                <Input
+                  type="email"
+                  label={t.phone.emailFieldLabel}
+                  placeholder={t.phone.emailPlaceholder}
+                  helperText={t.phone.emailHelper}
+                  errorText={emailError}
+                  bind:value={email}
+                  autocomplete="email"
+                  required
+                />
+
+                <Input
+                  type="text"
+                  label={t.phone.companyFieldLabel}
+                  placeholder={t.phone.companyPlaceholder}
+                  helperText={t.phone.companyHelper}
+                  maxlength={80}
+                  bind:value={company}
+                />
+
+                {#if !isLive && existingDraft}
+                  <Alert
+                    tone="info"
+                    title={t.phone.resumeDraftTitle}
+                    message={t.phone.resumeDraftMsg(
+                      Object.keys(existingDraft.answers || {}).length,
+                      coreQuestions.length,
+                      formatCountdown(Math.max(0, existingDraft.expiresAt - nowMs))
+                    )}
+                  >
+                    {#snippet actions()}
+                      <Button variant="secondary" size="sm" type="button" onclick={handleResumeDirect}>
+                        {t.phone.resumeDraftBtn}
+                      </Button>
+                    {/snippet}
+                  </Alert>
+                {/if}
+
+                {#if submitError}
+                  <Alert tone="error" title={submitError} />
+                {/if}
+
+                <Inline justify="end" gap={2}>
+                  <Button variant="primary" type="submit" disabled={isLive && pollStatus === 'closed'}>
+                    {t.phone.sendLinkBtn}
+                  </Button>
+                </Inline>
               </Stack>
-
-              <Input
-                type="email"
-                label={t.phone.emailFieldLabel}
-                placeholder={t.phone.emailPlaceholder}
-                helperText={t.phone.emailHelper}
-                errorText={emailError}
-                bind:value={email}
-                autocomplete="email"
-                required
-              />
-
-              <Input
-                type="text"
-                label={t.phone.companyFieldLabel}
-                placeholder={t.phone.companyPlaceholder}
-                helperText={t.phone.companyHelper}
-                maxlength={80}
-                bind:value={company}
-              />
-
-              {#if existingDraft}
-                <Alert
-                  tone="info"
-                  title={t.phone.resumeDraftTitle}
-                  message={t.phone.resumeDraftMsg(
-                    Object.keys(existingDraft.answers || {}).length,
-                    coreQuestions.length,
-                    formatCountdown(Math.max(0, existingDraft.expiresAt - nowMs))
-                  )}
-                >
-                  {#snippet actions()}
-                    <Button variant="secondary" size="sm" type="button" onclick={handleResumeDirect}>
-                      {t.phone.resumeDraftBtn}
-                    </Button>
-                  {/snippet}
-                </Alert>
-              {/if}
-
-              <Inline justify="end" gap={2}>
-                <Button variant="primary" type="submit">{t.phone.sendLinkBtn}</Button>
-              </Inline>
-            </Stack>
-          </form>
+            </form>
+          {/if}
         {:else if step === 'link_sent'}
           <Stack gap={4}>
-            <Alert
-              tone="info"
-              title={t.phone.linkSentTitle}
-              message={t.phone.linkSentMsg(email.trim())}
-            />
+            {#if isLive}
+              <Alert
+                tone="info"
+                title={t.phone.liveLinkSentTitle}
+                message={t.phone.liveLinkSentMsg(email.trim())}
+              />
 
-            <Inline justify="between" wrap={true} gap={2}>
-              <Button variant="ghost" type="button" onclick={() => (step = 'email')}>
-                {t.phone.changeEmailBtn}
-              </Button>
-              <Button variant="primary" type="button" onclick={handleOpenFromLink}>
-                {t.phone.openPollBtn}
-              </Button>
-            </Inline>
+              <Inline justify="between" wrap={true} gap={2}>
+                <Button variant="ghost" type="button" onclick={() => (step = 'email')}>
+                  {t.phone.changeEmailBtn}
+                </Button>
+                <Button
+                  variant="primary"
+                  type="button"
+                  data-login-url={liveLoginUrl}
+                  onclick={() => {
+                    if (liveLoginUrl && typeof window !== 'undefined') window.location.assign(liveLoginUrl);
+                  }}
+                >
+                  {t.phone.liveContinueAuthBtn}
+                </Button>
+              </Inline>
+            {:else}
+              <Alert
+                tone="info"
+                title={t.phone.linkSentTitle}
+                message={t.phone.linkSentMsg(email.trim())}
+              />
+
+              <Inline justify="between" wrap={true} gap={2}>
+                <Button variant="ghost" type="button" onclick={() => (step = 'email')}>
+                  {t.phone.changeEmailBtn}
+                </Button>
+                <Button variant="primary" type="button" onclick={handleOpenFromLink}>
+                  {t.phone.openPollBtn}
+                </Button>
+              </Inline>
+            {/if}
           </Stack>
         {:else if step === 'entry_scope'}
           <Stack gap={4}>
@@ -1044,10 +1111,12 @@
 
             <Divider />
 
-            <Inline justify="between" align="center" wrap={true} gap={2}>
-              <Button variant="ghost" size="sm" type="button" onclick={leaveForLater}>
-                {t.phone.leaveAndResumeBtn}
-              </Button>
+            <Inline justify={isLive ? 'end' : 'between'} align="center" wrap={true} gap={2}>
+              {#if !isLive}
+                <Button variant="ghost" size="sm" type="button" onclick={leaveForLater}>
+                  {t.phone.leaveAndResumeBtn}
+                </Button>
+              {/if}
 
               {#if answeredCount > 0}
                 <Button
@@ -1202,32 +1271,38 @@
             />
 
             <Inline gap={2} wrap={true}>
-              <Badge tone="success">{t.phone.manualCountedBadge}</Badge>
+              {#if !isLive}
+                <Badge tone="success">{t.phone.manualCountedBadge}</Badge>
+              {/if}
               <Badge tone="neutral">
                 {submittedInfo.count} / {submittedInfo.total}
               </Badge>
             </Inline>
 
-            <Card>
-              <Stack gap={2}>
-                <Typography variant="h6" as="h4">{t.phone.passkeyTitle}</Typography>
-                <Typography variant="body-sm" tone="secondary">{t.phone.passkeyDesc}</Typography>
-                <div>
-                  {#if passkeySaved}
-                    <Badge tone="success">{t.phone.passkeyAdded}</Badge>
-                  {:else}
-                    <Button variant="secondary" size="sm" type="button" onclick={handleRegisterPasskey}>
-                      {t.phone.passkeyBtn}
-                    </Button>
-                  {/if}
-                </div>
-              </Stack>
-            </Card>
+            {#if !isLive}
+              <Card>
+                <Stack gap={2}>
+                  <Typography variant="h6" as="h4">{t.phone.passkeyTitle}</Typography>
+                  <Typography variant="body-sm" tone="secondary">{t.phone.passkeyDesc}</Typography>
+                  <div>
+                    {#if passkeySaved}
+                      <Badge tone="success">{t.phone.passkeyAdded}</Badge>
+                    {:else}
+                      <Button variant="secondary" size="sm" type="button" onclick={handleRegisterPasskey}>
+                        {t.phone.passkeyBtn}
+                      </Button>
+                    {/if}
+                  </div>
+                </Stack>
+              </Card>
+            {/if}
 
-            <Inline justify="between" wrap={true} gap={2}>
-              <Button variant="ghost" type="button" onclick={startNewParticipant}>
-                {t.phone.newPhoneBtn}
-              </Button>
+            <Inline justify={isLive ? 'end' : 'between'} wrap={true} gap={2}>
+              {#if !isLive}
+                <Button variant="ghost" type="button" onclick={startNewParticipant}>
+                  {t.phone.newPhoneBtn}
+                </Button>
+              {/if}
               <Button variant="primary" type="button" onclick={() => onGoToRoom?.()}>
                 {t.phone.goToRoomBtn}
               </Button>

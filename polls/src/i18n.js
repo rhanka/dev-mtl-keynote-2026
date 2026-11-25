@@ -2,6 +2,10 @@ export const UI = {
   fr: {
     appTitle: 'Sondage /dev/mtl 2026',
     appSubtitle: 'Keynote d’ouverture · 27 novembre 2026 · Concordia, Montréal',
+    participantSubtitle: 'Keynote d’ouverture · 27 novembre 2026 · ~2 min · anonyme',
+    roomLiveTitle: 'Sondage /dev/mtl 2026 — Résultats en direct',
+    roomLiveSubtitle: 'Participez sur dev-mtl-keynote-2026.sent-tech.ca/sondage',
+    roomAdminSignIn: 'Connexion admin',
     simBannerTitle: 'SIMULATION — réponses synthétiques',
     simBannerMessage:
       'Toutes les données de salle affichées ici sont générées par une simulation déterministe (graine 20261127), enrichies par vos réponses saisies dans « Le téléphone ».',
@@ -57,6 +61,11 @@ export const UI = {
       linkSentTitle: 'Un lien vient de partir',
       linkSentMsg: (email) =>
         `Un lien de connexion vient d’être envoyé par auth.sent-tech.ca à ${email}. Cliquez dessus pour ouvrir votre session de 30 minutes.`,
+      liveLinkSentTitle: 'Lien de connexion prêt',
+      liveLinkSentMsg: (email) =>
+        `Pour recevoir votre lien sans mot de passe à ${email} via auth.sent-tech.ca et revenir directement sur ce sondage, continuez ci-dessous.`,
+      liveContinueAuthBtn: 'Recevoir mon lien via auth.sent-tech.ca',
+      liveCheckingSession: 'Vérification de votre session…',
       openPollBtn: 'Ouvrir le sondage (simuler le clic)',
       changeEmailBtn: 'Changer d’e-mail',
       entryScopeTitle: 'Votre contexte de réponse (1/2)',
@@ -199,6 +208,8 @@ export const UI = {
       emptyTitle: 'Aucune réponse encore dans la salle',
       emptyMsg:
         'Lancez le feed automatique ci-dessus ou envoyez une réponse depuis l’onglet « Le téléphone » pour voir le graphe et les statistiques se construire en direct.',
+      emptyLiveMsg:
+        'Les résultats et le graphe apparaîtront ici en temps réel dès les premières réponses sur dev-mtl-keynote-2026.sent-tech.ca/sondage.',
       filtersTitle: 'Filtres de la salle',
       scopeFilterLabel: 'Couche de pratique',
       scopeAll: 'Comparé',
@@ -274,6 +285,8 @@ export const UI = {
       dossierLockedTitle: 'Analyse disponible après 100 réponses ou à la fermeture',
       dossierLockedMsg:
         'Cliquez sur « Fermer le sondage » pour figer les agrégats et afficher l’analyse mise en forme.',
+      dossierLockedLiveMsg:
+        'L’analyse mise en forme s’affichera automatiquement à partir de 100 réponses ou à la clôture du sondage.',
       dossierFactsHeading: 'Constats clés',
       dossierTensionsHeading: 'Tensions et surprises',
       dossierImpactHeading: 'Ce que ça veut dire pour votre cycle de développement',
@@ -293,6 +306,10 @@ export const UI = {
   en: {
     appTitle: '/dev/mtl 2026 Poll',
     appSubtitle: 'Opening keynote · November 27, 2026 · Concordia, Montréal',
+    participantSubtitle: 'Opening keynote · November 27, 2026 · ~2 min · anonymous',
+    roomLiveTitle: '/dev/mtl 2026 Poll — Live results',
+    roomLiveSubtitle: 'Join at dev-mtl-keynote-2026.sent-tech.ca/sondage',
+    roomAdminSignIn: 'Admin sign-in',
     simBannerTitle: 'SIMULATION — synthetic responses',
     simBannerMessage:
       'All room figures shown here come from a seeded synthetic simulation (seed 20261127), combined with any answers you submit in "The phone".',
@@ -348,6 +365,11 @@ export const UI = {
       linkSentTitle: 'A link has just been sent',
       linkSentMsg: (email) =>
         `A sign-in link was sent by auth.sent-tech.ca to ${email}. Click it to open your 30-minute session.`,
+      liveLinkSentTitle: 'Sign-in link ready',
+      liveLinkSentMsg: (email) =>
+        `To receive your passwordless sign-in link at ${email} via auth.sent-tech.ca and return directly to this poll, continue below.`,
+      liveContinueAuthBtn: 'Get my link via auth.sent-tech.ca',
+      liveCheckingSession: 'Checking your session…',
       openPollBtn: 'Open poll (simulate link click)',
       changeEmailBtn: 'Change email',
       entryScopeTitle: 'Your response context (1/2)',
@@ -490,6 +512,8 @@ export const UI = {
       emptyTitle: 'No responses in the room yet',
       emptyMsg:
         'Start the automatic feed above or submit an answer from "The phone" tab to watch the graph and statistics build live.',
+      emptyLiveMsg:
+        'Results and the live graph will appear here in real time as responses arrive from dev-mtl-keynote-2026.sent-tech.ca/sondage.',
       filtersTitle: 'Room filters',
       scopeFilterLabel: 'Practice layer',
       scopeAll: 'Compare',
@@ -565,6 +589,8 @@ export const UI = {
       dossierLockedTitle: 'Analysis available after 100 responses or on poll close',
       dossierLockedMsg:
         'Click "Close poll" to freeze aggregates and display the structured room analysis.',
+      dossierLockedLiveMsg:
+        'The structured room analysis will appear automatically after 100 responses or once the poll closes.',
       dossierFactsHeading: 'Key findings',
       dossierTensionsHeading: 'Tensions and surprises',
       dossierImpactHeading: 'What this means for your software development lifecycle',
