@@ -7616,12 +7616,13 @@ function makeConnaissance(K, X) {
 // Many robots, few draw calls: the agents of the belt are two instanced meshes (full and light LOD) blending four
 // poses baked once from one robot skeleton in the vertex shader. No skeleton at run time.
 const DG = (typeof DELEGATION !== 'undefined' && DELEGATION) || null;
-if (DG) { LAYOUT.views[DG.view] = DG.layout; for (const k in DG.scenes) LAYOUT.views[k] = DG.scenes[k]; }
+if (DG) { LAYOUT.views[DG.view] = DG.layout; for (const k in DG.scenes) LAYOUT.views[k] = DG.scenes[k]; if (DG.scenes.graph) LAYOUT.views.frame = DG.scenes.graph; }
 
 function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: its surfaces and helpers
   if (!DG) return;
   PRESETS[DG.view] = DG.layout.stand;
   for (const k in DG.scenes) { PRESETS[k] = DG.scenes[k].stand; if (DG.scenes[k].stand2) PRESETS[k + '2'] = DG.scenes[k].stand2; }
+  if (DG.scenes.graph) PRESETS.frame = DG.scenes.graph.stand;
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), lang = () => (K.lang === 'en' ? 'en' : 'fr');
   const LINE = { x0: 50, x1: 118, z: -6, n: DG.counts[DG.counts.length - 1], step: 3.4, off: 4.6, gateX: 86 }, RAMP = 5.3, WAIT = 0.8;
   const ORG_LEV = DG.orgLevels || [0.58, 0.64, 0.7], ORG_COUNT = DG.orgCount || 24;
@@ -8857,10 +8858,28 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     const cEdgeMat = new THREE.LineBasicMaterial({ color: 0xffa66b, transparent: true, opacity: 0.9 });
     const cEdges = new THREE.LineSegments(cEdgeGeo, cEdgeMat); cEdges.frustumCulled = false; cEdges.userData.dyn = true; inner.add(cEdges);
 
-    // Self-loop ring for lib -> lib ("dépend de") when folded
+    // Self-loop ring + label for lib -> lib ("dépend de") when folded
     const loopRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 6, 22), new THREE.MeshBasicMaterial({ color: 0xffa66b, toneMapped: false }));
     loopRing.userData.dyn = true; inner.add(loopRing);
-    const libCls = cById.lib;
+    const libCls = cById.lib, loopRel = cRel.find((r) => r.a === r.b) || null;
+    let loopTag = null;
+    if (loopRel) {
+      const lcv = document.createElement('canvas'); lcv.width = 256; lcv.height = 52;
+      const lcx = lcv.getContext('2d'), ltex = new THREE.CanvasTexture(lcv); ltex.colorSpace = THREE.SRGBColorSpace;
+      const lm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.46), new THREE.MeshBasicMaterial({ map: ltex, transparent: true, alphaTest: 0.04, toneMapped: false }));
+      lm.userData.dyn = true; inner.add(lm);
+      loopTag = { m: lm, draw: function () {
+        const s = loopRel[lang()] || loopRel.fr;
+        lcx.clearRect(0, 0, 256, 52); lcx.font = '600 24px ' + FONT;
+        const bw = Math.min(248, lcx.measureText(s).width + 26), bx = (256 - bw) / 2;
+        lcx.fillStyle = 'rgba(10,16,34,.88)'; lcx.strokeStyle = 'rgba(255,166,107,.65)'; lcx.lineWidth = 2;
+        lcx.beginPath(); lcx.roundRect(bx, 6, bw, 40, 12); lcx.fill(); lcx.stroke();
+        lcx.fillStyle = '#ffd9c2'; lcx.textAlign = 'center'; lcx.textBaseline = 'middle';
+        FIT(lcx, s, 23, 600, bw - 14); lcx.fillText(s, 128, 27);
+        ltex.needsUpdate = true;
+      } };
+      loopTag.draw();
+    }
 
     const spokePos = new Float32Array((nodes.length + rels.length) * 6);
     const spokeGeo = new THREE.BufferGeometry(); spokeGeo.setAttribute('position', new THREE.BufferAttribute(spokePos, 3));
@@ -8898,7 +8917,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     K.anim.push(function (t) {
       if (!g.visible) return;
       const L = lang(), dt = ST.dt;
-      if (L !== lastL) { lastL = L; pills.forEach((p) => p.draw()); relTags.forEach((o) => o.draw()); }
+      if (L !== lastL) { lastL = L; pills.forEach((p) => p.draw()); relTags.forEach((o) => o.draw()); if (loopTag) loopTag.draw(); }
       if (reduced) { deploy = deployTo; fold = foldTo; }
       else {
         deploy = damp(deploy, deployTo, deployTo > deploy ? 4.2 : 6.0, dt);
@@ -8950,6 +8969,11 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         loopRing.visible = fE > 0.25 && dE > 0.35;
         loopRing.position.set(libCls.cur.x + 1.45, libCls.cur.y + 0.52, libCls.cur.z - 0.12);
         loopRing.scale.setScalar(smooth((fE - 0.2) / 0.8) * dE);
+        if (loopTag) {
+          loopTag.m.visible = loopRing.visible;
+          loopTag.m.position.set(libCls.cur.x + 1.45, libCls.cur.y + 1.38, libCls.cur.z - 0.02);
+          loopTag.m.scale.setScalar(smooth((fE - 0.2) / 0.8) * dE);
+        }
       }
       // Entity spokes & instance links
       let si = 0;
@@ -9589,7 +9613,7 @@ function createCinematic(opts) {
       else { const zAlt = zAisle + 8; if (pathClear(av.x, av.z, av.x, zAlt) && pathClear(av.x, zAlt, tx, zAlt) && pathClear(tx, zAlt, tx, tz)) pts = [[av.x, zAlt], [tx, zAlt], [tx, tz]]; }
     }
     let len = 0, px = av.x, pz = av.z; pts.forEach((q) => { len += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; });
-    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 26) };
+    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 48) };
   }
   function glidePreset() {
     const p = preset();
