@@ -189,3 +189,8 @@ button.us-label--note:hover { background: none; color: var(--navy); }
 .us-label--gate small { font-size: 19.5px; text-align: center; }
 .us-label--gate.is-lit { border-color: var(--accent); color: var(--accent); background: #fff7f1; }
 button.us-label--gate.is-lit:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.us-label--quote { white-space: normal; text-align: left; padding: 5px 12px 6px 15px; border-left: 3.4px solid var(--ink-line); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .92); }
+.dc-quote__t { display: block; font-size: 20.5px; line-height: 1.28; font-weight: 540; color: var(--navy-dark); }
+.dc-quote__c { display: block; margin-top: 5px; font-size: 17px; line-height: 1.2; font-weight: 620; color: var(--muted); }
+.us-label--quote.is-lit, button.us-label--quote:hover, button.us-label--quote:focus-visible { border-left-color: var(--accent); background: rgb(255 247 241 / .96); color: var(--navy-dark); }
+.us-label--quote.is-lit .dc-quote__c, button.us-label--quote:hover .dc-quote__c, button.us-label--quote:focus-visible .dc-quote__c { color: var(--accent); }

@@ -360,6 +360,14 @@
       "en": "end of line · reversibles confirmed",
       "fr": "fin de chaîne · réversibles confirmés"
     },
+    "l.nadella": {
+      "en": "“In a world where code generation has become cheap, what has become hard is verification.”",
+      "fr": "« Quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification. »"
+    },
+    "l.nadella.cite": {
+      "en": "Satya Nadella, The Pragmatic Engineer, 16 Nov 2026",
+      "fr": "Satya Nadella, The Pragmatic Engineer, 16 nov. 2026"
+    },
     "l.software": {
       "en": "Software",
       "fr": "Logiciel"
@@ -629,7 +637,8 @@
       "kind": "illustration",
       "sources": [
         "h2arepo",
-        "practitioners"
+        "practitioners",
+        "nadella"
       ],
       "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human decision point lights up only in two cases: in a batch when irreversible decisions must be taken, and at the end of the line to confirm in one go the reversible decisions taken and logged by the agents. The number of agents and the duration are an illustration, not a measurement.",
       "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. Le point de décision humain ne s'allume que dans deux cas : par lot quand il y a des décisions irréversibles à prendre, et en fin de chaîne pour confirmer d'un coup les décisions réversibles que les agents ont prises et tracées. Le nombre d'agents et la durée sont une illustration, pas une mesure."
@@ -670,10 +679,11 @@
       "status": "view",
       "sources": [
         "h2arepo",
-        "practitioners"
+        "practitioners",
+        "nadella"
       ],
-      "en": "On the line, the human gate stays off while boxes pass through: agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in.",
-      "fr": "Sur la ligne, le portique humain reste éteint pendant que les lots passent : les agents tranchent et tracent eux-mêmes les décisions réversibles. Il ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne."
+      "en": "On the line, the human gate stays off while boxes pass through: agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in. As Satya Nadella put it on The Pragmatic Engineer (16 Nov 2026), when code generation becomes cheap, what becomes hard is verification.",
+      "fr": "Sur la ligne, le portique humain reste éteint pendant que les lots passent : les agents tranchent et tracent eux-mêmes les décisions réversibles. Il ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne. Comme le résume Satya Nadella dans The Pragmatic Engineer (16 nov. 2026), quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification."
     },
     "abstract": {
       "term": "ui.abstract",
@@ -755,6 +765,12 @@
       "label": "Pan, Arabzadeh, Cogo et al., \"Measuring Agents in Production\", arXiv 2512.04123 (306 practitioners, 20 case studies).",
       "quote": "68% execute at most 10 steps before human intervention",
       "url": "https://arxiv.org/abs/2512.04123"
+    },
+    "nadella": {
+      "status": "verified",
+      "label": "Satya Nadella, \"Software engineering after code becomes cheap with Satya Nadella\", The Pragmatic Engineer (Gergely Orosz), 16 Nov 2026, 11:50 (official episode page and caption track checked 2026-11-24).",
+      "quote": "In a world where code generation has become cheap, what has become hard is verification.",
+      "url": "https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes"
     },
     "abstract": {
       "status": "verified",

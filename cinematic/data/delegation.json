@@ -645,7 +645,7 @@
         "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "build12" },
         "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1, "sign": true },
         "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
-        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0, "mode": "quote" }
       },
       "labels": [
         { "text": ["l.plan"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "zone" },
