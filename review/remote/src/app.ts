@@ -18,7 +18,7 @@ import { randomToken, sha256 } from './oidc.ts';
 import type { Oidc } from './oidc.ts';
 
 export type AppConfig = {
-  publicUrl: string;        // this service, e.g. https://comments.sent-tech.ca
+  publicUrl: string;        // this service, e.g. https://feedbacks.sent-tech.ca
   siteUrl: string;          // where people come back to, e.g. https://dev-mtl-keynote-2026.sent-tech.ca/
   siteOrigins: string[];    // origins allowed to call /api with the session cookie
   tenantId: string; workspaceId: string;
