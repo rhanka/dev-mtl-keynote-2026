@@ -74,6 +74,105 @@ async function play(url, errs) {
   ok([a, c, d, e, f, g].every((x) => x.hd === a.hd), 'the header does not move between play and pause (' + a.hd + ')');
   await ctx.close();
 }
+// ---- multi-screen local sync (BroadcastChannel, Lot 1): lazy load, speaker/remote -> screen propagation, structural mute ----
+async function sync(url, errs) {
+  if (!/^https?:/.test(url)) return;
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const hook = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); };
+  // 1. Without #role=: sync.js / sync.css must not be requested or loaded
+  const pPlain = await ctx.newPage(); hook(pPlain); const syncReqs = [];
+  pPlain.on('request', (r) => { if (/presenter\/sync\.(js|css)/.test(r.url())) syncReqs.push(r.url()); });
+  await pPlain.goto(url + '#auto=0'); await pPlain.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  if (!(await pPlain.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: sync checks skipped'); return ctx.close(); }
+  ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && !window.__KD_SYNC_MUTE)), 'sync: without #role=, sync.js/css are not loaded');
+  await pPlain.close();
+
+  // 2. Projector screen (#role=screen&sound=1) + Speaker (#role=speaker) + Remote (#role=remote)
+  const pScr = await ctx.newPage(); hook(pScr);
+  await pScr.goto(url + '#role=screen&sound=1');
+  await pScr.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  ok(await pScr.locator('#sync-gate').isVisible() && !(await pScr.evaluate(() => DeckSync.armed())) && !(await pScr.locator('#pz-bar').isVisible()), 'sync: screen shows arming gate and hides presenter bar');
+  await pScr.click('#sync-arm-only');
+  ok(await pScr.evaluate(() => DeckSync.armed() && DeckSync.canEmitSound) && (await pScr.getAttribute('#sync-arm-badge', 'data-armed')) === 'true', 'sync: screen arms audio and updates 3 m status badge');
+
+  const pSpk = await ctx.newPage(); hook(pSpk);
+  await pSpk.goto(url + '#role=speaker');
+  await pSpk.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  await pSpk.waitForTimeout(400);
+  const spkAt = () => pSpk.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  const scrAt = () => pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  const ch0 = await spkAt();
+
+  // Next button + BLE ring/clicker PageDown propagation
+  await pSpk.click('#sync-next');
+  await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch0, { timeout: 10000 });
+  const ch1 = await spkAt();
+  ok(ch1 !== ch0 && (await scrAt()) === ch1, 'sync: speaker next propagates to screen (' + ch0 + ' → ' + ch1 + ')');
+  await pSpk.keyboard.press('PageDown');
+  await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch1, { timeout: 10000 });
+  const ch2 = await spkAt();
+  ok(ch2 !== ch1 && (await scrAt()) === ch2, 'sync: speaker PageDown (ring/clicker) propagates to screen (' + ch1 + ' → ' + ch2 + ')');
+
+  // Sentence step propagation
+  await pSpk.click('#sync-next-s');
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  ok((await pSpk.evaluate(() => DeckSync.state().sentence)) === 1 && (await pScr.evaluate(() => DeckSync.state().sentence)) === 1, 'sync: speaker sentence step propagates to screen');
+
+  // Space (play/pause) in hybrid mode (sound=false): narration muted on both, screen plays
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  const hybSpk = await pSpk.evaluate(() => ({ play: Presenter.state().playing, audio: Presenter.state().audio, sound: Presenter.state().sound, mode: DeckSync.state().mode }));
+  const hybScr = await pScr.evaluate(() => ({ play: Presenter.state().playing, audio: Presenter.state().audio, sound: Presenter.state().sound, mode: DeckSync.state().mode }));
+  ok(hybSpk.play && !hybSpk.audio && !hybSpk.sound && hybScr.play && !hybScr.audio && !hybScr.sound && hybScr.mode === 'silent', 'sync: Space starts hybrid autoplay (narration muted, speaker & screen synced)');
+
+  // Voice-off mode: ONLY screen enables Presenter sound; speaker stays structurally muted
+  await pSpk.click('#sync-m-voice');
+  await pScr.waitForFunction(() => DeckSync.state().mode === 'voice' && Presenter.state().sound === true, null, { timeout: 5000 });
+  const vSpk = await pSpk.evaluate(() => ({ can: DeckSync.canEmitSound, audio: Presenter.state().audio, sound: Presenter.state().sound, els: document.querySelectorAll('audio').length }));
+  const vScr = await pScr.evaluate(() => ({ can: DeckSync.canEmitSound, sound: Presenter.state().sound }));
+  ok(!vSpk.can && !vSpk.audio && !vSpk.sound && vSpk.els === 0 && vScr.can && vScr.sound, 'sync: structural audio invariant — zero audio on speaker, sound only on screen');
+
+  // Pause via Space
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
+  ok(!(await pSpk.evaluate(() => Presenter.state().playing)) && !(await pScr.evaluate(() => Presenter.state().playing)), 'sync: Space pauses both speaker and screen');
+
+  // Remote (smartphone viewport): thumb targets >= 56 px, muted, ArrowRight propagates
+  const pRem = await ctx.newPage(); hook(pRem);
+  await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.goto(url + '#role=remote');
+  await pRem.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  await pRem.waitForTimeout(400);
+  const remCheck = await pRem.evaluate(() => {
+    const hs = [...document.querySelectorAll('.sync-nav-row .sync-btn')].map((b) => Math.round(b.getBoundingClientRect().height));
+    return { minH: Math.min(...hs), can: DeckSync.canEmitSound, audio: Presenter.state().audio, els: document.querySelectorAll('audio').length };
+  });
+  ok(remCheck.minH >= 56 && !remCheck.can && !remCheck.audio && remCheck.els === 0, 'sync: remote thumb buttons >= 56 px (' + remCheck.minH + ' px) and structurally muted');
+  const beforeRem = await scrAt();
+  await pRem.keyboard.press('ArrowRight');
+  await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, beforeRem, { timeout: 10000 });
+  ok((await scrAt()) !== beforeRem, 'sync: remote ArrowRight (ring/clicker) propagates to screen (' + beforeRem + ' → ' + (await scrAt()) + ')');
+
+  // Pinned silent screen (#role=screen&sound=0&subs=off)
+  const pSil = await ctx.newPage(); hook(pSil);
+  await pSil.goto(url + '#role=screen&sound=0&subs=off');
+  await pSil.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  const silInfo = await pSil.evaluate(() => ({ can: DeckSync.canEmitSound, subs: Presenter.state().subs, gate: !!document.getElementById('sync-gate'), audio: Presenter.state().audio }));
+  ok(!silInfo.can && !silInfo.gate && !silInfo.audio && silInfo.subs === 'off', 'sync: screen with #sound=0&subs=off is muted and pins subtitles off');
+
+  // Hybrid nominal case on decision/blind: owner speaks live (narration muted), clip propagates with sound ONLY to armed screen
+  await pSpk.evaluate(() => DeckSync.go('decision/blind'));
+  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'blind' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.waitForTimeout(300);
+  await pSpk.click('.sync-clip-btn');
+  await pScr.waitForFunction(() => DeckSync.state().clip === true, null, { timeout: 5000 });
+  const blindSpk = await pSpk.evaluate(() => ({ audio: Presenter.state().audio, sound: Presenter.state().sound, can: DeckSync.canEmitSound }));
+  const blindScr = await pScr.evaluate(() => ({ clip: DeckSync.state().clip, audio: Presenter.state().audio, sound: Presenter.state().sound, can: DeckSync.canEmitSound, armed: DeckSync.armed() }));
+  ok(!blindSpk.audio && !blindSpk.sound && !blindSpk.can && blindScr.clip && !blindScr.audio && !blindScr.sound && blindScr.can && blindScr.armed, 'sync: hybrid mode on decision/blind — narration muted, clip triggered on armed screen only');
+  await pSpk.click('.sync-clip-btn');
+
+  await ctx.close();
+}
 if (live) {
   const TL = { ...T, '.js': 'javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' };
   ok(live.startsWith('https://'), 'https base ' + live); // fetch rejects an invalid or mismatched certificate
@@ -92,6 +191,7 @@ if (live) {
 // CHECK_HTTP_ONLY=1 (CI): the site is served over https, the file:// pass stays a local check.
 for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
   if (process.env.CHECK_ONLY === 'pause') { const e = []; await pause(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=pause: that part alone
+  if (process.env.CHECK_ONLY === 'sync') { const e = []; await sync(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=sync: multi-screen sync alone
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !(REMOTE && r.url().startsWith(REMOTE + '/')) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
   await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
@@ -155,6 +255,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   const p2 = await (await b.newContext()).newPage(); await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link');
   await pause(url, errs);
   await play(url, errs);
+  await sync(url, errs);
   ok(errs.length === 0, 'no console error ' + errs.join(' | ')); ok(ext.length === 0, 'no external request ' + ext.join(' ')); await ctx.close();
 }
 await b.close(); srv.close(); process.exit(bad ? 1 : 0);
