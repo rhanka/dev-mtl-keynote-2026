@@ -16,8 +16,7 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
 ## Open and drive
 
 - Double-click `dist/decision.html`, or `<iframe src="decision.html">` (`dist/host-demo.html` is a tiny test host).
-- Walk: **Choosing blind** (the clip with its subtitles, or the drawn gag if it cannot be played; the developer and
-  the agent: behind A or B, a hidden decision)
+- Walk: **Choosing blind** (in two sequences: first the clip centred nearly full-frame with its subtitles and audio — FR dub in French, original in English — or the drawn gag if it cannot be played; at the end of the clip, or on the first `next` in manual mode, it shrinks and exits and the decision drawing takes the stage: behind A or B, a hidden decision, stacked artefacts, then tossed to the bin)
   → **Decide** (the hidden decision: a product decision asked as a technical formality, and the same decision made
   visible; time, focus, posture; the first `next` ticks the speaker's answer, B, and shows his one-line comment,
   the second moves on; `state` carries `sub`)
