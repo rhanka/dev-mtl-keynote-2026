@@ -914,12 +914,92 @@
     var bSubs = makeBtn('sync-subs-btn', 'ST EN', 'sync-btn-opt', doCycleSubs);
     var bSound = makeBtn('sync-sound-btn', '🔇 Voix écran', 'sync-btn-opt', doToggleSound);
     var bLang = makeBtn('sync-lang-btn', 'FR', 'sync-btn-opt', doToggleLang);
+    var bFs = ROLE === 'remote' ? makeBtn('sync-fs-btn', '⛶ Plein écran', 'sync-btn-opt sync-btn-fs', doToggleRemoteFullscreen) : null;
 
     optRow.append(modeGrp, bSubs, bSound, bLang);
+    if (bFs) optRow.appendChild(bFs);
     dock.append(navRow, optRow);
 
     root.append(top, main, dock);
     document.body.appendChild(root);
+
+    // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + hideable bottom sentence strip
+    var landRoot = null, landBar = null, landText = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
+    if (ROLE === 'remote') {
+      landRoot = el('div', 'sync-land');
+      landRoot.id = 'sync-land';
+
+      var zPrev = el('button', 'sync-zone sync-zone-prev');
+      zPrev.type = 'button';
+      zPrev.id = 'sync-zone-prev';
+      zPrev.setAttribute('aria-label', 'Précédent');
+      var zNext = el('button', 'sync-zone sync-zone-next');
+      zNext.type = 'button';
+      zNext.id = 'sync-zone-next';
+      zNext.setAttribute('aria-label', 'Suivant');
+
+      var tapTimer = 0;
+      function onZoneTap(dir) {
+        if (!wakeLock) requestWakeLock();
+        if (tapTimer) {
+          clearTimeout(tapTimer);
+          tapTimer = 0;
+          doTogglePlay();
+          flashLand(state.playing ? '▶' : '⏸');
+          return;
+        }
+        tapTimer = setTimeout(function () {
+          tapTimer = 0;
+          if (dir < 0) doPrev();
+          else doNext();
+        }, 320);
+      }
+      zPrev.addEventListener('click', function (e) { e.stopPropagation(); onZoneTap(-1); zPrev.blur(); });
+      zNext.addEventListener('click', function (e) { e.stopPropagation(); onZoneTap(1); zNext.blur(); });
+
+      landFlash = el('div', 'sync-land-flash');
+      landFlash.id = 'sync-land-flash';
+      landFlash.setAttribute('aria-hidden', 'true');
+
+      landBar = el('div', 'sync-land-bar');
+      landBar.id = 'sync-land-bar';
+      landBar.addEventListener('click', function (e) { e.stopPropagation(); });
+
+      landText = el('span', 'sync-land-text', '—');
+      landText.id = 'sync-land-text';
+
+      landExit = el('button', 'sync-land-btn sync-land-exit', '✕');
+      landExit.type = 'button';
+      landExit.id = 'sync-land-exit';
+      landExit.title = 'Quitter le plein écran';
+      landExit.setAttribute('aria-label', 'Quitter le plein écran');
+      landExit.hidden = true;
+      landExit.addEventListener('click', function (e) { e.stopPropagation(); doToggleRemoteFullscreen(); landExit.blur(); });
+
+      landToggle = el('button', 'sync-land-btn sync-land-toggle', 'Masquer');
+      landToggle.type = 'button';
+      landToggle.id = 'sync-land-toggle';
+      landToggle.setAttribute('aria-label', 'Masquer la phrase');
+      landToggle.setAttribute('aria-pressed', 'false');
+      landToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        landBarHidden = !landBarHidden;
+        landBar.classList.toggle('is-hidden', landBarHidden);
+        landToggle.textContent = landBarHidden ? 'Phrase' : 'Masquer';
+        landToggle.setAttribute('aria-label', landBarHidden ? 'Afficher la phrase' : 'Masquer la phrase');
+        landToggle.setAttribute('aria-pressed', landBarHidden ? 'true' : 'false');
+        landToggle.blur();
+      });
+
+      landBar.append(landText, landExit, landToggle);
+      landRoot.append(zPrev, zNext, landFlash, landBar);
+      document.body.appendChild(landRoot);
+
+      fsHint = el('div', 'sync-fs-hint');
+      fsHint.id = 'sync-fs-hint';
+      fsHint.setAttribute('role', 'status');
+      document.body.appendChild(fsHint);
+    }
 
     ui = {
       root: root, badge: badge, peerPill: peerPill, wakePill: wakePill,
@@ -928,16 +1008,135 @@
       sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
-      bSubs: bSubs, bSound: bSound, bLang: bLang
+      bSubs: bSubs, bSound: bSound, bLang: bLang, bFs: bFs,
+      landRoot: landRoot, landBar: landBar, landText: landText, landToggle: landToggle,
+      landExit: landExit, landFlash: landFlash, fsHint: fsHint
     };
 
+    if (ROLE === 'remote') {
+      updateRemoteOrientation();
+      if (landMQ) {
+        if (landMQ.addEventListener) landMQ.addEventListener('change', updateRemoteOrientation);
+        else if (landMQ.addListener) landMQ.addListener(updateRemoteOrientation);
+      }
+      if (screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener('change', updateRemoteOrientation);
+      }
+      window.addEventListener('orientationchange', updateRemoteOrientation);
+      document.addEventListener('fullscreenchange', updateRemoteFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', updateRemoteFullscreenUI);
+    }
     syncStagePosition();
-    window.addEventListener('resize', syncStagePosition);
+    window.addEventListener('resize', ROLE === 'remote' ? updateRemoteOrientation : syncStagePosition);
     if (window.ResizeObserver) new ResizeObserver(syncStagePosition).observe(stageSlot);
   }
 
+  var landMQ = ROLE === 'remote' && window.matchMedia ? window.matchMedia('(orientation: landscape)') : null;
+  var landBarHidden = false;
+  var landFlashTimer = 0;
+  var fsHintTimer = 0;
+
+  function isRemoteLandscape() {
+    if (ROLE !== 'remote') return false;
+    if (landMQ) return !!landMQ.matches;
+    if (screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('landscape') === 0;
+    return window.innerWidth > window.innerHeight;
+  }
+
+  function isDocFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function flashLand(symbol) {
+    if (!ui.landFlash) return;
+    ui.landFlash.textContent = symbol;
+    ui.landFlash.classList.add('is-show');
+    clearTimeout(landFlashTimer);
+    landFlashTimer = setTimeout(function () {
+      if (ui.landFlash) ui.landFlash.classList.remove('is-show');
+    }, 550);
+  }
+
+  function showFsHint(msg) {
+    if (!ui.fsHint) return;
+    ui.fsHint.textContent = msg;
+    ui.fsHint.classList.add('is-show');
+    clearTimeout(fsHintTimer);
+    fsHintTimer = setTimeout(function () {
+      if (ui.fsHint) ui.fsHint.classList.remove('is-show');
+    }, 3600);
+  }
+
+  function updateRemoteFullscreenUI() {
+    var fs = isDocFullscreen();
+    if (ui.bFs) {
+      ui.bFs.textContent = fs ? '✕ Plein écran' : '⛶ Plein écran';
+      ui.bFs.classList.toggle('is-on', fs);
+    }
+    if (ui.landExit) ui.landExit.hidden = !fs;
+    if (!wakeLock) requestWakeLock();
+    updateRemoteOrientation();
+  }
+
+  function updateRemoteOrientation() {
+    if (ROLE !== 'remote') return;
+    document.body.classList.toggle('sync-remote-land', isRemoteLandscape());
+    syncStagePosition();
+    if (window.requestAnimationFrame) requestAnimationFrame(syncStagePosition);
+    if (!wakeLock) requestWakeLock();
+  }
+
+  function doToggleRemoteFullscreen() {
+    if (ROLE !== 'remote') return;
+    if (!wakeLock) requestWakeLock();
+    if (isDocFullscreen()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) {
+        try {
+          var ep = ex.call(document);
+          if (ep && typeof ep.catch === 'function') ep.catch(function () {});
+        } catch (e) { /* ignore */ }
+      }
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      return;
+    }
+    var target = document.documentElement;
+    var req = target.requestFullscreen || target.webkitRequestFullscreen;
+    if (!req) {
+      showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+      return;
+    }
+    try {
+      var p = req.call(target);
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            try {
+              var lp = screen.orientation.lock('landscape');
+              if (lp && typeof lp.catch === 'function') lp.catch(function () {});
+            } catch (e) { /* ignore */ }
+          }
+        }).catch(function () {
+          showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+        });
+      }
+    } catch (e) {
+      showFsHint('Tournez le téléphone en paysage (iPhone : Partager → Sur l’écran d’accueil).');
+    }
+  }
+
   function syncStagePosition() {
-    if (!ui.stageSlot || !stageEl) return;
+    if (!stageEl) return;
+    if (ROLE === 'remote' && isRemoteLandscape()) {
+      stageEl.style.left = '0';
+      stageEl.style.top = '0';
+      stageEl.style.width = '100%';
+      stageEl.style.height = '100%';
+      stageEl.style.right = '0';
+      stageEl.style.bottom = '0';
+      return;
+    }
+    if (!ui.stageSlot) return;
     var r = ui.stageSlot.getBoundingClientRect();
     if (r.width < 20 || r.height < 20) return;
     stageEl.style.left = Math.round(r.left) + 'px';
@@ -1046,7 +1245,9 @@
       ui.clipBtn.hidden = true;
     }
 
-    ui.nowText.textContent = sentIdx >= 0 && sents[sentIdx] ? sents[sentIdx] : (ch.unscripted ? '— (chapitre sans texte)' : '—');
+    var nowStr = sentIdx >= 0 && sents[sentIdx] ? sents[sentIdx] : (ch.unscripted ? '— (chapitre sans texte)' : '—');
+    ui.nowText.textContent = nowStr;
+    if (ui.landText) ui.landText.textContent = nowStr;
     ui.altText.textContent = ROLE === 'speaker' && sentIdx >= 0 && altSents[sentIdx] ? altSents[sentIdx] : '';
     ui.altText.hidden = !ui.altText.textContent;
 
@@ -1127,6 +1328,7 @@
     state: function () { return Object.assign({}, state); },
     peers: function () { return Object.keys(peers).length; },
     wakeLock: function () { return !!wakeLock; },
+    landscape: isRemoteLandscape,
     next: doNext,
     prev: doPrev,
     go: doGoto,
