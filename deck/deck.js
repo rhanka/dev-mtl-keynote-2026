@@ -31,6 +31,10 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { return false; } }
   var saved = load(); saved.variants = saved.variants || {}; saved.current = saved.current || '';
+  if ('lang' in saved || 'mode' in saved || 'auto' in saved || 'autoplay' in saved || 'playing' in saved) {
+    delete saved.lang; delete saved.mode; delete saved.auto; delete saved.autoplay; delete saved.playing;
+    store();
+  }
   function U() { return '#' + location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''); } // URL parameters: query string (no #) and, for old links, the hash
   function fromHash() { var m = /[?#&]deck=([^&]+)/.exec(U()); if (!m) return null; try { return decode(decodeURIComponent(m[1])); } catch (e) { return null; } }
   // Compact form for links: bio:1994,2002;usine:y22,-y25  ("-" = disabled)
@@ -39,7 +43,8 @@
   function runs(list, all) { var out = []; list.forEach(function (it, i) { if (!all && !it.on) return; var r = out[out.length - 1]; if (!r || r.s !== it.s) { r = { s: it.s, items: [], at: [] }; out.push(r); } r.items.push(it); r.at.push(i); }); return out; }
   var items = fromHash() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
   var RUNS = runs(items), cur = 0, view = null;
-  var lang = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1] || saved.lang || D.lang || 'fr';
+  // Default language is always French unless ?lang= is explicitly in the URL (never browser locale or previous session localStorage).
+  var lang = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1] || D.lang || 'fr';
 
   // ---------- events ----------
   // For the modules hosted in the deck page (presenter, cinematic): Deck.on(fn) -> fn(ev), returns a function that unsubscribes.
@@ -507,7 +512,7 @@
   window.addEventListener('load', hookPresenter); document.addEventListener('DOMContentLoaded', hookPresenter);
   $('org').addEventListener('click', toggle);
   function setLang(l) {
-    lang = l; saved.lang = l; store(); document.documentElement.lang = l; writeHash();
+    lang = l; document.documentElement.lang = l; writeHash();
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
     b.title = l === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)'; b.setAttribute('aria-label', b.title);
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');

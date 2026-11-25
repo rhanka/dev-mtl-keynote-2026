@@ -76,19 +76,22 @@ async function play(url, errs) {
   const u0 = await p.evaluate(() => ({ subs: Presenter.state().subs, search: location.search, hash: location.hash }));
   const isHttp = /^https?:/.test(url);
   ok(m0.mode !== 'playing' && m0.btn === 'false' && u0.subs === 'fr' && (!isHttp || (u0.hash === '' && /[?&]at=/.test(u0.search) && !/[?&]mode=auto/.test(u0.search))), 'default mode is manual on load, subs=fr, query-string URL without # (' + JSON.stringify({ ...m0, ...u0 }) + ')');
-  // Query-string URL (?at=decision/build&subs=fr&mode=auto&sound=0) + legacy hash URL (#at=usine/y22) + #auto=1 compatibility.
+  // Query-string URL (?at=decision/build&subs=fr&mode=auto&sound=0) must NOT auto-start (no autoplay on load), strips mode=auto, supports ?at & ?subs; legacy #at= works; #auto=1 must NOT auto-start.
   if (isHttp) {
     const pQ = await ctx.newPage(); pQ.on('pageerror', (e) => errs.push(e.message)); pQ.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pQ.goto(url + '?at=decision/build&subs=fr&mode=auto&sound=0');
-    await pQ.waitForFunction(() => window.Presenter && Presenter.state().mode === 'playing' && Deck.state().slide === 'decision' && Deck.state().view === 'build' && !Deck.state().transition, null, { timeout: 15000 }).catch(() => {});
+    await pQ.waitForFunction(() => window.Presenter && Deck.state().slide === 'decision' && Deck.state().view === 'build' && !Deck.state().transition, null, { timeout: 15000 }).catch(() => {});
+    await pQ.waitForTimeout(1200);
     const qInfo = await pQ.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, mode: Presenter.state().mode, subs: Presenter.state().subs, search: location.search, hash: location.hash }));
+    await pQ.click('#tplay');
+    await pQ.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 5000 }).catch(() => {});
+    const qPlay = await pQ.evaluate(() => ({ mode: Presenter.state().mode, search: location.search, hash: location.hash }));
     await pQ.evaluate(() => Presenter.set('subs', 'en'));
     const qSubEn = await pQ.evaluate(() => ({ search: location.search, hash: location.hash }));
     await pQ.evaluate(() => Presenter.pause());
     const qPaused = await pQ.evaluate(() => ({ mode: Presenter.state().mode, search: location.search, hash: location.hash }));
-    await pQ.evaluate(() => { try { localStorage.removeItem('kd-presenter-v1'); } catch (e) {} });
     await pQ.close();
-    ok(qInfo.at === 'decision/build' && qInfo.mode === 'playing' && qInfo.subs === 'fr' && qInfo.hash === '' && /mode=auto/.test(qInfo.search) && /subs=en/.test(qSubEn.search) && qSubEn.hash === '' && qPaused.mode === 'paused' && !/mode=auto/.test(qPaused.search) && qPaused.hash === '', 'query-string URL (?at=decision/build&subs=fr&mode=auto) + subs/play/pause reflected in ?query without # (' + JSON.stringify({ qInfo, qSubEn, qPaused }) + ')');
+    ok(qInfo.at === 'decision/build' && qInfo.mode !== 'playing' && qInfo.subs === 'fr' && qInfo.hash === '' && !/mode=auto/.test(qInfo.search) && qPlay.mode === 'playing' && !/mode=auto/.test(qPlay.search) && /subs=en/.test(qSubEn.search) && qSubEn.hash === '' && qPaused.mode === 'paused' && !/mode=auto/.test(qPaused.search) && qPaused.hash === '', 'query-string URL (?at=decision/build&subs=fr&mode=auto) never auto-starts, strips mode=auto, and play/pause/subs work (' + JSON.stringify({ qInfo, qPlay, qSubEn, qPaused }) + ')');
 
     const pLeg = await ctx.newPage(); pLeg.on('pageerror', (e) => errs.push(e.message)); pLeg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pLeg.goto(url + '#at=usine/y22');
@@ -99,9 +102,10 @@ async function play(url, errs) {
   }
   const pAuto = await ctx.newPage(); pAuto.on('pageerror', (e) => errs.push(e.message)); pAuto.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pAuto.goto(url + '#auto=1&sound=0');
-  await pAuto.waitForFunction(() => window.Presenter && Presenter.state().mode === 'playing', null, { timeout: 10000 }).catch(() => {});
-  const autoOk = await pAuto.evaluate(() => window.Presenter && Presenter.state().mode === 'playing');
-  ok(autoOk, '#auto=1 forces autoplay on load');
+  await pAuto.waitForFunction(() => window.Presenter && window.Deck && !Deck.state().transition, null, { timeout: 15000 }).catch(() => {});
+  await pAuto.waitForTimeout(1500);
+  const autoBlocked = await pAuto.evaluate(() => window.Presenter && Presenter.state().mode !== 'playing');
+  ok(autoBlocked, '#auto=1 does not auto-start without explicit gesture');
   await pAuto.close();
   // Clicking the header play button starts autoplay.
   await p.locator('#tplay').click();
@@ -122,9 +126,13 @@ async function play(url, errs) {
   // Without voice-over (sound=false): avatar & right column disappear, slide widens and centers (16:9 kept); subtitles stay inside the bottom blue band.
   await p.evaluate(() => Presenter.set('sound', true)); await p.waitForTimeout(500);
   const sOn = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), r: Math.round(v.right), w: Math.round(v.width), b: Math.round(v.bottom), av: !av.hidden }; });
-  await p.evaluate(() => Presenter.set('sound', false)); await p.waitForTimeout(500);
+  await p.evaluate(() => Presenter.set('sound', false));
+  await p.waitForFunction((w0) => Math.round(document.getElementById('view').getBoundingClientRect().width) > w0 + 10, sOn.w, { timeout: 3000 }).catch(() => {});
+  await p.waitForTimeout(450);
   const sOff = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), sb = document.getElementById('pz-subs').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), r: Math.round(v.right), w: Math.round(v.width), b: Math.round(v.bottom), av: !av.hidden, st: Math.round(sb.top), sb: Math.round(sb.bottom) }; });
-  await p.evaluate(() => Presenter.set('sound', true)); await p.waitForTimeout(500);
+  await p.evaluate(() => Presenter.set('sound', true));
+  await p.waitForFunction(() => Math.round(document.getElementById('view').getBoundingClientRect().left) <= 2, null, { timeout: 3000 }).catch(() => {});
+  await p.waitForTimeout(450);
   const sBack = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), w: Math.round(v.width), av: !av.hidden }; });
   ok(sOn.av && !sOff.av && sBack.av && sOff.w > sOn.w && Math.abs(sOff.l - (1600 - sOff.r)) <= 2 && sBack.l <= 2 && sOff.st >= sOff.b - 1 && sOff.sb <= 901, 'sound=false hides avatar column and centers wider slide, subtitles fit bottom band (' + JSON.stringify({ on: sOn, off: sOff, back: sBack }) + ')');
   // Bio while presenter is paused: plays current view animation to the end then stops without advancing to the next view.
@@ -202,29 +210,62 @@ async function sync(url, errs) {
   ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && typeof window.SyncRemote === 'undefined' && !window.__KD_SYNC_MUTE && !document.querySelector('meta[name="apple-mobile-web-app-capable"],link[rel="manifest"]'))), 'sync: without role=, sync.js/sync-remote.js/css and remote manifest are not loaded');
   await pPlain.close();
 
-  // 2. Projector screen (#role=screen&sound=1) + Speaker (#role=speaker) + Remote (#role=remote)
+  // 2. Projector screen (?role=screen&sound=1) + Speaker (?role=speaker) + Remote (?role=remote)
   const pScr = await ctx.newPage(); hook(pScr);
-  await pScr.goto(url + '#role=screen&sound=1');
+  await pScr.goto(url + '?role=screen&sound=1');
   await pScr.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
-  ok(await pScr.locator('#sync-gate').isVisible() && !(await pScr.evaluate(() => DeckSync.armed())) && !(await pScr.locator('#pz-bar').isVisible()), 'sync: screen shows arming gate and hides presenter bar');
+  ok(await pScr.locator('#sync-gate').isVisible() && !(await pScr.evaluate(() => DeckSync.armed())) && !(await pScr.locator('#pz-bar').isVisible()) && (await pScr.getAttribute('#sync-hd-sound', 'data-armed')) === 'false', 'sync: screen shows arming gate, unarmed header icon, and hides presenter bar');
   await pScr.click('#sync-arm-only');
-  ok(await pScr.evaluate(() => DeckSync.armed() && DeckSync.canEmitSound) && (await pScr.getAttribute('#sync-arm-badge', 'data-armed')) === 'true', 'sync: screen arms audio and updates 3 m status badge');
+  const armImmediate = await pScr.evaluate(() => {
+    const b = document.getElementById('sync-arm-badge'), h = document.getElementById('sync-hd-sound'), pill = document.getElementById('sync-sound-pill');
+    return { armed: DeckSync.armed(), can: DeckSync.canEmitSound, badgeVis: !!b && !b.hidden, badgeData: b && b.dataset.armed, hdVis: !!h && getComputedStyle(h).display !== 'none', hdArmed: h && h.dataset.armed, hdTip: h && h.title, pillHidden: !!pill && pill.hidden };
+  });
+  await pScr.waitForTimeout(2150);
+  const armAfter2s = await pScr.evaluate(() => {
+    const b = document.getElementById('sync-arm-badge'), h = document.getElementById('sync-hd-sound'), pill = document.getElementById('sync-sound-pill');
+    return { badgeHidden: !b || b.hidden || getComputedStyle(b).opacity === '0', hdArmed: h && h.dataset.armed, pillHidden: !!pill && pill.hidden };
+  });
+  // When #hd is hidden on public screen, discrete corner pill (<= 28 px) carries sound state
+  await pScr.evaluate(() => { document.getElementById('hd').hidden = true; });
+  await pScr.waitForTimeout(300);
+  const pillFallback = await pScr.evaluate(() => {
+    const pill = document.getElementById('sync-sound-pill'), r = pill ? pill.getBoundingClientRect() : null;
+    document.getElementById('hd').hidden = false;
+    return { vis: !!pill && !pill.hidden, w: r ? Math.round(r.width) : 999, h: r ? Math.round(r.height) : 999, armed: pill && pill.dataset.armed };
+  });
+  // Disarm restores the arming gate panel, then re-arm
+  await pScr.evaluate(() => DeckSync.disarm());
+  await pScr.waitForTimeout(150);
+  const disarmCheck = await pScr.evaluate(() => ({ armed: DeckSync.armed(), gateVis: !document.getElementById('sync-gate').hidden, hdArmed: document.getElementById('sync-hd-sound').dataset.armed }));
+  await pScr.click('#sync-arm-only');
+  ok(armImmediate.armed && armImmediate.can && armImmediate.badgeVis && armImmediate.badgeData === 'true' && armImmediate.hdVis && armImmediate.hdArmed === 'true' && /Son armé/i.test(armImmediate.hdTip || '') && armImmediate.pillHidden && armAfter2s.badgeHidden && armAfter2s.hdArmed === 'true' && armAfter2s.pillHidden && pillFallback.vis && pillFallback.w <= 28 && pillFallback.h <= 28 && pillFallback.armed === 'true' && !disarmCheck.armed && disarmCheck.gateVis && disarmCheck.hdArmed === 'false', 'sync: screen arming badge fades in <= 2 s, header icon carries state, <= 28 px corner pill fallback when #hd hidden, disarm restores gate (' + JSON.stringify({ armImmediate, armAfter2s, pillFallback, disarmCheck }) + ')');
 
   const pSpk = await ctx.newPage(); hook(pSpk);
-  await pSpk.goto(url + '#role=speaker');
+  await pSpk.goto(url + '?role=speaker');
   await pSpk.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pSpk.waitForTimeout(400);
-  const spkDefaultManual = await pSpk.evaluate(() => DeckSync.state().mode === 'manual' && !Presenter.state().playing && document.getElementById('sync-m-manual').classList.contains('is-on'));
-  ok(spkDefaultManual, 'sync: speaker starts in Manuel mode by default');
+  const spkInit = await pSpk.evaluate(() => {
+    const topTxt = document.querySelector('.sync-top')?.textContent || '';
+    return {
+      manual: DeckSync.state().mode === 'manual' && !Presenter.state().playing && document.getElementById('sync-m-manual').classList.contains('is-on'),
+      noNoise: !/SPEAKER · MUET|REMOTE · MUET|Écran éveillé|Local \(aucun/i.test(topTxt),
+      chronoTxt: document.getElementById('sync-chrono-btn')?.textContent || '',
+      remainTxt: document.getElementById('sync-remain')?.textContent || '',
+      budgetTxt: document.getElementById('sync-budget')?.textContent || '',
+      chronoRun: DeckSync.chrono().running
+    };
+  });
+  ok(spkInit.manual && spkInit.noNoise && /écoulé/.test(spkInit.chronoTxt) && /reste .* à pitcher/.test(spkInit.remainTxt) && /sur 30:00/.test(spkInit.budgetTxt) && !spkInit.chronoRun, 'sync: speaker starts in Manuel mode with clean top bar and clear real/theoretical chrono (' + JSON.stringify(spkInit) + ')');
   const spkAt = () => pSpk.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const scrAt = () => pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const ch0 = await spkAt();
 
-  // Next button + BLE ring/clicker PageDown propagation
+  // Next button auto-starts chrono on first Suivant + BLE ring/clicker PageDown propagation
   await pSpk.click('#sync-next');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch0, { timeout: 10000 });
   const ch1 = await spkAt();
-  ok(ch1 !== ch0 && (await scrAt()) === ch1, 'sync: speaker next propagates to screen (' + ch0 + ' → ' + ch1 + ')');
+  const chronoAutoStarted = await pSpk.evaluate(() => DeckSync.chrono().running);
+  ok(ch1 !== ch0 && (await scrAt()) === ch1 && chronoAutoStarted, 'sync: speaker next propagates to screen and auto-starts chrono (' + ch0 + ' → ' + ch1 + ')');
   await pSpk.keyboard.press('PageDown');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, ch1, { timeout: 10000 });
   const ch2 = await spkAt();
@@ -419,7 +460,83 @@ async function sync(url, errs) {
   const fitOk = fitResults.every((r) => r.sh <= r.ch + 2 && r.sw <= r.cw + 1 && r.sc >= 0.6 && r.sc <= 1);
   ok(fitOk, 'sync: pitch autoscale fits longest FR/EN sentence without overflow across 390x844, 360x780, 844x390 & speaker (' + JSON.stringify(fitResults) + ')');
 
+  // Shared chrono sync across tabs (remote <-> speaker): reset, start from remote button -> speaker runs, long-press pause -> speaker pauses, reset -> both zero
+  await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.waitForTimeout(200);
+  await pRem.evaluate(() => DeckSync.resetChrono());
+  await pSpk.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
+  const remTopClean = await pRem.evaluate(() => {
+    const topTxt = document.querySelector('.sync-top')?.textContent || '';
+    return !/REMOTE · MUET|Écran éveillé|Local \(aucun/i.test(topTxt) && /écoulé/.test(document.getElementById('sync-chrono-btn')?.textContent || '') && /reste .* à pitcher/.test(document.getElementById('sync-remain')?.textContent || '') && /sur 30:00/.test(document.getElementById('sync-budget')?.textContent || '');
+  });
+  await pRem.click('#sync-chrono-btn');
+  await pSpk.waitForFunction(() => DeckSync.chrono().running === true, null, { timeout: 5000 });
+  await pRem.waitForTimeout(300);
+  // Long press (>= 600 ms) on #sync-chrono-btn pauses chrono and syncs pause to speaker
+  const cbBox = await pRem.locator('#sync-chrono-btn').boundingBox();
+  await pRem.mouse.move(cbBox.x + cbBox.width / 2, cbBox.y + cbBox.height / 2);
+  await pRem.mouse.down();
+  await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs > 0, null, { timeout: 3000 });
+  await pRem.mouse.up();
+  await pSpk.waitForFunction(() => DeckSync.chrono().running === false && DeckSync.chrono().baseMs > 0, null, { timeout: 5000 });
+  const chronoSyncRes = await pSpk.evaluate(() => ({ run: DeckSync.chrono().running, base: DeckSync.chrono().baseMs, resetVis: !document.getElementById('sync-chrono-reset').hidden }));
+  await pSpk.click('#sync-chrono-reset');
+  await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
+  ok(remTopClean && !chronoSyncRes.run && chronoSyncRes.base > 0 && chronoSyncRes.resetVis, 'sync: remote/speaker clean top bar + shared chrono start/long-press-pause/reset across tabs (' + JSON.stringify({ remTopClean, chronoSyncRes }) + ')');
+
   await ctx.close();
+
+  // 3. Mobile phone viewport (390x844, isMobile, hasTouch) + polluted localStorage: ?role=remote must NEVER auto-start over 20 s
+  const ctxMob = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US', extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } });
+  const pMob = await ctxMob.newPage(); hook(pMob);
+  await pMob.addInitScript(() => {
+    if (!sessionStorage.getItem('__seed_done')) {
+      sessionStorage.setItem('__seed_done', '1');
+      try {
+        localStorage.setItem('kd-presenter-v1', JSON.stringify({ mode: 'auto', auto: 1, playing: true, subs: 'en', voice: 'en' }));
+        localStorage.setItem('kd-deck-v1', JSON.stringify({ lang: 'en', mode: 'auto' }));
+      } catch (e) {}
+    }
+  });
+  await pMob.goto(url + '?role=remote');
+  await pMob.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  const mobStart = await pMob.evaluate(() => ({
+    at: Deck.state().slide + '/' + Deck.state().view,
+    sent: DeckSync.state().sentence,
+    mode: DeckSync.state().mode,
+    playing: DeckSync.state().playing,
+    pPlay: Presenter.state().playing,
+    lang: document.documentElement.lang,
+    voice: Presenter.state().voice,
+    subs: Presenter.state().subs,
+    manualOn: document.getElementById('sync-m-manual')?.classList.contains('is-on'),
+    lsP: localStorage.getItem('kd-presenter-v1')
+  }));
+  await pMob.waitForTimeout(20000);
+  const mobAfter = await pMob.evaluate(() => ({
+    at: Deck.state().slide + '/' + Deck.state().view,
+    sent: DeckSync.state().sentence,
+    mode: DeckSync.state().mode,
+    playing: DeckSync.state().playing,
+    pPlay: Presenter.state().playing
+  }));
+  ok(mobStart.mode === 'manual' && mobStart.manualOn && !mobStart.playing && !mobStart.pPlay && mobAfter.at === mobStart.at && mobAfter.sent === mobStart.sent && mobAfter.mode === 'manual' && !mobAfter.playing && !mobAfter.pPlay && (!mobStart.lsP || !/"mode"\s*:\s*"auto"/.test(mobStart.lsP)), 'sync: ?role=remote on mobile (390x844, isMobile, hasTouch) + polluted localStorage stays in Manuel and does not advance over 20 s (' + JSON.stringify({ mobStart, mobAfter }) + ')');
+
+  // 4. Default language is FR everywhere even with en-US browser locale and polluted localStorage (/, ?role=remote, ?role=screen&sound=1)
+  const pFrDeck = await ctxMob.newPage(); hook(pFrDeck);
+  await pFrDeck.goto(url);
+  await pFrDeck.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 });
+  const frDeck = await pFrDeck.evaluate(() => ({ lang: document.documentElement.lang, voice: Presenter.state().voice, subs: Presenter.state().subs, playing: Presenter.state().playing }));
+  await pFrDeck.close();
+
+  const pFrScr = await ctxMob.newPage(); hook(pFrScr);
+  await pFrScr.goto(url + '?role=screen&sound=1');
+  await pFrScr.waitForFunction(() => window.DeckSync && window.Presenter && !Deck.state().transition, null, { timeout: 20000 });
+  const frScr = await pFrScr.evaluate(() => ({ lang: document.documentElement.lang, voice: Presenter.state().voice, subs: Presenter.state().subs, sLang: DeckSync.state().lang, sSubs: DeckSync.state().subs, playing: Presenter.state().playing }));
+  await pFrScr.close();
+
+  ok(mobStart.lang === 'fr' && mobStart.voice === 'fr' && mobStart.subs === 'fr' && frDeck.lang === 'fr' && frDeck.voice === 'fr' && frDeck.subs === 'fr' && !frDeck.playing && frScr.lang === 'fr' && frScr.voice === 'fr' && frScr.subs === 'fr' && frScr.sLang === 'fr' && frScr.sSubs === 'fr' && !frScr.playing, 'default language is FR everywhere (/, ?role=remote, ?role=screen&sound=1) even with en-US locale & polluted localStorage (' + JSON.stringify({ remote: { lang: mobStart.lang, voice: mobStart.voice, subs: mobStart.subs }, deck: frDeck, screen: frScr }) + ')');
+  await ctxMob.close();
 }
 if (live) {
   const TL = { ...T, '.js': 'javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' };
