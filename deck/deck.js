@@ -321,7 +321,9 @@
     [['--st-x', g.x], ['--st-y', g.y], ['--st-w', 1920 * g.k], ['--st-h', 1080 * g.k], ['--hd-h', 100 * g.k]].forEach(function (v) { stage.style.setProperty(v[0], v[1].toFixed(2) + 'px'); document.body.style.setProperty(v[0], v[1].toFixed(2) + 'px'); });
     fit();
   }
+  function onResize() { place(); requestAnimationFrame(place); }
   if (window.ResizeObserver) new ResizeObserver(place).observe(stage); window.addEventListener('resize', place);
+  document.addEventListener('fullscreenchange', onResize); document.addEventListener('webkitfullscreenchange', onResize);
   // Controls that belong to the slide on screen (bio: play, sound, papers, animation): drawn here, clicked there.
   var toolsSig = '', toolEls = [];
   function drawTools() {

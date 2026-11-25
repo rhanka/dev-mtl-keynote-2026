@@ -566,7 +566,7 @@
     var vw = (st && st.clientWidth) || innerWidth, vh = (st && st.clientHeight) || innerHeight;
     if (!VIEW) return { vw: vw, vh: vh, x: 0, y: 0, w: vw, h: vh, hd: 0 };
     var sc = Math.min(vw / 1920, vh / 1080), w = 1920 * sc, h = 1080 * sc;
-    var hdEl = $('hd'), hdVis = !!(hdEl && !hdEl.hidden && hdEl.getBoundingClientRect().height > 0 && getComputedStyle(hdEl).visibility !== 'hidden');
+    var hdEl = $('hd'), hdCs = hdEl ? getComputedStyle(hdEl) : null, hdVis = !!(hdEl && hdCs.display !== 'none' && hdCs.visibility !== 'hidden' && hdEl.getBoundingClientRect().height > 0);
     return { vw: vw, vh: vh, x: (vw - w) / 2, y: (vh - h) / 2, w: w, h: h, hd: hdVis ? 100 * sc : 0 };
   }
   function layout() {
