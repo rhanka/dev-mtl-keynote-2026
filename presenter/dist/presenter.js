@@ -316,8 +316,10 @@
   // ---------- settings (URL > browser storage > script defaults) ----------
   var def = SC.defaults || {}, saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
   function q(name, re) { var m = new RegExp('[#&?]' + name + '=(' + re + ')').exec(location.hash + '&' + location.search); return m ? m[1] : null; }
+  function ui() { return document.documentElement.lang === 'en' ? 'en' : 'fr'; }
+  var urlVoice = q('voice', 'fr|en');
   var O = {
-    voice: q('voice', 'fr|en') || saved.voice || def.voice || 'fr',            // narration language (also the pace of the clock)
+    voice: urlVoice || ui() || saved.voice || def.voice || 'fr',               // narration language (follows deck lang unless #voice= is set)
     sound: (q('sound', '0|1') || (saved.sound != null ? saved.sound : def.sound === false ? '0' : '1')) !== '0',
     subs: q('subs', 'fr|en|off') || saved.subs || def.subs || 'en',
     speed: +(q('speed', '[0-9.]+') || saved.speed || 1) || 1,
@@ -334,8 +336,7 @@
   function keep() { var o = {}; STORE.forEach(function (k) { if (kept[k]) o[k] = k === 'sound' || k === 'avatar' ? (O[k] ? '1' : '0') : O[k]; }); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* private mode: not kept */ } }
   var mq = function (s) { try { return window.matchMedia(s).matches; } catch (e) { return false; } };
   var REDUCED = mq('(prefers-reduced-motion: reduce)'), PHONE = mq('(max-width: 760px)') || mq('(pointer: coarse) and (hover: none)'), AUTO = q('auto', '0|1');
-  var autoStart = AUTO === '1' || (AUTO !== '0' && def.autoplay !== false && !REDUCED && !PHONE);
-  function ui() { return document.documentElement.lang === 'en' ? 'en' : 'fr'; }
+  var autoStart = AUTO === '1';
   var L = {
     fr: { play: 'Lecture automatique', pause: 'Pause', hold: 'Reprendre ici', resume: 'Reprendre', start: 'Lancer la présentation', explore: 'En pause : à vous.', prevS: 'Phrase précédente', nextS: 'Phrase suivante', slower: 'Plus lent', faster: 'Plus vite', voice: 'Voix', sound: 'Son', subs: 'Sous-titres', off: 'non', avatar: 'Avatar', size: 'Taille', timer: 'Chrono', layout: 'Cadre', win: 'Fenêtre', left: 'reste', elapsed: 'écoulé', total: 'script', budget: 'créneau', margin: 'marge', over: 'dépassement', manual: 'Navigation manuelle : la narration attend.', done: 'Fin du fil.', nosound: 'Son bloqué par le navigateur : cliquez sur lecture.', stuck: 'Le slide n’avance pas : à vous.', draft: 'brouillon', none: 'pas de texte', now: 'En cours', next: 'Ensuite',
       nAvatar: 'Avatar animé', nRec: 'voix enregistrée de l’orateur', nSyn: 'voix de synthèse d’après la voix de l’orateur', nTest: 'voix de synthèse d’essai', nMute: 'sans voix' },
@@ -351,10 +352,10 @@
   function label(key) { var p = key.split('/'), l = ((CAT[p[0]] || {}).labels || {})[p[1]]; return l ? (typeof l === 'string' ? l : l[ui()] || l.fr || l.en) : key; }
   function frameOf(slide) { var fs = document.querySelectorAll('#stage iframe'), f = D.slides[slide] && D.slides[slide].file; for (var i = 0; i < fs.length; i++) if (f && (fs[i].getAttribute('src') || '').indexOf(f) >= 0) return fs[i]; return null; }
   function sendSlide(slide, m) { var f = frameOf(slide); if (!f || !f.contentWindow) return false; m.slide = slide; f.contentWindow.postMessage(m, '*'); return true; }
-  function timeline(ch) { return T.chapter(ch, O.voice, { noAudio: !O.sound }); }
+  function timeline(ch) { return T.chapter(ch, O.voice); }
 
   // ---------- state ----------
-  var S = { mode: 'stopped', key: null, ch: null, tl: null, t: 0, fired: {}, expect: null, waitFrom: 0, tries: 0, held: null, frozen: null, offSince: 0, started: 0, msg: '', audio: null, audioKey: '', cueI: -1,
+  var S = { mode: 'stopped', key: null, ch: null, tl: null, t: 0, fired: {}, expect: null, waitFrom: 0, tries: 0, held: null, frozen: null, hosted: null, breathLeft: 0, breathSlide: null, breathSound: true, clipSub: null, offSince: 0, started: 0, msg: '', audio: null, audioKey: '', cueI: -1,
     slide: {}, trans: 0, adj: 0, planAt: 0, planNext: null, syncAt: 0, was: '', ran: false, log: [] };
   function note_(type, x) { var o = { type: type, at: performance.now(), id: S.key, t: S.t }, k; for (k in x || {}) o[k] = x[k]; S.log.push(o); if (S.log.length > 4000) S.log.shift(); }
   var listeners = [], pipes = [];
@@ -370,6 +371,20 @@
 
   function stopAudio() { if (S.audio) { try { S.audio.pause(); } catch (e) { /* ignore */ } S.audio = null; S.audioKey = ''; } }
   function unfreeze() { if (S.held) { sendSlide(S.held, { type: 'resume' }); S.held = null; note_('release'); } if (S.frozen) { sendSlide(S.frozen, { type: 'resume' }); S.frozen = null; } }
+  function notifyHost(playing) {
+    var sl = S.key ? S.key.split('/')[0] : null;
+    if (S.hosted && S.hosted !== sl) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
+    if (sl && playing) { sendSlide(sl, { type: 'presenter', playing: true, subs: O.subs }); S.hosted = sl; }
+    else if (S.hosted) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
+  }
+  function endBreath(cancel) {
+    if (!(S.breathLeft > 0) && !S.breathSlide) return;
+    var sl = S.breathSlide;
+    S.breathLeft = 0; S.breathSlide = null; S.clipSub = null;
+    if (cancel && sl) sendSlide(sl, { type: 'clip', action: 'stop' });
+    note_('breath-end', { cancel: !!cancel });
+    if (!cancel && S.mode === 'playing') { lastTick = performance.now(); playAudio(); paintLive(true); }
+  }
   function loadAudio() {
     stopAudio(); var au = O.sound && S.ch.audio && S.ch.audio[O.voice]; if (!au) return;
     var a = new Audio(BASE + au.src); a.preload = 'auto'; a.playbackRate = O.speed; a.preservesPitch = true; S.audio = a; S.audioKey = S.key;
@@ -377,7 +392,7 @@
   }
   function playAudio() {
     var a = S.audio; if (!a) return; try { a.currentTime = Math.min(S.t, (a.duration || 1e9) - 0.05); } catch (e) { /* not seekable yet */ }
-    var p = a.play(); if (p && p.catch) p.catch(function () { if (S.audio === a && S.mode === 'playing') { pause(); S.needGesture = true; S.msg = tr('nosound'); paint(); } });
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (S.audio === a && S.mode === 'playing') { pause(); S.msg = tr('nosound'); paint(); } });
   }
   // Seconds the deck needs between two chapters (a slide change plays a transition); 0 inside a slide.
   function gapTo(from, to) { if (!from || !to) return 0; var a = from.split('/')[0], b = to.split('/')[0]; if (a === b) return 0; if (Deck.transitionMs) return (Deck.transitionMs(a, b) || 0) / 1000 + 0.15; return ((D.slides[a] || {}).exitMs || 0) / 1000 + 1.2; }
@@ -393,24 +408,31 @@
     if (ch.advance === 'slide' && ch.hold == null) S.adj = 0;
   }
   function startChapter(key, forward) {
-    unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = ''; note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
-    loadAudio(); if (S.mode === 'playing') playAudio();
+    endBreath(true); unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = ''; note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
+    stopAudio(); notifyHost(S.mode === 'playing'); if (S.mode === 'playing') { loadAudio(); playAudio(); }
     if (av) { av.gaze('slide'); av.gesture('point', 'slide', 1.6); setTimeout(function () { if (av && S.key === key) av.gaze('audience'); }, 1800); }
     emit({ type: 'speak', track: track(), t: 0 }); paint();
   }
   function nextKey() { var o = order(), i = o.indexOf(S.key); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; }
   function advance() {
-    var n = nextKey(); if (!n) { note_('end'); S.mode = 'stopped'; S.msg = tr('done'); stopAudio(); emit({ type: 'stop' }); paint(); return; }
+    var n = nextKey(); if (!n) { endBreath(true); note_('end'); S.mode = 'stopped'; S.msg = tr('done'); stopAudio(); notifyHost(false); emit({ type: 'stop' }); paint(); return; }
     S.expect = n; S.waitFrom = performance.now(); S.tries++;
     if (S.tries > 3) { S.expect = null; pause(); S.msg = tr('stuck'); paint(); return; }
-    unfreeze(); note_('next', { to: n }); if (Deck.next) Deck.next(); else $('next').click();
+    endBreath(true); unfreeze(); note_('next', { to: n }); if (Deck.next) Deck.next(); else $('next').click();
   }
   function fire(c) {
     // A sub-step the human already made by hand (c.sub = the slide sub-step this cue brings) is not pressed twice.
     if (c.send && c.sub != null && ((S.slide[S.key.split('/')[0]] || {}).sub || 0) >= c.sub) return;
-    if (c.send) { sendSlide(S.key.split('/')[0], JSON.parse(JSON.stringify(c.send))); note_('send', { msg: c.send }); }
+    if (c.send) {
+      var msg = JSON.parse(JSON.stringify(c.send));
+      // O.sound mutes the recorded voice-off only (Mode 2): the slide's own clip still plays with sound.
+      if (msg.type === 'clip') { msg.hosted = true; msg.subs = O.subs; }
+      sendSlide(S.key.split('/')[0], msg); note_('send', { msg: c.send });
+    }
     if (av && c.gesture) av.gesture(c.gesture, c.target, c.seconds); if (av && c.gaze) av.gaze(c.gaze); if (av && c.emotion) av.emotion(c.emotion);
     if (c.wait) pause();
+    // c.breath = max seconds the narration stays silent while the slide plays its own clip; ends immediately on slide `clip-end`.
+    if (c.breath) { S.breathLeft = c.breath; S.breathSlide = S.key.split('/')[0]; S.breathSound = !(c.send && c.send.sound === false); S.clipSub = null; if (S.audio) S.audio.pause(); note_('breath', { s: c.breath }); }
   }
 
   // ---------- the clock ----------
@@ -435,9 +457,16 @@
       if (now - S.waitFrom > 4500) advance();
       mouth(false); return;
     }
+    if (S.breathLeft > 0) { // a breath: the voice waits for `clip-end` from the slide (with `breath` as safety timeout)
+      if (S.audio && !S.audio.paused) S.audio.pause();
+      S.breathLeft = Math.max(0, S.breathLeft - dt);
+      if (S.breathLeft <= 0) { endBreath(false); return; }
+      mouth(false); paintLive(); return;
+    }
     var ch = S.ch, tl = S.tl, before = S.t;
     if (S.audio && !S.audio.paused && S.audio.readyState >= 2) S.t = S.audio.ended ? Math.max(S.t + dt * O.speed, tl.narr) : S.audio.currentTime; else S.t += dt * O.speed;
     (ch.cues || []).forEach(function (c, i) { if (!S.fired[i] && cueTime(c, tl) <= S.t) { S.fired[i] = 1; fire(c); } });
+    if (S.breathLeft > 0) { mouth(false); paintLive(true); return; }
     // A slide that plays by itself is frozen on its settled frame while the narration of the chapter finishes.
     var hold = ch.hold != null ? cueTime({ at: ch.hold }, tl) : -1;
     if (hold >= 0 && !S.held && before < hold && S.t >= hold && tl.dur - hold > 0.7) { var sl = S.key.split('/')[0]; if (sendSlide(sl, { type: 'pause' })) { S.held = sl; note_('freeze'); } }
@@ -465,27 +494,46 @@
     S.mode = 'playing'; S.ran = true; S.msg = ''; S.expect = null; S.tries = 0; S.waitFrom = 0; lastTick = performance.now(); S.planNext = null; plan(S.key, false); note_('play');
     if (S.frozen) { sendSlide(S.frozen, { type: 'resume' }); S.frozen = null; }
     S.planNext -= S.t / O.speed;
-    playAudio(); emit({ type: 'speak', track: track(), t: S.t }); paint();
+    if (O.sound) { if (!S.audio || S.audioKey !== S.key) loadAudio(); } else stopAudio();
+    notifyHost(true);
+    if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'resume', sound: S.breathSound !== false, hosted: true, subs: O.subs });
+    else playAudio();
+    emit({ type: 'speak', track: track(), t: S.t }); paint();
   }
   function pause() {
     if (S.mode !== 'playing') return; S.mode = 'paused'; S.expect = null; note_('pause'); if (S.audio) S.audio.pause();
+    if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'pause' });
     if (S.ch && S.ch.advance === 'slide' && !S.held) { var sl = S.key.split('/')[0]; if (sendSlide(sl, { type: 'pause' })) S.frozen = sl; }
+    notifyHost(false);
     emit({ type: 'clock', id: S.key.replace('/', '.'), t: S.t, playing: false, rate: O.speed }); paint();
   }
   function toggle() { if (S.mode === 'playing') pause(); else play(); }
   function seekSentence(d) {
-    if (!S.tl || !S.tl.segs.length) return; var i = -1; S.tl.segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) i = k; });
+    if (!S.tl || !S.tl.segs.length) return;
+    endBreath(true);
+    var i = -1; S.tl.segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) i = k; });
     var n = d > 0 ? i + 1 : (S.t - (S.tl.segs[i] || { s: 0 }).s > 1.2 ? i : i - 1);
     S.planNext = null; S.adj = 0;
     if (n >= S.tl.segs.length) { S.t = S.tl.dur; return; } n = Math.max(0, n); S.t = S.tl.segs[n].s;
     (S.ch.cues || []).forEach(function (c, k) { S.fired[k] = cueTime(c, S.tl) < S.t ? 1 : 0; });
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
-    emit({ type: 'speak', track: track(), t: S.t }); paintLive();
+    emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
   }
   function set(k, v) {
     O[k] = v; kept[k] = 1; keep(); if (k === 'speed' || k === 'voice' || k === 'sound') S.planNext = null;
     if (k === 'speed') { O.speed = Math.max(0.6, Math.min(1.6, Math.round(v * 20) / 20)); if (S.audio) S.audio.playbackRate = O.speed; keep(); }
-    if ((k === 'voice' || k === 'sound') && S.ch) { var was = S.mode === 'playing', frac = S.tl.dur ? S.t / S.tl.dur : 0; S.tl = timeline(S.ch); S.t = frac * S.tl.dur; loadAudio(); if (was) playAudio(); emit({ type: 'speak', track: track(), t: S.t }); }
+    if (k === 'subs' && S.mode === 'playing') notifyHost(true);
+    if (k === 'sound' && S.ch) {
+      if (!O.sound) stopAudio();
+      else if (S.mode === 'playing') { loadAudio(); if (!(S.breathLeft > 0)) playAudio(); }
+      emit({ type: 'speak', track: track(), t: S.t });
+    }
+    if (k === 'voice' && S.ch) {
+      var was = S.mode === 'playing', frac = S.tl.dur ? S.t / S.tl.dur : 0; S.tl = timeline(S.ch); S.t = frac * S.tl.dur;
+      stopAudio(); if (was) { loadAudio(); if (!(S.breathLeft > 0)) playAudio(); }
+      emit({ type: 'speak', track: track(), t: S.t });
+    }
+    emit({ type: 'option', key: k, value: O[k] });
     layout(); paint();
   }
 
@@ -493,13 +541,11 @@
   var lastSub = null;
   var bar = el('div', { id: 'pz-bar', role: 'toolbar', 'aria-label': 'Presenter' }), subsBox = el('div', { id: 'pz-subs', 'aria-live': 'off' }), subsText = el('span');
   var avBox = el('div', { id: 'pz-avatar' }), avCanvas = el('canvas', { 'aria-hidden': 'true' }), note = el('div', { id: 'pz-note', role: 'note' }), timer = el('aside', { id: 'pz-timer', hidden: '' }), av = null, pop = null;
-  // #pz-resume: the visible way back into the run after a pause (or the start gesture a browser wants before sound).
   // #pz-shield: only with a deck that does not report clicks made inside a slide (no Deck.on): a transparent layer over the
   // slide while it plays, so that a click there pauses the run; the next click then reaches the slide.
-  var resume = el('button', { id: 'pz-resume', type: 'button', hidden: '' }), shield = el('div', { id: 'pz-shield', hidden: '', tabindex: '-1' });
-  resume.addEventListener('click', function (e) { e.stopPropagation(); play(); resume.blur(); });
+  var shield = el('div', { id: 'pz-shield', hidden: '', tabindex: '-1' });
   shield.addEventListener('pointerdown', function (e) { e.preventDefault(); explore(); });
-  subsBox.appendChild(subsText); avBox.append(avCanvas); document.body.append(shield, subsBox, avBox, note, timer, bar, resume);
+  subsBox.appendChild(subsText); avBox.append(avCanvas); document.body.append(shield, subsBox, avBox, note, timer, bar);
   function explore() { if (S.mode !== 'playing') return; pause(); S.msg = tr('explore'); paint(); }
   function b(id, fn) { var x = el('button', { id: 'pz-' + id, type: 'button' }); x.addEventListener('click', function (e) { e.stopPropagation(); fn(); x.blur(); }); bar.appendChild(x); return x; }
   var B = {
@@ -559,9 +605,6 @@
     B.size.textContent = O.size.toUpperCase(); B.size.title = tr('size'); B.layout.textContent = tr('layout'); B.layout.title = 'frame / overlay'; B.layout.classList.toggle('on', O.layout === 'frame');
     B.timer.textContent = tr('timer'); B.timer.title = tr('timer') + ' (Alt+T)'; B.timer.classList.toggle('on', O.timer);
     document.body.classList.toggle('pz-playing', S.mode === 'playing'); document.body.classList.toggle('pz-paused', S.mode === 'paused');
-    // "Reprendre" after a pause; the start button when the run could not start by itself (sound needs a gesture).
-    var again = S.mode === 'paused' && S.ran, first = S.mode !== 'playing' && !S.ran && S.needGesture;
-    resume.hidden = !(again || first); resume.textContent = '▶ ' + (first ? tr('start') : tr('resume')); resume.title = (first ? tr('start') : tr('resume')) + ' (K)';
     shield.hidden = !(S.mode === 'playing' && !Deck.on);
     if (S.mode !== S.was) { S.was = S.mode; emit({ type: 'mode', mode: S.mode, id: S.key }); }
     layout(); var nt = noteText(); note.textContent = nt; note.hidden = !nt; timer.hidden = !O.timer; paintLive(true);
@@ -570,7 +613,8 @@
   function paintLive(force) {
     var txt = '';
     if (S.ch && O.subs !== 'off' && S.mode === 'playing') {
-      var cs = T.cues(S.ch, O.voice, O.subs, { timeline: S.tl }); for (var i = 0; i < cs.length; i++) if (S.t >= cs[i].s && S.t < cs[i].e) { txt = cs[i].text; S.cueI = cs[i].i; break; }
+      if (S.breathLeft > 0) txt = S.clipSub ? (S.clipSub[O.subs] || S.clipSub.en || S.clipSub.fr || '') : '';
+      else { var cs = T.cues(S.ch, O.voice, O.subs, { timeline: S.tl }); for (var i = 0; i < cs.length; i++) if (S.t >= cs[i].s && S.t < cs[i].e) { txt = cs[i].text; S.cueI = cs[i].i; break; } }
     }
     if (txt !== lastSub) { lastSub = txt; subsText.textContent = txt; subsBox.classList.toggle('show', !!txt); subsBox.lang = O.subs; }
     var now = performance.now(); if (!force && now - lastSlow < 250) return; lastSlow = now;
@@ -614,7 +658,13 @@
     var m = ev.data; if (!m || m.source !== 'slide') return; var fs = document.querySelectorAll('#stage iframe'), id = null;
     for (var i = 0; i < fs.length; i++) if (fs[i].contentWindow === ev.source) { for (var s in D.slides) if ((fs[i].getAttribute('src') || '').indexOf(D.slides[s].file) >= 0) id = s; }
     if (!id) return;
-    if (m.type === 'state') { S.slide[id] = m; note_('slide', { slide: id, view: m.view, sub: m.sub, playing: m.playing, anim: m.anim, st: m.t }); }
+    if (m.type === 'state') {
+      S.slide[id] = m; note_('slide', { slide: id, view: m.view, sub: m.sub, playing: m.playing, anim: m.anim, st: m.t });
+      if (S.mode !== 'playing' && S.breathLeft > 0 && S.breathSlide === id && (m.sub > 0 || (S.key && m.view !== S.key.split('/')[1]))) { S.breathLeft = 0; S.breathSlide = null; S.clipSub = null; }
+    }
+    else if (m.type === 'ready' && S.mode === 'playing' && S.key && S.key.split('/')[0] === id) { notifyHost(true); }
+    else if (m.type === 'clip-sub' && S.breathLeft > 0 && S.breathSlide === id) { S.clipSub = { fr: m.fr || '', en: m.en || '' }; paintLive(true); }
+    else if (m.type === 'clip-end' && S.breathLeft > 0 && S.breathSlide === id) { endBreath(false); }
     else if (m.type === 'pointer' && !Deck.on && S.key && S.key.split('/')[0] === id) explore();
   });
   if (Deck.on) Deck.on(function (ev) {
@@ -622,18 +672,26 @@
     if (ev.type === 'pointer') explore();
     else if (ev.type === 'transition') { S.trans = ev.phase === 'start' ? 1 : 0; note_('transition', { phase: ev.phase, from: ev.from, to: ev.to, ms: ev.ms }); }
     else if (ev.type === 'nav') note_('nav', { slide: ev.slide, view: ev.view, by: ev.by });
+    else if (ev.type === 'lang' && (ev.lang === 'fr' || ev.lang === 'en') && !urlVoice && O.voice !== ev.lang) {
+      O.voice = ev.lang; S.planNext = null;
+      if (S.ch) {
+        var was = S.mode === 'playing', frac = S.tl && S.tl.dur ? S.t / S.tl.dur : 0;
+        S.tl = timeline(S.ch); S.t = frac * S.tl.dur;
+        stopAudio(); if (was) { loadAudio(); if (!(S.breathLeft > 0)) playAudio(); }
+        emit({ type: 'speak', track: track(), t: S.t });
+      }
+      paint();
+    }
   });
   new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   setInterval(function () { hookFrames(); tick(); }, 50);
   paint();
-  // By default the presentation runs by itself, from the chapter on screen, as soon as the deck shows it. A recording
-  // needs one gesture first (browsers block sound before it): then the start button waits instead.
-  function hasAudio() { return O.sound && SC.chapters.some(function (c) { return c.audio && c.audio[O.voice]; }); }
+  // Never auto-start on load (Modes 1 & 2 start from the header play button or Space; Mode 3 stays manual), unless #auto=1.
   if (autoStart) { var tries = 0, boot = setInterval(function () {
     if (S.ran || S.mode === 'playing') return clearInterval(boot);
     if (!deckKey() || Deck.state().transition) { if (++tries > 200) clearInterval(boot); return; }
-    clearInterval(boot); if (hasAudio() && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) { S.needGesture = true; paint(); } else play();
+    clearInterval(boot); play();
   }, 100); }
 
   window.Presenter = {
@@ -643,6 +701,6 @@
     order: order, totals: totals, log: function () { return S.log; },
     // The click track of the running order as it is now (regenerated at each call: it follows the organiser).
     clicks: function (lang) { return T.clicks(order().map(chapter), lang || O.voice, { noAudio: !O.sound, gap: function (a, b) { return gapTo(a.id, b.id); } }); },
-    state: function () { var tt = totals(); return { mode: S.mode, elapsed: tt.all - tt.left, total: tt.all, autoStart: autoStart, id: S.key, t: S.t, dur: S.tl ? S.tl.dur : 0, playing: S.mode === 'playing', rate: O.speed, voice: O.voice, sound: O.sound, subs: O.subs, avatar: O.avatar, layout: O.layout, size: O.size, subtitle: lastSub || '', note: note.hidden ? '' : note.textContent, audio: !!S.audio, held: !!S.held, msg: S.msg, track: S.ch ? track() : null, avatarStats: av ? av.stats() : null }; }
+    state: function () { var tt = totals(); return { mode: S.mode, elapsed: tt.all - tt.left, total: tt.all, autoStart: autoStart, id: S.key, t: S.t, dur: S.tl ? S.tl.dur : 0, playing: S.mode === 'playing', breath: S.breathLeft > 0, rate: O.speed, voice: O.voice, sound: O.sound, subs: O.subs, avatar: O.avatar, layout: O.layout, size: O.size, subtitle: lastSub || '', note: note.hidden ? '' : note.textContent, audio: !!S.audio, held: !!S.held, msg: S.msg, track: S.ch ? track() : null, avatarStats: av ? av.stats() : null }; }
   };
 })();
