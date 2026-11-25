@@ -1,142 +1,146 @@
-# Online comments of the deck (step 2)
+# Online comments & live poll service (`feedbacks.sent-tech.ca`)
 
-Comments on the public deck (`https://dev-mtl-keynote-2026.sent-tech.ca`), for people signed in with the existing
-SSO `auth.sent-tech.ca`. Status on 2026-11-23: service and client implemented and tested here; **nothing is deployed
-and the public site is unchanged** (build flag off). What remains is listed under "Going live".
+Single remote backend of the `/dev/mtl 2026` keynote deck (`https://dev-mtl-keynote-2026.sent-tech.ca`), serving both:
+1. **Deck review comments** (signed-in reviewers via `auth.sent-tech.ca`).
+2. **Keynote live audience poll** (`/api/polls/*`, merged on 2026-11-25 into the same service, SQLite DB, PVC `keynote-feedbacks-data`, and OIDC client `keynote-feedbacks` — no separate `keynote-polls` pod, no S3 bucket, no new PVC).
 
-## Access policy (assumption, to confirm)
+## Access policy
 
-- Any account authenticated at `auth.sent-tech.ca` reads and writes comments.
-- Anonymous visitors see nothing: no comment is fetched, the header icon only offers « Se connecter pour commenter ».
-- A person edits / deletes their own comments only; everyone signed in may reply, close and reopen a thread.
-  E-mails listed in `ADMIN_EMAILS` (and verified by the IdP) may edit / delete any comment. Empty by default.
-- Text editing (`EDIT=1`) stays local: the online build has the comment mode only.
+- **Comments**:
+  - Any account authenticated at `auth.sent-tech.ca` reads comments.
+  - Writing comments requires an IdP-verified e-mail (`email_verified: true`).
+  - A person edits / deletes their own comments only; everyone signed in may reply, close and reopen a thread.
+  - E-mails listed in `ADMIN_EMAILS` (and verified by the IdP) may moderate any comment and manage the live poll.
+  - Text editing (`EDIT=1`) stays local: the online build has the comment mode only.
+- **Live poll**:
+  - Public read: `/api/polls/config`, `/api/polls/results` (cells `< 5` masked, `< 10` per sector, `lowN < 120`, open feedback count masked `< 5`), `/api/polls/analysis`, `/api/polls/graph[?format=engram]`, `/api/polls/stream` (SSE).
+  - Participating (`/api/polls/draft`, `/api/polls/submit`): authenticated via `auth.sent-tech.ca` passwordless e-mail magic link (**no WebAuthn/2FA forced**), with IdP-verified e-mail (`email_verified: true`).
+  - Admin (`/api/polls/admin/*`): verified e-mail in `ADMIN_EMAILS` (or optional `ADMIN_ANALYSIS_TOKEN` bearer token for stage-laptop `POST /api/polls/admin/analysis`).
 
 ## Components
 
 | Piece | Where | Role |
 |---|---|---|
-| Deck (static) | GitHub Pages, `dev-mtl-keynote-2026.sent-tech.ca` | Loads `review/review.js` + `review/config.js` only when built with `REVIEW_REMOTE` |
-| Comments service | k8s, `feedbacks.sent-tech.ca` | Node/TS (Hono): sign-in glue, session, comment routes, SQLite |
-| IdP | `auth.sent-tech.ca` (existing) | OIDC authorization_code + PKCE, EdDSA id_tokens, JWKS |
-| Snapshots | S3-compatible bucket (optional) | Copy of the SQLite file, when the comments changed |
+| Deck (static) | GitHub Pages, `dev-mtl-keynote-2026.sent-tech.ca` | Loads `review/review.js` + `review/config.js` (`REVIEW_REMOTE=https://feedbacks.sent-tech.ca`); CSP already allows `https://feedbacks.sent-tech.ca` |
+| Poll UI | `polls/dist/sondage.html` (`polls/build.mjs`) | Defaults to `POLL_API=https://feedbacks.sent-tech.ca` (overrideable via `POLL_API`, `window.__POLL_API__`, or `?api=`) |
+| Feedbacks + Polls service | k8s, `feedbacks.sent-tech.ca` (`review/remote/dist/server.mjs`) | Single Node 22 / Hono bundle: OIDC session, comments router, `/api/polls/*` router, SSE stream, shared SQLite |
+| Shared poll domain lib | `polls/server/src/{analytics,analysis,llm-adapter}.ts` | Imported directly by `review/remote/src/` and `polls/analyst/src/cli.ts` (zero code duplication) |
+| IdP | `auth.sent-tech.ca` (existing) | Public OIDC client `keynote-feedbacks` (PKCE S256, EdDSA id_tokens, JWKS, magic link, no 2FA required) |
+| Stage-laptop analyst | `polls/analyst/run.mjs` | Reads public `/api/polls/results`, calls local h2a gateway, posts to `POST /api/polls/admin/analysis` |
 
-Code: `review/remote/` (`src/app.ts` routes, `src/oidc.ts` relying-party glue, `src/store.ts` `CommentStore` over
-SQLite, `src/snapshot.ts`, `src/server.ts` entry). The comment routes are the artifact router of
-`@sentropic/comments@0.3.3` (`createArtifactCommentsRouter`), the same one the local server mounts; only the store
-(SQLite instead of JSON files) and the two ports (tenant, authz) differ. Tenant `sent-tech`, workspace
-`dev-mtl-keynote-2026`, artifact id `<slide>:<view>`: several decks could share the service later.
+Code: `review/remote/src/` (`app.ts` shared Hono app, `oidc.ts` relying-party glue, `db.ts` SQLite + idempotent migration, `store.ts` `CommentStore`, `polls-store.ts` `SharedSqlitePollStore`, `polls-router.ts` `/api/polls/*` routes + SSE, `http.ts` `streamListener`, `snapshot.ts`, `server.ts` entry).
 
 ## URLs of the service
 
-| Route | Use |
+### Auth & comments
+
+| Route | Auth | Use |
+|---|---|---|
+| `GET /healthz` | public | Liveness / readiness probe (`{ ok: true, polls: { format, status, submitted } }`) |
+| `GET /auth/login?return_to=<url>&login_hint=<email>` | public | Starts OIDC PKCE authorization request (forwards valid `login_hint`, no `acr_values`) |
+| `GET /auth/oauth/callback` | public | **redirect_uri**: validates `state`/`iss`/PKCE/id_token, sets `__Host-kc_session`, redirects to `return_to` |
+| `GET /auth/logout/done` | public | Post-logout redirect URI; goes back to the deck |
+| `GET /api/me` | public | Comments session check: `{ user: { id, label, admin, canWrite } \| null, login }` |
+| `POST /api/logout` | session + `x-review: 1` | Ends the session, returns IdP `end_session` URL |
+| `GET /api/config` | session | Comments client config (`user`, `tenant`, `edit: false`) |
+| `GET /api/deck/threads` | session | Every comment thread summary of the deck |
+| `/api/artifacts/:id/comments…` | session (`email_verified` on writes) | `@sentropic/comments` router: list, create/reply, edit, delete, close, reopen, assign |
+
+### Live poll (`/api/polls/*`)
+
+| Route | Auth | Use |
+|---|---|---|
+| `GET /api/polls/me` | public | Poll session status (`authenticated`, `emailVerified`, `admin`, `expiresAt`, `hasDraft`, `submitted`, `login`; never returns e-mail or name) |
+| `GET /api/polls/config` | public | Single v2 questionnaire, entry scope/depth options, themes (incl. `carriere`), locales, masking rules, status |
+| `GET /api/polls/draft` | verified session | Retrieves active 30-min draft (`defaultScope`, `depthMode`, `selectedThemes`, scoped answers) and tracks 30-min return |
+| `PUT /api/polls/draft` | verified session + `x-review: 1` | Saves 30-min draft (dedicated write rate limit) and optional `companyName` (isolated table) |
+| `POST /api/polls/submit` | verified session + `x-review: 1` | Submits full or explicit `partial: true` subset (idempotent), dual-scope `{ enterprise, personal }`, optional PII-scrubbed `openFeedback` (280 chars max, stored unlinkably) |
+| `GET /api/polls/results` | public | Masked aggregates by question × sector × scope (`< 5` masked, `< 10` per sector, `lowN < 120`, `openFeedbackCount` masked `< 5`; raw text & company names never exposed) |
+| `GET /api/polls/analysis` | public | Latest validated analysis dossier (LLM or `rules-fallback`, exact figures reinjected) |
+| `GET /api/polls/graph` | public | Live two-layer weighted graph (`enterprise` sectors + `personal` layer); **`?format=engram`** writes/serves the NetworkX node-link Engram v2 JSON snapshot from SQLite `polls_engram_snapshots` |
+| `GET /api/polls/stream` | public | Live SSE stream (`event: snapshot`, `{ results, graph, analysis, status, rev }`, 15 s `: ping`, `X-Accel-Buffering: no`) |
+| `GET /api/polls/admin/open-answers` | admin (`ADMIN_EMAILS`) | Scrubbed, unlinkable open answers ordered by random UUID (post-event synthesis) |
+| `POST /api/polls/admin/open` | admin + `x-review: 1` | Opens poll and broadcasts SSE |
+| `POST /api/polls/admin/close` | admin + `x-review: 1` | Closes poll, ensures immediate analysis dossier (`rules-fallback` if no LLM pass yet), writes final Engram snapshot (`is_final = 1`) in SQLite, broadcasts SSE |
+| `POST /api/polls/admin/analysis` | admin (`ADMIN_EMAILS`) or optional `ADMIN_ANALYSIS_TOKEN` + `x-review: 1` | Validates stage-laptop LLM output, rejects free numbers / `< 5` metrics, reinjects exact server figures, persists and broadcasts SSE |
+| `POST /api/polls/admin/reset` | admin + `x-review: 1` | Clears all `polls_*` data tables (never touches `comments`, `users`, or `sessions`) |
+| `POST /api/polls/admin/purge` | admin + `x-review: 1` | Post-event purge of salted e-mail HMACs from `polls_*` tables (preserves anonymous `polls_submissions` and comments; optional `includeCompanies` and `includeOpenAnswers`) |
+
+## Sign-in, Cookie, CORS & Rate Limits
+
+- Same OIDC public client (`keynote-feedbacks`, PKCE S256, `require_tenant=false`, redirect URIs `https://feedbacks.sent-tech.ca/auth/oauth/callback` and `https://feedbacks.sent-tech.ca/auth/logout/done`).
+- Session cookie `__Host-kc_session`: `HttpOnly; Secure; SameSite=Lax; Path=/`, host-only, 7 days (`SESSION_TTL_HOURS=168`). Poll drafts expire independently after 30 minutes (`POLL_DRAFT_TTL_MINUTES=30`).
+- Origin & CSRF guards apply to every `/api/*` route (including `/api/polls/*`):
+  - Any request with an `Origin` outside `SITE_ORIGINS` is refused (`403`).
+  - CORS answers that allowlist (`Access-Control-Allow-Credentials: true`, methods `GET, POST, PUT, PATCH, DELETE`, headers `content-type, x-review, authorization`).
+  - Every non-GET/HEAD request must carry `x-review: 1`.
+  - Request body limit: 32 KiB.
+- **Dedicated rate limits** (isolated per-user buckets, safe behind conference Wi-Fi NAT):
+  - Comments writes: `WRITES_PER_MINUTE` (default `30` / min / user).
+  - Poll drafts & submissions: `POLL_WRITES_PER_MINUTE` (default `60` / min / user). Exhausting one bucket never affects the other.
+- Deck CSP (`tools/harden-site.mjs`): unchanged — `https://feedbacks.sent-tech.ca` is already allowed in `connect-src`.
+
+## Storage & Idempotent Startup Migration
+
+One SQLite file (`node:sqlite`, zero native build), `DATA_DIR/comments.db`, WAL mode, on the existing 1 GiB `ReadWriteOnce` PVC (`keynote-feedbacks-data`), single replica (`Recreate`).
+
+On startup, `openDb()` runs an **idempotent** migration (`CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`) that leaves existing tables untouched and adds all `polls_*` tables:
+
+| Table | Purpose |
 |---|---|
-| `GET /auth/login?return_to=<deck URL>` | Top-level navigation: starts the authorization request, redirects to the IdP |
-| `GET /auth/oauth/callback` | **redirect_uri**. Checks `state` (and `iss`), exchanges the code, verifies the id_token, sets the session cookie, goes back to `return_to` |
-| `GET /auth/logout/done` | Where the IdP sends the browser after sign-out (registered as a second redirect URI); goes back to the deck |
-| `GET /api/me` | `{ user: { id, label, admin } \| null }` — the one call an anonymous visitor's page makes |
-| `POST /api/logout` | Ends the session, returns the IdP `end_session` URL the page then navigates to |
-| `GET /api/deck/threads` | Every thread of the deck (list of the comment mode, badge of the icon) |
-| `/api/artifacts/:id/comments…` | Package router: list, create / reply, edit, delete, close, reopen, assign |
-| `GET /healthz` | Probes |
+| `comments`, `users`, `sessions`, `auth_tx`, `meta` | Existing comments & OIDC tables (unchanged) |
+| `polls_meta` | Active poll format (`v2`), status (`open`/`closed`), write rev, validated `analysis_json`, auto-persisted `email_hmac_secret` |
+| `polls_enrollments` | Salted e-mail HMACs + 30-min return funnel tracking (purged after event) |
+| `polls_drafts` | Active 30-min participant drafts (purged on submit, expiry, or admin purge) |
+| `polls_draft_company_names` | Optional company name while drafting (isolated table) |
+| `polls_submission_keys` | Idempotent dedup (`email_hmac -> submission_id`, purged after event) |
+| `polls_submissions` | Anonymous poll responses (no e-mail, no company name, no open text) |
+| `polls_company_names` | Optional company name per submission (never exposed by any public API, LLM payload, or Engram export) |
+| `polls_open_feedback` | PII-scrubbed open answers (**no `email_hmac`, no `submission_id`**, ordered by random UUID) |
+| `polls_engram_snapshots` | Persisted Engram v2 NetworkX node-link JSON snapshots (`rev`, `is_final`, `created_at`, `graph_json`) — replaces S3 graph uploads and served via `GET /api/polls/graph?format=engram` |
 
-## Sign-in (sentropic `apps/auth-idp/RP_SESSION_GLUE.md`)
+## Environment Variables & Secrets (No New Secret Required)
 
-1. `/auth/login` creates `state`, `nonce` and a PKCE verifier, keeps them server-side (table `auth_tx`, 10 minutes,
-   single use) under a random id held by the short-lived cookie `__Host-kc_tx`, and redirects to the IdP.
-2. The callback checks `state` (constant-time) and the `iss` parameter, exchanges the code with the verifier, then
-   verifies the id_token against the IdP JWKS (`jose`): signature (EdDSA), `iss`, `aud` = client id, `exp`, `nonce`.
-3. It stores the person (`sub`, name, e-mail) and an opaque random session token (only its SHA-256 is stored), and
-   sets the session cookie. The id_token is not kept.
-4. Sign-out deletes the session, clears the cookie, then goes through the IdP `end_session_endpoint`.
+All existing `keynote-feedbacks` env vars stay identical (`PUBLIC_URL`, `SITE_URL`, `SITE_ORIGINS`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `DATA_DIR`, `ADMIN_EMAILS`, `WRITES_PER_MINUTE`, etc.). Optional poll additions:
 
-The OIDC client is **public** (`token_endpoint_auth_method: none`, PKCE is the proof): the service holds no client
-secret and no signing key. `OIDC_CLIENT_SECRET` exists only as an option for a confidential registration.
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `POLL_FORMAT` | no | `v2` | Active questionnaire id |
+| `POLL_DRAFT_TTL_MINUTES` | no | `30` | Draft & return window in minutes |
+| `POLL_WRITES_PER_MINUTE` | no | `60` | Dedicated per-user poll write rate limit |
+| `EMAIL_HMAC_SECRET` | **no** | auto-persisted in `polls_meta` | Priority: (1) `EMAIL_HMAC_SECRET` env var if set; (2) HMAC-derived from `OIDC_CLIENT_SECRET` if set; (3) 32-byte random hex key auto-generated once and stored in `polls_meta` on PVC `keynote-feedbacks-data`. **No new k8s Secret required.** |
+| `ADMIN_ANALYSIS_TOKEN` | **no** | unset | Optional bearer token for stage laptop `POST /api/polls/admin/analysis`. When unset, the stage laptop authenticates using an admin OIDC session cookie (`POLLS_ADMIN_COOKIE`) for an account in `ADMIN_EMAILS`. **No new k8s Secret required.** |
+| `LLM_MESH_URL`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_TIMEOUT_SECONDS` | no | unset | Optional in-process LLM gateway (left unset on Friday; stage laptop runs `polls/analyst/run.mjs`) |
 
-## Cookie and CORS model
+Optional S3 DB snapshots (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`) remain off by default on the PVC.
 
-- Deck and service are two origins of the same site (`sent-tech.ca`). The session cookie is
-  `__Host-kc_session`: `HttpOnly; Secure; SameSite=Lax; Path=/`, host-only (no `Domain`), 7 days. The page never
-  reads it; its calls use `fetch(url, { credentials: 'include' })`.
-- Every sibling subdomain of `sent-tech.ca` is "same-site", so SameSite alone does not protect the API. Therefore:
-  any `/api` request carrying an `Origin` outside `SITE_ORIGINS` is refused (403), CORS answers only that allowlist
-  (`Access-Control-Allow-Origin: <that origin>`, `Allow-Credentials: true`, never `*`), and every write must carry the
-  header `x-review: 1`, which a foreign page cannot send without passing the preflight.
-- `return_to` is honoured only for an allowed origin; otherwise the deck's home URL is used.
-- Limits: 32 KiB per request body, 30 writes per person and per minute (`WRITES_PER_MINUTE`).
-- The deck's CSP (`tools/harden-site.mjs`) gains `connect-src https://feedbacks.sent-tech.ca` only when built with the flag.
+## Deployment Target (`stp-apps`)
 
-## Storage
+Same workload `deploy/keynote-feedbacks/` in `rhanka/sentropic-apps` (namespace `sentropic`, stock `node:22.22.1-alpine3.23`, single replica, existing PVC `keynote-feedbacks-data`, existing OIDC client `keynote-feedbacks`):
 
-One SQLite file (`node:sqlite`, no native build), `DATA_DIR/comments.db`, WAL mode, tables `comments` (the
-contract's `Comment` as JSON plus the filtered columns), `users`, `sessions`, `auth_tx`, `meta`. On k8s: a 1Gi
-`ReadWriteOnce` volume, one replica, `Recreate` strategy.
-
-Snapshots (only when `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` are all set): every
-`SNAPSHOT_MINUTES` (15) and at shutdown, if a comment changed, `VACUUM INTO` writes a consistent copy that is PUT to
-`s3://<bucket>/<S3_PREFIX>/latest.db` and `…/<UTC day>.db`. The upload is a SigV4 PUT written with `node:crypto`
-(checked against the AWS documentation example): no SDK, no extra binary or image. Restore, with the pod scaled to 0:
-`s5cmd --endpoint-url $S3_ENDPOINT cp s3://<bucket>/keynote-feedbacks/latest.db ./comments.db`, then copy the file
-onto the volume as `/data/comments.db` (remove `comments.db-wal` / `-shm` if present).
-
-Credentials for the bucket are a k8s Secret `keynote-feedbacks-s3` (optional; without it the service runs without
-snapshots). Who mints them, the rotation cycle and where they are recorded follow the owner's rule for backups
-(tenant-operated, documented in `.env`): **not decided here**.
-
-Not SQLite-on-S3 / DuckDB as the live store: a comment write must be durable at once and concurrent-safe, which a
-local file on a volume gives for free; S3 is the copy. A DuckDB reader over the snapshot object is possible later
-(`ATTACH 's3://…/latest.db' (TYPE sqlite)`), nothing here depends on it.
-
-## Deployment target
-
-Same pattern as `pages.sent-tech.ca` in `rhanka/sentropic-apps` (`deploy/pages-static/`): namespace `sentropic` of
-the poc-k8s cluster, Traefik ingress, cert-manager `letsencrypt-prod`, **stock image pinned by digest, no custom
-image**: `node:22.22.1-alpine3.23` runs ONE bundled file (`review/remote/dist/server.mjs`, 0.5 MB, hono + jose +
-zod + the comments package inside) mounted from a generated ConfigMap. Manifests: `deploy/keynote-feedbacks/` in
-`rhanka/sentropic-apps` (kustomize; `kubectl apply --server-side -k`). Requests 20m CPU / 64Mi, limits 200m / 192Mi,
-one more PVC in the tenant quota (3 allowed).
-
-The OIDC client is not a code change in `rhanka/sentropic`: production clients are registered with the existing
-env-driven script (`api/src/scripts/oauth-register-client.ts`) through `make oauth-register-client-job`; the dev seed
-(`oauth-client-seed.ts`) only carries localhost clients. The env file for this client is
-`deploy/keynote-feedbacks/oauth-client.env.example` (no secret in it).
-
-## Going live (owner, or the k8s session, in this order)
-
-1. **DNS**: `A feedbacks.sent-tech.ca` → the Traefik LoadBalancer IP (where `auth.sent-tech.ca` points).
-2. **OIDC client** (prod IdP database): `make oauth-register-client-job SECRET_FILE=<0600 copy of oauth-client.env.example> ENV=<env>`
-   in `~/src/sentropic`. Client `keynote-feedbacks`, public + PKCE, `require_tenant=false`, redirect URIs exactly
-   `https://feedbacks.sent-tech.ca/auth/oauth/callback` and `https://feedbacks.sent-tech.ca/auth/logout/done`.
-3. **Deploy**: review and merge the `sentropic-apps` PR, then `kubectl apply --server-side -k deploy/keynote-feedbacks`.
-   Check `curl https://feedbacks.sent-tech.ca/healthz` and that `/auth/login` redirects to the IdP.
-4. Optional: Secret `keynote-feedbacks-s3` for the snapshots; `ADMIN_EMAILS` in the ConfigMap.
-5. **Turn the flag on**: in `.github/workflows/pages.yml`, `REVIEW_REMOTE: ''` → `REVIEW_REMOTE: 'https://feedbacks.sent-tech.ca'`.
-   The next Pages build installs `review/` dependencies, bundles the review UI into `site/review/` and checks the deck.
-
-If the host name changes, change it in four places: the ConfigMap (`PUBLIC_URL`) and Ingress, the two redirect URIs,
-and the flag.
+1. Copy rebuilt `review/remote/dist/server.mjs` into `deploy/keynote-feedbacks/` and apply with `kubectl apply --server-side -k deploy/keynote-feedbacks`.
+2. **Traefik SSE check** on `feedbacks.sent-tech.ca`: ensure `responseForwarding.flushInterval: 100ms` (or `-1`) and no gzip/brotli compression middleware on `/api/polls/stream` so SSE frames flush immediately.
+3. Verify:
+   - `curl -fsS https://feedbacks.sent-tech.ca/healthz` -> `{"ok":true,"polls":{"format":"v2","status":"open","submitted":0}}`
+   - `curl -fsS https://feedbacks.sent-tech.ca/api/polls/config` -> `format.id: "v2"`
+   - `curl -fsS "https://feedbacks.sent-tech.ca/api/polls/graph?format=engram"` -> valid NetworkX node-link Engram v2 JSON
+   - Existing comments remain readable/writable with zero migration step.
 
 ## Build, tests
 
-```
+```bash
 npm --prefix review ci --ignore-scripts          # once
-npm --prefix review run remote:test              # 21 tests: store contract, sign-in against a fake IdP, guards, SigV4
-npm --prefix review run remote:build             # review/remote/dist/server.mjs (copy it to sentropic-apps/deploy/keynote-feedbacks/)
-REVIEW_REMOTE=https://feedbacks.sent-tech.ca npm run build     # a site with the online comments
-PLAYWRIGHT_CORE=<playwright-core> node review/remote/build.mjs --e2e --site site   # browser check: fake IdP + service + that site
+npm --prefix review run remote:test              # comments + polls + 800-user shared DB load test
+npm --prefix review run remote:build             # review/remote/dist/server.mjs (+ sync-server.mjs)
+node polls/build.mjs                             # polls/dist/sondage.html (default POLL_API=https://feedbacks.sent-tech.ca)
+npm --prefix polls run server:build              # polls/server/dist/poll-analyst.mjs (stage-laptop CLI)
+REVIEW_REMOTE=https://feedbacks.sent-tech.ca npm run build
+PLAYWRIGHT_CORE=<playwright-core> node review/remote/build.mjs --e2e --site site
 ```
-
-The sources are TypeScript; `esbuild` (already a dependency of `review/`) bundles them, tests included. There is no
-`tsc` type check in this module yet.
-
-The local flow is unchanged: `npm run local` → `http://127.0.0.1:8790/`, comments in `review/comments/<slide>.json`.
 
 ## Known limits
 
-- The pod must reach `https://auth.sent-tech.ca` (discovery, token endpoint, JWKS) through its public address; not
-  verified from inside the cluster.
-- A session lives 7 days and is not refreshed against the IdP in between (no silent renew); an account disabled at
-  the IdP keeps commenting until its session ends or the row is deleted from `sessions`.
-- The header icon's count and the thread list do not update live: they refresh when the comment mode loads a view.
-- Names shown next to comments come from the IdP `name` claim (else the local part of the e-mail); every signed-in
-  person sees them.
+- The pod must reach `https://auth.sent-tech.ca` (discovery, token endpoint, JWKS).
+- A session lives 7 days and is not refreshed against the IdP in between; poll drafts expire strictly after 30 minutes regardless of session lifetime.
+- Single replica (`Recreate`) is mandatory because SQLite WAL writer and SSE subscriber fan-out live in the pod.
+- Names shown next to comments come from the IdP `name` claim; poll endpoints never return e-mails, names, or company names.

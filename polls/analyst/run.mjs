@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lanceur léger du script d'analyse sur le laptop de scène (/dev/mtl 2026).
 // Usage :
-//   POLLS_API_URL=https://polls.sent-tech.ca POLLS_ADMIN_TOKEN=... LLM_MESH_TOKEN=... node polls/analyst/run.mjs
+//   POLLS_API_URL=https://feedbacks.sent-tech.ca POLLS_ADMIN_TOKEN=... LLM_MESH_TOKEN=... node polls/analyst/run.mjs
 // Options : --once (une passe et quitte), --dry-run (affiche le JSON sans POST)
 import fs from 'node:fs';
 import path from 'node:path';

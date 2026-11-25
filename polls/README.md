@@ -35,21 +35,23 @@ Dès que le thème `devmtl` est livré par l'équipe design system, deux options
 
 Au runtime, l'attribut `data-st-theme` sur le nœud racine peut aussi être surchargé via `window.__POLL_THEME__` ou `?theme=devmtl`.
 
-## Mode « live » et service backend (`polls/server/`)
+## Mode « live » et backend mutualisé (`review/remote`, `https://feedbacks.sent-tech.ca`)
 
-Par défaut, `polls/dist/sondage.html` démarre en mode simulation locale (0 appel réseau). Pour le brancher sur le backend de sondage en direct (`polls/server/`) :
+Le backend du sondage est fusionné dans le service `keynote-feedbacks` existant (`review/remote`, même base SQLite sur le PVC `keynote-feedbacks-data`, même client OIDC `keynote-feedbacks`, zéro bucket S3, zéro nouveau PVC).
 
-- au runtime : ouvrir avec `?api=https://polls.sent-tech.ca` ou définir `window.__POLL_API__` ;
-- au build : `POLL_API=https://polls.sent-tech.ca node polls/build.mjs`.
+Par défaut au build (`node polls/build.mjs`), l'origine API est `https://feedbacks.sent-tech.ca` :
 
-Une bascule `En direct` / `Simulation` apparaît alors dans l'en-tête.
+- au build : `POLL_API=https://feedbacks.sent-tech.ca node polls/build.mjs` (ou `POLL_API=''` pour une page 100 % simulation hors ligne) ;
+- au runtime : ouvrir avec `?api=https://feedbacks.sent-tech.ca` ou définir `window.__POLL_API__`.
+
+Une bascule `En direct` / `Simulation` apparaît dans l'en-tête dès qu'une origine API est configurée.
 
 ### Build et tests du backend
 
 ```bash
-npm --prefix polls run server:build   # produit polls/server/dist/poll-server.mjs et poll-analyst.mjs
-npm --prefix polls run server:test    # tests node:test (auth, S3/engram, analyse LLM, charge 800)
+npm --prefix review run remote:build  # produit review/remote/dist/server.mjs (commentaires + /api/polls/*)
+npm --prefix review run remote:test   # tests node:test (commentaires + sondage + charge 800)
 npm --prefix polls run analyst        # script laptop de scène (agrégats -> passerelle h2a locale -> vue salle)
 ```
 
-Voir [polls/server/DEPLOY.md](server/DEPLOY.md) pour le déploiement k8s (`stp-apps`), les variables d'environnement, les Secrets, les snapshots S3 et le protocole d'analyse LLM (repli laptop de scène + point d'extension `cluster-mesh`), ainsi que [polls/analyst/README.md](analyst/README.md).
+`polls/server/src/` reste dans le dépôt comme bibliothèque partagée importée par `review/remote/src/` et `polls/analyst/src/cli.ts`. Voir [review/REMOTE.md](../review/REMOTE.md), [polls/server/DEPLOY.md](server/DEPLOY.md) et [polls/analyst/README.md](analyst/README.md).

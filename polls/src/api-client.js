@@ -1,5 +1,7 @@
 // Client HTTP + SSE léger pour le mode « live » du sondage (aucun appel en mode simulation).
 
+export const DEFAULT_POLL_API = 'https://feedbacks.sent-tech.ca';
+
 export function resolveApiBase(defaultApi = '') {
   let chosen = typeof defaultApi === 'string' ? defaultApi : '';
   try {
@@ -40,7 +42,7 @@ export function fetchConfig(apiBase) {
 }
 
 export function fetchMe(apiBase) {
-  return jsonFetch(`${apiBase}/api/me`);
+  return jsonFetch(`${apiBase}/api/polls/me`);
 }
 
 export function buildLoginUrl(apiBase, returnTo, email = '') {

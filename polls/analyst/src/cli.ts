@@ -195,7 +195,7 @@ export async function runAnalystCycle(
 export function configFromEnv(argv: string[], env: NodeJS.ProcessEnv = process.env): AnalystConfig {
   const once = argv.includes('--once');
   const dryRun = argv.includes('--dry-run');
-  const pollsApiUrl = (env.POLLS_API_URL || 'https://polls.sent-tech.ca').trim().replace(/\/+$/, '');
+  const pollsApiUrl = (env.POLLS_API_URL || 'https://feedbacks.sent-tech.ca').trim().replace(/\/+$/, '');
   const gatewayUrl = (env.LLM_MESH_URL || DEFAULT_LLM_GATEWAY_URL).trim().replace(/\/+$/, '');
   const apiStyle: LlmApiStyle = env.LLM_API_STYLE === 'anthropic' ? 'anthropic' : 'openai';
   const model = (env.LLM_MODEL || DEFAULT_LLM_MODEL).trim();

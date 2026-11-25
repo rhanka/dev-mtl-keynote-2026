@@ -38,7 +38,7 @@ export async function build() {
   const devmtlPath = process.env.DEVMTL_THEME_CSS || path.join(here, 'src/themes/devmtl.css');
   const devmtlCss = fs.existsSync(devmtlPath) ? fs.readFileSync(devmtlPath, 'utf8') : '';
   const defaultTheme = process.env.POLL_THEME || 'sent-tech';
-  const defaultApi = process.env.POLL_API || '';
+  const defaultApi = process.env.POLL_API !== undefined ? process.env.POLL_API : 'https://feedbacks.sent-tech.ca';
 
   // Si un thème devmtl vide/minimal est activé, on duplique les tokens sent-tech sur [data-st-theme="devmtl"]
   // comme base pour que la page reste 100 % stylée avant livraison du fichier devmtl final.

@@ -43,12 +43,88 @@ CREATE TABLE IF NOT EXISTS auth_tx (
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
-/** Opens (and creates) the database; `:memory:` for tests. */
+const POLLS_SCHEMA = `
+CREATE TABLE IF NOT EXISTS polls_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_enrollments (
+  email_hmac TEXT PRIMARY KEY,
+  first_seen_at INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL,
+  returned INTEGER NOT NULL DEFAULT 0,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_drafts (
+  email_hmac TEXT PRIMARY KEY,
+  format_id TEXT NOT NULL,
+  default_scope TEXT,
+  depth_mode TEXT NOT NULL DEFAULT 'fast',
+  selected_themes_json TEXT NOT NULL DEFAULT '[]',
+  answers_json TEXT NOT NULL,
+  q_index INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_draft_company_names (
+  email_hmac TEXT PRIMARY KEY,
+  company_name TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_submission_keys (
+  email_hmac TEXT PRIMARY KEY,
+  submission_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_submissions (
+  submission_id TEXT PRIMARY KEY,
+  format_id TEXT NOT NULL,
+  respondent_type TEXT,
+  default_scope TEXT NOT NULL DEFAULT 'enterprise',
+  depth_mode TEXT NOT NULL DEFAULT 'fast',
+  selected_themes_json TEXT NOT NULL DEFAULT '[]',
+  answers_json TEXT NOT NULL,
+  is_complete INTEGER NOT NULL,
+  answered_count INTEGER NOT NULL,
+  returned INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_polls_submissions_format ON polls_submissions (format_id);
+CREATE TABLE IF NOT EXISTS polls_company_names (
+  submission_id TEXT PRIMARY KEY,
+  format_id TEXT NOT NULL,
+  company_name TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_open_feedback (
+  feedback_id TEXT PRIMARY KEY,
+  format_id TEXT NOT NULL,
+  text_clean TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS polls_engram_snapshots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  format_id TEXT NOT NULL,
+  rev INTEGER NOT NULL,
+  is_final INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  graph_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_polls_engram_snapshots_lookup ON polls_engram_snapshots (format_id, rev, is_final);
+`;
+
+/** Idempotent startup migration adding all polls_* tables to an existing comments.db. */
+export function ensurePollsSchema(db: Db): void {
+  db.exec(POLLS_SCHEMA);
+}
+
+/** Opens (and creates/migrates) the database; `:memory:` for tests. */
 export function openDb(file: string): Db {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  ensurePollsSchema(db);
   return db;
 }
 

@@ -1,7 +1,8 @@
-// The HTTP surface of the remote comments service (Hono):
+// The HTTP surface of the remote feedbacks service (Hono):
 //   /auth/login, /auth/oauth/callback, /auth/logout/done   the sign-in at the IdP, as top-level navigations
-//   /api/me, /api/logout, /api/config, /api/deck/threads   the page's own calls
+//   /api/me, /api/logout, /api/config, /api/deck/threads   the deck comments page's own calls
 //   /api/artifacts/:id/comments ...                        the artifact router of @sentropic/comments over SQLite
+//   /api/polls/*                                           the live keynote poll (drafts, submit, aggregates, graph/engram, SSE, admin)
 // The page lives on another origin of the same site (sent-tech.ca): the session is a host-only, HttpOnly,
 // SameSite=Lax cookie of THIS host, sent by `fetch(..., { credentials: 'include' })`. Because every sibling
 // subdomain is "same-site", SameSite alone protects nothing here: every /api call carrying an Origin must come from
@@ -12,8 +13,12 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono';
+import type { FormatId } from '../../../polls/server/src/analytics.ts';
+import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
 import type { Db } from './db.ts';
 import { SqliteCommentStore } from './store.ts';
+import { SharedSqlitePollStore } from './polls-store.ts';
+import { createPollsRouter } from './polls-router.ts';
 import { randomToken, sha256 } from './oidc.ts';
 import type { Oidc } from './oidc.ts';
 
@@ -23,18 +28,32 @@ export type AppConfig = {
   siteOrigins: string[];    // origins allowed to call /api with the session cookie
   tenantId: string; workspaceId: string;
   sessionTtlSec: number;
-  adminEmails: string[];    // verified e-mails that may edit / delete any comment
-  writesPerMinute: number;
+  adminEmails: string[];    // verified e-mails that may moderate comments and manage polls
+  writesPerMinute: number;  // comment writes per user per minute (default 30)
+  pollFormat?: FormatId;
+  emailHmacSecret?: string; // optional override; otherwise derived or persisted in polls_meta
+  hmacFallbackSeed?: string;
+  adminAnalysisToken?: string;
+  llmAdapter?: LlmAdapter | null;
+  analysisMinResponses?: number;
+  analysisIntervalMs?: number;
+  analysisTimeoutMs?: number;
+  pollDraftTtlSec?: number; // default 1800 (30 min)
+  pollWritesPerMinute?: number; // dedicated rate limit for poll votes/drafts (default 60)
+  pollPingMs?: number;
+  pollBroadcastDebounceMs?: number;
+  pollMaxClients?: number;
   now?: () => number;
 };
 type User = { sub: string; email: string | null; email_verified: number; name: string | null };
+type SessionRow = { sub: string; created_at: number; expires_at: number };
 
 const ARTIFACT = /^[\w-]{1,64}(:[\w.:-]{0,64})?$/;
 const TX_TTL = 600;
 const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] as string));
 const safeEqual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: SqliteCommentStore }) {
+export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: SqliteCommentStore; pollStore?: SharedSqlitePollStore }) {
   const { db, oidc } = deps, now = cfg.now || (() => Date.now());
   const secure = cfg.publicUrl.startsWith('https://'), pre = secure ? '__Host-' : '';
   const SESSION = pre + 'kc_session', TX = pre + 'kc_tx';
@@ -43,19 +62,58 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
   const labelOfUser = (u: User) => u.name || (u.email ? u.email.split('@')[0] : '') || u.sub.slice(0, 8);
   const userBySub = (sub: string) => db.prepare('SELECT sub, email, email_verified, name FROM users WHERE sub = ?').get(sub) as User | undefined;
   const store = deps.store || new SqliteCommentStore({ db, now: () => new Date(now()), labelOf: (id) => { const u = userBySub(id); return u ? labelOfUser(u) : undefined; } });
+  const pollStore = deps.pollStore || new SharedSqlitePollStore(db, cfg.pollFormat || 'v2');
+  const hmac = pollStore.ensureHmacSecret(cfg.emailHmacSecret, cfg.hmacFallbackSeed);
 
   // ---------- cookies and sessions ----------
   const cookie = (name: string, value: string, maxAge: number) => name + '=' + value + '; Path=/; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '') + '; Max-Age=' + maxAge;
   const readCookie = (c: Context, name: string) => { for (const part of (c.req.header('cookie') || '').split(';')) { const k = part.indexOf('='); if (k > 0 && part.slice(0, k).trim() === name) return part.slice(k + 1).trim(); } return ''; };
-  const sessionUser = (c: Context): User | undefined => {
+  const sessionRow = (c: Context): SessionRow | undefined => {
     const token = readCookie(c, SESSION); if (!token) return undefined;
-    const s = db.prepare('SELECT sub FROM sessions WHERE token_hash = ? AND expires_at > ?').get(sha256(token), now()) as { sub: string } | undefined;
+    return db.prepare('SELECT sub, created_at, expires_at FROM sessions WHERE token_hash = ? AND expires_at > ?').get(sha256(token), now()) as SessionRow | undefined;
+  };
+  const sessionUser = (c: Context): User | undefined => {
+    const s = sessionRow(c);
     return s ? userBySub(s.sub) : undefined;
   };
   const publicUser = (u: User) => ({ id: u.sub, label: labelOfUser(u), admin: isAdmin(u), canWrite: u.email_verified === 1 });
   const isAdmin = (u: User | undefined) => !!u && !!u.email && u.email_verified === 1 && admins.has(u.email.toLowerCase());
+  const polls = createPollsRouter(
+    {
+      publicUrl: cfg.publicUrl,
+      emailHmacSecret: hmac.secret,
+      adminAnalysisToken: cfg.adminAnalysisToken,
+      llmAdapter: cfg.llmAdapter,
+      analysisMinResponses: cfg.analysisMinResponses,
+      analysisIntervalMs: cfg.analysisIntervalMs,
+      analysisTimeoutMs: cfg.analysisTimeoutMs,
+      draftTtlSec: cfg.pollDraftTtlSec,
+      writesPerMinute: cfg.pollWritesPerMinute,
+      pingMs: cfg.pollPingMs,
+      broadcastDebounceMs: cfg.pollBroadcastDebounceMs,
+      maxClients: cfg.pollMaxClients,
+      now,
+    },
+    {
+      store: pollStore,
+      getSession: (c) => {
+        const s = sessionRow(c);
+        if (!s) return null;
+        const u = userBySub(s.sub);
+        if (!u) return null;
+        return {
+          sub: u.sub,
+          email: u.email,
+          emailVerified: u.email_verified === 1,
+          isAdmin: isAdmin(u),
+          createdAt: s.created_at,
+          expiresAt: s.expires_at,
+        };
+      },
+    }
+  );
   /** Removes what has expired; called at start and from time to time by the server. */
-  const sweep = () => { db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now()); db.prepare('DELETE FROM auth_tx WHERE expires_at <= ?').run(now()); };
+  const sweep = () => { db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now()); db.prepare('DELETE FROM auth_tx WHERE expires_at <= ?').run(now()); polls.sweep(); };
   // Where the browser goes back to: only a page of an allowed origin.
   const returnTo = (raw: string | undefined) => { try { const u = new URL(raw || ''); if (origins.has(u.origin)) return u.toString(); } catch (e) { /* not a URL */ } return cfg.siteUrl; };
   const page = (c: Context, status: 400 | 502, title: string, text: string) => {
@@ -67,12 +125,17 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
   const app = new Hono();
   app.use('*', async (c, next) => { await next(); c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff'); c.header('Referrer-Policy', 'no-referrer'); });
   app.onError((e, c) => { console.error('error', c.req.method, new URL(c.req.url).pathname, e instanceof Error ? e.message : e); return c.json({ code: 'internal_error', error: 'Internal error' }, 500); });
-  app.get('/healthz', (c) => c.json({ ok: true }));
+  app.get('/healthz', (c) => {
+    const r = polls.getResults();
+    return c.json({ ok: true, polls: { format: r.format.id, status: r.status, submitted: r.funnel.submitted } });
+  });
   app.get('/', (c) => c.redirect(cfg.siteUrl, 302));
 
   // ---------- sign-in ----------
   app.get('/auth/login', async (c) => {
-    let start; try { start = await oidc.start(); } catch (e) { console.error('login: IdP unreachable:', e instanceof Error ? e.message : e); return page(c, 502, 'Connexion indisponible', 'Le service de connexion ne répond pas. Réessayez dans un instant. / The sign-in service is not answering.'); }
+    const rawHint = (c.req.query('login_hint') || '').trim();
+    const loginHint = rawHint.length > 0 && rawHint.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawHint) ? rawHint : undefined;
+    let start; try { start = await oidc.start(loginHint ? { loginHint } : undefined); } catch (e) { console.error('login: IdP unreachable:', e instanceof Error ? e.message : e); return page(c, 502, 'Connexion indisponible', 'Le service de connexion ne répond pas. Réessayez dans un instant. / The sign-in service is not answering.'); }
     const id = randomToken();
     db.prepare('INSERT INTO auth_tx (id_hash, state, nonce, code_verifier, return_to, expires_at) VALUES (?, ?, ?, ?, ?, ?)').run(sha256(id), start.state, start.nonce, start.codeVerifier, returnTo(c.req.query('return_to')), now() + TX_TTL * 1000);
     c.header('Set-Cookie', cookie(TX, id, TX_TTL));
@@ -106,19 +169,21 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     if (origin !== undefined) {
       if (!origins.has(origin)) return c.json({ code: 'origin_forbidden', error: 'Origin not allowed' }, 403);
       c.header('Access-Control-Allow-Origin', origin); c.header('Access-Control-Allow-Credentials', 'true'); c.header('Vary', 'Origin');
-      if (c.req.method === 'OPTIONS') { c.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE'); c.header('Access-Control-Allow-Headers', 'content-type, x-review'); c.header('Access-Control-Max-Age', '600'); return c.body(null, 204); }
+      if (c.req.method === 'OPTIONS') { c.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE'); c.header('Access-Control-Allow-Headers', 'content-type, x-review, authorization'); c.header('Access-Control-Max-Age', '600'); return c.body(null, 204); }
     }
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.req.header('x-review') !== '1') return c.json({ code: 'forbidden', error: 'Missing x-review header' }, 403);
     await next();
   });
   api.use('*', bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.json({ code: 'too_large', error: 'Request body too large' }, 413) }));
-  // Writes per signed-in person and per minute.
+  // Writes per signed-in person and per minute (for comments; /api/polls/* uses its own dedicated rate limit).
   const recent = new Map<string, number[]>();
   api.use('*', async (c, next) => {
     if (c.req.method === 'GET' || c.req.method === 'HEAD') return next();
+    const pathname = new URL(c.req.url).pathname;
+    if (pathname.startsWith('/api/polls/')) return next();
     const u = sessionUser(c); if (!u) return next(); // the routes answer 401 themselves
     // Owner decision (2026-11-24): writing needs an e-mail the IdP has verified; reading stays open to any signed-in account.
-    if (u.email_verified !== 1 && !new URL(c.req.url).pathname.endsWith('/logout')) return c.json({ code: 'email_unverified', error: 'A verified e-mail is required to comment' }, 403);
+    if (u.email_verified !== 1 && !pathname.endsWith('/logout')) return c.json({ code: 'email_unverified', error: 'A verified e-mail is required to comment' }, 403);
     const t = now(), list = (recent.get(u.sub) || []).filter((x) => x > t - 60000);
     if (list.length >= cfg.writesPerMinute) return c.json({ code: 'rate_limited', error: 'Too many writes, try again in a minute' }, 429);
     list.push(t); recent.set(u.sub, list); if (recent.size > 5000) recent.clear();
@@ -136,6 +201,7 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     const u = sessionUser(c); if (!u) return c.json({ code: 'unauthenticated', error: 'Authentication required' }, 401);
     return c.json({ items: store.deckThreads(tenantOf(u.sub)).map(({ artifactId, ...s }) => ({ ...s, slide: artifactId.split(':')[0], view: artifactId.split(':').slice(1).join(':') })) });
   });
+  api.route('/polls', polls.router);
   // Policy: any account signed in at the IdP reads; writing needs a verified e-mail; a person edits / deletes only their own comments,
   // unless listed in ADMIN_EMAILS (with an e-mail the IdP has verified).
   api.route('/', createArtifactCommentsRouter({
@@ -149,5 +215,5 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
   }));
   app.route('/api', api);
   app.notFound((c) => c.json({ code: 'not_found', error: 'Not found' }, 404));
-  return { app, store, sweep, callbackUri, logoutDoneUri, cookieNames: { session: SESSION, tx: TX } };
+  return { app, store, pollStore, polls, hmacSource: hmac.source, sweep, close: () => polls.close(), callbackUri, logoutDoneUri, cookieNames: { session: SESSION, tx: TX } };
 }
