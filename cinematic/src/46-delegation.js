@@ -1054,43 +1054,68 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x.beginPath(); x.roundRect(44, 170, 868, 620, 12); x.stroke();
         x.fillStyle = 'rgba(214,228,248,.82)'; FIT(x, t2('two.l.src'), 22, 500, 868); x.fillText(t2('two.l.src'), 44, 814);
         libCard(44, 858, 560, 134, '@sentropic/engram', 'github.com/rhanka/engram', null, false);
-        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Focus & Artifacts
+        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + orange stamp + Focus & Artifacts
         const rx = midX + 38, rw = w - rx - 40;
         colHead(rx, 'two.r.title', 'two.r.eq');
         const fKeys = ['f1', 'f2', 'f3', 'f4'];
         fKeys.forEach(function (fk, i) {
-          const fy = 176 + i * 134, fh = 118;
+          const fy = 164 + i * 106, fh = 96;
           x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = 'rgba(159,230,255,.26)'; x.lineWidth = 2;
           x.beginPath(); x.roundRect(rx, fy, rw, fh, 12); x.fill(); x.stroke();
           // icon badge
-          const ix = rx + 18, iy = fy + 16, iw = 86, ih = 86;
+          const ix = rx + 16, iy = fy + 11, iw = 74, ih = 74;
           x.fillStyle = '#121d38'; x.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; x.lineWidth = 2.5;
           x.beginPath(); x.roundRect(ix, iy, iw, ih, 10); x.fill(); x.stroke();
+          x.save(); x.translate(ix, iy); x.scale(iw / 86, ih / 86);
           x.strokeStyle = i === 0 ? '#ff9d5c' : '#9fe6ff'; x.lineWidth = 3; x.lineCap = 'round'; x.lineJoin = 'round';
           if (i === 0) { // open book / controlled writing
-            x.strokeRect(ix + 14, iy + 18, 28, 50); x.strokeRect(ix + 44, iy + 18, 28, 50);
-            x.beginPath(); x.moveTo(ix + 50, iy + 32); x.lineTo(ix + 66, iy + 32); x.moveTo(ix + 50, iy + 44); x.lineTo(ix + 68, iy + 44); x.moveTo(ix + 50, iy + 56); x.lineTo(ix + 62, iy + 56); x.stroke();
+            x.strokeRect(14, 18, 28, 50); x.strokeRect(44, 18, 28, 50);
+            x.beginPath(); x.moveTo(50, 32); x.lineTo(66, 32); x.moveTo(50, 44); x.lineTo(68, 44); x.moveTo(50, 56); x.lineTo(62, 56); x.stroke();
           } else if (i === 1) { // diagram boxes
-            x.strokeRect(ix + 12, iy + 14, 26, 20); x.strokeRect(ix + 48, iy + 14, 26, 20); x.strokeRect(ix + 30, iy + 52, 26, 20);
-            x.beginPath(); x.moveTo(ix + 38, iy + 24); x.lineTo(ix + 48, iy + 24); x.moveTo(ix + 25, iy + 34); x.lineTo(ix + 25, iy + 44); x.lineTo(ix + 43, iy + 44); x.lineTo(ix + 43, iy + 52); x.stroke();
+            x.strokeRect(12, 14, 26, 20); x.strokeRect(48, 14, 26, 20); x.strokeRect(30, 52, 26, 20);
+            x.beginPath(); x.moveTo(38, 24); x.lineTo(48, 24); x.moveTo(25, 34); x.lineTo(25, 44); x.lineTo(43, 44); x.lineTo(43, 52); x.stroke();
           } else if (i === 2) { // web page HTML
-            x.strokeRect(ix + 12, iy + 16, 62, 54); x.beginPath(); x.moveTo(ix + 12, iy + 30); x.lineTo(ix + 74, iy + 30);
-            x.moveTo(ix + 34, iy + 42); x.lineTo(ix + 24, iy + 50); x.lineTo(ix + 34, iy + 58);
-            x.moveTo(ix + 52, iy + 42); x.lineTo(ix + 62, iy + 50); x.lineTo(ix + 52, iy + 58); x.stroke();
+            x.strokeRect(12, 16, 62, 54); x.beginPath(); x.moveTo(12, 30); x.lineTo(74, 30);
+            x.moveTo(34, 42); x.lineTo(24, 50); x.lineTo(34, 58);
+            x.moveTo(52, 42); x.lineTo(62, 50); x.lineTo(52, 58); x.stroke();
           } else { // explainer video play button
-            x.strokeRect(ix + 12, iy + 16, 62, 44);
-            x.beginPath(); x.moveTo(ix + 36, iy + 28); x.lineTo(ix + 54, iy + 38); x.lineTo(ix + 36, iy + 48); x.closePath(); x.stroke();
-            x.beginPath(); x.moveTo(ix + 26, iy + 70); x.lineTo(ix + 60, iy + 70); x.moveTo(ix + 43, iy + 60); x.lineTo(ix + 43, iy + 70); x.stroke();
+            x.strokeRect(12, 16, 62, 44);
+            x.beginPath(); x.moveTo(36, 28); x.lineTo(54, 38); x.lineTo(36, 48); x.closePath(); x.stroke();
+            x.beginPath(); x.moveTo(26, 70); x.lineTo(60, 70); x.moveTo(43, 60); x.lineTo(43, 70); x.stroke();
           }
-          const tx = rx + 122;
-          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 30, 740, rw - 140); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 22);
-          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 22px ' + FONT;
-          wrapLines(x, t2('two.' + fk + 's'), rw - 140, 2).forEach((l, j) => x.fillText(l, tx, fy + 62 + j * 26));
+          x.restore();
+          const tx = rx + 108;
+          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 28, 740, rw - 124); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 14);
+          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 20px ' + FONT;
+          wrapLines(x, t2('two.' + fk + 's'), rw - 124, 2).forEach((l, j) => x.fillText(l, tx, fy + 48 + j * 22));
         });
-        x.fillStyle = 'rgba(214,228,248,.82)'; x.font = '500 20px ' + FONT;
-        wrapLines(x, t2('two.r.src'), rw, 2).forEach((l, j) => x.fillText(l, rx, 730 + j * 27));
-        libCard(rx, 842, 476, 150, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
-        libCard(rx + 494, 842, rw - 494, 150, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);
+        x.fillStyle = 'rgba(214,228,248,.82)'; x.font = '500 19px ' + FONT;
+        wrapLines(x, t2('two.r.src'), rw, 2).forEach((l, j) => x.fillText(l, rx, 590 + j * 24));
+        if (DG.two && DG.two['two.rev']) {
+          const sw = rw - 8, sh = 112, sx = rx + rw / 2, sy = 740;
+          x.save(); x.translate(sx, sy); x.rotate(-0.025);
+          x.fillStyle = 'rgba(232,116,50,.15)'; x.beginPath(); x.roundRect(-sw / 2, -sh / 2, sw, sh, 12); x.fill();
+          x.strokeStyle = '#ff8c47'; x.lineWidth = 3.6; x.lineCap = 'round'; x.lineJoin = 'round';
+          x.beginPath();
+          x.moveTo(-sw / 2 + 12, -sh / 2 + 1.5); x.lineTo(sw / 2 - 12, -sh / 2 + 0.5);
+          x.quadraticCurveTo(sw / 2 - 1, -sh / 2 + 1, sw / 2 - 1.5, -sh / 2 + 12);
+          x.lineTo(sw / 2 - 0.5, sh / 2 - 12); x.quadraticCurveTo(sw / 2 - 1, sh / 2 - 1, sw / 2 - 12, sh / 2 - 0.5);
+          x.lineTo(180, sh / 2 + 0.5); x.moveTo(154, sh / 2 - 0.5);
+          x.lineTo(-sw / 2 + 12, sh / 2 + 0.5); x.quadraticCurveTo(-sw / 2 + 1, sh / 2 - 1, -sw / 2 + 1.5, sh / 2 - 12);
+          x.lineTo(-sw / 2 + 0.5, -sh / 2 + 12); x.quadraticCurveTo(-sw / 2 + 1, -sh / 2 + 1, -sw / 2 + 12, -sh / 2 + 1.5);
+          x.stroke();
+          x.strokeStyle = 'rgba(255,157,92,.52)'; x.lineWidth = 1.6;
+          x.beginPath(); x.roundRect(-sw / 2 + 7, -sh / 2 + 7, sw - 14, sh - 14, 8); x.stroke();
+          const ex = t2('two.revex'); x.font = '720 18px ' + FONT; const exw = x.measureText(ex).width + 24;
+          x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
+          x.beginPath(); x.roundRect(sw / 2 - exw - 22, -sh / 2 + 18, exw, 30, 15); x.fill(); x.stroke();
+          x.fillStyle = '#ffd2b3'; x.fillText(ex, sw / 2 - exw - 10, -sh / 2 + 23);
+          x.fillStyle = '#ff9d5c'; FIT(x, t2('two.rev'), 30, 780, sw - exw - 64); x.fillText(t2('two.rev'), -sw / 2 + 22, -sh / 2 + 17);
+          x.fillStyle = '#ffe6d4'; FIT(x, t2('two.revs'), 20.5, 620, sw - 44); x.fillText(t2('two.revs'), -sw / 2 + 22, -sh / 2 + 64);
+          x.restore();
+        }
+        libCard(rx, 856, 476, 142, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
+        libCard(rx + 494, 856, rw - 494, 142, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);
         return;
       }
       // fallback 'know': compact knowledge graph

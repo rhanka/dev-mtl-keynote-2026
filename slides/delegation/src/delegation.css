@@ -81,11 +81,19 @@ button.dg-chip { cursor: pointer; }
 .dg-two h2 { margin: 0; display: flex; align-items: baseline; gap: 20px; font-size: 62px; line-height: 1.1; font-weight: 780; letter-spacing: -.015em; white-space: nowrap; }
 .dg-two h2 i { font-style: normal; font-weight: 400; color: var(--muted); }
 .dg-two h2 em { font-style: normal; color: var(--orange-dark); }
-.dg-two ol { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 30px; }
-.dg-two li { display: flex; align-items: center; gap: 28px; }
-.dg-two li svg { width: 108px; height: 100px; flex: none; fill: none; stroke: var(--ink-line); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.dg-two li b { display: block; font-size: 38px; font-weight: 700; line-height: 1.15; }
-.dg-two li span { display: block; font-size: 25px; color: var(--ink); margin-top: 2px; }
+.dg-two ol { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.dg-two li { display: flex; align-items: center; gap: 22px; }
+.dg-two li svg { width: 88px; height: 82px; flex: none; fill: none; stroke: var(--ink-line); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.dg-two li b { display: block; font-size: 34px; font-weight: 700; line-height: 1.12; }
+.dg-two li span { display: block; font-size: 23px; line-height: 1.2; color: var(--ink); margin-top: 2px; }
+.dg-two__rsrc { margin: 14px 0 0; font-size: 19px; line-height: 1.28; color: var(--ink); }
+.dg-stamp { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 4px; width: 842px; margin: 26px 0 0 2px; padding: 14px 24px 15px; color: var(--orange-dark); background: rgb(255 247 241 / .88); border-radius: 12px; transform: rotate(-1.5deg); transform-origin: center center; }
+.dg-stamp:hover, .dg-stamp:focus-visible { background: rgb(255 241 230 / .96); outline: none; }
+.dg-stamp__frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dg-stamp__top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.dg-stamp__top b { font-size: 30px; line-height: 1.12; font-weight: 780; letter-spacing: -.01em; color: #d65f1e; }
+.dg-stamp__top i { font-style: normal; font-size: 17px; line-height: 1.2; font-weight: 720; letter-spacing: .02em; color: #c75314; border: 2px solid rgb(232 116 50 / .62); border-radius: 999px; padding: 2px 11px 3px; background: rgb(255 255 255 / .72); white-space: nowrap; }
+.dg-stamp__sub { font-size: 19.5px; line-height: 1.25; font-weight: 620; color: #b84a10; white-space: nowrap; }
 .dg-two__foot { position: absolute; left: 0; right: 0; bottom: 62px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: stretch; }
 .dg-two__foot p { flex: 1 0 100%; margin: 0 0 4px; font-size: 20px; line-height: 1.3; color: var(--ink); }
 .dg-link { display: flex; flex-direction: column; text-decoration: none; color: var(--navy-dark); border: 3px solid var(--ink-line); border-radius: 14px; padding: 8px 18px 9px; background: #fff; }
@@ -135,7 +143,7 @@ button.dg-chip { cursor: pointer; }
 .dg-url { font-size: 20px; font-weight: 600; }
 .dg-src, .dg-rel { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
 .dg-st { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; border: 1.5px solid currentColor; color: var(--navy-light); white-space: nowrap; }
-.dg-st--secondary, .dg-st--illustrative, .dg-st--research { color: var(--orange-dark); }
+.dg-st--secondary, .dg-st--illustrative, .dg-st--research, .dg-st--reading { color: var(--orange-dark); }
 .dg-kwrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .dg-kwbtn { all: unset; cursor: pointer; font-size: 16px; font-weight: 600; border: 2px solid var(--ink-line); border-radius: 999px; padding: 3px 12px; }
 .dg-kwbtn:hover, .dg-kwbtn:focus-visible { background: var(--navy); color: #fff; }
