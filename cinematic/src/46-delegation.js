@@ -13,12 +13,14 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   PRESETS[DG.view] = DG.layout.stand;
   for (const k in DG.scenes) { PRESETS[k] = DG.scenes[k].stand; if (DG.scenes[k].stand2) PRESETS[k + '2'] = DG.scenes[k].stand2; }
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), lang = () => (K.lang === 'en' ? 'en' : 'fr');
-  const LINE = { x0: -30, x1: 50, z: -6, n: DG.counts[DG.counts.length - 1], step: 4, off: 4.5 }, RAMP = 5.3, WAIT = 0.8;
-  const slot = (k) => { const side = k % 2, j = k >> 1; return { x: LINE.x0 + 2 + j * LINE.step, z: LINE.z + (side ? LINE.off : -LINE.off), r: side ? Math.PI : 0 }; };
+  const LINE = { x0: 50, x1: 118, z: -6, n: DG.counts[DG.counts.length - 1], step: 3.4, off: 4.6, gateX: 86 }, RAMP = 5.3, WAIT = 0.8;
+  const ORG_LEV = DG.orgLevels || [0.58, 0.64, 0.7], ORG_COUNT = DG.orgCount || 24;
+  const slot = (k) => { const side = k % 2, j = k >> 1; return { x: LINE.x0 + 1.7 + j * LINE.step, z: LINE.z + (side ? LINE.off : -LINE.off), side: side ? 1 : -1, r: side ? Math.PI : 0 }; };
   const sinks = (k) => k % 3 === 1 || k % 7 === 2;   // agents that sink when gauges run dry (slides/delegation/src/factory.js)
-  // ---- shared state for the belt scenes & persistent S:dev workshop ----
-  const ST = { root: null, bRoot: null, on: false, isDry: false, mDry: null, mRun: null, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipCtrl: null };
-  const marker = (key) => function () { const g = new THREE.Group(); g.userData.dyn = true; ST[key] = g; return g; }; B.dgdry = marker('mDry'); B.dgrun = marker('mRun');
+  const isOrgSlot = (k) => (k >> 1) % 5 !== 1 && (k >> 1) % 5 !== 3; // 12 evenly spaced pairs = 24 organized agents along the belt
+  // ---- shared state for the persistent S:dev workshop (chapters 41-50) ----
+  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipCtrl: null };
+  const marker = () => function () { const g = new THREE.Group(); g.userData.dyn = true; return g; }; B.dgdry = marker(); B.dgrun = marker();
   K.setSub = function (n, view, instant) {
     const v = +n || 0;
     if (view === 'blind') {
@@ -73,13 +75,22 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   };
   K.anim.push(function (t) {
     ST.dt = clamp(t - ST.last, 0, 0.1); ST.last = t; ST.time = t;
-    const lineVis = !!(ST.root && ST.root.visible), bVis = !!(ST.bRoot && ST.bRoot.visible);
-    if (!lineVis && !bVis) { ST.on = ST.isDry = false; ST.near = ST.far = 0; return; }
-    const dry = lineVis && !!(ST.mDry && ST.mDry.visible), run = !!(ST.mRun && ST.mRun.visible);
-    if (!ST.on) ST.on = true; if (dry && !ST.isDry) ST.t0 = t; ST.isDry = dry;
-    const n = DG.counts.length - 1, u = !dry ? 0 : reduced ? 1 : clamp((t - ST.t0 - WAIT) / RAMP, 0, 1); ST.u = u; ST.count = dry ? DG.counts[Math.min(n, Math.floor(u * n + 1e-6))] : DG.manage;
-    for (let i = 0; i < 3; i++) ST.lev[i] = lerp(DG.levels[0][i], DG.levels[1][i], u); ST.dry = dry ? 1 - Math.min(ST.lev[0], ST.lev[1], ST.lev[2]) : 0;
-    const c = Math.floor(t / 6.5), su = t - c * 6.5; ST.stall = run && !reduced ? 3 + (c * 5) % 7 : -1; ST.stallK = su > 1.2 && su < 4.2 ? Math.min(1, (su - 1.2) / 0.5, (4.2 - su) / 0.4) : 0;
+    const lineVis = !!(ST.root && ST.root.visible);
+    if (!lineVis) { ST.on = ST.isDry = ST.isOrg = false; ST.near = ST.far = 0; ST.gateLit = 0; return; }
+    const bm = ST.beltMode, dry = bm === 'dry40', org = bm === 'org24', run = bm === 'build12' || bm === 'manage12';
+    if (!ST.on) ST.on = true;
+    if (dry && !ST.isDry) ST.t0 = t;
+    ST.isDry = dry; ST.isOrg = org;
+    const n = DG.counts.length - 1, u = !dry ? 0 : reduced ? 1 : clamp((t - ST.t0 - WAIT) / RAMP, 0, 1);
+    ST.u = u;
+    ST.count = dry ? DG.counts[Math.min(n, Math.floor(u * n + 1e-6))] : org ? ORG_COUNT : bm === 'bg6' ? 6 : (bm === 'off' ? 0 : DG.manage);
+    const targetLev = dry ? [lerp(DG.levels[0][0], DG.levels[1][0], u), lerp(DG.levels[0][1], DG.levels[1][1], u), lerp(DG.levels[0][2], DG.levels[1][2], u)]
+      : org ? ORG_LEV : DG.levels[0];
+    for (let i = 0; i < 3; i++) ST.lev[i] = reduced ? targetLev[i] : damp(ST.lev[i], targetLev[i], dry ? 14 : 4.2, ST.dt);
+    ST.dry = dry ? 1 - Math.min(ST.lev[0], ST.lev[1], ST.lev[2]) : 0;
+    const c = Math.floor(t / 6.5), su = t - c * 6.5;
+    ST.stall = run && !reduced ? 3 + (c * 5) % 7 : -1;
+    ST.stallK = su > 1.2 && su < 4.2 ? Math.min(1, (su - 1.2) / 0.5, (4.2 - su) / 0.4) : 0;
   });
   if (K.robots) { const stats = K.robots.stats; K.robots.stats = function () { const s = stats(); s.near += ST.near; s.far += ST.far; s.swarm = ST.near + ST.far; return s; }; }
 
@@ -121,57 +132,88 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     m.customProgramCacheKey = function () { return 'dg-blend' + (depth ? '-depth' : light ? '-light' : ''); }; return m;
   }
 
-  // ---- shared helper: one conveyor belt with instanced humanoid agents ----
-  function makeBeltLine(cfg) {
-    const g = new THREE.Group(), L = cfg.x1 - cfg.x0, cx = (cfg.x0 + cfg.x1) / 2, z = cfg.z, N = cfg.slots.length;
+  // ---- ONE unified persistent conveyor belt + 40-agent instanced pool for all of S:dev (41-50) ----
+  // Agents are NEVER scaled to 0 or popped: inactive agents step calmly back 2.4 u into reserve at full scale 1.0.
+  B.devBelt = B.dgline = B.dgbuildline = function () {
+    const g = new THREE.Group(), x0 = LINE.x0, x1 = LINE.x1, L = x1 - x0, cx = (x0 + x1) / 2, z = LINE.z, N = LINE.n;
     box(g, M.paintW, cx, 2.9, z, L, 1.05, 5.2); [-2.7, 2.7].forEach((dz) => box(g, M.paintY, cx, 3.95, z + dz, L, 0.42, 0.22, { noShadow: true }));
-    for (let x = cfg.x0 + 2; x <= cfg.x1 - 1; x += cfg.legStep || 9.5) [-2.2, 2.2].forEach((dz) => box(g, M.steelD, x, 0, z + dz, 0.45, 2.9, 0.45));
+    for (let x = x0 + 2; x <= x1 - 1; x += 9.5) [-2.2, 2.2].forEach((dz) => box(g, M.steelD, x, 0, z + dz, 0.45, 2.9, 0.45));
     const beltT = textTex(512, 64, function (x, w, h) { x.fillStyle = '#17181c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2b2d33'; x.lineWidth = 3; for (let i = 0; i < 32; i++) { x.beginPath(); x.moveTo(i * 16, 8); x.lineTo(i * 16 + 8, h / 2); x.lineTo(i * 16, h - 8); x.stroke(); } }); beltT.set(); beltT.tex.wrapS = THREE.RepeatWrapping; beltT.tex.repeat.set(L / 10, 1);
     const top = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.5, 4.9), new THREE.MeshStandardMaterial({ map: beltT.tex, roughness: 0.8 })); top.rotation.x = -Math.PI / 2; top.position.set(cx, 3.98, z); top.receiveShadow = true; g.add(top);
-    if (cfg.ship) [[6, 0, 0, 5, 4, 5], [10.6, 0, 1.4, 3.4, 3, 3.4], [6.6, 4, 0, 3, 2.6, 3]].forEach((q) => box(g, M.cardboard, cfg.x1 + q[0], q[1], z + q[2], q[3], q[4], q[5]));
-    const NB = cfg.nb, boxes = new THREE.InstancedMesh(boxGeo(2, 2, 2), M.cardboard, NB); boxes.castShadow = true; boxes.receiveShadow = true; boxes.frustumCulled = false; boxes.userData.dyn = true; boxes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(boxes);
+    // persistent software shipment pile at the east end of the belt
+    [[6, 0, 0, 5, 4, 5], [10.6, 0, 1.4, 3.4, 3, 3.4], [6.6, 4, 0, 3, 2.6, 3]].forEach((q) => M.sh(box(g, M.cardboard, x1 + q[0], q[1], z + q[2], q[3], q[4], q[5])));
+    const NB = 14, boxes = new THREE.InstancedMesh(boxGeo(2, 2, 2), M.cardboard, NB); boxes.castShadow = true; boxes.receiveShadow = true; boxes.frustumCulled = false; boxes.userData.dyn = true; boxes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(boxes);
+    // orange accent cap for irreversible-decision batches (every 5th carton)
+    const irrevMat = new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.5, emissive: ACCENT, emissiveIntensity: 0.85 });
+    const irrevCaps = new THREE.InstancedMesh(boxGeo(2.08, 0.32, 2.08), irrevMat, 4); irrevCaps.frustumCulled = false; irrevCaps.userData.dyn = true; irrevCaps.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(irrevCaps);
     const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.22, 0.22), M.orangeGlow, N); lamps.frustumCulled = false; lamps.userData.dyn = true; lamps.count = 0; lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(lamps);
-    const slots = cfg.slots.map((s, k) => ({ x: s.x, z: s.z, r: s.r, a: 0, s: 0, ph: k * 1.7, sp: 0.9 + (k % 5) * 0.13, d: 0, hi: false, want: false })), order = [], LOD = [null, null], m4 = new THREE.Matrix4();
+    const slots = []; for (let k = 0; k < N; k++) { const s = slot(k); slots.push({ x: s.x, z: s.z, side: s.side, r: s.r, zCur: s.z + s.side * 2.4, work: 0, s: 0, ph: k * 1.7, sp: 0.9 + (k % 5) * 0.13, d: 0, hi: false, want: false }); }
+    const order = [], LOD = [null, null], m4 = new THREE.Matrix4();
     let travel = 0, arms = null;
-    if (!K.robots) { arms = slots.map(function (q, k) { const a = B.r(200 + cfg.seed + k); a.position.set(q.x, 0, q.z + (q.r ? -1.6 : 1.6)); a.rotation.y = q.r; a.userData.dyn = true; g.add(a); return a; }); }
+    if (!K.robots) { arms = slots.map(function (q, k) { const a = B.r(200 + k); a.position.set(q.x, 0, q.z + (q.r ? -1.6 : 1.6)); a.rotation.y = q.r; a.userData.dyn = true; g.add(a); return a; }); }
+    g.userData.setState = function (st, instant) {
+      ST.beltMode = (st && !st.parked && !st.inactive && st.beltMode) ? st.beltMode : 'off';
+      if (instant) {
+        slots.forEach(function (q, k) {
+          const act = slotActive(k, ST.beltMode, ST.beltMode === 'dry40' ? (reduced ? 40 : DG.manage) : ST.beltMode === 'org24' ? ORG_COUNT : ST.beltMode === 'bg6' ? 6 : ST.beltMode === 'off' ? 0 : DG.manage);
+          q.work = act ? 1 : 0;
+          q.zCur = q.z + (act ? 0 : q.side * 2.5);
+          q.s = ST.beltMode === 'dry40' && reduced && sinks(k) ? 0.9 : 0;
+        });
+      }
+    };
+    function slotActive(k, bm, activeN) {
+      if (bm === 'off') return false;
+      if (bm === 'org24') return isOrgSlot(k);
+      if (bm === 'bg6') return k < 6;
+      if (bm === 'build12') return k < 12;
+      return k < activeN;
+    }
     K.anim.push(function () {
-      if (!g.visible) return; const dt = ST.dt, dry = cfg.useDry ? ST.dry : 0, activeN = cfg.useDry ? ST.count : N;
-      travel += dt * lerp(3.2, 0.55, dry); beltT.tex.offset.x = -travel / 10;
-      for (let i = 0; i < NB; i++) { const u = (i / NB + travel / (L - 3)) % 1, s = smooth(Math.min(u, 1 - u) / 0.025); m4.makeScale(s, s, s).setPosition(cfg.x0 + 1.5 + u * (L - 3), 4.0 + 1.0 * s, z + (i % 3 - 1) * 0.4); boxes.setMatrixAt(i, m4); } boxes.instanceMatrix.needsUpdate = true;
-      const cp = K.camPos, near = K.robotNear != null ? K.robotNear : K.quality === 'low' ? 0 : 46, fk = (K.camFov || 36) / 36, cap = K.quality === 'high' ? 10 : 6, rate = 1 - 0.55 * dry; let nlamp = 0; order.length = 0;
+      if (!g.visible) return;
+      const dt = ST.dt, bm = ST.beltMode, dry = bm === 'dry40' ? ST.dry : 0, activeN = ST.count;
+      const beltSp = bm === 'off' ? 0 : bm === 'bg6' ? 0.8 : lerp(3.2, 0.55, dry);
+      travel += dt * beltSp; beltT.tex.offset.x = -travel / 10;
+      let irrevN = 0, gateWant = 0, gateMode = 'off';
+      for (let i = 0; i < NB; i++) {
+        const u = (i / NB + travel / (L - 3)) % 1, s = bm === 'off' ? 0.001 : smooth(Math.min(u, 1 - u) / 0.025);
+        const bx = x0 + 1.5 + u * (L - 3), bz = z + (i % 3 - 1) * 0.4;
+        m4.makeScale(s, s, s).setPosition(bx, 4.0 + 1.0 * s, bz); boxes.setMatrixAt(i, m4);
+        // Every 7th box is an irreversible-decision batch (orange cap); gate lights up ONLY for it OR end-of-chain grouped confirmation
+        if (i % 7 === 0 && irrevN < 4) {
+          m4.makeScale(s, s, s).setPosition(bx, 4.0 + 2.02 * s, bz); irrevCaps.setMatrixAt(irrevN++, m4);
+          if (bm === 'build12' && Math.abs(bx - LINE.gateX) < 3.6) { gateWant = 1; gateMode = 'irr'; }
+        }
+        if (bm === 'build12' && u > 0.93 && i === 3) { gateWant = Math.max(gateWant, 0.9); if (gateMode === 'off') gateMode = 'end'; }
+      }
+      boxes.instanceMatrix.needsUpdate = true;
+      irrevCaps.count = bm === 'build12' ? irrevN : 0; irrevCaps.visible = irrevCaps.count > 0; irrevCaps.instanceMatrix.needsUpdate = true;
+      ST.gateLit = reduced ? (bm === 'build12' ? 1 : 0) : damp(ST.gateLit, bm === 'build12' ? gateWant : 0, 7, dt);
+      ST.gateMode = bm === 'build12' ? (reduced ? 'irr' : gateMode) : 'off';
+      const cp = K.camPos, near = K.robotNear != null ? K.robotNear : K.quality === 'low' ? 0 : 46, fk = (K.camFov || 36) / 36, cap = K.quality === 'high' ? 10 : 6, rate = 1 - 0.55 * dry;
+      let nlamp = 0; order.length = 0;
       slots.forEach(function (q, k) {
-        const on = k < activeN ? 1 : 0, sl = k === ST.stall ? ST.stallK : (cfg.useDry && sinks(k)) ? dry : 0;
-        if (reduced) { q.a = on; q.s = sl; } else { q.a = damp(q.a, on, 5, dt); q.s = damp(q.s, sl, 4, dt); q.ph += dt * q.sp * rate * (1 - q.s); }
-        if (arms) { const a = arms[k]; a.visible = q.a > 0.01; a.scale.set(q.a, q.a * (1 - 0.42 * q.s), q.a); return; }
-        if (q.a < 0.01) { q.hi = false; return; }
-        q.d = cp ? Math.hypot(q.x - cp.x, 3 - cp.y, q.z - cp.z) * fk : 1e3; q.want = q.d < (q.hi ? near * 1.12 : near); order.push(q);
-        if (q.s > 0.04) { const p = 0.75 + 0.25 * Math.sin(ST.last * 3 + k); m4.makeScale(q.s * q.a * p, q.s * q.a, q.s * q.a).setPosition(q.x, 5.5, q.z); lamps.setMatrixAt(nlamp++, m4); }
+        const act = slotActive(k, bm, activeN);
+        const targetZ = q.z + (act ? 0 : q.side * 2.5);
+        const sl = (act && k === ST.stall) ? ST.stallK : (bm === 'dry40' && act && sinks(k)) ? dry : 0;
+        if (reduced) { q.work = act ? 1 : 0; q.zCur = targetZ; q.s = sl; }
+        else { q.work = damp(q.work, act ? 1 : 0, 4.5, dt); q.zCur = damp(q.zCur, targetZ, 4.2, dt); q.s = damp(q.s, sl, 4, dt); q.ph += dt * q.sp * rate * q.work * (1 - q.s); }
+        if (arms) { const a = arms[k]; a.visible = true; a.position.z = q.zCur + (q.r ? -1.6 : 1.6); a.scale.set(1, 1 - 0.35 * q.s, 1); return; }
+        q.d = cp ? Math.hypot(q.x - cp.x, 3 - cp.y, q.zCur - cp.z) * fk : 1e3; q.want = q.d < (q.hi ? near * 1.12 : near); order.push(q);
+        if (q.s > 0.04) { const p = 0.75 + 0.25 * Math.sin(ST.last * 3 + k); m4.makeScale(q.s * p, q.s, q.s).setPosition(q.x, 5.5, q.zCur); lamps.setMatrixAt(nlamp++, m4); }
       });
       lamps.count = nlamp; lamps.visible = nlamp > 0; lamps.instanceMatrix.needsUpdate = true; if (arms) return;
       order.sort((a, b) => a.d - b.d); let n0 = 0, n1 = 0; order.forEach(function (q, i) { q.hi = q.want && i < cap; if (q.hi) n0++; else n1++; });
       if (n0 && !LOD[0]) g.add(LOD[0] = bake(0, N)); if (n1 && !LOD[1]) g.add(LOD[1] = bake(1, N)); n0 = n1 = 0;
       order.forEach(function (q) {
-        const mesh = LOD[q.hi ? 0 : 1], i = q.hi ? n0++ : n1++, c = q.ph * 0.55, kl = Math.pow(Math.max(0, Math.sin(c)), 1.4), kr = Math.pow(Math.max(0, -Math.sin(c)), 1.4), w = mesh.geometry.attributes.aW.array;
-        m4.makeRotationY(q.r).scale(v.set(q.a, q.a, q.a)).setPosition(q.x, 0, q.z); mesh.setMatrixAt(i, m4); w[i * 3] = kl * (1 - q.s); w[i * 3 + 1] = kr * (1 - q.s); w[i * 3 + 2] = q.s;
+        const mesh = LOD[q.hi ? 0 : 1], i = q.hi ? n0++ : n1++, c = q.ph * 0.55, kl = Math.pow(Math.max(0, Math.sin(c)), 1.4) * q.work, kr = Math.pow(Math.max(0, -Math.sin(c)), 1.4) * q.work, w = mesh.geometry.attributes.aW.array;
+        // ALWAYS scale = 1.0 (never shrink robots to zero!)
+        m4.makeRotationY(q.r).setPosition(q.x, 0, q.zCur); mesh.setMatrixAt(i, m4); w[i * 3] = kl * (1 - q.s); w[i * 3 + 1] = kr * (1 - q.s); w[i * 3 + 2] = q.s;
       });
       [n0, n1].forEach(function (n, k) { const mesh = LOD[k]; if (!mesh) return; mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true; mesh.geometry.attributes.aW.needsUpdate = true; });
       ST.near = n0; ST.far = n1;
     });
-    return g;
-  }
-
-  // ---- delegation line (`manage` & `dry`): 80 u belt, up to 40 agents ----
-  B.dgline = function () {
-    const sl = []; for (let k = 0; k < LINE.n; k++) sl.push(slot(k));
-    const g = makeBeltLine({ x0: LINE.x0, x1: LINE.x1, z: LINE.z, nb: 14, ship: true, useDry: true, slots: sl, seed: 0 });
     ST.root = g; return g;
-  };
-  // ---- decision/build line: 49 u belt matching slides/decision/src/scene.js (dx = -95), 12 agents ----
-  const BST = [-17, -10, -3, 4, 11, 22];
-  B.dgbuildline = function () {
-    const sl = []; for (let k = 0; k < 12; k++) { const side = k % 2; sl.push({ x: BST[k >> 1], z: -4 + (side ? 5.0 : -5.0), r: side ? Math.PI : 0 }); }
-    const g = makeBeltLine({ x0: -22, x1: 27, z: -4, nb: 6, legStep: 9.2, ship: false, useDry: false, slots: sl, seed: 50 });
-    ST.bRoot = g; return g;
   };
 
   // ---- canvas typography helpers ----
@@ -191,73 +233,205 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     }
     return out;
   }
-  function bar(x, bx, by, bw, bh, lv, short) {
-    const low = lv < 0.3, out = lv < 0.16;
-    x.fillStyle = low ? '#e87432' : '#7fe3ff'; x.fillRect(bx + 5, by + 5, (bw - 10) * lv, bh - 10); x.strokeStyle = low ? '#e87432' : '#cfd6e6'; x.lineWidth = Math.max(3, bh * 0.08); x.strokeRect(bx, by, bw, bh);
+  function bar(x, bx, by, bw, bh, lv, short, isOrg) {
+    const low = !isOrg && lv < 0.3, out = !isOrg && lv < 0.16;
+    x.fillStyle = low ? '#e87432' : isOrg ? '#66e0c8' : '#7fe3ff'; x.fillRect(bx + 5, by + 5, (bw - 10) * lv, bh - 10); x.strokeStyle = low ? '#e87432' : isOrg ? '#8ef0dd' : '#cfd6e6'; x.lineWidth = Math.max(3, bh * 0.08); x.strokeRect(bx, by, bw, bh);
+    if (isOrg) { const tx = bx + 5 + (bw - 10) * 0.78; x.strokeStyle = '#ff9d5c'; x.lineWidth = 4; x.beginPath(); x.moveTo(tx, by - 5); x.lineTo(tx, by + bh + 5); x.stroke(); }
     if (out && short) { x.fillStyle = '#ff9d5c'; x.textAlign = 'right'; FIT(x, short, bh * 0.62, 750, bw * 0.6); x.fillText(short, bx + bw - bh * 0.3, by + bh / 2 + 2); x.textAlign = 'left'; }
   }
 
-  // ---- the board of the gauges (`manage` & `dry`) ----
+  // ---- persistent suspended gauge board (`manage`, `dry`, `org`, dark standby elsewhere in S:dev) ----
   B.dgboard = function () {
-    const g = new THREE.Group(), W = 38, H = 15.2, y0 = 9.4, T = DG.board;
-    box(g, M.steelD, 0, y0 - 0.4, -0.36, W + 1, H + 0.8, 0.5); [-14, 14].forEach((x) => box(g, M.steelD, x, 0, -0.36, 0.8, y0 - 0.4, 0.6)); box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1, 0.12, 0.12, { noShadow: true });
-    const mat = M.screenMat(1400, 560, function (x, w, h) {
-      const L = lang(); x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
-      const tt = (ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 54, 650, w - 110); x.fillText(tt, 54, 72); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(54, 122, w - 108, 3);
-      x.fillStyle = '#fff'; x.font = '750 230px ' + FONT; const n = String(ST.count); x.fillText(n, 50, 322); const cw = x.measureText(n).width; x.font = '560 66px ' + FONT; x.fillText(T.agents[L], 50 + cw + 22, 372);
-      T.gauges.forEach(function (gk, i) { const y = 210 + i * 104; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 60, 620, 250); x.fillText(gk[L], 640, y + 2); bar(x, 910, y - 34, 436, 68, ST.lev[i], T.short[L].toUpperCase()); });
-      x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 32px ' + FONT; x.fillText(T.note[L], 1346, 512);
-    }, 1.5);
-    M.plane(g, mat, 0, y0 + H / 2, 0, W, H); let last = '';
-    K.anim.push(function () { if (!g.visible) return; const key = lang() + ST.isDry + ST.count + ST.lev.map((l) => Math.round(l * 260)).join(); if (key !== last) { last = key; mat.userData.t.set(); } });
+    const g = new THREE.Group(), W = 38, H = 16.0, y0 = 9.2, T = DG.board;
+    box(g, M.steelD, 0, y0 - 0.4, -0.36, W + 1, H + 0.8, 0.5); [-14, 14].forEach((x) => box(g, M.steelD, x, 0, -0.36, 0.8, y0 - 0.4, 0.6));
+    const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
+    let last = '', dim = 1, dimTo = 1;
+    const mat = M.screenMat(1400, 600, function (x, w, h) {
+      x.fillStyle = '#090c16'; x.fillRect(0, 0, w, h);
+      if (dimTo >= 0.9) {
+        x.strokeStyle = 'rgba(127,227,255,.06)'; x.lineWidth = 2;
+        for (let gx = 70; gx < w; gx += 70) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
+        for (let gy = 70; gy < h; gy += 70) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
+        return;
+      }
+      const L = lang(), org = ST.isOrg; x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
+      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 52, 650, w - 110); x.fillText(tt, 54, 64); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(54, 112, w - 108, 3);
+      x.fillStyle = '#fff'; x.font = '750 215px ' + FONT; const n = String(ST.count); x.fillText(n, 50, 290); const cw = x.measureText(n).width; x.font = '560 62px ' + FONT; x.fillText(T.agents[L], 50 + cw + 20, 336);
+      T.gauges.forEach(function (gk, i) { const y = 192 + i * 96; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 54, 620, 250); x.fillText(gk[L], 640, y + 2); bar(x, 910, y - 32, 436, 62, ST.lev[i], T.short[L].toUpperCase(), org); });
+      if (org && T.pills) {
+        let px = 54; const py = 468;
+        T.pills.forEach(function (pl) {
+          const s = pl[L]; x.font = '700 32px ' + FONT; const pw = x.measureText(s).width + 44;
+          x.fillStyle = 'rgba(102,224,200,.14)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3;
+          x.beginPath(); x.roundRect(px, py - 26, pw, 52, 26); x.fill(); x.stroke();
+          x.fillStyle = '#aef7e8'; x.fillText(s, px + 22, py + 1); px += pw + 18;
+        });
+        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 35, 720, 490);
+        const gw = x.measureText(gt).width; x.fillText(gt, 54, 544);
+        const ch = T.chip[L]; x.font = '600 23px ' + FONT; const chw = x.measureText(ch).width + 26;
+        const chx = Math.min(w - chw - 395, 54 + gw + 20);
+        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(chx, 526, chw, 36, 18); x.fill(); x.stroke();
+        x.fillStyle = '#ffb98a'; x.fillText(ch, chx + 13, 545);
+      }
+      x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 30px ' + FONT; x.fillText(T.note[L], 1346, 554);
+    }, 1.25);
+    mat.roughness = 0.85; mat.metalness = 0.0;
+    M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
+    g.userData.setState = function (st, instant) { dimTo = (st && (st.dim || st.parked || st.inactive)) ? 1 : 0; if (instant) dim = dimTo; };
+    K.anim.push(function () {
+      if (!g.visible) return;
+      dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
+      mat.emissiveIntensity = lerp(1.22, 0.02, dim); trim.visible = dim < 0.7;
+      const off = dimTo >= 0.9 ? '1' : '0';
+      const key = off + (off === '1' ? '' : lang() + ST.isDry + ST.isOrg + ST.count + ST.lev.map((l) => Math.round(l * 260)).join());
+      if (key !== last) { last = key; mat.userData.t.set(); }
+    });
     return g;
   };
 
-  // ---- conductor on its podium (`manage`, `dry`, `build`) ----
+  // ---- persistent conductor on its podium (`spec`, `build`, `manage`, `dry`, `org`, standby elsewhere) ----
   B.dgcond = function () {
     const g = new THREE.Group(); M.sh(cyl(g, M.steelD, 0, 0, 0, 3.4, 1.3, 28)); cyl(g, M.paintY, 0, 1.3, 0, 3.4, 0.07, 28); M.sh(box(g, M.paintW, 0, 1.3, 2.7, 3.4, 3.1, 0.8));
     const r = B.r(77); r.userData.ps = 1; r.userData.dyn = true; r.position.y = 1.3; g.add(r);
-    K.anim.push(function (t) { r.visible = g.visible; if (g.visible) r.rotation.y = Math.sin(t * 0.8) * 0.35; });
+    let active = false;
+    g.userData.setState = function (st) { active = !!(st && st.active && !st.parked && !st.inactive); };
+    K.anim.push(function (t) { r.visible = g.visible; if (g.visible) r.rotation.y = active ? Math.sin(t * 0.8) * 0.35 : damp(r.rotation.y, 0, 4, ST.dt); });
     return g;
   };
 
-  // ---- control desk of the developer (`manage`, `dry`) ----
+  // ---- persistent control desk of the developer (`manage`, `dry`, `org`, standby elsewhere) ----
   B.dgdesk = function () {
     const g = new THREE.Group(), T = DG.board; M.sh(box(g, M.paintW, 0, 2.8, 0, 12, 0.5, 4)); [[-5.5, -1.7], [5.5, -1.7], [-5.5, 1.7], [5.5, 1.7]].forEach((q) => box(g, M.steelD, q[0], 0, q[1], 0.35, 2.8, 0.35));
+    let last = '', dim = 1, dimTo = 1;
     const mat = M.screenMat(768, 200, function (x, w, h) {
-      const L = lang(); x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
-      T.gauges.forEach(function (gk, i) { const x0 = i * 256; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 46, 620, 216); x.fillText(gk[L], x0 + 20, 56); bar(x, x0 + 20, 104, 216, 62, ST.lev[i], T.short[L].toUpperCase()); });
-    }, 1.5);
+      x.fillStyle = '#090c16'; x.fillRect(0, 0, w, h);
+      if (dimTo >= 0.9) return;
+      const L = lang(), org = ST.isOrg; x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
+      T.gauges.forEach(function (gk, i) { const x0 = i * 256; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 46, 620, 216); x.fillText(gk[L], x0 + 20, 56); bar(x, x0 + 20, 104, 216, 62, ST.lev[i], T.short[L].toUpperCase(), org); });
+    }, 1.3);
+    mat.roughness = 0.84; mat.metalness = 0.0;
     [-3.9, 0, 3.9].forEach(function (x, i) {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.65), mat), uv = p.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / 3);
       p.position.set(x, 5.1, -1.2); p.rotation.x = -0.12; g.add(p); const b = box(g, M.steelD, x, 3.72, -1.32, 3.6, 2.8, 0.18); b.rotation.x = -0.12; box(g, M.steelD, x, 3.3, -1.3, 0.3, 0.6, 0.3, { noShadow: true });
     });
-    let last = ''; K.anim.push(function () { if (!g.visible) return; const key = lang() + ST.lev.map((l) => Math.round(l * 130)).join(); if (key !== last) { last = key; mat.userData.t.set(); } });
+    g.userData.setState = function (st, instant) { dimTo = (st && (st.dim || st.parked || st.inactive)) ? 1 : 0; if (instant) dim = dimTo; };
+    K.anim.push(function () {
+      if (!g.visible) return;
+      dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
+      mat.emissiveIntensity = lerp(1.3, 0.02, dim);
+      const off = dimTo >= 0.9 ? '1' : '0';
+      const key = off + (off === '1' ? '' : lang() + ST.isOrg + ST.lev.map((l) => Math.round(l * 130)).join());
+      if (key !== last) { last = key; mat.userData.t.set(); }
+    });
     return g;
   };
 
-  // ---- behind the conductor (`manage`, `dry`, `build`): knowledge board, specification, plan ----
-  B.dgknow = function () {
-    const g = new THREE.Group(), W = 17, H = 9.6, y0 = 3; box(g, M.steelD, 0, y0 - 0.3, -0.3, W + 0.7, H + 0.6, 0.4); [-6, 6].forEach((x) => box(g, M.steelD, x, 0, -0.3, 0.6, y0 - 0.3, 0.6));
-    const N = [[150, 120], [470, 150], [820, 110], [240, 400], [600, 420], [880, 330]], E = [[0, 1], [1, 2], [3, 1], [4, 3], [4, 5], [5, 2], [0, 3]];
-    M.plane(g, M.screenMat(1024, 578, function (x, w, h) {
-      x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(207,214,230,.8)'; x.lineWidth = 5; E.forEach(function (e) { x.beginPath(); x.moveTo(N[e[0]][0], N[e[0]][1]); x.lineTo(N[e[1]][0], N[e[1]][1]); x.stroke(); });
-      N.forEach(function (n, i) { x.fillStyle = i === 4 ? '#e87432' : '#fff3e2'; x.beginPath(); x.roundRect(n[0] - 62, n[1] - 22, 124, 44, 22); x.fill(); });
-    }, 1.2), 0, y0 + H / 2, 0, W, H);
-    return g;
-  };
-  B.dgsheet = function (i) {
-    const g = new THREE.Group(), W = 5.4, H = 7.4, y0 = 2.6; M.sh(box(g, M.paintW, 0, y0, 0, W, H, 0.25)); [-1.9, 1.9].forEach((x) => box(g, M.steelD, x, 0, -0.1, 0.3, y0, 0.3));
-    box(g, M.steelD, -0.6, y0 + H - 1.2, 0.14, 2.8, 0.3, 0.04, { noShadow: true });
-    for (let n = 0; n < 5; n++) { const y = y0 + H - 2.3 - n * 0.9; if (i) box(g, n < 2 ? M.orangeGlow : M.steelD, -1.95, y - 0.16, 0.14, 0.5, 0.5, 0.04, { noShadow: true }); box(g, M.steelD, i ? 0.5 : 0, y, 0.14, i ? 3.2 : 4.2 - (n % 2) * 0.9, 0.16, 0.04, { noShadow: true }); }
-    box(g, M.orangeGlow, 1.6, y0 + 0.5, 0.16, 1.1, 1.1, 0.06, { noShadow: true });
-    return g;
-  };
+  // ---- persistent Spec (②) & Plan (③) boards on the S:dev rail with luminous flow arrows & orange validation stamps ----
+  function makeDocBoard(isPlan) {
+    return function () {
+      const g = new THREE.Group(), W = 8.4, H = 12.6, y0 = 1.2;
+      M.sh(box(g, M.steelD, 0, y0 - 0.3, -0.28, W + 0.6, H + 0.6, 0.42));
+      [-2.8, 2.8].forEach((x) => { M.sh(box(g, M.steelD, x, 0, -0.28, 0.45, y0, 0.5)); box(g, M.steelD, x, 0, -0.28, 1.8, 0.2, 1.1); });
+      const mat = M.screenMat(560, 840, function (x, w, h) {
+        x.fillStyle = '#0c1224'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = 'rgba(159,230,255,.35)'; x.lineWidth = 4; x.strokeRect(18, 18, w - 36, h - 36);
+        x.fillStyle = '#ff9d5c'; x.textAlign = 'left'; x.textBaseline = 'top';
+        FIT(x, dTerm(isPlan ? 'z.plan' : 'z.spec'), 48, 760, w - 76); x.fillText(dTerm(isPlan ? 'z.plan' : 'z.spec'), 40, 44);
+        x.fillStyle = 'rgba(159,230,255,.3)'; x.fillRect(40, 114, w - 80, 3);
+        if (!isPlan) {
+          for (let i = 0; i < 8; i++) {
+            const ly = 152 + i * 64, lw = (i % 3 === 0 ? 0.82 : i % 3 === 1 ? 0.64 : 0.74) * (w - 84);
+            x.fillStyle = i === 0 || i === 4 ? '#9fe6ff' : 'rgba(218,228,248,.68)';
+            x.beginPath(); x.roundRect(42, ly, lw, i === 0 || i === 4 ? 18 : 13, 6); x.fill();
+          }
+        } else {
+          for (let i = 0; i < 5; i++) {
+            const ly = 156 + i * 96, done = i < 2;
+            x.strokeStyle = done ? '#e87432' : '#9fe6ff'; x.lineWidth = 5; x.strokeRect(44, ly, 42, 42);
+            if (done) { x.strokeStyle = '#ff9d5c'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(52, ly + 21); x.lineTo(62, ly + 32); x.lineTo(79, ly + 10); x.stroke(); }
+            x.fillStyle = '#e8eefc'; x.beginPath(); x.roundRect(106, ly + 6, (w - 160) * (i % 2 ? 0.72 : 0.92), 14, 6); x.fill();
+            x.fillStyle = 'rgba(159,230,255,.5)'; x.beginPath(); x.roundRect(106, ly + 28, (w - 160) * 0.52, 10, 5); x.fill();
+          }
+        }
+        // Orange human-validation stamp bottom right
+        const sx = w - 108, sy = h - 108;
+        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 6;
+        x.beginPath(); x.arc(sx, sy, 52, 0, TAU); x.fill(); x.stroke();
+        x.strokeStyle = '#ff9d5c'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round';
+        x.beginPath(); x.moveTo(sx - 22, sy + 2); x.lineTo(sx - 6, sy + 20); x.lineTo(sx + 24, sy - 18); x.stroke();
+      }, 1.15);
+      mat.roughness = 0.85; mat.metalness = 0.0;
+      M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
+      // luminous flow arrow on the left edge (①->② or ②->③)
+      const arr = new THREE.Group(); arr.userData.dyn = true;
+      const am = new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.4, emissive: ACCENT, emissiveIntensity: 1.8 });
+      const ay = isPlan ? 7.5 : 10.2, ax = -W / 2 - 2.0;
+      const shaft = box(arr, am, ax, ay, 0, 3.0, 0.24, 0.24, { noShadow: true }); shaft.userData.dyn = true;
+      const h1 = strut(arr, am, [ax + 1.5, ay + 0.12, 0], [ax + 0.7, ay + 0.85, 0], 0.14); h1.userData.dyn = true;
+      const h2 = strut(arr, am, [ax + 1.5, ay + 0.12, 0], [ax + 0.7, ay - 0.62, 0], 0.14); h2.userData.dyn = true;
+      g.add(arr);
+      let dim = 1, dimTo = 1, arrOn = false, lastL = '';
+      g.userData.setState = function (st, instant) {
+        dimTo = (st && (st.dim || st.parked || st.inactive)) ? 1 : 0;
+        arrOn = !!(st && st.arrows && !dimTo);
+        if (instant) { dim = dimTo; arr.visible = arrOn; }
+      };
+      K.anim.push(function () {
+        if (!g.visible) return;
+        const L = lang(); if (L !== lastL) { lastL = L; mat.userData.t.set(); }
+        dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
+        mat.emissiveIntensity = lerp(1.15, 0.10, dim);
+        arr.visible = arrOn && dim < 0.7;
+      });
+      return g;
+    };
+  }
+  B.specBoard = makeDocBoard(false);
+  B.planBoard = makeDocBoard(true);
+  B.dgknow = B.specBoard; B.dgsheet = function (i) { return makeDocBoard(!!i)(); };
+
+  // ---- persistent human decision gate on the belt (lights orange ONLY for irreversible batch or end-of-chain confirm) ----
   B.dggate = function () {
-    const g = new THREE.Group(); [-3.7, 3.7].forEach((z) => M.sh(box(g, M.steelD, 0, 0, z, 0.6, 7.6, 0.6))); M.sh(box(g, M.steelD, 0, 7.6, 0, 0.8, 0.6, 8)); box(g, M.orangeGlow, 0, 7.42, 0, 0.3, 0.18, 6.8, { noShadow: true });
+    const g = new THREE.Group();
+    [-3.7, 3.7].forEach((z) => M.sh(box(g, M.steelD, 0, 0, z, 0.65, 8.2, 0.65)));
+    M.sh(box(g, M.steelD, 0, 8.2, 0, 0.85, 0.65, 8.1));
+    const barMat = new THREE.MeshStandardMaterial({ color: 0x2b2d34, roughness: 0.4, emissive: ACCENT, emissiveIntensity: 0.02 });
+    const lightBar = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 6.9), barMat);
+    lightBar.position.set(0, 7.98, 0); lightBar.userData.dyn = true; g.add(lightBar);
+    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.6, 0.16), barMat); sideL.position.set(0.32, 5.2, 3.35); sideL.userData.dyn = true; g.add(sideL);
+    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.6, 0.16), barMat); sideR.position.set(0.32, 5.2, -3.35); sideR.userData.dyn = true; g.add(sideR);
+    // Two-line header plaque facing the south camera (only illuminated during 45 build)
+    let showSign = false, lastKey = '';
+    const signBox = M.sh(box(g, M.steelD, 0, 8.95, 3.85, 11.4, 2.3, 0.28)); signBox.userData.dyn = true;
+    const signMat = M.screenMat(1024, 200, function (x, w, h) {
+      const lit = ST.gateLit > 0.25;
+      x.fillStyle = lit ? '#1d120c' : '#0c101d'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = lit ? '#e87432' : 'rgba(159,230,255,.35)'; x.lineWidth = lit ? 7 : 3;
+      x.strokeRect(8, 8, w - 16, h - 16);
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      const t1 = dTerm('l.gate'), t2 = (DC && DC.terms['l.gate.s']) ? dTerm('l.gate.s') : '';
+      x.fillStyle = lit ? '#ffb98a' : '#ffffff'; FIT(x, t1, 56, 750, w - 60); x.fillText(t1, w / 2, t2 ? 66 : h / 2);
+      if (t2) { x.fillStyle = lit ? '#ffd9c2' : '#9fe6ff'; FIT(x, t2, 32, 560, w - 56); x.fillText(t2, w / 2, 140); }
+    }, 1.15);
+    signMat.roughness = 0.85; signMat.metalness = 0.0;
+    const signFace = M.plane(g, signMat, 0, 10.1, 4.01, 11.1, 2.05); signFace.userData.dyn = true;
+    g.userData.setState = function (st) { showSign = !!(st && st.sign && !st.parked && !st.inactive); };
+    K.anim.push(function () {
+      if (!g.visible) return;
+      const k = ST.gateLit;
+      barMat.emissiveIntensity = lerp(0.02, 2.4, k);
+      barMat.color.setHex(k > 0.25 ? ACCENT : 0x2b2d34);
+      signBox.visible = signFace.visible = showSign;
+      if (showSign) {
+        signMat.emissiveIntensity = lerp(0.95, 1.35, k);
+        const key = lang() + (k > 0.25 ? '1' : '0');
+        if (key !== lastKey) { lastKey = key; signMat.userData.t.set(); }
+      }
+    });
     return g;
   };
-  B.dgship = function () { const g = new THREE.Group(); [[0, 0, 0, 5, 4, 5], [4.6, 0, 1.4, 3.4, 3, 3.4], [0.6, 4, 0, 3, 2.6, 3]].forEach((q) => M.sh(box(g, M.cardboard, q[0], q[1], q[2], q[3], q[4], q[5]))); return g; };
+  B.dgship = function () { const g = new THREE.Group(); g.userData.dyn = true; return g; }; // ship pile is part of persistent devBelt
 
   // ========================================================================================================
   // Persistent S:dev workshop objects (chapters 41-50): zero spawn, zero scale-to-0 on robots
@@ -885,15 +1059,17 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
 
   // where the avatar cannot walk while any of these shed scenes is active
   K.blocked = function (parts, x, z) {
-    if (parts.dgline && parts.dgline.o > 0.5) {
-      if (x > LINE.x0 - 2 && x < LINE.x1 + 14 && Math.abs(z - LINE.z) < LINE.off + 2.6) return true;
-      if (parts.dgdesk && parts.dgdesk.o > 0.5) { const d = DG.layout.parts.dgdesk, cs = Math.cos(d.r), sn = Math.sin(d.r), dx = x - d.p[0], dz = z - d.p[2]; if (Math.abs(dx * cs - dz * sn) < 7.2 && Math.abs(dx * sn + dz * cs) < 3.2) return true; }
+    if (parts.devBelt && parts.devBelt.o > 0.5) {
+      if (x > LINE.x0 - 2 && x < LINE.x1 + 14 && Math.abs(z - LINE.z) < LINE.off + 3.2) return true;
     }
-    if (parts.dgbuildline && parts.dgbuildline.o > 0.5) {
-      if (x > -24 && x < 29 && Math.abs(z - (-4)) < 7.2) return true;
+    if (parts.dgdesk && parts.dgdesk.o > 0.5) {
+      const dp = parts.dgdesk.obj.position, dr = parts.dgdesk.obj.rotation.y, cs = Math.cos(dr), sn = Math.sin(dr), dx = x - dp.x, dz = z - dp.z;
+      if (Math.abs(dx * cs - dz * sn) < 6.8 && Math.abs(dx * sn + dz * cs) < 2.8) return true;
     }
-    if (parts.dgcond && parts.dgcond.o > 0.5) { const cp = parts.dgcond.obj.position; if (Math.hypot(x - cp.x, z - cp.z) < 4.6) return true; }
+    if (parts.dgcond && parts.dgcond.o > 0.5) { const cp = parts.dgcond.obj.position; if (Math.hypot(x - cp.x, z - cp.z) < 4.4) return true; }
     if (parts.mainBoard && parts.mainBoard.o > 0.5) { const bp = parts.mainBoard.obj.position; if (Math.abs(x - bp.x) < 20.5 && Math.abs(z - bp.z) < 2.2) return true; }
+    if (parts.specBoard && parts.specBoard.o > 0.5) { const bp = parts.specBoard.obj.position; if (Math.abs(x - bp.x) < 4.8 && Math.abs(z - bp.z) < 2.2) return true; }
+    if (parts.planBoard && parts.planBoard.o > 0.5) { const bp = parts.planBoard.obj.position; if (Math.abs(x - bp.x) < 4.8 && Math.abs(z - bp.z) < 2.2) return true; }
     if (parts.cineScreen && parts.cineScreen.o > 0.5) { const cp = parts.cineScreen.obj.position; if (Math.abs(x - cp.x) < 13.5 && Math.abs(z - cp.z) < 2.2) return true; }
     if (parts.dcblind && parts.dcblind.o > 0.5) { const bp = parts.dcblind.obj.position; if (x > bp.x + 3 && x < bp.x + 26 && Math.abs(z - (bp.z + 2)) < 2.6) return true; }
     return false;

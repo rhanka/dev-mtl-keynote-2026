@@ -20,7 +20,7 @@ const DEC_TERMS = [
   'b.oa', 'b.oa.s', 'b.oa.tag', 'b.oa.rev', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt', 'b.sec',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
   'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
-  'z.decision', 'z.spec', 'z.plan', 'l.validated',
+  'z.decision', 'z.spec', 'z.plan', 'l.validated', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end',
   't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
   'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];
@@ -66,7 +66,7 @@ function extractDecisionData() {
 export function extractDelegation() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, '../data/delegation.json'), 'utf8')), data = JSON.parse(fs.readFileSync(path.join(src, 'data/terms.json'), 'utf8'));
   const arr = (file, re) => { const m = re.exec(fs.readFileSync(path.join(src, file), 'utf8')); if (!m) throw new Error('delegation: ' + re + ' not found in ' + file); return JSON.parse(m[1]); };
-  const counts = arr('src/factory.js', /var DRY = (\[[\d,\s]+\])/), levels = arr('src/main.js', /DRYL = (\[\[[\d.,\s]+\],\s*\[[\d.,\s]+\]\])/), count = counts[counts.length - 1];
+  const counts = arr('src/factory.js', /var DRY = (\[[\d,\s]+\])/), levels = arr('src/main.js', /DRYL = (\[\[[\d.,\s]+\],\s*\[[\d.,\s]+\]\])/), orgLevels = arr('src/main.js', /org:\s*(\[[\d.,\s]+\])/), orgCount = arr('src/factory.js', /org:\s*(\d+)/), count = counts[counts.length - 1];
   const sentences = (s) => s.split(/(?<=[.!?])\s+/);
   // one scene, with the texts of its own slide (data: its terms, and the "about" text of its views under `about` or `views`)
   function scene(c, data) {
@@ -87,10 +87,22 @@ export function extractDelegation() {
   }
   const main = scene(cfg, data), term = main.term, scenes = {};
   (cfg.scenes || []).forEach(function (c) { scenes[c.view] = scene(c, c.terms ? JSON.parse(fs.readFileSync(path.join(root, c.terms), 'utf8')) : data).layout; });
-  const board = { title: term(cfg.board.title), title0: term(cfg.board.title0), agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note) };
+  const board = {
+    title: term(cfg.board.title), title0: term(cfg.board.title0), titleOrg: term('o.title'),
+    agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note),
+    pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), chip: term('st.view')
+  };
+  const twoKeys = ['two.kicker', 'two.view', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
+  const two = {}; twoKeys.forEach((k) => { two[k] = term(k); });
+  const graph = {
+    classes: (data.classes || []).map((c) => ({ id: c.id, card: c.card, en: c.en, fr: c.fr, p: c.p, q: c.q })),
+    classRelations: (data.classRelations || []).map((r) => ({ a: r.a, b: r.b, en: r.en, fr: r.fr })),
+    nodes: (data.nodes || []).map((n) => ({ id: n.id, c: n.c, label: n.label })),
+    relations: (data.relations || []).map((r) => ({ a: r.a, b: r.b, t: r.t }))
+  };
   const decision = extractDecisionData();
   const out = { generatedFrom: 'slides/delegation/data/terms.json, slides/delegation/src/factory.js, slides/delegation/src/main.js, slides/decision/data/content.json, slides/decision/data/decisions-2026.json, cinematic/data/delegation.json', view: cfg.view,
-    layout: main.layout, scenes: scenes, board: board, counts: counts, levels: levels, manage: arr('src/factory.js', /manage: (\d+)/), decision: decision };
+    layout: main.layout, scenes: scenes, board: board, counts: counts, levels: levels, orgLevels: orgLevels, orgCount: orgCount, manage: arr('src/factory.js', /manage: (\d+)/), decision: decision, two: two, graph: graph };
   const json = JSON.stringify(out);
   const banned = new RegExp(['honn[eê]t', 'air' + 'bus', 'bomb' + 'ardier', 'boe' + 'ing', 'a2' + '20'].join('|'), 'i');
   const hit = banned.exec(json); if (hit) throw new Error('delegation layout: banned word "' + hit[0] + '"');
