@@ -78,7 +78,17 @@ if (process.env.PRESENTER === 'voice') {
   for (const f of ['narration-takes.json', 'audio', 'private']) fs.rmSync(path.join(pz, f), { recursive: true, force: true }); // recording-studio files and sound stay out of the site
 }
 const idx = path.join(out, 'index.html'), on = has();
-fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script src="cinematic/loader.js"', cineAvatar ? '<script src="cinematic/loader.js" data-avatar="cinematic/dist/avatar.js"' : '<script src="cinematic/loader.js"').replace('<!--presenter-css-->', on ? '<link rel="stylesheet" href="presenter/presenter.css">' : '').replace('<!--presenter-->', on ? '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script>' : ''));
+// Multi-screen local sync (presenter/src/sync.{js,css}): shipped alongside the presenter, loaded lazily ONLY if #role= is in the hash.
+let syncPre = '', syncLoad = '';
+if (on && fs.existsSync(path.join(root, 'presenter/src/sync.js')) && fs.existsSync(path.join(root, 'presenter/src/sync.css'))) {
+  fs.copyFileSync(path.join(root, 'presenter/src/sync.js'), path.join(pz, 'sync.js'));
+  fs.copyFileSync(path.join(root, 'presenter/src/sync.css'), path.join(pz, 'sync.css'));
+  const h10 = (f) => require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+  const vJs = h10(path.join(pz, 'sync.js')), vCss = h10(path.join(pz, 'sync.css'));
+  syncPre = '<script>(function(){var m=/[#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.hash);if(!m)return;if(m[1]!=="screen"||/[#&]sound=0(?:&|$)/.test(location.hash)){window.__KD_SYNC_MUTE=1;window.Audio=function(){return{play:function(){return Promise.resolve()},pause:function(){},load:function(){},addEventListener:function(){},removeEventListener:function(){},muted:true,defaultMuted:true,volume:0,paused:true,ended:false,currentTime:0,duration:0,readyState:0,playbackRate:1,preservesPitch:true}};}})();</script>';
+  syncLoad = '<script>(function(){if(!/[#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.hash))return;var d=document,l=d.createElement("link");l.rel="stylesheet";l.href="presenter/sync.css?v=' + vCss + '";d.head.appendChild(l);var s=d.createElement("script");s.src="presenter/sync.js?v=' + vJs + '";d.body.appendChild(s);})();</script>';
+}
+fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script src="cinematic/loader.js"', cineAvatar ? '<script src="cinematic/loader.js" data-avatar="cinematic/dist/avatar.js"' : '<script src="cinematic/loader.js"').replace('<!--presenter-css-->', on ? '<link rel="stylesheet" href="presenter/presenter.css">' : '').replace('<!--presenter-->', on ? syncPre + '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script>' + syncLoad : ''));
 console.log('presenter:', on ? 'hosted (' + fs.readdirSync(pz).join(', ') + ')' : 'not included');
 // Online comments (review/REMOTE.md), only with REVIEW_REMOTE=<https origin of the remote comments service>; without the
 // flag the site holds no byte of the review module. With it: site/review/review.js (the review UI, comment mode only)
