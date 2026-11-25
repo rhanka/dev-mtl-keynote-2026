@@ -537,24 +537,33 @@ export function analyseRows(formatId, rows) {
   return { id: f.id, funnel, stats, graph: { nodes, edges } };
 }
 
-// Helper de réinjection sécurisée des pourcentages depuis les agrégats courants (jamais un chiffre inventé)
+// Helper de réinjection sécurisée des pourcentages depuis les agrégats courants (jamais un chiffre inventé).
+// Compatible avec les agrégats simulés (nombres bruts) et live API (cellules { n, pct, masked } ou null).
 function pctOf(analysis, qid, optionIds, typeId = null) {
   const st = analysis.stats.find((s) => s.id === qid);
-  if (!st || st.n === 0) return null;
+  if (!st || !st.n) return null;
   const ids = Array.isArray(optionIds) ? optionIds : [optionIds];
   if (typeId) {
-    if (analysis.funnel.lowN || (st.nByType[typeId] || 0) < MIN_TYPE_SIZE) return null;
-    const sum = ids.reduce((acc, oid) => {
+    const denom = st.nByType ? st.nByType[typeId] : null;
+    if (analysis.funnel.lowN || typeof denom !== 'number' || denom < MIN_TYPE_SIZE) return null;
+    let sum = 0;
+    for (const oid of ids) {
       const o = st.options.find((x) => x.id === oid);
-      return acc + (o ? o.byType[typeId] || 0 : 0);
-    }, 0);
+      if (!o || !o.byType) return null;
+      const cell = o.byType[typeId];
+      const val = typeof cell === 'number' ? cell : cell && !cell.masked ? cell.n : null;
+      if (typeof val !== 'number') return null;
+      sum += val;
+    }
     if (sum < MIN_CELL) return null;
-    return Math.round((100 * sum) / st.nByType[typeId]);
+    return Math.round((100 * sum) / denom);
   }
-  const sum = ids.reduce((acc, oid) => {
+  let sum = 0;
+  for (const oid of ids) {
     const o = st.options.find((x) => x.id === oid);
-    return acc + (o ? o.n : 0);
-  }, 0);
+    if (!o || o.masked || typeof o.n !== 'number') return null;
+    sum += o.n;
+  }
   if (sum < MIN_CELL) return null;
   return Math.round((100 * sum) / st.n);
 }

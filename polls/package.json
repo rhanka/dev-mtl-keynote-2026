@@ -5,12 +5,16 @@
   "description": "Questionnaire de sondage /dev/mtl 2026 et simulation live, 100 % composants @sentropic/design-system-svelte.",
   "engines": { "node": ">=22" },
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "server:build": "node server/build.mjs",
+    "server:test": "node server/build.mjs --test"
   },
   "dependencies": {
     "@sentropic/design-system-svelte": "0.45.0",
     "esbuild": "0.25.12",
     "esbuild-svelte": "0.9.3",
+    "hono": "4.13.21",
+    "jose": "6.2.18",
     "svelte": "5.53.2"
   }
 }
