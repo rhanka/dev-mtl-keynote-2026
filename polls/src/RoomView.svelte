@@ -6,8 +6,10 @@
   import Card from 'ds/Card.svelte';
   import Collapsible from 'ds/Collapsible.svelte';
   import ContentSwitcher from 'ds/ContentSwitcher.svelte';
+  import DivergentBarChart from 'ds/DivergentBarChart.svelte';
   import Divider from 'ds/Divider.svelte';
   import DonutChart from 'ds/DonutChart.svelte';
+  import DumbbellChart from 'ds/DumbbellChart.svelte';
   import EmptyState from 'ds/EmptyState.svelte';
   import ForceGraph from 'ds/ForceGraph.svelte';
   import Grid from 'ds/Grid.svelte';
@@ -45,21 +47,23 @@
     analyseRows,
     buildAgentDossier,
     generateCohort,
-    getFormat,
+    getQuestionnaire,
+    getThemes,
   } from './sim-engine.js';
 
   let {
-    formatId = 'C',
     lang = 'fr',
     mode = 'simulation',
     apiBase = '',
     me = null,
     manualRows = [],
     onResetAll,
-    onLiveFormatChange,
   } = $props();
 
   const isLive = $derived(mode === 'live' && Boolean(apiBase));
+  const t = $derived(UI[lang] || UI.fr);
+  const questionnaire = $derived(getQuestionnaire());
+  const themes = $derived(getThemes());
 
   // État live (SSE + contrôles admin)
   let liveResults = $state(null);
@@ -89,7 +93,6 @@
         liveResults = r;
         liveGraph = g;
         liveAnalysis = a?.analysis || null;
-        if (r?.format?.id) onLiveFormatChange?.(r.format.id);
       } catch (e) {
         if (active) liveAdminError = e instanceof Error ? e.message : String(e);
       }
@@ -102,10 +105,7 @@
       onSnapshot: (snap) => {
         if (!active) return;
         liveStreamOk = true;
-        if (snap.results) {
-          liveResults = snap.results;
-          if (snap.results.format?.id) onLiveFormatChange?.(snap.results.format.id);
-        }
+        if (snap.results) liveResults = snap.results;
         if (snap.graph) liveGraph = snap.graph;
         if ('analysis' in snap) liveAnalysis = snap.analysis || null;
       },
@@ -131,12 +131,10 @@
     }
   }
 
-  const t = $derived(UI[lang] || UI.fr);
-  const fmt = $derived(getFormat(formatId));
-
-  // Paramètres de simulation
+  // Paramètres de simulation v2
   let participants = $state(ASSUMPTIONS.defaultOpeners);
   let noOpenPct = $state(ASSUMPTIONS.defaultNoOpenPct);
+  let deepPct = $state(ASSUMPTIONS.defaultDeepPct);
   let speed = $state('5');
 
   // État du flux : 'idle' | 'running' | 'paused' | 'closed'
@@ -146,8 +144,10 @@
   let graphProcessed = $state(0);
   let statsProcessed = $state(0);
   let selectedNodeId = $state(null);
-  let selectedQuestionId = $state('all');
+  let selectedScope = $state('all'); // 'all' (Comparé) | 'enterprise' | 'personal'
   let selectedSector = $state('all');
+  let selectedTheme = $state('core'); // 'core' | themeId | 'all'
+  let selectedQuestionId = $state('all');
   let statsMode = $state('sector');
   let statsTabsKey = $state(0);
   let graphView = $state('sankey');
@@ -158,7 +158,6 @@
   let lastStatsTs = 0;
   let lastGraphTs = 0;
   let floatProcessed = 0;
-  let prevFormat = $state('');
 
   const speedItems = [
     { value: '1', label: '×1' },
@@ -166,26 +165,6 @@
     { value: '20', label: '×20' },
   ];
 
-  // Si on change de série, remet le flux à zéro proprement
-  $effect(() => {
-    if (formatId !== prevFormat) {
-      prevFormat = formatId;
-      stopLoop();
-      feedStatus = 'idle';
-      cohort = [];
-      processed = 0;
-      statsProcessed = 0;
-      graphProcessed = 0;
-      floatProcessed = 0;
-      selectedNodeId = null;
-      selectedQuestionId = 'all';
-      selectedSector = 'all';
-      statsMode = 'sector';
-      statsTabsKey += 1;
-    }
-  });
-
-  // Nettoyage rAF au démontage
   $effect(() => {
     return () => stopLoop();
   });
@@ -203,7 +182,6 @@
     const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
     lastFrameTs = ts;
 
-    // 12 participants/s à ×1, 60/s à ×5, 240/s à ×20 (1 000 en ~4,2 s)
     const rate = 12 * Number(speed || 5);
     floatProcessed = Math.min(cohort.length, floatProcessed + dt * rate);
     const nextInt = Math.floor(floatProcessed);
@@ -228,21 +206,12 @@
   }
 
   function startFeed() {
-    if (feedStatus === 'closed') {
+    if (feedStatus === 'closed' || cohort.length === 0 || processed === 0 || processed >= cohort.length) {
       processed = 0;
       statsProcessed = 0;
       graphProcessed = 0;
       floatProcessed = 0;
-      cohort = generateCohort(formatId, participants, noOpenPct);
-    } else if (cohort.length === 0 || processed === 0) {
-      cohort = generateCohort(formatId, participants, noOpenPct);
-      floatProcessed = 0;
-    } else if (processed >= cohort.length) {
-      cohort = generateCohort(formatId, participants, noOpenPct);
-      processed = 0;
-      statsProcessed = 0;
-      graphProcessed = 0;
-      floatProcessed = 0;
+      cohort = generateCohort(participants, noOpenPct, deepPct);
     }
     feedStatus = 'running';
     lastFrameTs = 0;
@@ -264,7 +233,7 @@
   function closePoll() {
     stopLoop();
     if (processed === 0 && manualRows.length === 0) {
-      cohort = generateCohort(formatId, participants, noOpenPct);
+      cohort = generateCohort(participants, noOpenPct, deepPct);
       processed = cohort.length;
       floatProcessed = cohort.length;
     }
@@ -284,16 +253,17 @@
     floatProcessed = 0;
     simAnalysisAt = '';
     selectedNodeId = null;
+    selectedScope = 'all';
     selectedSector = 'all';
+    selectedTheme = 'core';
+    selectedQuestionId = 'all';
     statsMode = 'sector';
     statsTabsKey += 1;
     onResetAll?.();
   }
 
   function handleParamChange() {
-    if (feedStatus === 'idle') {
-      cohort = [];
-    }
+    if (feedStatus === 'idle') cohort = [];
   }
 
   const activeRowsForStats = $derived.by(() => {
@@ -306,24 +276,39 @@
     return manualRows.length > 0 ? [...simSlice, ...manualRows] : simSlice;
   });
 
-  const simAnalysis = $derived(analyseRows(formatId, activeRowsForStats));
+  const simAnalysis = $derived(analyseRows(activeRowsForStats));
   const simGraphAnalysis = $derived(
-    graphProcessed === statsProcessed ? simAnalysis : analyseRows(formatId, activeRowsForGraph)
+    graphProcessed === statsProcessed ? simAnalysis : analyseRows(activeRowsForGraph)
   );
 
-  const emptyLiveAnalysis = $derived({
-    id: formatId,
-    funnel: { enrolled: 0, returnedWithin30m: 0, submitted: 0, complete: 0, partial: 0, manualCount: 0, lowN: true },
+  const emptyLiveAnalysis = {
+    id: 'v2',
+    funnel: {
+      enrolled: 0,
+      returnedWithin30m: 0,
+      submitted: 0,
+      complete: 0,
+      partial: 0,
+      manualCount: 0,
+      lowN: true,
+      byScope: { enterprise: 0, personal: 0, both: 0 },
+      byDepth: { fast: 0, deep: 0 },
+      openFeedbackCount: null,
+    },
     stats: [],
     graph: { nodes: [], edges: [] },
-  });
+  };
 
   const analysis = $derived(
     isLive
       ? liveResults
         ? {
-            id: liveResults.format?.id || formatId,
-            funnel: { ...liveResults.funnel, manualCount: 0 },
+            id: liveResults.format?.id || 'v2',
+            funnel: {
+              ...emptyLiveAnalysis.funnel,
+              ...liveResults.funnel,
+              manualCount: 0,
+            },
             stats: liveResults.stats || [],
             graph: liveGraph || { nodes: [], edges: [] },
           }
@@ -335,33 +320,23 @@
     isLive ? (liveResults?.status === 'closed' ? 'closed' : 'running') : feedStatus
   );
 
-  // Effectifs par secteur (compatibles simulation et API live)
+  // Effectifs entreprise par secteur (strictement couche entreprise, jamais perso seul)
   const sectorCounts = $derived.by(() => {
-    const st0 = analysis.stats.find((s) => s.theme === 'company_type') || analysis.stats[0];
+    const stRef = analysis.stats.find((s) => s.contextual) || analysis.stats[0];
     const counts = {};
     for (const tp of TYPES) {
-      const fromDenom = st0?.nByType?.[tp];
-      if (typeof fromDenom === 'number') {
-        counts[tp] = fromDenom;
-        continue;
-      }
-      const opt = st0?.options?.find((o) => o.id === tp);
-      if (opt && !opt.masked && typeof opt.n === 'number') {
-        counts[tp] = opt.n;
-      } else {
-        counts[tp] = null;
-      }
+      const fromDenom = stRef?.nByType?.[tp];
+      counts[tp] = typeof fromDenom === 'number' ? fromDenom : null;
     }
     return counts;
   });
 
   function isSectorDisabled(tp) {
-    if (analysis.funnel.lowN) return true;
+    if (analysis.funnel.lowN || selectedScope === 'personal') return true;
     const cnt = sectorCounts[tp];
     return typeof cnt !== 'number' || cnt < MIN_TYPE_SIZE;
   }
 
-  // Repli automatique vers « Salle entière » si le secteur choisi devient indisponible ou sous 120 réponses
   $effect(() => {
     if (selectedSector !== 'all' && isSectorDisabled(selectedSector)) {
       selectedSector = 'all';
@@ -372,35 +347,85 @@
     }
   });
 
+  const scopeSwitcherItems = $derived([
+    { value: 'all', label: t.room.scopeAll },
+    { value: 'enterprise', label: t.room.scopeEnterprise },
+    { value: 'personal', label: t.room.scopePersonal },
+  ]);
+
   const sectorSwitcherItems = $derived([
     { value: 'all', label: t.typeLabels.room, disabled: false },
     ...TYPES.map((tp) => {
       const cnt = sectorCounts[tp];
       const disabled = isSectorDisabled(tp);
       let label = t.typeLabels[tp];
-      if (!analysis.funnel.lowN && disabled) {
-        label = cnt === null || cnt < MIN_CELL ? `${label} (n<5)` : `${label} (<${MIN_TYPE_SIZE})`;
+      if (!analysis.funnel.lowN && selectedScope !== 'personal' && disabled) {
+        label = cnt === null || cnt < MIN_CELL ? `${label} (<5)` : `${label} (<${MIN_TYPE_SIZE})`;
       }
       return { value: tp, label, disabled };
     }),
   ]);
 
+  // Thèmes disponibles (affichés si au moins une question du thème atteint n >= 5)
+  const themeCounts = $derived.by(() => {
+    const counts = {};
+    for (const th of themes) {
+      const qs = analysis.stats.filter((s) => s.deepTheme === th.id);
+      counts[th.id] = qs.reduce((mx, s) => Math.max(mx, s.n || 0), 0);
+    }
+    return counts;
+  });
+
+  const themeSwitcherItems = $derived([
+    { value: 'core', label: t.room.themeCore, disabled: false },
+    ...themes.map((th) => ({
+      value: th.id,
+      label: th.shortLabel?.[lang] || th.shortLabel?.fr || th.id,
+      disabled: (themeCounts[th.id] || 0) < MIN_CELL,
+    })),
+  ]);
+
+  $effect(() => {
+    if (selectedTheme !== 'core' && (themeCounts[selectedTheme] || 0) < MIN_CELL) {
+      selectedTheme = 'core';
+      selectedQuestionId = 'all';
+    }
+  });
+
   const activeSectorCount = $derived(
-    selectedSector === 'all' ? analysis.funnel.submitted : (sectorCounts[selectedSector] ?? 0)
+    selectedScope === 'personal'
+      ? (analysis.funnel.byScope?.personal || 0) + (analysis.funnel.byScope?.both || 0)
+      : selectedSector === 'all'
+        ? analysis.funnel.submitted
+        : (sectorCounts[selectedSector] ?? 0)
   );
+
   const activeSectorLabel = $derived(
-    selectedSector === 'all' ? t.typeLabels.room : t.typeLabels[selectedSector]
+    selectedScope === 'personal'
+      ? t.typeLabels.personal
+      : selectedSector === 'all'
+        ? selectedScope === 'enterprise'
+          ? t.room.scopeEnterprise
+          : t.typeLabels.room
+        : t.typeLabels[selectedSector]
   );
+
   const activeSectorShare = $derived(
-    selectedSector !== 'all' && analysis.funnel.submitted > 0
+    selectedSector !== 'all' && selectedScope !== 'personal' && analysis.funnel.submitted > 0
       ? Math.round((100 * activeSectorCount) / analysis.funnel.submitted)
       : null
   );
 
-  // Données brutes du graphe (live ou simulation)
+  // ---------- Graphe deux couches (Entreprise + Perso) ----------
   const rawGraphNodes = $derived(
     (isLive ? liveGraph?.nodes || [] : simGraphAnalysis.graph.nodes).map((n) =>
-      n.id === 'room:all' ? { ...n, label: t.typeLabels.room } : n
+      n.id === 'room:all'
+        ? { ...n, label: t.typeLabels.room }
+        : n.id === 'scope:personal'
+          ? { ...n, label: t.typeLabels.personal }
+          : n.id === 'scope:enterprise'
+            ? { ...n, label: t.room.scopeEnterprise }
+            : n
     )
   );
   const rawGraphEdges = $derived(isLive ? liveGraph?.edges || [] : simGraphAnalysis.graph.edges);
@@ -413,100 +438,41 @@
     autre: 'category5',
   };
 
-  const FAMILY_ORDER = { tools: 0, levels: 1, practices: 2 };
+  const FAMILY_ORDER = { tools: 0, levels: 1, practices: 2, career: 3 };
   const FAMILY_TONE = {
     company_type: 'category1',
+    personal_root: 'category8',
     tools: 'category2',
     levels: 'category3',
     practices: 'category5',
+    career: 'category6',
   };
 
-  function themeFamily(theme) {
-    if (theme === 'code_tools' || theme === 'general_ai') return 'tools';
-    if (
-      theme === 'maturity_sdlc' ||
-      theme === 'maturity_governance' ||
-      theme === 'maturity_business' ||
-      theme === 'autonomy'
-    ) {
-      return 'levels';
-    }
-    return 'practices';
-  }
-
-  function typeCellCount(st, o, tp) {
-    if (analysis.funnel.lowN || !o.byType) return null;
-    const cell = o.byType[tp];
-    if (cell && typeof cell === 'object') {
-      return cell.masked || typeof cell.n !== 'number' || cell.n < MIN_CELL ? null : cell.n;
-    }
-    const denom = st.nByType ? st.nByType[tp] : null;
-    if (typeof cell !== 'number' || typeof denom !== 'number' || cell < MIN_CELL || denom < MIN_TYPE_SIZE) {
-      return null;
-    }
-    return cell;
-  }
-
-  // Extrait les liens bipartites propres (secteurs -> réponses, >= 5 réponses communes)
   const bipartiteModel = $derived.by(() => {
     const nodeById = new Map(rawGraphNodes.map((n) => [n.id, n]));
-    const answerEdges = rawGraphEdges.filter(
-      (e) => e.kind === 'answers' && typeof e.weight === 'number' && e.weight >= MIN_CELL
-    );
+    let links = rawGraphEdges.filter((e) => e.kind === 'answers' && typeof e.weight === 'number' && e.weight >= MIN_CELL);
 
-    const sectorNodeId = selectedSector !== 'all' ? `type:${selectedSector}` : null;
-    let links = sectorNodeId
-      ? answerEdges.filter((e) => e.source === sectorNodeId)
-      : answerEdges.slice();
-
-    // Si un secteur précis a peu de liens à fort lift (< 4), complète avec ses réponses principales >= 5
-    const extraNodes = new Map();
-    if (sectorNodeId && links.length < 4 && !analysis.funnel.lowN) {
-      const existingTargets = new Set(links.map((e) => e.target));
-      const candidates = [];
-      for (const st of analysis.stats) {
-        if (st.theme === 'company_type') continue;
-        const denom = st.nByType?.[selectedSector];
-        if (typeof denom !== 'number' || denom < MIN_TYPE_SIZE) continue;
-        const family = themeFamily(st.theme);
-        for (const o of st.options) {
-          const cnt = typeCellCount(st, o, selectedSector);
-          if (cnt === null) continue;
-          const targetId = `${st.id}:${o.id}`;
-          if (existingTargets.has(targetId)) continue;
-          const pct = Math.round((100 * cnt) / denom);
-          candidates.push({
-            targetId,
-            label: o.short,
-            family,
-            tone: FAMILY_TONE[family],
-            count: cnt,
-            pct,
-          });
-        }
-      }
-      candidates.sort((a, b) => b.count - a.count);
-      for (const c of candidates.slice(0, 10 - links.length)) {
-        if (!nodeById.has(c.targetId)) {
-          extraNodes.set(c.targetId, {
-            id: c.targetId,
-            label: c.label,
-            group: c.family,
-            tone: c.tone,
-            rawCount: c.count,
-          });
-        }
-        links.push({
-          source: sectorNodeId,
-          target: c.targetId,
-          weight: c.count,
-          relation: `${c.pct} % (${c.count})`,
-          kind: 'answers',
-        });
-      }
+    // Filtrer par couche (Comparé / Entreprise / Perso)
+    if (selectedScope === 'enterprise') {
+      links = links.filter((e) => e.scope !== 'personal' && e.source !== 'scope:personal');
+    } else if (selectedScope === 'personal') {
+      links = links.filter((e) => e.scope === 'personal' || e.source === 'scope:personal');
     }
 
-    // Trie les réponses cibles par poids agrégé et garde les 12 plus parlantes pour éviter toute surcharge
+    // Filtrer par secteur (couche entreprise uniquement)
+    if (selectedSector !== 'all' && selectedScope !== 'personal') {
+      const sectorNodeId = `type:${selectedSector}`;
+      links = links.filter((e) => e.source === sectorNodeId || (selectedScope === 'all' && e.source === 'scope:personal'));
+    }
+
+    // Filtrer par thème affiché
+    links = links.filter((e) => {
+      const tgt = nodeById.get(e.target);
+      if (!tgt) return false;
+      if (selectedTheme === 'core') return tgt.tier === 'core' || !tgt.deepTheme;
+      return tgt.deepTheme === selectedTheme;
+    });
+
     const targetWeight = new Map();
     for (const e of links) {
       targetWeight.set(e.target, (targetWeight.get(e.target) || 0) + e.weight);
@@ -516,70 +482,33 @@
       .map(([id]) => id);
     const keptTargetSet = new Set(sortedTargetIds.slice(0, 12));
 
-    const keptLinks = [];
-    const residualBySource = new Map();
-    for (const e of links) {
-      if (keptTargetSet.has(e.target)) {
-        keptLinks.push(e);
-      } else {
-        residualBySource.set(e.source, (residualBySource.get(e.source) || 0) + e.weight);
-      }
-    }
-
-    // Regroupe les liens secondaires résiduels dans « Autres (n<5) » seulement si le cumul >= 5
-    const otherId = 'answer:other';
-    let hasOther = false;
-    for (const [src, sum] of residualBySource) {
-      if (sum >= MIN_CELL) {
-        hasOther = true;
-        keptLinks.push({
-          source: src,
-          target: otherId,
-          weight: sum,
-          relation: `${sum}`,
-          kind: 'answers',
-        });
-      }
-    }
-
+    const keptLinks = links.filter((e) => keptTargetSet.has(e.target));
     const activeSources = new Set(keptLinks.map((e) => e.source));
+
     const leftNodes = [];
-    if (analysis.funnel.lowN) {
-      const rn = nodeById.get('room:all');
-      if (rn && activeSources.has('room:all')) {
+    for (const n of rawGraphNodes) {
+      if ((n.kind === 'company_type' || n.kind === 'personal_root') && activeSources.has(n.id)) {
+        const tp = n.id.startsWith('type:') ? n.id.slice(5) : null;
         leftNodes.push({
-          id: 'room:all',
-          label: t.typeLabels.room,
-          group: 'company_type',
-          tone: 'category1',
-          rawCount: rn.rawCount || analysis.funnel.submitted,
-        });
-      }
-    } else {
-      for (const tp of TYPES) {
-        const id = `type:${tp}`;
-        if (!activeSources.has(id)) continue;
-        const existing = nodeById.get(id);
-        leftNodes.push({
-          id,
-          label: t.typeLabels[tp],
-          group: 'company_type',
-          tone: TYPE_TONES[tp] || 'category1',
-          rawCount: existing?.rawCount || sectorCounts[tp] || 0,
+          id: n.id,
+          label: tp ? t.typeLabels[tp] : n.label,
+          group: n.kind,
+          tone: n.kind === 'personal_root' ? 'category8' : (tp ? TYPE_TONES[tp] : 'category1'),
+          rawCount: n.rawCount || 0,
         });
       }
     }
 
     const rightNodes = [...keptTargetSet]
       .map((id) => {
-        const n = nodeById.get(id) || extraNodes.get(id);
+        const n = nodeById.get(id);
         if (!n) return null;
         const family = n.group && FAMILY_ORDER[n.group] !== undefined ? n.group : 'practices';
         return {
           id,
           label: n.label,
           group: family,
-          tone: FAMILY_TONE[family] || 'category7',
+          tone: FAMILY_TONE[family] || 'category5',
           rawCount: n.rawCount || targetWeight.get(id) || 0,
         };
       })
@@ -591,20 +520,9 @@
         return b.rawCount - a.rawCount;
       });
 
-    if (hasOther) {
-      rightNodes.push({
-        id: otherId,
-        label: t.room.graphOtherBucket,
-        group: 'practices',
-        tone: 'category7',
-        rawCount: [...residualBySource.values()].reduce((s, v) => s + v, 0),
-      });
-    }
-
     return { leftNodes, rightNodes, links: keptLinks };
   });
 
-  // 1. Données SankeyChart (disposition bipartite recommandée par le DS)
   const sankeyData = $derived.by(() => {
     const nodes = [
       ...bipartiteModel.leftNodes.map((n) => ({ id: n.id, label: n.label, tone: n.tone })),
@@ -619,11 +537,10 @@
         tone: src?.tone || 'category1',
       };
     });
-    const height = Math.max(360, bipartiteModel.rightNodes.length * 38 + 44);
+    const height = Math.max(340, bipartiteModel.rightNodes.length * 38 + 44);
     return { nodes, links, height };
   });
 
-  // 2. Données ForceGraph structuré en 2 colonnes (fx/fy épinglés, cercles >= 14 px, arêtes pondérées 1,5..8 px)
   const structuredForceData = $derived.by(() => {
     const left = bipartiteModel.leftNodes;
     const right = bipartiteModel.rightNodes;
@@ -641,7 +558,7 @@
       return { ...n, fx: 700, fy: y };
     });
 
-    const totalH = Math.max(360, cursorY + 20);
+    const totalH = Math.max(340, cursorY + 20);
     const maxCount = Math.max(1, ...left.map((n) => n.rawCount), ...right.map((n) => n.rawCount));
     const maxEdgeW = Math.max(1, ...links.map((e) => e.weight));
 
@@ -663,18 +580,14 @@
       rawCount: n.rawCount,
     }));
 
-    const top5Cutoff =
-      links
-        .map((e) => e.weight)
-        .sort((a, b) => b - a)[Math.min(4, Math.max(0, links.length - 1))] || 0;
-
     const edges = links.map((e) => ({
       source: e.source,
       target: e.target,
       relation: e.relation || `${e.weight}`,
       weight: e.weight,
-      width: Number((1.6 + (e.weight / maxEdgeW) * 6.4).toFixed(1)),
-      emphasis: e.weight >= top5Cutoff && links.length > 3,
+      width: Number((1.6 + (e.weight / maxEdgeW) * 6.0).toFixed(1)),
+      dash: e.scope === 'personal' ? 'dashed' : undefined,
+      emphasis: e.emphasis,
     }));
 
     return { nodes, edges, height: totalH };
@@ -687,13 +600,19 @@
 
   const legendEntries = $derived([
     { label: t.room.graphLegendTypes, shape: 'circle', tone: 'category1' },
+    { label: t.room.graphLegendPersonal, shape: 'circle', tone: 'category8' },
     { label: t.room.graphLegendTools, shape: 'circle', tone: 'category2' },
     { label: t.room.graphLegendLevels, shape: 'circle', tone: 'category3' },
     { label: t.room.graphLegendPractices, shape: 'circle', tone: 'category5' },
+    { label: t.room.graphLegendCareer, shape: 'circle', tone: 'category6' },
   ]);
 
   const forceFocusId = $derived(
-    selectedSector !== 'all' && !analysis.funnel.lowN ? `type:${selectedSector}` : null
+    selectedScope === 'personal'
+      ? 'scope:personal'
+      : selectedSector !== 'all' && !analysis.funnel.lowN
+        ? `type:${selectedSector}`
+        : null
   );
   const forceSelectedIds = $derived(
     selectedNodeId ? [selectedNodeId] : forceFocusId ? [forceFocusId] : []
@@ -729,10 +648,16 @@
           : 'neutral'
   );
 
+  const themedStats = $derived(
+    analysis.stats.filter((st) =>
+      selectedTheme === 'core' ? st.tier === 'core' : st.deepTheme === selectedTheme
+    )
+  );
+
   const visibleStats = $derived(
     selectedQuestionId === 'all'
-      ? analysis.stats
-      : analysis.stats.filter((st) => st.id === selectedQuestionId)
+      ? themedStats
+      : themedStats.filter((st) => st.id === selectedQuestionId)
   );
 
   function formatAnalysisTime(iso) {
@@ -769,7 +694,7 @@
         }
       }
       if (effectiveStatus === 'closed' && analysis.funnel.submitted > 0) {
-        const sim = buildAgentDossier(analysis.id || formatId, analysis, lang);
+        const sim = buildAgentDossier(analysis, lang);
         return {
           source: 'rules-fallback',
           model: 'rules-v1',
@@ -789,12 +714,7 @@
     }
 
     if (effectiveStatus === 'closed' && analysis.funnel.submitted > 0) {
-      const sim = buildAgentDossier(
-        analysis.id || formatId,
-        analysis,
-        lang,
-        simAnalysisAt || new Date().toISOString()
-      );
+      const sim = buildAgentDossier(analysis, lang, simAnalysisAt || new Date().toISOString());
       return {
         source: 'simulation',
         model: sim.model,
@@ -810,35 +730,10 @@
     return null;
   });
 
-  const TONES = [
-    'category1',
-    'category2',
-    'category3',
-    'category4',
-    'category5',
-    'category6',
-    'category7',
-    'category8',
-  ];
+  const TONES = ['category1', 'category2', 'category3', 'category4', 'category5', 'category6', 'category7', 'category8'];
+  const LOLLIPOP_TONES = ['category2', 'category3', 'category4', 'category5', 'category6', 'category7', 'category8'];
 
-  // Évite category1 sur LollipopChart afin que l'étiquette de valeur reste foncée sur fond clair.
-  const LOLLIPOP_TONES = [
-    'category2',
-    'category3',
-    'category4',
-    'category5',
-    'category6',
-    'category7',
-    'category8',
-  ];
-
-  // Libellés courts (<= 9 car.) pour les axes afin d'éviter toute troncature dans les SVG.
   const AXIS_SHORT = {
-    manuf: { fr: 'Manuf.', en: 'Manuf.' },
-    services: { fr: 'Services', en: 'Services' },
-    pme: { fr: 'PME', en: 'SME' },
-    startup: { fr: 'Startup', en: 'Startup' },
-    autre: { fr: 'Autre', en: 'Other' },
     claude: { fr: 'Claude', en: 'Claude' },
     codex: { fr: 'Codex', en: 'Codex' },
     muse: { fr: 'Muse', en: 'Muse' },
@@ -853,100 +748,63 @@
     copilot: { fr: 'Copilot', en: 'Copilot' },
     gemini: { fr: 'Gemini', en: 'Gemini' },
     lechat: { fr: 'Le Chat', en: 'Le Chat' },
+    open_local: { fr: 'Local', en: 'Local' },
     aucune: { fr: 'Aucune', en: 'None' },
-    r_manual: { fr: 'Manuel', en: 'Manual' },
-    r_queue: { fr: 'File +', en: 'Queue +' },
-    r_tests: { fr: 'Tests +', en: 'Tests +' },
-    r_ai: { fr: 'Agent', en: 'Agent' },
-    r_na: { fr: 'Peu IA', en: 'Low AI' },
-    fourni: { fr: 'Fourni', en: 'Provided' },
-    tolere: { fr: 'Toléré', en: 'Tolerated' },
-    nondecl: { fr: 'Non décl.', en: 'Undecl.' },
-    interdit: { fr: 'Interdit', en: 'Banned' },
-    ctx_prompt: { fr: 'Chat', en: 'Chat' },
-    ctx_rules: { fr: 'Règles', en: 'Rules' },
-    ctx_docs: { fr: 'RAG', en: 'RAG' },
-    ctx_graph: { fr: 'Graphe', en: 'Graph' },
-    ctx_none: { fr: 'Aucun', en: 'None' },
-    sp_chat: { fr: 'Chat', en: 'Chat' },
-    sp_plan: { fr: 'Plan', en: 'Plan' },
-    sp_spec: { fr: 'Spec', en: 'Spec' },
-    sp_none: { fr: 'Aucun', en: 'None' },
-    q_week: { fr: 'Semaine', en: 'Week' },
-    q_month: { fr: 'Mois', en: 'Month' },
-    q_never: { fr: 'Jamais', en: 'Never' },
-    q_nsp: { fr: 'N/A', en: 'N/A' },
-    none: { fr: 'Aucune', en: 'None' },
-    files: { fr: 'Fichiers', en: 'Files' },
-    vector: { fr: 'RAG', en: 'RAG' },
-    graph: { fr: 'Graphe', en: 'Graph' },
-    nsp: { fr: 'NSP', en: 'N/A' },
-    securite: { fr: 'Sécurité', en: 'Security' },
-    qualite: { fr: 'Qualité', en: 'Quality' },
-    connaissance: { fr: 'Savoir', en: 'Domain' },
-    gouvernance: { fr: 'Gouv.', en: 'Gov.' },
-    cout: { fr: 'Coût', en: 'Cost' },
-    competences: { fr: 'Méthode', en: 'Skills' },
-    hd_often: { fr: 'Souvent', en: 'Often' },
-    hd_sometimes: { fr: 'Parfois', en: 'Sometimes' },
-    hd_rarely: { fr: 'Rarement', en: 'Rarely' },
-    hd_na: { fr: 'N/A', en: 'N/A' },
-    rs_code: { fr: 'Code', en: 'Code' },
-    rs_review: { fr: 'Revue', en: 'Review' },
-    rs_spec: { fr: 'Specs', en: 'Specs' },
-    rs_decide: { fr: 'Décider', en: 'Decide' },
-    rs_same: { fr: 'Stable', en: 'Same' },
+    sk_arch: { fr: 'Archi', en: 'Arch.' },
+    sk_context: { fr: 'Specs', en: 'Specs' },
+    sk_review: { fr: 'Revue', en: 'Review' },
+    sk_product: { fr: 'Produit', en: 'Product' },
+    sk_orchestrate: { fr: 'Agents', en: 'Agents' },
+    sk_core: { fr: 'Fondam.', en: 'Core' },
   };
 
-  function axisShortLabel(o) {
+  function axisShortLabel(o, maxLen = 10) {
     const mapped = AXIS_SHORT[o.id];
     if (mapped) return mapped[lang] || mapped.fr;
     const raw = o.short || o.id;
-    return raw.length <= 9 ? raw : `${raw.slice(0, 8)}…`;
+    return raw.length <= maxLen ? raw : `${raw.slice(0, maxLen - 1)}…`;
   }
 
-  function optionPct(st, o) {
-    if (o.masked === true || typeof o.n !== 'number' || o.n < MIN_CELL || st.n < MIN_CELL) return null;
-    return typeof o.pct === 'number' ? o.pct : Math.round((100 * o.n) / st.n);
-  }
-
-  function typeCellPct(st, o, tp) {
-    if (analysis.funnel.lowN || !o.byType) return null;
-    const cell = o.byType[tp];
-    if (cell && typeof cell === 'object') {
-      return cell.masked || typeof cell.pct !== 'number' ? null : cell.pct;
+  function optionPctForContext(st, o, scope, sector) {
+    if (st.theme === 'company_type') {
+      return o.masked || typeof o.pct !== 'number' ? null : o.pct;
     }
-    const denom = st.nByType ? st.nByType[tp] : null;
-    if (typeof cell !== 'number' || typeof denom !== 'number' || cell < MIN_CELL || denom < MIN_TYPE_SIZE) {
-      return null;
+    if (scope === 'personal') {
+      const cell = o.byScope?.personal;
+      return !cell || cell.masked || typeof cell.pct !== 'number' ? null : cell.pct;
     }
-    return Math.round((100 * cell) / denom);
-  }
-
-  function questionSectorDenom(st, sector) {
-    if (sector === 'all' || st.theme === 'company_type' || analysis.funnel.lowN) return st.n;
-    const denom = st.nByType?.[sector];
-    return typeof denom === 'number' && denom >= MIN_TYPE_SIZE ? denom : 0;
-  }
-
-  function optionPctForSector(st, o, sector) {
-    if (sector === 'all' || st.theme === 'company_type' || analysis.funnel.lowN) {
-      return optionPct(st, o);
+    if (sector !== 'all' && !analysis.funnel.lowN) {
+      const cell = o.byType?.[sector];
+      return !cell || cell.masked || typeof cell.pct !== 'number' ? null : cell.pct;
     }
-    return typeCellPct(st, o, sector);
+    if (scope === 'enterprise') {
+      const cell = o.byScope?.enterprise;
+      return !cell || cell.masked || typeof cell.pct !== 'number' ? null : cell.pct;
+    }
+    return o.masked || typeof o.pct !== 'number' ? null : o.pct;
   }
 
-  function hasUnmaskedData(st, sector = 'all') {
-    return st.options.some((o) => optionPctForSector(st, o, sector) !== null);
+  function questionDenomForContext(st, scope, sector) {
+    if (st.theme === 'company_type') return st.n;
+    if (scope === 'personal') return st.nByScope?.personal ?? 0;
+    if (sector !== 'all' && !analysis.funnel.lowN) {
+      const d = st.nByType?.[sector];
+      return typeof d === 'number' && d >= MIN_TYPE_SIZE ? d : 0;
+    }
+    if (scope === 'enterprise') return st.nByScope?.enterprise ?? 0;
+    return st.n;
   }
 
-  function maskedLabelsForSector(st, sector) {
+  function hasUnmaskedData(st, scope, sector) {
+    return st.options.some((o) => optionPctForContext(st, o, scope, sector) !== null);
+  }
+
+  function maskedLabels(st, scope, sector) {
     return st.options
-      .filter((o) => optionPctForSector(st, o, sector) === null)
+      .filter((o) => optionPctForContext(st, o, scope, sector) === null)
       .map((o) => o.short);
   }
 
-  // Recalcule les parts sur les seules options affichées (somme = 100 %) pour les échelles / parts
   function normalizeTo100(items) {
     const sum = items.reduce((s, it) => s + it.value, 0);
     if (sum <= 0 || sum === 100) return items;
@@ -962,65 +820,97 @@
     return scaled;
   }
 
-  // Choix du graphique DS selon la nature de la question (vue par secteur)
-  function chartKindForSector(st) {
-    if (st.theme === 'company_type' || st.theme === 'role_shift' || st.theme === 'org_intent') return 'donut';
+  function chartKindForDetail(st) {
+    if (st.scaleKind === 'bipolar') return 'divergent';
+    if (st.theme === 'company_type' || st.theme === 'role_shift' || st.theme === 'career_role_change' || st.theme === 'career_time_split') return 'donut';
     if (st.type === 'multi') return 'lollipop';
-    if (st.type === 'scale' || st.theme === 'autonomy') return 'stacked';
-    if (
-      st.theme === 'hidden_decision' ||
-      st.theme === 'governance' ||
-      st.theme === 'dormant_agents' ||
-      st.theme === 'decision_trace'
-    ) {
-      return 'waffle';
-    }
+    if (st.type === 'scale' || st.theme === 'autonomy' || st.theme === 'career_junior_hiring') return 'stacked';
+    if (st.theme === 'hidden_decision' || st.theme === 'dormant_agents' || st.theme === 'decision_trace' || st.theme === 'career_title_evolution') return 'waffle';
     return 'bar';
   }
 
-  function buildDonutData(st, sector) {
+  // DivergentBarChart pour échelles bipolaires : négatifs à gauche (< 0), positifs à droite (> 0)
+  function buildDivergentData(st, scope, sector) {
+    const ns = new Set(st.nonSubstantive || []);
+    const mainOpts = st.options.filter((o) => !ns.has(o.id));
+    const neutralIdx = mainOpts.findIndex((o) => o.id === st.neutralOptionId);
+    const bars = [];
+    let neutralPct = null;
+    let nspPct = null;
+
+    mainOpts.forEach((o, idx) => {
+      const pct = optionPctForContext(st, o, scope, sector);
+      if (idx === neutralIdx) {
+        neutralPct = pct;
+        return;
+      }
+      if (pct === null) return;
+      if (idx < neutralIdx) {
+        bars.push({ label: o.short, value: -pct, tone: 'negative' });
+      } else {
+        bars.push({ label: o.short, value: pct, tone: 'positive' });
+      }
+    });
+
+    for (const o of st.options) {
+      if (ns.has(o.id)) {
+        const p = optionPctForContext(st, o, scope, sector);
+        if (p !== null) nspPct = p;
+      }
+    }
+    return { bars, neutralPct, nspPct };
+  }
+
+  // DumbbellChart Entreprise ↔ Pratique perso (pour les questions contextuelles)
+  function buildDumbbellData(st) {
+    if (!st.contextual) return [];
+    const rows = [];
+    for (const o of st.options) {
+      const ent = o.byScope?.enterprise;
+      const per = o.byScope?.personal;
+      if (!ent || ent.masked || typeof ent.pct !== 'number') continue;
+      if (!per || per.masked || typeof per.pct !== 'number') continue;
+      rows.push({
+        category: axisShortLabel(o, 15),
+        low: ent.pct,
+        high: per.pct,
+        entPct: ent.pct,
+        perPct: per.pct,
+        delta: per.pct - ent.pct,
+      });
+    }
+    return rows.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 8);
+  }
+
+  function buildDonutData(st, scope, sector) {
     const raw = st.options
       .map((o, idx) => {
-        const pct = optionPctForSector(st, o, sector);
+        const pct = optionPctForContext(st, o, scope, sector);
         if (pct === null) return null;
-        return {
-          id: o.id,
-          label: o.short,
-          value: pct,
-          tone: TONES[idx % TONES.length],
-        };
+        return { id: o.id, label: o.short, value: pct, tone: TONES[idx % TONES.length] };
       })
       .filter(Boolean);
     return normalizeTo100(raw);
   }
 
-  function buildLollipopData(st, sector) {
+  function buildLollipopData(st, scope, sector) {
     return st.options
       .map((o, idx) => {
-        const pct = optionPctForSector(st, o, sector);
+        const pct = optionPctForContext(st, o, scope, sector);
         if (pct === null) return null;
-        return {
-          label: axisShortLabel(o),
-          value: pct,
-          tone: LOLLIPOP_TONES[idx % LOLLIPOP_TONES.length],
-        };
+        return { label: axisShortLabel(o), value: pct, tone: LOLLIPOP_TONES[idx % LOLLIPOP_TONES.length] };
       })
       .filter(Boolean)
       .sort((a, b) => b.value - a.value);
   }
 
-  // StackedBarChart 100 % : en vue secteur, compare Salle + secteur actif (ou Salle + tous si Salle entière)
-  function buildStackedData(st, sector, compareAll = false) {
-    const buildBar = (label, sec) => {
+  function buildStackedData(st, scope, sector, compareAll = false) {
+    const buildBar = (label, sc, sec) => {
       const visible = st.options
         .map((o, idx) => {
-          const pct = optionPctForSector(st, o, sec);
+          const pct = optionPctForContext(st, o, sc, sec);
           if (pct === null) return null;
-          return {
-            label: o.short,
-            value: pct,
-            tone: TONES[idx % TONES.length],
-          };
+          return { label: o.short, value: pct, tone: TONES[idx % TONES.length] };
         })
         .filter(Boolean);
       if (visible.length === 0) return null;
@@ -1028,14 +918,19 @@
     };
 
     const groups = [];
-    const roomBar = buildBar(lang === 'fr' ? 'Salle' : 'Room', 'all');
+    const roomBar = buildBar(lang === 'fr' ? 'Salle' : 'Room', 'all', 'all');
     if (roomBar) groups.push(roomBar);
 
-    if (!analysis.funnel.lowN) {
-      const targetSectors = compareAll || sector === 'all' ? TYPES : [sector];
-      for (const tp of targetSectors) {
+    if (st.contextual || compareAll) {
+      const perBar = buildBar(t.typeLabels.personal, 'personal', 'all');
+      if (perBar) groups.push(perBar);
+    }
+
+    if (!analysis.funnel.lowN && scope !== 'personal') {
+      const targets = compareAll || sector === 'all' ? TYPES : [sector];
+      for (const tp of targets) {
         if (isSectorDisabled(tp)) continue;
-        const b = buildBar(t.typeLabels[tp], tp);
+        const b = buildBar(t.typeLabels[tp], 'enterprise', tp);
         if (b) groups.push(b);
       }
     }
@@ -1046,103 +941,87 @@
     const cells = [];
     for (const o of st.options) {
       const y = axisShortLabel(o);
+      if (st.contextual) {
+        const per = o.byScope?.personal;
+        if (per && !per.masked && typeof per.pct === 'number') {
+          cells.push({ x: t.typeLabels.personal, y, value: per.pct });
+        }
+      }
       for (const tp of TYPES) {
-        const pct = typeCellPct(st, o, tp);
-        if (pct === null) continue;
-        cells.push({ x: t.typeLabels[tp], y, value: pct });
+        const cell = o.byType?.[tp];
+        if (!cell || cell.masked || typeof cell.pct !== 'number') continue;
+        cells.push({ x: t.typeLabels[tp], y, value: cell.pct });
       }
     }
     return cells;
   }
 
-  function buildWaffleData(st, sector) {
+  function buildWaffleData(st, scope, sector) {
     const raw = st.options
       .map((o, idx) => {
-        const pct = optionPctForSector(st, o, sector);
+        const pct = optionPctForContext(st, o, scope, sector);
         if (pct === null) return null;
-        return {
-          label: o.short,
-          value: pct,
-          tone: TONES[idx % TONES.length],
-        };
+        return { label: o.short, value: pct, tone: TONES[idx % TONES.length] };
       })
       .filter(Boolean);
     return normalizeTo100(raw);
   }
 
-  // BarChart vertical : omet strictement les cases masquées (< 5), jamais de 0 factice
-  function buildVerticalBarData(st, sector) {
+  function buildVerticalBarData(st, scope, sector) {
     return st.options
       .map((o, idx) => {
-        const pct = optionPctForSector(st, o, sector);
+        const pct = optionPctForContext(st, o, scope, sector);
         if (pct === null) return null;
-        return {
-          label: axisShortLabel(o),
-          value: pct,
-          tone: TONES[idx % TONES.length],
-        };
+        return { label: axisShortLabel(o), value: pct, tone: TONES[idx % TONES.length] };
       })
       .filter(Boolean);
   }
 
-  function buildStatColumns() {
-    if (analysis.funnel.lowN) {
-      return [
-        { key: 'option', label: t.room.colOption },
-        { key: 'room', label: t.room.colRoom, align: 'right' },
-        { key: 'count', label: t.room.colCount, align: 'right' },
-      ];
-    }
-    return [
+  function formatMaskedCell(cell) {
+    if (!cell || cell.masked || typeof cell.pct !== 'number') return t.room.masked;
+    return lang === 'fr' ? `${cell.pct} %` : `${cell.pct}%`;
+  }
+
+  function buildStatColumns(st) {
+    const base = [
       { key: 'option', label: t.room.colOption },
       { key: 'room', label: t.room.colRoom, align: 'right' },
-      ...TYPES.map((tp) => ({ key: tp, label: t.typeLabels[tp], align: 'right' })),
     ];
-  }
-
-  function formatCell(count, denom) {
-    if (typeof count !== 'number' || typeof denom !== 'number' || count < MIN_CELL || denom < MIN_CELL) {
-      return t.room.masked;
+    if (st.contextual) {
+      base.push(
+        { key: 'enterprise', label: t.room.colEnterprise, align: 'right' },
+        { key: 'personal', label: t.room.colPersonal, align: 'right' }
+      );
     }
-    const pct = Math.round((100 * count) / denom);
-    return lang === 'fr' ? `${pct} %` : `${pct}%`;
-  }
-
-  function formatTypeCell(cell, denom) {
-    if (cell && typeof cell === 'object') {
-      if (cell.masked || typeof cell.pct !== 'number') return t.room.masked;
-      return lang === 'fr' ? `${cell.pct} %` : `${cell.pct}%`;
+    if (!analysis.funnel.lowN) {
+      for (const tp of TYPES) {
+        base.push({ key: tp, label: t.typeLabels[tp], align: 'right' });
+      }
     }
-    if (typeof denom !== 'number' || denom < MIN_TYPE_SIZE) return t.room.masked;
-    return formatCell(cell, denom);
+    return base;
   }
 
   function buildStatRows(st) {
     return st.options.map((o) => {
-      const masked = o.masked === true || typeof o.n !== 'number' || o.n < MIN_CELL;
-      const base = {
+      const row = {
         option: o[lang] || o.fr,
-        room: masked
-          ? t.room.masked
-          : typeof o.pct === 'number'
-            ? lang === 'fr'
-              ? `${o.pct} %`
-              : `${o.pct}%`
-            : formatCell(o.n, st.n),
-        count: masked ? t.room.masked : String(o.n),
+        room: o.masked || typeof o.pct !== 'number' ? t.room.masked : lang === 'fr' ? `${o.pct} %` : `${o.pct}%`,
       };
+      if (st.contextual) {
+        row.enterprise = formatMaskedCell(o.byScope?.enterprise);
+        row.personal = formatMaskedCell(o.byScope?.personal);
+      }
       if (!analysis.funnel.lowN) {
         for (const tp of TYPES) {
-          const denom = st.nByType ? st.nByType[tp] : null;
-          base[tp] = o.byType ? formatTypeCell(o.byType[tp], denom) : t.room.masked;
+          row[tp] = formatMaskedCell(o.byType?.[tp]);
         }
       }
-      return base;
+      return row;
     });
   }
 
   const statsTabItems = $derived([
-    { value: 'sector', label: t.room.statsModeSector, content: sectorStatsPanel },
+    { value: 'sector', label: t.room.statsModeSector, content: detailStatsPanel },
     {
       value: 'compare',
       label: t.room.statsModeCompare,
@@ -1158,48 +1037,78 @@
       <Tag tone="neutral" size="sm">{t.room.tableRowsCount(st.options.length)}</Tag>
     {/snippet}
     <div class="poll-table-wrap">
-      <Table columns={buildStatColumns()} rows={buildStatRows(st)} />
+      <Table columns={buildStatColumns(st)} rows={buildStatRows(st)} />
     </div>
   </Collapsible>
 {/snippet}
 
-{#snippet sectorStatsPanel()}
+{#snippet detailStatsPanel()}
   <Stack gap={4}>
     {#each visibleStats as st (st.id)}
       {@const effectiveSector = st.theme === 'company_type' ? 'all' : selectedSector}
-      {@const segDenom = questionSectorDenom(st, effectiveSector)}
-      {@const segLabel = effectiveSector === 'all' ? t.typeLabels.room : t.typeLabels[effectiveSector]}
-      {@const maskedList = maskedLabelsForSector(st, effectiveSector)}
+      {@const effectiveScope = st.theme === 'company_type' ? 'all' : selectedScope}
+      {@const segDenom = questionDenomForContext(st, effectiveScope, effectiveSector)}
+      {@const segLabel =
+        effectiveScope === 'personal'
+          ? t.typeLabels.personal
+          : effectiveSector !== 'all'
+            ? t.typeLabels[effectiveSector]
+            : effectiveScope === 'enterprise'
+              ? t.room.scopeEnterprise
+              : t.typeLabels.room}
+      {@const maskedList = maskedLabels(st, effectiveScope, effectiveSector)}
+      {@const dumbbellRows = effectiveScope === 'all' && effectiveSector === 'all' ? buildDumbbellData(st) : []}
       <Card>
         <Stack gap={3}>
           <Inline justify="between" align="center" wrap={true} gap={2}>
             <div aria-live="polite">
               <Typography variant="h5" as="h4">
                 {st.label[lang] || st.label.fr}
-                {#if effectiveSector !== 'all'}
+                {#if effectiveSector !== 'all' || effectiveScope !== 'all'}
                   — {t.room.segmentInTitle(segLabel, segDenom)}
                 {/if}
               </Typography>
             </div>
             <Inline gap={2} wrap={true}>
-              <Tag tone={effectiveSector === 'all' ? 'neutral' : 'info'} size="sm">
+              <Tag tone={effectiveScope === 'personal' ? 'info' : 'neutral'} size="sm">
                 {segLabel} · {t.room.responsesCount(segDenom)}
               </Tag>
-              {#if st.theme === 'company_type'}
-                <Tag tone="neutral" size="sm">{t.room.roomDistributionTag}</Tag>
+              {#if st.contextual}
+                <Tag tone="info" size="sm">{t.room.contextualTag}</Tag>
               {/if}
               {#if st.type === 'multi'}
-                <Tag tone="info" size="sm">{t.room.multiTag}</Tag>
+                <Tag tone="neutral" size="sm">{t.room.multiTag}</Tag>
               {/if}
             </Inline>
           </Inline>
 
-          {#if !hasUnmaskedData(st, effectiveSector)}
+          {#if !hasUnmaskedData(st, effectiveScope, effectiveSector)}
             <Alert tone="info" title={t.room.allMaskedNote} />
           {:else}
-            {@const kind = chartKindForSector(st)}
-            {#if kind === 'donut'}
-              {@const donutItems = buildDonutData(st, effectiveSector)}
+            {@const kind = chartKindForDetail(st)}
+            {#if kind === 'divergent'}
+              {@const div = buildDivergentData(st, effectiveScope, effectiveSector)}
+              {#if div.bars.length > 0}
+                <div class="poll-chart-wrap">
+                  <DivergentBarChart
+                    data={div.bars}
+                    width={640}
+                    height={Math.max(190, div.bars.length * 46 + 52)}
+                    domain={[-100, 100]}
+                    format={(v) => `${Math.abs(v)}%`}
+                    label={`${st.label[lang] || st.label.fr} — ${segLabel}`}
+                  />
+                </div>
+                {#if div.neutralPct !== null || div.nspPct !== null}
+                  <Typography variant="caption" tone="secondary">
+                    {t.room.divergentNeutralNote(div.neutralPct, div.nspPct)}
+                  </Typography>
+                {/if}
+              {:else}
+                <Alert tone="info" title={t.room.allMaskedNote} />
+              {/if}
+            {:else if kind === 'donut'}
+              {@const donutItems = buildDonutData(st, effectiveScope, effectiveSector)}
               <div class="poll-chart-compact">
                 <div class="poll-donut-box">
                   <DonutChart
@@ -1224,7 +1133,7 @@
             {:else if kind === 'lollipop'}
               <div class="poll-chart-wrap">
                 <LollipopChart
-                  data={buildLollipopData(st, effectiveSector)}
+                  data={buildLollipopData(st, effectiveScope, effectiveSector)}
                   orientation="vertical"
                   domain={[0, 100]}
                   width={700}
@@ -1235,7 +1144,7 @@
             {:else if kind === 'stacked'}
               <div class="poll-chart-wrap">
                 <StackedBarChart
-                  data={buildStackedData(st, effectiveSector, false)}
+                  data={buildStackedData(st, effectiveScope, effectiveSector, false)}
                   width={680}
                   height={280}
                   showLegend={true}
@@ -1246,7 +1155,7 @@
             {:else if kind === 'waffle'}
               <div class="poll-waffle-box">
                 <WaffleChart
-                  data={buildWaffleData(st, effectiveSector)}
+                  data={buildWaffleData(st, effectiveScope, effectiveSector)}
                   totalCells={100}
                   columns={10}
                   size={200}
@@ -1256,7 +1165,7 @@
             {:else}
               <div class="poll-chart-wrap">
                 <BarChart
-                  data={buildVerticalBarData(st, effectiveSector)}
+                  data={buildVerticalBarData(st, effectiveScope, effectiveSector)}
                   orientation="vertical"
                   domain={[0, 100]}
                   width={640}
@@ -1265,6 +1174,32 @@
                   dataLabels={{ format: (v) => (lang === 'fr' ? `${v} %` : `${v}%`) }}
                 />
               </div>
+            {/if}
+
+            {#if dumbbellRows.length >= 2}
+              <Divider />
+              <Stack gap={2}>
+                <Typography variant="body-sm" weight="semibold">{t.room.dumbbellTitle}</Typography>
+                <div class="poll-chart-wrap">
+                  <DumbbellChart
+                    data={dumbbellRows.map((r) => ({ category: r.category, low: r.low, high: r.high }))}
+                    width={640}
+                    height={Math.max(190, dumbbellRows.length * 36 + 52)}
+                    lowTone="category1"
+                    highTone="category8"
+                    lowLabel={t.room.dumbbellEnterprise}
+                    highLabel={t.room.dumbbellPersonal}
+                    label={`${t.room.dumbbellTitle} — ${st.label[lang] || st.label.fr}`}
+                  />
+                </div>
+                <Inline gap={2} wrap={true}>
+                  {#each dumbbellRows.slice(0, 4) as r (r.category)}
+                    <Tag tone={r.delta > 0 ? 'success' : 'neutral'} size="sm">
+                      {r.category} : {r.entPct}% → {r.perPct}% ({r.delta >= 0 ? `+${r.delta}` : r.delta} pt)
+                    </Tag>
+                  {/each}
+                </Inline>
+              </Stack>
             {/if}
 
             {#if maskedList.length > 0}
@@ -1284,22 +1219,23 @@
 {#snippet compareStatsPanel()}
   <Stack gap={4}>
     {#each visibleStats as st (st.id)}
+      {@const dumbbellRows = buildDumbbellData(st)}
       <Card>
         <Stack gap={3}>
           <Inline justify="between" align="center" wrap={true} gap={2}>
             <Typography variant="h5" as="h4">{st.label[lang] || st.label.fr}</Typography>
             <Inline gap={2} wrap={true}>
               <Tag tone="neutral" size="sm">{t.room.responsesCount(st.n)}</Tag>
-              {#if st.type === 'multi'}
-                <Tag tone="info" size="sm">{t.room.multiTag}</Tag>
+              {#if st.contextual}
+                <Tag tone="info" size="sm">{t.room.contextualTag}</Tag>
               {/if}
             </Inline>
           </Inline>
 
-          {#if !hasUnmaskedData(st, 'all')}
+          {#if !hasUnmaskedData(st, 'all', 'all')}
             <Alert tone="info" title={t.room.allMaskedNote} />
           {:else if st.theme === 'company_type'}
-            {@const donutItems = buildDonutData(st, 'all')}
+            {@const donutItems = buildDonutData(st, 'all', 'all')}
             <div class="poll-chart-compact">
               <div class="poll-donut-box">
                 <DonutChart
@@ -1338,13 +1274,13 @@
               <Alert tone="info" title={t.room.allMaskedNote} />
             {/if}
           {:else}
-            {@const stackedGroups = buildStackedData(st, 'all', true)}
+            {@const stackedGroups = buildStackedData(st, 'all', 'all', true)}
             {#if stackedGroups.length > 0}
               <div class="poll-chart-wrap">
                 <StackedBarChart
                   data={stackedGroups}
                   width={700}
-                  height={290}
+                  height={300}
                   showLegend={true}
                   label={st.label[lang] || st.label.fr}
                   dataLabels={{ format: (v) => `${v}%` }}
@@ -1355,6 +1291,25 @@
             {/if}
           {/if}
 
+          {#if dumbbellRows.length >= 2}
+            <Divider />
+            <Stack gap={2}>
+              <Typography variant="body-sm" weight="semibold">{t.room.dumbbellTitle}</Typography>
+              <div class="poll-chart-wrap">
+                <DumbbellChart
+                  data={dumbbellRows.map((r) => ({ category: r.category, low: r.low, high: r.high }))}
+                  width={640}
+                  height={Math.max(190, dumbbellRows.length * 36 + 52)}
+                  lowTone="category1"
+                  highTone="category8"
+                  lowLabel={t.room.dumbbellEnterprise}
+                  highLabel={t.room.dumbbellPersonal}
+                  label={`${t.room.dumbbellTitle} — ${st.label[lang] || st.label.fr}`}
+                />
+              </div>
+            </Stack>
+          {/if}
+
           {@render collapsibleTable(st)}
         </Stack>
       </Card>
@@ -1363,7 +1318,7 @@
 {/snippet}
 
 <Stack gap={5}>
-  <!-- Panneau de contrôle : live (admin/statut SSE) ou simulation -->
+  <!-- Panneau de contrôle : live ou simulation -->
   {#if isLive}
     <Card>
       <Stack gap={3}>
@@ -1417,7 +1372,7 @@
           </Inline>
         </Inline>
 
-        <Grid minItemWidth="240px" gap={4}>
+        <Grid minItemWidth="220px" gap={4}>
           <Slider
             label={t.room.participantsLabel}
             helperText={t.room.participantsHelper}
@@ -1436,6 +1391,18 @@
             max={15}
             step={1}
             bind:value={noOpenPct}
+            valueFormatter={(v) => `${v} %`}
+            disabled={feedStatus === 'running'}
+            onchange={handleParamChange}
+          />
+
+          <Slider
+            label={t.room.deepShareLabel}
+            helperText={t.room.deepShareHelper}
+            min={10}
+            max={70}
+            step={2}
+            bind:value={deepPct}
             valueFormatter={(v) => `${v} %`}
             disabled={feedStatus === 'running'}
             onchange={handleParamChange}
@@ -1499,45 +1466,28 @@
     </Card>
   {/if}
 
-  <!-- Compteurs en direct (KpiCard réactif au secteur choisi) -->
-  <Grid minItemWidth="210px" gap={3}>
-    {#if selectedSector !== 'all' && !analysis.funnel.lowN}
-      <KpiCard
-        label={`${t.room.kpiSegment} · ${activeSectorLabel}`}
-        value={activeSectorCount}
-        tone="category2"
-        locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
-      />
-      <KpiCard
-        label={t.room.kpiRoomTotal}
-        value={analysis.funnel.submitted}
-        tone="category1"
-        locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
-      />
-    {:else}
-      <KpiCard
-        label={t.room.kpiSubmitted}
-        value={analysis.funnel.submitted}
-        tone="category1"
-        locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
-      />
-      <KpiCard
-        label={t.room.kpiEnrolled}
-        value={analysis.funnel.enrolled}
-        tone="category2"
-        locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
-      />
-    {/if}
+  <!-- KPI salle (avec répartition contextes, profondeurs et compteur question ouverte seul) -->
+  <Grid minItemWidth="190px" gap={3}>
     <KpiCard
-      label={t.room.kpiComplete}
-      value={`${analysis.funnel.complete} / ${analysis.funnel.partial}`}
+      label={t.room.kpiSubmitted}
+      value={analysis.funnel.submitted}
+      tone="category1"
+      locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
+    />
+    <KpiCard
+      label={t.room.kpiScopeSplit}
+      value={`${analysis.funnel.byScope?.enterprise || 0} / ${analysis.funnel.byScope?.personal || 0} / ${analysis.funnel.byScope?.both || 0}`}
+      tone="category8"
+    />
+    <KpiCard
+      label={t.room.kpiDepthSplit}
+      value={`${analysis.funnel.byDepth?.fast || 0} / ${analysis.funnel.byDepth?.deep || 0}`}
       tone="category3"
     />
     <KpiCard
-      label={t.room.kpiReturned}
-      value={analysis.funnel.returnedWithin30m}
+      label={t.room.kpiOpenFeedback}
+      value={analysis.funnel.openFeedbackCount !== null ? analysis.funnel.openFeedbackCount : t.room.kpiOpenMasked}
       tone="category4"
-      locale={lang === 'fr' ? 'fr-CA' : 'en-CA'}
     />
   </Grid>
 
@@ -1562,14 +1512,14 @@
       </EmptyState>
     </Card>
   {:else}
-    <!-- Section Analyse de la salle (LLM ou repli par règles, chiffres réinjectés) -->
+    <!-- Analyse de la salle (LLM / repli règles, N9c préservé) -->
     {#if dossier}
       <Card>
         <Stack gap={4}>
           <Inline justify="between" align="center" wrap={true} gap={2}>
             <Stack gap={1}>
               <Typography variant="caption" tone="secondary">
-                {t.room.dossierTitle} — {fmt.id} · {fmt.name[lang] || fmt.name.fr}
+                {t.room.dossierTitle} — {questionnaire.name[lang] || questionnaire.name.fr}
               </Typography>
               <Typography variant="h4" as="h3">{dossier.title}</Typography>
             </Stack>
@@ -1607,15 +1557,14 @@
           <Alert tone="info" title={t.room.dossierImpactHeading} message={dossier.lifecycleTakeaway} />
 
           <Stack gap={1}>
-            <Typography variant="caption" weight="semibold" tone="secondary">
-              {dossier.notice}
-            </Typography>
+            <Typography variant="caption" weight="semibold" tone="secondary">{dossier.notice}</Typography>
             <Typography variant="caption" tone="secondary">
               {t.room.dossierLimits(
                 analysis.funnel.submitted,
                 analysis.funnel.complete,
                 analysis.funnel.partial,
-                analysis.funnel.manualCount
+                analysis.funnel.manualCount,
+                analysis.funnel.openFeedbackCount
               )}
             </Typography>
           </Stack>
@@ -1637,12 +1586,12 @@
       </Alert>
     {/if}
 
-    <!-- Barre de filtre secteur partagée (pilote les KPI, le graphe et les graphiques par question) -->
+    <!-- Barre de filtres partagés : Couche (Comparé/Entreprise/Perso) + Secteur + Thème -->
     <Card>
       <Stack gap={3}>
         <Inline justify="between" align="center" wrap={true} gap={2}>
           <Inline align="center" gap={2} wrap={true}>
-            <Typography variant="h4" as="h3">{t.room.sectorFilterTitle}</Typography>
+            <Typography variant="h4" as="h3">{t.room.filtersTitle}</Typography>
             <Toggletip
               label={t.room.sectorFilterTipLabel}
               content={t.room.sectorFilterTip}
@@ -1653,37 +1602,86 @@
 
           <Inline align="center" gap={2} wrap={true}>
             <div aria-live="polite">
-              <Badge tone={selectedSector === 'all' ? 'neutral' : 'info'}>
+              <Badge tone={selectedScope === 'personal' || selectedSector !== 'all' ? 'info' : 'neutral'}>
                 {t.room.sectorActiveSummary(activeSectorLabel, activeSectorCount, activeSectorShare)}
               </Badge>
             </div>
-            {#if selectedSector !== 'all'}
-              <Button variant="secondary" size="sm" type="button" onclick={() => (selectedSector = 'all')}>
+            {#if selectedScope !== 'all' || selectedSector !== 'all' || selectedTheme !== 'core'}
+              <Button
+                variant="secondary"
+                size="sm"
+                type="button"
+                onclick={() => {
+                  selectedScope = 'all';
+                  selectedSector = 'all';
+                  selectedTheme = 'core';
+                  selectedQuestionId = 'all';
+                }}
+              >
                 {t.room.sectorResetBtn}
               </Button>
             {/if}
           </Inline>
         </Inline>
 
-        <div class="poll-switcher-wrap">
-          <ContentSwitcher
-            items={sectorSwitcherItems}
-            bind:value={selectedSector}
-            label={t.room.sectorFilterLabel}
-            size="lg"
-          />
-        </div>
+        <Inline gap={4} wrap={true} align="end">
+          <Stack gap={1}>
+            <Typography variant="caption" weight="semibold" tone="secondary">
+              {t.room.scopeFilterLabel}
+            </Typography>
+            <div class="poll-switcher-wrap">
+              <ContentSwitcher
+                items={scopeSwitcherItems}
+                bind:value={selectedScope}
+                label={t.room.scopeFilterLabel}
+                size="md"
+              />
+            </div>
+          </Stack>
+
+          <Stack gap={1}>
+            <Typography variant="caption" weight="semibold" tone="secondary">
+              {t.room.sectorFilterLabel}
+            </Typography>
+            <div class="poll-switcher-wrap">
+              <ContentSwitcher
+                items={sectorSwitcherItems}
+                bind:value={selectedSector}
+                label={t.room.sectorFilterLabel}
+                size="md"
+              />
+            </div>
+          </Stack>
+        </Inline>
+
+        <Stack gap={1}>
+          <Typography variant="caption" weight="semibold" tone="secondary">
+            {t.room.themeFilterLabel}
+          </Typography>
+          <div class="poll-switcher-wrap">
+            <ContentSwitcher
+              items={themeSwitcherItems}
+              value={selectedTheme}
+              label={t.room.themeFilterLabel}
+              size="sm"
+              onchange={(v) => {
+                selectedTheme = v;
+                selectedQuestionId = 'all';
+              }}
+            />
+          </div>
+        </Stack>
       </Stack>
     </Card>
 
-    <!-- Graphe de la salle (Sankey bipartite par défaut + ForceGraph structuré en colonnes) -->
+    <!-- Graphe de la salle (2 couches : Secteurs entreprise + Pratique perso) -->
     <Card>
       <Stack gap={3}>
         <Inline justify="between" align="start" wrap={true} gap={3}>
           <Stack gap={1}>
             <Typography variant="h4" as="h3">
               {t.room.graphTitle}
-              {#if selectedSector !== 'all'}
+              {#if selectedSector !== 'all' || selectedScope !== 'all'}
                 — {activeSectorLabel}
               {/if}
             </Typography>
@@ -1747,7 +1745,7 @@
       </Stack>
     </Card>
 
-    <!-- Statistiques par question et par secteur (Par secteur | Comparer les secteurs) -->
+    <!-- Statistiques par question -->
     <Card>
       <Stack gap={4}>
         <Inline justify="between" align="end" wrap={true} gap={3}>
@@ -1758,12 +1756,9 @@
             </Typography>
           </Stack>
 
-          <Select
-            label={t.room.statsQuestionFilter}
-            bind:value={selectedQuestionId}
-          >
+          <Select label={t.room.statsQuestionFilter} bind:value={selectedQuestionId}>
             <option value="all">{t.room.statsAllQuestions}</option>
-            {#each analysis.stats as st, i}
+            {#each themedStats as st, i}
               <option value={st.id}>{i + 1}. {st.label[lang] || st.label.fr}</option>
             {/each}
           </Select>

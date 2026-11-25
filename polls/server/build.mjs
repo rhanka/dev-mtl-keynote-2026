@@ -90,7 +90,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(here, 'build.
       .map((f) => path.join(outdir, f));
     const r = spawnSync(
       process.execPath,
-      ['--disable-warning=ExperimentalWarning', '--test', ...built],
+      ['--disable-warning=ExperimentalWarning', '--test', '--test-concurrency=1', ...built],
       { stdio: 'inherit' }
     );
     process.exit(r.status ?? 1);

@@ -60,7 +60,7 @@ const publicUrl = need('PUBLIC_URL').replace(/\/$/, '');
 const siteUrl = need('SITE_URL');
 const dataDir = env.DATA_DIR || './data';
 const dbPath = dataDir === ':memory:' ? ':memory:' : path.join(dataDir, 'polls.db');
-const rawFormat = (env.POLL_FORMAT || DEFAULT_FORMAT).trim().toUpperCase();
+const rawFormat = (env.POLL_FORMAT || DEFAULT_FORMAT).trim().toLowerCase();
 const defaultFormat = isFormatId(rawFormat) ? rawFormat : DEFAULT_FORMAT;
 
 let emailHmacSecret = (env.EMAIL_HMAC_SECRET || '').trim();

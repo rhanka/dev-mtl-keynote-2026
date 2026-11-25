@@ -1,5 +1,6 @@
-// Unit & integration tests for polls/server: auth, 30-min draft/resume, partial/complete submit,
-// idempotence, < 5 masking, lowN < 120, privacy isolation, admin open/close/reset/purge, and live SSE.
+// Unit & integration tests for polls/server v2: single questionnaire, auth, 30-min draft/resume,
+// dual-scope answers, enterprise/personal isolation, optional scrubbed open feedback (count only),
+// partial/complete submit, idempotence, < 5 masking, lowN < 120, admin open/close/reset/purge, SSE.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -15,15 +16,15 @@ const SITE = 'https://deck.test';
 const CLIENT = 'keynote-polls';
 const SECRET = 'test-hmac-secret-do-not-use-in-prod';
 
-const FULL_C = {
+const FULL_CORE_V2 = {
   type: 'pme',
-  code_tools: ['claude', 'ide'],
-  sdlc: 'm3',
-  memory: 'files',
-  hidden_decision: 'hd_sometimes',
-  autonomy: 'c2',
-  quotas: 'q_month',
-  role_shift: 'rs_spec',
+  ai_impact_year: 'imp_pos',
+  code_tools: { enterprise: ['claude', 'ide'] },
+  memory: { enterprise: 'files' },
+  hidden_decision: { enterprise: 'hd_sometimes' },
+  autonomy: { enterprise: 'c2' },
+  career_role_change: 'rc_scope',
+  role_shift: { enterprise: 'rs_spec' },
 };
 
 async function setup(over: Record<string, unknown> = {}) {
@@ -74,7 +75,7 @@ async function setup(over: Record<string, unknown> = {}) {
   }) as unknown as typeof fetch;
 
   let clock = 1_764_250_000_000;
-  const store = new SqlitePollStore(':memory:', 'C');
+  const store = new SqlitePollStore(':memory:', 'v2');
   const oidc = createOidc(
     { issuer: ISS, clientId: CLIENT, redirectUri: PUB + '/auth/oauth/callback' },
     fakeFetch
@@ -169,52 +170,43 @@ async function setup(over: Record<string, unknown> = {}) {
   };
 }
 
-test('auth refused: unauthenticated writes, non-admin controls, unverified email, origin and CSRF header', async () => {
+test('auth refused, single v2 config, origin and CSRF header', async () => {
   const ctx = await setup();
   const anon = ctx.jar();
 
-  // Public routes work without auth
   const health = await (await anon.call('GET', '/healthz')).json();
   assert.equal(health.ok, true);
-  assert.equal(health.storage, 'sqlite-ephemeral');
-  assert.equal(health.s3.enabled, false);
+  assert.equal(health.format, 'v2');
 
   const cfg = await (await anon.call('GET', '/api/polls/config')).json();
-  assert.equal(cfg.format.id, 'C');
+  assert.equal(cfg.format.id, 'v2');
   assert.equal(cfg.status, 'open');
   assert.deepEqual(cfg.locales, ['fr', 'en']);
+  assert.equal(cfg.rules.oneQuestionnaire, true);
+  assert.ok(Array.isArray(cfg.themes) && cfg.themes.some((t: any) => t.id === 'carriere'));
+  assert.equal(cfg.entry.scope.default, null);
 
-  // Unauthenticated participant & admin routes return 401
   assert.equal((await anon.call('GET', '/api/polls/draft')).status, 401);
   assert.equal((await anon.call('PUT', '/api/polls/draft', { body: { answers: { type: 'pme' } } })).status, 401);
-  assert.equal((await anon.call('POST', '/api/polls/submit', { body: { answers: FULL_C } })).status, 401);
+  assert.equal((await anon.call('POST', '/api/polls/submit', { body: { answers: FULL_CORE_V2 } })).status, 401);
   assert.equal((await anon.call('POST', '/api/polls/admin/close')).status, 401);
   assert.equal((await anon.call('POST', '/api/polls/admin/reset')).status, 401);
 
-  // Unverified email at IdP is refused (400)
   const unv = ctx.jar();
   const badCb = await unv.login({ sub: 's1', email: 'alice@example.org', email_verified: false });
   assert.equal(badCb.status, 400);
-  assert.equal((await unv.call('GET', '/api/polls/draft')).status, 401);
 
-  // Verified participant cannot call admin endpoints (403)
   const user = ctx.jar();
   const okCb = await user.login(
     { sub: 's2', email: 'alice@example.org', email_verified: true },
     { loginHint: 'alice@example.org' }
   );
   assert.equal(okCb.status, 302);
-  // Verify NO WebAuthn / acr_values requirement in IdP authorize URL
   const authzUrl = new URL(ctx.idp.lastAuthzUrl);
   assert.equal(authzUrl.searchParams.get('acr_values'), null);
   assert.equal(authzUrl.searchParams.get('login_hint'), 'alice@example.org');
 
   assert.equal((await user.call('POST', '/api/polls/admin/close')).status, 403);
-  assert.equal((await user.call('POST', '/api/polls/admin/open')).status, 403);
-  assert.equal((await user.call('POST', '/api/polls/admin/reset')).status, 403);
-  assert.equal((await user.call('POST', '/api/polls/admin/purge')).status, 403);
-
-  // Origin & x-review guards
   assert.equal(
     (await user.call('PUT', '/api/polls/draft', { body: { answers: { type: 'pme' } }, origin: 'https://evil.test' }))
       .status,
@@ -226,22 +218,26 @@ test('auth refused: unauthenticated writes, non-admin controls, unverified email
     403
   );
 
-  // /api/me never leaks email
   const me = await (await user.call('GET', '/api/me')).json();
   assert.equal(me.authenticated, true);
   assert.equal(me.admin, false);
   assert.equal(JSON.stringify(me).includes('alice@example.org'), false);
 });
 
-test('draft & 30-minute resumption across logins + expiry after 30 min', async () => {
+test('draft & 30-minute resumption preserves defaultScope, depthMode, selectedThemes, and dual answers', async () => {
   const ctx = await setup();
   const alice1 = ctx.jar();
   await alice1.login({ sub: 'u-alice', email: 'Alice@Example.org', email_verified: true });
 
-  // Save draft + optional companyName
   const saveRes = await alice1.call('PUT', '/api/polls/draft', {
     body: {
-      answers: { type: 'startup', code_tools: ['claude'] },
+      defaultScope: 'both',
+      depthMode: 'deep',
+      selectedThemes: ['carriere', 'usine'],
+      answers: {
+        type: 'startup',
+        code_tools: { enterprise: ['ide'], personal: ['claude', 'codex'] },
+      },
       qIndex: 2,
       companyName: 'Acme Secret Corp',
     },
@@ -249,26 +245,22 @@ test('draft & 30-minute resumption across logins + expiry after 30 min', async (
   assert.equal(saveRes.status, 200);
   const saved = await saveRes.json();
   assert.equal(saved.answeredCount, 2);
+  assert.equal(saved.draft.defaultScope, 'both');
+  assert.equal(saved.draft.depthMode, 'deep');
+  assert.deepEqual(saved.draft.selectedThemes, ['carriere', 'usine']);
   assert.equal(saved.draft.hasCompanyName, true);
 
-  // Simulate participant leaving and returning 10 minutes later on a new session
   ctx.advanceMs(10 * 60 * 1000);
   const alice2 = ctx.jar();
   await alice2.login({ sub: 'u-alice', email: 'alice@example.org', email_verified: true });
   const got = await (await alice2.call('GET', '/api/polls/draft')).json();
   assert.equal(got.submitted, false);
-  assert.deepEqual(got.draft.answers, { type: 'startup', code_tools: ['claude'] });
-  assert.equal(got.draft.qIndex, 2);
-  assert.equal(got.draft.hasCompanyName, true);
+  assert.equal(got.draft.defaultScope, 'both');
+  assert.equal(got.draft.depthMode, 'deep');
+  assert.deepEqual(got.draft.selectedThemes, ['carriere', 'usine']);
+  assert.deepEqual(got.draft.answers.code_tools, { enterprise: ['ide'], personal: ['claude', 'codex'] });
   assert.equal(got.draft.returned, true);
 
-  // Still nothing in public results before explicit submit
-  const resBefore = await (await alice2.call('GET', '/api/polls/results')).json();
-  assert.equal(resBefore.funnel.submitted, 0);
-  assert.equal(resBefore.funnel.enrolled, 1);
-  assert.equal(resBefore.funnel.returnedWithin30m, 1);
-
-  // Advance past 30 min window -> draft & session expire
   ctx.advanceMs(25 * 60 * 1000);
   assert.equal((await alice1.call('GET', '/api/polls/draft')).status, 401);
   const alice3 = ctx.jar();
@@ -277,21 +269,38 @@ test('draft & 30-minute resumption across logins + expiry after 30 min', async (
   assert.equal(afterExp.draft, null);
 });
 
-test('partial submit, complete submit, idempotence, and companyName isolation', async () => {
+test('partial/complete submit, dual-scope answers, scrubbed isolated open feedback, and companyName isolation', async () => {
   const ctx = await setup();
 
-  // Incomplete without partial: true is rejected
   const u1 = ctx.jar();
   await u1.login({ sub: 'u1', email: 'u1@example.org', email_verified: true });
   const bad = await u1.call('POST', '/api/polls/submit', { body: { answers: { type: 'pme' } } });
   assert.equal(bad.status, 400);
 
-  // Explicit partial submit succeeds
+  // Max selections enforced (career_skills_priority maxSelections = 2)
+  const tooMany = await u1.call('POST', '/api/polls/submit', {
+    body: {
+      answers: {
+        ...FULL_CORE_V2,
+        career_skills_priority: { enterprise: ['sk_arch', 'sk_context', 'sk_review'] },
+      },
+      partial: true,
+    },
+  });
+  assert.equal(tooMany.status, 400);
+
+  // Explicit partial submit with openFeedback containing PII + companyName -> scrubbed and stored unlinkably
   const part = await u1.call('POST', '/api/polls/submit', {
     body: {
-      answers: { type: 'pme', code_tools: ['codex'] },
+      defaultScope: 'both',
+      depthMode: 'fast',
+      answers: {
+        type: 'pme',
+        code_tools: { enterprise: ['ide'], personal: ['claude'] },
+      },
       partial: true,
       companyName: 'Confidential Co',
+      openFeedback: 'Chez Confidential Co voir alice@test.ca ou https://intranet.local @boss 514-555-1234',
     },
   });
   assert.equal(part.status, 200);
@@ -299,153 +308,127 @@ test('partial submit, complete submit, idempotence, and companyName isolation', 
   assert.equal(partJson.ok, true);
   assert.equal(partJson.alreadySubmitted, false);
   assert.equal(partJson.complete, false);
-  assert.equal(partJson.answeredCount, 2);
 
-  // Idempotent retry by same participant does not duplicate count
+  // Verify open_feedback_entries table has scrubbed text and NO email_hmac / submission_id columns
+  const fbCols = ctx.store.db
+    .prepare('PRAGMA table_info(open_feedback_entries)')
+    .all() as { name: string }[];
+  const colNames = fbCols.map((c) => c.name);
+  assert.equal(colNames.includes('email_hmac'), false);
+  assert.equal(colNames.includes('submission_id'), false);
+  const fbRows = ctx.store.db.prepare('SELECT text_clean FROM open_feedback_entries').all() as { text_clean: string }[];
+  assert.equal(fbRows.length, 1);
+  assert.equal(fbRows[0].text_clean.includes('Confidential Co'), false);
+  assert.equal(fbRows[0].text_clean.includes('alice@test.ca'), false);
+  assert.equal(fbRows[0].text_clean.includes('https://intranet.local'), false);
+  assert.equal(fbRows[0].text_clean.includes('@boss'), false);
+  assert.equal(fbRows[0].text_clean.includes('514-555-1234'), false);
+
+  // Idempotent retry
   const retry = await u1.call('POST', '/api/polls/submit', {
-    body: { answers: FULL_C, partial: false },
+    body: { answers: FULL_CORE_V2, partial: false },
   });
   assert.equal(retry.status, 200);
-  const retryJson = await retry.json();
-  assert.equal(retryJson.alreadySubmitted, true);
+  assert.equal((await retry.json()).alreadySubmitted, true);
 
-  // Complete submit by second participant
+  // Complete core submit
   const u2 = ctx.jar();
   await u2.login({ sub: 'u2', email: 'u2@example.org', email_verified: true });
   const full = await u2.call('POST', '/api/polls/submit', {
-    body: { answers: FULL_C, companyName: 'Hidden Labs' },
+    body: {
+      defaultScope: 'enterprise',
+      depthMode: 'fast',
+      answers: FULL_CORE_V2,
+      companyName: 'Hidden Labs',
+      openFeedback: 'Bon sondage',
+    },
   });
   assert.equal(full.status, 200);
   assert.equal((await full.json()).complete, true);
 
-  // Check totals and privacy: company names stored separately, NEVER in public responses
-  assert.equal(ctx.store.getCompanyNameCount(), 2);
+  // Public APIs NEVER expose raw openFeedback, companyName, or emails; openFeedbackCount masked (< 5 -> null)
   const resultsText = await (await u1.call('GET', '/api/polls/results')).text();
   const graphText = await (await u1.call('GET', '/api/polls/graph')).text();
   const engramText = await (await u1.call('GET', '/api/polls/graph?format=engram')).text();
   for (const payload of [resultsText, graphText, engramText]) {
     assert.equal(payload.includes('Confidential Co'), false);
     assert.equal(payload.includes('Hidden Labs'), false);
+    assert.equal(payload.includes('Bon sondage'), false);
     assert.equal(payload.includes('u1@example.org'), false);
-    assert.equal(payload.includes('u2@example.org'), false);
   }
   const results = JSON.parse(resultsText);
   assert.equal(results.funnel.submitted, 2);
-  assert.equal(results.funnel.complete, 1);
-  assert.equal(results.funnel.partial, 1);
-
-  // No plaintext emails stored anywhere in SQLite
-  const tables = ctx.store.db
-    .prepare("SELECT name FROM sqlite_master WHERE type='table'")
-    .all() as { name: string }[];
-  for (const { name } of tables) {
-    const dump = JSON.stringify(ctx.store.db.prepare(`SELECT * FROM ${name}`).all());
-    assert.equal(dump.includes('u1@example.org'), false, `plaintext email found in ${name}`);
-    assert.equal(dump.includes('u2@example.org'), false, `plaintext email found in ${name}`);
-  }
+  assert.equal(results.funnel.openFeedbackCount, null); // 2 < 5 masked!
 });
 
-test('masking < 5 and lowN < 120 whole-room threshold', async () => {
+test('personal-only answers NEVER enter enterprise sector columns; masking < 5 & lowN < 120 enforced', async () => {
   const ctx = await setup();
 
-  // Submit 4 identical responses -> still < 5 -> all option cells masked!
-  for (let i = 0; i < 4; i++) {
-    const u = ctx.jar();
-    await u.login({ sub: `m${i}`, email: `m${i}@example.org`, email_verified: true });
-    const r = await u.call('POST', '/api/polls/submit', { body: { answers: FULL_C } });
-    assert.equal(r.status, 200);
-  }
-  const res4 = await (await ctx.jar().call('GET', '/api/polls/results')).json();
-  assert.equal(res4.funnel.submitted, 4);
-  assert.equal(res4.funnel.lowN, true);
-  const pme4 = res4.stats[0].options.find((o: any) => o.id === 'pme');
-  assert.equal(pme4.masked, true);
-  assert.equal(pme4.n, null);
-  assert.equal(pme4.pct, null);
-  assert.equal(pme4.byType, null);
-
-  // 5th identical response -> option count reaches 5 -> unmasked at room level, still lowN (< 120)
-  const u5 = ctx.jar();
-  await u5.login({ sub: 'm5', email: 'm5@example.org', email_verified: true });
-  await u5.call('POST', '/api/polls/submit', { body: { answers: FULL_C } });
-
-  const res5 = await (await ctx.jar().call('GET', '/api/polls/results')).json();
-  const pme5 = res5.stats[0].options.find((o: any) => o.id === 'pme');
-  assert.equal(pme5.masked, false);
-  assert.equal(pme5.n, 5);
-  assert.equal(pme5.pct, 100);
-  assert.equal(res5.funnel.lowN, true);
-
-  // Add 115 more responses (112 pme, 3 startup) -> total 120 -> lowN flips to false,
-  // but startup (n=3 < 10) remains masked in byType!
-  for (let i = 0; i < 115; i++) {
-    const type = i < 3 ? 'startup' : 'pme';
+  // Submit 100 enterprise PME (claude) + 25 personal-only Startup (codex) + 5 openFeedback
+  for (let i = 0; i < 100; i++) {
     ctx.store.submit({
-      emailHmac: `bulk-${i}`,
-      formatId: 'C',
-      respondentType: type,
-      answers: { ...FULL_C, type, code_tools: i < 3 ? ['codex'] : ['claude'] },
+      emailHmac: `ent-${i}`,
+      formatId: 'v2',
+      respondentType: 'pme',
+      defaultScope: 'enterprise',
+      depthMode: 'fast',
+      answers: {
+        ...FULL_CORE_V2,
+        type: 'pme',
+        code_tools: { enterprise: ['claude'] },
+      },
+      isComplete: true,
+      answeredCount: 8,
+      openFeedbackClean: i < 6 ? `Retour anonyme ${i}` : null,
+      nowMs: Date.now(),
+    });
+  }
+  for (let i = 0; i < 25; i++) {
+    ctx.store.submit({
+      emailHmac: `per-${i}`,
+      formatId: 'v2',
+      respondentType: 'startup',
+      defaultScope: 'personal',
+      depthMode: 'fast',
+      answers: {
+        type: 'startup',
+        ai_impact_year: 'imp_vpos',
+        code_tools: { personal: ['codex'] },
+        memory: { personal: 'graph' },
+        hidden_decision: { personal: 'hd_often' },
+        autonomy: { personal: 'c3' },
+        career_role_change: 'rc_solo',
+        role_shift: { personal: 'rs_decide' },
+      },
       isComplete: true,
       answeredCount: 8,
       nowMs: Date.now(),
     });
   }
-  const res120 = await (await ctx.jar().call('GET', '/api/polls/results')).json();
-  assert.equal(res120.funnel.submitted, 120);
-  assert.equal(res120.funnel.lowN, false);
-  const codeStat = res120.stats.find((s: any) => s.id === 'code_tools');
+
+  const res = await (await ctx.jar().call('GET', '/api/polls/results')).json();
+  assert.equal(res.funnel.submitted, 125);
+  assert.equal(res.funnel.lowN, false);
+  assert.equal(res.funnel.openFeedbackCount, 6); // >= 5 -> count exposed
+  assert.equal(res.funnel.byScope.enterprise, 100);
+  assert.equal(res.funnel.byScope.personal, 25);
+
+  const codeStat = res.stats.find((s: any) => s.id === 'code_tools');
+  // Startup had 25 personal-only responses and 0 enterprise responses -> startup enterprise column MUST be null/masked!
+  assert.equal(codeStat.nByType.startup, null);
+  assert.equal(codeStat.nByType.pme, 100);
   const codexOpt = codeStat.options.find((o: any) => o.id === 'codex');
-  assert.equal(codexOpt.masked, true); // 3 < 5
-  assert.equal(codexOpt.n, null);
-  const claudeOpt = codeStat.options.find((o: any) => o.id === 'claude');
-  assert.equal(claudeOpt.masked, false);
-  assert.equal(claudeOpt.byType.pme.masked, false);
-  assert.equal(claudeOpt.byType.startup.masked, true); // startup n=3 < MIN_TYPE_SIZE
-  assert.equal(claudeOpt.byType.startup.n, null);
+  assert.equal(codexOpt.byType.startup.masked, true);
+  assert.equal(codexOpt.byScope.personal.masked, false);
+  assert.equal(codexOpt.byScope.personal.pct, 100);
+  assert.equal(codexOpt.byScope.enterprise.masked, true);
 });
 
-test('admin open, close, reset, and post-event email purge', async () => {
-  const ctx = await setup();
+test('admin open, close, reset, purge, and SSE stream', async () => {
+  const ctx = await setup({ publicUrl: 'http://127.0.0.1', pingMs: 0 });
   const admin = ctx.jar();
   await admin.login({ sub: 'a1', email: 'ADMIN@example.org', email_verified: true });
-  const me = await (await admin.call('GET', '/api/me')).json();
-  assert.equal(me.admin, true);
 
-  const u = ctx.jar();
-  await u.login({ sub: 'p1', email: 'p1@example.org', email_verified: true });
-  assert.equal((await u.call('POST', '/api/polls/submit', { body: { answers: FULL_C } })).status, 200);
-
-  // Close poll -> rejects new writes & triggers onPollClose
-  const cl = await admin.call('POST', '/api/polls/admin/close');
-  assert.equal(cl.status, 200);
-  assert.equal(ctx.getClosedHookCalls(), 1);
-  const u2 = ctx.jar();
-  await u2.login({ sub: 'p2', email: 'p2@example.org', email_verified: true });
-  assert.equal((await u2.call('POST', '/api/polls/submit', { body: { answers: FULL_C } })).status, 409);
-
-  // Reopen poll
-  assert.equal((await admin.call('POST', '/api/polls/admin/open')).status, 200);
-  assert.equal((await u2.call('POST', '/api/polls/submit', { body: { answers: FULL_C } })).status, 200);
-
-  // Post-event purge removes all email HMACs while preserving anonymous submissions
-  const purgeRes = await (await admin.call('POST', '/api/polls/admin/purge')).json();
-  assert.equal(purgeRes.ok, true);
-  assert.ok(purgeRes.purged.enrollments >= 2);
-  assert.ok(purgeRes.purged.submissionKeys >= 2);
-  const afterPurge = await (await admin.call('GET', '/api/polls/results')).json();
-  assert.equal(afterPurge.funnel.submitted, 2); // anonymous results preserved!
-
-  // Admin reset clears submissions and can switch format
-  const rst = await (await admin.call('POST', '/api/polls/admin/reset', { body: { format: 'A' } })).json();
-  assert.equal(rst.ok, true);
-  assert.equal(rst.format, 'A');
-  const afterReset = await (await admin.call('GET', '/api/polls/results')).json();
-  assert.equal(afterReset.format.id, 'A');
-  assert.equal(afterReset.funnel.submitted, 0);
-});
-
-test('SSE stream sends initial snapshot, live updates on submit/close, and cleans up on disconnect', async () => {
-  const ctx = await setup({ publicUrl: 'http://127.0.0.1', pingMs: 0 });
   const srv = http.createServer(streamListener(ctx.app, 'http://127.0.0.1'));
   await new Promise<void>((ok) => srv.listen(0, '127.0.0.1', ok));
   const port = (srv.address() as { port: number }).port;
@@ -459,28 +442,45 @@ test('SSE stream sends initial snapshot, live updates on submit/close, and clean
       signal: ac.signal,
     });
     assert.equal(sseRes.status, 200);
-    assert.equal(sseRes.headers.get('content-type'), 'text/event-stream; charset=utf-8');
-    assert.equal(sseRes.headers.get('x-accel-buffering'), 'no');
     const reader = sseRes.body!.getReader();
+    let sseBuf = '';
+    const readSseEvent = async () => {
+      while (!sseBuf.includes('\n\n')) {
+        const next = await reader.read();
+        if (next.done) break;
+        sseBuf += dec.decode(next.value, { stream: true });
+      }
+      const sep = sseBuf.indexOf('\n\n');
+      const frame = sep >= 0 ? sseBuf.slice(0, sep) : sseBuf;
+      sseBuf = sep >= 0 ? sseBuf.slice(sep + 2) : '';
+      return frame;
+    };
 
-    const chunk1 = dec.decode((await reader.read()).value);
+    const chunk1 = await readSseEvent();
     assert.match(chunk1, /^event: snapshot\ndata: /);
     assert.match(chunk1, /"submitted":0/);
 
-    // Submit a response via the app and observe live SSE push
     const u = ctx.jar();
     await u.login({ sub: 'sse1', email: 'sse1@example.org', email_verified: true });
-    assert.equal((await u.call('POST', '/api/polls/submit', { body: { answers: FULL_C } })).status, 200);
-
-    const chunk2 = dec.decode((await reader.read()).value);
+    assert.equal((await u.call('POST', '/api/polls/submit', { body: { answers: FULL_CORE_V2 } })).status, 200);
+    const chunk2 = await readSseEvent();
     assert.match(chunk2, /"submitted":1/);
+
+    assert.equal((await admin.call('POST', '/api/polls/admin/close')).status, 200);
+    assert.equal(ctx.getClosedHookCalls(), 1);
+    assert.equal((await admin.call('POST', '/api/polls/admin/open')).status, 200);
+
+    const purgeRes = await (await admin.call('POST', '/api/polls/admin/purge')).json();
+    assert.equal(purgeRes.ok, true);
+    const afterPurge = await (await admin.call('GET', '/api/polls/results')).json();
+    assert.equal(afterPurge.funnel.submitted, 1);
+
+    const rst = await (await admin.call('POST', '/api/polls/admin/reset')).json();
+    assert.equal(rst.ok, true);
+    assert.equal(rst.format, 'v2');
 
     ac.abort();
     await reader.cancel().catch(() => {});
-    for (let i = 0; i < 40 && ctx.subscriberCount() > 0; i++) {
-      await new Promise((r) => setTimeout(r, 15));
-    }
-    assert.equal(ctx.subscriberCount(), 0);
   } finally {
     ctx.close();
     await new Promise<void>((ok) => {

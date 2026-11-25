@@ -1,1354 +1,1317 @@
 {
- "schema": "keynote-poll/questionnaires@1",
- "event": {
-  "name": "/dev/mtl 2026",
-  "session": "Keynote d’ouverture",
-  "date": "2026-11-27",
-  "place": "Concordia, Montréal"
- },
- "status": "proposal: format D1 to be chosen by Cédric; restitution D2 (rest-agent) and 30-min email draft enrollment settled on 2026-11-25",
- "locales": [
-  "fr",
-  "en"
- ],
- "defaultLocale": "fr",
- "rules": {
-  "anonymous": true,
-  "oneQuestionnaire": true,
-  "openedFrom": "title slide QR",
-  "liveControl": false,
-  "enrollment": "unverified email (no magic link, reversible default); salted hash stored separately, never shown, never sent to model, deleted after event",
-  "draftWindowMinutes": 30,
-  "saveEachAnswer": false,
-  "submission": "explicit submit only: on full completion or via explicit partial-subset button",
-  "companyNameDisplay": "never",
-  "minCellSize": 5,
-  "minTypeSize": 10,
-  "optionOrder": "shuffle multi-choice options per respondent, keep scales and exclusive options fixed"
- },
- "optionFields": "id = stable key; fr/en = label shown; short = French label used on graph nodes",
- "formats": [
-  {
-   "id": "A",
-   "name": {
-    "fr": "Pratiques et outils",
-    "en": "Practices and tools"
-   },
-   "estimatedSeconds": {
-    "min": 90,
-    "max": 110
-   },
-   "questions": [
-    {
-     "id": "type",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — quatre visites par type d’organisation",
-      "en": "Factory — four visits by organisation type"
-     },
-     "theme": "company_type",
-     "type": "single",
-     "label": {
-      "fr": "Quel type d’organisation décrit le mieux votre employeur ?",
-      "en": "Which type of organisation best describes your employer?"
-     },
-     "options": [
-      {
-       "id": "manuf",
-       "fr": "Manufacturier / industrie",
-       "en": "Manufacturing / industry",
-       "short": "Manuf."
-      },
-      {
-       "id": "services",
-       "fr": "Grande entreprise de services : finance, conseil, télécom ou public",
-       "en": "Large services organisation: finance, consulting, telecom or public",
-       "short": "Services"
-      },
-      {
-       "id": "pme",
-       "fr": "PME : moins de 250 personnes",
-       "en": "SME: under 250 people",
-       "short": "PME"
-      },
-      {
-       "id": "startup",
-       "fr": "Startup / scale-up",
-       "en": "Startup / scale-up",
-       "short": "Startup"
-      },
-      {
-       "id": "autre",
-       "fr": "Autre : études, indépendant, recherche",
-       "en": "Other: student, freelance, research",
-       "short": "Autre"
-      }
-     ]
-    },
-    {
-     "id": "code_tools",
-     "section": "bio",
-     "moment": {
-      "fr": "Qui je suis — bascule de méthode et d’outillage",
-      "en": "Who I am — shift in method and tooling"
-     },
-     "theme": "code_tools",
-     "type": "multi",
-     "label": {
-      "fr": "Quels agents ou assistants de code avez-vous utilisés ce mois-ci ?",
-      "en": "Which coding agents or assistants did you use this month?"
-     },
-     "options": [
-      {
-       "id": "claude",
-       "fr": "Claude Code",
-       "en": "Claude Code",
-       "short": "Claude Code"
-      },
-      {
-       "id": "codex",
-       "fr": "Codex",
-       "en": "Codex",
-       "short": "Codex"
-      },
-      {
-       "id": "muse",
-       "fr": "Muse",
-       "en": "Muse",
-       "short": "Muse"
-      },
-      {
-       "id": "agy",
-       "fr": "Antigravity",
-       "en": "Antigravity",
-       "short": "Antigravity"
-      },
-      {
-       "id": "opencode",
-       "fr": "OpenCode",
-       "en": "OpenCode",
-       "short": "OpenCode"
-      },
-      {
-       "id": "kimi",
-       "fr": "Kimi",
-       "en": "Kimi",
-       "short": "Kimi"
-      },
-      {
-       "id": "glm",
-       "fr": "GLM",
-       "en": "GLM",
-       "short": "GLM"
-      },
-      {
-       "id": "vibe",
-       "fr": "Mistral Vibe",
-       "en": "Mistral Vibe",
-       "short": "Mistral Vibe"
-      },
-      {
-       "id": "ide",
-       "fr": "Agent intégré à l’IDE : Cursor, Copilot…",
-       "en": "IDE-embedded agent: Cursor, Copilot…",
-       "short": "Cursor / Copilot"
-      },
-      {
-       "id": "aucun",
-       "fr": "Aucun agent de code",
-       "en": "No coding agent",
-       "short": "Aucun agent de code"
-      }
-     ],
-     "exclusive": [
-      "aucun"
-     ]
-    },
-    {
-     "id": "gen_ai",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — IA du quotidien dans les équipes",
-      "en": "Factory — everyday AI across teams"
-     },
-     "theme": "general_ai",
-     "type": "multi",
-     "label": {
-      "fr": "Quelles IA générales utilisez-vous au travail ?",
-      "en": "Which general-purpose AI tools do you use at work?"
-     },
-     "options": [
-      {
-       "id": "chatgpt",
-       "fr": "ChatGPT",
-       "en": "ChatGPT",
-       "short": "ChatGPT"
-      },
-      {
-       "id": "copilot",
-       "fr": "Microsoft Copilot",
-       "en": "Microsoft Copilot",
-       "short": "Microsoft Copilot"
-      },
-      {
-       "id": "gemini",
-       "fr": "Gemini",
-       "en": "Gemini",
-       "short": "Gemini"
-      },
-      {
-       "id": "claude",
-       "fr": "Claude",
-       "en": "Claude",
-       "short": "Claude"
-      },
-      {
-       "id": "lechat",
-       "fr": "Le Chat · Mistral",
-       "en": "Le Chat · Mistral",
-       "short": "Le Chat"
-      },
-      {
-       "id": "aucune",
-       "fr": "Aucune",
-       "en": "None",
-       "short": "Aucune IA générale"
-      }
-     ],
-     "exclusive": [
-      "aucune"
-     ]
-    },
-    {
-     "id": "review_bottleneck",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — goulot de la revue et rampe de tests",
-      "en": "Factory — review bottleneck and test ramp"
-     },
-     "theme": "review",
-     "type": "single",
-     "label": {
-      "fr": "Quand l’IA produit plus de code, comment votre équipe absorbe-t-elle la revue ?",
-      "en": "When AI produces more code, how does your team handle review?"
-     },
-     "options": [
-      {
-       "id": "r_manual",
-       "fr": "Revue humaine ligne par ligne, comme avant",
-       "en": "Line-by-line human review, as before",
-       "short": "Revue ligne à ligne"
-      },
-      {
-       "id": "r_queue",
-       "fr": "La file de revue s’allonge nettement",
-       "en": "The review queue grows noticeably",
-       "short": "File qui s’allonge"
-      },
-      {
-       "id": "r_tests",
-       "fr": "Tests et contrôles automatisés renforcés",
-       "en": "Stronger automated tests and checks",
-       "short": "Tests renforcés"
-      },
-      {
-       "id": "r_ai",
-       "fr": "Un agent pré-relit avant la revue humaine",
-       "en": "An agent pre-reviews before human review",
-       "short": "Pré-revue par agent"
-      },
-      {
-       "id": "r_na",
-       "fr": "Peu ou pas de code généré par IA",
-       "en": "Little or no AI-generated code",
-       "short": "Peu de code IA"
-      }
-     ]
-    },
-    {
-     "id": "frame",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — harnais, accès et shadow IT",
-      "en": "Factory — harness, access and shadow IT"
-     },
-     "theme": "governance",
-     "type": "single",
-     "label": {
-      "fr": "Dans quel cadre utilisez-vous vos outils d’IA au travail ?",
-      "en": "Under what arrangement do you use AI tools at work?"
-     },
-     "options": [
-      {
-       "id": "fourni",
-       "fr": "Fournis et encadrés par l’employeur",
-       "en": "Provided and governed by my employer",
-       "short": "Fourni et encadré"
-      },
-      {
-       "id": "tolere",
-       "fr": "Compte personnel toléré, sans règle écrite",
-       "en": "Personal account tolerated, no written rule",
-       "short": "Perso, toléré"
-      },
-      {
-       "id": "nondecl",
-       "fr": "Compte personnel non déclaré",
-       "en": "Undeclared personal account",
-       "short": "Perso, non déclaré"
-      },
-      {
-       "id": "interdit",
-       "fr": "Usage restreint ou interdit au travail",
-       "en": "Restricted or forbidden at work",
-       "short": "Restreint / interdit"
-      }
-     ]
-    },
-    {
-     "id": "context_practice",
-     "section": "connaissance",
-     "moment": {
-      "fr": "Connaissance — ce que l’on donne à lire aux agents",
-      "en": "Knowledge — what agents are given to read"
-     },
-     "theme": "agent_memory",
-     "type": "single",
-     "label": {
-      "fr": "Que donnez-vous concrètement à lire à vos agents sur vos projets ?",
-      "en": "What project context do you actually give your agents to read?"
-     },
-     "options": [
-      {
-       "id": "ctx_prompt",
-       "fr": "Seulement la demande écrite dans la conversation",
-       "en": "Only what is typed in the conversation",
-       "short": "Conversation seule"
-      },
-      {
-       "id": "ctx_rules",
-       "fr": "Fichiers de règles versionnés dans le dépôt",
-       "en": "Versioned rule files in the repository",
-       "short": "Fichiers de règles"
-      },
-      {
-       "id": "ctx_docs",
-       "fr": "Documentation interne connectée en recherche ou RAG",
-       "en": "Connected internal docs via search or RAG",
-       "short": "Docs / RAG connecté"
-      },
-      {
-       "id": "ctx_graph",
-       "fr": "Glossaire métier structuré ou graphe de connaissances",
-       "en": "Structured domain glossary or knowledge graph",
-       "short": "Glossaire / graphe"
-      },
-      {
-       "id": "ctx_none",
-       "fr": "Pas d’usage d’agents sur nos projets",
-       "en": "No agent used on our projects",
-       "short": "Pas d’agents"
-      }
-     ]
-    },
-    {
-     "id": "spec_practice",
-     "section": "decision",
-     "moment": {
-      "fr": "Décider — de l’intention à la spec découpée en lots",
-      "en": "Decide — from intent to batched spec"
-     },
-     "theme": "spec_practice",
-     "type": "single",
-     "label": {
-      "fr": "Comment cadrez-vous une tâche avant de la confier à un agent ?",
-      "en": "How do you frame a task before handing it to an agent?"
-     },
-     "options": [
-      {
-       "id": "sp_chat",
-       "fr": "Une consigne courte dans le fil, ajustée en route",
-       "en": "A short prompt in chat, adjusted along the way",
-       "short": "Prompt au fil de l’eau"
-      },
-      {
-       "id": "sp_plan",
-       "fr": "Un plan proposé par l’agent et validé avant le code",
-       "en": "An agent-proposed plan approved before coding",
-       "short": "Plan validé avant code"
-      },
-      {
-       "id": "sp_spec",
-       "fr": "Une spec écrite et découpée en lots vérifiables",
-       "en": "A written spec split into verifiable batches",
-       "short": "Spec découpée en lots"
-      },
-      {
-       "id": "sp_none",
-       "fr": "Je ne confie pas de tâche complète à un agent",
-       "en": "I do not hand whole tasks to an agent",
-       "short": "Pas de délégation"
-      }
-     ]
-    },
-    {
-     "id": "quotas",
-     "section": "delegation",
-     "moment": {
-      "fr": "Déléguer — pénurie de jetons, quotas et budgets",
-      "en": "Delegate — token shortage, quotas and budgets"
-     },
-     "theme": "quotas",
-     "type": "single",
-     "label": {
-      "fr": "Avez-vous touché une limite de quota ou de budget de jetons récemment ?",
-      "en": "Have you hit a token quota or budget limit recently?"
-     },
-     "options": [
-      {
-       "id": "q_week",
-       "fr": "Oui, cette semaine",
-       "en": "Yes, this week",
-       "short": "Quota cette semaine"
-      },
-      {
-       "id": "q_month",
-       "fr": "Oui, ce mois-ci",
-       "en": "Yes, this month",
-       "short": "Quota ce mois-ci"
-      },
-      {
-       "id": "q_never",
-       "fr": "Non, jamais",
-       "en": "No, never",
-       "short": "Jamais de quota"
-      },
-      {
-       "id": "q_nsp",
-       "fr": "Non concerné ou suivi ailleurs",
-       "en": "Not applicable or tracked elsewhere",
-       "short": "Non concerné"
-      }
-     ]
-    },
-    {
-     "id": "autonomy",
-     "section": "journee",
-     "moment": {
-      "fr": "Journée — courbe d’autonomie des agents",
-      "en": "The day — agent autonomy curve"
-     },
-     "theme": "autonomy",
-     "type": "scale",
-     "label": {
-      "fr": "Jusqu’où laissez-vous un agent agir aujourd’hui ?",
-      "en": "How far do you let an agent act today?"
-     },
-     "options": [
-      {
-       "id": "a0",
-       "fr": "1 · Complétion ou questions-réponses seulement",
-       "en": "1 · Completion or Q&A only",
-       "short": "1 · Complétion / chat"
-      },
-      {
-       "id": "a1",
-       "fr": "2 · Agent supervisé : je valide chaque étape",
-       "en": "2 · Supervised agent: I approve each step",
-       "short": "2 · Agent supervisé"
-      },
-      {
-       "id": "a2",
-       "fr": "3 · Agent autonome sur une tâche : je relis à la fin",
-       "en": "3 · Autonomous on a task: I review at the end",
-       "short": "3 · Agent autonome"
-      },
-      {
-       "id": "a3",
-       "fr": "4 · Plusieurs agents lancés en parallèle",
-       "en": "4 · Several agents running in parallel",
-       "short": "4 · Agents en parallèle"
-      },
-      {
-       "id": "a4",
-       "fr": "5 · Agents de fond déclenchés sans présence humaine",
-       "en": "5 · Background agents triggered without me",
-       "short": "5 · Agents de fond"
-      }
-     ]
-    },
-    {
-     "id": "company_name",
-     "section": "ouverture",
-     "moment": {
-      "fr": "Hors questions — facultatif et jamais affiché",
-      "en": "Outside questions — optional and never shown"
-     },
-     "theme": "company_name",
-     "type": "text",
-     "label": {
-      "fr": "Nom de votre entreprise, facultatif et jamais affiché à l’écran",
-      "en": "Company name, optional and never shown on screen"
-     },
-     "options": [],
-     "optional": true,
-     "maxLength": 80,
-     "display": "never"
-    }
-   ]
+  "schema": "keynote-poll/questionnaires@2",
+  "event": {
+    "name": "/dev/mtl 2026",
+    "session": "Keynote d’ouverture",
+    "date": "2026-11-27",
+    "place": "Concordia, Montréal"
   },
-  {
-   "id": "B",
-   "name": {
-    "fr": "Maturité",
-    "en": "Maturity"
-   },
-   "estimatedSeconds": {
-    "min": 85,
-    "max": 105
-   },
-   "questions": [
-    {
-     "id": "type",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — quatre visites par type d’organisation",
-      "en": "Factory — four visits by organisation type"
-     },
-     "theme": "company_type",
-     "type": "single",
-     "label": {
-      "fr": "Quel type d’organisation décrit le mieux votre employeur ?",
-      "en": "Which type of organisation best describes your employer?"
-     },
-     "options": [
-      {
-       "id": "manuf",
-       "fr": "Manufacturier / industrie",
-       "en": "Manufacturing / industry",
-       "short": "Manuf."
-      },
-      {
-       "id": "services",
-       "fr": "Grande entreprise de services : finance, conseil, télécom ou public",
-       "en": "Large services organisation: finance, consulting, telecom or public",
-       "short": "Services"
-      },
-      {
-       "id": "pme",
-       "fr": "PME : moins de 250 personnes",
-       "en": "SME: under 250 people",
-       "short": "PME"
-      },
-      {
-       "id": "startup",
-       "fr": "Startup / scale-up",
-       "en": "Startup / scale-up",
-       "short": "Startup"
-      },
-      {
-       "id": "autre",
-       "fr": "Autre : études, indépendant, recherche",
-       "en": "Other: student, freelance, research",
-       "short": "Autre"
-      }
-     ]
-    },
-    {
-     "id": "sdlc",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — du fait main à l’usine logicielle",
-      "en": "Factory — from hand-built to the code factory"
-     },
-     "theme": "maturity_sdlc",
-     "type": "scale",
-     "label": {
-      "fr": "Où en est l’IA dans votre cycle de développement logiciel ?",
-      "en": "Where is AI in your software development lifecycle?"
-     },
-     "options": [
-      {
-       "id": "m1",
-       "fr": "1 · Aucun usage encadré",
-       "en": "1 · No governed use",
-       "short": "1 · Aucun usage encadré"
-      },
-      {
-       "id": "m2",
-       "fr": "2 · Essais individuels non coordonnés",
-       "en": "2 · Uncoordinated individual trials",
-       "short": "2 · Essais individuels"
-      },
-      {
-       "id": "m3",
-       "fr": "3 · Équipes outillées avec assistants",
-       "en": "3 · Teams equipped with assistants",
-       "short": "3 · Équipes outillées"
-      },
-      {
-       "id": "m4",
-       "fr": "4 · Agents intégrés aux tests, à la revue et à la CI",
-       "en": "4 · Agents built into tests, review and CI",
-       "short": "4 · Agents dans le cycle"
-      },
-      {
-       "id": "m5",
-       "fr": "5 · Les agents livrent, les humains cadrent et décident",
-       "en": "5 · Agents ship, humans frame and decide",
-       "short": "5 · Agents livrent"
-      }
-     ]
-    },
-    {
-     "id": "governance",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — écart de gouvernance et contrôle de chaîne",
-      "en": "Factory — governance gap and supply-chain gate"
-     },
-     "theme": "maturity_governance",
-     "type": "scale",
-     "label": {
-      "fr": "Quel niveau de gouvernance encadre vos agents et outils d’IA ?",
-      "en": "What level of governance frames your AI agents and tools?"
-     },
-     "options": [
-      {
-       "id": "g1",
-       "fr": "1 · Aucune règle définie",
-       "en": "1 · No defined rule",
-       "short": "1 · Aucune règle"
-      },
-      {
-       "id": "g2",
-       "fr": "2 · Charte générale d’utilisation",
-       "en": "2 · General usage policy",
-       "short": "2 · Charte générale"
-      },
-      {
-       "id": "g3",
-       "fr": "3 · Outils approuvés et accès contrôlés",
-       "en": "3 · Approved tools and controlled access",
-       "short": "3 · Accès contrôlés"
-      },
-      {
-       "id": "g4",
-       "fr": "4 · Permissions, budgets et journaux par agent",
-       "en": "4 · Per-agent permissions, budgets and logs",
-       "short": "4 · Harnais par agent"
-      },
-      {
-       "id": "g5",
-       "fr": "5 · Évaluation continue et portique sécurité en sortie",
-       "en": "5 · Continuous evaluation and release security gate",
-       "short": "5 · Contrôle continu"
-      }
-     ]
-    },
-    {
-     "id": "business",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — couture entre l’IT et les lignes métier",
-      "en": "Factory — seam between IT and business lines"
-     },
-     "theme": "maturity_business",
-     "type": "scale",
-     "label": {
-      "fr": "Où en est l’IA côté métier dans votre organisation ?",
-      "en": "Where is AI on the business side of your organisation?"
-     },
-     "options": [
-      {
-       "id": "b1",
-       "fr": "1 · Rien de visible hors de l’IT",
-       "en": "1 · Nothing visible outside IT",
-       "short": "1 · Rien hors IT"
-      },
-      {
-       "id": "b2",
-       "fr": "2 · Quelques preuves de concept isolées",
-       "en": "2 · A few isolated proofs of concept",
-       "short": "2 · Preuves de concept"
-      },
-      {
-       "id": "b3",
-       "fr": "3 · Quelques cas d’usage en production",
-       "en": "3 · A few use cases in production",
-       "short": "3 · Cas en production"
-      },
-      {
-       "id": "b4",
-       "fr": "4 · Des processus métier redessinés avec l’IA",
-       "en": "4 · Business processes redesigned with AI",
-       "short": "4 · Processus transformés"
-      },
-      {
-       "id": "b5",
-       "fr": "5 · L’IA intégrée au modèle d’exploitation",
-       "en": "5 · AI built into the operating model",
-       "short": "5 · Cœur d’exploitation"
-      }
-     ]
-    },
-    {
-     "id": "memory",
-     "section": "connaissance",
-     "moment": {
-      "fr": "Connaissance — refactoring infini et ontologie",
-      "en": "Knowledge — infinite refactoring and ontology"
-     },
-     "theme": "agent_memory",
-     "type": "single",
-     "label": {
-      "fr": "Quel est le niveau le plus avancé de mémoire donné à vos agents ?",
-      "en": "What is the most advanced memory given to your agents?"
-     },
-     "options": [
-      {
-       "id": "none",
-       "fr": "Aucune : chaque session repart de zéro",
-       "en": "None: every session starts from scratch",
-       "short": "Aucune mémoire"
-      },
-      {
-       "id": "files",
-       "fr": "Fichiers d’instructions dans le dépôt",
-       "en": "Repository instruction files",
-       "short": "Fichiers d’instructions"
-      },
-      {
-       "id": "vector",
-       "fr": "Recherche documentaire ou RAG",
-       "en": "Document search or RAG",
-       "short": "Recherche / RAG"
-      },
-      {
-       "id": "graph",
-       "fr": "Ontologie ou graphe de connaissances",
-       "en": "Ontology or knowledge graph",
-       "short": "Ontologie / graphe"
-      },
-      {
-       "id": "nsp",
-       "fr": "Je ne sais pas ou pas concerné",
-       "en": "I don’t know or not applicable",
-       "short": "Ne sait pas"
-      }
-     ]
-    },
-    {
-     "id": "org_intent",
-     "section": "connaissance",
-     "moment": {
-      "fr": "Connaissance — scénarios humains et croissance",
-      "en": "Knowledge — workforce scenarios and growth"
-     },
-     "theme": "org_intent",
-     "type": "single",
-     "label": {
-      "fr": "Quel objectif guide surtout l’adoption de l’IA chez vous ?",
-      "en": "Which goal mainly guides AI adoption where you work?"
-     },
-     "options": [
-      {
-       "id": "i_growth",
-       "fr": "Livrer et produire davantage à effectif constant",
-       "en": "Deliver and produce more with the same headcount",
-       "short": "Croissance à équipe fixe"
-      },
-      {
-       "id": "i_quality",
-       "fr": "Fiabiliser la qualité, les tests ou la conformité",
-       "en": "Strengthen quality, testing or compliance",
-       "short": "Qualité et conformité"
-      },
-      {
-       "id": "i_cost",
-       "fr": "Réduire les coûts ou le nombre de postes",
-       "en": "Cut costs or reduce headcount",
-       "short": "Réduction des coûts"
-      },
-      {
-       "id": "i_explore",
-       "fr": "Explorer sans orientation tranchée",
-       "en": "Exploring without a settled direction",
-       "short": "Exploration sans cap"
-      },
-      {
-       "id": "i_nsp",
-       "fr": "Je ne sais pas",
-       "en": "I don’t know",
-       "short": "Ne sait pas"
-      }
-     ]
-    },
-    {
-     "id": "decision_trace",
-     "section": "decision",
-     "moment": {
-      "fr": "Décider — décisions explicites, tracées et réversibles",
-      "en": "Decide — explicit, traced and reversible decisions"
-     },
-     "theme": "decision_trace",
-     "type": "single",
-     "label": {
-      "fr": "Comment sont tranchées et tracées les décisions prises avec l’IA ?",
-      "en": "How are product or technical decisions made with AI settled and traced?"
-     },
-     "options": [
-      {
-       "id": "dt_flow",
-       "fr": "Au fil du chat ou du code, sans trace dédiée",
-       "en": "In chat or code on the fly, with no dedicated trace",
-       "short": "Au fil de l’eau"
-      },
-      {
-       "id": "dt_pr",
-       "fr": "Lors de la revue de code ou de ticket seulement",
-       "en": "During code or ticket review only",
-       "short": "En revue seulement"
-      },
-      {
-       "id": "dt_spec",
-       "fr": "Dans une spec validée avant de construire",
-       "en": "In an approved spec before building",
-       "short": "Spec avant le code"
-      },
-      {
-       "id": "dt_dossier",
-       "fr": "Dans un dossier d’options explicites et réversibles",
-       "en": "In a dossier of explicit, reversible options",
-       "short": "Dossier de décision"
-      }
-     ]
-    },
-    {
-     "id": "dormant",
-     "section": "delegation",
-     "moment": {
-      "fr": "Déléguer — orchestrateur et agents dormants",
-      "en": "Delegate — conductor and dormant agents"
-     },
-     "theme": "dormant_agents",
-     "type": "single",
-     "label": {
-      "fr": "Agents dormants, réveillés par un horaire ou un événement sans humain devant : où en êtes-vous ?",
-      "en": "Dormant agents, woken by a schedule or event with nobody watching: where are you?"
-     },
-     "options": [
-      {
-       "id": "d0",
-       "fr": "Notion nouvelle pour moi",
-       "en": "New concept to me",
-       "short": "Dormants : inconnus"
-      },
-      {
-       "id": "d1",
-       "fr": "Connus, mais pas utilisés chez nous",
-       "en": "Known, not used where we work",
-       "short": "Dormants : pas utilisés"
-      },
-      {
-       "id": "d2",
-       "fr": "En expérimentation sur un périmètre borné",
-       "en": "Being tested on a bounded scope",
-       "short": "Dormants : en test"
-      },
-      {
-       "id": "d3",
-       "fr": "En production avec garde-fous",
-       "en": "In production with guardrails",
-       "short": "Dormants : en production"
-      }
-     ]
-    },
-    {
-     "id": "blocker",
-     "section": "journee",
-     "moment": {
-      "fr": "Journée — le chantier prioritaire à débloquer",
-      "en": "The day — priority undertaking to unlock"
-     },
-     "theme": "blocker",
-     "type": "single",
-     "label": {
-      "fr": "Quel est aujourd’hui le premier frein au passage à l’échelle chez vous ?",
-      "en": "What is the main blocker to scaling AI where you work today?"
-     },
-     "options": [
-      {
-       "id": "securite",
-       "fr": "Sécurité, accès et confidentialité",
-       "en": "Security, access and confidentiality",
-       "short": "Frein : sécurité"
-      },
-      {
-       "id": "qualite",
-       "fr": "Confiance dans la qualité et dette de revue",
-       "en": "Trust in quality and review debt",
-       "short": "Frein : qualité"
-      },
-      {
-       "id": "connaissance",
-       "fr": "Connaissance métier non écrite ou dispersée",
-       "en": "Unwritten or scattered domain knowledge",
-       "short": "Frein : connaissance"
-      },
-      {
-       "id": "gouvernance",
-       "fr": "Gouvernance, conformité et responsabilité",
-       "en": "Governance, compliance and accountability",
-       "short": "Frein : gouvernance"
-      },
-      {
-       "id": "cout",
-       "fr": "Coût des jetons et limites de quotas",
-       "en": "Token cost and quota limits",
-       "short": "Frein : coût"
-      },
-      {
-       "id": "competences",
-       "fr": "Compétences et changement de méthode",
-       "en": "Skills and change of method",
-       "short": "Frein : méthode"
-      }
-     ]
-    },
-    {
-     "id": "company_name",
-     "section": "ouverture",
-     "moment": {
-      "fr": "Hors questions — facultatif et jamais affiché",
-      "en": "Outside questions — optional and never shown"
-     },
-     "theme": "company_name",
-     "type": "text",
-     "label": {
-      "fr": "Nom de votre entreprise, facultatif et jamais affiché à l’écran",
-      "en": "Company name, optional and never shown on screen"
-     },
-     "options": [],
-     "optional": true,
-     "maxLength": 80,
-     "display": "never"
-    }
-   ]
+  "locales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "rules": {
+    "service": "sent-tech",
+    "anonymous": true,
+    "oneQuestionnaire": true,
+    "openedFrom": "title slide QR",
+    "liveControl": false,
+    "enrollment": "email verified via auth.sent-tech.ca passwordless link without 2FA; salted hash stored separately, never shown, never sent to model, deleted after event",
+    "draftWindowMinutes": 30,
+    "saveEachAnswer": false,
+    "submission": "explicit submit only at any point: complete or explicit partial-subset submit",
+    "companyNameDisplay": "never",
+    "companyStatVariable": "sector_only (type); graph enterprise link connects to an anonymous sector node strictly independent of company_name",
+    "minCellSize": 5,
+    "minTypeSize": 10,
+    "lowNThreshold": 120,
+    "openTextDisplay": "never_raw; PII-scrubbed server-side; live screen shows count only (>= 5); post-event synthesis reviewed by owner when total >= 15 and theme >= 5",
+    "graphExport": "engram (NetworkX node-link JSON with 8 communities and enterprise/personal scope attributes)",
+    "optionOrder": "shuffle multi-choice options per respondent, keep scales, bipolar poles and exclusive options fixed"
   },
-  {
-   "id": "C",
-   "name": {
-    "fr": "Mixte",
-    "en": "Mixed"
-   },
-   "estimatedSeconds": {
-    "min": 75,
-    "max": 95
-   },
-   "questions": [
-    {
-     "id": "type",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — quatre visites par type d’organisation",
-      "en": "Factory — four visits by organisation type"
-     },
-     "theme": "company_type",
-     "type": "single",
-     "label": {
-      "fr": "Quel type d’organisation décrit le mieux votre employeur ?",
-      "en": "Which type of organisation best describes your employer?"
-     },
-     "options": [
-      {
-       "id": "manuf",
-       "fr": "Manufacturier / industrie",
-       "en": "Manufacturing / industry",
-       "short": "Manuf."
+  "entry": {
+    "scope": {
+      "id": "default_scope",
+      "default": null,
+      "label": {
+        "fr": "Je réponds pour :",
+        "en": "I am answering for:"
       },
-      {
-       "id": "services",
-       "fr": "Grande entreprise de services : finance, conseil, télécom ou public",
-       "en": "Large services organisation: finance, consulting, telecom or public",
-       "short": "Services"
+      "options": [
+        {
+          "id": "enterprise",
+          "fr": "La pratique observée dans mon entreprise",
+          "en": "Practice observed in my company",
+          "description": {
+            "fr": "Vous pourrez basculer sur « perso » pour une question précise.",
+            "en": "You can switch to “personal” on any individual question."
+          },
+          "short": "En entreprise"
+        },
+        {
+          "id": "personal",
+          "fr": "À titre personnel, hors cadre de mon employeur",
+          "en": "Personal practice, outside my employer",
+          "description": {
+            "fr": "Vos réponses perso ne sont jamais mélangées aux colonnes entreprise.",
+            "en": "Your personal answers are never mixed into company sector columns."
+          },
+          "short": "Pratique perso"
+        },
+        {
+          "id": "both",
+          "fr": "Les deux : je répondrai en entreprise et en perso",
+          "en": "Both: I will answer for company and personal",
+          "description": {
+            "fr": "Deux réponses par question pertinente (+1 min env.).",
+            "en": "Two answers per relevant question (+1 min approx.)."
+          },
+          "short": "Les deux"
+        }
+      ],
+      "perQuestionHint": {
+        "fr": "Sur chaque question pertinente, vous pouvez basculer entre entreprise et perso (ou répondre aux deux).",
+        "en": "On each relevant question, you can switch between company and personal (or answer both)."
       },
-      {
-       "id": "pme",
-       "fr": "PME : moins de 250 personnes",
-       "en": "SME: under 250 people",
-       "short": "PME"
-      },
-      {
-       "id": "startup",
-       "fr": "Startup / scale-up",
-       "en": "Startup / scale-up",
-       "short": "Startup"
-      },
-      {
-       "id": "autre",
-       "fr": "Autre : études, indépendant, recherche",
-       "en": "Other: student, freelance, research",
-       "short": "Autre"
+      "privacyNotice": {
+        "fr": "Réponses anonymes : seul votre secteur est utilisé dans l’analyse statistique. Aucun nom d’entreprise n’est affiché, lié au graphe ni transmis au modèle.",
+        "en": "Anonymous responses: only your sector is used for statistical analysis. No company name is displayed, linked to the graph or sent to the model."
       }
-     ]
     },
-    {
-     "id": "code_tools",
-     "section": "bio",
-     "moment": {
-      "fr": "Qui je suis — agents de code utilisés au quotidien",
-      "en": "Who I am — coding agents used day to day"
-     },
-     "theme": "code_tools",
-     "type": "multi",
-     "label": {
-      "fr": "Quels agents ou assistants de code avez-vous utilisés ce mois-ci ?",
-      "en": "Which coding agents or assistants did you use this month?"
-     },
-     "options": [
-      {
-       "id": "claude",
-       "fr": "Claude Code",
-       "en": "Claude Code",
-       "short": "Claude Code"
+    "depth": {
+      "id": "depth_mode",
+      "default": "fast",
+      "label": {
+        "fr": "Temps que vous souhaitez y consacrer :",
+        "en": "How much time would you like to spend:"
       },
-      {
-       "id": "codex",
-       "fr": "Codex",
-       "en": "Codex",
-       "short": "Codex"
+      "timingNote": {
+        "fr": "Durée comptée après connexion · vous pouvez vous arrêter et envoyer vos réponses à tout moment.",
+        "en": "Time counted after sign-in · you can stop and submit your answers at any time."
       },
-      {
-       "id": "muse",
-       "fr": "Muse",
-       "en": "Muse",
-       "short": "Muse"
-      },
-      {
-       "id": "agy",
-       "fr": "Antigravity",
-       "en": "Antigravity",
-       "short": "Antigravity"
-      },
-      {
-       "id": "opencode",
-       "fr": "OpenCode",
-       "en": "OpenCode",
-       "short": "OpenCode"
-      },
-      {
-       "id": "kimi",
-       "fr": "Kimi",
-       "en": "Kimi",
-       "short": "Kimi"
-      },
-      {
-       "id": "glm",
-       "fr": "GLM",
-       "en": "GLM",
-       "short": "GLM"
-      },
-      {
-       "id": "vibe",
-       "fr": "Mistral Vibe",
-       "en": "Mistral Vibe",
-       "short": "Mistral Vibe"
-      },
-      {
-       "id": "ide",
-       "fr": "Agent intégré à l’IDE : Cursor, Copilot…",
-       "en": "IDE-embedded agent: Cursor, Copilot…",
-       "short": "Cursor / Copilot"
-      },
-      {
-       "id": "aucun",
-       "fr": "Aucun agent de code",
-       "en": "No coding agent",
-       "short": "Aucun agent de code"
-      }
-     ],
-     "exclusive": [
-      "aucun"
-     ]
-    },
-    {
-     "id": "sdlc",
-     "section": "usine",
-     "moment": {
-      "fr": "Usine — maturité de l’usine logicielle",
-      "en": "Factory — code factory maturity"
-     },
-     "theme": "maturity_sdlc",
-     "type": "scale",
-     "label": {
-      "fr": "Où en est l’IA dans votre cycle de développement logiciel ?",
-      "en": "Where is AI in your software development lifecycle?"
-     },
-     "options": [
-      {
-       "id": "m1",
-       "fr": "1 · Aucun usage encadré",
-       "en": "1 · No governed use",
-       "short": "1 · Aucun usage encadré"
-      },
-      {
-       "id": "m2",
-       "fr": "2 · Essais individuels non coordonnés",
-       "en": "2 · Uncoordinated individual trials",
-       "short": "2 · Essais individuels"
-      },
-      {
-       "id": "m3",
-       "fr": "3 · Équipes outillées avec assistants",
-       "en": "3 · Teams equipped with assistants",
-       "short": "3 · Équipes outillées"
-      },
-      {
-       "id": "m4",
-       "fr": "4 · Agents intégrés aux tests, à la revue et à la CI",
-       "en": "4 · Agents built into tests, review and CI",
-       "short": "4 · Agents dans le cycle"
-      },
-      {
-       "id": "m5",
-       "fr": "5 · Les agents livrent, les humains cadrent et décident",
-       "en": "5 · Agents ship, humans frame and decide",
-       "short": "5 · Agents livrent"
-      }
-     ]
-    },
-    {
-     "id": "memory",
-     "section": "connaissance",
-     "moment": {
-      "fr": "Connaissance — mémoire et graphes de connaissances",
-      "en": "Knowledge — memory and knowledge graphs"
-     },
-     "theme": "agent_memory",
-     "type": "single",
-     "label": {
-      "fr": "Quel est le niveau le plus avancé de mémoire donné à vos agents ?",
-      "en": "What is the most advanced memory given to your agents?"
-     },
-     "options": [
-      {
-       "id": "none",
-       "fr": "Aucune : chaque session repart de zéro",
-       "en": "None: every session starts from scratch",
-       "short": "Aucune mémoire"
-      },
-      {
-       "id": "files",
-       "fr": "Fichiers d’instructions dans le dépôt",
-       "en": "Repository instruction files",
-       "short": "Fichiers d’instructions"
-      },
-      {
-       "id": "vector",
-       "fr": "Recherche documentaire ou RAG",
-       "en": "Document search or RAG",
-       "short": "Recherche / RAG"
-      },
-      {
-       "id": "graph",
-       "fr": "Ontologie ou graphe de connaissances",
-       "en": "Ontology or knowledge graph",
-       "short": "Ontologie / graphe"
-      },
-      {
-       "id": "nsp",
-       "fr": "Je ne sais pas ou pas concerné",
-       "en": "I don’t know or not applicable",
-       "short": "Ne sait pas"
-      }
-     ]
-    },
-    {
-     "id": "hidden_decision",
-     "section": "decision",
-     "moment": {
-      "fr": "Décider — décisions cachées derrière un choix rapide",
-      "en": "Decide — hidden decisions behind a quick choice"
-     },
-     "theme": "hidden_decision",
-     "type": "single",
-     "label": {
-      "fr": "Vous est-il arrivé de jeter le travail d’un agent à cause d’une décision cachée ?",
-      "en": "Have you ever thrown away agent output because of a hidden decision?"
-     },
-     "options": [
-      {
-       "id": "hd_often",
-       "fr": "Souvent : cela a changé notre façon de cadrer",
-       "en": "Often: it changed how we frame tasks",
-       "short": "Jeté : souvent"
-      },
-      {
-       "id": "hd_sometimes",
-       "fr": "Parfois, sur un choix produit ou technique",
-       "en": "Sometimes, on a product or technical choice",
-       "short": "Jeté : parfois"
-      },
-      {
-       "id": "hd_rarely",
-       "fr": "Rarement : nous ne confions que de petites tâches",
-       "en": "Rarely: we only hand over small tasks",
-       "short": "Jeté : rarement"
-      },
-      {
-       "id": "hd_na",
-       "fr": "Non concerné : pas de tâche déléguée à un agent",
-       "en": "Not applicable: no task delegated to an agent",
-       "short": "Non concerné"
-      }
-     ]
-    },
-    {
-     "id": "autonomy",
-     "section": "decision",
-     "moment": {
-      "fr": "Décider — délégation par lots et portique humain",
-      "en": "Decide — batched delegation and human gate"
-     },
-     "theme": "autonomy",
-     "type": "single",
-     "label": {
-      "fr": "Jusqu’où déléguez-vous l’exécution à un agent aujourd’hui ?",
-      "en": "How far do you delegate execution to an agent today?"
-     },
-     "options": [
-      {
-       "id": "c0",
-       "fr": "Complétion ou questions-réponses seulement",
-       "en": "Completion or Q&A only",
-       "short": "Complétion / chat"
-      },
-      {
-       "id": "c1",
-       "fr": "Agent supervisé : validation à chaque étape",
-       "en": "Supervised agent: step-by-step approval",
-       "short": "Agent supervisé"
-      },
-      {
-       "id": "c2",
-       "fr": "Lot autonome : revue humaine sur le résultat",
-       "en": "Autonomous batch: human review on the result",
-       "short": "Lot autonome"
-      },
-      {
-       "id": "c3",
-       "fr": "Agents en parallèle ou de fond, sous garde-fous",
-       "en": "Parallel or background agents with guardrails",
-       "short": "Parallèle / de fond"
-      }
-     ]
-    },
-    {
-     "id": "quotas",
-     "section": "delegation",
-     "moment": {
-      "fr": "Déléguer — quotas, jetons et gestion d’usine",
-      "en": "Delegate — quotas, tokens and factory management"
-     },
-     "theme": "quotas",
-     "type": "single",
-     "label": {
-      "fr": "Avez-vous touché une limite de quota ou de budget de jetons récemment ?",
-      "en": "Have you hit a token quota or budget limit recently?"
-     },
-     "options": [
-      {
-       "id": "q_week",
-       "fr": "Oui, cette semaine",
-       "en": "Yes, this week",
-       "short": "Quota cette semaine"
-      },
-      {
-       "id": "q_month",
-       "fr": "Oui, ce mois-ci",
-       "en": "Yes, this month",
-       "short": "Quota ce mois-ci"
-      },
-      {
-       "id": "q_never",
-       "fr": "Non, jamais",
-       "en": "No, never",
-       "short": "Jamais de quota"
-      },
-      {
-       "id": "q_nsp",
-       "fr": "Non concerné ou suivi ailleurs",
-       "en": "Not applicable or tracked elsewhere",
-       "short": "Non concerné"
-      }
-     ]
-    },
-    {
-     "id": "role_shift",
-     "section": "journee",
-     "moment": {
-      "fr": "Ouverture et Journée — du code à la décision, rôle d’éclaireur",
-      "en": "Opening and The day — from code to decision, scout role"
-     },
-     "theme": "role_shift",
-     "type": "single",
-     "label": {
-      "fr": "Quelle part de votre travail a le plus grandi avec l’IA cette année ?",
-      "en": "Which part of your work grew the most with AI this year?"
-     },
-     "options": [
-      {
-       "id": "rs_code",
-       "fr": "Produire et livrer du code plus vite",
-       "en": "Writing and shipping code faster",
-       "short": "Coder plus vite"
-      },
-      {
-       "id": "rs_review",
-       "fr": "Relire, tester et vérifier les sorties",
-       "en": "Reviewing, testing and verifying outputs",
-       "short": "Relire et vérifier"
-      },
-      {
-       "id": "rs_spec",
-       "fr": "Structurer la connaissance, les specs et le harnais",
-       "en": "Structuring knowledge, specs and the harness",
-       "short": "Connaissance et specs"
-      },
-      {
-       "id": "rs_decide",
-       "fr": "Trancher les orientations, les risques et les priorités",
-       "en": "Settling directions, risks and priorities",
-       "short": "Décider et arbitrer"
-      },
-      {
-       "id": "rs_same",
-       "fr": "Peu de changement dans mon quotidien",
-       "en": "Little change in my day-to-day work",
-       "short": "Peu de changement"
-      }
-     ]
-    },
-    {
-     "id": "company_name",
-     "section": "ouverture",
-     "moment": {
-      "fr": "Hors questions — facultatif et jamais affiché",
-      "en": "Outside questions — optional and never shown"
-     },
-     "theme": "company_name",
-     "type": "text",
-     "label": {
-      "fr": "Nom de votre entreprise, facultatif et jamais affiché à l’écran",
-      "en": "Company name, optional and never shown on screen"
-     },
-     "options": [],
-     "optional": true,
-     "maxLength": 80,
-     "display": "never"
+      "options": [
+        {
+          "id": "fast",
+          "fr": "~2 min · 8 questions",
+          "en": "~2 min · 8 questions",
+          "description": {
+            "fr": "Les 8 questions clés de la keynote + 1 question ouverte facultative.",
+            "en": "The 8 core keynote questions + 1 optional open question."
+          },
+          "questionsMax": 8,
+          "estimatedSeconds": {
+            "min": 95,
+            "max": 125
+          }
+        },
+        {
+          "id": "deep",
+          "fr": "6–8 min · jusqu’à 39 questions",
+          "en": "6–8 min · up to 39 questions",
+          "description": {
+            "fr": "Les 8 questions clés, puis les thèmes d’approfondissement de votre choix (~1 min par thème).",
+            "en": "The 8 core questions, then the deep-dive themes of your choice (~1 min per theme)."
+          },
+          "questionsMax": 39,
+          "estimatedSeconds": {
+            "min": 360,
+            "max": 480
+          },
+          "allowThemeSelection": true
+        }
+      ]
     }
-   ]
+  },
+  "themes": [
+    {
+      "id": "usine",
+      "section": "usine",
+      "questionCount": 5,
+      "estimatedSeconds": 55,
+      "label": {
+        "fr": "Usine & outils — cycle logiciel, garde-fous, revue et chaîne de sortie",
+        "en": "Factory & tools — SDLC, guardrails, review and release gate"
+      },
+      "shortLabel": {
+        "fr": "Usine & outils",
+        "en": "Factory & tools"
+      }
+    },
+    {
+      "id": "connaissance",
+      "section": "connaissance",
+      "questionCount": 4,
+      "estimatedSeconds": 45,
+      "label": {
+        "fr": "Connaissance & mémoire — contexte, documentation vivante, métier et coordination",
+        "en": "Knowledge & memory — context, living docs, business lines and coordination"
+      },
+      "shortLabel": {
+        "fr": "Connaissance",
+        "en": "Knowledge"
+      }
+    },
+    {
+      "id": "decision",
+      "section": "decision",
+      "questionCount": 5,
+      "estimatedSeconds": 55,
+      "label": {
+        "fr": "Décision — specs en lots, traçabilité, réversibilité et formats de lecture",
+        "en": "Decision — batched specs, traceability, reversibility and reading formats"
+      },
+      "shortLabel": {
+        "fr": "Décision",
+        "en": "Decision"
+      }
+    },
+    {
+      "id": "delegation",
+      "section": "delegation",
+      "questionCount": 6,
+      "estimatedSeconds": 65,
+      "label": {
+        "fr": "Délégation & ressources — quotas, dormants, coûts, réseau, CI/CD et temps de chaîne",
+        "en": "Delegation & resources — quotas, dormant agents, costs, network, CI/CD and pipeline time"
+      },
+      "shortLabel": {
+        "fr": "Délégation",
+        "en": "Delegation"
+      }
+    },
+    {
+      "id": "carriere",
+      "section": "carriere",
+      "questionCount": 7,
+      "estimatedSeconds": 75,
+      "label": {
+        "fr": "Carrière & rôle — évolution du poste, temps passé, compétences, juniors et formation",
+        "en": "Career & role — role evolution, time split, skills, juniors and training"
+      },
+      "shortLabel": {
+        "fr": "Carrière & rôle",
+        "en": "Career & role"
+      }
+    },
+    {
+      "id": "journee",
+      "section": "journee",
+      "questionCount": 3,
+      "estimatedSeconds": 35,
+      "label": {
+        "fr": "Métier & journée — premier frein, charge cognitive et rôle d’éclaireur",
+        "en": "Craft & the day — main blocker, cognitive load and scout role"
+      },
+      "shortLabel": {
+        "fr": "Journée",
+        "en": "The day"
+      }
+    }
+  ],
+  "questionnaire": {
+    "id": "v2",
+    "name": {
+      "fr": "Du code à la décision (~2 min / 6–8 min)",
+      "en": "From Code to Decision (~2 min / 6–8 min)"
+    },
+    "estimatedSeconds": {
+      "min": 95,
+      "max": 125,
+      "coreDualScope": {
+        "min": 150,
+        "max": 185
+      },
+      "deepAllThemes": {
+        "min": 360,
+        "max": 480
+      }
+    },
+    "counts": {
+      "core": 8,
+      "deep": 30,
+      "closingOpen": 1,
+      "totalAskedMax": 39,
+      "enrollmentHidden": 1
+    },
+    "questions": [
+      {
+        "id": "type",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — profil de la salle par secteur",
+          "en": "Factory — room profile by sector"
+        },
+        "theme": "company_type",
+        "type": "single",
+        "contextual": false,
+        "requiredForSubmit": true,
+        "label": {
+          "fr": "Quel secteur décrit le mieux votre employeur (ou votre activité principale) ?",
+          "en": "Which sector best describes your employer (or your main activity)?"
+        },
+        "helperText": {
+          "fr": "Seule variable d’organisation utilisée dans les statistiques. Si vous répondez uniquement en perso, elle situe simplement le profil de la salle sans entrer dans les colonnes entreprise.",
+          "en": "Only organisation variable used for statistics. If answering for personal practice only, it situates the room profile without entering company columns."
+        },
+        "options": [
+          {
+            "id": "manuf",
+            "fr": "Manufacturier / industrie",
+            "en": "Manufacturing / industry",
+            "short": "Manuf."
+          },
+          {
+            "id": "services",
+            "fr": "Grande entreprise de services : finance, conseil, télécom ou public",
+            "en": "Large services organisation: finance, consulting, telecom or public",
+            "short": "Services"
+          },
+          {
+            "id": "pme",
+            "fr": "PME : moins de 250 personnes",
+            "en": "SME: under 250 people",
+            "short": "PME"
+          },
+          {
+            "id": "startup",
+            "fr": "Startup / scale-up",
+            "en": "Startup / scale-up",
+            "short": "Startup"
+          },
+          {
+            "id": "autre",
+            "fr": "Autre : études, indépendant, recherche",
+            "en": "Other: student, freelance, research",
+            "short": "Autre"
+          }
+        ]
+      },
+      {
+        "id": "ai_impact_year",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "ouverture",
+        "moment": {
+          "fr": "Ouverture — bilan d’une année avec l’IA générative",
+          "en": "Opening — looking back on a year with generative AI"
+        },
+        "theme": "ai_impact",
+        "type": "scale",
+        "scaleKind": "bipolar",
+        "neutralOptionId": "imp_neutral",
+        "nonSubstantive": ["imp_nsp"],
+        "contextual": false,
+        "label": {
+          "fr": "Sur l’année, l’IA générative (assistants, agents) a eu sur votre travail (quel que soit le cadre) un effet :",
+          "en": "Over the past year, generative AI (assistants, agents) has had an effect on your work (in any setting) that is:"
+        },
+        "options": [
+          {
+            "id": "imp_vneg",
+            "fr": "−− · Très négatif",
+            "en": "−− · Very negative",
+            "short": "Très négatif"
+          },
+          {
+            "id": "imp_neg",
+            "fr": "− · Plutôt négatif",
+            "en": "− · Mostly negative",
+            "short": "Plutôt négatif"
+          },
+          {
+            "id": "imp_neutral",
+            "fr": "0 · Mitigé ou sans effet net",
+            "en": "0 · Mixed or no net effect",
+            "short": "Mitigé / neutre"
+          },
+          {
+            "id": "imp_pos",
+            "fr": "+ · Plutôt positif",
+            "en": "+ · Mostly positive",
+            "short": "Plutôt positif"
+          },
+          {
+            "id": "imp_vpos",
+            "fr": "++ · Très positif",
+            "en": "++ · Very positive",
+            "short": "Très positif"
+          },
+          {
+            "id": "imp_nsp",
+            "fr": "Je ne sais pas ou non concerné",
+            "en": "I don’t know or not applicable",
+            "short": "NSP / N/A"
+          }
+        ]
+      },
+      {
+        "id": "code_tools",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — agents et assistants de code utilisés",
+          "en": "Factory — coding agents and assistants used"
+        },
+        "theme": "code_tools",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quels agents ou assistants de code avez-vous utilisés ce mois-ci ?",
+          "en": "Which coding agents or assistants did you use this month?"
+        },
+        "options": [
+          { "id": "claude", "fr": "Claude Code", "en": "Claude Code", "short": "Claude Code" },
+          { "id": "codex", "fr": "Codex", "en": "Codex", "short": "Codex" },
+          { "id": "muse", "fr": "Muse", "en": "Muse", "short": "Muse" },
+          { "id": "agy", "fr": "Antigravity", "en": "Antigravity", "short": "Antigravity" },
+          { "id": "opencode", "fr": "OpenCode", "en": "OpenCode", "short": "OpenCode" },
+          { "id": "kimi", "fr": "Kimi", "en": "Kimi", "short": "Kimi" },
+          { "id": "glm", "fr": "GLM", "en": "GLM", "short": "GLM" },
+          { "id": "vibe", "fr": "Mistral Vibe", "en": "Mistral Vibe", "short": "Mistral Vibe" },
+          { "id": "ide", "fr": "Agent intégré à l’IDE : Cursor, Copilot…", "en": "IDE-embedded agent: Cursor, Copilot…", "short": "Cursor / Copilot" },
+          { "id": "aucun", "fr": "Aucun agent de code", "en": "No coding agent", "short": "Aucun agent" }
+        ],
+        "exclusive": ["aucun"]
+      },
+      {
+        "id": "memory",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "connaissance",
+        "moment": {
+          "fr": "Connaissance — mémoire et graphes de connaissances",
+          "en": "Knowledge — memory and knowledge graphs"
+        },
+        "theme": "agent_memory",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quel est le niveau le plus avancé de mémoire donné à vos agents ?",
+          "en": "What is the most advanced memory given to your agents?"
+        },
+        "helperText": {
+          "fr": "RAG = recherche dans vos documents ; ontologie / graphe = concepts et liens métier structurés.",
+          "en": "RAG = search over your documents; ontology / graph = structured domain concepts and links."
+        },
+        "options": [
+          { "id": "none", "fr": "Aucune : chaque session repart de zéro", "en": "None: every session starts from scratch", "short": "Aucune mémoire" },
+          { "id": "files", "fr": "Fichiers d’instructions dans le dépôt", "en": "Repository instruction files", "short": "Fichiers d’instructions" },
+          { "id": "vector", "fr": "Recherche documentaire ou RAG", "en": "Document search or RAG", "short": "Recherche / RAG" },
+          { "id": "graph", "fr": "Ontologie ou graphe de connaissances", "en": "Ontology or knowledge graph", "short": "Ontologie / graphe" },
+          { "id": "nsp", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "hidden_decision",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — décisions cachées derrière un choix rapide",
+          "en": "Decide — hidden decisions behind a quick choice"
+        },
+        "theme": "hidden_decision",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Vous est-il arrivé de jeter le travail d’un agent à cause d’une décision cachée ?",
+          "en": "Have you ever thrown away agent output because of a hidden decision?"
+        },
+        "helperText": {
+          "fr": "Décision cachée : choix produit ou technique pris tacitement par l’agent sans vous consulter.",
+          "en": "Hidden decision: a product or technical choice made implicitly by the agent without asking you."
+        },
+        "options": [
+          { "id": "hd_often", "fr": "Souvent", "en": "Often", "short": "Jeté : souvent" },
+          { "id": "hd_sometimes", "fr": "Parfois", "en": "Sometimes", "short": "Jeté : parfois" },
+          { "id": "hd_rarely", "fr": "Rarement", "en": "Rarely", "short": "Jeté : rarement" },
+          { "id": "hd_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "autonomy",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — délégation par lots et portique humain",
+          "en": "Decide — batched delegation and human gate"
+        },
+        "theme": "autonomy",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Jusqu’où déléguez-vous l’exécution à un agent aujourd’hui ?",
+          "en": "How far do you delegate execution to an agent today?"
+        },
+        "options": [
+          { "id": "c0", "fr": "Complétion ou questions-réponses seulement", "en": "Completion or Q&A only", "short": "Complétion / chat" },
+          { "id": "c1", "fr": "Agent supervisé : validation à chaque étape", "en": "Supervised agent: step-by-step approval", "short": "Agent supervisé" },
+          { "id": "c2", "fr": "Lot autonome : revue humaine sur le résultat", "en": "Autonomous batch: human review on the result", "short": "Lot autonome" },
+          { "id": "c3", "fr": "Agents en parallèle ou de fond, sous garde-fous", "en": "Parallel or background agents with guardrails", "short": "Parallèle / de fond" }
+        ]
+      },
+      {
+        "id": "career_role_change",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière et rôle — changement de métier et nouveaux périmètres",
+          "en": "Career and role — change of craft and new scopes"
+        },
+        "theme": "career_role_change",
+        "type": "single",
+        "contextual": false,
+        "label": {
+          "fr": "Votre rôle ou votre périmètre au travail a-t-il changé avec l’IA au cours des 12 derniers mois ?",
+          "en": "Has your role or scope at work changed with AI over the past 12 months?"
+        },
+        "options": [
+          { "id": "rc_none", "fr": "Non : mon rôle et mes activités restent les mêmes", "en": "No: my role and activities remain the same", "short": "Rôle inchangé" },
+          { "id": "rc_tasks", "fr": "Même rôle, mais mes tâches quotidiennes se sont déplacées", "en": "Same role, but my day-to-day tasks shifted", "short": "Tâches déplacées" },
+          { "id": "rc_scope", "fr": "Mon périmètre s’est élargi (produit, architecture ou pilotage d’agents)", "en": "My scope expanded (product, architecture or directing agents)", "short": "Périmètre élargi" },
+          { "id": "rc_title", "fr": "Oui : j’ai changé de titre, d’équipe ou de spécialité autour de l’IA", "en": "Yes: I changed title, team or specialty around AI", "short": "Nouveau rôle / titre" },
+          { "id": "rc_solo", "fr": "Oui : je travaille en indépendant ou je bâtis un produit seul avec l’IA", "en": "Yes: I went independent or build a product solo with AI", "short": "Indépendant / solo" },
+          { "id": "rc_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "role_shift",
+        "tier": "core",
+        "deepTheme": null,
+        "section": "journee",
+        "moment": {
+          "fr": "Journée — du code à la décision",
+          "en": "The day — from code to decision"
+        },
+        "theme": "role_shift",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quelle part du travail a le plus grandi avec l’IA cette année ?",
+          "en": "Which part of the work grew the most with AI this year?"
+        },
+        "helperText": {
+          "fr": "Harnais : règles techniques (permissions, tests, budgets) qui encadrent les agents.",
+          "en": "Harness: technical rules (permissions, tests, budgets) that frame agents."
+        },
+        "options": [
+          { "id": "rs_code", "fr": "Produire et livrer du code plus vite", "en": "Writing and shipping code faster", "short": "Coder plus vite" },
+          { "id": "rs_review", "fr": "Relire, tester et vérifier les sorties", "en": "Reviewing, testing and verifying outputs", "short": "Relire et vérifier" },
+          { "id": "rs_spec", "fr": "Structurer la connaissance, les specs et le harnais", "en": "Structuring knowledge, specs and the harness", "short": "Connaissance et specs" },
+          { "id": "rs_decide", "fr": "Trancher les orientations, les risques et les priorités", "en": "Settling directions, risks and priorities", "short": "Décider et arbitrer" },
+          { "id": "rs_same", "fr": "Peu de changement au quotidien", "en": "Little change day to day", "short": "Peu de changement" }
+        ]
+      },
+      {
+        "id": "sdlc",
+        "tier": "deep",
+        "deepTheme": "usine",
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — maturité du cycle de développement logiciel",
+          "en": "Factory — software development lifecycle maturity"
+        },
+        "theme": "maturity_sdlc",
+        "type": "scale",
+        "contextual": true,
+        "label": {
+          "fr": "Où en est l’IA dans le cycle de développement logiciel ?",
+          "en": "Where is AI in the software development lifecycle?"
+        },
+        "options": [
+          { "id": "m1", "fr": "1 · Aucun usage structuré", "en": "1 · No structured use", "short": "1 · Aucun usage" },
+          { "id": "m2", "fr": "2 · Essais ponctuels non coordonnés", "en": "2 · Ad-hoc uncoordinated trials", "short": "2 · Essais ponctuels" },
+          { "id": "m3", "fr": "3 · Assistants intégrés au quotidien", "en": "3 · Assistants integrated day to day", "short": "3 · Assistants quotidiens" },
+          { "id": "m4", "fr": "4 · Agents intégrés aux tests, à la revue et à la CI", "en": "4 · Agents built into tests, review and CI", "short": "4 · Agents dans le cycle" },
+          { "id": "m5", "fr": "5 · Les agents livrent, l’humain cadre et décide", "en": "5 · Agents ship, humans frame and decide", "short": "5 · Agents livrent" }
+        ]
+      },
+      {
+        "id": "gen_ai",
+        "tier": "deep",
+        "deepTheme": "usine",
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — IA générales utilisées au quotidien",
+          "en": "Factory — everyday general-purpose AI"
+        },
+        "theme": "general_ai",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quelles IA générales utilisez-vous régulièrement ?",
+          "en": "Which general-purpose AI tools do you use regularly?"
+        },
+        "options": [
+          { "id": "chatgpt", "fr": "ChatGPT", "en": "ChatGPT", "short": "ChatGPT" },
+          { "id": "copilot", "fr": "Microsoft Copilot", "en": "Microsoft Copilot", "short": "Microsoft Copilot" },
+          { "id": "gemini", "fr": "Gemini", "en": "Gemini", "short": "Gemini" },
+          { "id": "claude", "fr": "Claude", "en": "Claude", "short": "Claude" },
+          { "id": "lechat", "fr": "Le Chat · Mistral", "en": "Le Chat · Mistral", "short": "Le Chat" },
+          { "id": "open_local", "fr": "Modèles à poids ouverts ou locaux", "en": "Open-weight or local models", "short": "Modèles locaux" },
+          { "id": "aucune", "fr": "Aucune", "en": "None", "short": "Aucune IA générale" }
+        ],
+        "exclusive": ["aucune"]
+      },
+      {
+        "id": "governance",
+        "tier": "deep",
+        "deepTheme": "usine",
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — harnais, permissions et contrôle de chaîne",
+          "en": "Factory — harness, permissions and release gate"
+        },
+        "theme": "maturity_governance",
+        "type": "scale",
+        "contextual": true,
+        "label": {
+          "fr": "Quel niveau de garde-fous (« harnais ») encadre vos agents ?",
+          "en": "What level of guardrails (“harness”) frames your agents?"
+        },
+        "helperText": {
+          "fr": "Harnais : règles techniques (permissions, étapes, budgets, tests et arrêts) qui encadrent l’exécution d’un agent.",
+          "en": "Harness: technical rules (permissions, steps, budgets, tests and stop rules) framing agent execution."
+        },
+        "options": [
+          { "id": "g1", "fr": "1 · Aucune règle définie", "en": "1 · No defined rule", "short": "1 · Aucune règle" },
+          { "id": "g2", "fr": "2 · Charte ou consignes générales", "en": "2 · General guidelines or policy", "short": "2 · Charte générale" },
+          { "id": "g3", "fr": "3 · Outils approuvés et accès contrôlés", "en": "3 · Approved tools and controlled access", "short": "3 · Accès contrôlés" },
+          { "id": "g4", "fr": "4 · Permissions, étapes, budgets et arrêt par agent", "en": "4 · Per-agent permissions, steps, budgets and stop rules", "short": "4 · Harnais par agent" },
+          { "id": "g5", "fr": "5 · Évaluation continue et contrôles de sécurité en sortie", "en": "5 · Continuous evaluation and release security gate", "short": "5 · Contrôle continu" }
+        ]
+      },
+      {
+        "id": "review_bottleneck",
+        "tier": "deep",
+        "deepTheme": "usine",
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — goulot de la revue et rampe de tests",
+          "en": "Factory — review bottleneck and test ramp"
+        },
+        "theme": "review",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quand l’IA produit plus de code, comment absorbez-vous la revue ?",
+          "en": "When AI produces more code, how do you absorb code review?"
+        },
+        "options": [
+          { "id": "r_manual", "fr": "Revue humaine ligne par ligne, comme avant", "en": "Line-by-line human review, as before", "short": "Revue ligne à ligne" },
+          { "id": "r_queue", "fr": "La file de revue s’allonge nettement", "en": "The review queue grows noticeably", "short": "File qui s’allonge" },
+          { "id": "r_tests", "fr": "Tests et contrôles automatisés renforcés", "en": "Stronger automated tests and checks", "short": "Tests renforcés" },
+          { "id": "r_ai", "fr": "Un agent pré-relit avant la validation humaine", "en": "An agent pre-reviews before human sign-off", "short": "Pré-revue par agent" },
+          { "id": "r_na", "fr": "Peu ou pas de code généré par IA", "en": "Little or no AI-generated code", "short": "Peu de code IA" }
+        ],
+        "exclusive": ["r_na"]
+      },
+      {
+        "id": "supply_chain_gate",
+        "tier": "deep",
+        "deepTheme": "usine",
+        "section": "usine",
+        "moment": {
+          "fr": "Usine — passerelle d’outils, identités et contrôles cyber",
+          "en": "Factory — tool gateway, identities and security gate"
+        },
+        "theme": "supply_chain",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quels contrôles techniques encadrent concrètement vos agents ?",
+          "en": "Which technical controls concretely govern your agents?"
+        },
+        "helperText": {
+          "fr": "Passerelle d’outils (MCP) : point d’accès filtré entre un agent et vos systèmes ; portique cyber : vérification avant mise en ligne.",
+          "en": "Tool gateway (MCP): filtered access layer between an agent and your systems; security gate: checks before release."
+        },
+        "options": [
+          { "id": "sc_tests", "fr": "Suite de tests élargie générée et vérifiée en CI", "en": "Expanded test suite generated and checked in CI", "short": "Tests CI élargis" },
+          { "id": "sc_deps", "fr": "Contrôle des dépendances, secrets et signatures en sortie", "en": "Dependency, secret and signature checks at release", "short": "Contrôle cyber" },
+          { "id": "sc_mcp", "fr": "Passerelle d’outils contrôlée et identité révocable par agent", "en": "Controlled tool gateway and revocable identity per agent", "short": "Passerelle / identité" },
+          { "id": "sc_evals", "fr": "Banc d’évaluation dédié aux comportements d’agents", "en": "Dedicated evaluation bench for agent behaviour", "short": "Éval. d’agents" },
+          { "id": "sc_none", "fr": "Aucun contrôle spécifique aux agents", "en": "No agent-specific technical control", "short": "Aucun contrôle" }
+        ],
+        "exclusive": ["sc_none"]
+      },
+      {
+        "id": "context_practice",
+        "tier": "deep",
+        "deepTheme": "connaissance",
+        "section": "connaissance",
+        "moment": {
+          "fr": "Connaissance — ce que l’on donne à lire aux agents",
+          "en": "Knowledge — what agents are given to read"
+        },
+        "theme": "context_practice",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quelles sources vos agents lisent-ils réellement sur vos projets ?",
+          "en": "Which sources do your agents actually read on your projects?"
+        },
+        "options": [
+          { "id": "ctx_prompt", "fr": "Seulement la consigne tapée dans la conversation", "en": "Only what is typed in the conversation", "short": "Conversation seule" },
+          { "id": "ctx_rules", "fr": "Fichiers de règles et conventions versionnés dans le dépôt", "en": "Versioned rule and convention files in the repository", "short": "Règles versionnées" },
+          { "id": "ctx_specs", "fr": "Spécifications et journal des décisions passées", "en": "Specifications and log of past decisions", "short": "Specs et décisions" },
+          { "id": "ctx_docs", "fr": "Documentation connectée via recherche ou RAG", "en": "Connected documentation via search or RAG", "short": "Docs / RAG" },
+          { "id": "ctx_graph", "fr": "Glossaire métier structuré ou graphe de connaissances", "en": "Structured domain glossary or knowledge graph", "short": "Glossaire / graphe" },
+          { "id": "ctx_none", "fr": "Pas d’usage d’agents", "en": "No agent used", "short": "Pas d’agents" }
+        ],
+        "exclusive": ["ctx_none"]
+      },
+      {
+        "id": "doc_maintenance",
+        "tier": "deep",
+        "deepTheme": "connaissance",
+        "section": "connaissance",
+        "moment": {
+          "fr": "Connaissance — documentation vivante tenue à jour",
+          "en": "Knowledge — living documentation kept up to date"
+        },
+        "theme": "doc_maintenance",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Comment la connaissance écrite du projet est-elle tenue à jour ?",
+          "en": "How is written project knowledge kept up to date?"
+        },
+        "helperText": {
+          "fr": "Base vivante : documentation structurée mise à jour en continu avec l’aide d’agents.",
+          "en": "Living base: structured documentation continuously updated with agents."
+        },
+        "options": [
+          { "id": "dm_oral", "fr": "Peu écrite : l’essentiel reste implicite ou à l’oral", "en": "Mostly unwritten: key context stays tacit or oral", "short": "Savoir implicite" },
+          { "id": "dm_human", "fr": "Écrite à la main par les humains, souvent en retard", "en": "Written manually by humans, often lagging behind", "short": "Doc manuelle" },
+          { "id": "dm_co", "fr": "Co-écrite : l’agent propose les mises à jour, l’humain valide", "en": "Co-maintained: agent drafts updates, human approves", "short": "Doc co-écrite" },
+          { "id": "dm_wiki", "fr": "Base vivante structurée et réconciliée en continu par des agents", "en": "Structured living base continuously reconciled by agents", "short": "Base vivante" }
+        ]
+      },
+      {
+        "id": "business",
+        "tier": "deep",
+        "deepTheme": "connaissance",
+        "section": "connaissance",
+        "moment": {
+          "fr": "Connaissance — couture entre l’IT et les lignes métier",
+          "en": "Knowledge — seam between IT and business lines"
+        },
+        "theme": "maturity_business",
+        "type": "scale",
+        "contextual": false,
+        "skipIfPersonalOnly": true,
+        "label": {
+          "fr": "Où en est l’IA côté lignes métier dans votre organisation ?",
+          "en": "Where is AI on the business side of your organisation?"
+        },
+        "options": [
+          { "id": "b1", "fr": "1 · Rien de visible hors de l’IT", "en": "1 · Nothing visible outside IT", "short": "1 · Rien hors IT" },
+          { "id": "b2", "fr": "2 · Quelques preuves de concept isolées", "en": "2 · A few isolated proofs of concept", "short": "2 · Preuves de concept" },
+          { "id": "b3", "fr": "3 · Quelques cas d’usage en production", "en": "3 · A few use cases in production", "short": "3 · Cas en production" },
+          { "id": "b4", "fr": "4 · Des processus métier redessinés avec l’IA", "en": "4 · Business processes redesigned with AI", "short": "4 · Processus transformés" },
+          { "id": "b5", "fr": "5 · L’IA intégrée au modèle d’exploitation", "en": "5 · AI built into the operating model", "short": "5 · Cœur d’exploitation" }
+        ]
+      },
+      {
+        "id": "human_agent_collab",
+        "tier": "deep",
+        "deepTheme": "connaissance",
+        "section": "connaissance",
+        "moment": {
+          "fr": "Connaissance — collaboration entre humains outillés d’agents",
+          "en": "Knowledge — collaboration across agent-assisted humans"
+        },
+        "theme": "human_agent_collab",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quand plusieurs personnes travaillent chacune avec un agent sur un même flux, comment vous coordonnez-vous ?",
+          "en": "When several people each use an agent on the same workflow, how do you coordinate?"
+        },
+        "options": [
+          { "id": "hc_informal", "fr": "Chacun utilise son agent de son côté, sans protocole commun", "en": "Everyone uses their own agent separately, with no shared rule", "short": "Chacun dans son coin" },
+          { "id": "hc_declare", "fr": "On signale en revue ou en ticket ce qu’un agent a produit", "en": "Agent contributions are noted in reviews or tickets", "short": "Signalé en revue" },
+          { "id": "hc_shared", "fr": "Rôles, contexte et décisions sont partagés et tracés", "en": "Roles, context and decisions are shared and traced", "short": "Protocole partagé" },
+          { "id": "hc_solo", "fr": "Travail individuel ou sans agent", "en": "Solo work or no agent used", "short": "Solo / sans agent" }
+        ]
+      },
+      {
+        "id": "spec_practice",
+        "tier": "deep",
+        "deepTheme": "decision",
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — de l’intention à la spec découpée en lots",
+          "en": "Decide — from intent to batched spec"
+        },
+        "theme": "spec_practice",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Comment cadrez-vous une tâche avant de la confier à un agent ?",
+          "en": "How do you frame a task before handing it to an agent?"
+        },
+        "options": [
+          { "id": "sp_chat", "fr": "Une consigne courte dans le fil, ajustée en route", "en": "A short prompt in chat, adjusted along the way", "short": "Prompt au fil de l’eau" },
+          { "id": "sp_plan", "fr": "Un plan proposé par l’agent et validé avant le code", "en": "An agent-proposed plan approved before coding", "short": "Plan validé" },
+          { "id": "sp_spec", "fr": "Une spec écrite et découpée en lots vérifiables", "en": "A written spec split into verifiable batches", "short": "Spec en lots" },
+          { "id": "sp_none", "fr": "Pas de tâche complète confiée à un agent", "en": "No complete task handed over to an agent", "short": "Pas de délégation" }
+        ]
+      },
+      {
+        "id": "decision_trace",
+        "tier": "deep",
+        "deepTheme": "decision",
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — décisions explicites et tracées",
+          "en": "Decide — explicit and traced decisions"
+        },
+        "theme": "decision_trace",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Comment sont tranchées et tracées les décisions prises avec l’IA ?",
+          "en": "How are product or technical decisions made with AI settled and traced?"
+        },
+        "options": [
+          { "id": "dt_flow", "fr": "Au fil du chat ou du code, sans trace dédiée", "en": "In chat or code on the fly, with no dedicated trace", "short": "Au fil de l’eau" },
+          { "id": "dt_pr", "fr": "Lors de la revue de code ou de ticket seulement", "en": "During code or ticket review only", "short": "En revue seulement" },
+          { "id": "dt_spec", "fr": "Dans une spec validée avant de construire", "en": "In an approved spec before building", "short": "Spec avant code" },
+          { "id": "dt_dossier", "fr": "Dans un dossier d’options explicites et réversibles", "en": "In a dossier of explicit, reversible options", "short": "Dossier de décision" }
+        ]
+      },
+      {
+        "id": "reversibility_routing",
+        "tier": "deep",
+        "deepTheme": "decision",
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — configurabilité et routage réversible / irréversible",
+          "en": "Decide — configurability and reversible / irreversible routing"
+        },
+        "theme": "reversibility",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Séparez-vous les choix réversibles des choix irréversibles quand un agent exécute ?",
+          "en": "Do you separate reversible from irreversible choices when an agent executes?"
+        },
+        "options": [
+          { "id": "rv_same", "fr": "Non : tout est validé ou laissé passer de la même manière", "en": "No: everything is approved or let through the same way", "short": "Sans distinction" },
+          { "id": "rv_config", "fr": "Les choix incertains sont rendus configurables pour revenir en arrière", "en": "Uncertain choices are made configurable for easy rollback", "short": "Choix configurables" },
+          { "id": "rv_gate", "fr": "L’agent tranche et trace le réversible ; l’humain valide l’irréversible", "en": "Agent logs reversible choices; human gates irreversible ones", "short": "Routage réversible" },
+          { "id": "rv_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "agent_rec_follow",
+        "tier": "deep",
+        "deepTheme": "decision",
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — recul critique face à l’option recommandée",
+          "en": "Decide — critical stance toward the recommended option"
+        },
+        "theme": "agent_rec",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quand un agent recommande une option par défaut, quelle est votre réaction habituelle ?",
+          "en": "When an agent highlights a recommended option, what do you usually do?"
+        },
+        "options": [
+          { "id": "ar_accept", "fr": "Je l’accepte presque toujours pour ne pas casser le rythme", "en": "I accept it almost every time to keep momentum", "short": "Suit le défaut" },
+          { "id": "ar_check", "fr": "Je vérifie l’enjeu et j’écarte régulièrement sa recommandation", "en": "I check what is at stake and regularly override it", "short": "Écarte régulièrement" },
+          { "id": "ar_reframe", "fr": "Je reformule souvent les options car une alternative manque", "en": "I often reframe the options because an alternative is missing", "short": "Reformule l’option" },
+          { "id": "ar_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "comprehension_formats",
+        "tier": "deep",
+        "deepTheme": "decision",
+        "section": "decision",
+        "moment": {
+          "fr": "Décider — formats pour comprendre vite les sorties de modèles",
+          "en": "Decide — formats to understand model outputs faster"
+        },
+        "theme": "comprehension",
+        "type": "multi",
+        "contextual": true,
+        "label": {
+          "fr": "Quels formats utilisez-vous pour comprendre vite ce qu’un agent propose avant de trancher ?",
+          "en": "Which formats do you use to quickly grasp an agent’s proposal before deciding?"
+        },
+        "options": [
+          { "id": "cf_concise", "fr": "Écriture concise et structurée (enjeux, options, limites)", "en": "Concise structured writing (stakes, options, limits)", "short": "Synthèse structurée" },
+          { "id": "cf_diagrams", "fr": "Diagrammes d’architecture, de séquence ou d’état", "en": "Architecture, sequence or state diagrams", "short": "Diagrammes" },
+          { "id": "cf_html", "fr": "Pages visuelles ou maquettes interactives générées à la volée", "en": "Visual pages or interactive mockups generated on the fly", "short": "Pages / maquettes" },
+          { "id": "cf_focus", "fr": "Session de décision dédiée, une question à la fois", "en": "Dedicated focus session, one question at a time", "short": "Temps de focus" },
+          { "id": "cf_raw", "fr": "Uniquement le diff de code ou le fil de conversation brut", "en": "Only raw code diffs or raw chat transcripts", "short": "Diff / chat brut" }
+        ],
+        "exclusive": ["cf_raw"]
+      },
+      {
+        "id": "quotas",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — quotas, jetons et gestion d’usine",
+          "en": "Delegate — quotas, tokens and factory management"
+        },
+        "theme": "quotas",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Avez-vous touché une limite de quota ou de budget de jetons récemment ?",
+          "en": "Have you hit a token quota or budget limit recently?"
+        },
+        "helperText": {
+          "fr": "Jeton (token) : unité de texte facturée ou plafonnée par les fournisseurs d’IA.",
+          "en": "Token: unit of text billed or capped by AI providers."
+        },
+        "options": [
+          { "id": "q_week", "fr": "Oui, cette semaine", "en": "Yes, this week", "short": "Quota cette semaine" },
+          { "id": "q_month", "fr": "Oui, ce mois-ci", "en": "Yes, this month", "short": "Quota ce mois-ci" },
+          { "id": "q_never", "fr": "Non, jamais", "en": "No, never", "short": "Jamais de quota" },
+          { "id": "q_nsp", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "dormant",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — orchestrateur et agents dormants",
+          "en": "Delegate — conductor and dormant agents"
+        },
+        "theme": "dormant_agents",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Agents dormants (déclenchés par un horaire ou un événement sans humain devant) : où en êtes-vous ?",
+          "en": "Dormant agents (triggered by a schedule or event with nobody watching): where are you?"
+        },
+        "helperText": {
+          "fr": "Un agent dormant tourne en arrière-plan sur événement (ticket, erreur CI, calendrier) sous règles d’arrêt.",
+          "en": "A dormant agent runs in the background on events (ticket, CI failure, schedule) with stop rules."
+        },
+        "options": [
+          { "id": "d0", "fr": "Notion nouvelle pour moi", "en": "New concept to me", "short": "Dormants : inconnus" },
+          { "id": "d1", "fr": "Connus, mais pas utilisés", "en": "Known, not used", "short": "Dormants : pas utilisés" },
+          { "id": "d2", "fr": "En expérimentation sur un périmètre borné", "en": "Being tested on a bounded scope", "short": "Dormants : en test" },
+          { "id": "d3", "fr": "En production sous orchestrateur et garde-fous", "en": "In production with conductor and guardrails", "short": "Dormants : en prod" }
+        ]
+      },
+      {
+        "id": "compute_cost",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — FinOps, coût des jetons et du calcul",
+          "en": "Delegate — FinOps, token spend and compute cost"
+        },
+        "theme": "compute_cost",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Comment pilotez-vous la dépense en jetons et en infrastructure de calcul (inférence, GPU, sandboxes) ?",
+          "en": "How do you govern token spend and compute infrastructure (inference, GPUs, sandboxes)?"
+        },
+        "helperText": {
+          "fr": "FinOps : suivi et maîtrise des coûts d’IA et d’infrastructure par projet, équipe ou agent.",
+          "en": "FinOps: tracking and managing AI and infrastructure spend per project, team or agent."
+        },
+        "options": [
+          { "id": "cc_flat", "fr": "Forfait fixe individuel : pas de suivi fin des coûts", "en": "Flat individual plan: no granular cost tracking", "short": "Forfait sans suivi" },
+          { "id": "cc_alert", "fr": "Suivi des factures ou alertes simples en cas de dépassement", "en": "Invoice review or basic spend alerts on spikes", "short": "Alertes facture" },
+          { "id": "cc_routing", "fr": "Plafonds par boucle et routage entre modèles légers et lourds", "en": "Per-loop caps and routing between light and heavy models", "short": "Plafonds & routage" },
+          { "id": "cc_finops", "fr": "Pilotage FinOps complet par projet, équipe ou agent", "en": "Full FinOps tracking per project, team or agent", "short": "FinOps par agent" },
+          { "id": "cc_nsp", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "network_limits",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — disponibilité réseau, débits API et poste",
+          "en": "Delegate — network availability, API rate limits and host"
+        },
+        "theme": "network_limits",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quelle contrainte technique hors jetons ralentit le plus vos agents en exécution ?",
+          "en": "Beyond tokens, which technical constraint slows your running agents down most?"
+        },
+        "options": [
+          { "id": "nl_rate", "fr": "Limites de débit API (rate limits) ou pannes des fournisseurs", "en": "API rate limits or provider outages", "short": "Rate limits / pannes" },
+          { "id": "nl_net", "fr": "Réseau, proxys de sécurité ou accès restreints aux sources", "en": "Network bandwidth, security proxies or restricted access", "short": "Réseau / proxys" },
+          { "id": "nl_host", "fr": "Saturation CPU, RAM ou disque quand plusieurs agents tournent", "en": "CPU, RAM or disk saturation when parallel agents run", "short": "Compute local saturé" },
+          { "id": "nl_none", "fr": "Aucune contrainte notable à notre échelle actuelle", "en": "No noticeable constraint at our current scale", "short": "Aucun goulot infra" }
+        ]
+      },
+      {
+        "id": "cicd_pressure",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — disponibilité et saturation de la chaîne CI/CD",
+          "en": "Delegate — CI/CD availability and pipeline saturation"
+        },
+        "theme": "cicd_pressure",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quel impact l’activité des agents a-t-elle sur la disponibilité et le coût de votre CI/CD ?",
+          "en": "How does agent activity affect your CI/CD availability and cost?"
+        },
+        "options": [
+          { "id": "ci_low", "fr": "Impact faible : la chaîne absorbe les changements sans friction", "en": "Low impact: pipelines absorb changes smoothly", "short": "CI/CD fluide" },
+          { "id": "ci_volume", "fr": "Forte hausse des exécutions et du volume de tests lancés", "en": "Sharp rise in workflow runs and test executions", "short": "Volume CI en hausse" },
+          { "id": "ci_limits", "fr": "Files d’attente, annulations par concurrence ou limites de minutes", "en": "Queueing delays, concurrency cancellations or minute caps hit", "short": "Files & limites CI" },
+          { "id": "ci_rearch", "fr": "Refonte nécessaire : machines d’exécution dédiées ou découpage des tests", "en": "Pipeline redesign needed: dedicated runners or test sharding", "short": "Refonte CI" },
+          { "id": "ci_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "pipeline_time",
+        "tier": "deep",
+        "deepTheme": "delegation",
+        "section": "delegation",
+        "moment": {
+          "fr": "Déléguer — temps de chaîne complet jusqu’au dernier test vert",
+          "en": "Delegate — end-to-end pipeline time to green"
+        },
+        "theme": "pipeline_time",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Combien de temps dure habituellement votre chaîne complète, du push au dernier job vert ?",
+          "en": "How long does your full pipeline usually take, from push to final green job?"
+        },
+        "options": [
+          { "id": "pt_u5", "fr": "Moins de 5 minutes", "en": "Under 5 minutes", "short": "Chaîne < 5 min" },
+          { "id": "pt_15", "fr": "5 à 15 minutes", "en": "5 to 15 minutes", "short": "Chaîne 5–15 min" },
+          { "id": "pt_45", "fr": "15 à 45 minutes", "en": "15 to 45 minutes", "short": "Chaîne 15–45 min" },
+          { "id": "pt_o45", "fr": "Plus de 45 minutes : le retour CI plafonne la vitesse des agents", "en": "Over 45 minutes: CI feedback caps agent throughput", "short": "Chaîne > 45 min" },
+          { "id": "pt_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "career_time_split",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — du code à la revue, aux specs et au pilotage d’agents",
+          "en": "Career — from coding to review, specs and directing agents"
+        },
+        "theme": "career_time_split",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Aujourd’hui, quelle activité occupe la plus grande part de votre temps de développement ?",
+          "en": "Today, which activity takes up the largest share of your development time?"
+        },
+        "options": [
+          { "id": "ts_code", "fr": "Écrire et déboguer du code moi-même", "en": "Writing and debugging code myself", "short": "Coder soi-même" },
+          { "id": "ts_review", "fr": "Relire, tester et vérifier du code généré par l’IA", "en": "Reviewing, testing and verifying AI-generated code", "short": "Relire et vérifier" },
+          { "id": "ts_spec", "fr": "Clarifier les besoins, les spécifications ou l’architecture", "en": "Clarifying needs, specifications or architecture", "short": "Specs et archi" },
+          { "id": "ts_orchestrate", "fr": "Piloter des agents IA, arbitrer leurs choix et gérer leur contexte", "en": "Directing AI agents, settling their trade-offs and managing context", "short": "Piloter des agents" },
+          { "id": "ts_other", "fr": "Autre activité principale (gestion d’équipe, produit, exploitation ou études)", "en": "Another main activity (team management, product, operations or studies)", "short": "Gestion / produit" }
+        ]
+      },
+      {
+        "id": "career_title_evolution",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — nouveaux rôles (architecte IA, AI builder, lead transformation)",
+          "en": "Career — emerging roles (AI architect, AI builder, AI lead)"
+        },
+        "theme": "career_title_evolution",
+        "type": "single",
+        "contextual": false,
+        "skipIfPersonalOnly": true,
+        "label": {
+          "fr": "Dans votre organisation, voyez-vous apparaître ou se formaliser de nouveaux rôles liés à l’IA ?",
+          "en": "In your organisation, are new AI-related roles emerging or being formalised?"
+        },
+        "options": [
+          { "id": "te_none", "fr": "Non : les titres et fiches de poste n’ont pas changé", "en": "No: job titles and role descriptions have not changed", "short": "Titres inchangés" },
+          { "id": "te_broad", "fr": "Les postes existants s’élargissent sans nouveau titre (ex. développeur plus proche du produit)", "en": "Existing roles broaden without new titles (e.g. developers taking more product work)", "short": "Rôles élargis" },
+          { "id": "te_tech", "fr": "Des rôles techniques dédiés apparaissent (ex. ingénieur IA, architecte IA ou plateforme d’agents)", "en": "Dedicated technical roles appear (e.g. AI engineer, AI architect or agent platform)", "short": "Rôles tech IA" },
+          { "id": "te_biz", "fr": "Des rôles hybrides produit ou métier apparaissent (ex. Product Builder, responsable transformation IA)", "en": "Hybrid product or business roles appear (e.g. Product Builder, AI transformation lead)", "short": "Rôles produit / métier" },
+          { "id": "te_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "career_decision_scope",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — partage réversible / irréversible et frontière dev ↔ produit",
+          "en": "Career — reversible / irreversible split and dev ↔ product boundary"
+        },
+        "theme": "career_decision_scope",
+        "type": "single",
+        "contextual": false,
+        "label": {
+          "fr": "Avec les outils d’IA, comment votre périmètre de décision technique ou produit a-t-il évolué ?",
+          "en": "With AI tools, how has your technical or product decision scope evolved?"
+        },
+        "options": [
+          { "id": "ds_same", "fr": "Inchangé : je mets surtout en œuvre des spécifications déjà tranchées", "en": "Unchanged: I mostly implement specifications settled elsewhere", "short": "Périmètre inchangé" },
+          { "id": "ds_rev", "fr": "Je tranche seul davantage de choix réversibles (technique ou ergonomie) sans attendre validation", "en": "I settle more reversible choices (technical or UX) on my own without waiting for sign-off", "short": "Autonome réversible" },
+          { "id": "ds_prod", "fr": "Je participe plus tôt au cadrage produit, aux risques et aux arbitrages métier", "en": "I join product framing, risk assessment and business trade-offs earlier", "short": "Cadrage produit" },
+          { "id": "ds_less", "fr": "Mon autonomie a plutôt diminué (davantage de validations ou de tâches de contrôle)", "en": "My autonomy has rather narrowed (more approvals or verification tasks)", "short": "Autonomie réduite" },
+          { "id": "ds_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "career_skills_priority",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — compétences d’ingénierie de la connaissance et de la délégation",
+          "en": "Career — knowledge and delegation engineering skills"
+        },
+        "theme": "career_skills_priority",
+        "type": "multi",
+        "maxSelections": 2,
+        "contextual": true,
+        "label": {
+          "fr": "Quelles compétences cherchez-vous le plus à développer pour les deux prochaines années ? (jusqu’à 2)",
+          "en": "Which skills do you most want to build over the next two years? (up to 2)"
+        },
+        "options": [
+          { "id": "sk_arch", "fr": "Architecture de systèmes, fiabilité et sécurité (y compris encadrement d’agents)", "en": "Systems architecture, reliability and security (including agent guardrails)", "short": "Archi & sécurité" },
+          { "id": "sk_context", "fr": "Cadrage, spécification et structuration de la connaissance métier", "en": "Framing, specification and structuring domain knowledge", "short": "Specs & savoir" },
+          { "id": "sk_review", "fr": "Revue critique, tests et vérification de sorties générées par l’IA", "en": "Critical review, testing and verifying AI-generated outputs", "short": "Revue & tests" },
+          { "id": "sk_product", "fr": "Compréhension produit, métier et décision avec des équipes non techniques", "en": "Product sense, domain understanding and deciding with non-technical teams", "short": "Produit & métier" },
+          { "id": "sk_orchestrate", "fr": "Pilotage d’agents IA et gestion des coûts ou ressources (calcul, budgets)", "en": "Directing AI agents and managing costs or resources (compute, budgets)", "short": "Pilotage & coûts" },
+          { "id": "sk_core", "fr": "Fondamentaux du génie logiciel, indépendamment de l’IA", "en": "Core software engineering fundamentals, independent of AI", "short": "Fondamentaux" }
+        ]
+      },
+      {
+        "id": "career_junior_hiring",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — scénarios humains et renouvellement des équipes",
+          "en": "Career — workforce scenarios and team renewal"
+        },
+        "theme": "career_junior_hiring",
+        "type": "single",
+        "contextual": false,
+        "skipIfPersonalOnly": true,
+        "label": {
+          "fr": "Comment le recrutement ou l’intégration des profils juniors évolue-t-il dans votre équipe ?",
+          "en": "How is hiring or onboarding of junior developers evolving in your team?"
+        },
+        "options": [
+          { "id": "jh_less", "fr": "Moins d’embauches juniors : les postes ouverts ciblent surtout des profils expérimentés", "en": "Fewer junior hires: open roles mainly target experienced profiles", "short": "Moins de juniors" },
+          { "id": "jh_changed", "fr": "Même rythme d’embauche, mais attentes déplacées (revue critique, vue système, usage d’agents)", "en": "Same hiring pace, but shifted expectations (critical review, system view, agent use)", "short": "Attentes déplacées" },
+          { "id": "jh_more", "fr": "Davantage de juniors ou de reconversions accompagnés grâce aux outils d’IA", "en": "More juniors or career switchers supported through AI tools", "short": "Plus de juniors" },
+          { "id": "jh_same", "fr": "Aucun changement notable par rapport aux années précédentes", "en": "No noticeable change compared with previous years", "short": "Aucun changement" },
+          { "id": "jh_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "career_employer_training",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — accompagnement du changement en entreprise",
+          "en": "Career — employer change management and training"
+        },
+        "theme": "career_employer_training",
+        "type": "single",
+        "contextual": false,
+        "skipIfPersonalOnly": true,
+        "label": {
+          "fr": "Quel accompagnement votre employeur fournit-il pour faire évoluer vos pratiques avec l’IA ?",
+          "en": "What support does your employer provide to evolve your practices with AI?"
+        },
+        "options": [
+          { "id": "tr_none", "fr": "Aucun : j’apprends seul, sur initiative personnelle ou hors temps de travail", "en": "None: I learn on my own, on personal initiative or outside work hours", "short": "Auto-formé" },
+          { "id": "tr_tools", "fr": "Accès à des outils ou licences, sans formation ni temps dédié", "en": "Access to tools or licences, without training or dedicated time", "short": "Outils sans formation" },
+          { "id": "tr_sessions", "fr": "Ateliers ponctuels, formations courtes ou partages internes entre pairs", "en": "Ad-hoc workshops, short courses or internal peer sharing", "short": "Ateliers ponctuels" },
+          { "id": "tr_structured", "fr": "Parcours structuré avec temps dédié et critères de carrière mis à jour", "en": "Structured learning path with dedicated time and updated career criteria", "short": "Parcours structuré" },
+          { "id": "tr_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "career_outlook",
+        "tier": "deep",
+        "deepTheme": "carriere",
+        "section": "carriere",
+        "moment": {
+          "fr": "Carrière — identité du développeur à trois ans",
+          "en": "Career — developer identity over the next three years"
+        },
+        "theme": "career_outlook",
+        "type": "scale",
+        "scaleKind": "bipolar",
+        "neutralOptionId": "co_neutral",
+        "nonSubstantive": ["co_nsp"],
+        "contextual": false,
+        "label": {
+          "fr": "Comment percevez-vous l’évolution de votre métier de développeur sur les trois prochaines années ?",
+          "en": "How do you view the evolution of your software developer craft over the next three years?"
+        },
+        "options": [
+          { "id": "co_vneg", "fr": "−− · Très préoccupante (perte de sens ou de débouchés)", "en": "−− · Very concerning (loss of meaning or prospects)", "short": "Très préoccupante" },
+          { "id": "co_neg", "fr": "− · Plutôt préoccupante (pression ou incertitude accrue)", "en": "− · Mostly concerning (more pressure or uncertainty)", "short": "Plutôt préoccupante" },
+          { "id": "co_neutral", "fr": "0 · Mitigée ou incertaine (opportunités et risques équilibrés)", "en": "0 · Mixed or uncertain (balanced opportunities and risks)", "short": "Mitigée / incertaine" },
+          { "id": "co_pos", "fr": "+ · Plutôt enthousiasmante (métier enrichi et nouvelles pistes)", "en": "+ · Mostly encouraging (enriched craft and new paths)", "short": "Plutôt enthousiasmante" },
+          { "id": "co_vpos", "fr": "++ · Très enthousiasmante (forte accélération de carrière)", "en": "++ · Very encouraging (strong career acceleration)", "short": "Très enthousiasmante" },
+          { "id": "co_nsp", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "blocker",
+        "tier": "deep",
+        "deepTheme": "journee",
+        "section": "journee",
+        "moment": {
+          "fr": "Journée — le chantier prioritaire à débloquer",
+          "en": "The day — priority undertaking to unlock"
+        },
+        "theme": "blocker",
+        "type": "single",
+        "contextual": true,
+        "label": {
+          "fr": "Quel est aujourd’hui le premier frein pour passer à l’échelle avec les agents ?",
+          "en": "What is the main blocker to scaling with AI agents today?"
+        },
+        "options": [
+          { "id": "securite", "fr": "Sécurité, accès et confidentialité", "en": "Security, access and confidentiality", "short": "Frein : sécurité" },
+          { "id": "qualite", "fr": "Confiance dans la qualité et dette de revue", "en": "Trust in quality and review debt", "short": "Frein : qualité" },
+          { "id": "connaissance", "fr": "Connaissance métier non écrite ou dispersée", "en": "Unwritten or scattered domain knowledge", "short": "Frein : connaissance" },
+          { "id": "gouvernance", "fr": "Gouvernance, conformité et responsabilité", "en": "Governance, compliance and accountability", "short": "Frein : gouvernance" },
+          { "id": "cout", "fr": "Coûts et quotas (jetons, calcul, CI/CD)", "en": "Costs and quotas (tokens, compute, CI/CD)", "short": "Frein : ressources" },
+          { "id": "competences", "fr": "Compétences et changement de méthode", "en": "Skills and change of method", "short": "Frein : méthode" }
+        ]
+      },
+      {
+        "id": "cognitive_load",
+        "tier": "deep",
+        "deepTheme": "journee",
+        "section": "journee",
+        "moment": {
+          "fr": "Journée — charge cognitive et attention",
+          "en": "The day — cognitive load and focus"
+        },
+        "theme": "cognitive_load",
+        "type": "scale",
+        "scaleKind": "bipolar",
+        "neutralOptionId": "cl_0",
+        "nonSubstantive": ["cl_nsp"],
+        "contextual": false,
+        "label": {
+          "fr": "Comment a évolué votre confort mental (charge cognitive) au travail avec l’IA cette année ?",
+          "en": "How has your mental load (cognitive load) at work changed with AI this year?"
+        },
+        "options": [
+          { "id": "cl_m2", "fr": "−− · Nettement plus lourde (fatigue de contexte et d’arbitrage)", "en": "−− · Noticeably heavier (context and decision fatigue)", "short": "Charge très lourde" },
+          { "id": "cl_m1", "fr": "− · Plutôt plus lourde (plus de flux et de revues)", "en": "− · Somewhat heavier (more streams and reviews)", "short": "Charge alourdie" },
+          { "id": "cl_0", "fr": "0 · Stable (déplacée sans augmenter)", "en": "0 · Stable (shifted without growing)", "short": "Charge stable" },
+          { "id": "cl_p1", "fr": "+ · Plutôt allégée", "en": "+ · Somewhat lighter", "short": "Charge allégée" },
+          { "id": "cl_p2", "fr": "++ · Nettement allégée", "en": "++ · Noticeably lighter", "short": "Charge très allégée" },
+          { "id": "cl_nsp", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "scout_posture",
+        "tier": "deep",
+        "deepTheme": "journee",
+        "section": "journee",
+        "moment": {
+          "fr": "Journée — les développeurs, éclaireurs de l’IA ?",
+          "en": "The day — developers, the scouts of AI?"
+        },
+        "theme": "scout",
+        "type": "single",
+        "contextual": false,
+        "skipIfPersonalOnly": true,
+        "label": {
+          "fr": "Vos pratiques de développement éclairent-elles déjà d’autres équipes sur l’IA ?",
+          "en": "Are your engineering practices already guiding other teams on AI?"
+        },
+        "options": [
+          { "id": "sc_org", "fr": "Oui, au-delà de la tech vers les équipes produit ou métier", "en": "Yes, beyond tech toward product or business teams", "short": "Éclaire le métier" },
+          { "id": "sc_tech", "fr": "Oui, mais uniquement entre équipes techniques", "en": "Yes, within engineering teams only", "short": "Éclaire la tech" },
+          { "id": "sc_inert", "fr": "Pas encore : l’écart de méthode ou la gouvernance freine le partage", "en": "Not yet: method gaps or governance slow sharing", "short": "Freiné par l’écart" },
+          { "id": "sc_no", "fr": "Non : nous sommes encore en phase d’observation", "en": "No: we are still mostly observing", "short": "En observation" },
+          { "id": "sc_na", "fr": "Je ne sais pas ou non concerné", "en": "I don’t know or not applicable", "short": "NSP / N/A" }
+        ]
+      },
+      {
+        "id": "open_feedback",
+        "tier": "closing",
+        "deepTheme": null,
+        "placement": "closing",
+        "section": "journee",
+        "moment": {
+          "fr": "Clôture — question ouverte facultative (synthèse post-événement uniquement)",
+          "en": "Closing — optional open question (post-event summary only)"
+        },
+        "theme": "open_feedback",
+        "type": "text",
+        "contextual": false,
+        "optional": true,
+        "maxLength": 280,
+        "display": "agent_summary_only",
+        "label": {
+          "fr": "Un constat ou une question que le sondage n’a pas posée ? (facultatif, +30 s)",
+          "en": "An observation or question this poll didn’t ask? (optional, +30 s)"
+        },
+        "placeholder": {
+          "fr": "280 caractères max. Aucun nom de personne ni d’entreprise — jamais affiché mot à mot à l’écran.",
+          "en": "280 chars max. No personal or company names — never displayed verbatim on screen."
+        },
+        "options": []
+      },
+      {
+        "id": "company_name",
+        "tier": "enrollment",
+        "deepTheme": null,
+        "placement": "enrollment",
+        "section": "ouverture",
+        "moment": {
+          "fr": "Hors questions — facultatif et jamais affiché",
+          "en": "Outside questions — optional and never shown"
+        },
+        "theme": "company_name",
+        "type": "text",
+        "contextual": false,
+        "optional": true,
+        "maxLength": 80,
+        "display": "never",
+        "label": {
+          "fr": "Nom de votre entreprise, facultatif et jamais affiché à l’écran",
+          "en": "Company name, optional and never shown on screen"
+        },
+        "options": []
+      }
+    ]
   }
- ]
 }

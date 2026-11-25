@@ -117,6 +117,20 @@ type CompositeSpec = {
 
 const COMPOSITE_SPECS: CompositeSpec[] = [
   {
+    id: 'ai_impact_pos',
+    questionId: 'ai_impact_year',
+    optionIds: ['imp_pos', 'imp_vpos'],
+    labelFr: 'Effet plutôt ou très positif de l’IA générative sur l’année',
+    labelEn: 'Mostly or very positive effect of generative AI over the year',
+  },
+  {
+    id: 'ai_impact_neg',
+    questionId: 'ai_impact_year',
+    optionIds: ['imp_neg', 'imp_vneg'],
+    labelFr: 'Effet plutôt ou très négatif de l’IA générative sur l’année',
+    labelEn: 'Mostly or very negative effect of generative AI over the year',
+  },
+  {
     id: 'sdlc_low',
     questionId: 'sdlc',
     optionIds: ['m1', 'm2'],
@@ -159,13 +173,6 @@ const COMPOSITE_SPECS: CompositeSpec[] = [
     labelEn: 'Delegation via autonomous batches or parallel agents',
   },
   {
-    id: 'deleg_high_a',
-    questionId: 'autonomy',
-    optionIds: ['a2', 'a3', 'a4'],
-    labelFr: 'Agent autonome sur une tâche, en parallèle ou de fond',
-    labelEn: 'Autonomous, parallel, or background agents',
-  },
-  {
     id: 'quotas_any',
     questionId: 'quotas',
     optionIds: ['q_week', 'q_month'],
@@ -178,6 +185,48 @@ const COMPOSITE_SPECS: CompositeSpec[] = [
     optionIds: ['rs_spec', 'rs_decide'],
     labelFr: 'Travail qui grandit surtout sur les specs, la connaissance et la décision',
     labelEn: 'Work growing most in specs, knowledge, and decision-making',
+  },
+  {
+    id: 'role_changed',
+    questionId: 'career_role_change',
+    optionIds: ['rc_scope', 'rc_title', 'rc_solo'],
+    labelFr: 'Rôle, périmètre ou statut professionnel modifié avec l’IA cette année',
+    labelEn: 'Role, scope or work status changed with AI this year',
+  },
+  {
+    id: 'time_non_code',
+    questionId: 'career_time_split',
+    optionIds: ['ts_review', 'ts_spec', 'ts_orchestrate'],
+    labelFr: 'Activité dominante consacrée à la revue, aux specs ou au pilotage d’agents',
+    labelEn: 'Main activity spent on review, specs or directing agents',
+  },
+  {
+    id: 'junior_shift',
+    questionId: 'career_junior_hiring',
+    optionIds: ['jh_less', 'jh_changed'],
+    labelFr: 'Recrutement junior réduit ou recentré sur la revue et le pilotage d’agents',
+    labelEn: 'Junior hiring reduced or refocused on review and directing agents',
+  },
+  {
+    id: 'training_gap',
+    questionId: 'career_employer_training',
+    optionIds: ['tr_none', 'tr_tools'],
+    labelFr: 'Absence de formation ou d’accompagnement structuré par l’employeur',
+    labelEn: 'No structured AI training or support provided by the employer',
+  },
+  {
+    id: 'outlook_pos',
+    questionId: 'career_outlook',
+    optionIds: ['co_pos', 'co_vpos'],
+    labelFr: 'Perception plutôt ou très enthousiasmante de l’avenir du métier',
+    labelEn: 'Mostly or very encouraging outlook on the craft',
+  },
+  {
+    id: 'outlook_neg',
+    questionId: 'career_outlook',
+    optionIds: ['co_neg', 'co_vneg'],
+    labelFr: 'Perception plutôt ou très préoccupante de l’avenir du métier',
+    labelEn: 'Mostly or very concerning outlook on the craft',
   },
 ];
 
@@ -285,6 +334,34 @@ export function buildAggregateCatalog(results: PollResults): AggregateCatalog {
           labelFr: `${st.label.fr} -> ${o.short}`,
           labelEn: `${st.label.en} -> ${o.en}`,
         };
+      }
+      if (o.byScope) {
+        for (const sc of ['enterprise', 'personal'] as const) {
+          const cell = o.byScope[sc];
+          const denom = st.nByScope?.[sc] ?? 0;
+          if (
+            denom >= MIN_CELL_SIZE &&
+            cell &&
+            !cell.masked &&
+            typeof cell.n === 'number' &&
+            cell.n >= MIN_CELL_SIZE &&
+            typeof cell.pct === 'number'
+          ) {
+            const id = `q:${st.id}:${o.id}:${sc}`;
+            metrics[id] = {
+              id,
+              kind: 'pct',
+              value: cell.pct,
+              n: cell.n,
+              denom,
+              sector: 'room',
+              questionId: st.id,
+              optionId: o.id,
+              labelFr: `${st.label.fr} -> ${o.short} (${sc === 'enterprise' ? 'Entreprise' : 'Perso'})`,
+              labelEn: `${st.label.en} -> ${o.en} (${sc === 'enterprise' ? 'Company' : 'Personal'})`,
+            };
+          }
+        }
       }
       if (!lowN && o.byType && st.nByType) {
         for (const tp of ORG_TYPES) {
@@ -709,177 +786,73 @@ export function buildRuleBasedAnalysis(
     };
   }
 
-  const fmt = results.format.id;
-  let titleFr = 'Portrait de la salle : outils, mémoire et délégation';
-  let titleEn = 'Room snapshot: tools, memory, and delegation';
-  let takeawayFr =
-    'Formalisez le contexte du dépôt et les décisions clés avant de lancer des agents en autonomie.';
-  let takeawayEn =
-    'Write down repository context and key decisions before running autonomous agents.';
-  let findingCandidates: TemplateCandidate[] = [];
-  let tensionCandidates: { requiredIds: string[]; fr: string; en: string }[] = [];
+  const titleFr = 'Bilan de la salle : outils, décisions et évolution des rôles';
+  const titleEn = 'Room summary: tools, decisions, and evolving roles';
+  const takeawayFr =
+    'Versionnez le contexte du dépôt, rendez les choix explicites et accompagnez la montée en rôle avant d’élargir l’autonomie.';
+  const takeawayEn =
+    'Commit repository context, make choices explicit, and support evolving roles before expanding autonomy.';
 
-  if (fmt === 'A') {
-    titleFr = 'Pratiques et outils : adoption rapide, revue sous pression';
-    titleEn = 'Practices and tools: fast adoption, review under pressure';
-    takeawayFr =
-      'Renforcez les tests automatisés et la pré-revue avant d’augmenter le volume de code généré par agent.';
-    takeawayEn =
-      'Strengthen automated tests and pre-review before increasing agent-generated code volume.';
-    findingCandidates = [
-      {
-        sector: 'room',
-        requiredIds: ['q:code_tools:ide:room', 'q:code_tools:claude:room'],
-        fr: 'Salle entière : {{q:code_tools:ide:room}} utilisent un agent d’IDE et {{q:code_tools:claude:room}} utilisent Claude Code.',
-        en: 'Whole room: {{q:code_tools:ide:room}} use an IDE agent and {{q:code_tools:claude:room}} use Claude Code.',
-      },
-      {
-        sector: 'startup',
-        requiredIds: ['q:code_tools:claude:startup'],
-        fr: 'Secteur startup : {{q:code_tools:claude:startup}} utilisent Claude Code ce mois-ci.',
-        en: 'Startup sector: {{q:code_tools:claude:startup}} used Claude Code this month.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:review_pressure:room'],
-        fr: 'Salle entière : {{c:review_pressure:room}} relisent ligne à ligne ou voient leur file de revue grandir.',
-        en: 'Whole room: {{c:review_pressure:room}} review line by line or see review queues grow.',
-      },
-      {
-        sector: 'services',
-        requiredIds: ['q:frame:nondecl:services'],
-        fr: 'Secteur services : {{q:frame:nondecl:services}} utilisent un compte personnel non déclaré.',
-        en: 'Services sector: {{q:frame:nondecl:services}} rely on an undeclared personal account.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:quotas_any:room'],
-        fr: 'Salle entière : {{c:quotas_any:room}} ont atteint une limite de quota de jetons récemment.',
-        en: 'Whole room: {{c:quotas_any:room}} recently hit a token quota limit.',
-      },
-    ];
-    tensionCandidates = [
-      {
-        requiredIds: ['q:context_practice:ctx_prompt:room', 'q:spec_practice:sp_spec:room'],
-        fr: 'Écart de cadrage : {{q:context_practice:ctx_prompt:room}} travaillent au fil du chat, contre {{q:spec_practice:sp_spec:room}} avec une spec en lots.',
-        en: 'Framing gap: {{q:context_practice:ctx_prompt:room}} rely on chat prompts only, versus {{q:spec_practice:sp_spec:room}} using batched specs.',
-      },
-      {
-        requiredIds: ['q:frame:nondecl:room'],
-        fr: 'Usage non encadré : {{q:frame:nondecl:room}} de la salle utilisent un compte personnel non déclaré.',
-        en: 'Ungoverned usage: {{q:frame:nondecl:room}} of the room use an undeclared personal account.',
-      },
-    ];
-  } else if (fmt === 'B') {
-    titleFr = 'Maturité IA : l’adoption devance le harnais';
-    titleEn = 'AI maturity: adoption outpaces the harness';
-    takeawayFr =
-      'Structurez les règles de gouvernance et la mémoire métier avant d’étendre l’autonomie des agents.';
-    takeawayEn =
-      'Build governance rules and domain memory before expanding agent autonomy.';
-    findingCandidates = [
-      {
-        sector: 'room',
-        requiredIds: ['c:sdlc_high:room'],
-        fr: 'Salle entière : {{c:sdlc_high:room}} intègrent les agents dans le cycle de livraison.',
-        en: 'Whole room: {{c:sdlc_high:room}} integrate agents into the delivery lifecycle.',
-      },
-      {
-        sector: 'startup',
-        requiredIds: ['c:sdlc_high:startup'],
-        fr: 'Secteur startup : {{c:sdlc_high:startup}} atteignent les paliers avancés du cycle logiciel.',
-        en: 'Startup sector: {{c:sdlc_high:startup}} reach the advanced software lifecycle tiers.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:gov_low:room'],
-        fr: 'Salle entière : {{c:gov_low:room}} restent sans règle écrite ou avec une charte générale.',
-        en: 'Whole room: {{c:gov_low:room}} still have no written rule or only a general policy.',
-      },
-      {
-        sector: 'manuf',
-        requiredIds: ['q:blocker:securite:manuf'],
-        fr: 'Secteur manufacturier : {{q:blocker:securite:manuf}} citent la sécurité comme premier frein.',
-        en: 'Manufacturing sector: {{q:blocker:securite:manuf}} cite security as the main blocker.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['q:org_intent:i_growth:room'],
-        fr: 'Salle entière : {{q:org_intent:i_growth:room}} visent la croissance à équipe fixe.',
-        en: 'Whole room: {{q:org_intent:i_growth:room}} target growth with the same team size.',
-      },
-    ];
-    tensionCandidates = [
-      {
-        requiredIds: ['q:memory:none:room', 'q:decision_trace:dt_flow:room'],
-        fr: 'Perte de contexte : {{q:memory:none:room}} repartent de zéro et {{q:decision_trace:dt_flow:room}} tranchent au fil du chat sans trace.',
-        en: 'Context loss: {{q:memory:none:room}} start from scratch and {{q:decision_trace:dt_flow:room}} decide in chat without a trace.',
-      },
-      {
-        requiredIds: ['q:dormant:d0:room'],
-        fr: 'Agents dormants encore méconnus : {{q:dormant:d0:room}} découvrent cette notion.',
-        en: 'Dormant agents remain unfamiliar: {{q:dormant:d0:room}} are new to the concept.',
-      },
-    ];
-  } else {
-    // Format C (default)
-    titleFr = 'Bilan de la salle : outils présents, mémoire et décisions à cadrer';
-    titleEn = 'Room summary: tools in place, memory and decisions to frame';
-    takeawayFr =
-      'Versionnez le contexte du dépôt et rendez les choix explicites avant de déléguer des lots aux agents.';
-    takeawayEn =
-      'Commit repository context and make choices explicit before delegating batches to agents.';
-    findingCandidates = [
-      {
-        sector: 'room',
-        requiredIds: ['q:code_tools:ide:room', 'q:code_tools:claude:room'],
-        fr: 'Salle entière : {{q:code_tools:ide:room}} utilisent un agent d’IDE et {{q:code_tools:claude:room}} utilisent Claude Code.',
-        en: 'Whole room: {{q:code_tools:ide:room}} use an IDE agent and {{q:code_tools:claude:room}} use Claude Code.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:sdlc_low:room', 'c:sdlc_high:room'],
-        fr: 'Salle entière : {{c:sdlc_low:room}} restent aux essais initiaux contre {{c:sdlc_high:room}} avec agents intégrés au cycle.',
-        en: 'Whole room: {{c:sdlc_low:room}} stay in early trials versus {{c:sdlc_high:room}} with agents built into the lifecycle.',
-      },
-      {
-        sector: 'startup',
-        requiredIds: ['c:hidden_any:startup'],
-        fr: 'Secteur startup : {{c:hidden_any:startup}} ont déjà jeté le travail d’un agent à cause d’une décision cachée.',
-        en: 'Startup sector: {{c:hidden_any:startup}} have thrown away agent work due to a hidden decision.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:hidden_any:room'],
-        fr: 'Salle entière : {{c:hidden_any:room}} ont déjà jeté la sortie d’un agent après une décision cachée.',
-        en: 'Whole room: {{c:hidden_any:room}} have thrown away agent output after a hidden decision.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:deleg_high:room', 'c:quotas_any:room'],
-        fr: 'Salle entière : {{c:deleg_high:room}} délèguent par lot autonome et {{c:quotas_any:room}} ont atteint un quota récemment.',
-        en: 'Whole room: {{c:deleg_high:room}} delegate autonomous batches and {{c:quotas_any:room}} hit a quota recently.',
-      },
-      {
-        sector: 'room',
-        requiredIds: ['c:role_shift_upstream:room'],
-        fr: 'Salle entière : {{c:role_shift_upstream:room}} voient grandir surtout les specs et la décision.',
-        en: 'Whole room: {{c:role_shift_upstream:room}} see specs and decision-making growing most.',
-      },
-    ];
-    tensionCandidates = [
-      {
-        requiredIds: ['q:memory:none:room', 'c:deleg_high:room'],
-        fr: 'Tension mémoire-autonomie : {{q:memory:none:room}} repartent sans mémoire alors que {{c:deleg_high:room}} délèguent déjà des lots.',
-        en: 'Memory-autonomy tension: {{q:memory:none:room}} start with no memory while {{c:deleg_high:room}} already delegate batches.',
-      },
-      {
-        requiredIds: ['c:hidden_any:room'],
-        fr: 'Coût des décisions implicites : {{c:hidden_any:room}} ont déjà jeté le résultat d’un agent mal cadré.',
-        en: 'Cost of implicit choices: {{c:hidden_any:room}} have already discarded poorly framed agent work.',
-      },
-    ];
-  }
+  const findingCandidates: TemplateCandidate[] = [
+    {
+      sector: 'room',
+      requiredIds: ['c:ai_impact_pos:room'],
+      fr: 'Salle entière : {{c:ai_impact_pos:room}} jugent l’effet de l’IA générative positif sur leur travail cette année.',
+      en: 'Whole room: {{c:ai_impact_pos:room}} rate generative AI as having a positive effect on their work this year.',
+    },
+    {
+      sector: 'room',
+      requiredIds: ['q:code_tools:ide:room', 'q:code_tools:claude:room'],
+      fr: 'Salle entière : {{q:code_tools:ide:room}} utilisent un agent d’IDE et {{q:code_tools:claude:room}} utilisent Claude Code.',
+      en: 'Whole room: {{q:code_tools:ide:room}} use an IDE agent and {{q:code_tools:claude:room}} use Claude Code.',
+    },
+    {
+      sector: 'startup',
+      requiredIds: ['c:hidden_any:startup'],
+      fr: 'Secteur startup : {{c:hidden_any:startup}} ont déjà jeté le travail d’un agent à cause d’une décision cachée.',
+      en: 'Startup sector: {{c:hidden_any:startup}} have thrown away agent work due to a hidden decision.',
+    },
+    {
+      sector: 'room',
+      requiredIds: ['c:hidden_any:room'],
+      fr: 'Salle entière : {{c:hidden_any:room}} ont déjà jeté la sortie d’un agent après une décision cachée.',
+      en: 'Whole room: {{c:hidden_any:room}} have thrown away agent output after a hidden decision.',
+    },
+    {
+      sector: 'room',
+      requiredIds: ['c:role_changed:room'],
+      fr: 'Salle entière : {{c:role_changed:room}} signalent un élargissement de périmètre, un nouveau rôle ou un passage solo avec l’IA.',
+      en: 'Whole room: {{c:role_changed:room}} report an expanded scope, a new role, or solo work with AI.',
+    },
+    {
+      sector: 'room',
+      requiredIds: ['c:deleg_high:room', 'c:role_shift_upstream:room'],
+      fr: 'Salle entière : {{c:deleg_high:room}} délèguent par lot autonome et {{c:role_shift_upstream:room}} voient grandir specs et décisions.',
+      en: 'Whole room: {{c:deleg_high:room}} delegate autonomous batches and {{c:role_shift_upstream:room}} see specs and decisions growing most.',
+    },
+  ];
+  const tensionCandidates: { requiredIds: string[]; fr: string; en: string }[] = [
+    {
+      requiredIds: ['q:memory:none:room', 'c:deleg_high:room'],
+      fr: 'Tension mémoire-autonomie : {{q:memory:none:room}} repartent sans mémoire alors que {{c:deleg_high:room}} délèguent déjà des lots.',
+      en: 'Memory-autonomy tension: {{q:memory:none:room}} start with no memory while {{c:deleg_high:room}} already delegate batches.',
+    },
+    {
+      requiredIds: ['q:code_tools:claude:personal', 'q:code_tools:claude:enterprise'],
+      fr: 'Écart éclaireur : Claude Code atteint {{q:code_tools:claude:personal}} en pratique perso contre {{q:code_tools:claude:enterprise}} en entreprise.',
+      en: 'Scout gap: Claude Code reaches {{q:code_tools:claude:personal}} in personal practice versus {{q:code_tools:claude:enterprise}} at work.',
+    },
+    {
+      requiredIds: ['c:role_changed:room', 'c:training_gap:room'],
+      fr: 'Mutation sans formation : {{c:role_changed:room}} voient leur rôle évoluer mais {{c:training_gap:room}} n’ont aucune formation structurée.',
+      en: 'Role shift without training: {{c:role_changed:room}} see their role changing while {{c:training_gap:room}} have no structured training.',
+    },
+    {
+      requiredIds: ['c:hidden_any:room'],
+      fr: 'Coût des décisions implicites : {{c:hidden_any:room}} ont déjà jeté le résultat d’un agent mal cadré.',
+      en: 'Cost of implicit choices: {{c:hidden_any:room}} have already discarded poorly framed agent work.',
+    },
+  ];
 
   const pickedFindings = selectCandidates(catalog, findingCandidates, 3, 5);
   const pickedTensionsFr: { text: string }[] = [];

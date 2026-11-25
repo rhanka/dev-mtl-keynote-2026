@@ -15,7 +15,7 @@
   import RoomView from './RoomView.svelte';
   import { fetchConfig, fetchMe } from './api-client.js';
   import { UI } from './i18n.js';
-  import { Q, getFormat, getScoredQuestions } from './sim-engine.js';
+  import { getQuestionnaire } from './sim-engine.js';
   import { clearAllPollStorage } from './storage.js';
 
   let { apiBase = '' } = $props();
@@ -28,7 +28,6 @@
       if (apiBase) dataMode = 'live';
     }
   });
-  let formatId = $state('C');
   let lang = $state('fr');
   let activeTab = $state('phone');
   let tabsKey = $state(0);
@@ -39,12 +38,11 @@
   let liveStatus = $state('open');
   let liveError = $state('');
 
-  // Saisies manuelles soumises depuis « Le téléphone », classées par série
-  let manualByFormat = $state({ A: [], B: [], C: [] });
+  // Saisies manuelles soumises depuis « Le téléphone »
+  let manualRows = $state([]);
 
   const t = $derived(UI[lang] || UI.fr);
-  const currentFmt = $derived(getFormat(formatId));
-  const scoredCount = $derived(getScoredQuestions(formatId).length);
+  const questionnaire = $derived(getQuestionnaire());
   const isLive = $derived(Boolean(apiBase) && dataMode === 'live');
 
   const modeItems = $derived([
@@ -52,19 +50,11 @@
     { value: 'simulation', label: t.liveModeSim },
   ]);
 
-  const seriesItems = $derived(
-    Q.formats.map((f) => ({
-      value: f.id,
-      label: `${f.id} · ${f.name[lang] || f.name.fr}${f.id === 'C' ? ' ★' : ''}`,
-    }))
-  );
-
   async function refreshLiveState() {
     if (!apiBase || dataMode !== 'live') return;
     liveError = '';
     try {
       const [cfg, me] = await Promise.all([fetchConfig(apiBase), fetchMe(apiBase)]);
-      if (cfg?.format?.id) formatId = cfg.format.id;
       if (cfg?.status) liveStatus = cfg.status;
       liveMe = me;
     } catch (e) {
@@ -78,18 +68,12 @@
     }
   });
 
-  function handleManualSubmit(fid, row) {
-    manualByFormat = {
-      ...manualByFormat,
-      [fid]: [...(manualByFormat[fid] || []), row],
-    };
+  function handleManualSubmit(row) {
+    manualRows = [...manualRows, row];
   }
 
   function handleResetAll() {
-    manualByFormat = {
-      ...manualByFormat,
-      [formatId]: [],
-    };
+    manualRows = [];
     clearAllPollStorage();
     resetToken += 1;
   }
@@ -108,7 +92,6 @@
 
 {#snippet phoneTab()}
   <PhoneView
-    {formatId}
     {lang}
     {resetToken}
     mode={isLive ? 'live' : 'simulation'}
@@ -122,28 +105,23 @@
 {/snippet}
 
 {#snippet questionsTab()}
-  <QuestionsView {formatId} {lang} />
+  <QuestionsView {lang} />
 {/snippet}
 
 {#snippet roomTab()}
   <RoomView
-    {formatId}
     {lang}
     mode={isLive ? 'live' : 'simulation'}
     {apiBase}
     me={liveMe}
-    manualRows={manualByFormat[formatId] || []}
+    {manualRows}
     onResetAll={handleResetAll}
-    onLiveFormatChange={(fid) => {
-      if (fid) formatId = fid;
-    }}
   />
 {/snippet}
 
 <div class="poll-shell">
   <Container size="xl" padding={true}>
     <Stack gap={4}>
-      <!-- Bandeau SIMULATION ou EN DIRECT -->
       {#if isLive}
         <Alert tone="info" title={t.liveBannerTitle} message={t.liveBannerMessage(apiBase)} />
         {#if liveError}
@@ -153,7 +131,7 @@
         <Alert tone="warning" title={t.simBannerTitle} message={t.simBannerMessage} />
       {/if}
 
-      <!-- En-tête et sélecteurs globaux (série A/B/C et FR/EN) -->
+      <!-- En-tête unique (plus de sélecteur A/B/C) -->
       <Card>
         <Stack gap={3}>
           <Inline justify="between" align="center" wrap={true} gap={3}>
@@ -181,31 +159,16 @@
             </Inline>
           </Inline>
 
-          <Inline justify="between" align="center" wrap={true} gap={3}>
+          <Inline justify="between" align="center" wrap={true} gap={2}>
             <Inline align="center" wrap={true} gap={2}>
-              {#if !isLive}
-                <ContentSwitcher
-                  items={seriesItems}
-                  bind:value={formatId}
-                  label={t.seriesLabel}
-                  size="md"
-                />
-              {:else}
-                <Badge tone="info">{formatId} · {currentFmt.name[lang] || currentFmt.name.fr}</Badge>
-              {/if}
-              {#if formatId === 'C'}
-                <Badge tone="success">{t.recommended}</Badge>
-              {/if}
+              <Badge tone="info">{questionnaire.name[lang] || questionnaire.name.fr}</Badge>
+              <Badge tone="success">{t.questionnaireBadge}</Badge>
             </Inline>
-
-            <Typography variant="body-sm" tone="secondary">
-              {t.seriesMeta(scoredCount, currentFmt.estimatedSeconds.min, currentFmt.estimatedSeconds.max)}
-            </Typography>
+            <Typography variant="body-sm" tone="secondary">{t.questionnaireMeta}</Typography>
           </Inline>
         </Stack>
       </Card>
 
-      <!-- Navigation principale par onglets DS -->
       {#key tabsKey}
         <Tabs
           items={tabItems}
