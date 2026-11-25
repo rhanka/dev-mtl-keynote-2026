@@ -129,6 +129,7 @@
       if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + (TERMS['b.o' + l.o + '.rev'] ? ' <i class="dc-arev">· ' + esc(T('b.o' + l.o + '.rev')) + '</i>' : '') + '</small>' +
         (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small><small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
+      if (l.html === 'quote') return '<span class="dc-quote__t">' + esc(T(l.k)) + '</span><span class="dc-quote__c">— ' + esc(T(l.sub)) + '</span>';
       return '<span>' + esc(T(l.k)) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
     }
     // numbers of the count view: grouped by thousands in the language of the slide; "…" while the count is a placeholder

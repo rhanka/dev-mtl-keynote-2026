@@ -20,7 +20,7 @@ const DEC_TERMS = [
   'b.oa', 'b.oa.s', 'b.oa.tag', 'b.oa.rev', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt', 'b.sec',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
   'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
-  'z.decision', 'z.spec', 'z.plan', 'l.validated', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end',
+  'z.decision', 'z.spec', 'z.plan', 'l.validated', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
   't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
   'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];

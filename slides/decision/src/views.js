@@ -87,8 +87,9 @@
         { k: 'l.plan', cls: 'zone', part: 'plan', at: [0, 13.6, 0], d: [0, -40], lead: false },
         { k: 'l.conductor', sub: 'l.conductor.s', cls: 'kw', part: 'podium', at: [0, 0, 3.6], d: [0, 56], kw: 'conductor', lead: false },
         { k: 'l.stalled', cls: 'plain accent', part: 'flag', at: [0, 3.9, 0], d: [0, -46], live: 'stall' },
-        { k: 'l.gate.irr', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-irr' },
-        { k: 'l.gate.end', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-end' },
+        { k: 'l.gate.irr', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [-28, -36], live: 'gate-irr' },
+        { k: 'l.gate.end', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [-28, -36], live: 'gate-end' },
+        { html: 'quote', k: 'l.nadella', sub: 'l.nadella.cite', cls: 'quote', part: 'gate', at: [0.7, 11.2, -3.9], d: [42, -30], ax: 0, ay: 1, w: 500, kw: 'gate' },
         { k: 'l.agents', cls: 'zone', part: 'belt0', at: [-4, 0, 7.4], d: [0, 70] },
         { k: 'l.gate', sub: 'l.gate.s', cls: 'kw gate', part: 'hg', at: [0, 0, 0], d: [-20, 50], ax: 0.5, ay: 0, kw: 'gate', lead: false },
         { k: 'l.software', cls: 'zone', part: 'ship', at: [1.5, 6.6, 0], d: [0, -70] }
