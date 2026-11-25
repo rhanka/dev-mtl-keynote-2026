@@ -85,7 +85,7 @@ console.log('presenter:', on ? 'hosted (' + fs.readdirSync(pz).join(', ') + ')' 
 // and site/review/config.js (the service URL, the deck's slides and the content version of each, stamped into new anchors).
 const REMOTE = (process.env.REVIEW_REMOTE || '').replace(/\/$/, '');
 if (REMOTE) {
-  if (!/^https:\/\/[\w.-]+(:\d+)?$/.test(REMOTE)) { console.error('REVIEW_REMOTE must be an https origin, e.g. https://comments.sent-tech.ca'); process.exit(1); }
+  if (!/^https:\/\/[\w.-]+(:\d+)?$/.test(REMOTE)) { console.error('REVIEW_REMOTE must be an https origin, e.g. https://feedbacks.sent-tech.ca'); process.exit(1); }
   const rv = path.join(root, 'review');
   if (!fs.existsSync(path.join(rv, 'node_modules/esbuild')) || !fs.existsSync(path.join(rv, 'node_modules/@sentropic/design-system-svelte'))) {
     const r = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: rv, stdio: 'inherit' }); if (r.status !== 0) { console.error('REVIEW_REMOTE: `npm ci` failed in review/'); process.exit(1); }

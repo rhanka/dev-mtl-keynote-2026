@@ -17,7 +17,7 @@ and the public site is unchanged** (build flag off). What remains is listed unde
 | Piece | Where | Role |
 |---|---|---|
 | Deck (static) | GitHub Pages, `dev-mtl-keynote-2026.sent-tech.ca` | Loads `review/review.js` + `review/config.js` only when built with `REVIEW_REMOTE` |
-| Comments service | k8s, `comments.sent-tech.ca` | Node/TS (Hono): sign-in glue, session, comment routes, SQLite |
+| Comments service | k8s, `feedbacks.sent-tech.ca` | Node/TS (Hono): sign-in glue, session, comment routes, SQLite |
 | IdP | `auth.sent-tech.ca` (existing) | OIDC authorization_code + PKCE, EdDSA id_tokens, JWKS |
 | Snapshots | S3-compatible bucket (optional) | Copy of the SQLite file, when the comments changed |
 
@@ -64,7 +64,7 @@ secret and no signing key. `OIDC_CLIENT_SECRET` exists only as an option for a c
   header `x-review: 1`, which a foreign page cannot send without passing the preflight.
 - `return_to` is honoured only for an allowed origin; otherwise the deck's home URL is used.
 - Limits: 32 KiB per request body, 30 writes per person and per minute (`WRITES_PER_MINUTE`).
-- The deck's CSP (`tools/harden-site.mjs`) gains `connect-src https://comments.sent-tech.ca` only when built with the flag.
+- The deck's CSP (`tools/harden-site.mjs`) gains `connect-src https://feedbacks.sent-tech.ca` only when built with the flag.
 
 ## Storage
 
@@ -76,10 +76,10 @@ Snapshots (only when `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `
 `SNAPSHOT_MINUTES` (15) and at shutdown, if a comment changed, `VACUUM INTO` writes a consistent copy that is PUT to
 `s3://<bucket>/<S3_PREFIX>/latest.db` and `…/<UTC day>.db`. The upload is a SigV4 PUT written with `node:crypto`
 (checked against the AWS documentation example): no SDK, no extra binary or image. Restore, with the pod scaled to 0:
-`s5cmd --endpoint-url $S3_ENDPOINT cp s3://<bucket>/keynote-comments/latest.db ./comments.db`, then copy the file
+`s5cmd --endpoint-url $S3_ENDPOINT cp s3://<bucket>/keynote-feedbacks/latest.db ./comments.db`, then copy the file
 onto the volume as `/data/comments.db` (remove `comments.db-wal` / `-shm` if present).
 
-Credentials for the bucket are a k8s Secret `keynote-comments-s3` (optional; without it the service runs without
+Credentials for the bucket are a k8s Secret `keynote-feedbacks-s3` (optional; without it the service runs without
 snapshots). Who mints them, the rotation cycle and where they are recorded follow the owner's rule for backups
 (tenant-operated, documented in `.env`): **not decided here**.
 
@@ -92,25 +92,25 @@ local file on a volume gives for free; S3 is the copy. A DuckDB reader over the 
 Same pattern as `pages.sent-tech.ca` in `rhanka/sentropic-apps` (`deploy/pages-static/`): namespace `sentropic` of
 the poc-k8s cluster, Traefik ingress, cert-manager `letsencrypt-prod`, **stock image pinned by digest, no custom
 image**: `node:22.22.1-alpine3.23` runs ONE bundled file (`review/remote/dist/server.mjs`, 0.5 MB, hono + jose +
-zod + the comments package inside) mounted from a generated ConfigMap. Manifests: `deploy/keynote-comments/` in
+zod + the comments package inside) mounted from a generated ConfigMap. Manifests: `deploy/keynote-feedbacks/` in
 `rhanka/sentropic-apps` (kustomize; `kubectl apply --server-side -k`). Requests 20m CPU / 64Mi, limits 200m / 192Mi,
 one more PVC in the tenant quota (3 allowed).
 
 The OIDC client is not a code change in `rhanka/sentropic`: production clients are registered with the existing
 env-driven script (`api/src/scripts/oauth-register-client.ts`) through `make oauth-register-client-job`; the dev seed
 (`oauth-client-seed.ts`) only carries localhost clients. The env file for this client is
-`deploy/keynote-comments/oauth-client.env.example` (no secret in it).
+`deploy/keynote-feedbacks/oauth-client.env.example` (no secret in it).
 
 ## Going live (owner, or the k8s session, in this order)
 
-1. **DNS**: `A comments.sent-tech.ca` → the Traefik LoadBalancer IP (where `auth.sent-tech.ca` points).
+1. **DNS**: `A feedbacks.sent-tech.ca` → the Traefik LoadBalancer IP (where `auth.sent-tech.ca` points).
 2. **OIDC client** (prod IdP database): `make oauth-register-client-job SECRET_FILE=<0600 copy of oauth-client.env.example> ENV=<env>`
-   in `~/src/sentropic`. Client `keynote-comments`, public + PKCE, `require_tenant=false`, redirect URIs exactly
-   `https://comments.sent-tech.ca/auth/oauth/callback` and `https://comments.sent-tech.ca/auth/logout/done`.
-3. **Deploy**: review and merge the `sentropic-apps` PR, then `kubectl apply --server-side -k deploy/keynote-comments`.
-   Check `curl https://comments.sent-tech.ca/healthz` and that `/auth/login` redirects to the IdP.
-4. Optional: Secret `keynote-comments-s3` for the snapshots; `ADMIN_EMAILS` in the ConfigMap.
-5. **Turn the flag on**: in `.github/workflows/pages.yml`, `REVIEW_REMOTE: ''` → `REVIEW_REMOTE: 'https://comments.sent-tech.ca'`.
+   in `~/src/sentropic`. Client `keynote-feedbacks`, public + PKCE, `require_tenant=false`, redirect URIs exactly
+   `https://feedbacks.sent-tech.ca/auth/oauth/callback` and `https://feedbacks.sent-tech.ca/auth/logout/done`.
+3. **Deploy**: review and merge the `sentropic-apps` PR, then `kubectl apply --server-side -k deploy/keynote-feedbacks`.
+   Check `curl https://feedbacks.sent-tech.ca/healthz` and that `/auth/login` redirects to the IdP.
+4. Optional: Secret `keynote-feedbacks-s3` for the snapshots; `ADMIN_EMAILS` in the ConfigMap.
+5. **Turn the flag on**: in `.github/workflows/pages.yml`, `REVIEW_REMOTE: ''` → `REVIEW_REMOTE: 'https://feedbacks.sent-tech.ca'`.
    The next Pages build installs `review/` dependencies, bundles the review UI into `site/review/` and checks the deck.
 
 If the host name changes, change it in four places: the ConfigMap (`PUBLIC_URL`) and Ingress, the two redirect URIs,
@@ -121,8 +121,8 @@ and the flag.
 ```
 npm --prefix review ci --ignore-scripts          # once
 npm --prefix review run remote:test              # 21 tests: store contract, sign-in against a fake IdP, guards, SigV4
-npm --prefix review run remote:build             # review/remote/dist/server.mjs (copy it to sentropic-apps/deploy/keynote-comments/)
-REVIEW_REMOTE=https://comments.sent-tech.ca npm run build     # a site with the online comments
+npm --prefix review run remote:build             # review/remote/dist/server.mjs (copy it to sentropic-apps/deploy/keynote-feedbacks/)
+REVIEW_REMOTE=https://feedbacks.sent-tech.ca npm run build     # a site with the online comments
 PLAYWRIGHT_CORE=<playwright-core> node review/remote/build.mjs --e2e --site site   # browser check: fake IdP + service + that site
 ```
 

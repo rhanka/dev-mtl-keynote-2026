@@ -37,7 +37,7 @@ const idp = await listen(async (req, res) => {
     let raw = ''; for await (const ch of req) raw += ch; const code = new URLSearchParams(raw).get('code') || '', nonce = codes.get(code); codes.delete(code);
     if (nonce === undefined) { res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"error":"invalid_grant"}'); }
     const t = Math.floor(Date.now() / 1000);
-    return json({ access_token: 'at', token_type: 'Bearer', id_token: await new SignJWT({ sub: 'sub-ada', email: 'ada@example.org', email_verified: true, name: 'Ada L.', nonce }).setProtectedHeader({ alg: 'EdDSA', kid: 'k1' }).setIssuer(idpUrl).setAudience('keynote-comments').setIssuedAt(t).setExpirationTime(t + 300).sign(privateKey) });
+    return json({ access_token: 'at', token_type: 'Bearer', id_token: await new SignJWT({ sub: 'sub-ada', email: 'ada@example.org', email_verified: true, name: 'Ada L.', nonce }).setProtectedHeader({ alg: 'EdDSA', kid: 'k1' }).setIssuer(idpUrl).setAudience('keynote-feedbacks').setIssuedAt(t).setExpirationTime(t + 300).sign(privateKey) });
   }
   if (u.pathname === '/end_session') { res.writeHead(302, { location: u.searchParams.get('post_logout_redirect_uri') || '/' }); return res.end(); }
   res.writeHead(404); res.end();
@@ -57,7 +57,7 @@ const site = await listen((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(body);
 });
 siteUrl = site.url;
-const db = openDb(':memory:'), oidc = createOidc({ issuer: idpUrl, clientId: 'keynote-comments', redirectUri: svcUrl + '/auth/oauth/callback' });
+const db = openDb(':memory:'), oidc = createOidc({ issuer: idpUrl, clientId: 'keynote-feedbacks', redirectUri: svcUrl + '/auth/oauth/callback' });
 const { app } = createApp({ publicUrl: svcUrl, siteUrl: siteUrl + '/', siteOrigins: [siteUrl], tenantId: 'sent-tech', workspaceId: 'dev-mtl-keynote-2026', sessionTtlSec: 3600, adminEmails: [], writesPerMinute: 100 }, { db, oidc });
 handle = listener(app, svcUrl);
 

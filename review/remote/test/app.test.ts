@@ -7,7 +7,7 @@ import { openDb } from '../src/db.ts';
 import { createOidc, pkceChallenge } from '../src/oidc.ts';
 import { createApp } from '../src/app.ts';
 
-const ISS = 'https://idp.test', PUB = 'https://comments.test', SITE = 'https://deck.test', CLIENT = 'keynote-comments';
+const ISS = 'https://idp.test', PUB = 'https://comments.test', SITE = 'https://deck.test', CLIENT = 'keynote-feedbacks';
 
 async function setup(over: Record<string, unknown> = {}) {
   const { publicKey, privateKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519', extractable: true });
