@@ -1,0 +1,7 @@
+/* Point d'ancrage du futur thème « devmtl » livré par l'équipe design system.
+   Remplacer ce fichier par le CSS compilé @sentropic/design-system-themes (devmtl.css),
+   puis builder avec POLL_THEME=devmtl node polls/build.mjs.
+   En l'état, hérite des tokens du thème sent-tech. */
+[data-st-theme="devmtl"] {
+  color-scheme: light;
+}
