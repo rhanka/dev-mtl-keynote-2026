@@ -20,7 +20,67 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   const sinks = (k) => k % 3 === 1 || k % 7 === 2;   // agents that sink when gauges run dry (slides/delegation/src/factory.js)
   const isOrgSlot = (k) => (k >> 1) % 5 !== 1 && (k >> 1) % 5 !== 3; // 12 evenly spaced pairs = 24 organized agents along the belt
   // ---- shared state for the persistent S:dev workshop (chapters 41-50) ----
-  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindRefs: 0, blindT0: 0, blindQ: null, clipSound: false, clipSub: null, clipCtrl: null };
+  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindRefs: 0, blindT0: 0, blindQ: null, clipSound: false, clipSub: null, clipCtrl: null, trK: 1, ink: 0, trView: null };
+  // Exact 2D-slide-aligned coordinates at trK = 0 (shifted to S:dev frame: build dx=-24.5 dz=-2, manage/dry/org dx=-20 dz=-6)
+  // so the ink phase (tx 0..0.36) superimposes pixel-for-pixel on the 2D drawing before gliding smoothly into 3D (trK 0->1).
+  const TR_HIDE_BUILD = ['mainBoard', 'specBoard', 'dgdesk', 'cineScreen', 'dcblind', 'dcagent', 'dgboard', 'mosaicBlocks', 'devGraph3D', 'slab', 'shed'];
+  const TR_HIDE_FAR = ['cineScreen', 'dcblind', 'dcagent', 'dggate', 'dgboard', 'mosaicBlocks', 'devGraph3D', 'slab', 'shed'];
+  const TR_MAP_BUILD = {
+    planBoard: { p: [35.5, 0, -11], r: 0, s: 1.12 },
+    dgcond: { p: [45.3, 0, 6], r: 0.45, s: 1.25 },
+    dggate: { p: [87.0, 0, -6], r: 0, s: 1 }
+  };
+  const TR_MAP_FAR = {
+    mainBoard: { p: [-4, 0, -15], r: 0, s: 1 },
+    specBoard: { p: [26.5, 0, -15], r: 0, s: 1 },
+    planBoard: { p: [40.0, 0, -15], r: 0, s: 1 },
+    dgcond: { p: [49.5, 0, -5], r: 0.9, s: 1 },
+    dgdesk: { p: [20.0, 0, 9], r: 0.3, s: 1 }
+  };
+  function lerpAngle(a, b, k) { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
+  K.setTrans = function (trK, ink, view, parts, shell) {
+    ST.trK = trK; ST.ink = ink; ST.trView = view;
+    if (shell !== 'S:dev' || !parts) return;
+    const isBuild = view === 'build', isFar = view === 'manage' || view === 'dry' || view === 'org';
+    if (!isBuild && !isFar) return;
+    const hideList = isBuild ? TR_HIDE_BUILD : TR_HIDE_FAR;
+    if (ink > 0.5) {
+      for (let i = 0; i < hideList.length; i++) { const p = parts[hideList[i]]; if (p && p.obj) p.obj.visible = false; }
+    }
+    if (trK < 0.999) {
+      const map = isBuild ? TR_MAP_BUILD : TR_MAP_FAR;
+      for (const pid in map) {
+        const p = parts[pid], m = map[pid];
+        if (!p || !p.to || !p.obj) continue;
+        const tp = p.to.p, tr = p.to.r || 0, ts = p.to.s;
+        p.obj.position.set(lerp(m.p[0], tp[0], trK), lerp(m.p[1], tp[1], trK), lerp(m.p[2], tp[2], trK));
+        p.obj.rotation.y = lerpAngle(m.r, tr, trK);
+        p.obj.scale.set(lerp(m.s, ts[0], trK), lerp(m.s, ts[1], trK), lerp(m.s, ts[2], trK));
+      }
+      // Smoothly bring dgboard in only once the camera begins leaving the 2D framing (never pop during ink)
+      const db = parts.dgboard;
+      if (db && db.obj && db.to) {
+        if (trK <= 0.02 || ink > 0.5) {
+          db.obj.visible = false;
+        } else {
+          const e = smooth((trK - 0.02) / 0.98);
+          db.obj.visible = true;
+          db.obj.position.y = lerp(db.to.p[1] - 4.0, db.to.p[1], e);
+          db.obj.scale.set(db.to.s[0], db.to.s[1] * lerp(0.08, 1, e), db.to.s[2]);
+        }
+      }
+    }
+  };
+  K.avatarTrans = function (trK, ink, view, root, av, shell) {
+    if (shell !== 'S:dev' || trK >= 0.999) return;
+    if (view === 'build') {
+      root.position.set(lerp(89.3, av.x, trK), 0, lerp(0.6, av.z, trK));
+      root.rotation.y = lerpAngle(0, av.yaw, trK);
+    } else if (view === 'manage' || view === 'dry' || view === 'org') {
+      root.position.set(lerp(18.0, av.x, trK), 0, lerp(16.0, av.z, trK));
+      root.rotation.y = lerpAngle(0.25, av.yaw, trK);
+    }
+  };
   const marker = () => function () { const g = new THREE.Group(); g.userData.dyn = true; return g; }; B.dgdry = marker(); B.dgrun = marker();
   K.setSub = function (n, view, instant) {
     const v = +n || 0;
@@ -157,14 +217,23 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
 
   // ---- ONE unified persistent conveyor belt + 40-agent instanced pool for all of S:dev (41-50) ----
   // Agents are NEVER scaled to 0 or popped: inactive agents step calmly back 2.4 u into reserve at full scale 1.0.
+  const ST_2D_BUILD = [53.5, 60.5, 67.5, 74.5, 81.5, 92.5];
+  const ST_2D_FAR = [56, 63, 70, 77, 84, 91, 108];
+  const BZ_2D_FAR = [-10.0, -27.0, -44.0];
+  const ORG_2D_X = [59.5, 73.5, 87.5, 107.0];
   B.devBelt = B.dgline = B.dgbuildline = function () {
     const g = new THREE.Group(), x0 = LINE.x0, x1 = LINE.x1, L = x1 - x0, cx = (x0 + x1) / 2, z = LINE.z, N = LINE.n;
-    box(g, M.paintW, cx, 2.9, z, L, 1.05, 5.2); [-2.7, 2.7].forEach((dz) => box(g, M.paintY, cx, 3.95, z + dz, L, 0.42, 0.22, { noShadow: true }));
-    for (let x = x0 + 2; x <= x1 - 1; x += 9.5) [-2.2, 2.2].forEach((dz) => box(g, M.steelD, x, 0, z + dz, 0.45, 2.9, 0.45));
+    const beltGrp = new THREE.Group(); beltGrp.userData.dyn = true; beltGrp.position.set(cx, 0, z); g.add(beltGrp);
+    box(beltGrp, M.paintW, 0, 2.9, 0, L, 1.05, 5.2); [-2.7, 2.7].forEach((dz) => box(beltGrp, M.paintY, 0, 3.95, dz, L, 0.42, 0.22, { noShadow: true }));
+    for (let lx = -L / 2 + 2; lx <= L / 2 - 1; lx += 9.5) [-2.2, 2.2].forEach((dz) => box(beltGrp, M.steelD, lx, 0, dz, 0.45, 2.9, 0.45));
     const beltT = textTex(512, 64, function (x, w, h) { x.fillStyle = '#17181c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2b2d33'; x.lineWidth = 3; for (let i = 0; i < 32; i++) { x.beginPath(); x.moveTo(i * 16, 8); x.lineTo(i * 16 + 8, h / 2); x.lineTo(i * 16, h - 8); x.stroke(); } }); beltT.set(); beltT.tex.wrapS = THREE.RepeatWrapping; beltT.tex.repeat.set(L / 10, 1);
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.5, 4.9), new THREE.MeshStandardMaterial({ map: beltT.tex, roughness: 0.8 })); top.rotation.x = -Math.PI / 2; top.position.set(cx, 3.98, z); top.receiveShadow = true; g.add(top);
-    // persistent software shipment pile at the east end of the belt
-    [[6, 0, 0, 5, 4, 5], [10.6, 0, 1.4, 3.4, 3, 3.4], [6.6, 4, 0, 3, 2.6, 3]].forEach((q) => M.sh(box(g, M.cardboard, x1 + q[0], q[1], z + q[2], q[3], q[4], q[5])));
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.5, 4.9), new THREE.MeshStandardMaterial({ map: beltT.tex, roughness: 0.8 })); top.rotation.x = -Math.PI / 2; top.position.set(0, 3.98, 0); top.receiveShadow = true; beltGrp.add(top);
+    // persistent software shipment pile at the east end of the belt (morphs cleanly with 2D<->3D transition)
+    const shipGrp = new THREE.Group(); shipGrp.userData.dyn = true; shipGrp.position.set(x1 + 6, 0, z); g.add(shipGrp);
+    [[0, 0, 0, 5, 4, 5], [4.6, 0, 1.4, 3.4, 3, 3.4], [0.6, 4, 0, 3, 2.6, 3]].forEach((q) => M.sh(box(shipGrp, M.cardboard, q[0], q[1], q[2], q[3], q[4], q[5])));
+    // 2D floor outline shown ONLY during ink phase (ink > 0.5) so the ink drawing matches 2D slide floor pixel-for-pixel
+    const inkFloor = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 1), M.paintW);
+    inkFloor.position.set(77.5, -0.4, -3.5); inkFloor.visible = false; inkFloor.userData.dyn = true; g.add(inkFloor);
     const NB = 14, boxes = new THREE.InstancedMesh(boxGeo(2, 2, 2), M.cardboard, NB); boxes.castShadow = true; boxes.receiveShadow = true; boxes.frustumCulled = false; boxes.userData.dyn = true; boxes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(boxes);
     // orange accent cap for irreversible-decision batches (every 5th carton)
     const irrevMat = new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.5, emissive: ACCENT, emissiveIntensity: 0.85 });
@@ -195,17 +264,34 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     K.anim.push(function () {
       if (!g.visible) return;
       const dt = ST.dt, bm = ST.beltMode, dry = bm === 'dry40' ? ST.dry : 0, activeN = ST.count;
+      const trK = ST.trK, isBuild = ST.trView === 'build', isFar = ST.trView === 'manage' || ST.trView === 'dry' || ST.trView === 'org';
+      const morph2D = trK < 0.999 && (isBuild || isFar);
+      const ax0 = morph2D ? lerp(isBuild ? 48.5 : 52.0, x0, trK) : x0;
+      const ax1 = morph2D ? lerp(isBuild ? 97.5 : 112.0, x1, trK) : x1;
+      const aL = ax1 - ax0, acx = (ax0 + ax1) / 2;
+      const az = morph2D ? lerp(isBuild ? -6.0 : -10.0, z, trK) : z;
+      const aShipX = morph2D ? lerp(isBuild ? 104.0 : 119.0, x1 + 6, trK) : x1 + 6;
+      const aShipZ = morph2D ? lerp(isBuild ? -5.0 : -10.0, z, trK) : z;
+      beltGrp.position.set(acx, 0, az); beltGrp.scale.set(aL / L, 1, 1);
+      shipGrp.position.set(aShipX, 0, aShipZ);
+      const showInkFloor = ST.ink > 0.5 && (isBuild || isFar);
+      inkFloor.visible = showInkFloor;
+      if (showInkFloor) {
+        if (isBuild) { inkFloor.position.set(77.5, -0.4, -3.5); inkFloor.scale.set(80, 1, 21); }
+        else { inkFloor.position.set(78.0, -0.4, -25.0); inkFloor.scale.set(152, 1, 74); }
+      }
       const beltSp = bm === 'off' ? 0 : bm === 'bg6' ? 0.8 : lerp(3.2, 0.55, dry);
       travel += dt * beltSp; beltT.tex.offset.x = -travel / 10;
       let irrevN = 0, gateWant = 0, gateMode = 'off';
+      const gateXCur = morph2D && isBuild ? lerp(87.0, LINE.gateX, trK) : LINE.gateX;
       for (let i = 0; i < NB; i++) {
-        const u = (i / NB + travel / (L - 3)) % 1, s = bm === 'off' ? 0.001 : smooth(Math.min(u, 1 - u) / 0.025);
-        const bx = x0 + 1.5 + u * (L - 3), bz = z + (i % 3 - 1) * 0.4;
+        const u = (i / NB + travel / (aL - 3)) % 1, s = bm === 'off' ? 0.001 : smooth(Math.min(u, 1 - u) / 0.025);
+        const bx = ax0 + 1.5 + u * (aL - 3), bz = az + (i % 3 - 1) * 0.4;
         m4.makeScale(s, s, s).setPosition(bx, 4.0 + 1.0 * s, bz); boxes.setMatrixAt(i, m4);
         // Every 7th box is an irreversible-decision batch (orange cap); gate lights up ONLY for it OR end-of-chain grouped confirmation
         if (i % 7 === 0 && irrevN < 4) {
           m4.makeScale(s, s, s).setPosition(bx, 4.0 + 2.02 * s, bz); irrevCaps.setMatrixAt(irrevN++, m4);
-          if (bm === 'build12' && Math.abs(bx - LINE.gateX) < 3.6) { gateWant = 1; gateMode = 'irr'; }
+          if (bm === 'build12' && Math.abs(bx - gateXCur) < 3.6) { gateWant = 1; gateMode = 'irr'; }
         }
         if (bm === 'build12' && u > 0.93 && i === 3) { gateWant = Math.max(gateWant, 0.9); if (gateMode === 'off') gateMode = 'end'; }
       }
@@ -215,15 +301,37 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       ST.gateMode = bm === 'build12' ? (reduced ? 'irr' : gateMode) : 'off';
       const cp = K.camPos, near = K.robotNear != null ? K.robotNear : K.quality === 'low' ? 0 : 46, fk = (K.camFov || 36) / 36, cap = K.quality === 'high' ? 10 : 6, rate = 1 - 0.55 * dry;
       let nlamp = 0; order.length = 0;
+      const hideReserve = ST.ink > 0.5;
+      let orgIdx = 0;
       slots.forEach(function (q, k) {
         const act = slotActive(k, bm, activeN);
+        const oi = act ? orgIdx++ : -1;
         const targetZ = q.z + (act ? 0 : q.side * 2.5);
         const sl = (act && k === ST.stall) ? ST.stallK : (bm === 'dry40' && act && sinks(k)) ? dry : 0;
         if (reduced) { q.work = act ? 1 : 0; q.zCur = targetZ; q.s = sl; }
         else { q.work = damp(q.work, act ? 1 : 0, 4.5, dt); q.zCur = damp(q.zCur, targetZ, 4.2, dt); q.s = damp(q.s, sl, 4, dt); q.ph += dt * q.sp * rate * q.work * (1 - q.s); }
-        if (arms) { const a = arms[k]; a.visible = true; a.position.z = q.zCur + (q.r ? -1.6 : 1.6); a.scale.set(1, 1 - 0.35 * q.s, 1); return; }
-        q.d = cp ? Math.hypot(q.x - cp.x, 3 - cp.y, q.zCur - cp.z) * fk : 1e3; q.want = q.d < (q.hi ? near * 1.12 : near); order.push(q);
-        if (q.s > 0.04) { const p = 0.75 + 0.25 * Math.sin(ST.last * 3 + k); m4.makeScale(q.s * p, q.s, q.s).setPosition(q.x, 5.5, q.zCur); lamps.setMatrixAt(nlamp++, m4); }
+        let rx = q.x, rz = q.zCur;
+        if (morph2D && act) {
+          if (isBuild && k < 12) {
+            rx = lerp(ST_2D_BUILD[k >> 1], q.x, trK);
+            rz = lerp(-6.0 + q.side * 5.4, q.zCur, trK);
+          } else if (isFar) {
+            let x2 = q.x, z2 = q.zCur;
+            if (ST.trView === 'org' && oi >= 0 && oi < 24) {
+              const b = oi % 3, j = Math.floor(oi / 3);
+              x2 = ORG_2D_X[j >> 1]; z2 = BZ_2D_FAR[b] + ((j % 2) ? 5.6 : -5.6);
+            } else {
+              const b = k < 14 ? 0 : k < 28 ? 1 : 2, j = k - b * 14;
+              x2 = ST_2D_FAR[j >> 1]; z2 = BZ_2D_FAR[b] + ((j % 2) ? 5.6 : -5.6);
+            }
+            rx = lerp(x2, q.x, trK); rz = lerp(z2, q.zCur, trK);
+          }
+        }
+        q.rx = rx; q.rz = rz;
+        if (hideReserve && !act) { if (arms) arms[k].visible = false; return; }
+        if (arms) { const a = arms[k]; a.visible = true; a.position.set(rx, 0, rz + (q.r ? -1.6 : 1.6)); a.scale.set(1, 1 - 0.35 * q.s, 1); return; }
+        q.d = cp ? Math.hypot(rx - cp.x, 3 - cp.y, rz - cp.z) * fk : 1e3; q.want = q.d < (q.hi ? near * 1.12 : near); order.push(q);
+        if (q.s > 0.04) { const p = 0.75 + 0.25 * Math.sin(ST.last * 3 + k); m4.makeScale(q.s * p, q.s, q.s).setPosition(rx, 5.5, rz); lamps.setMatrixAt(nlamp++, m4); }
       });
       lamps.count = nlamp; lamps.visible = nlamp > 0; lamps.instanceMatrix.needsUpdate = true; if (arms) return;
       order.sort((a, b) => a.d - b.d); let n0 = 0, n1 = 0; order.forEach(function (q, i) { q.hi = q.want && i < cap; if (q.hi) n0++; else n1++; });
@@ -231,7 +339,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       order.forEach(function (q) {
         const mesh = LOD[q.hi ? 0 : 1], i = q.hi ? n0++ : n1++, c = q.ph * 0.55, kl = Math.pow(Math.max(0, Math.sin(c)), 1.4) * q.work, kr = Math.pow(Math.max(0, -Math.sin(c)), 1.4) * q.work, w = mesh.geometry.attributes.aW.array;
         // ALWAYS scale = 1.0 (never shrink robots to zero!)
-        m4.makeRotationY(q.r).setPosition(q.x, 0, q.zCur); mesh.setMatrixAt(i, m4); w[i * 3] = kl * (1 - q.s); w[i * 3 + 1] = kr * (1 - q.s); w[i * 3 + 2] = q.s;
+        m4.makeRotationY(q.r).setPosition(q.rx, 0, q.rz); mesh.setMatrixAt(i, m4); w[i * 3] = kl * (1 - q.s); w[i * 3 + 1] = kr * (1 - q.s); w[i * 3 + 2] = q.s;
       });
       [n0, n1].forEach(function (n, k) { const mesh = LOD[k]; if (!mesh) return; mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true; mesh.geometry.attributes.aW.needsUpdate = true; });
       ST.near = n0; ST.far = n1;
@@ -256,6 +364,18 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     }
     return out;
   }
+  function fitWrap(x, text, maxW, px, wt, maxLines) {
+    let sz = px;
+    const minSz = Math.max(14, Math.floor(px * 0.72));
+    while (sz >= minSz) {
+      x.font = wt + ' ' + sz + 'px ' + FONT;
+      const all = wrapLines(x, text, maxW, 0);
+      if (all.length <= maxLines) return { lines: all, px: sz };
+      sz -= 2;
+    }
+    x.font = wt + ' ' + minSz + 'px ' + FONT;
+    return { lines: wrapLines(x, text, maxW, maxLines), px: minSz };
+  }
   function bar(x, bx, by, bw, bh, lv, short, isOrg) {
     const low = !isOrg && lv < 0.3, out = !isOrg && lv < 0.16;
     x.fillStyle = low ? '#e87432' : isOrg ? '#66e0c8' : '#7fe3ff'; x.fillRect(bx + 5, by + 5, (bw - 10) * lv, bh - 10); x.strokeStyle = low ? '#e87432' : isOrg ? '#8ef0dd' : '#cfd6e6'; x.lineWidth = Math.max(3, bh * 0.08); x.strokeRect(bx, by, bw, bh);
@@ -263,18 +383,18 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     if (out && short) { x.fillStyle = '#ff9d5c'; x.textAlign = 'right'; FIT(x, short, bh * 0.62, 750, bw * 0.6); x.fillText(short, bx + bw - bh * 0.3, by + bh / 2 + 2); x.textAlign = 'left'; }
   }
 
-  // ---- persistent suspended gauge board (`manage`, `dry`, `org`, verification quote on `decision/build`, dark standby elsewhere in S:dev) ----
+  // ---- persistent suspended gauge board (`manage`, `dry`, `org`, verification & Doctolib quotes on `decision/build`, dark standby elsewhere in S:dev) ----
   B.dgboard = function () {
     const g = new THREE.Group(), W = 38, H = 17.2, y0 = 8.4, T = DG.board;
     box(g, M.steelD, 0, y0 - 0.4, -0.36, W + 1, H + 0.8, 0.5); [-14, 14].forEach((x) => box(g, M.steelD, x, 0, -0.36, 0.8, y0 - 0.4, 0.6));
     const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
     let last = '', dim = 1, dimTo = 1, mode = 'gauges';
-    const mat = M.screenMat(1400, 648, function (x, w, h) {
+    const mat = M.screenMat(1920, 888, function (x, w, h) {
       x.fillStyle = '#090c16'; x.fillRect(0, 0, w, h);
       if (dimTo >= 0.9) {
         x.strokeStyle = 'rgba(127,227,255,.06)'; x.lineWidth = 2;
-        for (let gx = 70; gx < w; gx += 70) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
-        for (let gy = 70; gy < h; gy += 70) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
+        for (let gx = 96; gx < w; gx += 96) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
+        for (let gy = 96; gy < h; gy += 96) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
         return;
       }
       const L = lang(), org = ST.isOrg;
@@ -283,96 +403,108 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         const trD = (k) => (dt[k] ? (dt[k][L] || dt[k].fr || '') : '');
         const lit = ST.gateLit > 0.25;
         x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h);
-        x.strokeStyle = lit ? 'rgba(232,116,50,.55)' : 'rgba(159,230,255,.28)'; x.lineWidth = 3;
-        x.strokeRect(16, 16, w - 32, h - 32);
-        // Header: new title ("Des agents construisent pendant des jours") + Illustration badge
+        x.strokeStyle = lit ? 'rgba(232,116,50,.6)' : 'rgba(159,230,255,.3)'; x.lineWidth = 4;
+        x.strokeRect(18, 18, w - 36, h - 36);
+        // Header: title + Illustration badge
         x.textAlign = 'left'; x.textBaseline = 'middle';
-        x.fillStyle = '#ffffff'; FIT(x, trD('t.build'), 38, 800, w - 310); x.fillText(trD('t.build'), 34, 54);
+        x.fillStyle = '#ffffff'; FIT(x, trD('t.build'), 48, 800, w - 360); x.fillText(trD('t.build'), 42, 66);
         const chip = trD('st.illustration').toUpperCase();
         if (chip) {
-          x.font = '750 18px ' + FONT; const cw = x.measureText(chip).width + 28;
-          x.save(); x.setLineDash([7, 5]); x.strokeStyle = '#e87432'; x.lineWidth = 2.4;
-          x.beginPath(); x.roundRect(w - cw - 34, 36, cw, 34, 17); x.stroke(); x.restore();
-          x.fillStyle = '#ff9d5c'; x.textAlign = 'center'; x.fillText(chip, w - cw / 2 - 34, 54);
+          x.font = '750 24px ' + FONT; const cw = x.measureText(chip).width + 36;
+          x.save(); x.setLineDash([9, 6]); x.strokeStyle = '#e87432'; x.lineWidth = 3;
+          x.beginPath(); x.roundRect(w - cw - 42, 42, cw, 46, 23); x.stroke(); x.restore();
+          x.fillStyle = '#ff9d5c'; x.textAlign = 'center'; x.fillText(chip, w - cw / 2 - 42, 66);
         }
-        x.fillStyle = 'rgba(159,230,255,.22)'; x.fillRect(34, 86, w - 68, 2);
-        // Middle row (y=98..388, safely above dggate): left = 2-way routing rule, right = Doctolib orange card
+        x.fillStyle = 'rgba(159,230,255,.24)'; x.fillRect(42, 108, w - 84, 3);
+        // Middle row (y=128..624, height=496): left = 2-way routing rule, right = Doctolib spotlight
         x.textAlign = 'left'; x.textBaseline = 'top';
-        const rowY = 98, rowH = 290;
+        const rowY = 128, rowH = 496;
         function drawWay(wx, ww, isIrr) {
           const hot = isIrr ? lit : !lit;
-          x.fillStyle = isIrr ? (hot ? 'rgba(232,116,50,.22)' : 'rgba(232,116,50,.10)') : (hot ? 'rgba(127,227,255,.12)' : 'rgba(255,255,255,.04)');
+          x.fillStyle = isIrr ? (hot ? 'rgba(232,116,50,.22)' : 'rgba(232,116,50,.11)') : (hot ? 'rgba(127,227,255,.13)' : 'rgba(255,255,255,.045)');
           x.strokeStyle = isIrr ? (hot ? '#ff9d5c' : 'rgba(232,116,50,.55)') : (hot ? '#7fe3ff' : 'rgba(159,230,255,.35)');
-          x.lineWidth = hot ? 3.5 : 2.2;
-          x.beginPath(); x.roundRect(wx, rowY, ww, rowH, 12); x.fill(); x.stroke();
-          x.fillStyle = isIrr ? '#e87432' : '#7fe3ff'; x.fillRect(wx, rowY, 9, rowH);
+          x.lineWidth = hot ? 4 : 2.8;
+          x.beginPath(); x.roundRect(wx, rowY, ww, rowH, 16); x.fill(); x.stroke();
+          x.fillStyle = isIrr ? '#e87432' : '#7fe3ff'; x.fillRect(wx, rowY, 12, rowH);
           const pre = isIrr ? 'r.irr.' : 'r.rev.';
           const kTxt = trD(pre + 'k').toUpperCase(), tagTxt = trD(pre + 'tag');
-          x.fillStyle = isIrr ? '#ff9d5c' : '#7fe3ff'; x.font = '800 21px ' + FONT; x.fillText(kTxt, wx + 22, rowY + 18);
+          let tw = 0;
           if (tagTxt) {
-            x.font = '700 16px ' + FONT; const tw = x.measureText(tagTxt).width + 20;
-            x.fillStyle = 'rgba(11,16,32,.65)'; x.strokeStyle = isIrr ? 'rgba(255,157,92,.7)' : 'rgba(127,227,255,.65)'; x.lineWidth = 1.8;
-            x.beginPath(); x.roundRect(wx + ww - tw - 16, rowY + 14, tw, 28, 14); x.fill(); x.stroke();
-            x.fillStyle = isIrr ? '#ffd9c2' : '#cfe8ff'; x.fillText(tagTxt, wx + ww - tw - 6, rowY + 19);
+            x.font = '700 20px ' + FONT; tw = x.measureText(tagTxt).width + 24;
+            x.fillStyle = 'rgba(11,16,32,.7)'; x.strokeStyle = isIrr ? 'rgba(255,157,92,.75)' : 'rgba(127,227,255,.68)'; x.lineWidth = 2.2;
+            x.beginPath(); x.roundRect(wx + ww - tw - 18, rowY + 21, tw, 36, 18); x.fill(); x.stroke();
+            x.fillStyle = isIrr ? '#ffd9c2' : '#cfe8ff'; x.fillText(tagTxt, wx + ww - tw - 6, rowY + 28);
           }
-          x.fillStyle = '#ffffff'; x.font = '800 28px ' + FONT;
-          let ty = rowY + 58;
-          wrapLines(x, trD(pre + 't'), ww - 40, 3).forEach((ln) => { x.fillText(ln, wx + 22, ty); ty += 36; });
-          x.fillStyle = isIrr ? '#ffe2cc' : '#d5e8ff'; x.font = '520 20.5px ' + FONT;
-          let sy = Math.max(ty + 14, rowY + 146);
-          wrapLines(x, trD(pre + 's'), ww - 40, 4).forEach((ln) => { x.fillText(ln, wx + 22, sy); sy += 27; });
+          x.fillStyle = isIrr ? '#ff9d5c' : '#7fe3ff'; FIT(x, kTxt, 26, 800, ww - tw - 58); x.fillText(kTxt, wx + 28, rowY + 27);
+          x.fillStyle = '#ffffff'; x.font = '800 38px ' + FONT;
+          let ty = rowY + 86;
+          wrapLines(x, trD(pre + 't'), ww - 52, 3).forEach((ln) => { x.fillText(ln, wx + 28, ty); ty += 48; });
+          x.fillStyle = isIrr ? '#ffe2cc' : '#d5e8ff'; x.font = '560 28px ' + FONT;
+          let sy = Math.max(ty + 22, rowY + 240);
+          wrapLines(x, trD(pre + 's'), ww - 52, 5).forEach((ln) => { x.fillText(ln, wx + 28, sy); sy += 38; });
         }
-        drawWay(34, 396, false);
-        drawWay(446, 396, true);
-        // Right card: Doctolib orange spotlight
-        const dx = 860, dw = w - dx - 34;
-        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
-        x.beginPath(); x.roundRect(dx, rowY, dw, rowH, 12); x.fill(); x.stroke();
-        x.fillStyle = '#e87432'; x.fillRect(dx, rowY, 10, rowH);
-        x.fillStyle = '#ff9d5c'; x.font = '800 18px ' + FONT; x.fillText(trD('r.doc.k').toUpperCase(), dx + 24, rowY + 20);
-        x.fillStyle = '#ffffff'; x.font = '850 36px ' + FONT; x.textAlign = 'right'; x.fillText(trD('r.doc.brand'), dx + dw - 22, rowY + 10);
+        drawWay(42, 504, false);
+        drawWay(566, 504, true);
+        // Right card: Doctolib orange spotlight (w=786, full text + split + full author/date, ZERO truncation)
+        const dx = 1092, dw = w - dx - 42;
+        x.fillStyle = 'rgba(232,116,50,.20)'; x.strokeStyle = '#e87432'; x.lineWidth = 4.5;
+        x.beginPath(); x.roundRect(dx, rowY, dw, rowH, 16); x.fill(); x.stroke();
+        x.fillStyle = '#e87432'; x.fillRect(dx, rowY, 13, rowH);
+        x.fillStyle = '#ff9d5c'; x.font = '800 25px ' + FONT; x.fillText(trD('r.doc.k').toUpperCase(), dx + 32, rowY + 30);
+        x.fillStyle = '#ffffff'; x.font = '850 50px ' + FONT; x.textAlign = 'right'; x.fillText(trD('r.doc.brand'), dx + dw - 28, rowY + 14);
         x.textAlign = 'left';
-        x.fillStyle = '#ffffff'; x.font = '720 24px ' + FONT;
-        let qy = rowY + 62;
-        wrapLines(x, trD('r.doc.q'), dw - 46, 4).forEach((ln) => { x.fillText(ln, dx + 24, qy); qy += 31; });
-        const splitY = Math.max(qy + 12, rowY + 196);
-        x.fillStyle = '#ffd9c2'; x.font = '720 19.5px ' + FONT;
-        wrapLines(x, trD('r.doc.split'), dw - 46, 2).forEach((ln, j) => x.fillText(ln, dx + 24, splitY + j * 24));
-        x.fillStyle = '#ffb98a'; FIT(x, trD('r.doc.cite'), 17.5, 600, dw - 46); x.fillText(trD('r.doc.cite'), dx + 24, rowY + rowH - 32);
-        // Bottom strip above gate (y=402..512): Satya Nadella verification quote
-        const ny = 402, nh = 110;
-        x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = lit ? 'rgba(232,116,50,.5)' : 'rgba(159,230,255,.22)'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(34, ny, w - 68, nh, 10); x.fill(); x.stroke();
-        x.fillStyle = lit ? '#ff9d5c' : '#e87432'; x.fillRect(34, ny, 7, nh);
-        x.fillStyle = '#f4f7ff'; FIT(x, trD('l.nadella'), 26, 620, w - 120); x.fillText(trD('l.nadella'), 58, ny + 22);
+        x.fillStyle = '#ffffff';
+        const dq = fitWrap(x, trD('r.doc.q'), dw - 60, 40, 750, 4);
+        let qy = rowY + 96;
+        dq.lines.forEach((ln) => { x.fillText(ln, dx + 32, qy); qy += Math.round(dq.px * 1.3); });
+        const splitY = Math.max(qy + 22, rowY + 332);
+        x.fillStyle = '#ffd9c2'; x.font = '740 30px ' + FONT;
+        wrapLines(x, trD('r.doc.split'), dw - 60, 2).forEach((ln, j) => x.fillText(ln, dx + 32, splitY + j * 38));
+        x.fillStyle = '#ffb98a'; FIT(x, trD('r.doc.cite'), 30, 650, dw - 60); x.fillText(trD('r.doc.cite'), dx + 32, rowY + rowH - 52);
+        // Bottom full-width spotlight (y=644..852, height=208): Satya Nadella verification quote
+        const ny = 644, nh = 208;
+        x.fillStyle = 'rgba(127,227,255,.08)'; x.strokeStyle = lit ? '#ff9d5c' : 'rgba(159,230,255,.45)'; x.lineWidth = 3;
+        x.beginPath(); x.roundRect(42, ny, w - 84, nh, 14); x.fill(); x.stroke();
+        x.fillStyle = lit ? '#ff9d5c' : '#e87432'; x.fillRect(42, ny, 12, nh);
+        x.fillStyle = '#ffffff';
+        const nq = fitWrap(x, trD('l.nadella'), w - 150, 42, 720, 2);
+        nq.lines.forEach((ln, j) => x.fillText(ln, 76, ny + (nq.lines.length > 1 ? 22 : 34) + j * Math.round(nq.px * 1.24)));
         const sig = '— ' + trD('l.nadella.cite');
-        x.fillStyle = lit ? '#ffd9c2' : '#ffb98a'; FIT(x, sig, 21, 620, w - 120); x.fillText(sig, 58, ny + 66);
+        x.fillStyle = '#ffb98a'; FIT(x, sig, 34, 650, w - 150); x.fillText(sig, 76, ny + nh - 54);
         return;
       }
       x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
-      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 52, 650, w - 110); x.fillText(tt, 54, 64); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(54, 112, w - 108, 3);
-      x.fillStyle = '#fff'; x.font = '750 215px ' + FONT; const n = String(ST.count); x.fillText(n, 50, 290); const cw = x.measureText(n).width; x.font = '560 62px ' + FONT; x.fillText(T.agents[L], 50 + cw + 20, 336);
-      T.gauges.forEach(function (gk, i) { const y = 192 + i * 96; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 54, 620, 250); x.fillText(gk[L], 640, y + 2); bar(x, 910, y - 32, 436, 62, ST.lev[i], T.short[L].toUpperCase(), org); });
+      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 68, 680, w - 140); x.fillText(tt, 70, 76); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(70, 134, w - 140, 4);
+      x.fillStyle = '#fff'; x.font = '750 265px ' + FONT; const n = String(ST.count); x.fillText(n, 66, org ? 320 : 370); const cw = x.measureText(n).width; x.font = '560 76px ' + FONT; x.fillText(T.agents[L], 66 + cw + 24, org ? 376 : 426);
+      T.gauges.forEach(function (gk, i) { const y = (org ? 218 : 254) + i * (org ? 112 : 132); x.fillStyle = '#fff3e2'; FIT(x, gk[L], 64, 620, 320); x.fillText(gk[L], 860, y + 2); bar(x, 1220, y - 38, 626, 76, ST.lev[i], T.short[L].toUpperCase(), org); });
       if (org && T.pills) {
-        let px = 54; const py = 462;
+        let px = 70; const py = 540;
         T.pills.forEach(function (pl) {
-          const s = pl[L]; x.font = '700 32px ' + FONT; const pw = x.measureText(s).width + 44;
-          x.fillStyle = 'rgba(102,224,200,.14)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3;
-          x.beginPath(); x.roundRect(px, py - 26, pw, 52, 26); x.fill(); x.stroke();
-          x.fillStyle = '#aef7e8'; x.fillText(s, px + 22, py + 1); px += pw + 18;
+          const s = pl[L]; x.font = '700 38px ' + FONT; const pw = x.measureText(s).width + 54;
+          x.fillStyle = 'rgba(102,224,200,.16)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3.5;
+          x.beginPath(); x.roundRect(px, py - 30, pw, 60, 30); x.fill(); x.stroke();
+          x.fillStyle = '#aef7e8'; x.fillText(s, px + 27, py + 1); px += pw + 22;
         });
-        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 35, 720, 490);
-        const gw = x.measureText(gt).width; x.fillText(gt, 54, 534);
-        const ch = T.chip[L]; x.font = '600 23px ' + FONT; const chw = x.measureText(ch).width + 26;
-        const chx = Math.min(w - chw - 395, 54 + gw + 20);
-        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(chx, 516, chw, 36, 18); x.fill(); x.stroke();
-        x.fillStyle = '#ffb98a'; x.fillText(ch, chx + 13, 535);
+        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 44, 740, 920); x.fillText(gt, 70, 616);
+        x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 34px ' + FONT; x.fillText(T.note[L], w - 70, 616); x.textAlign = 'left';
+        // Prominent full-width quote strip for Stack Overflow 2026 / Chandrasekar (ZERO truncation, wrapped cleanly)
         if (T.src && T.src[L]) {
-          x.fillStyle = 'rgba(226,236,252,.88)'; FIT(x, T.src[L], 26, 520, w - 108); x.fillText(T.src[L], 54, 598);
+          const sy = 664, sh = 194, parts = String(T.src[L]).split(' — ');
+          const qTxt = parts[0], cTxt = parts.length > 1 ? '— ' + parts.slice(1).join(' — ') : '';
+          x.fillStyle = 'rgba(127,227,255,.09)'; x.strokeStyle = 'rgba(159,230,255,.42)'; x.lineWidth = 3;
+          x.beginPath(); x.roundRect(70, sy, w - 140, sh, 14); x.fill(); x.stroke();
+          x.fillStyle = '#e87432'; x.fillRect(70, sy, 12, sh);
+          x.textBaseline = 'top';
+          x.fillStyle = '#ffffff';
+          const sq = fitWrap(x, qTxt, w - 210, 40, 700, 2);
+          sq.lines.forEach((ln, j) => x.fillText(ln, 106, sy + (sq.lines.length > 1 ? 18 : 30) + j * Math.round(sq.px * 1.2)));
+          if (cTxt) {
+            x.fillStyle = '#9fe6ff'; FIT(x, cTxt, 34, 650, w - 210); x.fillText(cTxt, 106, sy + sh - 52);
+          }
         }
+      } else {
+        x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 38px ' + FONT; x.fillText(T.note[L], w - 70, 814);
       }
-      x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 30px ' + FONT; x.fillText(T.note[L], 1346, org ? 535 : 596);
     }, 1.25);
     mat.roughness = 0.85; mat.metalness = 0.0;
     M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
@@ -524,8 +656,9 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       const k = ST.gateLit;
       barMat.emissiveIntensity = lerp(0.02, 2.4, k);
       barMat.color.setHex(k > 0.25 ? ACCENT : 0x2b2d34);
-      signBox.visible = signFace.visible = showSign;
-      if (showSign) {
+      const visSign = showSign && ST.ink <= 0.5;
+      signBox.visible = signFace.visible = visSign;
+      if (visSign) {
         signMat.emissiveIntensity = lerp(0.95, 1.35, k);
         const key = lang() + (k > 0.25 ? '1' : '0');
         if (key !== lastKey) { lastKey = key; signMat.userData.t.set(); }
@@ -760,7 +893,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   function blindState(t) {
     const b = ST.beat, r = b && BLIND_BEAT[b.k], dt0 = Math.max(0, t - (ST.blindT0 || 0));
     const u = reduced ? 8.65 : !r ? (dt0 % BLIND_TP) : Math.min(r[1], r[0] + Math.max(0, t - b.t0));
-    const refs = ST.blindPhase <= 0 ? 0 : b ? (ST.blindRefs || 0) : reduced ? 2 : dt0 >= 4.0 ? 2 : dt0 >= 2.1 ? 1 : 0;
+    const refs = ST.blindPhase <= 0 ? 0 : b ? (ST.blindRefs || 0) : 2;
     const pulse = (a, d) => Math.sin(clamp((u - a) / d, 0, 1) * Math.PI);
     const fade = 1 - smooth((u - 11.55) / 0.55);
     return {
@@ -776,11 +909,11 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   B.dcblind = function () {
     const g = new THREE.Group();
     // Persistent suspended reference board (always mounted in S:dev, dark standby when parked or before `pick` — zero spawn)
-    const bx = 14.8, by = 15.75, bz = -2.5, BW = 23.2, BH = 4.5;
+    const bx = 14.8, by = 14.4, bz = -1.5, BW = 26.0, BH = 6.6;
     M.sh(box(g, M.steelD, bx, by - BH / 2 - 0.16, bz - 0.24, BW + 0.7, BH + 0.32, 0.38));
-    [-7.5, 7.5].forEach((dx) => box(g, M.steelD, bx + dx, by + BH / 2 + 0.16, bz - 0.24, 0.42, 11.5, 0.42));
+    [-8.5, 8.5].forEach((dx) => box(g, M.steelD, bx + dx, by + BH / 2 + 0.16, bz - 0.24, 0.42, 13.0, 0.42));
     const refTrim = box(g, M.orangeGlow, bx, by - BH / 2 - 0.28, bz + 0.02, BW + 0.7, 0.1, 0.1, { noShadow: true }); refTrim.userData.dyn = true;
-    const rCv = document.createElement('canvas'); rCv.width = 1856; rCv.height = 360;
+    const rCv = document.createElement('canvas'); rCv.width = 1860; rCv.height = 472;
     const rCx = rCv.getContext('2d'), rTex = new THREE.CanvasTexture(rCv); rTex.colorSpace = THREE.SRGBColorSpace; rTex.anisotropy = 8;
     const rMat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.85, metalness: 0.0, emissive: 0xffffff, emissiveMap: rTex, emissiveIntensity: 0.10 });
     M.plane(g, rMat, bx, by, bz, BW, BH);
@@ -795,30 +928,34 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         rTex.needsUpdate = true; return;
       }
       rCx.fillStyle = '#0b1020'; rCx.fillRect(0, 0, w, h);
-      rCx.strokeStyle = 'rgba(159,230,255,.26)'; rCx.lineWidth = 3; rCx.strokeRect(12, 12, w - 24, h - 24);
+      rCx.strokeStyle = 'rgba(159,230,255,.28)'; rCx.lineWidth = 3; rCx.strokeRect(12, 12, w - 24, h - 24);
       function row(ry, rh, alpha, badge, kTxt, kCite, isAcc) {
         if (alpha < 0.02) return;
         rCx.save(); rCx.globalAlpha = clamp(alpha, 0, 1);
-        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.15)' : 'rgba(127,227,255,.08)';
-        rCx.strokeStyle = isAcc ? 'rgba(255,157,92,.65)' : 'rgba(159,230,255,.35)'; rCx.lineWidth = 2.4;
-        rCx.beginPath(); rCx.roundRect(26, ry, w - 52, rh, 12); rCx.fill(); rCx.stroke();
-        rCx.fillStyle = isAcc ? '#e87432' : '#7fe3ff'; rCx.fillRect(26, ry, 9, rh);
+        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.17)' : 'rgba(127,227,255,.10)';
+        rCx.strokeStyle = isAcc ? 'rgba(255,157,92,.72)' : 'rgba(159,230,255,.42)'; rCx.lineWidth = 2.8;
+        rCx.beginPath(); rCx.roundRect(26, ry, w - 52, rh, 14); rCx.fill(); rCx.stroke();
+        rCx.fillStyle = isAcc ? '#e87432' : '#7fe3ff'; rCx.fillRect(26, ry, 11, rh);
         // Numeric pill on the left (93 % / 86 %)
-        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.28)' : 'rgba(127,227,255,.16)';
-        rCx.beginPath(); rCx.roundRect(52, ry + 20, 142, rh - 40, 10); rCx.fill();
-        rCx.fillStyle = isAcc ? '#ffb98a' : '#9fe6ff'; rCx.font = '850 48px ' + FONT; rCx.textAlign = 'center'; rCx.textBaseline = 'middle';
-        rCx.fillText(badge, 123, ry + rh / 2 + 2);
-        // Quote line + citation line
-        rCx.textAlign = 'left'; rCx.textBaseline = 'middle';
-        const tx = 216, maxW = w - tx - 48;
+        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.30)' : 'rgba(127,227,255,.18)';
+        rCx.beginPath(); rCx.roundRect(54, ry + 26, 174, rh - 52, 12); rCx.fill();
+        rCx.fillStyle = isAcc ? '#ffb98a' : '#9fe6ff'; rCx.font = '850 56px ' + FONT; rCx.textAlign = 'center'; rCx.textBaseline = 'middle';
+        rCx.fillText(badge, 141, ry + rh / 2 + 2);
+        // Wrapped quote (up to 2 crisp lines, never crushed) + bold author/date line
+        rCx.textAlign = 'left'; rCx.textBaseline = 'top';
+        const tx = 252, maxW = w - tx - 48;
         const txt = dTerm(kTxt), cite = '— ' + dTerm(kCite);
-        rCx.fillStyle = '#ffffff'; FIT(rCx, txt, 35, 640, maxW); rCx.fillText(txt, tx, ry + rh * 0.37);
-        rCx.fillStyle = isAcc ? '#ffd9c2' : '#bdd8f2'; FIT(rCx, cite, 26, 580, maxW); rCx.fillText(cite, tx, ry + rh * 0.74);
+        rCx.fillStyle = '#ffffff';
+        const aq = fitWrap(rCx, txt, maxW, 40, 700, 2);
+        const qy = ry + (aq.lines.length > 1 ? 22 : 36);
+        aq.lines.forEach((ln, j) => rCx.fillText(ln, tx, qy + j * Math.round(aq.px * 1.2)));
+        rCx.fillStyle = isAcc ? '#ffd9c2' : '#bfe2ff'; FIT(rCx, cite, 33, 620, maxW);
+        rCx.fillText(cite, tx, ry + rh - 50);
         rCx.restore();
       }
       const L = lang();
-      row(24, 148, rA1, L === 'fr' ? '93 %' : '93%', 'l.auto', 'l.auto.cite', false);
-      row(188, 148, rA2, L === 'fr' ? '86 %' : '86%', 'l.lean', 'l.lean.cite', true);
+      row(24, 204, rA1, L === 'fr' ? '93 %' : '93%', 'l.auto', 'l.auto.cite', false);
+      row(244, 204, rA2, L === 'fr' ? '86 %' : '86%', 'l.lean', 'l.lean.cite', true);
       rTex.needsUpdate = true;
     }
     drawRefBoard();
@@ -1088,23 +1225,33 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           C.hours ? [fmtHrs(C.hours * 60, L), dTerm('n.time'), '#7fe3ff'] : null
         ].filter(Boolean);
         rows.forEach(function (r) {
-          x.fillStyle = r[2]; x.font = '750 40px ' + FONT; x.fillText(r[0], lx, y);
+          x.fillStyle = r[2]; x.font = '750 38px ' + FONT; x.fillText(r[0], lx, y);
           const nw = x.measureText(r[0]).width;
-          x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 24px ' + FONT;
-          wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 5 + j * 29));
-          y += 82;
+          x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 23px ' + FONT;
+          wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 4 + j * 27));
+          y += 74;
         });
-        const oy = h - 252, oh = 206;
-        x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.32)'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(lx, oy, lw, oh, 10); x.fill(); x.stroke();
-        x.fillStyle = '#e87432'; x.fillRect(lx, oy, 7, oh);
-        x.fillStyle = '#e8eefc'; x.font = '600 22.5px ' + FONT;
+        const oy = h - 278, oh = 240;
+        x.fillStyle = 'rgba(232,116,50,.08)'; x.strokeStyle = 'rgba(255,157,92,.48)'; x.lineWidth = 2.5;
+        x.beginPath(); x.roundRect(lx, oy, lw, oh, 12); x.fill(); x.stroke();
+        x.fillStyle = '#e87432'; x.fillRect(lx, oy, 9, oh);
+        x.font = '640 25.5px ' + FONT;
         const oLines = wrapLines(x, dTerm('n.ops'), lw - 44, 5);
-        oLines.forEach((l, j) => x.fillText(l, lx + 24, oy + 20 + j * 29));
+        oLines.forEach((l, j) => {
+          const ly = oy + 18 + j * 33;
+          let cx0 = lx + 24;
+          l.split(/(47(?:\u00a0| )?%|41(?:\u00a0| )?%)/).forEach((seg) => {
+            if (!seg) return;
+            const hi = /^(47|41)/.test(seg);
+            x.fillStyle = hi ? '#ffb98a' : '#f2f6ff';
+            x.font = (hi ? '800' : '620') + ' 25.5px ' + FONT;
+            x.fillText(seg, cx0, ly); cx0 += x.measureText(seg).width;
+          });
+        });
         if (DC && DC.terms['n.ops.cite']) {
-          const cy = Math.min(oy + oh - 34, oy + 20 + oLines.length * 29 + 12);
-          x.fillStyle = '#9fe6ff'; FIT(x, '· ' + dTerm('n.ops.cite'), 20, 620, lw - 44);
-          x.fillText('· ' + dTerm('n.ops.cite'), lx + 24, cy);
+          const cy = oy + oh - 40;
+          x.fillStyle = '#9fe6ff'; FIT(x, '— ' + dTerm('n.ops.cite'), 24, 650, lw - 44);
+          x.fillText('— ' + dTerm('n.ops.cite'), lx + 24, cy);
         }
         // right side: column headers bar above the extruded 3D mosaicBlocks
         if (mos) {
@@ -1131,13 +1278,13 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x.beginPath(); x.moveTo(w - 112, 80); x.lineTo(w - 98, 96); x.lineTo(w - 72, 62); x.stroke();
         // 5-card architecture diagram (matches slides/decision FRAME)
         const cards = [
-          [340, 326, 420, 158, 'c.step', 'c.step.s', false],
-          [340, 626, 420, 158, 'c.shadow', 'c.shadow.s', false],
-          [960, 476, 540, 224, 'c.graph', 'c.graph.s', true],
-          [1580, 326, 420, 158, 'c.prompt', 'c.prompt.s', false],
-          [1580, 626, 420, 158, 'c.session', 'c.session.s', false]
+          [340, 296, 420, 154, 'c.step', 'c.step.s', false],
+          [340, 586, 420, 154, 'c.shadow', 'c.shadow.s', false],
+          [960, 441, 540, 218, 'c.graph', 'c.graph.s', true],
+          [1580, 296, 420, 154, 'c.prompt', 'c.prompt.s', false],
+          [1580, 586, 420, 154, 'c.session', 'c.session.s', false]
         ];
-        const arrows = [[[550, 326], [620, 326], [620, 424], [690, 424]], [[550, 626], [620, 626], [620, 528], [690, 528]], [[1230, 424], [1300, 424], [1300, 326], [1370, 326]], [[1230, 528], [1300, 528], [1300, 626], [1370, 626]]];
+        const arrows = [[[550, 296], [620, 296], [620, 392], [690, 392]], [[550, 586], [620, 586], [620, 490], [690, 490]], [[1230, 392], [1300, 392], [1300, 296], [1370, 296]], [[1230, 490], [1300, 490], [1300, 586], [1370, 586]]];
         x.strokeStyle = '#9fe6ff'; x.lineWidth = 5;
         arrows.forEach(function (pts) {
           x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke();
@@ -1153,16 +1300,16 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.fillStyle = c[6] ? '#ffb98a' : '#9fe6ff'; FIT(x, dTerm(c[5]), c[6] ? 29 : 24, 550, c[2] - 48); x.fillText(dTerm(c[5]), c[0] + 4, c[1] + 26);
         });
         if (DC && DC.terms['sp.src.t']) {
-          const sy = 774, sh = 226;
+          const sy = 736, sh = 266;
           x.textAlign = 'left'; x.textBaseline = 'top';
-          x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.32)'; x.lineWidth = 2.5;
-          x.beginPath(); x.roundRect(48, sy, w - 96, sh, 12); x.fill(); x.stroke();
-          x.fillStyle = '#e87432'; x.fillRect(48, sy, 10, sh);
-          x.fillStyle = '#ffffff'; FIT(x, dTerm('sp.src.t'), 38, 700, w - 150);
-          x.fillText(dTerm('sp.src.t'), 82, sy + 24);
+          x.fillStyle = 'rgba(127,227,255,.08)'; x.strokeStyle = 'rgba(159,230,255,.42)'; x.lineWidth = 3;
+          x.beginPath(); x.roundRect(48, sy, w - 96, sh, 14); x.fill(); x.stroke();
+          x.fillStyle = '#e87432'; x.fillRect(48, sy, 12, sh);
+          x.fillStyle = '#ffffff'; FIT(x, dTerm('sp.src.t'), 42, 740, w - 150);
+          x.fillText(dTerm('sp.src.t'), 84, sy + 24);
           if (DC.terms['sp.src.cites']) {
-            x.fillStyle = '#9fe6ff'; x.font = '600 30px ' + FONT;
-            wrapLines(x, '· ' + dTerm('sp.src.cites'), w - 150, 3).forEach((ln, j) => x.fillText(ln, 82, sy + 82 + j * 42));
+            x.fillStyle = '#9fe6ff'; x.font = '650 35px ' + FONT;
+            wrapLines(x, '· ' + dTerm('sp.src.cites'), w - 150, 3).forEach((ln, j) => x.fillText(ln, 84, sy + 88 + j * 50));
           }
         }
         return;
@@ -1187,11 +1334,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         for (let gy = 175; gy < 800; gy += 56) { x.beginPath(); x.moveTo(40, gy); x.lineTo(920, gy); x.stroke(); }
         // top kicker bar
         x.fillStyle = '#111a33'; x.fillRect(0, 0, w, 82);
-        x.fillStyle = '#ff9d5c'; x.font = '740 30px ' + FONT; x.fillText(t2('two.kicker'), 44, 25);
-        const vw = t2('two.view'); x.font = '640 22px ' + FONT; const vww = x.measureText(vw).width + 32;
-        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5;
-        x.beginPath(); x.roundRect(w - vww - 44, 21, vww, 40, 20); x.fill(); x.stroke();
-        x.fillStyle = '#ffb98a'; x.fillText(vw, w - vww - 28, 29);
+        x.fillStyle = '#ff9d5c'; x.font = '740 32px ' + FONT; x.fillText(t2('two.kicker'), 44, 24);
         x.fillStyle = 'rgba(159,230,255,.32)'; x.fillRect(0, 82, w, 2);
         // central vertical divider
         const midX = 948;
@@ -1222,19 +1365,19 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         // LEFT COLUMN: Ontologies = LLM Wiki (7 folded 3D classes float in y=180..780)
         colHead(44, 'two.l.title', 'two.l.eq');
         x.strokeStyle = 'rgba(127,227,255,.18)'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(44, 170, 868, 620, 12); x.stroke();
-        x.fillStyle = 'rgba(214,228,248,.82)'; FIT(x, t2('two.l.src'), 22, 500, 868); x.fillText(t2('two.l.src'), 44, 814);
+        x.beginPath(); x.roundRect(44, 170, 868, 616, 12); x.stroke();
+        x.fillStyle = '#cfe8ff'; FIT(x, t2('two.l.src'), 26, 620, 868); x.fillText(t2('two.l.src'), 44, 808);
         libCard(44, 858, 560, 134, '@sentropic/engram', 'github.com/rhanka/engram', null, false);
         // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Karpathy Sequoia quote + Focus & Artifacts
         const rx = midX + 38, rw = w - rx - 40;
         colHead(rx, 'two.r.title', 'two.r.eq');
         const fKeys = ['f1', 'f2', 'f3', 'f4'];
         fKeys.forEach(function (fk, i) {
-          const fy = 166 + i * 108, fh = 96;
+          const fy = 160 + i * 96, fh = 86;
           x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = 'rgba(159,230,255,.26)'; x.lineWidth = 2;
           x.beginPath(); x.roundRect(rx, fy, rw, fh, 12); x.fill(); x.stroke();
           // icon badge
-          const ix = rx + 14, iy = fy + 14, iw = 68, ih = 68;
+          const ix = rx + 12, iy = fy + 11, iw = 64, ih = 64;
           x.fillStyle = '#121d38'; x.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; x.lineWidth = 2.5;
           x.beginPath(); x.roundRect(ix, iy, iw, ih, 10); x.fill(); x.stroke();
           x.save(); x.translate(ix, iy); x.scale(iw / 86, ih / 86);
@@ -1255,21 +1398,22 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
             x.beginPath(); x.moveTo(26, 70); x.lineTo(60, 70); x.moveTo(43, 60); x.lineTo(43, 70); x.stroke();
           }
           x.restore();
-          const tx = rx + 100;
-          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 28, 740, rw - 116); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 13);
-          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 20px ' + FONT;
-          wrapLines(x, t2('two.' + fk + 's'), rw - 116, 2).forEach((l, j) => x.fillText(l, tx, fy + 48 + j * 22));
+          const tx = rx + 94;
+          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 27, 740, rw - 110); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 10);
+          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 19.5px ' + FONT;
+          wrapLines(x, t2('two.' + fk + 's'), rw - 110, 2).forEach((l, j) => x.fillText(l, tx, fy + 43 + j * 21));
         });
-        const qy = 626;
-        x.font = '520 22.5px ' + FONT;
-        const qLines = wrapLines(x, t2('two.r.src'), rw - 24, 4);
-        const qCiteY = qy + qLines.length * 29 + 8;
-        x.fillStyle = '#7fe3ff'; x.fillRect(rx, qy + 3, 5, (qCiteY - qy) + 24);
-        x.fillStyle = '#eef4ff';
-        qLines.forEach((l, j) => x.fillText(l, rx + 20, qy + j * 29));
+        // Framed Karpathy Sequoia Ascent quote card (y=560..842, height=282, ZERO truncation in FR/EN)
+        const qBoxY = 560, qBoxH = 282;
+        x.fillStyle = 'rgba(127,227,255,.08)'; x.strokeStyle = 'rgba(159,230,255,.38)'; x.lineWidth = 2.5;
+        x.beginPath(); x.roundRect(rx, qBoxY, rw, qBoxH, 12); x.fill(); x.stroke();
+        x.fillStyle = '#7fe3ff'; x.fillRect(rx, qBoxY, 9, qBoxH);
+        const kq = fitWrap(x, t2('two.r.src'), rw - 48, 27.5, 640, 6);
+        x.fillStyle = '#ffffff';
+        kq.lines.forEach((l, j) => x.fillText(l, rx + 26, qBoxY + 20 + j * Math.round(kq.px * 1.3)));
         if (DG.two && DG.two['two.r.cite']) {
           const citeTxt = '— ' + t2('two.r.cite');
-          x.fillStyle = '#9fe6ff'; FIT(x, citeTxt, 20, 620, rw - 24); x.fillText(citeTxt, rx + 20, qCiteY);
+          x.fillStyle = '#9fe6ff'; FIT(x, citeTxt, 25, 650, rw - 48); x.fillText(citeTxt, rx + 26, qBoxY + qBoxH - 42);
         }
         libCard(rx, 858, 476, 142, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
         libCard(rx + 494, 858, rw - 494, 142, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);

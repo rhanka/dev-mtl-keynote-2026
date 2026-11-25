@@ -20,10 +20,10 @@
     "wide": true
   },
   "cam": {
-    "t": [82, 5, -5],
+    "t": [64, 9, -18],
     "az": 17,
     "el": 31,
-    "span": 120,
+    "span": 114,
     "fov": 14
   },
   "parts": {
@@ -108,7 +108,7 @@
         "day": "blue",
         "wide": true
       },
-      "cam": { "t": [52, 5, -5], "az": 17, "el": 31, "span": 92, "fov": 14 },
+      "cam": { "t": [64, 9, -18], "az": 17, "el": 31, "span": 114, "fov": 14 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
         "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
@@ -175,17 +175,17 @@
         "avatar": [29.5, 12.5],
         "entry": [17.0, 20.5],
         "yaw": 2.34,
-        "aperture": 0.25,
+        "aperture": 0.12,
         "heading": 144,
-        "pitch": 8,
+        "pitch": 5,
         "dist": 31,
-        "shoulder": 9.5,
-        "lift": 8.0,
+        "shoulder": 10.5,
+        "lift": 9.8,
         "fov": 46,
         "day": "blue",
         "wide": true
       },
-      "cam": { "t": [82, 5, -5], "az": 17, "el": 31, "span": 120, "fov": 14 },
+      "cam": { "t": [64, 9, -18], "az": 17, "el": 31, "span": 114, "fov": 14 },
       "diveCam": {
         "timeline": { "t": [84, 3.6, -6], "az": 0, "el": 0, "span": 34, "fov": 14 }
       },
@@ -203,7 +203,7 @@
         "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "org24" },
         "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
         "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 0 },
-        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0 }
+        "dgboard": { "p": [67, 1.0, -13], "r": -0.58, "s": 1.24, "a": 0, "dim": 0 }
       },
       "labels": [
         { "text": ["o.b1", "o.b2", "o.b3"], "join": " · ", "part": "dgboard", "at": [0, 26.8, 0], "cls": "kw accent" },
@@ -214,8 +214,8 @@
           "id": "budgets", "part": "dgboard", "at": [0, 14, 0], "label": ["o.b1", "o.b2", "o.b3"], "join": " · ",
           "panel": false,
           "def": { "about": "org", "sentence": 0 },
-          "words": { "fr": ["s'organise", "budgets", "files d'attente", "priorités"], "en": ["organizes", "budgets", "queues", "priorities"] },
-          "cam": { "p": [68, 14.5, 34], "t": [86, 15.5, -20], "fov": 42 }
+          "words": { "fr": ["s'organise", "budgets", "files d'attente", "priorités", "Stack Overflow", "manager", "Chandrasekar"], "en": ["organizes", "budgets", "queues", "priorities", "Stack Overflow", "manager", "Chandrasekar"] },
+          "cam": { "p": [47, 16.5, 20], "t": [67, 18.5, -13], "fov": 42 }
         },
         {
           "id": "gain", "part": "devBelt", "at": [84, 6.2, -6], "label": ["o.gain"],
@@ -358,12 +358,12 @@
       "stand2": {
         "avatar": [-60.5, 8.0],
         "yaw": 0.75,
-        "aperture": 0.22,
+        "aperture": 0.12,
         "heading": 180,
-        "pitch": 5,
+        "pitch": 4,
         "dist": 27,
         "shoulder": 16.5,
-        "lift": 6.6,
+        "lift": 7.4,
         "fov": 46,
         "day": "night",
         "wide": true
@@ -496,7 +496,7 @@
       "stand": {
         "avatar": [-25.5, -3.5],
         "yaw": 0.65,
-        "aperture": 0.18,
+        "aperture": 0.10,
         "heading": 174,
         "pitch": 3,
         "dist": 31,
@@ -558,11 +558,11 @@
       "stand": {
         "avatar": [-25.5, -2.0],
         "yaw": 0.80,
-        "aperture": 0.22,
+        "aperture": 0.10,
         "heading": 178,
         "pitch": 4,
-        "dist": 50,
-        "shoulder": 34.5,
+        "dist": 45,
+        "shoulder": 33.5,
         "lift": 10.8,
         "fov": 48,
         "day": "night",
@@ -620,17 +620,17 @@
         "avatar": [92.0, 7.5],
         "entry": [104.0, 7.5],
         "yaw": -2.00,
-        "aperture": 0.28,
+        "aperture": 0.08,
         "heading": 191,
-        "pitch": 11,
-        "dist": 37.5,
-        "shoulder": -19.5,
-        "lift": 6.8,
+        "pitch": 5.5,
+        "dist": 36.5,
+        "shoulder": -18.5,
+        "lift": 10.6,
         "fov": 46,
         "day": "night",
         "wide": true
       },
-      "cam": { "t": [70, 6.4, -4], "az": 11, "el": 17, "span": 48.5, "fov": 14 },
+      "cam": { "t": [70.7, 2.9, -4], "az": 11, "el": 17, "span": 52.5, "fov": 14 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
         "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
@@ -645,7 +645,7 @@
         "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "build12" },
         "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1, "sign": true },
         "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
-        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0, "mode": "build" }
+        "dgboard": { "p": [73, 1.8, -14.5], "r": 0.14, "s": 1.18, "a": 0, "dim": 0, "mode": "build" }
       },
       "labels": [
         { "text": ["l.plan"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "zone" },
@@ -675,8 +675,8 @@
         {
           "id": "gate", "part": "dggate", "at": [0, 8.8, 0], "label": ["l.gate"],
           "def": { "about": "build", "sentence": 2 },
-          "words": { "fr": ["réversible", "irréversible", "Doctolib", "Product Builders", "fin de chaîne", "points de décision", "revient à la décision"], "en": ["reversible", "irreversible", "Doctolib", "Product Builders", "end of the line", "decision points", "back to the decision"] },
-          "cam": { "p": [86, 13.5, 25], "t": [86, 11.5, -14], "fov": 44 }
+          "words": { "fr": ["réversible", "irréversible", "Doctolib", "Product Builders", "fin de chaîne", "points de décision", "revient à la décision", "Nadella", "vérification"], "en": ["reversible", "irreversible", "Doctolib", "Product Builders", "end of the line", "decision points", "back to the decision", "Nadella", "verification"] },
+          "cam": { "p": [78, 16.5, 25], "t": [75, 19.5, -14.5], "fov": 44 }
         },
         {
           "id": "software", "part": "devBelt", "at": [124, 7.2, -6], "label": ["l.software"],

@@ -119,6 +119,7 @@ function makePost(renderer) {
       }
       alpha *= uFade; gl_FragColor = vec4(col * alpha, alpha);
     }`, Object.assign({ tColor: { value: null }, tBloom: { value: null }, tRays: { value: null }, tScene: { value: null }, uPx: { value: new THREE.Vector2() }, uExpo: { value: 1 }, uInk: { value: 0 }, uTime: ATM.uTime, uBloomK: { value: 0.32 }, uFade: { value: 1 }, uGrain: { value: 0.035 }, uTint: { value: V3(1, 1, 1) }, uInkBox: { value: new THREE.Vector4(-70, 92, -30, 62) } }, DU()));
+  P.inkBox = mF.uniforms.uInkBox.value;
   const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
 
   function pass(material, target) { tri.material = material; renderer.setRenderTarget(target); renderer.render(fsScene, cam); }
