@@ -639,5 +639,136 @@
         "La réaffectation proportionnelle à deux niveaux préserve les totaux par colonne (4193 + 867 = 5060) et évite de verser des égalités opérationnelles en design, mais projette build/run sur la part des demandes opérationnelles relevant de la méthode ou de l'administratif."
       ]
     }
+  },
+  "focusOnly": {
+    "countsByKindNature": {
+      "simple": {
+        "design": 1269,
+        "build": 1737,
+        "run": 1473
+      },
+      "dossier": {
+        "design": 466,
+        "build": 36,
+        "run": 79
+      }
+    },
+    "minutesByKindNature": {
+      "simple": {
+        "design": 1689,
+        "build": 2313,
+        "run": 1977
+      },
+      "dossier": {
+        "design": 2822,
+        "build": 208,
+        "run": 513
+      }
+    },
+    "dossiers": {
+      "count": 81,
+      "questions": 581,
+      "minutesPerDossier": {
+        "mean": 43.7,
+        "median": 39.4,
+        "low": 28.8,
+        "high": 64.1
+      }
+    },
+    "simpleQuestions": {
+      "count": 4479,
+      "reclassifiedFromLogs": 286,
+      "mergedWithNativeDialog": 46,
+      "logOnly": 240,
+      "secondsPerQuestion": {
+        "mean": 80,
+        "median": 67,
+        "low": 64,
+        "high": 106
+      },
+      "minutesPerQuestion": {
+        "mean": 1.33,
+        "median": 1.12
+      }
+    },
+    "minutesPerDossierQuestion": {
+      "mean": 6.1,
+      "median": 4.06
+    },
+    "hoursByKind": {
+      "simple": 99.7,
+      "dossier": 59
+    },
+    "totalHours": 158.7,
+    "shareDossierTime": 0.372,
+    "shareDossierDecisions": 0.115,
+    "perWorkedDay": {
+      "year": {
+        "workedDays": 270,
+        "decisions": 18.7,
+        "hours": 0.59,
+        "minutes": 35.3
+      },
+      "last3Months": {
+        "from": "2026-09-01",
+        "to": "2026-11-24",
+        "workedDays": 84,
+        "decisions": 44.5,
+        "hours": 1.48,
+        "minutes": 88.5
+      }
+    },
+    "low": {
+      "minutesByKindNature": {
+        "simple": {
+          "design": 1355,
+          "build": 1855,
+          "run": 1586
+        },
+        "dossier": {
+          "design": 1857,
+          "build": 137,
+          "run": 338
+        }
+      },
+      "hoursByKind": {
+        "simple": 79.9,
+        "dossier": 38.9
+      },
+      "totalHours": 118.8,
+      "shareDossierTime": 0.327,
+      "hoursPerWorkedDay": {
+        "year": 0.44,
+        "last3Months": 1.09
+      }
+    },
+    "high": {
+      "minutesByKindNature": {
+        "simple": {
+          "design": 2243,
+          "build": 3072,
+          "run": 2625
+        },
+        "dossier": {
+          "design": 4138,
+          "build": 305,
+          "run": 752
+        }
+      },
+      "hoursByKind": {
+        "simple": 132.3,
+        "dossier": 86.6
+      },
+      "totalHours": 218.9,
+      "shareDossierTime": 0.396,
+      "hoursPerWorkedDay": {
+        "year": 0.81,
+        "last3Months": 2.05
+      }
+    },
+    "method": {
+      "en": "Reclassification keeping only true decision dossiers in the dossier column (81 dossiers carrying 581 unique questions) and moving the 286 single-question decisions recorded only in append-only decision logs (240 log-only + 46 already merged with a native question dialog during cross-source deduplication) into simple questions (4193 + 286 = 4479; total unchanged at 5060). Time parameters are unchanged from V2: simple questions (including the 286 logged decisions, mean 294.5 words, 103 s) use 200 words/min + 15 s overhead (mean 80 s, median 67 s across 4479 questions); the 81 dossiers use the whole-dossier V2 formula (mean 43.7 min, median 39.4 min, low 28.8 min, high 64.1 min, or 6.1 min per dossier question). Under simple-question classification, the 102 keyword-score ties among the 286 logged decisions no longer default to design and join simple unclassified items before the same two-stage proportional reallocation within each column.",
+      "fr": "Reclassement ne retenant dans la colonne dossier que les vrais dossiers de décision (81 dossiers portant 581 questions uniques) et rattachant aux questions simples les 286 décisions unitaires seulement inscrites dans les journaux de décisions (240 issues du seul journal + 46 déjà fusionnées avec un dialogue natif lors du dédoublonnage inter-sources, soit 4193 + 286 = 4479 questions simples et un total inchangé de 5060 décisions). Le modèle de temps V2 est appliqué sans modification : 200 mots/min + 15 s sur les 4479 questions simples (dont 294,5 mots et 103 s en moyenne sur les 286 décisions journalisées, soit 80 s en moyenne et 67 s en médiane sur l'ensemble) ; formule V2 de dossier complet sur les 81 dossiers (moyenne 43,7 min, médiane 39,4 min, fourchette 28,8 à 64,1 min, soit 6,1 min par question de dossier). Classées en questions simples, les 102 égalités de mots-clés parmi les 286 décisions journalisées ne basculent plus par défaut en design et suivent la réaffectation proportionnelle à deux niveaux de V2."
+    }
   }
 }
