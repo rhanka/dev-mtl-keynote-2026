@@ -291,27 +291,19 @@
       f3: '<rect x="12" y="14" width="84" height="72" rx="6"/><path d="M12 32h84M22 23h2M32 23h2M42 46L28 58l14 12M66 46l14 12-14 12M58 42L50 76"/>',
       f4: '<rect x="12" y="18" width="84" height="56" rx="6"/><path d="M46 34v24l22-12zM30 90h48M54 74v16"/>'
     };
-    var STAMP_SVG = '<svg class="dg-stamp__frame" viewBox="0 0 842 104" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M14 4.5 C210 2.8, 460 5.4, 828 3.6 Q838.5 3.8 838.2 14 C839.4 42, 837.5 68, 838.4 90 Q838.2 100.2 827 100.4 C690 101.5, 595 99.6, 548 100.5 M526 100.4 C340 101.2, 160 99.2, 14 100.2 Q3.6 100 3.8 89.5 C2.8 61, 4.6 34, 3.6 14 Q3.8 4.6 14 4.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M18 10.2 C260 9.4, 560 10.8, 824 9.8 Q832 10 832 18 C832.6 46, 831.4 68, 832 86 Q832 94.2 823.5 94.4 C560 95.2, 260 93.8, 18 94.4 Q9.8 94.2 9.8 86 C9.2 60, 10.4 36, 9.8 18 Q9.8 10.2 18 10.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".52" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '</svg>';
     function buildTwo() {
       var chip = function (lib, url, show, note) { return '<a class="dg-link' + (note ? ' dg-link--note' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener"><small>' + esc(T('two.lib')) + '</small><b>' + esc(lib) + '</b>' + (note ? '<em>' + esc(T(note)) + '</em>' : '') + '<span>' + esc(show) + '</span></a>'; };
       var quote = '<button type="button" class="dg-two__quote"><span class="dg-two__qtxt">' + esc(T('two.r.src')) + '</span><span class="dg-two__qcite">— ' + esc(T('two.r.cite')) + '</span></button>';
-      var stamp = '<button type="button" class="dg-stamp">' + STAMP_SVG +
-        '<span class="dg-stamp__top"><b>' + esc(T('two.rev')) + '</b><i>' + esc(T('two.revex')) + '</i></span>' +
-        '<span class="dg-stamp__sub">' + esc(T('two.revs')) + '</span></button>';
       two.innerHTML = '<div class="dg-two__kick"><span>' + esc(T('two.kicker')) + '</span><button class="dg-chip">' + esc(T('two.view')) + '</button></div>' +
         '<div class="dg-two__div"></div>' +
         '<div class="dg-two__l"><h2><span>' + esc(T('two.l.title')) + '</span><i>=</i><em>' + esc(T('two.l.eq')) + '</em></h2>' +
         '<div class="dg-two__foot"><p>' + esc(T('two.l.src')) + '</p>' + chip('@sentropic/engram', 'https://github.com/rhanka/engram', 'github.com/rhanka/engram') + '</div></div>' +
         '<div class="dg-two__r"><h2><span>' + esc(T('two.r.title')) + '</span><i>=</i><em>' + esc(T('two.r.eq')) + '</em></h2><ol>' +
         ['f1', 'f2', 'f3', 'f4'].map(function (k, i) { return '<li><svg viewBox="0 0 108 100">' + ICONS[k] + '</svg><div><b>' + (i + 1) + '. ' + esc(T('two.' + k)) + '</b><span>' + esc(T('two.' + k + 's')) + '</span></div></li>'; }).join('') +
-        '</ol>' + quote + stamp +
+        '</ol>' + quote +
         '<div class="dg-two__foot">' + chip('@sentropic/focus', 'https://www.npmjs.com/package/@sentropic/focus', 'npmjs.com/package/@sentropic/focus', 'two.focus') + chip('@sentropic/artifacts', 'https://www.npmjs.com/package/@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts') + '</div></div>';
       two.querySelector('.dg-chip').addEventListener('click', function () { openPanel({ type: 'view' }); });
       two.querySelector('.dg-two__quote').addEventListener('click', function () { openPanel({ type: 'view' }); });
-      two.querySelector('.dg-stamp').addEventListener('click', function () { openPanel({ type: 'view' }); });
     }
 
     // ---------- header, title, dots ----------

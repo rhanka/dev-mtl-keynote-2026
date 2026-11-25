@@ -961,6 +961,7 @@
   },
   {
    "id": "decision/build",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -969,17 +970,17 @@
    },
    "status": "draft-from-labels",
    "fr": [
-    "Ensuite, des agents construisent, pendant des semaines.",
+    "Ensuite, des agents construisent, pendant des jours.",
     "Un conductor, un programme, pas une personne, exécute le plan et relance les agents bloqués.",
-    "L'humain n'est sollicité que pour les décisions irréversibles, par lot.",
-    "Et en fin de chaîne, il confirme d'un coup les décisions réversibles que les agents ont prises et tracées.",
+    "Le portique humain suit une règle simple, comme chez Doctolib entre Product Builders et PM : réversible ou irréversible.",
+    "Ce qui est réversible, l'agent le tranche et le trace, confirmé d'un coup en fin de chaîne ; ce qui est irréversible est posé par lot à l'humain.",
     "Le nombre d'agents et la durée sont une illustration."
    ],
    "en": [
-    "Then agents build, for weeks.",
+    "Then agents build, for days.",
     "A conductor, a program, not a person, runs the plan and relaunches the agents that stall.",
-    "The human is only called in for irreversible decisions, in a batch.",
-    "And at the end of the line, the human confirms in one go the reversible decisions that the agents took and logged.",
+    "The human gate follows one simple rule, as at Doctolib between Product Builders and PMs: reversible or irreversible.",
+    "What is reversible, the agent settles and logs, confirmed in one go at the end of the line; what is irreversible is brought to the human in batches.",
     "The number of agents and the duration are an illustration."
    ]
   },
@@ -1017,19 +1018,15 @@
     "Deux apports, d'après deux textes d'Andrej Karpathy en 2026 ; c'est ma lecture.",
     "D'un côté, les ontologies : une base de connaissance que le modèle écrit et entretient.",
     "De l'autre, les décisions : un vocabulaire contrôlé, des diagrammes, du HTML, de la vidéo, pour comprendre ce que le modèle produit.",
-    "C'est à ça que sert ma librairie Focus : un temps pour chaque décision, et des diagrammes clairs.",
-    "Et une distinction simple : ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible, il me le pose par lot.",
-    "Doctolib, par exemple, en fait un principe."
+    "C'est à ça que sert ma librairie Focus : un temps pour chaque décision, et des diagrammes clairs."
    ],
    "en": [
     "Two contributions, after two texts by Andrej Karpathy in 2026; this is my reading.",
     "On one side, ontologies: a knowledge base that the model writes and maintains.",
     "On the other, decisions: a controlled vocabulary, diagrams, HTML, video, to understand what the model produces.",
-    "That is what my Focus library is for: a time for each decision, and clear diagrams.",
-    "And a simple distinction: what is reversible, the agent settles and logs; what is irreversible, it brings to me in batches.",
-    "Doctolib, for example, makes a principle of it."
+    "That is what my Focus library is for: a time for each decision, and clear diagrams."
    ],
-   "check": "The second text is known through a secondary source (stated on the slide). Reversible / irreversible: Jeff Bezos 2015 shareholder letter (in sources panel); Doctolib: speaker's example."
+   "check": "The second text is known through a secondary source (stated on the slide). The reversible/irreversible pattern and Doctolib reference moved to decision/build."
   },
   {
    "id": "delegation/manage",

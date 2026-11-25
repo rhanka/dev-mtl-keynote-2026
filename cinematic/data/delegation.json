@@ -621,10 +621,10 @@
         "entry": [104.0, 7.5],
         "yaw": -2.00,
         "aperture": 0.28,
-        "heading": 192,
+        "heading": 191,
         "pitch": 11,
-        "dist": 36,
-        "shoulder": -21.5,
+        "dist": 37.5,
+        "shoulder": -19.5,
         "lift": 6.8,
         "fov": 46,
         "day": "night",
@@ -645,7 +645,7 @@
         "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "build12" },
         "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1, "sign": true },
         "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
-        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0, "mode": "quote" }
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0, "mode": "build" }
       },
       "labels": [
         { "text": ["l.plan"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "zone" },
@@ -675,8 +675,8 @@
         {
           "id": "gate", "part": "dggate", "at": [0, 8.8, 0], "label": ["l.gate"],
           "def": { "about": "build", "sentence": 2 },
-          "words": { "fr": ["irréversibles", "fin de chaîne", "points de décision", "revient à la décision"], "en": ["irreversible", "end of the line", "decision points", "back to the decision"] },
-          "cam": { "p": [96, 10, 18], "t": [84, 5, -5], "fov": 40 }
+          "words": { "fr": ["réversible", "irréversible", "Doctolib", "Product Builders", "fin de chaîne", "points de décision", "revient à la décision"], "en": ["reversible", "irreversible", "Doctolib", "Product Builders", "end of the line", "decision points", "back to the decision"] },
+          "cam": { "p": [86, 13.5, 25], "t": [86, 11.5, -14], "fov": 44 }
         },
         {
           "id": "software", "part": "devBelt", "at": [124, 7.2, -6], "label": ["l.software"],

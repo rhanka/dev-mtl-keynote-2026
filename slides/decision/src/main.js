@@ -26,6 +26,7 @@
     var pcanvas = el('canvas', 'dc-people'); surface.appendChild(pcanvas);   // drawn characters, over the line scene
     var svg = sv('svg', { 'class': 'us-leaders', viewBox: '0 0 ' + W + ' ' + H });
     var labels = el('div', 'us-labels');
+    var routing = el('div', 'dc-routing');
     var title = el('button', 'us-title');
     var header = el('header', 'ss-header');
     var logo = el('button', 'ss-logo', DATA.logo); logo.setAttribute('aria-label', 'First step');
@@ -58,7 +59,7 @@
       frame.appendChild(sv('polyline', { points: a.map(function (q) { return q.join(','); }).join(' '), 'stroke-width': 3 }));
       frame.appendChild(sv('polyline', { points: [[e[0] - dx * 24 - dy * 14, e[1] - dy * 24 + dx * 14], e, [e[0] - dx * 24 + dy * 14, e[1] - dy * 24 - dx * 14]].map(function (q) { return q.join(','); }).join(' '), 'stroke-width': 3 }));
     });
-    [surface, frame, clipBox, svg, labels, bubble, title, intro, header, panel, steps, hint, fpsBox].forEach(function (n) { stage.appendChild(n); });
+    [surface, frame, clipBox, svg, labels, routing, bubble, title, intro, header, panel, steps, hint, fpsBox].forEach(function (n) { stage.appendChild(n); });
     root.appendChild(stage);
 
     // ---------- engine ----------
@@ -72,6 +73,31 @@
 
     // ---------- header ----------
     var navBtns = {};
+    function buildRouting() {
+      routing.innerHTML =
+        '<button type="button" class="dc-r7 dc-r7--rule">' +
+          '<div class="dc-way dc-way--rev">' +
+            '<div class="dc-way__k"><span>' + esc(T('r.rev.k')) + '</span><span class="dc-way__tag">' + esc(T('r.rev.tag')) + '</span></div>' +
+            '<b>' + esc(T('r.rev.t')) + '</b><p>' + esc(T('r.rev.s')) + '</p>' +
+          '</div>' +
+          '<div class="dc-way dc-way--irr">' +
+            '<div class="dc-way__k"><span>' + esc(T('r.irr.k')) + '</span><span class="dc-way__tag">' + esc(T('r.irr.tag')) + '</span></div>' +
+            '<b>' + esc(T('r.irr.t')) + '</b><p>' + esc(T('r.irr.s')) + '</p>' +
+          '</div>' +
+        '</button>' +
+        '<button type="button" class="dc-r7 dc-r7--orange dc-docto">' +
+          '<div>' +
+            '<div class="dc-docto__top"><span class="dc-docto__k">' + esc(T('r.doc.k')) + '</span><span class="dc-docto__brand">' + esc(T('r.doc.brand')) + '</span></div>' +
+            '<p class="dc-docto__q">' + esc(T('r.doc.q')) + '</p>' +
+          '</div>' +
+          '<div class="dc-docto__meta">' +
+            '<strong>' + esc(T('r.doc.split')) + '</strong>' +
+            '<span>' + esc(T('r.doc.cite')) + '</span>' +
+          '</div>' +
+        '</button>';
+      routing.querySelector('.dc-r7--rule').addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: 'gate' }); });
+      routing.querySelector('.dc-docto').addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: 'doctolib' }); });
+    }
     function buildNav() {
       nav.innerHTML = '';
       CHAPTERS.forEach(function (c, i) {
@@ -82,6 +108,7 @@
       langBtn.innerHTML = '<span class="' + (S.lang === 'en' ? 'on' : '') + '">EN</span><span class="' + (S.lang === 'fr' ? 'on' : '') + '">FR</span>';
       langBtn.title = S.lang === 'en' ? 'Passer en français (L)' : 'Switch to English (L)';
       sndBtn.title = T('ui.sound'); sndBtn.setAttribute('aria-label', T('ui.sound'));
+      buildRouting();
     }
     function mark() {
       var v = VIEWS[S.view], ch = chapterOf(S.view), reframed = S.view === 'decide' && S.sub >= 4;
@@ -91,6 +118,7 @@
         ? '<span class="us-title__t dc-title-swap"><span class="dc-struck"><span>' + esc(T('t.decide.old')) + '</span><svg class="dc-strike" viewBox="0 0 320 28" preserveAspectRatio="none" aria-hidden="true"><path d="M3 19 C 88 13, 184 16, 317 9 M14 24 C 118 19, 220 17, 309 15"/></svg></span><span class="dc-explicit">' + esc(T('t.decide.new')) + '</span></span><span class="us-title__s dc-lesson">' + esc(T('s.decide.end')) + '</span>'
         : '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span><span class="us-chip us-chip--' + v.chip + '">' + esc(T('st.' + v.chip)) + '</span>';
       title.title = T('ui.about') + ' (I)';
+      stage.dataset.view = S.view;
       stage.classList.toggle('is-compact', !!v.compact);
       steps.innerHTML = '';
       SEQ.forEach(function (id, i) { var d = el('button', 'ss-steps__dot' + (id === S.view ? ' is-on' : '')); d.title = (i + 1) + ' / ' + SEQ.length + ' · ' + tr(C.viewLabels[id]); d.addEventListener('click', function () { go(id); }); steps.appendChild(d); });
@@ -168,10 +196,12 @@
     }
     function hide(q) { if (q.line) { q.line.style.display = 'none'; q.dot.style.display = 'none'; } }
     function updateLeaders() {
+      var gt = S.view === 'build' && !reduced && SCN.gateAt ? SCN.gateAt(E.clock()) : null;
+      if (S.view === 'build') routing.dataset.gate = (gt && gt.kind) ? gt.kind : 'flow';
       for (var i = 0; i < live.length; i++) {
         var q = live[i], l = q.l;
         if (l.minSub && S.sub < l.minSub) { q.n.style.visibility = 'hidden'; hide(q); continue; }
-        var p = E.projectLocal(l.part, l.at), gt = S.view === 'build' && !reduced && SCN.gateAt ? SCN.gateAt(E.clock()) : null;
+        var p = E.projectLocal(l.part, l.at);
         if (l.kw === 'gate') q.n.classList.toggle('is-lit', !!(gt && gt.lit > 0.22));
         if (p && l.live === 'stall' && !reduced && !(SCN.stall(E.clock()).down > 0.2)) p = null;
         if (p && l.live === 'gate-irr' && !(gt && gt.kind === 'irr')) p = null;
