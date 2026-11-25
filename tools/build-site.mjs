@@ -78,19 +78,22 @@ if (process.env.PRESENTER === 'voice') {
   for (const f of ['narration-takes.json', 'audio', 'private']) fs.rmSync(path.join(pz, f), { recursive: true, force: true }); // recording-studio files and sound stay out of the site
 }
 const idx = path.join(out, 'index.html'), on = has();
-// Multi-screen local sync (presenter/src/sync.{js,css}): shipped alongside the presenter, loaded lazily ONLY if #role= is in the hash.
+// Multi-screen sync (presenter/src/sync{,-remote}.js, sync.css): shipped alongside the presenter, loaded lazily ONLY if role= is in the URL.
 let syncPre = '', syncLoad = '';
 if (on && fs.existsSync(path.join(root, 'presenter/src/sync.js')) && fs.existsSync(path.join(root, 'presenter/src/sync.css'))) {
   fs.copyFileSync(path.join(root, 'presenter/src/sync.js'), path.join(pz, 'sync.js'));
   fs.copyFileSync(path.join(root, 'presenter/src/sync.css'), path.join(pz, 'sync.css'));
+  const hasRem = fs.existsSync(path.join(root, 'presenter/src/sync-remote.js'));
+  if (hasRem) fs.copyFileSync(path.join(root, 'presenter/src/sync-remote.js'), path.join(pz, 'sync-remote.js'));
   const hasMan = fs.existsSync(path.join(root, 'presenter/src/remote-manifest.json'));
   if (hasMan) fs.copyFileSync(path.join(root, 'presenter/src/remote-manifest.json'), path.join(pz, 'remote-manifest.json'));
   const h10 = (f) => require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
   const vJs = h10(path.join(pz, 'sync.js')), vCss = h10(path.join(pz, 'sync.css'));
+  const vRem = hasRem ? h10(path.join(pz, 'sync-remote.js')) : '';
   const vMan = hasMan ? h10(path.join(pz, 'remote-manifest.json')) : '';
   const pwaInject = 'var d=document,h=d.head;var vp=d.querySelector("meta[name=viewport]");if(vp&&vp.content.indexOf("viewport-fit")<0)vp.content+=",viewport-fit=cover";[["apple-mobile-web-app-capable","yes"],["mobile-web-app-capable","yes"],["apple-mobile-web-app-status-bar-style","black-translucent"]].forEach(function(x){var mt=d.createElement("meta");mt.name=x[0];mt.content=x[1];h.appendChild(mt);});' + (hasMan ? 'var ml=d.createElement("link");ml.rel="manifest";ml.href="presenter/remote-manifest.json?v=' + vMan + '";h.appendChild(ml);' : '');
   syncPre = '<script>(function(){var m=/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.search+"&"+location.hash);if(!m)return;' + pwaInject + 'if(m[1]!=="screen"||/[?#&]sound=0(?:&|$)/.test(location.search+"&"+location.hash)){window.__KD_SYNC_MUTE=1;window.Audio=function(){return{play:function(){return Promise.resolve()},pause:function(){},load:function(){},addEventListener:function(){},removeEventListener:function(){},muted:true,defaultMuted:true,volume:0,paused:true,ended:false,currentTime:0,duration:0,readyState:0,playbackRate:1,preservesPitch:true}};}})();</script>';
-  syncLoad = '<script>(function(){if(!/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.search+"&"+location.hash))return;var d=document,l=d.createElement("link");l.rel="stylesheet";l.href="presenter/sync.css?v=' + vCss + '";d.head.appendChild(l);var s=d.createElement("script");s.src="presenter/sync.js?v=' + vJs + '";d.body.appendChild(s);})();</script>';
+  syncLoad = '<script>(function(){if(!/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.search+"&"+location.hash))return;var d=document,l=d.createElement("link");l.rel="stylesheet";l.href="presenter/sync.css?v=' + vCss + '";d.head.appendChild(l);var go=function(){var s=d.createElement("script");s.src="presenter/sync.js?v=' + vJs + '";d.body.appendChild(s);};' + (hasRem ? 'var r=d.createElement("script");r.src="presenter/sync-remote.js?v=' + vRem + '";r.onload=r.onerror=go;d.body.appendChild(r);' : 'go();') + '})();</script>';
 }
 fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script src="cinematic/loader.js"', cineAvatar ? '<script src="cinematic/loader.js" data-avatar="cinematic/dist/avatar.js"' : '<script src="cinematic/loader.js"').replace('<!--presenter-css-->', on ? '<link rel="stylesheet" href="presenter/presenter.css">' : '').replace('<!--presenter-->', on ? syncPre + '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script>' + syncLoad : ''));
 console.log('presenter:', on ? 'hosted (' + fs.readdirSync(pz).join(', ') + ')' : 'not included');

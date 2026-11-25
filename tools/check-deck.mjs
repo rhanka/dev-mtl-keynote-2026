@@ -10,10 +10,25 @@ const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[ar
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; const p = path.join(root, u === '/' ? 'index.html' : path.normalize(u)); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
-// REVIEW_REMOTE (a site built with online comments, review/REMOTE.md): the page asks the comments service who is signed
-// in. The check answers "nobody" itself, in every context, so that it never depends on that service.
+// REVIEW_REMOTE (online comments, review/REMOTE.md) and SYNC_REMOTE (multi-screen sync, review/remote/SYNC.md):
+// the check answers locally itself so it never depends on live remote services during npm run check.
 const REMOTE = (process.env.REVIEW_REMOTE || '').replace(/\/$/, '');
-if (REMOTE) { const open = b.newContext.bind(b); b.newContext = async (o) => { const ctx = await open(o); await ctx.route(REMOTE + '/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' }, body: '{"user":null}' })); return ctx; }; }
+const SYNC_REM = (process.env.SYNC_REMOTE || '').replace(/\/$/, '');
+if (REMOTE || SYNC_REM) {
+  const open = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const ctx = await open(o);
+    if (REMOTE) await ctx.route(REMOTE + '/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' }, body: '{"user":null}' }));
+    if (SYNC_REM) await ctx.route(SYNC_REM + '/**', (r) => {
+      const u = new URL(r.request().url());
+      const cors = { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' };
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, x-review' } });
+      if (u.pathname === '/api/sync/stream') return r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', headers: cors, body: 'event: state\ndata: {"rev":0,"chapter":"","sub":0,"sentence":-1,"playing":false,"mode":"manual","subs":"fr","lang":"fr","sound":false}\n\n' });
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"rev":0,"chapter":"","sub":0,"sentence":-1,"playing":false,"mode":"manual","subs":"fr","lang":"fr","sound":false}' });
+    });
+    return ctx;
+  };
+}
 const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
 // ---- the deck's own pause (site built without the presenter): the button is always there, pause lasts across slides, the deck steps ----
 async function pause(url, errs) {
@@ -179,12 +194,12 @@ async function sync(url, errs) {
   if (!/^https?:/.test(url)) return;
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const hook = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); };
-  // 1. Without #role=: sync.js / sync.css / remote-manifest.json must not be requested or loaded
+  // 1. Without role=: sync.js / sync-remote.js / sync.css / remote-manifest.json (and SYNC_REMOTE) must not be requested or loaded
   const pPlain = await ctx.newPage(); hook(pPlain); const syncReqs = [];
-  pPlain.on('request', (r) => { if (/presenter\/(sync\.(js|css)|remote-manifest\.json)/.test(r.url())) syncReqs.push(r.url()); });
+  pPlain.on('request', (r) => { if (/presenter\/(sync(?:-remote)?\.(js|css)|remote-manifest\.json)/.test(r.url()) || (SYNC_REM && r.url().startsWith(SYNC_REM + '/'))) syncReqs.push(r.url()); });
   await pPlain.goto(url + '#auto=0'); await pPlain.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   if (!(await pPlain.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: sync checks skipped'); return ctx.close(); }
-  ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && !window.__KD_SYNC_MUTE && !document.querySelector('meta[name="apple-mobile-web-app-capable"],link[rel="manifest"]'))), 'sync: without #role=, sync.js/css and remote manifest are not loaded');
+  ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && typeof window.SyncRemote === 'undefined' && !window.__KD_SYNC_MUTE && !document.querySelector('meta[name="apple-mobile-web-app-capable"],link[rel="manifest"]'))), 'sync: without role=, sync.js/sync-remote.js/css and remote manifest are not loaded');
   await pPlain.close();
 
   // 2. Projector screen (#role=screen&sound=1) + Speaker (#role=speaker) + Remote (#role=remote)

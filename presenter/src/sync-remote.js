@@ -45,6 +45,19 @@
     };
   }
 
+  function getState(origin) {
+    var target = String(origin || baseUrl || '').replace(/\/$/, '');
+    if (!target) return Promise.reject(new Error('SyncRemote.getState: origin is required'));
+    return fetch(target + '/api/sync/state', {
+      method: 'GET',
+      credentials: 'include',
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) {
+        return { ok: r.ok, status: r.status, state: r.ok ? data : null, error: !r.ok && data ? data.error : null };
+      });
+    });
+  }
+
   function send(cmd) {
     if (!baseUrl) return Promise.reject(new Error('SyncRemote.send: call connect(origin, onState) first'));
     return fetch(baseUrl + '/api/sync/cmd', {
@@ -65,7 +78,7 @@
     });
   }
 
-  var api = { connect: connect, send: send, disconnect: disconnect };
+  var api = { connect: connect, getState: getState, send: send, disconnect: disconnect };
   if (typeof window !== 'undefined') window.SyncRemote = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -11,6 +11,8 @@ on:
       - "cinematic/loader.js"
       - "cinematic/dist/**"
       - "presenter/published/**"
+      - "presenter/src/sync*"
+      - "presenter/src/remote-manifest.json"
       - "tools/build-site.mjs"
       - "tools/publish-media.mjs"
       - "tools/harden-site.mjs"
@@ -37,6 +39,9 @@ jobs:
       # Online comments (review/REMOTE.md). '' = off: the site holds no byte of the review module. To turn them on once
       # the service is live, set this ONE value to its origin: 'https://feedbacks.sent-tech.ca'
       REVIEW_REMOTE: 'https://feedbacks.sent-tech.ca'
+      # Multi-screen sync service (review/remote/SYNC.md): adds its origin to CSP connect-src via tools/harden-site.mjs.
+      # Without ?role=, the deck fetches nothing from it.
+      SYNC_REMOTE: 'https://sync.sent-tech.ca'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
