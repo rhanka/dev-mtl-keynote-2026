@@ -42,7 +42,7 @@
     (`-44.4 LUFS` → `-30.9 LUFS`, matching `five-options.mp4` at `-30.8 LUFS`), and faded cleanly:
     `ffmpeg -ss 41.080 -t 17.934 -i src.m4a -af "asetrate=44100*0.959041,aresample=44100,volume=+13.6dB,afade=t=in:st=0:d=0.12,afade=t=out:st=18.58:d=0.12" -t 18.70 -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart -map_metadata -1 five-options.fr.m4a`
 - Loudness levelling (2026-11-24): both `five-options.mp4` (original audio, video stream copied untouched) and `five-options.fr.m4a` (FR dub) were levelled to **−18 LUFS** with `alimiter=limit=0.82:level=false` (same target and peak ceiling as `presenter/voice/level.mjs`) so there is no level jump between the speaker's narration and the clip (`five-options.mp4`: −18.1 LUFS, peak −1.5 dBFS; `five-options.fr.m4a`: −18.0 LUFS, peak −1.8 dBFS).
-- Louder pass (2026-11-24, owner: « le volume de la vidéo Simpson n'est pas assez fort vs ma voix »): the clip mixes music and dialogue, so at the same integrated loudness its voices sounded lower than the continuous narration. Both tracks re-levelled to **−15 LUFS** (`loudnorm=I=-15:TP=-1.5`, then `alimiter=limit=0.84`), durations unchanged (`five-options.mp4`: −15.4 LUFS, peak −1.2 dBFS; `five-options.fr.m4a`: −14.9 LUFS, peak −1.4 dBFS).
+- Louder and cleaner pass (2026-11-24, owner: « remonte encore et réduis le bruit blanc »): high-pass 70 Hz, FFT denoise (`afftdn=nr=14`), light compression, then `loudnorm=I=-12` and `alimiter=limit=0.84`; durations unchanged (`five-options.mp4`: −13.7 LUFS, peak −1.1 dBFS; `five-options.fr.m4a`: −12.3 LUFS, peak −1.2 dBFS), i.e. about 5 dB above the narration so the film dialogue reads as loud as the voice.
 
 ## Rights
 

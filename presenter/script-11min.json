@@ -1004,6 +1004,7 @@
   },
   {
    "id": "delegation/two",
+   "retake": true,
    "subs": {
     "pos": "top",
     "covers": true
@@ -1016,15 +1017,19 @@
     "Deux apports, d'après deux textes d'Andrej Karpathy en 2026 ; c'est ma lecture.",
     "D'un côté, les ontologies : une base de connaissance que le modèle écrit et entretient.",
     "De l'autre, les décisions : un vocabulaire contrôlé, des diagrammes, du HTML, de la vidéo, pour comprendre ce que le modèle produit.",
-    "C'est à ça que sert ma librairie Focus : un temps pour chaque décision, et des diagrammes clairs."
+    "C'est à ça que sert ma librairie Focus : un temps pour chaque décision, et des diagrammes clairs.",
+    "Et une distinction simple : ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible, il me le pose par lot.",
+    "Doctolib, par exemple, en fait un principe."
    ],
    "en": [
     "Two contributions, after two texts by Andrej Karpathy in 2026; this is my reading.",
     "On one side, ontologies: a knowledge base that the model writes and maintains.",
     "On the other, decisions: a controlled vocabulary, diagrams, HTML, video, to understand what the model produces.",
-    "That is what my Focus library is for: a time for each decision, and clear diagrams."
+    "That is what my Focus library is for: a time for each decision, and clear diagrams.",
+    "And a simple distinction: what is reversible, the agent settles and logs; what is irreversible, it brings to me in batches.",
+    "Doctolib, for example, makes a principle of it."
    ],
-   "check": "The second text is known through a secondary source (stated on the slide)."
+   "check": "The second text is known through a secondary source (stated on the slide). Reversible / irreversible: Jeff Bezos 2015 shareholder letter (in sources panel); Doctolib: speaker's example."
   },
   {
    "id": "delegation/manage",
