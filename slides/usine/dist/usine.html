@@ -284,7 +284,7 @@ window.USINE_TERMS = {
   'l.loop': { en: '② Production loop · agents', fr: '② Boucle de production · agents' },
   'l.deploy': { en: 'Deploy · CI/CD', fr: 'Déploiement · CI/CD' },
   'l.prod': { en: 'In production', fr: 'En production' },
-  'l.cyber': { en: 'Cyber', fr: 'Cyber' },
+  'l.cyber': { en: 'Cyber · shipping', fr: 'Cyber · livraison' },
   'l.ship': { en: 'Shipping · apps', fr: 'Expédition · apps' },
   'l.byhand': { en: 'Code by hand', fr: 'Code à la main' },
   'l.design': { en: 'Design', fr: 'Conception' },
@@ -397,9 +397,9 @@ window.USINE_CONTENT = {
     ar: { status: 'secondary', label: 'AR work instructions in aerospace assembly: figures circulate through press and vendor reports only; no figure is shown on stage', url: 'https://www.sme.org/technologies/articles/2018/july/xr-drives-aerospace-excellence-at-boeing/' },
     semantic27: { status: 'not found', label: 'No published standard ties screen semantics and data semantics in one graph: this is the speaker\'s projection', url: '' },
     metr: { status: 'verified', label: 'METR, Q4 2026 capability update (20 Nov 2026): 50% time horizon of GPT-6 Astra 40 h (interval 13–2645 h); horizons doubling roughly every 3.61 months (95% CI 2.08–4.94). First part of the page read', url: 'https://metr.org/blog/2026-11-20-q4-2026-capability-update/' },
-    octoverse: { status: 'research', label: 'GitHub Octoverse 2026 (28 Oct 2026): agents opened more than 40% of pull requests in September 2026 (from the research files; page blocked from here)', url: 'https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/' },
-    faros: { status: 'secondary', label: 'Faros, “The Acceleration Whiplash” (AI Engineering Report 2026): median review time about ×5 in the vendor\'s own telemetry; seen through search results, not read', url: 'https://www.faros.ai/research/ai-acceleration-whiplash' },
-    gartner71: { status: 'research', label: 'Gartner, 9 Nov 2026 (n > 2,000): 71% plan to deploy agents within 12 months; 21% have the governance for it (from the research files; page returns 403 from here)', url: 'https://www.gartner.com/en/newsroom/press-releases/2026-11-09-gartner-says-aligning-artificial-intelligence-value-risk-and-safety-is-now-the-top-challenge-for-chief-information-officers' },
+    octoverse: { status: 'research', label: 'GitHub Octoverse 2026 (28 Oct 2026): agents opened more than 40% of pull requests in September 2026 (from the research files; page blocked from here)', url: 'https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/', more: ['https://visualstudiomagazine.com/articles/2026/10/29/github-octoverse-agents-started-more-than-40-percent-of-september-pull-requests.aspx'] },
+    faros: { status: 'secondary', label: 'Faros, “The Acceleration Whiplash” (AI Engineering Report 2026): median review time about ×5 in the vendor\'s own telemetry; seen through search results, not read', url: 'https://www.faros.ai/research/ai-acceleration-whiplash', more: ['https://faros.ai/blog/ai-acceleration-whiplash-takeaways','https://pages.faros.ai/hubfs/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros.pdf'] },
+    gartner71: { status: 'research', label: 'Gartner, 9 Nov 2026 (n > 2,000): 71% plan to deploy agents within 12 months; 21% have the governance for it (from the research files; page returns 403 from here)', url: 'https://www.gartner.com/en/newsroom/press-releases/2026-11-09-gartner-says-aligning-artificial-intelligence-value-risk-and-safety-is-now-the-top-challenge-for-chief-information-officers', more: ['https://www.cdomagazine.tech/aiml/gartner-agentic-ai-adoption-is-outpacing-enterprise-governance'] },
     strongdm: { status: 'research', label: 'StrongDM software-factory charter, via Simon Willison (7 Feb 2026): $1,000 of tokens per engineer per day (from the research files; page blocked from here)', url: 'https://simonwillison.net/2026/Feb/7/software-factory/' },
     bain: { status: 'verified', label: 'Bain Technology Report 2026 (29 Sep 2026)', quote: 'the question is no longer “how fast can we build?” It becomes “how fast can we verify?”', url: 'https://www.bain.com/insights/the-missing-architecture-for-agentic-software-development-technology-report-2026/' },
     graphrag: { status: 'verified', label: 'Microsoft Research, “The evolution of GraphRAG” (paper of April 2024, about 3,900 citations; repository above 36,000 stars)', url: 'https://www.microsoft.com/en-us/research/story/the-evolution-of-graphrag-advancing-systems-and-evaluation-together/' },
@@ -1858,7 +1858,7 @@ window.USINE_CONTENT = {
     var STATUS = { verified: 'verified', research: 'verified · research files', secondary: 'secondary', 'not found': 'not found' };
     function srcList(ids) {
       if (!ids || !ids.length) return '';
-      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="us-src">' + ids.map(function (id) { var s = C.sources[id]; return '<li><span class="us-st us-st--' + s.status.replace(' ', '-') + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : '') + '</li>'; }).join('') + '</ul>';
+      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="us-src">' + ids.map(function (id) { var s = C.sources[id]; return '<li><span class="us-st us-st--' + s.status.replace(' ', '-') + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + [s.url].concat(s.more || []).filter(Boolean).map(function (u) { return ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</li>'; }).join('') + '</ul>';
     }
     function abstractHtml() {
       var p = esc(DATA.abstract.echo);

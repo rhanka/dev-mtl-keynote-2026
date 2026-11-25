@@ -247,18 +247,24 @@ function makeFactoryKit(post) {
     K.anim.push(function (t) { alarm.emissiveIntensity = 0.9 + 2.4 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.4), 3); });
     return g;
   };
-  // Cyber, the guard post at the entrance of the factory, between the inputs pipe and the door: the slide's booth with
-  // its shield (taller here, so that a guard fits), a lit window on each side, its striped barrier across the way in,
-  // and a guard.
+  // Cyber, the control gate straddling the CI/CD exit ramp: two posts and an overhead beam with a lit shield sign,
+  // a scanning curtain over what ships out, a compact control booth on the front side, and a security operator.
   B.cyber = function () {
     const g = grp();
-    sh(box(g, paintW, 0, -0.15, 0, 4, 8.5, 4)); box(g, steelD, 0, -0.15, 0, 4.2, 0.9, 4.2, { noShadow: true }); sh(box(g, steelD, 0, 8.35, 0.3, 5.4, 0.4, 5.8));
-    plane(g, warmWin, 2.02, 5.6, 0, 2.9, 2.3, Math.PI / 2); plane(g, warmWin, -2.02, 5.6, 0, 2.9, 2.3, -Math.PI / 2);
-    const badge = screenMat(128, 128, function (x, w, h) { x.fillStyle = '#07111a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7fe3ff'; x.lineWidth = 9; x.lineJoin = 'round'; x.beginPath(); x.moveTo(64, 14); x.lineTo(106, 30); x.lineTo(106, 64); x.quadraticCurveTo(104, 98, 64, 116); x.quadraticCurveTo(24, 98, 22, 64); x.lineTo(22, 30); x.closePath(); x.stroke(); x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(45, 64); x.lineTo(59, 79); x.lineTo(84, 49); x.stroke(); }, 1.6);
-    plane(g, badge, 0, 5.4, 2.03, 2.9, 2.9);
-    sh(box(g, paintY, 3.4, -0.15, 2.2, 0.8, 3.75, 0.8)); box(g, steelD, 16.8, -0.15, 2.2, 0.45, 3.95, 0.45); box(g, teal, 3.4, 3.62, 2.2, 0.5, 0.3, 0.86, { noShadow: true });
-    for (let i = 0; i < 8; i++) { const u = (i + 0.5) / 8, m = box(g, i % 2 ? accent : paintW, 3.6 + u * 13, 3.12 + u * 0.7, 2.2, 13 / 8 + 0.02, 0.42, 0.34); m.rotation.z = 0.053; }
-    const guard = person('stand', 14); guard.position.set(7.2, -0.12, 5.6); guard.rotation.y = 0.3; guard.userData.dyn = true; g.add(guard);
+    sh(box(g, steelD, 0, 0, -4.2, 0.9, 7.6, 0.9)); sh(box(g, steelD, 0, 0, 4.2, 0.9, 7.6, 0.9));
+    sh(box(g, paintW, 0, 7.6, 0, 1.3, 1.1, 9.4));
+    box(g, teal, 0, 7.56, 0, 0.25, 0.12, 7.8, { noShadow: true });
+    const badge = screenMat(128, 128, function (x, w, h) { x.fillStyle = '#07111a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7fe3ff'; x.lineWidth = 9; x.lineJoin = 'round'; x.beginPath(); x.moveTo(64, 14); x.lineTo(106, 30); x.lineTo(106, 64); x.quadraticCurveTo(104, 98, 64, 116); x.quadraticCurveTo(24, 98, 22, 64); x.lineTo(22, 30); x.closePath(); x.stroke(); x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(45, 64); x.lineTo(59, 79); x.lineTo(84, 49); x.stroke(); }, 1.7);
+    sh(box(g, steelD, 0, 8.7, 0.45, 4.1, 3.85, 0.45));
+    plane(g, badge, 0, 10.65, 0.72, 3.7, 3.45);
+    plane(g, badge, 0, 10.65, 0.18, 3.7, 3.45, Math.PI);
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.2), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.rotation.y = Math.PI / 2; beam.position.set(0, 4.9, 0); beam.userData.dyn = true; g.add(beam);
+    K.anim.push(function (t) { beam.position.x = Math.sin(t * 1.9) * 0.45; beam.material.opacity = 0.09 + 0.08 * (0.5 + 0.5 * Math.sin(t * 4.2)); });
+    sh(box(g, paintW, 0, 0, 5.8, 2.8, 4.2, 2.2)); box(g, steelD, 0, 0, 5.8, 3.0, 0.7, 2.4, { noShadow: true }); sh(box(g, steelD, 0, 4.2, 5.8, 3.3, 0.35, 2.6));
+    const scr = screenMat(192, 112, function (x, w, h) { x.fillStyle = '#06111a'; x.fillRect(0, 0, w, h); x.fillStyle = '#7fe3ff'; x.font = '650 24px ' + FONT; x.fillText('SAST · SBOM', 14, 34); x.fillStyle = '#6dffa0'; x.fillText('SECRETS  OK', 14, 68); x.fillStyle = '#ff9d5c'; x.fillText('SIGN · SLSA', 14, 100); }, 1.4);
+    plane(g, scr, 0, 2.8, 6.94, 2.2, 1.35);
+    const op = person('stand', 14); op.position.set(3.1, 0, 5.9); op.rotation.y = -1.1; op.userData.dyn = true; g.add(op);
     return g;
   };
 
