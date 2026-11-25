@@ -38,10 +38,13 @@ dist/                    build output without any recording (safe to publish)
 
 | Control | Action |
 |---|---|
-| ▶ / ⏸, `K`, `Alt+P`, Space (bound by the deck when the presenter is loaded) | play / pause |
+| `→` / `PageDown` / clic sur le slide, `←` / `PageUp` (et télécommande Bluetooth) | étape suivante / précédente (animation interne du slide, puis slide suivant / précédent) |
+| `↓` / `↑` (et `⏮` `⏭`, `Alt+,` `Alt+.`) | phrase suivante / précédente — sur la dernière phrase, `↓` / `⏭` passe au chapitre suivant ; sur la première, `↑` / `⏮` revient à la dernière phrase du chapitre précédent |
+| `Maj+→` / `Maj+←` | slide suivant / précédent directement (saute les étapes restantes du slide courant) |
+| `Home` (Origine) et bouton `⏮ Début` (en-tête du deck et barre d'icônes télécommande) | retour au début de la présentation (avec confirmation légère au-delà du 3e slide ; remise à zéro du chrono réel uniquement si cochée) |
+| ▶ / ⏸, `Espace`, `K`, `Alt+P` | lecture automatique / pause |
+| `?` (et bouton `?` dans l'en-tête, la barre et l'organiser) | affiche / ferme l'aide compacte clavier + swipe smartphone |
 | "Reprendre" (orange, bottom centre, only when paused) | back into the run from the chapter on screen |
-| → ← PageDown PageUp, a clicker, the deck header, the organiser | next / previous / any chapter: followed (see below) |
-| ⏮ ⏭, `Alt+,` `Alt+.` | previous / next sentence — on the last sentence of a chapter `⏭` advances to the next step/slide, and on the first sentence `⏮` returns to the last sentence of the previous chapter |
 | − 1.00× +, `Alt+-` `Alt+=` | speed 0.6 to 1.6 (audio keeps its pitch) |
 | Voix FR/EN, `Alt+V` | narration language: sets the recording used and the pace |
 | 🔊 | sound on / off (off: same pace, silent: he speaks) |
@@ -262,14 +265,14 @@ Both transports share monotonic `rev` deduplication, so a smartphone (`?role=rem
 - **Nominal hybrid mode (live speech + audible clips)**: open `?role=screen&sound=1` on the projector and click the
   arming gate once during AV check. Keep `?role=speaker` in `Manuel` or `Hybride` mode (`Voix écran` off): recorded
   voice-over stays silent while embedded clips (`decision/blind`) play with sound on the projector.
-- **Bluetooth ring / clicker**: rings and presentation clickers act as standard HID keyboards (`ArrowRight`/`PageDown`,
-  `ArrowLeft`/`PageUp`, `Space`, plus `Alt+,`/`Alt+.` for sentences). Keep focus on `?role=speaker` (or `?role=remote`);
-  commands propagate immediately to `screen` and `3d`.
-- **Smartphone `?role=remote` auto-rotation & fullscreen**:
-  - **Portrait**: teleprompter view (slide preview, current & next sentence, thumb controls, `⛶ Plein écran` button).
+- **Bluetooth ring / clicker & unified keyboard**: rings and presentation clickers act as standard HID keyboards (`ArrowRight`/`PageDown` = next step, `ArrowLeft`/`PageUp` = previous step, `ArrowDown`/`ArrowUp` = next/previous sentence, `Shift+ArrowRight`/`Shift+ArrowLeft` = next/previous slide directly, `Home` = start with confirmation past slide 3, `Space` = play/pause, `?` = shortcuts help). Every key triggers exactly one action, even when focus is inside a slide iframe.
+- **Smartphone `?role=remote` swipe, icons & auto-rotation**:
+  - **Top bar** (remote & speaker): timings only (`⏱ écoulé`, `reste … à pitcher`, delta, slot) + a single connection icon (filled green = connected & authorized, gray outline = not connected — tap to sign in, orange = connected but not authorized).
+  - **Bottom option bar** (remote portrait/landscape & speaker): single row of compact icon buttons (`≥ 44 px` touch target, fits on one row at `360 px` width): start (`⏮`), mode cycle (hand = manual / half-auto = hybrid / mic = voice-over), subtitles (`CC` + `FR`/`EN`/`—` badge), screen voice (speaker on/off), language (globe + `FR`/`EN` badge), fullscreen, help (`?`).
+  - **Touch swipe (portrait & landscape)**: horizontal swipe on the **slide thumbnail** (or fullscreen slide in landscape) = next/previous step or slide; horizontal swipe on the **pitch text** (or landscape sentence bar) = next/previous sentence; double tap on the slide thumbnail = play/pause; vertical scroll is preserved; short haptic feedback when supported.
+  - **Portrait**: teleprompter view (slide preview, current & next sentence, thumb controls `>= 56 px`, single-line icon bar).
   - **Landscape (automatic on rotation)**: switches automatically via CSS `@media (orientation: landscape)` and
-    `screen.orientation` without any tap — edge-to-edge slide with no chrome, invisible touch zones (left half =
-    previous, right half = next, double tap = play/pause), and a thin hideable current-sentence strip at the bottom.
+    `screen.orientation` without any tap — edge-to-edge slide, invisible touch zones (left half = previous, right half = next, double tap = play/pause) + horizontal swipe, compact top timing pill, hideable bottom sentence strip, and single-line icon bar at bottom.
     Screen Wake Lock stays active and audio stays hard-muted in both orientations.
   - **Android Chrome**: tapping `⛶ Plein écran` in portrait calls `requestFullscreen()` in the user gesture, then
     attempts `screen.orientation.lock('landscape')` (any rejection is silently ignored).
