@@ -83,6 +83,10 @@
     var m = ev.data; if (!m || typeof m !== 'object') return;
     if (m.source === 'slide' && (m.type === 'state' || m.type === 'ready') && m.slide && m.view && m.sub != null) subByView[m.slide + '/' + m.view] = m.sub;
     if (m.source === 'slide' && m.type === 'cinematic-toggle') toggle();
+    else if (m.source === 'slide' && (m.type === 'clip-sub' || m.type === 'clip-end')) {
+      if (m.type === 'clip-end') subByView['decision/blind'] = 1;
+      if (inst && inst.active) inst.presenter(m);
+    }
     else if (m.source === 'slide' && inst && inst.active) { setTimeout(sync, 0); if (m.type === 'state' && m.sub != null && inst.setSub) inst.setSub(m.sub); }
     else if (m.source === 'presenter' && inst) inst.presenter(m);
   });
