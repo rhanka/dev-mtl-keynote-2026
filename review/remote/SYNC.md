@@ -9,6 +9,7 @@ This document contains **zero PII** and is safe to mirror in the public `sentrop
 - **Namespace & Ingress**: `sentropic` namespace, same cluster, same Traefik ingress, cert-manager `letsencrypt-prod`, hostname `sync.sent-tech.ca`.
 - **Replicas**: **`replicas: 1` mandatory** (`Recreate` strategy). Sync state and SSE subscribers live strictly in memory — running more than one pod would split-brain state and stream fan-out.
 - **Storage**: **ephemeral `emptyDir` at `/data`** (no PVC, no S3 backups). SQLite (`DATA_DIR/sync.db`) stores OIDC sessions and short-lived PKCE transactions only; a pod restart simply requires signing in again.
+- **Resources** (namespace quota: PVC full, so no PVC; 1 pod): `requests: { cpu: 50m, memory: 64Mi }`, `limits: { cpu: 200m, memory: 128Mi }`.
 - **Access policy**: OIDC everywhere (`auth.sent-tech.ca`). Every screen signs in as the owner. Both reads (`GET /api/sync/state`, `GET /api/sync/stream`) and writes (`POST /api/sync/cmd`) require a verified IdP e-mail matching `ADMIN_EMAILS`. No pairing codes, no QR, no `/revoke`.
 
 ## Environment variables
