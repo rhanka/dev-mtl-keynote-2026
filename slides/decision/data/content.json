@@ -116,6 +116,18 @@
       "en": "A product decision, asked as a technical formality.",
       "fr": "Une décision produit, posée comme une formalité technique."
     },
+    "t.decide.old": {
+      "en": "Hidden, imposed decision",
+      "fr": "Décision cachée, imposée"
+    },
+    "t.decide.new": {
+      "en": "Explicit, reversible decision",
+      "fr": "Décision explicite et réversible"
+    },
+    "s.decide.end": {
+      "en": "What the agent should have done: A, made configurable, and carry on without me.",
+      "fr": "Ce que l’agent aurait dû faire : A, mais configurable, et continuer sans moi."
+    },
     "t.arch": {
       "en": "A proposed architecture",
       "fr": "Une architecture proposée"
@@ -196,17 +208,25 @@
       "en": "Sometimes, the result goes to the bin",
       "fr": "Parfois, le résultat part à la corbeille"
     },
+    "b.prop.k": {
+      "en": "Proposed decision · my product",
+      "fr": "Proposition de décision · mon produit"
+    },
     "b.ai.k": {
-      "en": "The agent’s question · excerpts, word for word",
-      "fr": "La question de l’agent · extraits, mot pour mot"
+      "en": "The agent’s question · word for word",
+      "fr": "La question de l’agent · mot pour mot"
+    },
+    "b.ai.when": {
+      "en": "question asked after planning",
+      "fr": "question posée après la planification"
     },
     "b.ai.text": {
       "en": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. […] §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) […]\n2  Pas encore […]",
       "fr": "Contresignature WET-2.1, qui débloque la partie (g) de RM-0, puis RM-E et le gel des vecteurs de RM-C pour le remote. […] §6 de la spec remote = b3c8a8fa…975035c, plan pages r12 = 867099ae…43952ae. Acceptez-vous ce couple comme contrat WET-2.1 contresigné ?\n\n1  Oui, je contresigne (Recommandé) […]\n2  Pas encore […]"
     },
     "b.ok.k": {
-      "en": "The same decision, made visible · my answer",
-      "fr": "La même décision, rendue visible · ma réponse"
+      "en": "The same decision, made visible",
+      "fr": "La même décision, rendue visible"
     },
     "b.q": {
       "en": "Do you accept re-enrolling with two-factor authentication every 8 hours for your own remote control?",
@@ -328,6 +348,18 @@
       "en": "Human decision point",
       "fr": "Point de décision humain"
     },
+    "l.gate.s": {
+      "en": "irreversible: in a batch · reversible: confirmed at the end",
+      "fr": "irréversible : par lot · réversible : confirmé en fin de chaîne"
+    },
+    "l.gate.irr": {
+      "en": "irreversible · in a batch",
+      "fr": "irréversible · par lot"
+    },
+    "l.gate.end": {
+      "en": "end of line · reversibles confirmed",
+      "fr": "fin de chaîne · réversibles confirmés"
+    },
     "l.software": {
       "en": "Software",
       "fr": "Logiciel"
@@ -337,8 +369,8 @@
       "fr": "Le plan"
     },
     "ui.hint": {
-      "en": "→ next (in Decide: tick, then next) · click a chapter or a keyword · I: about · M: zoom on the diagram · S: sound of the clip · L: language",
-      "fr": "→ suivant (dans Décider : cocher, puis suivant) · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · S : son de l’extrait · L : langue"
+      "en": "→ next (in Decide: 4 sub-steps, then next) · click a chapter or a keyword · I: about · M: zoom on the diagram · S: sound of the clip · L: language",
+      "fr": "→ suivant (dans Décider : 4 sous-étapes, puis suivant) · cliquer un chapitre ou un mot-clé · I : à propos · M : zoom sur le schéma · S : son de l’extrait · L : langue"
     },
     "ui.nowebgl": {
       "en": "WebGL not available: simplified rendering",
@@ -365,8 +397,8 @@
       "fr": "La question de la keynote"
     },
     "b.oa.s": {
-      "en": "I enter my second factor several times a day.",
-      "fr": "Je ressaisis mon second facteur plusieurs fois par jour."
+      "en": "I re-enter my 2FA several times a day.",
+      "fr": "Je ressaisis mon 2FA plusieurs fois par jour."
     },
     "b.ob.s": {
       "en": "Like the original tool, which does not require it.",
@@ -421,8 +453,8 @@
       "fr": "Son de l’extrait (S)"
     },
     "b.hid.k": {
-      "en": "The hidden decision · a product decision",
-      "fr": "La décision cachée · une décision produit"
+      "en": "The hidden option · a product decision",
+      "fr": "L’option cachée · une décision produit"
     },
     "b.hid.ctx": {
       "en": "I am building a remote control for my own CLI.",
@@ -440,9 +472,17 @@
       "en": "recommended by the agent",
       "fr": "recommandée par l’agent"
     },
+    "b.oa.rev": {
+      "en": "acceptable if configurable",
+      "fr": "acceptable si configurable"
+    },
     "b.cmt": {
-      "en": "+ configurable per environment · counter-measure: behavioural IP checks",
-      "fr": "+ configurable par environnement · contre-mesure : contrôle comportemental IP"
+      "en": "+ configurable per environment: that is what makes the decision reversible",
+      "fr": "+ configurable par environnement : c’est ce qui rend la décision réversible"
+    },
+    "b.sec": {
+      "en": "+ security counter-measure: behavioural IP checks",
+      "fr": "+ mesure de sécurité : contrôle comportemental des IP"
     },
     "t.count": {
       "en": "My decisions in 2026",
@@ -552,8 +592,8 @@
         "answer",
         "r7kit"
       ],
-      "en": "Left: the hidden decision. The speaker is building a remote control for his own CLI; an agent asks him to countersign a contract (excerpts, word for word). The recommended option turns two-factor authentication back on every 8 hours, and the question says nothing about product ergonomics. Right: the same decision made visible (one plain question, one diagram, three options) and his actual answer: B, the default, with one comment: configurable per environment, plus a security counter-measure (behavioural IP checks). Below: what the human brings: a time budget, attention on one question, and a posture. The first \"next\" ticks his answer; the second one moves on.",
-      "fr": "À gauche : la décision cachée. L'orateur développe un remote control pour sa propre CLI ; un agent lui demande de contresigner un contrat (extraits, mot pour mot). L'option recommandée réactive une double authentification toutes les 8 heures, et la question ne dit rien de l'ergonomie produit. À droite : la même décision rendue visible (une question simple, un schéma, trois options) et sa réponse réelle : B, par défaut, avec un commentaire : configurable selon l'environnement, plus une contre-mesure de sécurité (contrôle comportemental des IP). En bas : ce que l'humain apporte : un budget de temps, l'attention sur une seule question, et une posture. Le premier « suivant » coche sa réponse ; le second passe à la suite."
+      "en": "Revealed in sequence: (1) on the left, the proposed decision as the agent asked it — word for word, after planning, with the recommended option \"Yes, I countersign\"; (2) the hidden option in orange: it turns two-factor authentication back on every 8 hours, with nothing on product ergonomics; (3) on the right, the same decision made visible (one plain question, one diagram, three options) and, below, what the human brings (time, focus, posture); (4) the speaker’s answer: B, made configurable per environment — configuration alone is what makes the decision reversible (even A would have been acceptable if configurable) — plus a separate security counter-measure (behavioural IP checks); (5) \"Hidden, imposed decision\" struck out in orange for \"Explicit, reversible decision\": the agent could have picked A, made it configurable, and carried on with its spec or development without stopping him.",
+      "fr": "Révélée en séquence : (1) à gauche, la proposition de décision telle que l'agent l'a posée — mot pour mot, après la planification, avec l'option recommandée « Oui, je contresigne » ; (2) l'option cachée en orange : elle réactive une double authentification toutes les 8 h, sans un mot sur l'ergonomie produit ; (3) à droite, la même décision rendue visible (une question simple, un schéma, trois options) et, en bas, ce que l'humain apporte (temps, focus, posture) ; (4) la réponse de l'orateur : B, configurable par environnement — seule la configuration rend la décision réversible (même l'option A aurait été acceptable si elle avait été configurable) — plus, côté sécurité, un contrôle comportemental des IP ; (5) « Décision cachée, imposée » rayé en orange au profit de « Décision explicite et réversible » : l'agent aurait pu choisir A, la rendre configurable, et poursuivre sa spec ou son développement sans l'arrêter."
     },
     "count": {
       "kind": "counted",
@@ -587,8 +627,8 @@
         "h2arepo",
         "practitioners"
       ],
-      "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human stays at the decision points. The number of agents and the duration are an illustration, not a measurement.",
-      "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. L'humain reste aux points de décision. Le nombre d'agents et la durée sont une illustration, pas une mesure."
+      "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human decision point lights up only in two cases: in a batch when irreversible decisions must be taken, and at the end of the line to confirm in one go the reversible decisions taken and logged by the agents. The number of agents and the duration are an illustration, not a measurement.",
+      "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. Le point de décision humain ne s'allume que dans deux cas : par lot quand il y a des décisions irréversibles à prendre, et en fin de chaîne pour confirmer d'un coup les décisions réversibles que les agents ont prises et tracées. Le nombre d'agents et la durée sont une illustration, pas une mesure."
     }
   },
   "panels": {
@@ -623,12 +663,13 @@
     },
     "gate": {
       "term": "l.gate",
-      "status": "sourced",
+      "status": "view",
       "sources": [
+        "h2arepo",
         "practitioners"
       ],
-      "en": "Human decision points stay on the line. In a 2026 survey of teams running agents in production, most agents execute only a few steps before a human steps in.",
-      "fr": "Les points de décision humains restent sur la ligne. Dans une enquête de 2026 auprès d'équipes qui exploitent des agents en production, la plupart des agents n'exécutent que quelques étapes avant qu'un humain intervienne."
+      "en": "On the line, the human gate stays off while boxes pass through: agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in.",
+      "fr": "Sur la ligne, le portique humain reste éteint pendant que les lots passent : les agents tranchent et tracent eux-mêmes les décisions réversibles. Il ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne."
     },
     "abstract": {
       "term": "ui.abstract",
@@ -647,8 +688,8 @@
         "screen",
         "reading"
       ],
-      "en": "Excerpts transcribed from the screen of the speaker’s coding agent (22 Nov 2026); the two hashes are shortened, the cuts are marked […]. Every identifier is the assistant’s own working vocabulary. Nothing in the question says that the recommended option turns two-factor authentication back on every 8 hours on the remote control he is building, nor what that does to the ergonomics of the product.",
-      "fr": "Extraits transcrits depuis l'écran de l'agent de code de l'orateur (22/11/2026) ; les deux empreintes sont abrégées, les coupes sont marquées […]. Chaque identifiant est le vocabulaire de travail de l'assistant. Rien dans la question ne dit que l'option recommandée réactive une double authentification toutes les 8 heures sur le remote control qu'il développe, ni ce que cela fait à l'ergonomie du produit."
+      "en": "Excerpts transcribed from the screen of the speaker’s coding agent (22 Nov 2026); the two hashes are shortened, the cuts are marked […]. The question came after planning, poorly presented in the assistant’s own working vocabulary: nothing in it says that the recommended option turns two-factor authentication back on every 8 hours on the remote control he is building, nor what that does to product ergonomics.",
+      "fr": "Extraits transcrits depuis l'écran de l'agent de code de l'orateur (22/11/2026) ; les deux empreintes sont abrégées, les coupes sont marquées […]. La question est arrivée après la planification, mal présentée dans le vocabulaire interne de l'assistant : rien n'y dit que l'option recommandée réactive une double authentification toutes les 8 heures sur le remote control qu'il développe, ni ce que cela fait à l'ergonomie du produit."
     },
     "reading": {
       "term": "p.reading",
@@ -658,8 +699,8 @@
         "answer",
         "r7kit"
       ],
-      "en": "The same decision as the speaker reads it: one question, one diagram, the consequence of each option in one line. His answer: B, the default, with one comment: configurable per environment, plus a security counter-measure (behavioural IP checks).",
-      "fr": "La même décision, telle que l'orateur la lit : une question, un schéma, la conséquence de chaque option en une ligne. Sa réponse : B, par défaut, avec un commentaire : configurable selon l'environnement, plus une contre-mesure de sécurité (contrôle comportemental des IP)."
+      "en": "The same decision as the speaker reads it: one question, one diagram, the consequence of each option in one line. His answer: B, the default, configurable per environment — configuration alone makes the decision reversible (even A would have been acceptable if configurable, and the agent could have picked A, made it configurable, and carried on without him) — plus a separate security counter-measure (behavioural IP checks).",
+      "fr": "La même décision, telle que l'orateur la lit : une question, un schéma, la conséquence de chaque option en une ligne. Sa réponse : B, par défaut, configurable selon l'environnement — seule la configuration rend la décision réversible (même A aurait été acceptable si configurable, et l'agent aurait pu choisir A, la rendre configurable, et continuer sans lui) — plus, à part, une mesure de sécurité (contrôle comportemental des IP)."
     },
     "count": {
       "term": "p.count",

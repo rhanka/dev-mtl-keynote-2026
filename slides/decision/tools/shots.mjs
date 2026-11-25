@@ -14,7 +14,7 @@ if (mode === 'views') {
   for (const lang of ['en', 'fr']) {
     const p = await open(FILE + '?motion=reduce#lang=' + lang);
     const views = only.length ? only : await p.eval('DecisionSlide.views');
-    for (const v of views) { await p.eval(`DecisionSlide.go(${JSON.stringify(v)}, true)`); await p.sleep(1600); await p.shot(out(`view-${lang}-${v}`)); if (v === 'decide') { await p.eval('DecisionSlide.next()'); await p.sleep(900); await p.shot(out(`view-${lang}-decide-ticked`)); if ((await p.eval('JSON.stringify(DecisionSlide.state())')).indexOf('"sub":1') < 0) console.log('SUB-STEP not applied'); } const ov = await p.eval(OVERLAP); if (ov) console.log('OVERLAP', lang, v, ov); }
+    for (const v of views) { await p.eval(`DecisionSlide.go(${JSON.stringify(v)}, true)`); await p.sleep(1600); await p.shot(out(`view-${lang}-${v}`)); if (v === 'decide') { for (let s = 1; s <= 4; s++) { await p.eval('DecisionSlide.next()'); await p.sleep(700); await p.shot(out(`view-${lang}-decide-sub${s}`)); if ((await p.eval('JSON.stringify(DecisionSlide.state())')).indexOf(`"sub":${s}`) < 0) console.log('SUB-STEP not applied', s); const ovs = await p.eval(OVERLAP); if (ovs) console.log('OVERLAP', lang, v, s, ovs); } } const ov = await p.eval(OVERLAP); if (ov) console.log('OVERLAP', lang, v, ov); }
     report(p, 'views ' + lang); await p.close();
   }
 }

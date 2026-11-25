@@ -17,9 +17,10 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
 
 - Double-click `dist/decision.html`, or `<iframe src="decision.html">` (`dist/host-demo.html` is a tiny test host).
 - Walk: **Choosing blind** (in two sequences: first the clip centred nearly full-frame with its subtitles and audio — FR dub in French, original in English — or the drawn gag if it cannot be played; at the end of the clip, or on the first `next` in manual mode, it shrinks and exits and the decision drawing takes the stage: behind A or B, a hidden decision, stacked artefacts, then tossed to the bin)
-  → **Decide** (the hidden decision: a product decision asked as a technical formality, and the same decision made
-  visible; time, focus, posture; the first `next` ticks the speaker's answer, B, and shows his one-line comment,
-  the second moves on; `state` carries `sub`)
+  → **Decide** (revealed in sequence: first the agent's post-planning WET-2.1 prompt word for word, then the hidden
+  product option in orange, then the plain presentation on the right with time / focus / posture below, then the speaker's
+  answer B — configurable per environment, which alone makes the decision reversible, plus behavioural IP checks — and
+  finally "Hidden, imposed decision" struck out in orange for "Explicit, reversible decision"; `state` carries `sub` 0..4)
   → **In 2026** (the decisions his agents asked him to make in 2026, counted: one big number and a mosaic on
   two axes (Marimekko) showing estimated time of reading and deciding: two columns, form (simple question / decision dossier),
   their width in proportion to estimated time; in each, the nature (design / build / run, unclassified reallocated pro rata),
@@ -27,8 +28,9 @@ Deck order: bio → usine → connaissance → **decision** → delegation → j
   of each column; one line for the speaker’s remark on auto mode; the V2 model, range and full table are in the info panel;
   figures read at build time from `data/decisions-2026.json`, a labelled placeholder without it)
   → **Spec & plan** (decision → spec → plan, each validated by the human)
-  → **Agents build** (agents appear along the line, a conductor relaunches the one that stalls, a human
-  decision point stays on the line). One more view outside the walk: `arch`, the diagram enlarged (key `M`).
+  → **Agents build** (agents appear along the line, a conductor relaunches the one that stalls, and the human
+  decision gate stays off as boxes pass through — lighting up in orange only for an irreversible batch or, at the
+  end of the line, to confirm in one go the logged reversible decisions). One more view outside the walk: `arch`, the diagram enlarged (key `M`).
 - Header: one segment per chapter, clickable at any time. `EN | FR` on the right (default: French).
 
 | Input | Action |

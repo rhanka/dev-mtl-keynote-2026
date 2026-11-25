@@ -1383,6 +1383,7 @@
   },
   {
    "id": "decision/decide",
+   "retake": true,
    "subs": {
     "pos": "bottom",
     "covers": true
@@ -1392,15 +1393,44 @@
    },
    "cues": [
     {
+     "at": "s6",
+     "send": {
+      "type": "next",
+      "sub": 1
+     },
+     "sub": 1
+    },
+    {
+     "at": "s8",
+     "send": {
+      "type": "next",
+      "sub": 2
+     },
+     "sub": 2
+    },
+    {
      "at": "s11",
      "word": {
       "fr": "défaut",
       "en": "default"
      },
      "send": {
-      "type": "next"
+      "type": "next",
+      "sub": 3
      },
-     "sub": 1
+     "sub": 3
+    },
+    {
+     "at": "s20",
+     "word": {
+      "fr": "cachée",
+      "en": "hidden"
+     },
+     "send": {
+      "type": "next",
+      "sub": 4
+     },
+     "sub": 4
     }
    ],
    "status": "draft",
@@ -1417,12 +1447,15 @@
     "Une question simple, un schéma, trois options.",
     "Là, je peux répondre.",
     "J'ai pris B, par défaut : une fois par appareil.",
-    "Avec un commentaire : configurable selon l'environnement, et une contre-mesure de sécurité, un contrôle comportemental des adresses IP.",
+    "Avec un commentaire : configurable selon l'environnement, et, côté sécurité, un contrôle comportemental des adresses IP.",
+    "Seule la configuration rend la décision réversible : c'est ce que l'agent aurait dû me proposer, et même l'option A aurait été acceptable si elle avait été configurable.",
     "Et en bas, ce que l'humain apporte.",
     "Du temps : deux minutes, annoncées.",
     "Du focus : une question à la fois, en comprenant mon intérêt dans la décision.",
     "Et une posture : décider, reporter, demander, ou déléguer.",
-    "Il y a encore du progrès à faire sur la façon dont les IA nous posent les questions."
+    "L'agent aurait pu prendre l'option A, la rendre configurable, et continuer sa spec ou son développement sans moi.",
+    "Ici, la question est arrivée après la planification : au mauvais endroit, et mal présentée.",
+    "On passe d'une décision cachée, imposée, à une décision explicite et réversible."
    ],
    "en": [
     "Let me show you a real hidden decision.",
@@ -1437,14 +1470,17 @@
     "One plain question, one diagram, three options.",
     "Now I can answer.",
     "I took B, the default: once per device.",
-    "With one comment: configurable per environment, and a security counter-measure, behavioural checks on IP addresses.",
+    "With one comment: configurable per environment, and, on the security side, behavioural checks on IP addresses.",
+    "Configuration alone makes the decision reversible: that is what the agent should have offered me, and even option A would have been acceptable if it had been configurable.",
     "And at the bottom, what the human brings.",
     "Time: two minutes, announced.",
     "Focus: one question at a time, understanding my own interest in the decision.",
     "And a posture: decide, postpone, ask, or delegate.",
-    "There is still progress to make in the way AIs ask us questions."
+    "The agent could have picked option A, made it configurable, and carried on with its spec or its development without me.",
+    "Here, the question came after planning: in the wrong place, and poorly presented.",
+    "We move from a hidden, imposed decision to an explicit, reversible decision."
    ],
-   "check": "Rewritten on 24 Nov 2026 from his request. Left = the hidden decision, a product decision: he is building a remote control for his own CLI, the proposed option turns a 2FA back on every 8 hours without weighing product ergonomics (his statement). The quoted question is on the slide word for word (content.json, `b.ai.text`). His answer is now said: B by default, with a comment (configurable per environment + a security counter-measure, behavioural IP protection): his statement of 24 Nov; \"contrôle comportemental des adresses IP\" renders his \"sécurisation comportementale d'IP\". The cue ticks B on the word \"défaut\" / \"default\". Link between the rule named in the question and the 8-hour re-enrolment: not found in public files (D2). \"2 minutes\": taken from his dossier (D6). Pronunciation of \"WET-2.1\" to settle."
+   "check": "Updated on 24 Nov 2026 (sequential reveal, retake: true): sub 0 = the agent's post-planning WET-2.1 prompt word for word; sub 1 (at s6) = the hidden 2FA/8h product option; sub 2 (at s8) = plain presentation on the right + time/focus/posture band; sub 3 (at s11 on \"défaut\"/\"default\") = B ticked with configurability (what alone makes the decision reversible; even A acceptable if configurable) separated from the security counter-measure (behavioural IP checks); sub 4 (at s20 on \"cachée\"/\"hidden\") = \"Décision cachée, imposée\" struck out in orange for \"Décision explicite et réversible\", after his lesson that the agent could have picked A configurable and continued without him, and that this prompt came after planning, poorly presented."
   },
   {
    "id": "decision/count",
@@ -1520,6 +1556,7 @@
   },
   {
    "id": "decision/build",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -1531,7 +1568,8 @@
     "Ensuite, les agents construisent. Pendant des semaines.",
     "Un conductor exécute le plan : c'est un programme, pas une personne.",
     "Il lance les agents lot après lot, il repère celui qui se bloque, il le relance.",
-    "Et l'humain reste aux points de décision.",
+    "L'humain n'est sollicité que pour les décisions irréversibles, par lot.",
+    "Et en fin de chaîne, il confirme d'un coup les décisions réversibles que les agents ont prises et tracées.",
     "Quand ça dérape, on revient à la décision, pas au code.",
     "Le nombre d'agents et la durée, ici, sont une illustration.",
     "Un repère, dans une enquête auprès d'équipes en production : soixante-huit pour cent des agents exécutent au plus dix étapes avant qu'un humain intervienne.",
@@ -1542,14 +1580,15 @@
     "Then the agents build. For weeks.",
     "A conductor runs the plan: it is a program, not a person.",
     "It launches the agents lot after lot, spots the one that stalls, relaunches it.",
-    "And the human stays at the decision points.",
+    "The human is only called in for irreversible decisions, in a batch.",
+    "And at the end of the line, the human confirms in one go the reversible decisions that the agents took and logged.",
     "When it goes wrong, we go back to the decision, not to the code.",
     "The number of agents and the duration, here, are an illustration.",
     "One marker, from a survey of teams in production: sixty-eight percent of agents execute at most ten steps before a human steps in.",
     "The factory runs. But we watch it run.",
     "Now let us take that architecture again, the one on the board."
    ],
-   "check": "Survey: Pan et al., \"Measuring Agents in Production\", arXiv 2512.04123 (\"68% execute at most 10 steps before human intervention\"), quoted in the slide panel."
+   "check": "Updated on 24 Nov 2026 from his request (retake: true): the human decision point is only raised for irreversible decisions in a batch, and at the end of the line to confirm in one go the reversible decisions taken and logged by the agents. Survey: Pan et al., \"Measuring Agents in Production\", arXiv 2512.04123 (\"68% execute at most 10 steps before human intervention\"), quoted in the slide panel."
   },
   {
    "id": "delegation/graph",
