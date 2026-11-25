@@ -3,112 +3,117 @@ WEBVTT
 NOTE decision/count
 
 1
-00:00:00.000 --> 00:00:03.120 line:88% align:center
+00:00:00.000 --> 00:00:03.550 line:88% align:center
 So I counted, in my own sessions of 2026.
 
 2
-00:00:03.200 --> 00:00:05.620 line:88% align:center
+00:00:03.700 --> 00:00:06.620 line:88% align:center
 Five thousand and sixty decisions
 that my agents asked me to make.
 
 3
-00:00:05.700 --> 00:00:08.420 line:88% align:center
+00:00:06.700 --> 00:00:09.720 line:88% align:center
 On average over the year: almost
 nineteen per working day.
 
 4
-00:00:08.500 --> 00:00:11.120 line:88% align:center
+00:00:09.800 --> 00:00:13.320 line:88% align:center
 And over the last three months:
 about forty-five per working day.
 
 5
-00:00:11.200 --> 00:00:14.825 line:88% align:center
-That rise comes from more systems in
-production, and from AIs that have been
+00:00:13.400 --> 00:00:17.260 line:88% align:center
+That rise matches what BCG measures:
+forty-seven percent of workers
 
 6
-00:00:14.825 --> 00:00:18.020 line:88% align:center
-more vigilant for a few months,
-asking more questions in auto mode.
+00:00:17.260 --> 00:00:21.005 line:88% align:center
+now spend more time managing and
+directing AI than doing the work
 
 7
-00:00:18.100 --> 00:00:20.284 line:88% align:center
+00:00:21.005 --> 00:00:24.520 line:88% align:center
+itself, and forty-one percent
+report a higher cognitive load.
+
+8
+00:00:24.600 --> 00:00:26.947 line:88% align:center
 Nearly nine out of ten
 are simple questions:
 
-8
-00:00:20.284 --> 00:00:22.120 line:88% align:center
+9
+00:00:26.947 --> 00:00:28.920 line:88% align:center
 a few options, an answer in the flow.
 
-9
-00:00:22.200 --> 00:00:24.793 line:88% align:center
+10
+00:00:29.000 --> 00:00:31.799 line:88% align:center
 And those simple questions
 are mostly build and
 
-10
-00:00:24.793 --> 00:00:27.220 line:88% align:center
+11
+00:00:31.799 --> 00:00:34.420 line:88% align:center
 run: making the software,
 then operating it.
 
-11
-00:00:27.300 --> 00:00:29.921 line:88% align:center
+12
+00:00:34.500 --> 00:00:37.358 line:88% align:center
 The others go through
 eighty-one decision dossiers:
 
-12
-00:00:29.921 --> 00:00:31.720 line:88% align:center
+13
+00:00:37.358 --> 00:00:39.320 line:88% align:center
 a document to read before deciding.
 
-13
-00:00:31.800 --> 00:00:33.992 line:88% align:center
+14
+00:00:39.400 --> 00:00:42.008 line:88% align:center
 There, it is the reverse:
 four out of five are
 
-14
-00:00:33.992 --> 00:00:35.850 line:88% align:center
+15
+00:00:42.008 --> 00:00:44.220 line:88% align:center
 design decisions, product or technical.
 
-15
-00:00:36.000 --> 00:00:38.654 line:88% align:center
+16
+00:00:44.300 --> 00:00:47.152 line:88% align:center
 By area, I put the estimated
 time: about one hundred
 
-16
-00:00:38.654 --> 00:00:40.950 line:88% align:center
+17
+00:00:47.152 --> 00:00:49.620 line:88% align:center
 and fifty-nine hours of
 reading and deciding.
 
-17
-00:00:41.100 --> 00:00:44.932 line:88% align:center
+18
+00:00:49.700 --> 00:00:53.646 line:88% align:center
 A decision dossier is on average
 seven questions and about forty-four
 
-18
-00:00:44.932 --> 00:00:47.820 line:88% align:center
+19
+00:00:53.646 --> 00:00:56.620 line:88% align:center
 minutes, against eighty
 seconds per simple question.
 
-19
-00:00:47.900 --> 00:00:50.285 line:88% align:center
+20
+00:00:56.700 --> 00:00:59.068 line:88% align:center
 Dossiers are only twelve
 percent of the decisions,
 
-20
-00:00:50.285 --> 00:00:52.050 line:88% align:center
+21
+00:00:59.068 --> 00:01:00.820 line:88% align:center
 yet thirty-seven percent of the time.
 
-21
-00:00:52.200 --> 00:00:56.020 line:88% align:center
+22
+00:01:00.900 --> 00:01:04.720 line:88% align:center
 And when the agent recommended an option,
 I followed it only two times out of three.
 
-22
-00:00:56.100 --> 00:00:59.520 line:88% align:center
+23
+00:01:04.800 --> 00:01:08.320 line:88% align:center
 It is a local count, by
 heuristics: an order of magnitude.
 
-23
-00:00:59.600 --> 00:01:03.750 line:88% align:center
+24
+00:01:08.400 --> 00:01:12.430 line:88% align:center
 But it says one thing: deciding
 has become a real part of my work.
 
