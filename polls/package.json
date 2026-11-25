@@ -11,7 +11,7 @@
     "analyst": "node analyst/run.mjs"
   },
   "dependencies": {
-    "@sentropic/design-system-svelte": "0.45.0",
+    "@sentropic/design-system-svelte": "0.46.1",
     "esbuild": "0.25.12",
     "esbuild-svelte": "0.9.3",
     "hono": "4.13.21",
