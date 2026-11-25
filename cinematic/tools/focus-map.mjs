@@ -4,7 +4,7 @@
 // Runs the pure part of src/70-focus.js on data/usine-layout.json: the same code and data as the mode.
 import fs from 'node:fs'; import path from 'node:path';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), L = JSON.parse(fs.readFileSync(path.join(root, 'data/usine-layout.json'), 'utf8'));
-const extra = path.join(root, 'data/delegation-layout.json'); if (fs.existsSync(extra)) { const d = JSON.parse(fs.readFileSync(extra, 'utf8')); L.views[d.view] = d.layout; }   // the view of another slide built as a scene (v.slide)
+const extra = path.join(root, 'data/delegation-layout.json'); if (fs.existsSync(extra)) { const d = JSON.parse(fs.readFileSync(extra, 'utf8')); L.views[d.view] = d.layout; for (const k in d.scenes) L.views[k] = d.scenes[k]; }   // the views of other slides built as scenes (v.slide)
 const src = fs.readFileSync(path.join(root, 'src/70-focus.js'), 'utf8'), pure = src.slice(0, src.indexOf('// ---- the panel'));
 const F = new Function(pure + '\nreturn { focusIndex, focusMatch, focusPlan };')();
 // the chapters of the connaissance slide built as scenes (src/45-connaissance.js): their stops are in data/connaissance-layout.json

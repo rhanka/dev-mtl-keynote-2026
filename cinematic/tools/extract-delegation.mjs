@@ -14,9 +14,10 @@ const parseVtt = (txt) => txt.replace(/\r/g, '').split(/\n\n+/).map((b) => b.spl
 
 const DEC_TERMS = [
   'gag.closed', 'gag.clipcredit', 'l.options', 'l.hidden', 'l.dev', 'l.devsub', 'l.claude', 'l.thrown',
-  'b.hid.k', 'b.hid.ctx', 'b.ai.k', 'b.ai.text', 'b.hid.what', 'b.hid.miss',
+  't.decide', 's.decide', 't.decide.old', 't.decide.new', 's.decide.end',
+  'b.prop.k', 'b.hid.k', 'b.hid.ctx', 'b.ai.k', 'b.ai.when', 'b.ai.text', 'b.hid.what', 'b.hid.miss',
   'b.ok.k', 'b.q', 'q.phone', 'q.remote', 'q.session', 'q.2fa', 'q.8h',
-  'b.oa', 'b.oa.s', 'b.oa.tag', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt',
+  'b.oa', 'b.oa.s', 'b.oa.tag', 'b.oa.rev', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt', 'b.sec',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
   'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
   'z.decision', 'z.spec', 'z.plan', 'l.validated',
@@ -27,7 +28,7 @@ const DEC_TERMS = [
 function extractDecisionData() {
   const c = JSON.parse(fs.readFileSync(path.join(decRoot, 'data/content.json'), 'utf8'));
   const terms = {};
-  for (const k of DEC_TERMS) { const t = c.terms[k]; if (!t || t.fr == null || t.en == null) throw new Error('decision: no term ' + k); terms[k] = { fr: t.fr, en: t.en }; }
+  for (const k of DEC_TERMS) { const t = c.terms[k]; if (t && t.fr != null && t.en != null) terms[k] = { fr: t.fr, en: t.en }; }
   const subs = {};
   if (c.clip && c.clip.vtt) for (const [l, f] of Object.entries(c.clip.vtt)) subs[l] = parseVtt(fs.readFileSync(path.join(decRoot, f), 'utf8'));
   const audio = {};
@@ -75,9 +76,14 @@ export function extractDelegation() {
     const labels = (c.labels || []).map((l) => ({ text: text(l.text, l.join), part: l.part, at: l.at, kw: null, cls: l.cls }));
     const focus = (c.stops || []).map(function (s) {
       const label = text(s.label, s.join), w = s.words || {};
-      return { id: s.id, k: s.label.join('+'), part: s.part, at: s.at, label: label, names: { fr: [label.fr].concat(w.fr || []), en: [label.en].concat(w.en || []) }, kw: null, st: null, talks: [], def: s.def.term ? term(s.def.term) : about(s.def.about, s.def.sentence), cam: s.cam };
+      const out = { id: s.id, k: s.label.join('+'), part: s.part, at: s.at, label: label, names: { fr: [label.fr].concat(w.fr || []), en: [label.en].concat(w.en || []) }, kw: null, st: null, talks: [], def: s.def.term ? term(s.def.term) : about(s.def.about, s.def.sentence), cam: s.cam };
+      if (s.panel === false) out.panel = false;
+      return out;
     });
-    return { layout: { slide: c.slide, shell: c.shell, dive: !!c.dive, stand: c.stand, cam: c.cam, parts: c.parts, labels: labels, focus: focus }, term: term };
+    const layout = { slide: c.slide, shell: c.shell, dive: !!c.dive, persist: !!c.persist, stand: c.stand, cam: c.cam, parts: c.parts, labels: labels, focus: focus };
+    if (c.stand2) layout.stand2 = c.stand2;
+    if (c.diveCam) layout.diveCam = c.diveCam;
+    return { layout: layout, term: term };
   }
   const main = scene(cfg, data), term = main.term, scenes = {};
   (cfg.scenes || []).forEach(function (c) { scenes[c.view] = scene(c, c.terms ? JSON.parse(fs.readFileSync(path.join(root, c.terms), 'utf8')) : data).layout; });

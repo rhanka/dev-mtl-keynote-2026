@@ -39,8 +39,12 @@ const PRESETS = {
   brk: { avatar: [22, 39], yaw: 3.0, heading: 188, pitch: 11, dist: 32, shoulder: 8, lift: 7.5, fov: 50, day: 'blue' },
   seg: { avatar: [16, 31], yaw: 3.0, heading: 186, pitch: 11, dist: 30, shoulder: 8, lift: 7.5, fov: 50, day: 'blue' }
 };
-// the roofed volume of the shed (no rain inside): the usual one, and the deeper one of the two 2027 lanes
-const SHELLS = { S: { b0: [-66.4, -2, -26.4], b1: [66.4, 47, 26.4], h0: [-66.4, -2, -26.4], h1: [66.4, 47, 26.4], saw: 0 }, S2: { b0: [-66.4, -2, -44.6], b1: [66.4, 47, 44.6], h0: [-66.4, -2, -44.6], h1: [66.4, 47, 44.6], saw: 0 } };
+// the roofed volume of the shed (no rain inside): the usual one, the deeper 2027 lanes, and the continuous developer workshop (S:dev)
+const SHELLS = {
+  S: { b0: [-66.4, -2, -26.4], b1: [66.4, 47, 26.4], h0: [-66.4, -2, -26.4], h1: [66.4, 47, 26.4], saw: 0 },
+  S2: { b0: [-66.4, -2, -44.6], b1: [66.4, 47, 44.6], h0: [-66.4, -2, -44.6], h1: [66.4, 47, 44.6], saw: 0 },
+  Sdev: { b0: [-98, -2, -30], b1: [130, 47, 30], h0: [-98, -2, -30], h1: [130, 47, 30], saw: 0 }
+};
 const STAGE_DAY = { bio: 'golden', connaissance: 'blue', decision: 'night', delegation: 'blue', journee: 'golden' };
 
 function createCinematic(opts) {
@@ -85,35 +89,58 @@ function createCinematic(opts) {
     const v = LAYOUT.views[id], out = {};
     if (v.parts.block) { for (const k in v.parts) { const st = v.parts[k]; if (staged && !FIXED.test(k) && !st.loop && st.p[0] > -17 && st.p[0] < 21 && st.p[2] < 8) continue; out[k] = st; } return out; }
     for (const k in v.parts) out[k === 'floor' ? 'slab' : k] = v.parts[k];
-    out.shed = { p: [0, 0, 0], r: 0, s: id === 'brk' || id === 'seg' ? [1, 1, 1.7] : 1, a: 0 };
+    if (v.shell === 'S:dev') {
+      if (out.slab) out.slab = Object.assign({}, out.slab, { p: [16, 0, 0], s: [1.78, 1, 1.2] });
+      out.shed = { p: [16, 0, 0], r: 0, s: [1.78, 1, 1.2], a: 0 };
+    } else {
+      out.shed = { p: [0, 0, 0], r: 0, s: id === 'brk' || id === 'seg' ? [1, 1, 1.7] : 1, a: 0 };
+    }
     return out;
   }
   function setFactoryView(id, instant, staged) {
-    const v = LAYOUT.views[id], vp = partsOf(id, staged); viewParts = vp;
+    const v = LAYOUT.views[id], vp = partsOf(id, staged), persist = !staged && !!v.persist; viewParts = vp;
     Object.keys(vp).forEach(function (pid) {
       const st = vp[pid]; let p = parts[pid];
-      if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5 }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
-      const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s; p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, o: 1 };
+      if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5, persistShell: persist ? v.shell : null }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
+      if (persist) p.persistShell = v.shell;
+      const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s;
+      p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, o: 1, persist: persist };
       if (p.o < 0.01 && !instant && st.from) { p.obj.position.fromArray(st.from); p.obj.rotation.y = st.r; p.s = s.slice(); p.o = 0.6; }   // a part that comes in from somewhere (a row rolling in), not on the spot
       else if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
-      if (instant) { p.o = 1; p.obj.visible = true; }
+      if (instant || persist) { p.o = 1; p.obj.visible = true; }
+      if (p.obj.userData.setState) p.obj.userData.setState(st, instant);
     });
     // an agent placed around a conveyor (the slide puts it on the ellipse 26 x 13.8 of the loop) is told how far the belt is: a humanoid steps up to it (-1: mounted above the floor, behind a counter)
     const cv = vp.conveyor; Object.keys(vp).forEach(function (pid) { if (!/^r\d+$/.test(pid) || !parts[pid]) return; const st = vp[pid], cs = cv ? (typeof cv.s === 'number' ? cv.s : cv.s[0]) : 0, e = cv ? Math.hypot((st.p[0] - cv.p[0]) / (26 * cs), (st.p[2] - cv.p[2]) / (13.8 * cs)) : 0; parts[pid].obj.userData.gap = e > 0.85 && e < 1.2 ? 4 * cs : st.p[1] > 0.5 ? -1 : 0; });
-    Object.keys(parts).forEach(function (pid) { if (!vp[pid] && parts[pid].to) { parts[pid].to = Object.assign({}, parts[pid].to, { o: 0 }); if (instant) parts[pid].o = 0; } });
+    Object.keys(parts).forEach(function (pid) {
+      if (vp[pid] || !parts[pid].to) return;
+      const p = parts[pid];
+      // Persistent object belonging to the active shell: keep visible at full scale in parked state rather than shrinking to 35%
+      if (persist && p.persistShell === v.shell) {
+        p.to = Object.assign({}, p.to, { o: 1, persist: true });
+        p.o = 1; p.obj.visible = true;
+        if (p.obj.userData.setState) p.obj.userData.setState({ parked: true }, instant);
+        return;
+      }
+      p.to = Object.assign({}, p.to, { o: 0, persist: false });
+      if (p.obj.userData.setState) p.obj.userData.setState({ inactive: true }, instant);
+      if (instant) { p.o = 0; p.obj.visible = false; }
+    });
     const sign = v.labels.filter((l) => l.cls === 'sign')[0] || { text: LAYOUT.views.y26.labels[0].text }; C.signLabel = sign.text; drawSign();
     labels.small = /^mfg27/.test(id); labels.set(staged ? [] : v.labels, function (pid) { return parts[pid] ? parts[pid].obj.userData.anchor || parts[pid].obj : null; }); focus.setView(staged ? null : id);
   }
   function drawSign() { const t = C.signLabel ? (C.signLabel[C.lang] || C.signLabel.fr) : ''; if (t !== signText && kit.texts.sign) { signText = t; kit.texts.sign.set(t); } }
   function stepParts(dt, t) {
     for (const pid in parts) {
-      const p = parts[pid], to = p.to; if (!to) continue; p.o = damp(p.o, to.o, 5, dt); if (Math.abs(p.o - to.o) < 0.004) p.o = to.o;
+      const p = parts[pid], to = p.to; if (!to) continue;
+      if (to.persist) { p.o = 1; } else { p.o = damp(p.o, to.o, 5, dt); if (Math.abs(p.o - to.o) < 0.004) p.o = to.o; }
       const vis = p.o > 0.02; if (p.obj.visible !== vis) p.obj.visible = vis; if (!vis) continue;
       const k = 1 - Math.exp(-4.5 * dt), o = p.obj;
       if (to.loop) { const L = to.loop, a = (L[3] + t * L[4]) * TAU, lx = Math.cos(a) * 19.2 * L[2], lz = Math.sin(a) * 7.2 * L[2], yw = L[5] || 0, cy = Math.cos(yw), sy = Math.sin(yw); o.position.set(L[0] + lx * cy + lz * sy, 4.05 * L[2], L[1] - lx * sy + lz * cy); o.rotation.y = yw - a; }
       else if (to.path && p.o > 0.9) { const P = to.path, u = P.saw ? (P.u0 + t * P.f) % 1 : 0.5 + 0.5 * Math.cos(TAU * t / P.per + P.ph); o.position.set(lerp(P.a[0], P.b[0], u), lerp(P.a[1], P.b[1], u), lerp(P.a[2], P.b[2], u)); }   // a pulse along a link, a part held over its place
       else { o.position.x += (to.p[0] - o.position.x) * k; o.position.y += (to.p[1] - o.position.y) * k; o.position.z += (to.p[2] - o.position.z) * k; let dr = to.r - o.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.rotation.y += dr * k; }
-      for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k; const e = 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e); o.userData.ps = p.s[0];
+      for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k;
+      const e = to.persist ? 1 : 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e); o.userData.ps = p.s[0];
     }
   }
 
@@ -169,7 +196,9 @@ function createCinematic(opts) {
   function slideCam(out, W, H) {
     const k = Math.max(1, (16 / 9) / (W / H)); // the slide letterboxes a 16:9 stage: same framing when the window is taller
     if (C.mode === 'stage') { const f = stage.fillCam(40); out.pos.copy(f.pos); out.target.copy(f.target); out.fov = f.fov; }
-    else { const v = LAYOUT.views[C.lastView] || LAYOUT.views[C.view] || LAYOUT.views.y26, c = (dive && dive.ph === 0 && v.diveCam && v.diveCam[C.view]) || v.cam,   // diveCam: on the way to that chapter of the wall, the scene is laid on that chapter's drawing
+    else { const vId = C.lastView || C.view, v = LAYOUT.views[vId] || LAYOUT.views.y26,
+      ov = !(dive && dive.ph === 0) && kit.slideCamFor ? kit.slideCamFor(vId) : null,
+      c = (dive && dive.ph === 0 && v.diveCam && v.diveCam[C.view]) || ov || v.cam,   // diveCam: on the way to that chapter of the wall, the scene is laid on that chapter's drawing
       dist = (c.span / 2) / Math.tan(c.fov * DEG / 2), az = c.az * DEG, el = c.el * DEG; out.target.fromArray(c.t); out.pos.set(c.t[0] + Math.sin(az) * Math.cos(el) * dist, c.t[1] + Math.sin(el) * dist, c.t[2] + Math.cos(az) * Math.cos(el) * dist); out.fov = c.fov; }
     out.fov = 2 * Math.atan(Math.tan(out.fov * DEG / 2) * k) / DEG;
   }
@@ -177,7 +206,7 @@ function createCinematic(opts) {
   const HALF = { monolith: [9, 5.5], platform: [15, 8], hub: [5, 5], ledger: [3.5, 2.2], catalog: [4.5, 1.3], offer: [3.4, 2], mic: [2, 2], bench: [15, 6], specdoc: [4.6, 0.6], printer: [6, 6], catalog3d: [9.5, 1.5], semgraph: [33, 3], d: [3.1, 1.6] };   // half sizes of the stations of the other views, in their own space
   const FOOT = { table: [-7, 7, -9, 5.5], rack: [-3.2, 3.2, -2.7, 2.7], meter: [-1.6, 1.6, -1.6, 1.6], nhi: [-5.6, 5.6, -1.3, 1.3] };   // furniture the slide moves from one view (or variant) to the next: around where it stands now
   function blocked(x, z) {
-    if (x < -240 || x > 118 || z < -300 || z > 300) return true;
+    if (x < -240 || x > 134 || z < -300 || z > 300) return true;
     if (kit.blocked && kit.blocked(parts, x, z)) return true;   // a scene of another slide (src/46-delegation.js)
     const building = C.shell === 'B' || C.shell === 'B27';
     if (building) for (let i = 0; i < RECTS.length; i++) { const r = RECTS[i]; if (x > r[0] - 1 && x < r[1] + 1 && z > r[2] - 1 && z < r[3] + 1) return true; }
@@ -282,13 +311,13 @@ function createCinematic(opts) {
   function applyChapter(instant) {
     const m = modeFor(C.slide, C.view), key = presetKey(m, C.view), shell = shellKey(m, C.view), hard = instant || shell !== C.shell, moved = key !== C.pkey;
     C.mode = m; C.shell = shell; C.lastView = C.view;
-    if (kit.setSub) kit.setSub(0);
     if (m === 'factory') { if (shell === 'B' && !LAYOUT.views[C.view].slide) C.base = C.view; setFactoryView(C.view, hard, false); } else setFactoryView(C.base || 'y26', hard, true);   // the wall hangs in the factory as it last was
     if (hard || reduced) { C.pkey = key; applyPreset(); } else if (moved) { C.pkey = key; glidePreset(); }
+    if (kit.setSub) kit.setSub(C.sub || 0, C.view, instant);
     if (!dayOverride) setDay(m === 'stage' ? (STAGE_DAY[C.slide] || 'blue') : PRESETS[key].day, instant && C.tx === 0);
   }
-  C.setChapter = function (slide, view) {
-    if (slide === C.slide && view === C.view) return; C.slide = slide; C.view = view;
+  C.setChapter = function (slide, view, sub) {
+    if (slide === C.slide && view === C.view) return; C.slide = slide; C.view = view; C.sub = sub || 0;
     // The dive (owner, 2026-11-24), between a chapter on the wall and a scene whose view says `dive`: no dip to black.
     // The picture goes to the slide alone, as when the mode is left (from the wall: the camera frames the screen while the
     // slide plays its own transition on it; from a scene: the scene becomes the drawing it is laid on), the place is
@@ -300,7 +329,7 @@ function createCinematic(opts) {
     if ((hard && !reduced) || (pendingMode && dip > 0 && dip < 0.5)) { pendingMode = true; if (dip === 0) dip = 0.001; } else { pendingMode = null; applyChapter(false); }
     kick();
   };
-  C.setSub = function (n) { if (kit.setSub) kit.setSub(n); dirty = true; kick(); };
+  C.setSub = function (n) { C.sub = +n || 0; if (kit.setSub) kit.setSub(C.sub, C.view, false); dirty = true; kick(); };
   C.setLang = function (l) { if (l !== 'fr' && l !== 'en') return; C.lang = l; labels.setLang(l); focus.setLang(l); drawSign(); hudText(); kick(); };
   function hudText() { const s = STR[C.lang]; hud.innerHTML = '<b>' + s.tag + '</b> · ' + s[dayName] + (cam.mode !== 'follow' ? ' · ' + s[cam.mode] : focus.src ? ' · ' + s[focus.src] : '') + ' · ' + s.synth + '<br><span class="cine-help">' + s.help + '</span>'; }
   let helpT = 0; function showHelp() { hud.classList.add('is-help'); clearTimeout(helpT); helpT = setTimeout(function () { hud.classList.remove('is-help'); }, 6000); }
@@ -331,16 +360,16 @@ function createCinematic(opts) {
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
-    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !avWalk && !pendingMode && !dive && cam.mode === 'follow', avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !avWalk && !pendingMode && !dive && cam.mode === 'follow' && !(kit.holdFocus && kit.holdFocus()), avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
-    env.update(time, camera, day, post.h, 1, C.shell === 'S:brk' || C.shell === 'S:seg' ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
+    env.update(time, camera, day, post.h, 1, C.shell === 'S:dev' ? SHELLS.Sdev : (C.shell === 'S:brk' || C.shell === 'S:seg') ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
     stage.group.visible = C.shell === 'B' && ink < 0.5;   // not in the drawing: it comes with the hall
     const mapped = stage.update(camera, W, H, !fac && tx > 0, camK, day.lamps);
-    // the slide under an opaque factory picture does not need to draw
-    const wantPause = fac && tx > 0.25; if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
+    // the slide under an opaque factory picture does not need to draw (except decision/blind whose live clip drives audio, presenter subtitles & clip-end)
+    const wantPause = fac && tx > 0.25 && !(C.slide === 'decision' && C.view === 'blind'); if (wantPause !== slidePaused && opts.send) { slidePaused = wantPause; opts.send(wantPause ? 'pause' : 'resume'); }
     labels.update(camera, W, H, fac ? smooth((tx - 0.8) / 0.2) * dipK : 0, dt, stopI >= 0 ? 0 : 7, avatar.root.position);
     if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
       // the label's own point is out of the picture: the panel points at the middle of the part
@@ -367,13 +396,14 @@ function createCinematic(opts) {
   C.toast = toast;
   C.enter = function () {
     if (C.dead || C.lost) return false; clearTimeout(disposeT);
-    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; avWalk = null; camGoal = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; C.sub = ch.sub || 0; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; avWalk = null; camGoal = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
     C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
   };
   C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
   C.toggle = function () { if (C.active) C.exit(); else C.enter(); return C.active; };
   function hide() {
     C.tx = 0; C.dir = 0; root.style.display = 'none'; stage.restoreStyle(); if (slidePaused && opts.send) { slidePaused = false; opts.send('resume'); }
+    if (kit.onHide) kit.onHide();
     try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(true); } catch (e) { /* optional */ }
     if (opts.onHidden) opts.onHidden();
     clearTimeout(disposeT); if (opts.releaseAfter !== 0) disposeT = setTimeout(function () { if (!C.active && C.tx === 0 && opts.onRelease) opts.onRelease(); }, (opts.releaseAfter || 120) * 1000);
@@ -407,9 +437,22 @@ function createCinematic(opts) {
   root.addEventListener('wheel', onWheel, { passive: false }); root.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });
   canvas.addEventListener('webglcontextlost', onLost); window.addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
 
-  // ---------- presenter clock (docs/avatar-contract.md) ----------
+  // ---------- presenter clock & cues (docs/avatar-contract.md) ----------
   let heard = 0;   // when the presenter last spoke to the mode: its clock drives the lips and the guided camera
-  C.presenter = function (m) { if (!m) return; heard = performance.now(); if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; } else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing); else if (m.type === 'stop') avatar.stop(); kick(); };
+  kit.setViewPreset = function (key, instant) {
+    if (!key || !PRESETS[key] || C.pkey === key) return;
+    C.pkey = key; focus.reset(); if (instant || reduced) applyPreset(); else glidePreset(); kick();
+  };
+  kit.silenceSlideClip = function () { if (opts.send) opts.send('clip', { sound: false, _fromCine: true }); };
+  C.presenter = function (m) {
+    if (!m) return;
+    heard = performance.now();
+    if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; }
+    else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing);
+    else if (m.type === 'stop') avatar.stop();
+    else if (m.type === 'clip' || m.type === 'beat') { if (kit.onCue) kit.onCue(m, C.active && C.mode === 'factory' && C.view === 'blind'); }
+    kick();
+  };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
   C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)], avYaw: +av.yaw.toFixed(2), avScale: +avatar.root.scale.x.toFixed(3), walking: !!avWalk }; };
