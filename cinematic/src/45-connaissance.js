@@ -318,7 +318,117 @@ function makeConnaissance(K, X) {
     return g;
   };
 
-  // ======================= the four views =======================
+  // ======================= roles (39 `connaissance/roles` in S:layers) =======================
+  // One pictogram per layer kept around `knGraph` (without layer titles), matching 2D `oneP/oneA/oneD/acft`.
+  B.knRoleLayers = function () {
+    const g = grp();
+    const pScr = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.88, emissive: 0xffffff, emissiveIntensity: 1.15 }), pTex = textTex(592, 352, function (x, w, h) {
+      x.fillStyle = '#07101b'; x.fillRect(0, 0, w, h); x.fillStyle = '#0f2233'; x.fillRect(0, 0, 84, h); x.strokeStyle = '#e9f7ff'; x.lineWidth = 12; x.lineJoin = 'round'; const y = h / 2;
+      x.beginPath(); x.arc(170, y, 34, 0, TAU); x.stroke(); x.strokeRect(266, y - 48, 112, 96); x.beginPath(); x.moveTo(498, y - 58); x.lineTo(556, y); x.lineTo(498, y + 58); x.lineTo(440, y); x.closePath(); x.stroke();
+      x.lineWidth = 8; x.beginPath(); x.moveTo(204, y); x.lineTo(266, y); x.moveTo(378, y); x.lineTo(440, y); x.stroke();
+    }); pTex.set(); pScr.emissiveMap = pTex.tex;
+    const pc = gpt('assembly'), px = -34.5;
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), pScr); pm.position.set(px, pc[1], AZ + 0.2); g.add(pm);
+    sh(box(g, M.steelD, px, pc[1] - PH / 2 - 0.2, AZ, PW + 0.5, PH + 0.4, 0.3));
+    [-2.4, 2.4].forEach((d) => strut(g, M.steelD, [px + d, pc[1] + PH / 2, AZ], [px + d, 41.5, AZ], 0.06));
+    dashed(g, ringMat, [px + PW / 2 + 0.3, pc[1], AZ + 0.3], [pc[0], pc[1], AZ + 0.3], 0.2, grad('assembly') + 0.4, 0.08);
+
+    const aScr = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.88, emissive: 0xffffff, emissiveIntensity: 1.2 }), aTex = textTex(512, 288, function (x, w, h) {
+      x.fillStyle = '#07101b'; x.fillRect(0, 0, w, h); x.fillStyle = '#0f2233'; x.fillRect(0, 0, w, 58);
+      x.fillStyle = '#9fe6ff'; x.beginPath(); x.arc(36, 29, 9, 0, TAU); x.arc(68, 29, 9, 0, TAU); x.fill();
+      x.strokeStyle = 'rgba(159,230,255,.55)'; x.lineWidth = 8; x.strokeRect(44, 96, w - 88, 42); x.strokeRect(44, 162, (w - 110) * 0.65, 36);
+    }); aTex.set(); aScr.emissiveMap = aTex.tex;
+    const ax = 9.2, ay = 28.8, aw = 8.4, ah = 5.0;
+    const am = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), aScr); am.position.set(ax, ay, AZ + 0.2); g.add(am);
+    sh(box(g, M.steelD, ax, ay - ah / 2 - 0.2, AZ, aw + 0.45, ah + 0.4, 0.3));
+    [-2.8, 2.8].forEach((d) => strut(g, M.steelD, [ax + d, ay + ah / 2, AZ], [ax + d, 41.5, AZ], 0.06));
+    const cwo = gpt('wo'); dashed(g, ringMat, [cwo[0], cwo[1], AZ + 0.3], [ax - aw / 2 - 0.2, ay - 0.4, AZ + 0.3], grad('wo') + 0.4, 0.1, 0.08);
+
+    const store = new THREE.MeshStandardMaterial({ color: 0x16304a, roughness: 0.5, metalness: 0.2, emissive: 0x1b3d5e, emissiveIntensity: 0.9 });
+    const dy = 17.5, dr = 2.2, dh = 3.0;
+    sh(cyl(g, store, ax, dy - dh / 2, AZ, dr, dh, 26));
+    const dRings = []; [-1, 0, 1].forEach((q) => { const r = new THREE.TorusGeometry(dr + 0.02, 0.08, 6, 32); r.rotateX(Math.PI / 2); r.translate(ax, dy + q * dh / 2, AZ); dRings.push(r); });
+    g.add(dyn(new THREE.Mesh(merged(dRings), ringMat)));
+    [-1.5, 1.5].forEach((d) => strut(g, M.steelD, [ax + d, ay - ah / 2 - 0.2, AZ - 1.0], [ax + d, dy + dh / 2, AZ - 1.0], 0.05));
+    const cpo = gpt('po'); dashed(g, ringMat, [cpo[0], cpo[1], AZ + 0.3], [ax - dr - 0.2, dy, AZ + 0.3], grad('po') + 0.4, 0.1, 0.08);
+
+    // One compact generic airliner silhouette floating above the ontology
+    const ac = dyn(sh(new THREE.Mesh(airGeo(ALL.filter((k) => k !== 'cwb'), 10.5 / P.length, { seg: 14, accent: true }), paint)));
+    ac.position.set(-4.5, 34.0, AZ + 1.2); ac.rotation.set(0.32, 0.2, 0); g.add(ac);
+    const cair = gpt('aircraft'); dashed(g, ringMat, [-4.5, 32.8, AZ + 0.4], [cair[0], cair[1], AZ + 0.3], 0.2, grad('aircraft') + 0.5, 0.08);
+    return g;
+  };
+
+  // Three new roles (Lead Transfo IA in dark suit + decision diamond at crossing, two orange enterprise architects + agentic miniFactory)
+  B.knRoleFigures = function () {
+    const g = grp(); g.userData.noScale = true;
+    // Stage plinth & elevated crossing podium (keeps all 3 figures grounded at full human scale 1.0)
+    sh(box(g, M.steelD, 31, 0, 0, 50, 0.45, 9.5));
+    sh(box(g, M.paintW, 31, 0.45, 0, 50.4, 0.16, 9.9));
+    box(g, M.teal, 31, 0.62, 4.75, 50.4, 0.06, 0.24, { noShadow: true });
+    // Elevated crossing plinth for the Lead Transfo IA + glowing crossing dot
+    sh(box(g, M.steelD, 12, 0.6, 0, 7.6, 0.85, 6.2));
+    box(g, M.orangeGlow, 12, 1.46, 2.95, 7.6, 0.07, 0.18, { noShadow: true });
+    const crossDot = dyn(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.12, 24), thread)); crossDot.position.set(12, 0.68, 4.1); g.add(crossDot);
+
+    // 3 human figures: Lead (dark suit at crossing x=12, y=1.45), Arch Ontology (orange x=25, y=0.61), Arch AI (orange x=38, y=0.61)
+    const fList = [];
+    figure(fList, [12, 0, 1.45], false, false, 71);
+    figure(fList, [25, 0, 0.61], false, true, 72);
+    figure(fList, [38, 0, 0.61], false, true, 73);
+    g.add(dyn(sh(new THREE.Mesh(merged(fList), colored))));
+
+    // Lead's decision diamond (rotating glowing octahedron beside hand)
+    const diam = dyn(new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshStandardMaterial({ color: 0xe6f4ff, roughness: 0.25, metalness: 0.2, emissive: 0x7fe3ff, emissiveIntensity: 1.5 })));
+    diam.position.set(14.3, 6.3, 0.4); g.add(diam);
+
+    // Ontology architect's sheet/tablet beside left hand
+    const sheetMat = new THREE.MeshStandardMaterial({ color: 0x0c1428, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 1.1 });
+    const sheetTex = textTex(160, 200, function (x, w, h) {
+      x.fillStyle = '#0f1a34'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ff9d5c'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12);
+      x.fillStyle = '#9fe6ff'; [42, 74, 106, 138].forEach((y) => x.fillRect(28, y, w - 56, 10));
+    }); sheetTex.set(); sheetMat.emissiveMap = sheetTex.tex;
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.2, 0.12), sheetMat);
+    sheet.position.set(22.6, 5.2, 0.5); sheet.rotation.z = 0.16; g.add(sheet);
+
+    // AI architect's floating orange 4-point star
+    const aiStar = dyn(new THREE.Mesh(merged(starGeo(0.95)), star));
+    aiStar.position.set(40.5, 6.3, 0.5); g.add(aiStar);
+
+    // Agentic miniFactory maquette (sawtooth roof + glowing door + windows + AI star) at x=50
+    const fx = 50, fy = 0.61, mf = grp(); mf.position.set(fx, fy, -0.2);
+    sh(box(mf, M.steelD, 0, 0, 0, 9.6, 4.6, 6.2));
+    [-3.0, 0, 3.0].forEach(function (sx) {
+      const bay = new THREE.Mesh(new THREE.ConeGeometry(2.1, 2.2, 3), M.steelD);
+      bay.rotation.y = Math.PI / 6; bay.scale.set(1.0, 1.0, 2.6); bay.position.set(sx, 5.5, 0); mf.add(bay);
+    });
+    const winMat = glow(0x88e0ff, 1.6);
+    box(mf, M.orangeGlow, -2.8, 0, 3.16, 1.6, 2.6, 0.08, { noShadow: true });
+    [-0.4, 1.5, 3.4].forEach((wx) => box(mf, winMat, wx, 2.2, 3.16, 1.2, 1.0, 0.08, { noShadow: true }));
+    const fStar = dyn(new THREE.Mesh(merged(starGeo(0.95)), star)); fStar.position.set(3.6, 7.6, 0.6); mf.add(fStar);
+    g.add(mf);
+
+    // Dashed role links: Lead -> crossing dot, ArchO -> ontology, ArchA -> miniFactory
+    dashed(g, ringMat, [12, 1.45, 1.2], [12, 0.85, 3.7], 0, 0, 0.08);
+    dashed(g, thread, [22.0, 5.5, 0], [-4.5, 14.8, -5.0], 0.2, 0.4, 0.09);
+    dashed(g, thread, [40.8, 5.2, 0], [45.0, 4.2, -0.2], 0.2, 0.2, 0.09);
+
+    // Signs: Lead clearly above crossing & link, ArchO & ArchA cleanly spaced in front of plinth, Factory above maquette
+    tag(g, g, 12.5, 14.5, 0.4, [{ t: term('r.lead'), w: 720 }, { t: term('r.lead.s'), s: 0.62, c: 'rgba(214,241,255,.94)', w: 500 }], { h: 1.45 });
+    tag(g, g, 17.0, 1.0, 8.8, [{ t: term('r.onto'), w: 720 }, { t: term('r.onto.s'), s: 0.6, c: '#ffd9c2', w: 500 }], { h: 1.25, accent: true });
+    tag(g, g, 42.5, 1.0, 8.8, [{ t: term('r.ai'), w: 720 }, { t: term('r.ai.s'), s: 0.6, c: '#ffd9c2', w: 500 }], { h: 1.25, accent: true });
+    tag(g, g, fx, 10.6, 0.2, [{ t: term('r.factory'), w: 680 }], { h: 1.35, pill: true });
+
+    K.anim.push(function (t) {
+      if (!g.visible) return;
+      diam.rotation.y = t * 1.1; diam.position.y = 6.3 + Math.sin(t * 1.8) * 0.18;
+      aiStar.position.y = 6.3 + Math.sin(t * 1.6 + 1.1) * 0.18;
+      fStar.position.y = 7.6 + Math.sin(t * 1.6 + 2.2) * 0.18;
+    });
+    return g;
+  };
+
+  // ======================= the five views =======================
   const cam = (x, y, z, tx, ty, tz, fov) => ({ p: [x, y, z], t: [tx, ty, tz], fov: fov || 40 });
   // per stop: the part it belongs to, the point its panel is tied to (in that part) and where the camera stands (world)
   const PLACE = {
@@ -326,10 +436,15 @@ function makeConnaissance(K, X) {
     scenb: { B: ['knpBp0', [16.5, RW + 7, ZW], cam(13, 36, 44, 13, 2, -6, 42)], agents: ['knpBw1', [slot(9)[0] + 1.75, RW + 8.6, ZW], cam(16, 17, 16, 16, 8, ZW, 36)] },
     robots: { robots: ['knrbB', [15.5, RR + 6, 0], cam(15, 20, 30, 15, 3, 2, 40)], B: ['knplB3', [16.5, 2, 0], cam(13, 30, 46, 13, 0, 8, 42)], blue: ['knpBb1', [slot(18)[0] + 1.75, 8.6, ZB], cam(15, 15, 18, 15, 5, ZB, 38)] },
     layers: { product: ['knSt2', [-3, 0.2, 42], cam(1, 25, 90, 1, 16.5, AZ, 46)], onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 8, 23.5, 47, GX + 8, 21.6, AZ, 40)], proc: ['knProc', [PX + 5.6, gpt(PROC[0])[1] + PH / 2 + 2.3, AZ], cam(-31, 23, 46, -33, 22, AZ, 40)], data: ['knApps', [ACX[2] + DR, DY, AZ], cam(42, 20, 58, 49, 19.5, AZ, 40)], st1: ['knSt1', [0, 5, 0], cam(-50, 15, 44, -34, 4.5, -3, 40)], st2: ['knSt2', [0, 5, 0], cam(-9, 16, 46, 6, 5, -3, 40)], wing: ['knSt2', [(17.3 - P.length / 2) * AS, 3.6 * AS, 8.6 * AS], cam(-7, 11, 36, 5, 6, 0, 38)], apps: ['knApps', [ACX[2] + AW / 2, AY, AZ], cam(44, 27, 61, 51, 28.5, AZ, 40)], st3: ['knSt3', [0, 5, 0], cam(32, 15, 46, 47, 4.5, -3, 40)] },
-    onto: { onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 7.5, 21, 36, GX + 7.5, 20.5, AZ, 50)] }
+    onto: { onto: ['knGraph', [GX + 7, GY + 11.6, AZ], cam(GX + 7.5, 21, 36, GX + 7.5, 20.5, AZ, 50)] },
+    roles: {
+      ontoArch: ['knRoleFigures', [25, 6.5, 0], cam(16, 12.5, 52, 18, 10.5, 2, 44)],
+      aiArch: ['knRoleFigures', [38, 6.5, 0], cam(32, 12.5, 52, 34, 10.5, 2, 44)],
+      lead: ['knRoleFigures', [12, 8.0, 0], cam(8, 13.5, 50, 10, 11.0, 2, 44)]
+    }
   };
   ON.order.forEach(function (k) { const c = gpt(k), x = GX + 4 + (c[0] - GX) * 0.25; PLACE.onto[k] = ['knGraph', [c[0], c[1], AZ + 0.3], cam(x, 23.5, 45, x, 21.6, AZ, 40)]; });
-  const stops = (id) => KN.stops[id].map(function (s) { const pl = PLACE[id][s.id]; return Object.assign({}, s, { part: pl[0], at: pl[1], cam: pl[2] }); });
+  const stops = (id) => (KN.stops[id] || []).map(function (s) { const pl = PLACE[id][s.id]; return Object.assign({}, s, { part: pl[0], at: pl[1], cam: pl[2] }, id === 'roles' ? { panel: false } : null); });
   const title = (k) => ({ fr: T[k].fr, en: T[k].en });
   function view(id, o) { LAYOUT.views[id] = Object.assign({ slide: 'connaissance', year: 2026, vision: false, title: title('t.' + id), labels: [], focus: stops(id) }, o); }
   // the slide's camera in the scene: the picture of the slide and the picture of the scene from there lie one over the other
@@ -344,12 +459,15 @@ function makeConnaissance(K, X) {
   // (in `layers` the slide draws the ontology os times larger, around go; `roles` draws it where `onto` does)
   const CO = DW.cams.onto, CL = DW.cams.layers, CR = DW.cams.roles;
   view('onto', Object.assign({ preset: 'onto', shell: 'S:layers', cam: flatCam(CO.x, CO.y, CO.w, 1), parts: HALL }, DIVE));   // close on the graph; the camera pulls back for `layers`
-  view('layers', Object.assign({ preset: 'layers', cam: flatCam(DW.oo[0] + (CL.x - DW.go[0]) / DW.os, DW.oo[1] + (CL.y - DW.go[1]) / DW.os, CL.w, 1 / DW.os), parts: Object.assign({}, HALL, { knProc: st(0), knApps: st(0) }), diveCam: { roles: flatCam(CR.x, CR.y, CR.w, 1.08) } }, DIVE));   // `roles` draws the ontology where `onto` does, in a picture 1500 px wide: the camera pulls back until the graph lies on it
+  view('layers', Object.assign({ preset: 'layers', shell: 'S:layers', cam: flatCam(DW.oo[0] + (CL.x - DW.go[0]) / DW.os, DW.oo[1] + (CL.y - DW.go[1]) / DW.os, CL.w, 1 / DW.os), parts: Object.assign({}, HALL, { knProc: st(0), knApps: st(0) }) }, DIVE));
+  // `roles` stays in the same `S:layers` hall (continuous walk from `layers`), then dives to 40 `fin` via `diveCam.fin`
+  view('roles', Object.assign({ preset: 'roles', shell: 'S:layers', cam: flatCam(CR.x, CR.y, CR.w, 1.08), diveCam: { fin: flatCam(960, 585, 1920, 1.05) }, parts: { floor: st(0), knGraph: st(0), knRoleLayers: st(0), knRoleFigures: Object.assign(st(0, 0, 4), { from: [82, 0, 4], exitTo: [82, 0, 4] }) } }, DIVE));
   // where the avatar stands and where the camera settles (see PRESETS in src/80-main.js)
   Object.assign(PRESETS, {
     scen: { avatar: [0, 2], yaw: 0.1, heading: 180, pitch: 34, dist: 50, shoulder: 0, lift: 3, fov: 50, day: 'blue', wide: true },   // wide: on a narrow window the camera steps back to keep the width (src/80-main.js)
     scenb: { avatar: [-23, 2], yaw: 0.35, heading: 180, pitch: 34, dist: 46, shoulder: 23, lift: 3, fov: 50, day: 'blue', wide: true },
     onto: { avatar: [-34, 9], yaw: 0.5, heading: 180, pitch: 1, dist: 27, shoulder: 21.5, lift: 19.5, fov: 50, day: 'blue', wide: true },
-    layers: { avatar: [-20.5, 19], yaw: 0.25, heading: 180, pitch: 3, dist: 64, shoulder: 21.5, lift: 15.5, fov: 50, day: 'blue', wide: true }
+    layers: { avatar: [-20.5, 19], yaw: 0.25, heading: 180, pitch: 3, dist: 64, shoulder: 21.5, lift: 15.5, fov: 50, day: 'blue', wide: true },
+    roles: { avatar: [-12, 22], yaw: 0.28, heading: 180, pitch: 4, dist: 58, shoulder: 26.0, lift: 13.5, fov: 48, day: 'blue', wide: true }
   });
 }

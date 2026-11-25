@@ -48,10 +48,16 @@ const STOPS = {
     { id: 'st2', t: 'o.st2', d: ['o.st2.s'] },
     { id: 'wing', t: 'o.wing', d: ['o.th1', 'o.th2', 'o.th3'], say: { fr: ['aile'], en: ['wing'] } },
     { id: 'st3', t: 'o.st3', d: [] }
+  ],
+  roles: [
+    { id: 'ontoArch', t: 'r.onto', d: ['r.onto.s'], say: { fr: ['ontologie', 'extraient'], en: ['ontology', 'extract'] } },
+    { id: 'aiArch', t: 'r.ai', d: ['r.ai.s'], say: { fr: ['usine agentique', 'refactore'], en: ['agentic factory', 'refactors'] } },
+    { id: 'lead', t: 'r.lead', d: ['r.lead.s'], say: { fr: ['Lead Transfo IA', 'déléguer'], en: ['AI Transformation Lead', 'delegate'] } }
   ]
 };
-const TERMS_USED = ['t.scen', 's.scen', 't.scenb', 's.scenb', 't.robots', 's.robots', 't.onto', 's.onto', 't.layers', 's.layers', 'p.white', 'p.blue', 'p.A', 'p.A.s', 'p.B', 'p.B.s', 'p.B.c', 'p.fav', 'p.legend', 'p.step1', 'p.step2', 'p.robots', 'badge',
-  'o.aircraft', 'o.subassembly', 'o.assembly', 'o.part', 'o.wo', 'o.nc', 'o.supplier', 'o.po', 'o.onto', 'o.prod', 'o.proc', 'o.apps', 'o.data', 'o.ebom', 'o.mbom', 'o.orders', 'o.plm', 'o.erp', 'o.mes', 'o.wing', 'o.th1', 'o.th2', 'o.th3', 'o.sup', 'o.st1', 'o.st1.s', 'o.st2', 'o.st2.s', 'o.st3'];
+const TERMS_USED = ['t.scen', 's.scen', 't.scenb', 's.scenb', 't.robots', 's.robots', 't.onto', 's.onto', 't.layers', 's.layers', 't.roles', 's.roles', 'p.white', 'p.blue', 'p.A', 'p.A.s', 'p.B', 'p.B.s', 'p.B.c', 'p.fav', 'p.legend', 'p.step1', 'p.step2', 'p.robots', 'badge',
+  'o.aircraft', 'o.subassembly', 'o.assembly', 'o.part', 'o.wo', 'o.nc', 'o.supplier', 'o.po', 'o.onto', 'o.prod', 'o.proc', 'o.apps', 'o.data', 'o.ebom', 'o.mbom', 'o.orders', 'o.plm', 'o.erp', 'o.mes', 'o.wing', 'o.th1', 'o.th2', 'o.th3', 'o.sup', 'o.st1', 'o.st1.s', 'o.st2', 'o.st2.s', 'o.st3',
+  'r.onto', 'r.onto.s', 'r.ai', 'r.ai.s', 'r.lead', 'r.lead.s', 'r.factory'];
 
 export function extractConnaissance(prev) {
   const win = { THREE: { Vector3: function () {}, Matrix4: function () {} } };
