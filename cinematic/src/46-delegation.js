@@ -505,10 +505,14 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       if (K.setViewPreset) K.setViewPreset('blind2');
       try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-end' }, '*'); } catch (e) { /* ignore */ }
     }
+    function ensurePoster() {
+      if (poster || !clip || !clip.poster) return;
+      poster = new Image(); poster.onload = drawScreen; poster.src = clip.poster;
+    }
     function bootMedia() {
       if (booted || !clip) return;
       booted = true;
-      if (clip.poster) { poster = new Image(); poster.onload = drawScreen; poster.src = clip.poster; }
+      ensurePoster();
       if (clip.src && !reduced) {
         vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.loop = false; vid.playsInline = true; vid.preload = 'auto';
         vid.addEventListener('loadeddata', function () { drawScreen(); });
@@ -536,7 +540,10 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     }
     function slideVideo() {
       const v = slideVideoEl();
-      return v && v.readyState >= 2 && v.videoWidth > 0 ? v : null;
+      if (!v || v.readyState < 2 || v.videoWidth <= 0) return null;
+      const start = (clip && clip.start) || 0;
+      if (v.paused && v.currentTime <= start + 0.05 && !(v.parentElement && v.parentElement.classList.contains('is-playing'))) return null;
+      return v;
     }
     function stopSound() {
       ST.clipSound = false; clipPaused = false;
@@ -600,12 +607,16 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       if (st.dim || st.parked) { stopSound(); dimTo = typeof st.dim === 'number' ? clamp(st.dim, 0, 1) : 1; if (instant) dim = dimTo; return; }
       dimTo = 0; ST.blindPhase = 0; ST.beat = null;
       if (instant) dim = 0;
+      ensurePoster();
       if (!slideVideoEl()) bootMedia();
     };
     function drawScreen() {
       const w = cv.width, h = cv.height, L = lang();
       cx.fillStyle = '#0c0f1c'; cx.fillRect(0, 0, w, h);
-      const sv = slideVideo(), srcVid = sv || (vid && vid.readyState >= 2 && vid.videoWidth > 0 ? vid : null);
+      if (g.visible && dimTo < 0.5) ensurePoster();
+      const start = (clip && clip.start) || 0;
+      const fbVid = vid && vid.readyState >= 2 && vid.videoWidth > 0 && !(vid.paused && vid.currentTime <= start + 0.05 && !ST.clipSound) ? vid : null;
+      const sv = slideVideo(), srcVid = sv || fbVid;
       if (srcVid) { cx.drawImage(srcVid, 0, 0, w, h); }
       else if (poster && poster.complete && poster.naturalWidth > 0) { cx.drawImage(poster, 0, 0, w, h); }
       else {
@@ -613,7 +624,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         [360, 664].forEach(function (px, i) { cx.fillStyle = '#233252'; cx.fillRect(px - 80, 95, 160, 200); cx.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; cx.lineWidth = 6; cx.strokeRect(px - 80, 95, 160, 200); cx.fillStyle = '#fff'; cx.font = '750 110px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(i ? 'B' : 'A', px, 195); });
         cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '600 32px ' + FONT; cx.textAlign = 'center'; cx.fillText(dTerm('gag.closed'), w / 2, 340);
       }
-      const t = srcVid ? Math.max(0, srcVid.currentTime - (clip ? clip.start : 0)) : 7.0;
+      const t = srcVid ? Math.max(0, srcVid.currentTime - start) : -1;
       const line = subLine(L, t) || subLine('fr', t);
       const presenterPlaying = !!(window.Presenter && window.Presenter.state && window.Presenter.state().playing);
       if (line && dim < 0.6 && !presenterPlaying) {
@@ -639,7 +650,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         stopDubs();
       } else {
         bootMedia();
-        if (vid && !reduced && !clipPaused && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+        if (vid && ST.clipSound && !reduced && !clipPaused && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
         if (ST.clipSound && !clipPaused && vid && !vid.paused) {
           const d = clipAudio ? activeDub() : null;
           vid.muted = !clipAudio || !!d;
