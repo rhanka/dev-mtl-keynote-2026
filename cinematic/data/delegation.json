@@ -154,153 +154,188 @@
     {
       "slide": "decision",
       "view": "blind",
-      "shell": "S:dry",
+      "shell": "S:dev",
+      "persist": true,
       "dive": true,
       "terms": "slides/decision/data/content.json",
       "stand": {
-        "avatar": [19, 2.2],
-        "yaw": -1.5,
-        "aperture": 0.25,
-        "heading": 185,
-        "pitch": 7,
-        "dist": 40,
-        "shoulder": -15.5,
-        "lift": 7.6,
-        "fov": 46,
+        "avatar": [-62.5, 8.0],
+        "yaw": -2.45,
+        "aperture": 0.22,
+        "heading": 180,
+        "pitch": 2,
+        "dist": 21,
+        "shoulder": -11.5,
+        "lift": 7.4,
+        "fov": 42,
         "day": "night",
         "wide": true
       },
-      "cam": { "t": [2.2, 6.6, 0], "az": 3, "el": 7, "span": 31.5, "fov": 14 },
+      "stand2": {
+        "avatar": [-31.5, 8.0],
+        "yaw": -2.35,
+        "aperture": 0.22,
+        "heading": 180,
+        "pitch": 5,
+        "dist": 25,
+        "shoulder": -15.5,
+        "lift": 6.6,
+        "fov": 44,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [-74, 8.1, -4], "az": 0, "el": 0, "span": 17.2, "fov": 14 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dcclip": { "p": [-12, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dcagent": { "p": [4.6, 0, 2], "r": 0.75, "s": 1, "a": 0 },
-        "dcblind": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 1 }
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 0 },
+        "dcagent": { "p": [-56, 0, 2], "r": 0.75, "s": 1, "a": 0, "mode": "blind" },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1 },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "standby", "dim": 1 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 }
       },
       "labels": [
         { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" },
-        { "text": ["l.options"], "part": "dcblind", "at": [11.6, 9.2, 2], "cls": "kw" },
-        { "text": ["l.thrown"], "part": "dcblind", "at": [25.2, 4.4, 2], "cls": "kw accent" }
+        { "text": ["l.options"], "part": "dcblind", "at": [8.0, 9.2, 2], "cls": "kw" },
+        { "text": ["l.thrown"], "part": "dcblind", "at": [23.5, 4.4, 2], "cls": "kw accent" }
       ],
       "stops": [
         {
-          "id": "clip", "part": "dcclip", "at": [0, 8.2, 0.3], "label": ["t.blind"],
-          "def": { "about": "blind", "sentence": 3 },
+          "id": "clip", "part": "cineScreen", "at": [0, 8.2, 0.3], "label": ["t.blind"],
+          "panel": false,
+          "def": { "about": "blind", "sentence": 0 },
           "words": { "fr": ["à gauche", "cinq options", "numéro trois", "diriger"], "en": ["on the left", "five unthinkable", "number three", "lead"] },
-          "cam": { "p": [-10, 8.2, 21], "t": [-11.5, 7.6, 0], "fov": 40 }
+          "cam": { "p": [-72, 8.0, 26], "t": [-72, 7.4, -4], "fov": 42 }
         },
         {
-          "id": "options", "part": "dcblind", "at": [11.6, 7.6, 2], "label": ["l.options"],
-          "def": { "about": "blind", "sentence": [0, 1] },
+          "id": "options", "part": "dcblind", "at": [8.0, 7.6, 2], "label": ["l.options"],
+          "panel": false,
+          "def": { "about": "blind", "sentence": 1 },
           "words": { "fr": ["propose A ou B", "décision cachée", "orientation produit"], "en": ["proposes A or B", "hidden decision", "product direction"] },
-          "cam": { "p": [12, 8.5, 19], "t": [10.8, 5.4, 2], "fov": 40 }
+          "cam": { "p": [-46, 8.8, 31], "t": [-47, 5.8, 2], "fov": 44 }
         },
         {
-          "id": "thrown", "part": "dcblind", "at": [25.2, 3.6, 2], "label": ["l.thrown"],
+          "id": "thrown", "part": "dcblind", "at": [23.5, 3.6, 2], "label": ["l.thrown"],
+          "panel": false,
           "def": { "about": "blind", "sentence": 2 },
           "words": { "fr": ["jeter", "corbeille"], "en": ["throwing", "bin"] },
-          "cam": { "p": [20, 7.6, 17], "t": [23.5, 2.8, 2], "fov": 40 }
+          "cam": { "p": [-41, 8.4, 29], "t": [-42, 5.2, 2], "fov": 44 }
         },
         {
-          "id": "dev", "part": "dcblind", "at": [19, 6.2, 2.2], "label": ["l.dev"],
+          "id": "dev", "part": "dcblind", "at": [18, 6.2, 2.2], "label": ["l.dev"],
+          "panel": false,
           "def": { "term": "l.devsub" },
           "words": { "fr": ["notre métier", "temps de focus"], "en": ["our trade", "focus time"] },
-          "cam": { "p": [24, 9, 22], "t": [15, 5.5, 2], "fov": 40 }
+          "cam": { "p": [-45, 8.6, 32], "t": [-46, 5.8, 2], "fov": 44 }
         }
       ]
     },
     {
       "slide": "decision",
       "view": "decide",
-      "shell": "S:dry",
+      "shell": "S:dev",
+      "persist": true,
       "dive": true,
       "terms": "slides/decision/data/content.json",
       "stand": {
-        "avatar": [-22.4, -7.2],
+        "avatar": [-24.5, -5.0],
         "yaw": 0.55,
-        "aperture": 0.2,
-        "heading": 176,
+        "aperture": 0.18,
+        "heading": 178,
         "pitch": 2,
-        "dist": 40,
-        "shoulder": 22.4,
-        "lift": 12.0,
+        "dist": 31,
+        "shoulder": 19.5,
+        "lift": 11.4,
         "fov": 44,
         "day": "night",
         "wide": true
       },
-      "cam": { "t": [0, 13.6, -9], "az": 0, "el": 4, "span": 30, "fov": 12 },
+      "cam": { "t": [-4, 13.6, -15], "az": 0, "el": 4, "span": 30, "fov": 12 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dcboard": { "p": [0, 0, -9], "r": 0, "s": 1, "a": 1 },
-        "dcagent": { "p": [22.4, 0, -8.6], "r": -0.5, "s": 1, "a": 0 }
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decide", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "dcagent": { "p": [18.0, 0, -11.0], "r": -0.5, "s": 1, "a": 0, "mode": "idle" }
       },
       "labels": [
         { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" }
       ],
       "stops": [
         {
-          "id": "hidden", "part": "dcboard", "at": [-10.5, 14.5, 0.3], "label": ["b.hid.k"],
-          "def": { "about": "decide", "sentence": [0, 1] },
+          "id": "hidden", "part": "mainBoard", "at": [-10.5, 14.5, 0.3], "label": ["b.hid.k"],
+          "panel": false,
+          "def": { "term": "b.hid.what" },
           "words": { "fr": ["contresigner", "empreintes", "double authentification", "ergonomie"], "en": ["countersign", "hashes", "two-factor", "ergonomics"] },
-          "cam": { "p": [-9.5, 13.4, 16.5], "t": [-10.5, 13.2, -9], "fov": 38 }
+          "cam": { "p": [-7.5, 11.4, 24.5], "t": [-7.0, 11.2, -15], "fov": 44 }
         },
         {
-          "id": "visible", "part": "dcboard", "at": [8.5, 14.5, 0.3], "label": ["b.ok.k"],
-          "def": { "about": "decide", "sentence": 2 },
-          "words": { "fr": ["rendue visible", "un schéma", "trois options", "pris B", "commentaire"], "en": ["made visible", "one diagram", "three options", "took B", "comment"] },
-          "cam": { "p": [7.5, 13.4, 18.5], "t": [8.5, 13.2, -9], "fov": 38 }
+          "id": "visible", "part": "mainBoard", "at": [8.5, 14.5, 0.3], "label": ["b.ok.k"],
+          "panel": false,
+          "def": { "term": "b.cmt" },
+          "words": { "fr": ["rendue visible", "un schéma", "trois options", "pris B", "commentaire", "réversible"], "en": ["made visible", "one diagram", "three options", "took B", "comment", "reversible"] },
+          "cam": { "p": [-1.5, 11.4, 24.5], "t": [-1.0, 11.2, -15], "fov": 44 }
         },
         {
-          "id": "posture", "part": "dcboard", "at": [0, 3.0, 0.3], "label": ["b.posture.k"],
-          "def": { "about": "decide", "sentence": 3 },
+          "id": "posture", "part": "mainBoard", "at": [0, 3.0, 0.3], "label": ["b.posture.k"],
+          "panel": false,
+          "def": { "term": "b.posture" },
           "words": { "fr": ["en bas", "deux minutes", "une question à la fois", "posture"], "en": ["at the bottom", "two minutes", "one question at a time", "posture"] },
-          "cam": { "p": [0, 4.8, 17], "t": [0, 3.6, -9], "fov": 38 }
+          "cam": { "p": [-4.5, 10.2, 25.5], "t": [-4.5, 9.6, -15], "fov": 44 }
         }
       ]
     },
     {
       "slide": "decision",
       "view": "count",
-      "shell": "S:dry",
+      "shell": "S:dev",
+      "persist": true,
       "dive": true,
       "terms": "slides/decision/data/content.json",
       "stand": {
-        "avatar": [-25.5, -4.5],
-        "yaw": 0.72,
-        "aperture": 0.2,
-        "heading": 170,
-        "pitch": 4,
-        "dist": 41,
-        "shoulder": 24.5,
-        "lift": 10.6,
+        "avatar": [-25.5, -3.5],
+        "yaw": 0.65,
+        "aperture": 0.18,
+        "heading": 174,
+        "pitch": 3,
+        "dist": 31,
+        "shoulder": 20.5,
+        "lift": 11.2,
         "fov": 44,
         "day": "night",
         "wide": true
       },
-      "cam": { "t": [0, 11.4, -9], "az": 0, "el": 0, "span": 30, "fov": 12 },
+      "cam": { "t": [-4, 11.8, -15], "az": 0, "el": 0, "span": 25.5, "fov": 12 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dccount": { "p": [0, 0, -9], "r": 0, "s": 1, "a": 1 }
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "count", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 1 },
+        "dcagent": { "p": [20.5, 0, -12.5], "r": -0.6, "s": 1, "a": 0, "mode": "idle" }
       },
       "labels": [],
       "stops": [
         {
-          "id": "total", "part": "dccount", "at": [-15.7, 13.8, 0.4], "label": ["t.count"],
+          "id": "total", "part": "mainBoard", "at": [-12, 13.5, 0.4], "label": ["t.count"],
+          "panel": false,
           "def": { "about": "count", "sentence": [0, 1] },
           "words": { "fr": ["cinq mille", "dix-neuf", "quarante-cinq", "mode auto"], "en": ["five thousand", "nineteen", "forty-five", "auto mode"] },
-          "cam": { "p": [-17.5, 11.5, 16], "t": [-15.5, 11.0, -9], "fov": 38 }
+          "cam": { "p": [-6.5, 11.4, 27.5], "t": [-6.0, 11.2, -15], "fov": 44 }
         },
         {
-          "id": "simple", "part": "dccount", "at": [2.0, 10.5, 0.9], "label": ["n.simple"],
-          "def": { "about": "count", "sentence": [2, 6] },
+          "id": "simple", "part": "mosaicBlocks", "at": [2.0, 10.5, 1.0], "label": ["n.simple"],
+          "panel": false,
+          "def": { "about": "count", "sentence": [3, 5] },
           "words": { "fr": ["quatre sur cinq", "questions simples", "build et du run"], "en": ["four out of five", "simple questions", "build and run"] },
-          "cam": { "p": [-2.5, 11.0, 17], "t": [3.5, 10.2, -9], "fov": 38 }
+          "cam": { "p": [-3.5, 11.4, 26.5], "t": [-3.0, 11.2, -15], "fov": 44 }
         },
         {
-          "id": "dossier", "part": "dccount", "at": [18.5, 12.0, 0.9], "label": ["n.dossier"],
-          "def": { "about": "count", "sentence": 7 },
+          "id": "dossier", "part": "mosaicBlocks", "at": [12.0, 12.0, 1.0], "label": ["n.dossier"],
+          "panel": false,
+          "def": { "about": "count", "sentence": 6 },
           "words": { "fr": ["dossier de décision", "trois sur quatre", "pèsent double"], "en": ["decision dossier", "three out of four", "weigh double"] },
-          "cam": { "p": [14, 11.5, 16], "t": [17.5, 11.0, -9], "fov": 38 }
+          "cam": { "p": [-1.5, 11.4, 26.5], "t": [-2.0, 11.2, -15], "fov": 44 }
         }
       ]
     },

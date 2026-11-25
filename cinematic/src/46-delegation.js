@@ -10,21 +10,73 @@ if (DG) { LAYOUT.views[DG.view] = DG.layout; for (const k in DG.scenes) LAYOUT.v
 
 function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: its surfaces and helpers
   if (!DG) return;
-  PRESETS[DG.view] = DG.layout.stand; for (const k in DG.scenes) PRESETS[k] = DG.scenes[k].stand;
+  PRESETS[DG.view] = DG.layout.stand;
+  for (const k in DG.scenes) { PRESETS[k] = DG.scenes[k].stand; if (DG.scenes[k].stand2) PRESETS[k + '2'] = DG.scenes[k].stand2; }
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), lang = () => (K.lang === 'en' ? 'en' : 'fr');
   const LINE = { x0: -30, x1: 50, z: -6, n: DG.counts[DG.counts.length - 1], step: 4, off: 4.5 }, RAMP = 5.3, WAIT = 0.8;
   const slot = (k) => { const side = k % 2, j = k >> 1; return { x: LINE.x0 + 2 + j * LINE.step, z: LINE.z + (side ? LINE.off : -LINE.off), r: side ? Math.PI : 0 }; };
   const sinks = (k) => k % 3 === 1 || k % 7 === 2;   // agents that sink when gauges run dry (slides/delegation/src/factory.js)
-  // ---- shared state for the belt scenes & interactive sub-step of `decision/decide` ----
-  const ST = { root: null, bRoot: null, on: false, isDry: false, mDry: null, mRun: null, t0: 0, last: 0, dt: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, near: 0, far: 0, decSub: 0 };
+  // ---- shared state for the belt scenes & persistent S:dev workshop ----
+  const ST = { root: null, bRoot: null, on: false, isDry: false, mDry: null, mRun: null, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipCtrl: null };
   const marker = (key) => function () { const g = new THREE.Group(); g.userData.dyn = true; ST[key] = g; return g; }; B.dgdry = marker('mDry'); B.dgrun = marker('mRun');
-  K.setSub = function (n) { ST.decSub = +n || 0; };
+  K.setSub = function (n, view, instant) {
+    const v = +n || 0;
+    if (view === 'blind') {
+      ST.decSub = 0;
+      if (v > 0) {
+        ST.blindPhase = 1;
+        if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
+        if (K.setViewPreset) K.setViewPreset('blind2', instant);
+      } else {
+        ST.blindPhase = 0;
+        if (ST.clipCtrl) ST.clipCtrl.setDim(0);
+        if (K.setViewPreset) K.setViewPreset('blind', instant);
+      }
+      return;
+    }
+    ST.decSub = v;
+  };
+  K.slideCamFor = function (view) {
+    if (view === 'blind') {
+      return ST.blindPhase > 0
+        ? { t: [-43.5, 5.2, 2], az: 2, el: 7, span: 22, fov: 13 }
+        : { t: [-74, 8.1, -4], az: 0, el: 0, span: 17.2, fov: 14 };
+    }
+    return null;
+  };
+  K.holdFocus = function () { return !!(ST.clipSound || (ST.beat && ST.beat.k === 'wait')); };
+  K.onHide = function () { if (ST.clipCtrl) ST.clipCtrl.stop(); };
+  K.onCue = function (m, onBlind) {
+    if (!m) return;
+    if (m.type === 'clip') {
+      if (m.action === 'stop') { if (ST.clipCtrl) ST.clipCtrl.stopSound(); }
+      else if (m.action === 'pause') { ST.clipSound = false; }
+      else if (m.action === 'resume' && onBlind) { ST.clipSound = true; }
+      else if (m.action === 'sound') { ST.clipSound = !!m.sound; }
+      else if ((m.sound || m.hosted) && onBlind) {
+        ST.blindPhase = 0;
+        if (K.setViewPreset) K.setViewPreset('blind');
+        if (ST.clipCtrl) ST.clipCtrl.playSound();
+      } else if (ST.clipCtrl) ST.clipCtrl.stopSound();
+    } else if (m.type === 'beat') {
+      ST.beat = m.beat ? { k: m.beat, t0: ST.time } : null;
+      if (m.beat === 'wait' && onBlind) {
+        ST.blindPhase = 0;
+        if (ST.clipCtrl) ST.clipCtrl.setDim(0);
+        if (K.setViewPreset) K.setViewPreset('blind');
+      } else if (onBlind && (m.beat === 'show' || m.beat === 'pick' || m.beat === 'toss')) {
+        ST.blindPhase = 1;
+        if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
+        if (K.setViewPreset) K.setViewPreset('blind2');
+      }
+    }
+  };
   K.anim.push(function (t) {
+    ST.dt = clamp(t - ST.last, 0, 0.1); ST.last = t; ST.time = t;
     const lineVis = !!(ST.root && ST.root.visible), bVis = !!(ST.bRoot && ST.bRoot.visible);
     if (!lineVis && !bVis) { ST.on = ST.isDry = false; ST.near = ST.far = 0; return; }
     const dry = lineVis && !!(ST.mDry && ST.mDry.visible), run = !!(ST.mRun && ST.mRun.visible);
-    if (!ST.on) { ST.on = true; ST.last = t; } if (dry && !ST.isDry) ST.t0 = t; ST.isDry = dry;
-    ST.dt = clamp(t - ST.last, 0, 0.1); ST.last = t;
+    if (!ST.on) ST.on = true; if (dry && !ST.isDry) ST.t0 = t; ST.isDry = dry;
     const n = DG.counts.length - 1, u = !dry ? 0 : reduced ? 1 : clamp((t - ST.t0 - WAIT) / RAMP, 0, 1); ST.u = u; ST.count = dry ? DG.counts[Math.min(n, Math.floor(u * n + 1e-6))] : DG.manage;
     for (let i = 0; i < 3; i++) ST.lev[i] = lerp(DG.levels[0][i], DG.levels[1][i], u); ST.dry = dry ? 1 - Math.min(ST.lev[0], ST.lev[1], ST.lev[2]) : 0;
     const c = Math.floor(t / 6.5), su = t - c * 6.5; ST.stall = run && !reduced ? 3 + (c * 5) % 7 : -1; ST.stallK = su > 1.2 && su < 4.2 ? Math.min(1, (su - 1.2) / 0.5, (4.2 - su) / 0.4) : 0;
@@ -208,47 +260,134 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   B.dgship = function () { const g = new THREE.Group(); [[0, 0, 0, 5, 4, 5], [4.6, 0, 1.4, 3.4, 3, 3.4], [0.6, 4, 0, 3, 2.6, 3]].forEach((q) => M.sh(box(g, M.cardboard, q[0], q[1], q[2], q[3], q[4], q[5]))); return g; };
 
   // ========================================================================================================
-  // Decision chapters 41-43 (`blind`, `decide`, `count`), under the same open shed (same light weight as `build`)
+  // Persistent S:dev workshop objects (chapters 41-50): zero spawn, zero scale-to-0 on robots
   // ========================================================================================================
   const DC = DG.decision || null;
   const dTerm = (k) => (DC && DC.terms[k] ? (DC.terms[k][lang()] || DC.terms[k].fr) : k);
+  const fmtNum = (n, L, dec) => {
+    if (dec) {
+      const r = Math.round(+n * 10) / 10, whole = Math.floor(r), frac = Math.round((r - whole) * 10);
+      const s = String(whole).replace(/\B(?=(\d{3})+$)/g, L === 'fr' ? '\u202f' : ',');
+      return frac ? s + (L === 'fr' ? ',' : '.') + frac : s;
+    }
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, L === 'fr' ? '\u202f' : ',');
+  };
+  const fmtHrs = (m, L) => '≈\u00a0' + fmtNum(Math.max(1, Math.round(m / 60)), L) + '\u00a0h';
 
-  // ---- humanoid agent shared by `blind` and `decide` (glides between the two chapters) ----
+  // ---- humanoid companion agent shared across S:dev (always scale 1.0, glides on floor) ----
   B.dcagent = function () {
     const g = new THREE.Group(); M.sh(cyl(g, M.steelD, 0, 0, 0, 1.5, 0.28, 22));
     const r = B.r(81); r.userData.ps = 1; r.userData.dyn = true; r.position.y = 0.28; g.add(r);
-    K.anim.push(function () { r.visible = g.visible; });
+    let mode = 'idle';
+    g.userData.setState = function (st) { mode = st && st.mode ? st.mode : 'idle'; };
+    K.anim.push(function (t) {
+      r.visible = g.visible;
+      if (!g.visible) return;
+      if (mode === 'blind' && ST.blindQ) {
+        const q = ST.blindQ;
+        r.rotation.y = lerp(-0.2, 0.85, q.turn) + (q.show[0] - q.show[1]) * 0.14 + Math.sin(t * 10) * 0.1 * q.work;
+      } else {
+        r.rotation.y = damp(r.rotation.y, 0, 5, ST.dt);
+      }
+    });
     return g;
   };
 
-  // ---- 41 `decision/blind`: cinema screen on the left (local muted clip + FR/EN subtitles, poster/folder fallback) ----
-  B.dcclip = function () {
+  // ---- 41 `decision/blind`: persistent cinema screen (video + FR dub audio + subtitles + standby dim) ----
+  B.cineScreen = B.dcclip = function () {
     const g = new THREE.Group(), W = 24.8, H = 10.1, y0 = 2.6;
     M.sh(box(g, M.steelD, 0, y0 - 0.4, -0.35, W + 1.0, H + 0.8, 0.52));
     [-9.5, 9.5].forEach((x) => M.sh(box(g, M.steelD, x, 0, -0.35, 0.7, y0 - 0.4, 0.6)));
-    box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1.0, 0.12, 0.12, { noShadow: true });
+    const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1.0, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
     const clip = DC && DC.clip, subs = (DC && DC.subs) || {};
-    let vid = null, poster = null, booted = false, lastDraw = 0;
+    let vid = null, poster = null, booted = false, lastDraw = 0, dim = 0, dimTo = 0;
+    const dubs = {};
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 420;
     const cx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const mat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.28, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.25 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.78, metalness: 0.0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.25 });
     M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
+    function activeDub() { const d = dubs[lang()]; return d && !d.__err ? d : null; }
+    function stopDubs() { for (const k in dubs) { dubs[k].pause(); try { dubs[k].currentTime = 0; } catch (e) { /* ignore */ } } }
+    function bootMedia() {
+      if (booted || !clip) return;
+      booted = true;
+      if (clip.poster) { poster = new Image(); poster.onload = drawScreen; poster.src = clip.poster; }
+      if (clip.src && !reduced) {
+        vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.loop = false; vid.playsInline = true; vid.preload = 'auto';
+        vid.addEventListener('loadeddata', function () { drawScreen(); });
+        vid.addEventListener('ended', function () {
+          if (ST.clipSound) {
+            stopSound(); dimTo = 0.72; ST.blindPhase = 1;
+            if (K.setViewPreset) K.setViewPreset('blind2');
+          } else if (dimTo < 0.5 && g.visible) {
+            try { vid.currentTime = clip.start || 0; } catch (e) { /* ignore */ }
+            const p = vid.play(); if (p && p.catch) p.catch(function () {});
+          }
+        });
+        vid.src = clip.src;
+        if (clip.audio) Object.keys(clip.audio).forEach(function (l) {
+          const a = document.createElement('audio'); a.preload = 'auto';
+          a.addEventListener('error', function () { a.__err = true; });
+          a.src = clip.audio[l]; dubs[l] = a;
+        });
+      }
+    }
+    function slideVideo() {
+      try {
+        const f = document.querySelector('#stage iframe.on');
+        const v = f && f.contentDocument && f.contentDocument.querySelector('.dc-clip video');
+        return v && v.readyState >= 2 && v.videoWidth > 0 ? v : null;
+      } catch (e) { return null; }
+    }
+    function stopSound() {
+      ST.clipSound = false;
+      if (vid) vid.muted = true;
+      stopDubs();
+    }
+    function playSound() {
+      // When the live 2D slide iframe is same-origin and unpaused, IT owns clip audio, presenter clip-sub and clip-end.
+      if (slideVideo()) { dimTo = 0; ST.clipSound = true; return; }
+      bootMedia();
+      if (!vid || reduced) return;
+      dimTo = 0; ST.clipSound = true;
+      if (K.silenceSlideClip) K.silenceSlideClip();
+      try { vid.currentTime = clip.start || 0; } catch (e) { /* ignore */ }
+      const d = activeDub(); vid.muted = !!d;
+      const pv = vid.play(); if (pv && pv.catch) pv.catch(function () { stopSound(); });
+      if (d) {
+        stopDubs();
+        try { d.currentTime = 0; } catch (e) { /* ignore */ }
+        const pd = d.play(); if (pd && pd.catch) pd.catch(function () { stopSound(); });
+      }
+    }
+    function stopAll() {
+      stopSound();
+      if (vid && !vid.paused) vid.pause();
+    }
+    ST.clipCtrl = { playSound: playSound, stopSound: stopSound, stop: stopAll, setDim: function (v) { dimTo = clamp(+v || 0, 0, 1); } };
+    g.userData.setState = function (st, instant) {
+      if (!st || st.inactive) { stopAll(); dimTo = 1; if (instant) dim = 1; return; }
+      if (st.dim || st.parked) { stopSound(); dimTo = typeof st.dim === 'number' ? clamp(st.dim, 0, 1) : 1; if (instant) dim = dimTo; return; }
+      dimTo = 0; ST.blindPhase = 0; ST.beat = null;
+      if (instant) dim = 0;
+      if (!slideVideo()) bootMedia();
+    };
     function drawScreen() {
       const w = cv.width, h = cv.height, L = lang();
       cx.fillStyle = '#0c0f1c'; cx.fillRect(0, 0, w, h);
-      const hasVid = vid && vid.readyState >= 2 && vid.videoWidth > 0;
-      if (hasVid) { cx.drawImage(vid, 0, 0, w, h); }
+      const sv = slideVideo(), srcVid = sv || (vid && vid.readyState >= 2 && vid.videoWidth > 0 ? vid : null);
+      if (srcVid) { cx.drawImage(srcVid, 0, 0, w, h); }
       else if (poster && poster.complete && poster.naturalWidth > 0) { cx.drawImage(poster, 0, 0, w, h); }
-      else { // fallback when media files are absent
+      else {
         cx.fillStyle = '#141a2e'; cx.fillRect(0, 0, w, h);
         [360, 664].forEach(function (px, i) { cx.fillStyle = '#233252'; cx.fillRect(px - 80, 95, 160, 200); cx.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; cx.lineWidth = 6; cx.strokeRect(px - 80, 95, 160, 200); cx.fillStyle = '#fff'; cx.font = '750 110px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(i ? 'B' : 'A', px, 195); });
         cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '600 32px ' + FONT; cx.textAlign = 'center'; cx.fillText(dTerm('gag.closed'), w / 2, 340);
       }
-      // subtitles synchronized with the video clock
-      const t = hasVid ? Math.max(0, vid.currentTime - (clip ? clip.start : 0)) : 7.0;
+      const t = srcVid ? Math.max(0, srcVid.currentTime - (clip ? clip.start : 0)) : 7.0;
       const list = subs[L] || subs.fr || []; let line = '';
       for (let i = 0; i < list.length; i++) if (t >= list[i].a && t < list[i].b) { line = list[i].t; break; }
-      if (line) {
+      const presenterPlaying = !!(window.Presenter && window.Presenter.state && window.Presenter.state().playing);
+      if (line && dim < 0.6 && !presenterPlaying) {
         const ls = line.split('\n'); cx.font = '650 30px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
         const mw = Math.max.apply(null, ls.map((s) => cx.measureText(s).width)) + 44, bh = ls.length * 38 + 20, by = h - bh - 16;
         cx.fillStyle = 'rgba(8,10,22,.82)'; cx.beginPath(); cx.roundRect((w - mw) / 2, by, mw, bh, 10); cx.fill();
@@ -260,23 +399,49 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     }
     drawScreen();
     K.anim.push(function (t) {
-      if (!g.visible) { if (vid && !vid.paused) vid.pause(); return; }
-      if (!booted && clip) {
-        booted = true;
-        if (clip.poster) { poster = new Image(); poster.onload = drawScreen; poster.src = clip.poster; }
-        if (clip.src && !reduced) {
-          vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
-          vid.addEventListener('loadeddata', function () { drawScreen(); });
-          vid.src = clip.src;
+      if (!g.visible) { stopAll(); return; }
+      dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
+      mat.emissiveIntensity = lerp(1.25, 0.10, dim);
+      trim.visible = dim < 0.7;
+      if (dimTo > 0.5) { if (vid && !vid.paused) vid.pause(); if (t - lastDraw > 0.25) { lastDraw = t; drawScreen(); } return; }
+      const sv = slideVideo();
+      if (sv) {
+        if (vid && !vid.paused) vid.pause();
+        stopDubs();
+      } else {
+        bootMedia();
+        if (vid && !reduced && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+        if (ST.clipSound && vid && !vid.paused) {
+          const d = activeDub();
+          vid.muted = !!d;
+          const ct = Math.max(0, vid.currentTime - (clip ? clip.start : 0));
+          if (d && !d.paused && Math.abs(d.currentTime - ct) > 0.16) { try { d.currentTime = ct; } catch (e) { /* ignore */ } }
+          if (clip && clip.end > clip.start && vid.currentTime >= clip.end) { stopSound(); dimTo = 0.72; ST.blindPhase = 1; if (K.setViewPreset) K.setViewPreset('blind2'); }
         }
       }
-      if (vid && !reduced && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
       if (t - lastDraw > 0.045) { lastDraw = t; drawScreen(); }
     });
     return g;
   };
 
-  // ---- 41 `decision/blind`: A/B easels, orange tick, 3 produced boxes tossed into the bin (same 13.6 s cycle) ----
+  // ---- 41 `decision/blind` Plan 2: A/B easels, tick on A, 5 produced boxes tossed to bin (driven by `beat` cues) ----
+  const BLIND_BEAT = { wait: [0, 0], show: [0, 2.1], pick: [2.1, 7.5], toss: [7.5, 11.1] }, BLIND_TP = 12.4;
+  const BLIND_MADE = [3.3, 3.85, 4.4, 4.95, 5.5], BLIND_GONE = [9.2, 8.9, 8.6, 8.3, 8.0], BLIND_FLY = 1.0;
+  function blindState(t) {
+    const b = ST.beat, r = b && BLIND_BEAT[b.k];
+    const u = reduced ? 8.65 : !r ? (t % BLIND_TP) : Math.min(r[1], r[0] + Math.max(0, t - b.t0));
+    const pulse = (a, d) => Math.sin(clamp((u - a) / d, 0, 1) * Math.PI);
+    const fade = 1 - smooth((u - 11.55) / 0.55);
+    return {
+      u: u, show: [pulse(0.15, 0.95), pulse(1.0, 0.95)],
+      sel: smooth((u - 2.55) / 0.35) * fade,
+      work: smooth((u - 3.1) / 0.35) * (1 - smooth((u - 6.3) / 0.4)),
+      turn: smooth((u - 3.05) / 0.45) * (1 - smooth((u - 11.5) / 0.5)),
+      made: BLIND_MADE.map((m) => smooth((u - m) / 0.48)),
+      gone: BLIND_GONE.map((g0) => smooth((u - g0) / BLIND_FLY)),
+      binned: smooth((u - 8.85) / 1.35) * fade
+    };
+  }
   B.dcblind = function () {
     const g = new THREE.Group();
     function easel(ch, x, z) {
@@ -287,187 +452,66 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x2.fillStyle = '#0f162b'; x2.fillRect(0, 0, w, h); x2.strokeStyle = ch === 'A' ? '#ff9d5c' : '#9fe6ff'; x2.lineWidth = 8; x2.strokeRect(10, 10, w - 20, h - 20);
         x2.fillStyle = '#ffffff'; x2.font = '750 185px ' + FONT; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(ch, w / 2, h * 0.46);
         x2.fillStyle = 'rgba(207,214,230,.45)'; x2.fillRect(46, h * 0.78, w - 92, 10); x2.fillRect(66, h * 0.85, w - 132, 8);
-      }, 1.3);
+      }, 1.2); m.roughness = 0.84;
       M.plane(eg, m, 0, 0, 0.02, 3.1, 3.85);
       g.add(eg); return eg;
     }
-    const ea = easel('A', 9.6, 2), eb = easel('B', 13.6, 2);
-    // orange checkmark on easel A
-    const tick = new THREE.Group(); tick.position.set(10.9, 8.1, 2.25); tick.userData.dyn = true;
+    const ea = easel('A', 6.0, 2.0), eb = easel('B', 10.0, 2.0);
+    const tick = new THREE.Group(); tick.position.set(7.3, 8.1, 2.25); tick.userData.dyn = true;
     strut(tick, M.orangeGlow, [-0.65, 0.05, 0], [-0.15, -0.52, 0], 0.14); strut(tick, M.orangeGlow, [-0.15, -0.52, 0], [0.75, 0.65, 0], 0.14);
     g.add(tick);
-    // 3 boxes stacked in front of A, then tossed into the bin
-    const STACK = [[8.65, 0.9, 5.4], [10.55, 0.9, 5.4], [9.6, 2.7, 5.4]], BIN = [25.2, 2.4, 2], MADE = [4.2, 5.4, 6.6], GONE = [10.4, 9.7, 9.0], TP = 13.6, FLY = 1.5;
+    // pallet + 5 artefact boxes produced by the AI from A, then tossed into the bin
+    M.sh(box(g, M.steelD, 15.5, 0, 3.0, 4.4, 0.35, 2.6));
+    const FROM = [1.8, 3.2, 2.2];
+    const STACK = [[14.55, 1.2, 3.0], [16.45, 1.2, 3.0], [14.65, 2.95, 3.0], [16.35, 2.95, 3.0], [15.5, 4.7, 3.0]];
+    const BIN = [23.5, 2.4, 2.0];
     const boxes = STACK.map(function () {
-      const b = M.sh(new THREE.Mesh(boxGeo(1.8, 1.8, 1.8), M.cardboard)); b.userData.dyn = true; g.add(b); return b;
+      const b = M.sh(new THREE.Mesh(boxGeo(1.75, 1.65, 1.65), M.cardboard)); b.userData.dyn = true; g.add(b); return b;
     });
-    // industrial bin on the right + 2 discarded boxes beside it
-    const bin = new THREE.Group(); bin.position.set(25.2, 0, 2);
+    const bin = new THREE.Group(); bin.position.set(BIN[0], 0, BIN[2]); bin.userData.dyn = true;
     const body = M.sh(new THREE.Mesh(new THREE.CylinderGeometry(2.05, 1.65, 3.0, 16, 1, true), M.steelD)); body.position.y = 1.5; body.material = M.steelD.clone(); body.material.side = THREE.DoubleSide; bin.add(body);
     cyl(bin, M.steelD, 0, 0, 0, 1.65, 0.25, 16);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.12, 8, 22), M.orangeGlow); rim.rotation.x = Math.PI / 2; rim.position.y = 3.0; bin.add(rim);
-    M.sh(box(bin, M.cardboard, -2.9, 0, 1.2, 1.5, 1.5, 1.5, { ry: 0.35 })); M.sh(box(bin, M.cardboard, 2.7, 0, 1.6, 1.3, 1.3, 1.3, { ry: -0.5 }));
+    const trash = new THREE.Group(); trash.userData.dyn = true;
+    M.sh(box(trash, M.cardboard, -0.55, 2.2, 0.1, 1.35, 1.1, 1.2, { ry: 0.32 }));
+    M.sh(box(trash, M.cardboard, 0.55, 2.35, -0.1, 1.3, 1.1, 1.2, { ry: -0.4 }));
+    bin.add(trash);
     g.add(bin);
-    const pulse = (u, a, d) => Math.sin(clamp((u - a) / d, 0, 1) * Math.PI);
+    let parked = false;
+    g.userData.setState = function (st) { parked = !!(st && (st.parked || st.inactive)); };
     K.anim.push(function (t) {
       if (!g.visible) return;
-      const u = reduced ? 8.4 : t % TP, sel = smooth((u - 2.7) / 0.4) * (1 - smooth((u - 12.2) / 0.6));
-      const onA = Math.max(pulse(u, 0.2, 1) * 0.6, sel), onB = pulse(u, 1.2, 1) * 0.6;
+      if (parked) {
+        ST.blindQ = null;
+        ea.scale.setScalar(1); ea.rotation.z = 0; eb.scale.setScalar(1); eb.rotation.z = 0;
+        tick.visible = false; boxes.forEach((b) => { b.visible = false; }); trash.visible = true; trash.scale.setScalar(0.8);
+        return;
+      }
+      const q = blindState(t); ST.blindQ = q;
+      const onA = Math.max(q.show[0] * 0.78, q.sel * 0.5), onB = q.show[1] * 0.78;
       ea.scale.setScalar(1 + onA * 0.08); ea.rotation.z = onA * 0.05;
       eb.scale.setScalar(1 + onB * 0.08); eb.rotation.z = -onB * 0.05;
-      tick.scale.setScalar(Math.max(0.001, sel)); tick.visible = sel > 0.01;
-      for (let i = 0; i < 3; i++) {
-        const m = smooth((u - MADE[i]) / 0.35), e = smooth((u - GONE[i]) / FLY), sc = m * Math.min(1, (1 - e) * 7);
-        const b = boxes[i]; b.visible = sc > 0.01; if (!b.visible) continue;
-        b.position.set(lerp(STACK[i][0], BIN[0], e), lerp(STACK[i][1], BIN[1], e) + Math.sin(e * Math.PI) * 4.2, lerp(STACK[i][2], BIN[2], e));
-        b.rotation.z = -e * 5; b.scale.setScalar(sc);
+      tick.scale.setScalar(Math.max(0.001, q.sel)); tick.visible = q.sel > 0.02;
+      let hit = 0;
+      for (let i = 0; i < 5; i++) {
+        const m = q.made[i], e = q.gone[i], sc = Math.min(1, m * 2.5) * Math.min(1, (1 - e) * 6);
+        const b = boxes[i]; b.visible = sc > 0.02; if (!b.visible) continue;
+        const sx = lerp(FROM[0], STACK[i][0], m), sy = lerp(FROM[1], STACK[i][1], m) + Math.sin(m * Math.PI) * 1.4, sz = lerp(FROM[2], STACK[i][2], m);
+        b.position.set(lerp(sx, BIN[0], e), lerp(sy, BIN[1], e) + Math.sin(e * Math.PI) * 4.2, lerp(sz, BIN[2], e));
+        b.rotation.z = (1 - m) * 0.3 - e * 4.8; b.scale.setScalar(sc);
+        if (e > 0.82 && e < 0.99) hit = Math.max(hit, Math.sin((e - 0.82) / 0.17 * Math.PI));
       }
+      bin.scale.set(1 + hit * 0.05, 1 - hit * 0.07, 1 + hit * 0.05);
+      trash.visible = q.binned > 0.02; trash.scale.setScalar(Math.max(0.001, q.binned));
     });
     return g;
   };
 
-  // ---- 42 `decision/decide`: full decision board (38 x 20.5 u), high-res FR/EN canvas, interactive B tick ----
-  B.dcboard = function () {
-    const g = new THREE.Group(), W = 38, H = 20.5, y0 = 1.2, tickOpt = (DC && DC.tick) || 'b';
-    M.sh(box(g, M.steelD, 0, y0 - 0.4, -0.35, W + 0.9, H + 0.8, 0.55));
-    [-15, 15].forEach((x) => { M.sh(box(g, M.steelD, x, 0, -0.35, 0.8, y0, 0.7)); box(g, M.steelD, x, 0, -0.35, 3.0, 0.25, 1.6); });
-    box(g, M.orangeGlow, 0, y0 - 0.62, 0.04, W + 0.9, 0.14, 0.14, { noShadow: true });
-    const mat = M.screenMat(1920, 1040, function (x, w, h) {
-      x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); x.textBaseline = 'top'; x.textAlign = 'left';
-      // divider lines (same structure as slides/decision/src/scene.js)
-      const splitX = 768, bandY = 852;
-      x.strokeStyle = 'rgba(207,214,230,.28)'; x.lineWidth = 3;
-      x.beginPath(); x.moveTo(splitX, 34); x.lineTo(splitX, bandY - 22); x.moveTo(36, bandY); x.lineTo(w - 36, bandY); x.stroke();
-      // ---- left column: hidden decision ----
-      const lx = 44, lw = splitX - 84;
-      x.fillStyle = '#ff9d5c'; x.font = '700 22px ' + FONT; x.fillText(dTerm('b.hid.k').toUpperCase(), lx, 40);
-      x.fillStyle = '#ffffff'; x.font = '700 32px ' + FONT;
-      let y = 78; wrapLines(x, dTerm('b.hid.ctx'), lw, 2).forEach((l) => { x.fillText(l, lx, y); y += 40; });
-      y += 14;
-      x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(207,214,230,.22)'; x.lineWidth = 2;
-      x.beginPath(); x.roundRect(lx, y, lw, 415, 10); x.fill(); x.stroke();
-      x.fillStyle = '#9fe6ff'; x.font = '650 19px ' + FONT; x.fillText(dTerm('b.ai.k').toUpperCase(), lx + 20, y + 18);
-      x.fillStyle = 'rgba(226,232,246,.88)'; x.font = '480 23px ' + FONT;
-      let ay = y + 54; wrapLines(x, dTerm('b.ai.text'), lw - 40, 11).forEach((l) => { x.fillText(l, lx + 20, ay); ay += 31; });
-      const hy = 612;
-      x.fillStyle = 'rgba(232,116,50,.15)'; x.strokeStyle = '#e87432'; x.lineWidth = 3;
-      x.beginPath(); x.roundRect(lx, hy, lw, 200, 10); x.fill(); x.stroke();
-      x.fillStyle = '#ffd9c2'; x.font = '700 27px ' + FONT;
-      let wy = hy + 22; wrapLines(x, dTerm('b.hid.what'), lw - 40, 3).forEach((l) => { x.fillText(l, lx + 20, wy); wy += 36; });
-      x.fillStyle = '#ff9d5c'; x.font = '600 24px ' + FONT;
-      wrapLines(x, dTerm('b.hid.miss'), lw - 40, 2).forEach((l) => { x.fillText(l, lx + 20, wy + 10); wy += 32; });
-      // ---- right column: visible decision + diagram + options ----
-      const rx = splitX + 44, rw = w - rx - 44;
-      x.fillStyle = '#7fe3ff'; x.font = '700 22px ' + FONT; x.fillText(dTerm('b.ok.k').toUpperCase(), rx, 40);
-      x.fillStyle = '#ffffff'; x.font = '700 34px ' + FONT;
-      let qy = 78; wrapLines(x, dTerm('b.q'), rw, 3).forEach((l) => { x.fillText(l, rx, qy); qy += 43; });
-      // r7 diagram: Phone -> (2FA) -> Remote control -> Agent session + orange loop 8h
-      const dy = 238, cw = 285, ch = 84, cg = 88, cxs = [rx + 10, rx + 10 + cw + cg, rx + 10 + (cw + cg) * 2];
-      const dCards = ['q.phone', 'q.remote', 'q.session'];
-      cxs.forEach(function (cx0, i) {
-        x.fillStyle = '#121c34'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 3; x.beginPath(); x.roundRect(cx0, dy, cw, ch, 8); x.fill(); x.stroke();
-        x.fillStyle = '#7fe3ff'; x.fillRect(cx0, dy, 8, ch);
-        x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; FIT(x, dTerm(dCards[i]), 26, 650, cw - 30); x.fillText(dTerm(dCards[i]), cx0 + cw / 2 + 4, dy + ch / 2);
-      });
-      // straight arrows
-      x.strokeStyle = '#cfe8ff'; x.fillStyle = '#cfe8ff'; x.lineWidth = 3.5;
-      [0, 1].forEach(function (i) { const x0 = cxs[i] + cw, x1 = cxs[i + 1], ym = dy + ch / 2; x.beginPath(); x.moveTo(x0 + 4, ym); x.lineTo(x1 - 6, ym); x.stroke(); x.beginPath(); x.moveTo(x1 - 16, ym - 9); x.lineTo(x1 - 4, ym); x.lineTo(x1 - 16, ym + 9); x.stroke(); });
-      // 2FA badge
-      const mid01 = (cxs[0] + cw + cxs[1]) / 2;
-      x.fillStyle = '#0b1020'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(mid01 - 36, dy + 4, 72, 32, 16); x.fill(); x.stroke();
-      x.fillStyle = '#9fe6ff'; x.font = '700 20px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(dTerm('q.2fa'), mid01, dy + 20);
-      // orange loop back arrow + "again every 8 h"
-      const ly = dy + ch + 46, lx0 = cxs[0] + cw / 2, lx1 = cxs[1] + cw / 2;
-      x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
-      x.beginPath(); x.moveTo(lx1, dy + ch + 3); x.lineTo(lx1, ly); x.lineTo(lx0, ly); x.lineTo(lx0, dy + ch + 6); x.stroke();
-      x.beginPath(); x.moveTo(lx0 - 9, dy + ch + 18); x.lineTo(lx0, dy + ch + 5); x.lineTo(lx0 + 9, dy + ch + 18); x.stroke();
-      const ltxt = dTerm('q.8h'); x.font = '700 21px ' + FONT; const ltw = x.measureText(ltxt).width + 32;
-      x.fillStyle = '#29150b'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5; x.beginPath(); x.roundRect((lx0 + lx1 - ltw) / 2, ly - 18, ltw, 36, 18); x.fill(); x.stroke();
-      x.fillStyle = '#ffb98a'; x.fillText(ltxt, (lx0 + lx1) / 2, ly + 1);
-      // 3 options A / B / C
-      x.textAlign = 'left'; x.textBaseline = 'top';
-      const opts = ['a', 'b', 'c'], oys = [424, 558, 704];
-      opts.forEach(function (o, i) {
-        const oy = oys[i], chosen = o === tickOpt, ticked = chosen && (ST.decSub > 0 || reduced);
-        x.fillStyle = ticked ? 'rgba(232,116,50,.18)' : 'rgba(255,255,255,.04)';
-        x.strokeStyle = ticked ? '#e87432' : 'rgba(207,214,230,.24)'; x.lineWidth = ticked ? 3.5 : 2;
-        x.beginPath(); x.roundRect(rx, oy, rw, chosen ? 124 : 108, 10); x.fill(); x.stroke();
-        // checkbox
-        x.strokeStyle = ticked ? '#e87432' : '#cfd6e6'; x.lineWidth = 3.5; x.strokeRect(rx + 22, oy + 24, 38, 38);
-        if (ticked) { x.strokeStyle = '#ff9d5c'; x.lineWidth = 6; x.beginPath(); x.moveTo(rx + 29, oy + 43); x.lineTo(rx + 39, oy + 54); x.lineTo(rx + 56, oy + 29); x.stroke(); }
-        x.fillStyle = '#ffffff'; x.font = '750 28px ' + FONT;
-        const head = o.toUpperCase() + ' · ' + dTerm('b.o' + o); x.fillText(head, rx + 78, oy + 20);
-        if (o === 'a') {
-          const hw = x.measureText(head).width, tagT = dTerm('b.oa.tag'); x.font = '600 18px ' + FONT; const tw = x.measureText(tagT).width + 22;
-          x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2; x.beginPath(); x.roundRect(rx + 92 + hw, oy + 21, tw, 30, 15); x.fill(); x.stroke();
-          x.fillStyle = '#ffb98a'; x.fillText(tagT, rx + 103 + hw, oy + 27);
-        }
-        x.fillStyle = 'rgba(214,226,248,.82)'; x.font = '480 22px ' + FONT; x.fillText(dTerm('b.o' + o + '.s'), rx + 78, oy + 58);
-        if (chosen) { x.fillStyle = '#ffb98a'; x.font = '600 21px ' + FONT; x.fillText(dTerm('b.cmt'), rx + 78, oy + 90); }
-      });
-      // ---- bottom band: Time | Focus | Posture ----
-      const cells = [['time', 44], ['focus', 670], ['posture', 1296]];
-      [636, 1262].forEach((bx) => { x.strokeStyle = 'rgba(207,214,230,.28)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, bandY + 26); x.lineTo(bx, h - 26); x.stroke(); });
-      cells.forEach(function (q) {
-        x.fillStyle = '#ff9d5c'; x.font = '700 22px ' + FONT; x.fillText(dTerm('b.' + q[0] + '.k').toUpperCase(), q[1], bandY + 28);
-        x.fillStyle = '#ffffff'; FIT(x, dTerm('b.' + q[0]), 32, 650, 560); x.fillText(dTerm('b.' + q[0]), q[1], bandY + 68);
-      });
-    }, 1.25);
-    M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
-    let last = '';
-    K.anim.push(function () { if (!g.visible) return; const key = lang() + '|' + ST.decSub; if (key !== last) { last = key; mat.userData.t.set(); } });
-    return g;
-  };
-
-  // ---- 43 `decision/count`: 5,060 panel on the left + 3D extruded Marimekko mosaic blocks on the right ----
-  B.dccount = function () {
-    const g = new THREE.Group(), C = DC && DC.count; if (!C) return g;
-    const fmtNum = (n, L) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, L === 'fr' ? '\u202f' : ',');
-    const hrs = (m, L) => '≈\u00a0' + fmtNum(Math.max(1, Math.round(m / 60)), L) + '\u00a0h';
-    // ---- left panel: 5,060 figures & paces ----
-    const LW = 15.2, LH = 16.8, LY0 = 1.8, LX = -15.7;
-    M.sh(box(g, M.steelD, LX, LY0 - 0.35, -0.32, LW + 0.7, LH + 0.7, 0.5));
-    [LX - 5, LX + 5].forEach((x) => M.sh(box(g, M.steelD, x, 0, -0.32, 0.6, LY0 - 0.35, 0.6)));
-    box(g, M.orangeGlow, LX, LY0 - 0.55, 0.04, LW + 0.7, 0.12, 0.12, { noShadow: true });
-    const leftMat = M.screenMat(760, 840, function (x, w, h) {
-      const L = lang(); x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); x.textAlign = 'left'; x.textBaseline = 'top';
-      x.fillStyle = '#ffffff'; x.font = '800 148px ' + FONT; x.fillText(fmtNum(C.all, L), 42, 34);
-      x.fillStyle = '#e8eefc'; x.font = '650 32px ' + FONT;
-      let y = 200; wrapLines(x, dTerm('n.all'), w - 84, 2).forEach((l) => { x.fillText(l, 42, y); y += 40; });
-      const per = C.periodLabel ? (C.periodLabel[L] || C.periodLabel.fr) : dTerm('n.period');
-      x.fillStyle = '#9fe6ff'; x.font = '550 25px ' + FONT; x.fillText(per, 42, y + 10);
-      y += 66; x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(42, y, w - 84, 2); y += 26;
-      const rows = [
-        ['≈ ' + fmtNum(C.perWorkingDay, L), dTerm('n.perday'), '#ffffff'],
-        C.recent ? ['≈ ' + fmtNum(C.recent.perWorkingDay, L), dTerm('n.recent'), '#ff9d5c'] : null,
-        C.hours ? [hrs(C.hours * 60, L), dTerm('n.time'), '#7fe3ff'] : null
-      ].filter(Boolean);
-      rows.forEach(function (r) {
-        x.fillStyle = r[2]; x.font = '750 40px ' + FONT; x.fillText(r[0], 42, y);
-        const nw = x.measureText(r[0]).width;
-        x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 24px ' + FONT;
-        wrapLines(x, r[1], w - 98 - nw, 2).forEach((l, j) => x.fillText(l, 56 + nw, y + 6 + j * 28));
-        y += 72;
-      });
-      // observation box at bottom
-      const oy = h - 186;
-      x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.3)'; x.lineWidth = 2;
-      x.beginPath(); x.roundRect(42, oy, w - 84, 146, 10); x.fill(); x.stroke();
-      x.fillStyle = '#e8eefc'; x.font = '600 25px ' + FONT;
-      wrapLines(x, dTerm('n.ops'), w - 120, 4).forEach((l, j) => x.fillText(l, 60, oy + 22 + j * 31));
-    }, 1.3);
-    M.plane(g, leftMat, LX, LY0 + LH / 2, 0, LW, LH);
-
-    // ---- right side: Marimekko mosaic in extruded 3D blocks (same layout as slides/decision/src/scene.js) ----
-    const Mx0 = -6.4, Mx1 = 23.4, gap = 0.55, base = 2.5, top = 16.7, MH = top - base, MW = Mx1 - Mx0, Mcx = (Mx0 + Mx1) / 2;
+  // ---- persistent mainBoard (38 x 20.5 u, matte finish, smooth surface cross-fade for 41-50) ----
+  function computeMosaic(C) {
+    if (!C || !C.mosaic) return null;
+    const Mx0 = -3.2, Mx1 = 18.2, gap = 0.5, base = 2.2, top = 18.4, MH = top - base, MW = Mx1 - Mx0;
     const EMPH = { 'simple/build': 1, 'dossier/design': 1 };
-    const COL_BODY = { design: flat(0xc96b2d, 0.48, 0.15), build: flat(0x2e5888, 0.48, 0.15), run: flat(0x1e355e, 0.5, 0.15), unclassified: flat(0x3b4254, 0.55, 0.15) };
-    const COL_HEX = { design: '#3c1f0e', build: '#112540', run: '#0c1830', unclassified: '#1a1f2c' };
-    const COL_HI = { design: '#ffb98a', build: '#8cd9ff', run: '#9ab6ef', unclassified: '#c8d0e0' };
-    // steel back frame & legs
-    M.sh(box(g, M.steelD, Mcx, base - 0.35, -0.4, MW + 1.0, MH + 0.8, 0.5));
-    [Mx0 + 2, Mcx, Mx1 - 2].forEach((x) => M.sh(box(g, M.steelD, x, 0, -0.4, 0.65, base - 0.35, 0.65)));
-    // compute Marimekko columns & cells
     const Mdata = C.mosaic, useT = Mdata.cols.every((c) => !!c.t), Wf = (c) => (useT ? c.t : c.v);
     const sum = (o) => Mdata.natures.reduce((a, n) => a + (+o[n] || 0), 0);
     const tots = Mdata.cols.map((c) => sum(Wf(c))), allT = tots.reduce((a, b) => a + b, 0) || 1;
@@ -483,60 +527,359 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       });
       cx0 += w + gap; return col;
     });
-    // column headers bar above the mosaic
-    const headMat = M.screenMat(1400, 96, function (x, w, h) {
-      const L = lang(); x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle';
-      cols.forEach(function (c, i) {
-        const txt = dTerm('n.' + c.kind) + '  ' + (c.m != null ? hrs(c.m, L) : fmtNum(c.n, L));
-        x.fillStyle = i ? '#ffb98a' : '#9fe6ff'; x.font = '700 44px ' + FONT; x.textAlign = i ? 'right' : 'left';
-        x.fillText(txt, i ? w - 24 : 24, h / 2 + 2);
-      });
-    }, 1.3);
-    M.sh(box(g, M.steelD, Mcx, top + 0.4, -0.25, MW + 0.6, 1.9, 0.35));
-    M.plane(g, headMat, Mcx, top + 1.35, 0, MW, 1.7);
-    // one shared crisp face texture for all cells, UV-mapped per 3D block
+    return { Mx0, Mx1, gap, base, top, MH, MW, cols };
+  }
+
+  B.mainBoard = B.dcboard = function () {
+    const g = new THREE.Group(), W = 38, H = 20.5, y0 = 1.2, tickOpt = (DC && DC.tick) || 'b';
+    M.sh(box(g, M.steelD, 0, y0 - 0.4, -0.35, W + 0.9, H + 0.8, 0.55));
+    [-15, 15].forEach((x) => { M.sh(box(g, M.steelD, x, 0, -0.35, 0.8, y0, 0.7)); box(g, M.steelD, x, 0, -0.35, 3.0, 0.25, 1.6); });
+    const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.04, W + 0.9, 0.14, 0.14, { noShadow: true }); trim.userData.dyn = true;
+    const CW = 1920, CH = 1040;
+    const mkCv = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
+    const cvFrom = mkCv(), cvTo = mkCv(), cvOut = mkCv(), xOut = cvOut.getContext('2d');
+    const tex = new THREE.CanvasTexture(cvOut); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    // Matte screen material (roughness 0.85, metalness 0) eliminates lamp glare on board text
+    const mat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.85, metalness: 0.0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.18 });
+    M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
+    const mos = computeMosaic(DC && DC.count);
+
+    function drawSurface(cv, mode, ds) {
+      const x = cv.getContext('2d'), w = CW, h = CH, L = lang();
+      ds = ds || { hid: 1, right: 1, tick: 0, reframe: 0 };
+      x.clearRect(0, 0, w, h); x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); x.textBaseline = 'top'; x.textAlign = 'left';
+      if (mode === 'standby') {
+        x.strokeStyle = 'rgba(127,227,255,.08)'; x.lineWidth = 2;
+        for (let gx = 80; gx < w; gx += 80) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
+        for (let gy = 80; gy < h; gy += 80) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
+        x.strokeStyle = 'rgba(232,116,50,.35)'; x.lineWidth = 4; x.strokeRect(44, 44, w - 88, h - 88);
+        return;
+      }
+      if (mode === 'decide') {
+        const splitX = 768, topOff = ds.reframe > 0.02 ? Math.round(108 * ds.reframe) : 0, bandY = 862;
+        // Sub 4 reframing top bar: "Décision cachée, imposée" struck in orange -> "Décision explicite et réversible" + lesson
+        if (ds.reframe > 0.02) {
+          x.save(); x.globalAlpha = ds.reframe;
+          x.fillStyle = '#131d36'; x.fillRect(0, 0, w, topOff);
+          x.fillStyle = '#e87432'; x.fillRect(0, topOff - 3, w, 3);
+          const oldT = dTerm('t.decide.old'), newT = dTerm('t.decide.new'), endT = dTerm('s.decide.end');
+          x.font = '750 34px ' + FONT; x.fillStyle = 'rgba(220,228,245,.62)';
+          x.fillText(oldT, 44, 14);
+          const ow = x.measureText(oldT).width;
+          x.strokeStyle = '#e87432'; x.lineWidth = 5; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(38, 36); x.lineTo(50 + ow, 26); x.moveTo(46, 42); x.lineTo(44 + ow, 33); x.stroke();
+          x.fillStyle = '#7fe3ff'; x.font = '800 36px ' + FONT;
+          x.fillText('→  ' + newT, 66 + ow, 13);
+          x.fillStyle = '#ffd9c2'; FIT(x, endT, 24, 600, w - 88); x.fillText(endT, 44, 62);
+          x.restore();
+        }
+        const lx = 44, lw = splitX - 84, yStart = 32 + topOff;
+        // Step 0: agent's proposed decision (jargon WET-2.1 + "question posée après la planification")
+        const propK = (DC && DC.terms['b.prop.k']) ? dTerm('b.prop.k') : dTerm('b.hid.k');
+        x.fillStyle = '#ff9d5c'; x.font = '700 21px ' + FONT; x.fillText(propK.toUpperCase(), lx, yStart);
+        x.fillStyle = '#ffffff'; x.font = '700 30px ' + FONT;
+        let y = yStart + 34; wrapLines(x, dTerm('b.hid.ctx'), lw, 2).forEach((l) => { x.fillText(l, lx, y); y += 37; });
+        y += 10;
+        const boxH = Math.max(330, 390 - Math.round(topOff * 0.55));
+        x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(207,214,230,.22)'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(lx, y, lw, boxH, 10); x.fill(); x.stroke();
+        x.fillStyle = '#9fe6ff'; x.font = '650 17px ' + FONT; x.fillText(dTerm('b.ai.k').toUpperCase(), lx + 18, y + 14);
+        let ay = y + 46;
+        if (DC && DC.terms['b.ai.when']) {
+          const wh = dTerm('b.ai.when'); x.font = '600 17px ' + FONT; const ww = x.measureText(wh).width + 20;
+          x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = 'rgba(232,116,50,.75)'; x.lineWidth = 1.5;
+          x.beginPath(); x.roundRect(lx + 18, y + 40, ww, 26, 13); x.fill(); x.stroke();
+          x.fillStyle = '#ffb98a'; x.fillText(wh, lx + 28, y + 44);
+          ay = y + 76;
+        }
+        x.fillStyle = 'rgba(226,232,246,.88)'; x.font = '480 21px ' + FONT;
+        wrapLines(x, dTerm('b.ai.text'), lw - 36, 10).forEach((l) => { x.fillText(l, lx + 18, ay); ay += 27; });
+        // Step 1: orange hidden-option reveal box
+        if (ds.hid > 0.02) {
+          x.save(); x.globalAlpha = ds.hid;
+          const hy = y + boxH + 18, hh = Math.max(175, bandY - hy - 18);
+          x.fillStyle = 'rgba(232,116,50,.16)'; x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
+          x.beginPath(); x.roundRect(lx, hy, lw, hh, 10); x.fill(); x.stroke();
+          x.fillStyle = '#ff9d5c'; x.font = '700 18px ' + FONT; x.fillText(dTerm('b.hid.k').toUpperCase(), lx + 18, hy + 14);
+          x.fillStyle = '#ffd9c2'; x.font = '700 25px ' + FONT;
+          let wy = hy + 42; wrapLines(x, dTerm('b.hid.what'), lw - 36, 3).forEach((l) => { x.fillText(l, lx + 18, wy); wy += 32; });
+          x.fillStyle = '#ff9d5c'; x.font = '600 22px ' + FONT;
+          wrapLines(x, dTerm('b.hid.miss'), lw - 36, 2).forEach((l) => { x.fillText(l, lx + 18, wy + 6); wy += 28; });
+          x.restore();
+        }
+        // Step 2+: right column (clear question, r7 diagram, options A/B/C) + bottom band
+        if (ds.right > 0.02) {
+          x.save(); x.globalAlpha = ds.right;
+          x.strokeStyle = 'rgba(207,214,230,.28)'; x.lineWidth = 3;
+          x.beginPath(); x.moveTo(splitX, yStart); x.lineTo(splitX, bandY - 18); x.moveTo(36, bandY); x.lineTo(w - 36, bandY); x.stroke();
+          const rx = splitX + 42, rw = w - rx - 42;
+          x.fillStyle = '#7fe3ff'; x.font = '700 21px ' + FONT; x.fillText(dTerm('b.ok.k').toUpperCase(), rx, yStart);
+          x.fillStyle = '#ffffff'; x.font = '700 31px ' + FONT;
+          let qy = yStart + 34; wrapLines(x, dTerm('b.q'), rw, 3).forEach((l) => { x.fillText(l, rx, qy); qy += 38; });
+          const dy = Math.max(qy + 16, 190 + Math.round(topOff * 0.72)), cw = 285, ch = 74, cg = 88, cxs = [rx + 10, rx + 10 + cw + cg, rx + 10 + (cw + cg) * 2];
+          ['q.phone', 'q.remote', 'q.session'].forEach(function (dk, i) {
+            const cx0 = cxs[i];
+            x.fillStyle = '#121c34'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 3; x.beginPath(); x.roundRect(cx0, dy, cw, ch, 8); x.fill(); x.stroke();
+            x.fillStyle = '#7fe3ff'; x.fillRect(cx0, dy, 8, ch);
+            x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; FIT(x, dTerm(dk), 25, 650, cw - 30); x.fillText(dTerm(dk), cx0 + cw / 2 + 4, dy + ch / 2);
+          });
+          x.strokeStyle = '#cfe8ff'; x.lineWidth = 3.5;
+          [0, 1].forEach(function (i) { const x0 = cxs[i] + cw, x1 = cxs[i + 1], ym = dy + ch / 2; x.beginPath(); x.moveTo(x0 + 4, ym); x.lineTo(x1 - 6, ym); x.stroke(); x.beginPath(); x.moveTo(x1 - 16, ym - 9); x.lineTo(x1 - 4, ym); x.lineTo(x1 - 16, ym + 9); x.stroke(); });
+          const mid01 = (cxs[0] + cw + cxs[1]) / 2;
+          x.fillStyle = '#0b1020'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(mid01 - 34, dy + 4, 68, 28, 14); x.fill(); x.stroke();
+          x.fillStyle = '#9fe6ff'; x.font = '700 19px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(dTerm('q.2fa'), mid01, dy + 18);
+          const ly = dy + ch + 38, lx0 = cxs[0] + cw / 2, lx1 = cxs[1] + cw / 2;
+          x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
+          x.beginPath(); x.moveTo(lx1, dy + ch + 3); x.lineTo(lx1, ly); x.lineTo(lx0, ly); x.lineTo(lx0, dy + ch + 6); x.stroke();
+          x.beginPath(); x.moveTo(lx0 - 9, dy + ch + 18); x.lineTo(lx0, dy + ch + 5); x.lineTo(lx0 + 9, dy + ch + 18); x.stroke();
+          const ltxt = dTerm('q.8h'); x.font = '700 20px ' + FONT; const ltw = x.measureText(ltxt).width + 30;
+          x.fillStyle = '#29150b'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5; x.beginPath(); x.roundRect((lx0 + lx1 - ltw) / 2, ly - 16, ltw, 32, 16); x.fill(); x.stroke();
+          x.fillStyle = '#ffb98a'; x.fillText(ltxt, (lx0 + lx1) / 2, ly + 1);
+          x.textAlign = 'left'; x.textBaseline = 'top';
+          const optBase = ly + 32, optH = Math.min(130, Math.floor((bandY - optBase - 24) / 3));
+          const opts = ['a', 'b', 'c'];
+          opts.forEach(function (o, i) {
+            const oy = optBase + i * (optH + 8), chosen = o === tickOpt, tk = chosen ? ds.tick : 0, boxOh = chosen ? optH + 14 : optH - 4;
+            const oyAdj = i === 2 ? oy + 14 : oy;
+            x.fillStyle = tk > 0.05 ? 'rgba(232,116,50,' + (0.04 + 0.16 * tk).toFixed(3) + ')' : 'rgba(255,255,255,.04)';
+            x.strokeStyle = tk > 0.1 ? '#e87432' : 'rgba(207,214,230,.24)'; x.lineWidth = 2 + 1.8 * tk;
+            x.beginPath(); x.roundRect(rx, oyAdj, rw, boxOh, 10); x.fill(); x.stroke();
+            x.strokeStyle = tk > 0.1 ? '#e87432' : '#cfd6e6'; x.lineWidth = 3.5; x.strokeRect(rx + 20, oyAdj + 20, 36, 36);
+            if (tk > 0.05) {
+              x.strokeStyle = '#ff9d5c'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+              const k1 = clamp(tk * 2, 0, 1), k2 = clamp(tk * 2 - 1, 0, 1);
+              x.beginPath(); x.moveTo(rx + 26, oyAdj + 38); x.lineTo(lerp(rx + 26, rx + 36, k1), lerp(oyAdj + 38, oyAdj + 48, k1));
+              if (k2 > 0) x.lineTo(lerp(rx + 36, rx + 52, k2), lerp(oyAdj + 48, oyAdj + 25, k2));
+              x.stroke();
+            }
+            x.fillStyle = '#ffffff'; x.font = '750 26px ' + FONT;
+            const head = o.toUpperCase() + ' · ' + dTerm('b.o' + o); x.fillText(head, rx + 74, oyAdj + 14);
+            if (o === 'a') {
+              const hw = x.measureText(head).width, tagT = dTerm('b.oa.tag'); x.font = '600 17px ' + FONT; const tw = x.measureText(tagT).width + 20;
+              x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2; x.beginPath(); x.roundRect(rx + 88 + hw, oyAdj + 15, tw, 28, 14); x.fill(); x.stroke();
+              x.fillStyle = '#ffb98a'; x.fillText(tagT, rx + 98 + hw, oyAdj + 20);
+            }
+            const subLine = dTerm('b.o' + o + '.s') + (o === 'a' && DC && DC.terms['b.oa.rev'] ? ' · ' + dTerm('b.oa.rev') : '');
+            if (chosen && tk > 0.35) {
+              x.fillStyle = '#ffb98a'; FIT(x, dTerm('b.cmt'), 20, 650, rw - 92); x.fillText(dTerm('b.cmt'), rx + 74, oyAdj + 52);
+              if (DC && DC.terms['b.sec']) { x.fillStyle = '#9fe6ff'; FIT(x, dTerm('b.sec'), 19, 550, rw - 92); x.fillText(dTerm('b.sec'), rx + 74, oyAdj + 82); }
+            } else {
+              x.fillStyle = 'rgba(214,226,248,.82)'; FIT(x, subLine, 21, 480, rw - 92); x.fillText(subLine, rx + 74, oyAdj + 52);
+            }
+          });
+          const cells = [['time', 44], ['focus', 670], ['posture', 1296]];
+          [636, 1262].forEach((bx) => { x.strokeStyle = 'rgba(207,214,230,.28)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, bandY + 20); x.lineTo(bx, h - 20); x.stroke(); });
+          cells.forEach(function (q) {
+            x.fillStyle = '#ff9d5c'; x.font = '700 21px ' + FONT; x.fillText(dTerm('b.' + q[0] + '.k').toUpperCase(), q[1], bandY + 22);
+            x.fillStyle = '#ffffff'; FIT(x, dTerm('b.' + q[0]), 30, 650, 560); x.fillText(dTerm('b.' + q[0]), q[1], bandY + 58);
+          });
+          x.restore();
+        }
+        return;
+      }
+      if (mode === 'count' && DC && DC.count) {
+        const C = DC.count, splitX = 768;
+        x.strokeStyle = 'rgba(207,214,230,.22)'; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(splitX, 34); x.lineTo(splitX, h - 34); x.stroke();
+        // left panel: 5 060, ≈ 19/j, ≈ 44,5/j (1 decimal!), ≈ 137 h, auto mode box
+        const lx = 44, lw = splitX - 88;
+        x.fillStyle = '#ffffff'; x.font = '800 144px ' + FONT; x.fillText(fmtNum(C.all, L), lx, 44);
+        x.fillStyle = '#e8eefc'; x.font = '650 31px ' + FONT;
+        let y = 208; wrapLines(x, dTerm('n.all'), lw, 2).forEach((l) => { x.fillText(l, lx, y); y += 39; });
+        const per = C.periodLabel ? (C.periodLabel[L] || C.periodLabel.fr) : dTerm('n.period');
+        x.fillStyle = '#9fe6ff'; x.font = '550 25px ' + FONT; x.fillText(per, lx, y + 10);
+        y += 66; x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, y, lw, 2); y += 28;
+        const rows = [
+          ['≈ ' + fmtNum(C.perWorkingDay, L), dTerm('n.perday'), '#ffffff'],
+          C.recent ? ['≈ ' + fmtNum(C.recent.perWorkingDay, L, true), dTerm('n.recent'), '#ff9d5c'] : null,
+          C.hours ? [fmtHrs(C.hours * 60, L), dTerm('n.time'), '#7fe3ff'] : null
+        ].filter(Boolean);
+        rows.forEach(function (r) {
+          x.fillStyle = r[2]; x.font = '750 40px ' + FONT; x.fillText(r[0], lx, y);
+          const nw = x.measureText(r[0]).width;
+          x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 24px ' + FONT;
+          wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 5 + j * 29));
+          y += 82;
+        });
+        const oy = h - 208;
+        x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.32)'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(lx, oy, lw, 162, 10); x.fill(); x.stroke();
+        x.fillStyle = '#e8eefc'; x.font = '600 25px ' + FONT;
+        wrapLines(x, dTerm('n.ops'), lw - 40, 4).forEach((l, j) => x.fillText(l, lx + 20, oy + 24 + j * 32));
+        // right side: column headers bar above the extruded 3D mosaicBlocks
+        if (mos) {
+          const rx0 = Math.round(((mos.Mx0 + W / 2) / W) * w), rx1 = Math.round(((mos.Mx1 + W / 2) / W) * w);
+          const headY = 58;
+          x.textBaseline = 'middle';
+          mos.cols.forEach(function (c, i) {
+            const txt = dTerm('n.' + c.kind) + '  ' + (c.m != null ? fmtHrs(c.m, L) : fmtNum(c.n, L));
+            x.fillStyle = i ? '#ffb98a' : '#9fe6ff'; FIT(x, txt, 33, 720, (rx1 - rx0) * 0.45);
+            x.textAlign = i ? 'right' : 'left';
+            x.fillText(txt, i ? rx1 : rx0, headY + 34);
+          });
+          x.fillStyle = '#070b16'; x.fillRect(rx0 - 6, 152, rx1 - rx0 + 12, h - 196);
+          x.strokeStyle = 'rgba(159,230,255,.22)'; x.lineWidth = 2; x.strokeRect(rx0 - 6, 152, rx1 - rx0 + 12, h - 196);
+        }
+        return;
+      }
+      if (mode === 'decision-done') {
+        x.fillStyle = '#ff9d5c'; x.font = '750 42px ' + FONT; x.fillText(dTerm('z.decision'), 56, 46);
+        // orange validated badge top-right
+        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 4;
+        x.beginPath(); x.arc(w - 92, 80, 42, 0, TAU); x.fill(); x.stroke();
+        x.strokeStyle = '#ff9d5c'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round';
+        x.beginPath(); x.moveTo(w - 112, 80); x.lineTo(w - 98, 96); x.lineTo(w - 72, 62); x.stroke();
+        // 5-card architecture diagram (matches slides/decision FRAME)
+        const cards = [
+          [340, 380, 420, 175, 'c.step', 'c.step.s', false],
+          [340, 720, 420, 175, 'c.shadow', 'c.shadow.s', false],
+          [960, 550, 540, 250, 'c.graph', 'c.graph.s', true],
+          [1580, 380, 420, 175, 'c.prompt', 'c.prompt.s', false],
+          [1580, 720, 420, 175, 'c.session', 'c.session.s', false]
+        ];
+        const arrows = [[[550, 380], [620, 380], [620, 490], [690, 490]], [[550, 720], [620, 720], [620, 610], [690, 610]], [[1230, 490], [1300, 490], [1300, 380], [1370, 380]], [[1230, 610], [1300, 610], [1300, 720], [1370, 720]]];
+        x.strokeStyle = '#9fe6ff'; x.lineWidth = 5;
+        arrows.forEach(function (pts) {
+          x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke();
+          const b = pts[pts.length - 1]; x.beginPath(); x.moveTo(b[0] - 18, b[1] - 11); x.lineTo(b[0], b[1]); x.lineTo(b[0] - 18, b[1] + 11); x.stroke();
+        });
+        cards.forEach(function (c) {
+          const cx0 = c[0] - c[2] / 2, cy0 = c[1] - c[3] / 2;
+          x.fillStyle = c[6] ? '#1b2746' : '#121c34'; x.strokeStyle = c[6] ? '#e87432' : '#9fe6ff'; x.lineWidth = c[6] ? 5 : 3.5;
+          x.beginPath(); x.roundRect(cx0, cy0, c[2], c[3], 12); x.fill(); x.stroke();
+          x.fillStyle = c[6] ? '#e87432' : '#7fe3ff'; x.fillRect(cx0, cy0, 10, c[3]);
+          x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.fillStyle = '#ffffff'; FIT(x, dTerm(c[4]), c[6] ? 44 : 34, 720, c[2] - 48); x.fillText(dTerm(c[4]), c[0] + 4, c[1] - 20);
+          x.fillStyle = c[6] ? '#ffb98a' : '#9fe6ff'; FIT(x, dTerm(c[5]), c[6] ? 30 : 25, 550, c[2] - 48); x.fillText(dTerm(c[5]), c[0] + 4, c[1] + 28);
+        });
+        return;
+      }
+      // fallback 'know': compact knowledge graph
+      const N = [[280, 240], [880, 280], [1540, 220], [450, 740], [1120, 780], [1640, 620]], E = [[0, 1], [1, 2], [3, 1], [4, 3], [4, 5], [5, 2], [0, 3]];
+      x.strokeStyle = 'rgba(207,214,230,.82)'; x.lineWidth = 8;
+      E.forEach((e) => { x.beginPath(); x.moveTo(N[e[0]][0], N[e[0]][1]); x.lineTo(N[e[1]][0], N[e[1]][1]); x.stroke(); });
+      N.forEach((n, i) => { x.fillStyle = i === 4 ? '#e87432' : '#fff3e2'; x.beginPath(); x.roundRect(n[0] - 110, n[1] - 40, 220, 80, 40); x.fill(); });
+    }
+
+    let curSurf = 'standby', toSurf = 'standby', mix = 1, dim = 0, dimTo = 0, lastLang = '', lastDsKey = '';
+    const dsCur = { hid: 0, right: 0, tick: 0, reframe: 0 };
+    const dsTargets = () => ({ hid: (ST.decSub >= 1 || reduced) ? 1 : 0, right: (ST.decSub >= 2 || reduced) ? 1 : 0, tick: (ST.decSub >= 3 || reduced) ? 1 : 0, reframe: (ST.decSub >= 4 || reduced) ? 1 : 0 });
+    function composite() {
+      xOut.globalAlpha = 1; xOut.drawImage(cvFrom, 0, 0);
+      if (mix > 0.001) { xOut.globalAlpha = smooth(mix); xOut.drawImage(cvTo, 0, 0); }
+      xOut.globalAlpha = 1; tex.needsUpdate = true;
+    }
+    drawSurface(cvFrom, 'standby', dsCur); drawSurface(cvTo, 'standby', dsCur); composite();
+    g.userData.setState = function (st, instant) {
+      if (!st) return;
+      const next = st.surface || (st.parked ? curSurf : 'decide');
+      dimTo = st.dim || st.inactive ? 1 : 0;
+      if (next !== toSurf || instant) {
+        if (instant || reduced) {
+          curSurf = toSurf = next; mix = 1;
+          const wt = dsTargets(); Object.assign(dsCur, next === 'decide' ? wt : { hid: 0, right: 0, tick: 0, reframe: 0 });
+          drawSurface(cvFrom, next, dsCur); drawSurface(cvTo, next, dsCur); composite();
+          if (instant) dim = dimTo;
+        } else {
+          xOut.globalAlpha = 1; cvFrom.getContext('2d').drawImage(cvOut, 0, 0);
+          curSurf = toSurf; toSurf = next; mix = 0;
+          if (toSurf === 'decide') Object.assign(dsCur, dsTargets());
+          drawSurface(cvTo, toSurf, dsCur);
+        }
+      }
+    };
+    K.anim.push(function () {
+      if (!g.visible) return;
+      const L = lang(), dt = ST.dt;
+      dim = reduced ? dimTo : damp(dim, dimTo, 4.5, dt);
+      mat.emissiveIntensity = lerp(1.18, 0.24, dim);
+      trim.visible = dim < 0.7;
+      let dirty = false;
+      if (L !== lastLang) {
+        lastLang = L;
+        drawSurface(cvFrom, curSurf, dsCur); drawSurface(cvTo, toSurf, dsCur); dirty = true;
+      }
+      if (toSurf === 'decide') {
+        const wt = dsTargets();
+        ['hid', 'right', 'tick', 'reframe'].forEach((k) => { dsCur[k] = reduced ? wt[k] : damp(dsCur[k], wt[k], 8, dt); });
+        const key = Math.round(dsCur.hid * 40) + ',' + Math.round(dsCur.right * 40) + ',' + Math.round(dsCur.tick * 40) + ',' + Math.round(dsCur.reframe * 40);
+        if (key !== lastDsKey) {
+          lastDsKey = key;
+          drawSurface(cvTo, 'decide', dsCur);
+          if (mix >= 1) drawSurface(cvFrom, 'decide', dsCur);
+          dirty = true;
+        }
+      }
+      if (mix < 1) { mix = Math.min(1, mix + dt / 0.55); dirty = true; }
+      if (dirty) composite();
+    });
+    return g;
+  };
+
+  // ---- persistent 3D extruded Marimekko mosaic blocks attached in front of mainBoard (43 `decision/count`) ----
+  B.mosaicBlocks = B.dccount = function () {
+    const g = new THREE.Group(), C = DC && DC.count, mos = computeMosaic(C);
+    if (!mos) return g;
+    const inner = new THREE.Group(); inner.userData.dyn = true; inner.position.set(0, 0, 0.06); g.add(inner);
+    const { Mx0, base, top, MH, MW, cols } = mos;
+    const COL_BODY = { design: flat(0xc96b2d, 0.55, 0.1), build: flat(0x2e5888, 0.55, 0.1), run: flat(0x1e355e, 0.58, 0.1) };
+    const COL_HEX = { design: '#3c1f0e', build: '#112540', run: '#0c1830' };
+    const COL_HI = { design: '#ffb98a', build: '#8cd9ff', run: '#9ab6ef' };
     const faceMat = M.screenMat(1500, 720, function (x, w, h) {
       const L = lang(); x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
       cols.forEach(function (c) {
         c.segs.forEach(function (s) {
-          const px0 = (s.x0 != null ? s.x0 : c.x0 - Mx0) / MW * w, px1 = (c.x1 - Mx0) / MW * w;
+          const px0 = (c.x0 - Mx0) / MW * w, px1 = (c.x1 - Mx0) / MW * w;
           const py0 = (top - s.y1) / MH * h, py1 = (top - s.y0) / MH * h, bw = px1 - px0, bh = py1 - py0;
           x.fillStyle = COL_HEX[s.nat] || '#1a1f2c'; x.fillRect(px0 + 2, py0 + 2, bw - 4, bh - 4);
           x.strokeStyle = s.emph ? '#e87432' : 'rgba(207,214,230,.38)'; x.lineWidth = s.emph ? 7 : 2.5; x.strokeRect(px0 + 4, py0 + 4, bw - 8, bh - 8);
           if (bh < 26) return;
-          const midX = (px0 + px1) / 2, midY = (py0 + py1) / 2, hTxt = s.m != null ? hrs(s.m, L) : fmtNum(s.n, L), natTxt = dTerm('n.' + s.nat), nTxt = fmtNum(s.n, L) + ' ' + dTerm('n.dec');
-          if (bh >= 82 && bw >= 220) {
-            x.fillStyle = '#ffffff'; FIT(x, hTxt, Math.min(54, bh * 0.34), 780, bw - 28); x.fillText(hTxt, midX, midY - bh * 0.17);
-            x.fillStyle = COL_HI[s.nat] || '#fff'; FIT(x, natTxt, Math.min(34, bh * 0.22), 650, bw - 28); x.fillText(natTxt, midX, midY + bh * 0.13);
-            x.fillStyle = 'rgba(232,238,252,.78)'; FIT(x, nTxt, Math.min(24, bh * 0.16), 500, bw - 28); x.fillText(nTxt, midX, midY + bh * 0.33);
+          const midX = (px0 + px1) / 2, midY = (py0 + py1) / 2, hTxt = s.m != null ? fmtHrs(s.m, L) : fmtNum(s.n, L), natTxt = dTerm('n.' + s.nat), nTxt = fmtNum(s.n, L) + ' ' + dTerm('n.dec');
+          if (bh >= 82 && bw >= 200) {
+            x.fillStyle = '#ffffff'; FIT(x, hTxt, Math.min(54, bh * 0.34), 780, bw - 26); x.fillText(hTxt, midX, midY - bh * 0.17);
+            x.fillStyle = COL_HI[s.nat] || '#fff'; FIT(x, natTxt, Math.min(34, bh * 0.22), 650, bw - 26); x.fillText(natTxt, midX, midY + bh * 0.13);
+            x.fillStyle = 'rgba(232,238,252,.78)'; FIT(x, nTxt, Math.min(24, bh * 0.16), 500, bw - 26); x.fillText(nTxt, midX, midY + bh * 0.33);
           } else if (bh >= 44) {
-            x.fillStyle = '#ffffff'; FIT(x, hTxt + ' · ' + natTxt, Math.min(30, bh * 0.5), 700, bw - 20); x.fillText(hTxt + ' · ' + natTxt, midX, midY);
+            x.fillStyle = '#ffffff'; FIT(x, hTxt + ' · ' + natTxt, Math.min(30, bh * 0.5), 700, bw - 18); x.fillText(hTxt + ' · ' + natTxt, midX, midY);
           } else {
             x.fillStyle = '#ffffff'; FIT(x, hTxt, 22, 650, bw - 14); x.fillText(hTxt, midX, midY);
           }
         });
       });
-    }, 1.3);
+    }, 1.2);
+    faceMat.roughness = 0.85; faceMat.metalness = 0.0;
     cols.forEach(function (c) {
       c.segs.forEach(function (s) {
-        const bw = c.x1 - c.x0 - 0.16, bh = s.y1 - s.y0 - 0.14, cxm = (c.x0 + c.x1) / 2, cym = (s.y0 + s.y1) / 2, dep = s.emph ? 1.15 : 0.45;
+        const bw = c.x1 - c.x0 - 0.14, bh = s.y1 - s.y0 - 0.12, cxm = (c.x0 + c.x1) / 2, cym = (s.y0 + s.y1) / 2, dep = s.emph ? 1.35 : 0.55;
         if (bh < 0.08) return;
-        M.sh(box(g, COL_BODY[s.nat] || M.steelD, cxm, s.y0 + 0.07, dep / 2 - 0.15, bw, bh, dep));
+        M.sh(box(inner, COL_BODY[s.nat] || M.steelD, cxm, s.y0 + 0.06, dep / 2, bw, bh, dep));
         const ge = new THREE.PlaneGeometry(bw, bh), uv = ge.attributes.uv;
         const u0 = (c.x0 - Mx0) / MW, u1 = (c.x1 - Mx0) / MW, v0 = (s.y0 - base) / MH, v1 = (s.y1 - base) / MH;
-        for (let k = 0; k < uv.count; k++) { uv.setXY(k, lerp(u0, u1, uv.getX(k)), lerp(v0, v1, uv.getY(k))); }
-        const fm = new THREE.Mesh(ge, faceMat); fm.position.set(cxm, cym, dep - 0.13); g.add(fm);
-        if (s.emph) { // neon orange frame around the two emphasized cells (simple/build & dossier/design)
-          const fz = dep - 0.10, t = 0.14;
-          box(g, M.orangeGlow, cxm, s.y1 - 0.07 - t / 2, fz, bw + t, t, t, { noShadow: true });
-          box(g, M.orangeGlow, cxm, s.y0 + 0.07 - t / 2, fz, bw + t, t, t, { noShadow: true });
-          box(g, M.orangeGlow, c.x0 + 0.08, s.y0 + 0.07, fz, t, bh, t, { noShadow: true });
-          box(g, M.orangeGlow, c.x1 - 0.08, s.y0 + 0.07, fz, t, bh, t, { noShadow: true });
+        for (let k = 0; k < uv.count; k++) uv.setXY(k, lerp(u0, u1, uv.getX(k)), lerp(v0, v1, uv.getY(k)));
+        const fm = new THREE.Mesh(ge, faceMat); fm.position.set(cxm, cym, dep + 0.02); inner.add(fm);
+        if (s.emph) {
+          const fz = dep + 0.05, t = 0.13;
+          box(inner, M.orangeGlow, cxm, s.y1 - 0.06 - t / 2, fz, bw + t, t, t, { noShadow: true });
+          box(inner, M.orangeGlow, cxm, s.y0 + 0.06 - t / 2, fz, bw + t, t, t, { noShadow: true });
+          box(inner, M.orangeGlow, c.x0 + 0.07, s.y0 + 0.06, fz, t, bh, t, { noShadow: true });
+          box(inner, M.orangeGlow, c.x1 - 0.07, s.y0 + 0.06, fz, t, bh, t, { noShadow: true });
         }
       });
     });
-    let lastL = '';
-    K.anim.push(function () { if (!g.visible) return; const L = lang(); if (L !== lastL) { lastL = L; leftMat.userData.t.set(); headMat.userData.t.set(); faceMat.userData.t.set(); } });
+    let morph = 0, morphTo = 0, lastL = '';
+    inner.visible = false; inner.scale.set(1, 1, 0.005);
+    g.userData.setState = function (st, instant) {
+      morphTo = (st && st.morph && !st.parked && !st.inactive) ? 1 : 0;
+      if (instant || reduced) { morph = morphTo; inner.scale.z = lerp(0.005, 1, morph); inner.visible = morph > 0.015; }
+    };
+    K.anim.push(function () {
+      if (!g.visible) return;
+      const L = lang(); if (L !== lastL) { lastL = L; faceMat.userData.t.set(); }
+      if (!reduced && Math.abs(morph - morphTo) > 0.002) morph = damp(morph, morphTo, morphTo > morph ? 4.8 : 6.5, ST.dt);
+      else morph = morphTo;
+      inner.visible = morph > 0.015;
+      if (inner.visible) inner.scale.z = lerp(0.005, 1, smooth(morph));
+    });
     return g;
   };
 
@@ -550,8 +893,9 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       if (x > -24 && x < 29 && Math.abs(z - (-4)) < 7.2) return true;
     }
     if (parts.dgcond && parts.dgcond.o > 0.5) { const cp = parts.dgcond.obj.position; if (Math.hypot(x - cp.x, z - cp.z) < 4.6) return true; }
-    if ((parts.dcboard && parts.dcboard.o > 0.5) || (parts.dccount && parts.dccount.o > 0.5)) { if (Math.abs(x) < 25 && Math.abs(z - (-9)) < 2.4) return true; }
-    if (parts.dcclip && parts.dcclip.o > 0.5) { if (x > -25.5 && x < 1.5 && Math.abs(z) < 2.2) return true; }
+    if (parts.mainBoard && parts.mainBoard.o > 0.5) { const bp = parts.mainBoard.obj.position; if (Math.abs(x - bp.x) < 20.5 && Math.abs(z - bp.z) < 2.2) return true; }
+    if (parts.cineScreen && parts.cineScreen.o > 0.5) { const cp = parts.cineScreen.obj.position; if (Math.abs(x - cp.x) < 13.5 && Math.abs(z - cp.z) < 2.2) return true; }
+    if (parts.dcblind && parts.dcblind.o > 0.5) { const bp = parts.dcblind.obj.position; if (x > bp.x + 3 && x < bp.x + 26 && Math.abs(z - (bp.z + 2)) < 2.6) return true; }
     return false;
   };
 }

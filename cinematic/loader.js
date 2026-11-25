@@ -15,11 +15,27 @@
   }
   function unavailable() { toast(FR() ? 'Mode cinématique indisponible sur cette machine.' : 'Cinematic mode is not available on this machine.'); }
   function frameEl() { return document.querySelector(cfg.stage + ' iframe.on'); }
-  function chapter() { try { var s = window.Deck && window.Deck.state(); if (s && s.slide) return { slide: s.slide, view: s.view }; } catch (e) { /* no deck */ } return { slide: null, view: null }; }
+  var subByView = {};
+  function chapter() { try { var s = window.Deck && window.Deck.state(); if (s && s.slide) return { slide: s.slide, view: s.view, sub: subByView[s.slide + '/' + s.view] || 0 }; } catch (e) { /* no deck */ } return { slide: null, view: null, sub: 0 }; }
   function send(type, extra) { var f = frameEl(), c = chapter(); if (!f || !f.contentWindow) return; var m = { slide: c.slide, type: type }; if (extra) for (var k in extra) m[k] = extra[k]; f.contentWindow.postMessage(m, '*'); }
   function lang() { return FR() ? 'fr' : 'en'; }
+  var lastCueAt = 0;
+  function relayPresenterLog() {
+    if (!inst || !window.Presenter || !window.Presenter.log) return;
+    var lg = window.Presenter.log(); if (!lg || !lg.length) return;
+    for (var i = lg.length - 1; i >= 0; i--) {
+      var e = lg[i]; if (e.at <= lastCueAt) break;
+      if (e.type === 'send' && e.msg && (e.msg.type === 'clip' || e.msg.type === 'beat')) {
+        lastCueAt = e.at;
+        inst.presenter(Object.assign({ source: 'presenter' }, e.msg));
+        break;
+      }
+    }
+    if (lg.length && lg[lg.length - 1].at > lastCueAt) lastCueAt = lg[lg.length - 1].at;
+  }
   function sync() { // while the mode is on: follow the deck (chapter, language) and keep the keyboard on the deck page
-    if (!inst) return; var c = chapter(); inst.setChapter(c.slide, c.view); if (inst.lang !== lang()) inst.setLang(lang());
+    if (!inst) return; var c = chapter(); inst.setChapter(c.slide, c.view, c.sub); if (inst.lang !== lang()) inst.setLang(lang());
+    relayPresenterLog();
     var a = document.activeElement; if (inst.active && a && a.tagName === 'IFRAME') { var r = document.querySelector('.cine-root'); if (r) r.focus({ preventScroll: true }); }
   }
   function watch(on) { clearInterval(timer); timer = on ? setInterval(sync, 200) : 0; }
@@ -59,14 +75,15 @@
     if (taps.length >= 3) { taps = []; toggle(); }
   }
   window.addEventListener('pointerup', onTap, true);
-  function hook(f) { var h = function () { try { var w = f.contentWindow; w.addEventListener('pointerup', onTap, true); w.addEventListener('keydown', function (e) { if (isKey(e)) { e.preventDefault(); if (!e.repeat) toggle(); } }, true); } catch (e) { /* file://: see slide-bridge.js and the hot corner */ } }; f.addEventListener('load', h); h(); }
+  function hook(f) { var h = function () { try { var w = f.contentWindow; w.addEventListener('pointerup', onTap, true); w.addEventListener('keydown', function (e) { if (isKey(e)) { e.preventDefault(); if (!e.repeat) toggle(); } }, true); w.addEventListener('message', function (ev) { var m = ev.data; if (!m || typeof m !== 'object' || m._fromCine) return; if ((m.type === 'clip' || m.type === 'beat') && inst) { lastCueAt = performance.now(); inst.presenter(Object.assign({ source: 'presenter' }, m)); } }); } catch (e) { /* file://: see slide-bridge.js and the hot corner */ } }; f.addEventListener('load', h); h(); }
   function scan() { var st = document.querySelector(cfg.stage); if (!st) return; Array.prototype.forEach.call(st.querySelectorAll('iframe'), function (f) { if (!f._cine) { f._cine = 1; hook(f); } }); }
   var st = document.querySelector(cfg.stage); if (st && window.MutationObserver) new MutationObserver(scan).observe(st, { childList: true }); scan();
   // file://: a slide that carries slide-bridge.js forwards the shortcut; the presenter page forwards its clock
   window.addEventListener('message', function (ev) {
     var m = ev.data; if (!m || typeof m !== 'object') return;
+    if (m.source === 'slide' && (m.type === 'state' || m.type === 'ready') && m.slide && m.view && m.sub != null) subByView[m.slide + '/' + m.view] = m.sub;
     if (m.source === 'slide' && m.type === 'cinematic-toggle') toggle();
-    else if (m.source === 'slide' && inst && inst.active) setTimeout(sync, 0);
+    else if (m.source === 'slide' && inst && inst.active) { setTimeout(sync, 0); if (m.type === 'state' && m.sub != null && inst.setSub) inst.setSub(m.sub); }
     else if (m.source === 'presenter' && inst) inst.presenter(m);
   });
   // without any change to the slides: three quick clicks in the bottom-left corner (24 px, invisible)
