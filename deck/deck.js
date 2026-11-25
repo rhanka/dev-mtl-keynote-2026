@@ -327,11 +327,11 @@
   function drawTools() {
     var s = RUNS[cur] ? RUNS[cur].s : shown, list = s && frames[s] && frames[s].hdr ? frames[s].hdr.tools || [] : []; // the section that is open, also while its slide is on its way
     var own = s && D.slides[s] ? D.slides[s].playTool : null; // the slide's own play / pause: the deck's button drives it, one button only
-    var sig = s + ':' + list.map(function (t) { return t.group + (t.svg ? 'i' : 't'); }).join(',');
+    var sig = s + ':' + (playable() ? 'p:' : '') + list.map(function (t) { return t.group + (t.svg ? 'i' : 't'); }).join(',');
     if (sig !== toolsSig) {
       toolsSig = sig; toolsEl.textContent = ''; toolEls = []; var groups = {};
       list.forEach(function (t, i) {
-        if (i === own) return;
+        if (i === own || (s === 'decision' && playable() && i === 0)) return;
         var b = el('button', t.svg ? 'tl' : 'tl txt'), into = toolsEl;
         if (t.group >= 0) { into = groups[t.group]; if (!into) { into = groups[t.group] = el('div', 'tg'); into.setAttribute('role', 'group'); if (t.groupLabel) into.setAttribute('aria-label', t.groupLabel); toolsEl.appendChild(into); } }
         b.addEventListener('click', function (e) { send(s, { type: 'tool', index: i }); if (byMouse(e)) focusSlide(); }); into.appendChild(b); toolEls[i] = b;
@@ -450,6 +450,7 @@
   // progress line under the header (time of the narration when the presenter gives it, else chapters).
   $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
   $('tplay').addEventListener('click', function (e) { togglePlay(); if (byMouse(e)) focusSlide(); });
+  if ($('tsound')) $('tsound').addEventListener('click', function (e) { var P = window.Presenter; if (P && P.set && P.state) { P.set('sound', !P.state().sound); drawPlay(); } if (byMouse(e)) focusSlide(); });
   // Pause without the presenter module: nothing moves by itself any more, the deck steps (previous / next, keys, menu) and a
   // click on the stage does nothing. It lasts across slides until play is pressed. A slide with a page API (deck-data.js:
   // `api`, the bio) stops at the end of each period (its step mode) and its playback is this button; the others are frozen
@@ -477,6 +478,19 @@
     var b = $('tplay'), on = playing(), fr = lang !== 'en'; b.classList.toggle('on', on);
     b.title = on ? (fr ? 'Pause (Espace)' : 'Pause (Space)') : (fr ? 'Lecture (Espace)' : 'Play (Space)'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     $('tprev').title = fr ? 'Précédent (←)' : 'Previous (←)'; $('tnext').title = fr ? 'Suivant (→)' : 'Next (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
+    var sb = $('tsound'), ps = pstate();
+    if (sb) {
+      var showS = !!(ps && playable());
+      sb.hidden = !showS;
+      if (showS) {
+        var son = ps.sound !== false;
+        sb.classList.toggle('on', son);
+        sb.title = son
+          ? (fr ? 'Voix off activée — cliquer pour couper (mode sans voix off)' : 'Voice-over on — click to mute (live speaker mode)')
+          : (fr ? 'Voix off coupée — cliquer pour activer' : 'Voice-over muted — click to enable');
+        sb.setAttribute('aria-label', sb.title); sb.setAttribute('aria-pressed', son ? 'true' : 'false');
+      }
+    }
     fitKey = ''; fit();
   }
   function progress() {
@@ -486,7 +500,7 @@
     $('prog').style.transform = 'scaleX(' + Math.max(0, Math.min(1, f)).toFixed(4) + ')';
   }
   var hooked = false;
-  function hookPresenter() { var P = window.Presenter; if (hooked || !P) return; hooked = true; applyPause(); if (P.on) P.on(function (ev) { if (!ev || ev.type !== 'clock') drawPlay(); progress(); }); drawPlay(); progress(); }
+  function hookPresenter() { var P = window.Presenter; if (hooked || !P) return; hooked = true; applyPause(); if (P.on) P.on(function (ev) { if (!ev || ev.type !== 'clock') drawPlay(); progress(); }); drawTools(); drawPlay(); progress(); }
   window.addEventListener('load', hookPresenter); document.addEventListener('DOMContentLoaded', hookPresenter);
   $('org').addEventListener('click', toggle);
   function setLang(l) {

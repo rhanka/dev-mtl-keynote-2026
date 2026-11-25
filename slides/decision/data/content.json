@@ -4,7 +4,7 @@
     "poster": "media/five-options.jpg",
     "start": 0,
     "end": 0,
-    "loop": true,
+    "loop": false,
     "duration": 18.7,
     "ratio": 2.449,
     "audio": {
