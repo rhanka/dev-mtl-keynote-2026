@@ -31,14 +31,15 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { return false; } }
   var saved = load(); saved.variants = saved.variants || {}; saved.current = saved.current || '';
-  function fromHash() { var m = /[#&]deck=([^&]+)/.exec(location.hash); if (!m) return null; try { return decode(decodeURIComponent(m[1])); } catch (e) { return null; } }
+  function U() { return '#' + location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''); } // URL parameters: query string (no #) and, for old links, the hash
+  function fromHash() { var m = /[?#&]deck=([^&]+)/.exec(U()); if (!m) return null; try { return decode(decodeURIComponent(m[1])); } catch (e) { return null; } }
   // Compact form for links: bio:1994,2002;usine:y22,-y25  ("-" = disabled)
   function encode(list) { return runs(list, true).map(function (r) { return r.s + ':' + r.items.map(function (it) { return (it.on ? '' : '-') + it.v; }).join(','); }).join(';'); }
   function decode(txt) { var out = []; txt.split(';').forEach(function (p) { var i = p.indexOf(':'), s = p.slice(0, i); p.slice(i + 1).split(',').forEach(function (v) { out.push({ s: s, v: v.replace(/^-/, ''), on: v[0] !== '-' }); }); }); return clean(out); }
   function runs(list, all) { var out = []; list.forEach(function (it, i) { if (!all && !it.on) return; var r = out[out.length - 1]; if (!r || r.s !== it.s) { r = { s: it.s, items: [], at: [] }; out.push(r); } r.items.push(it); r.at.push(i); }); return out; }
   var items = fromHash() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
   var RUNS = runs(items), cur = 0, view = null;
-  var lang = (/[#&]lang=(fr|en)/.exec(location.hash) || [])[1] || saved.lang || D.lang || 'fr';
+  var lang = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1] || saved.lang || D.lang || 'fr';
 
   // ---------- events ----------
   // For the modules hosted in the deck page (presenter, cinematic): Deck.on(fn) -> fn(ev), returns a function that unsubscribes.
@@ -145,7 +146,7 @@
   // slide unfolds from it. Two neighbours that share a picture (deck-data.js: `exit` of one = `entry` of the next) hand
   // over by themselves instead: the deck only waits for the exit and cuts. Pressing again skips what is left.
   var T = null; // { out, inn, phase: 'exit' | 'fold' | 'hold' | 'unfold' | 'wait', swapped, skip }
-  var SLOW = +(/[#&]slow=([\d.]+)/.exec(location.hash) || [])[1] || 1; // #slow=4 plays the transitions four times slower (to look at them)
+  var SLOW = +(/[?#&]slow=([\d.]+)/.exec(U()) || [])[1] || 1; // #slow=4 plays the transitions four times slower (to look at them)
   var FOLD = 280 * SLOW, HOLD = 360 * SLOW, UNFOLD = 400 * SLOW; // 1.04 s in all
   function geo() { var w = stage.clientWidth || 1, h = stage.clientHeight || 1, k = Math.min(w / 1920, h / 1080); return { w: w, h: h, k: k, x: (w - 1920 * k) / 2, y: (h - 1080 * k) / 2 }; }
   function hinge(on, r, state) {
@@ -540,15 +541,19 @@
   function wipAt() { if (wipEl) { var r = RUNS[cur]; wipEl.dataset.at = (r && (D.slides[r.s] || {}).wip) || 'bottom'; } }
   // The URL always names the chapter on screen (#at=<slide>/<view>, plus lang=): a reload comes back to it, and the link
   // can be sent to show that exact chapter. Other parameters of the hash (deck=, voice=, subs=, slow=...) are kept.
-  function hashAt() { var m = /[#&]at=([^&]+)/.exec(location.hash); if (!m) return null; var p = decodeURIComponent(m[1]).split('/'); return { s: p[0], v: p.slice(1).join('/') || null }; }
+  function hashAt() { var m = /[?#&]at=([^&]+)/.exec(U()); if (!m) return null; var p = decodeURIComponent(m[1]).split('/'); return { s: p[0], v: p.slice(1).join('/') || null }; }
   function runAt(a) { if (!a) return -1; var k = RUNS.findIndex(function (r) { return r.s === a.s && (a.v == null || r.items.some(function (it) { return it.v === a.v; })); }); return k >= 0 ? k : RUNS.findIndex(function (r) { return r.s === a.s; }); }
-  function setParam(h, k, v) { var parts = h.replace(/^#/, '').split('&').filter(function (x) { return x && x.indexOf(k + '=') !== 0; }); parts.push(k + '=' + v); return '#' + parts.join('&'); }
+  function setParam(h, k, v) { var parts = h.replace(/^[?#]/, '').split('&').filter(function (x) { return x && x.indexOf(k + '=') !== 0; }); if (v != null && v !== '') parts.push(k + '=' + v); return parts.join('&'); }
+  // The parameters live in the query string (?at=usine/y22&lang=fr&subs=fr&mode=auto), never after a #: old #… links are moved there.
+  function writeParam(k, v) { var s = setParam(location.search, k, v), url = location.pathname + (s ? '?' + s : ''); if (url !== location.pathname + location.search || location.hash) try { history.replaceState(history.state, '', url); } catch (e) { /* file:// or sandbox */ } }
   function writeHash() {
     var r = RUNS[cur]; if (!r || view == null) return;
-    var h = setParam(setParam(location.hash, 'at', encodeURIComponent(r.s) + '/' + encodeURIComponent(view)), 'lang', lang);
-    if (h !== location.hash) try { history.replaceState(history.state, '', h); } catch (e) { /* file:// or sandbox: the URL stays as it is */ }
+    var m = {}; (location.search.replace(/^\?/, '') + '&' + location.hash.replace(/^#/, '')).split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) m[x.slice(0, i)] = x.slice(i + 1); });
+    m.at = r.s + '/' + view; m.lang = lang;
+    var s = Object.keys(m).map(function (k) { return k + '=' + m[k]; }).join('&'), url = location.pathname + '?' + s;
+    if (url !== location.pathname + location.search || location.hash) try { history.replaceState(history.state, '', url); } catch (e) { /* file:// or sandbox: the URL stays as it is */ }
   }
-  window.addEventListener('hashchange', function () { var hl = (/[#&]lang=(fr|en)/.exec(location.hash) || [])[1]; if (hl && hl !== lang) setLang(hl); var a = hashAt(), k = runAt(a), r = RUNS[cur]; if (k < 0 || (r && r.s === a.s && view === a.v)) return; show(k, 'start', a.v && RUNS[k].items.some(function (it) { return it.v === a.v; }) ? a.v : null, { api: true }); });
+  window.addEventListener('hashchange', function () { var hl = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1]; if (hl && hl !== lang) setLang(hl); var a = hashAt(), k = runAt(a), r = RUNS[cur]; if (k < 0 || (r && r.s === a.s && view === a.v)) return; show(k, 'start', a.v && RUNS[k].items.some(function (it) { return it.v === a.v; }) ? a.v : null, { api: true }); });
   place(); setLang(lang);
   var startAt = hashAt(), startK = runAt(startAt);
   if (!RUNS.length) stage.appendChild(el('div', 'miss', 'Aucun chapitre dans l’ordre.'));
@@ -556,6 +561,8 @@
   else show(0, 'start', null, { api: true });
   drawPlay();
   window.Deck = {
+    // Deck.param('subs', 'fr') / Deck.param('mode', null): another module (presenter, sync) writes its setting into the URL.
+    param: function (k, v) { writeParam(k, v); },
     pause: function () { if (playable()) Presenter.pause(); else setPaused(true); }, play: function () { if (playable()) Presenter.play(); else setPaused(false); },
     on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
     // Expected length (ms) of the transition played when "next" leaves slide `a` for slide `b`.

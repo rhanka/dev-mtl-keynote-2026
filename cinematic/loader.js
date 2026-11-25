@@ -95,5 +95,5 @@
   corner.addEventListener('click', function () { var n = Date.now(); clicks = clicks.filter(function (t) { return n - t < 900; }); clicks.push(n); if (clicks.length >= 3) { clicks = []; toggle(); } });
   (document.body || document.documentElement).appendChild(corner);
   var api = window.Cinematic = { toggle: toggle, enter: function () { return load().then(function (i) { return !!(i && i.enter()); }); }, exit: function () { if (inst) inst.exit(); }, stats: function () { return inst ? inst.stats() : { loaded: false, failed: failed }; }, get instance() { return inst; }, get failed() { return failed; }, loadMs: 0, config: cfg };
-  if (/[#&]cine=1/.test(location.hash)) window.addEventListener('load', function () { setTimeout(function () { api.enter(); }, 600); });
+  if (/[?#&]cine=1/.test(location.search + '&' + location.hash)) window.addEventListener('load', function () { setTimeout(function () { api.enter(); }, 600); });
 })();
