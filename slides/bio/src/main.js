@@ -56,8 +56,11 @@
     function prevInSeq(i) { var p = SEQ.indexOf(i), k; if (p >= 0) return p > 0 ? SEQ[p - 1] : -1; for (k = SEQ.length - 1; k >= 0; k--) if (SEQ[k] < i) return SEQ[k]; return -1; }
     function setSequence(views) {
       var idx = (views || []).map(function (v) { return SEG.indexOf(String(v)); }).filter(function (v) { return v >= 0; });
-      SEQ = idx.length ? idx : SEG.map(function (_, i) { return i; });
-      S.scrub = null; S.playing = false; S.t = walkStart(); audioStop(); refresh(); dirty = true; kick(); post(stateMsg());
+      var nextSeq = idx.length ? idx : SEG.map(function (_, i) { return i; });
+      var same = nextSeq.length === SEQ.length && nextSeq.every(function (v, i) { return v === SEQ[i]; });
+      SEQ = nextSeq;
+      if (same) { refresh(); return; }
+      S.scrub = null; S.playing = false; S.t = walkStart(); S.seg = scenes.locate(S.anim, S.t); audioStop(); refresh(); dirty = true; kick(); post(stateMsg());
     }
     function holdPoint(i) { var a = AN(); return i >= SEG.length - 1 ? a.total : a.start[i + 1] - holdLead[S.anim]; }
 
@@ -113,27 +116,34 @@
       if (!S.playing && S.t >= walkEnd() - 0.01) S.t = walkStart();
       setPlaying(!S.playing);
     }
+    function jumpTo(t, play) {
+      t = clamp(t, 0, AN().total); audioStop();
+      S.scrub = null; S.t = t; lastSched = S.t;
+      if (play != null) S.playing = !!play;
+      S.seg = scenes.locate(S.anim, S.t);
+      refresh(); buildPapers(); setHash(); dirty = true; kick(); post(stateMsg());
+    }
     function scrubTo(t, play) {
       t = clamp(t, 0, AN().total); audioStop();
       if (reduced) { S.t = t; S.scrub = null; } else S.scrub = { from: S.t, to: t, t0: performance.now(), dur: clamp(280 + Math.abs(t - S.t) * 22, 320, 900) };
       if (play != null) { S.playing = play; refresh(); }
       dirty = true; kick();
     }
-    function seek(i, play) { i = clamp(i, 0, SEG.length - 1); scrubTo(AN().start[i], play == null ? S.playing : play); }
+    function seek(i, play) { i = clamp(i, 0, SEG.length - 1); jumpTo(AN().start[i], play == null ? S.playing : play); }
     function curSeg() { return scenes.locate(S.anim, S.scrub ? S.scrub.to : S.t); }
     function next() {
-      var i = curSeg(), n = nextInSeq(i), def = isDefault();
-      if (!S.scrub && !S.playing) {
-        if (S.t >= walkEnd() - 0.01 && (def || n < 0)) { edge('next'); return; }
-        if (!def && S.t >= segEnd(i) - 0.01 && n >= 0) { seek(n, true); return; }
-        setPlaying(true); return;
+      var a = AN(), i = curSeg(), n = nextInSeq(i);
+      if (!S.scrub && !S.playing && S.t <= a.start[i] + 0.05 && i === SEQ[0]) { setPlaying(true); return; }
+      if (n < 0) {
+        if (!S.scrub && !S.playing && S.t <= a.start[i] + 0.05) { setPlaying(true); return; }
+        S.playing = false; audioStop(); edge('next'); return;
       }
-      if (n < 0) scrubTo(walkEnd(), false); else seek(n, true);
+      jumpTo(a.start[n], true);
     }
     function prev() {
-      var a = AN(), i = curSeg(), t = S.scrub ? S.scrub.to : S.t, p = prevInSeq(i);
-      if (i === SEQ[0] && t <= a.start[i] + 0.05) { edge('prev'); return; }
-      if (t - a.start[i] > 1.2 || p < 0) seek(i, S.playing); else seek(p, S.playing);
+      var i = curSeg(), p = prevInSeq(i);
+      if (p < 0) { S.playing = false; audioStop(); edge('prev'); return; }
+      jumpTo(segEnd(p), false);
     }
     function edge(dir) { bar.classList.remove('is-edge'); void bar.offsetWidth; bar.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
     function setAnim(id) {
@@ -255,8 +265,8 @@
       var m = ev.data; if (!m || typeof m !== 'object') return; if (m.slide && m.slide !== ID) return;
       var ty = m.type;
       if (ty === 'next') next(); else if (ty === 'prev') prev();
-      else if (ty === 'goto') { var i = m.view != null ? SEG.indexOf(String(m.view)) : m.step; if (i >= 0 && i < SEG.length) seek(i, true); }
-      else if (ty === 'enter') { S.scrub = null; S.t = m.from === 'end' ? walkEnd() : walkStart(); S.playing = false; audioStop(); refresh(); resume(); dirty = true; kick(); post(stateMsg()); }
+      else if (ty === 'goto') { var i = m.view != null ? SEG.indexOf(String(m.view)) : m.step; if (i >= 0 && i < SEG.length) { resume(); jumpTo(m.settle ? segEnd(i) : AN().start[i], !m.settle); } }
+      else if (ty === 'enter') { var fromEnd = m.from === 'end'; resume(); jumpTo(fromEnd ? walkEnd() : walkStart(), !fromEnd && !S.hold && !m.paused); }
       else if (ty === 'lang') setLang(m.lang);
       else if (ty === 'anim') setAnim(m.anim);
       else if (ty === 'sequence') setSequence(m.views);

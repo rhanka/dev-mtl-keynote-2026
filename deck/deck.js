@@ -81,10 +81,11 @@
     return function () { end(false); };
   }
   // The swap itself, without any motion: slide of run `r` on screen, every other slide paused.
-  function activate(r, from, at) {
+  function activate(r, from, at, settle) {
     var vs = views(r), f = frame(r.s), sk = vs.join(',');
     if (f.seqKey !== sk) { f.seqKey = sk; send(r.s, { type: 'sequence', views: vs }); }
-    if (at && CAT[r.s].views.indexOf(at) >= 0) send(r.s, { type: 'goto', view: at }); else send(r.s, { type: 'enter', from: from === 'end' ? 'end' : 'start' });
+    if (at && CAT[r.s].views.indexOf(at) >= 0) send(r.s, settle ? { type: 'goto', view: at, settle: true } : { type: 'goto', view: at });
+    else send(r.s, { type: 'enter', from: from === 'end' ? 'end' : 'start', paused: paused && !playable() });
     send(r.s, { type: 'resume' });
     Object.keys(frames).forEach(function (s) { var on = s === r.s; frames[s].el.classList.toggle('on', on); frames[s].el.setAttribute('aria-hidden', on ? 'false' : 'true'); if (!on) send(s, { type: 'pause' }); });
     shown = r.s; applyPause(); drawTools(); preload();
@@ -115,7 +116,7 @@
     var was = cur, r = RUNS[i], vs = views(r), out = shown;
     cur = i; view = at || vs[from === 'end' ? vs.length - 1 : 0]; closeMenu(); drawTools(); label();
     if (out && out !== r.s && frames[out]) return transit(out, r, from, at, o, was);
-    activate(r, from, at);
+    activate(r, from, at, !!o.settle);
     if (!frames[r.s].ready) wait(r); else setTimeout(focusSlide, 50);
   }
   window.addEventListener('message', function (ev) {
@@ -170,7 +171,7 @@
     clearFx(t.out); clearFx(t.inn); hinge(false); if (T === t) T = null;
     if (t.told) emit({ type: 'transition', phase: 'end', from: t.out, to: t.inn });
     if (superseded) return;
-    if (!t.swapped) activate(t.r, t.from, t.at);
+    if (!t.swapped) activate(t.r, t.from, t.at, !!t.settle);
     if (!frames[t.inn].ready && t.phase !== 'wait') wait(t.r); else { focusSlide(); preload(); }
   }
   // Nothing to show yet (the slide is still loading): the line and the name of the section, then a cut.
@@ -183,14 +184,14 @@
     var a = D.slides[out] || {}, b = D.slides[r.s] || {}, A = frames[out], B = frame(r.s), g = geo();
     var rev = o.edge === 'prev' || (o.edge !== 'next' && RUNS.indexOf(r) < was); // going back: the line is drawn from the right
     var own = o.edge === 'next' && !at && a.exit && a.exit === b.entry && views(r)[0] === CAT[r.s].sequence[0]; // the two slides share a picture
-    var t = T = { out: out, inn: r.s, r: r, from: from, at: at, anims: [], swapped: false, phase: '', was: was };
+    var t = T = { out: out, inn: r.s, r: r, from: from, at: at, settle: !!o.settle, anims: [], swapped: false, phase: '', was: was };
     var a0 = document.activeElement; if (!(a0 && (hd.contains(a0) || panel.contains(a0)))) try { stage.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     if (still.matches) return stop(t);
     t.told = true; emit({ type: 'transition', phase: 'start', from: out, to: r.s, ms: own ? (a.exitMs || 0) + (b.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD });
     A.el.style.transformOrigin = B.el.style.transformOrigin = '50% ' + (g.y + 600 * g.k) + 'px';
     function swap() {
       if (t.dead) return; t.phase = 'hold'; var t0 = performance.now();
-      B.el.style.opacity = '0'; activate(r, from, at); t.swapped = true;
+      B.el.style.opacity = '0'; activate(r, from, at, !!t.settle); t.swapped = true;
       t.timer = setTimeout(function () { if (!t.dead && t.phase === 'hold') tr.classList.add('wait'); }, 700);
       t.cancelPaint = painted(r.s, function () {
         if (t.dead) return; clearTimeout(t.timer);
@@ -208,7 +209,7 @@
       var handover = function () {
         clearTimeout(t.timer);
         if (!b.entryOwn) { hinge(true, r, 'bare'); return swap(); } // the incoming slide does not animate by itself: it unfolds from the line
-        t.phase = 'hold'; A.el.classList.add('keep'); B.el.style.opacity = '0'; activate(r, from, at); t.swapped = true; // cut, once the incoming slide has drawn that picture
+        t.phase = 'hold'; A.el.classList.add('keep'); B.el.style.opacity = '0'; activate(r, from, at, !!t.settle); t.swapped = true; // cut, once the incoming slide has drawn that picture
         t.cancelPaint = painted(r.s, function () { stop(t); });
       };
       t.skip = function () { if (t.phase === 'exit') handover(); else stop(t); };
@@ -794,7 +795,7 @@
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
     requestHome: requestHome, goHome: goHome, toggleHelp: toggleHelp,
     // Deck.go('usine') or Deck.go('usine', 'y26'): the first run of the running order that holds it.
-    go: function (s, v, step) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
+    go: function (s, v, step, opt) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true, settle: !!(opt && opt.settle) }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
     // What the header shows: one section per run, the open one with its entries.
     header: function () { return { level: +hd.dataset.lv, sections: secs.map(function (x, k) { return { slide: x.s, label: x.b.querySelector('.lf').textContent, open: k === openAt, items: x.its.map(function (i) { return { label: i.label || i.el.textContent, on: i.el.classList.contains('on'), slide: i.s }; }), more: x.more.map(function (i) { return i.label; }) }; }), tools: toolEls.filter(Boolean).length }; }
   };

@@ -627,7 +627,11 @@
     var chapterChanged = state.chapter && state.chapter !== curCh;
     if (chapterChanged) {
       var parts = state.chapter.split('/');
-      if (parts.length >= 2) Deck.go(parts[0], parts.slice(1).join('/'));
+      if (parts.length >= 2) {
+        var ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(state.chapter);
+        var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+        Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
+      }
     }
 
     // 5. Play / Pause transport
@@ -873,7 +877,9 @@
     state.sentence = 0;
     state.clip = false;
     navGuard = { chapter: key, sentence: 0, until: performance.now() + 10000 };
-    Deck.go(parts[0], parts.slice(1).join('/'));
+    var curCh = deckChapter(), ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(key);
+    var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+    Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
     broadcast('nav');
   }
 
@@ -996,7 +1002,9 @@
     state.clip = false;
     pendingPilotSeek = { chapter: key, sentence: state.sentence, until: performance.now() + 6000 };
     navGuard = { chapter: key, sentence: state.sentence, until: performance.now() + 10000 };
-    Deck.go(parts[0], parts.slice(1).join('/'));
+    var curCh = deckChapter(), ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(key);
+    var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+    Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
     if (MUTED_ROLE) silenceClips();
     broadcast('sentence');
   }
