@@ -206,8 +206,8 @@
         "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0 }
       },
       "labels": [
-        { "text": ["o.b1", "o.b2", "o.b3"], "join": " · ", "part": "dgboard", "at": [0, 26.2, 0], "cls": "kw accent" },
-        { "text": ["o.gain"], "part": "devBelt", "at": [92, 6.8, -6], "cls": "zone" }
+        { "text": ["o.b1", "o.b2", "o.b3"], "join": " · ", "part": "dgboard", "at": [0, 26.8, 0], "cls": "kw accent" },
+        { "text": ["o.gain"], "part": "devBelt", "at": [110, 5.2, 2.0], "cls": "zone" }
       ],
       "stops": [
         {
