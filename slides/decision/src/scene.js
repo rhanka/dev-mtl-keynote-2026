@@ -14,7 +14,7 @@
   var SC = { mode: 'blind', clip: false, sub: 0, beat: null, storyT0: 0,
     // the diagram of the board, defined in the stage px of the exit frame and mapped onto the board:
     // K px per world unit around DG (board-local)
-    K: 92.9, DG: [8.95, 14.3], optY: [10.1, 8.25, 6.4], optX: -1.5, split: -2.6, tick: 1, reduced: false,
+    K: 92.9, DG: [8.95, 14.3], optY: [10.2, 8.35, 6.05], optX: -1.5, split: -2.6, tick: 1, reduced: false,
     // the diagram of the question (Decide): three cards [cx, cy, w, h] in board-local units
     Q: { cards: [[0.9, 14.7, 5.6, 2.6], [8.15, 14.7, 5.6, 2.6], [15.4, 14.7, 5.6, 2.6]], loopY: 12.25 },
     // Exit frame towards slides/delegation, in stage px: cards [cx, cy, w, h], arrows as polylines.
@@ -77,9 +77,23 @@
       wave: pulse(7.75, 1.3), sad: ez((u - 7.65) / 0.5) * fade };
   }
 
-  // ---------- build: one agent stalls, the conductor relaunches it ----------
-  var SP = 6.5;
-  function stall(t) { var c = Math.floor(t / SP), u = t - c * SP; return { k: 3 + (c * 5) % 7, u: u, down: u > 1.2 && u < 4.2 ? Math.min(1, (u - 1.2) / 0.5, (4.2 - u) / 0.4) : 0 }; }
+  // ---------- build: one agent stalls and is relaunched; the human gate lights up only in two cases ----------
+  // (a) a batch of irreversible decisions (`irr`); (b) at the end of the chain, grouped confirmation of logged
+  // reversible decisions (`end`). The rest of the time, ordinary boxes pass through the unlit gate without stopping.
+  var LP = 15, LRUN = 11.4, BLEN = BX1 - BX0 - 3, UG = (GATE - (BX0 + 1.5)) / BLEN;
+  var BOFF = [0.824, 0.674, 0.384, 0.252], IOFF = UG - 3.2 / LRUN, ROFF = UG - 7.8 / LRUN;
+  function gateAt(t) {
+    var c = Math.floor(t / LP), w = t - c * LP, irr = 0, end = 0;
+    if (w > 3.2 && w < 5.0) irr = Math.min(1, (w - 3.2) / 0.26, (5.0 - w) / 0.26);
+    else if (w > 9.6 && w < 11.4) end = Math.min(1, (w - 9.6) / 0.26, (11.4 - w) / 0.26);
+    var s = c + (w - clamp(w - 3.2, 0, 1.8) - clamp(w - 9.6, 0, 1.8)) / LRUN;
+    return { s: s, lit: Math.max(irr, end), irr: irr, end: end, kind: irr > 0.22 ? 'irr' : end > 0.22 ? 'end' : null };
+  }
+  function beltX(s, off) { var u = (s + off) % 1; if (u < 0) u += 1; return BX0 + 1.5 + u * BLEN; }
+  function stall(t) {
+    var c = Math.floor(t / LP), w = t - c * LP;
+    return { k: 2 + (c * 5) % 6, u: w, down: w > 5.5 && w < 8.6 ? Math.min(1, (w - 5.5) / 0.45, (8.6 - w) / 0.4) : 0 };
+  }
   function slot(k) { var side = k % 2; return { x: ST[Math.floor(k / 2)], z: BZ + (side ? 5.4 : -5.4), r: side ? PI : 0 }; }
 
   function build(E) {
@@ -259,13 +273,23 @@
     } });
     E.parts.forEach(function (q) { var m = /^r(\d+)$/.exec(q.id); if (m) q.k = +m[1]; });
     E.pool('b', NB, function (p) { p.box(0, 0, 0, 2.5, 2.5, 2.5, { bottom: true }); p.width(0.5); p.seg([0, 2.52, -1.25], [0, 2.52, 1.25]); }, { w: 0.8 });
+    E.part('birr', function (p) { // (a) batch of irreversible decisions: two stacked dossiers with an attention mark
+      p.fc = [1, 0.94, 0.88]; p.box(0, 0, 0, 2.9, 1.35, 2.6, { bottom: true }); p.box(-0.1, 1.35, 0, 2.5, 1.25, 2.3);
+      p.width(1.35); p.seg([0, 3.5, 0], [0, 4.55, 0]); p.circle([0, 3.05, 0], 0.16, 'xy', 6);
+    }, { w: 0.9, anim: function (o, t, p) { p.cur.a = SC.mode === 'build' ? 0.35 + 0.65 * gateAt(t).irr : 0; } });
+    E.part('brev', function (p) { // (b) end of the chain: box carrying the log sheet of traced reversible decisions
+      p.fc = [0.95, 0.96, 1]; p.box(0, 0, 0, 2.6, 2.1, 2.5, { bottom: true });
+      p.fc = [1, 0.95, 0.9]; rect(p, 0, 3.45, 2.3, 2.5, 0, true);
+      p.width(0.65); [4.15, 3.45, 2.75].forEach(function (y) { p.line([[-0.85, y, 0.08], [-0.62, y - 0.22, 0.08], [-0.32, y + 0.22, 0.08]]); p.seg([-0.1, y, 0.08], [0.82, y, 0.08]); });
+    }, { w: 0.88, anim: function (o, t, p) { p.cur.a = SC.mode === 'build' ? gateAt(t).end : 0; } });
     E.part('flag', function (p) { // "stalled": an exclamation mark above the agent (accent)
       p.width(1.6); p.seg([0, 1.3, 0], [0, 3.1, 0]); p.circle([0, 0.5, 0], 0.22, 'xy', 6); p.width(0.9); p.circle([0, 1.75, 0], 2.1, 'xy', 14);
-    }, { w: 1, anim: function (o, t) { o.scale.multiplyScalar(stall(t).down > 0.2 ? 1 : 0.001); } });
-    E.part('gate', function (p) { // the human decision gate across the belt
-      p.box(0, 0, -3.6, 0.9, 9.6, 0.9); p.box(0, 0, 3.6, 0.9, 9.6, 0.9); p.box(0, 9.6, 0, 1.4, 1.4, 8.6);
-      p.width(0.9); p.seg([0.5, 6.2, -3.1], [0.5, 6.2, 3.1]);
-    }, { w: 0.9 });
+    }, { w: 1, anim: function (o, t) { if (stall(t).down <= 0.2) o.visible = false; } });
+    E.part('gate', function (p) { // the human decision gate across the belt: unlit by default, orange only on `irr` or `end`
+      p.box(0, 0, -3.6, 0.9, 10.2, 0.9); p.box(0, 0, 3.6, 0.9, 10.2, 0.9); p.box(0, 10.2, 0, 1.4, 1.4, 8.6);
+      p.width(0.9); p.seg([0.5, 9.0, -3.1], [0.5, 9.0, 3.1]);
+      p.cyl(0, 11.6, 0, 0.55, 0.35, 8); p.circle([0, 12.45, 0], 0.52, 'xy', 10, true);
+    }, { w: 0.95, anim: function (o, t, p) { p.cur.a = SC.mode === 'build' ? gateAt(t).lit : 0; } });
     E.part('ship', function (p) { p.box(0, 0, 0, 5, 4, 5, { bottom: true }); p.box(4.6, 0, 1.5, 3.4, 3, 3.4, { bottom: true }); p.box(0.8, 4, 0, 3, 2.6, 3, { bottom: true }); p.width(0.5); p.seg([-2.5, 2, 2.52], [2.5, 2, 2.52]); }, { w: 0.9 });
   }
 
@@ -311,8 +335,9 @@
     } else if (id === 'arch') {
       put('barch', BD[0], BD[1], BD[2]);
     } else {
-      put('board', BD[0], BD[1], BD[2]); put('bba', BD[0], BD[1], BD[2]); put(id === 'decide' ? 'bq' : 'barch', BD[0], BD[1], BD[2]);
-      if (id !== 'decide' || SC.sub > 0) put('btick', BD[0], BD[1], BD[2], { a: 1 });
+      put('board', BD[0], BD[1], BD[2]);
+      if (id !== 'decide' || SC.sub >= 2) { put('bba', BD[0], BD[1], BD[2]); put(id === 'decide' ? 'bq' : 'barch', BD[0], BD[1], BD[2]); }
+      if (id !== 'decide' || SC.sub >= 3) put('btick', BD[0], BD[1], BD[2], { a: 1 });
       if (id === 'spec' || id === 'build') put('blines', BD[0], BD[1], BD[2]);
     }
     if (id === 'decide') {
@@ -337,12 +362,14 @@
       put('belt0', (BX0 + BX1) / 2, 0, BZ);
       put('gate', GATE, 0, BZ);
       for (k = 0; k < n; k++) { var s = slot(k); put('r' + k, s.x, 0, s.z, { r: s.r }); }
-      for (k = 0; k < NB; k++) (function (k) { st['b' + k] = { pf: function (t) { var u = (k / NB + t * 2.2 / 49) % 1; return [BX0 + 1.5 + u * (BX1 - BX0 - 3), 4.05, BZ]; } }; })(k);
+      for (k = 0; k < BOFF.length; k++) (function (k) { st['b' + k] = { pf: function (t) { return [beltX(gateAt(t).s, BOFF[k]), 4.05, BZ]; } }; })(k);
+      st.birr = { pf: function (t) { return [beltX(gateAt(t).s, IOFF), 4.05, BZ]; } };
+      st.brev = { pf: function (t) { return [beltX(gateAt(t).s, ROFF), 4.05, BZ]; } };
       st.flag = { pf: function (t) { var q = slot(stall(t).k); return [q.x, 8.4, q.z]; }, a: 1, s: 1.05 };
-      put('hg', GATE, 0, BZ + 6.6, { s: 1.4 });
+      put('hg', GATE + 2.3, 0, BZ + 6.6, { s: 1.4 });
     }
     return { parts: st, cam: CAMS[id] };
   }
 
-  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
+  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, gateAt: gateAt, GX: GX, BD: BD, CAMS: CAMS };
 })();
