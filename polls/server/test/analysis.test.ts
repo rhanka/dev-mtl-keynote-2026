@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   ANALYSIS_NOTICES,
   buildAggregateCatalog,
+  buildLlmAggregatePayload,
   buildRuleBasedAnalysis,
   runAnalysisPass,
   validateAndReinjectAnalysis,
@@ -49,9 +50,16 @@ function makeSubmissions(count: number): StoredSubmission[] {
         autonomy: { enterprise: isStartup ? 'c3' : i % 2 === 0 ? 'c2' : 'c1' },
         career_role_change: isStartup ? 'rc_scope' : 'rc_tasks',
         role_shift: { enterprise: i % 2 === 0 ? 'rs_spec' : 'rs_review' },
+        career_time_split:
+          i % 4 === 0
+            ? { enterprise: 'ts_review', personal: 'ts_orchestrate' }
+            : { enterprise: 'ts_code' },
+        career_junior_hiring: 'jh_changed',
+        career_employer_training: 'tr_tools',
+        career_outlook: 'co_pos',
       },
       isComplete: true,
-      answeredCount: 8,
+      answeredCount: 12,
       returned: false,
       createdAt: 1_764_250_000_000 + i * 1000,
     });
@@ -132,6 +140,22 @@ test('schema validation and exact figure reinjection (zero free numbers allowed)
   assert.equal(catalog.metrics['q:code_tools:claude:startup'].value, 100);
   assert.equal(catalog.metrics['c:ai_impact_pos:room'].value, 100);
   assert.ok(catalog.metrics['q:code_tools:claude:personal']);
+  assert.equal(catalog.metrics['q:code_tools:claude:personal'].scope, 'personal');
+  assert.equal(catalog.metrics['q:code_tools:ide:enterprise'].scope, 'enterprise');
+  assert.ok(catalog.metrics['c:role_changed:room']);
+  assert.equal(catalog.metrics['c:role_changed:room'].section, 'carriere');
+  assert.ok(catalog.metrics['c:time_non_code:enterprise']);
+  assert.ok(catalog.metrics['c:time_non_code:personal']);
+  assert.ok(catalog.metrics['c:junior_shift:room']);
+  assert.ok(catalog.metrics['c:training_gap:room']);
+  assert.ok(catalog.metrics['c:outlook_pos:room']);
+
+  const llmPayload = buildLlmAggregatePayload(catalog);
+  assert.deepEqual(llmPayload.scopes, ['enterprise', 'personal']);
+  assert.ok(llmPayload.sections.includes('carriere'));
+  assert.ok(llmPayload.metrics.some((m) => m.scope === 'personal' && m.section === 'carriere'));
+  assert.ok(llmPayload.metrics.some((m) => m.id === 'scope:enterprise:count'));
+  assert.equal(llmPayload.metrics.some((m) => m.id === 'scope:personal:count'), false); // 0 < 5 masked!
 
   const ok = validateAndReinjectAnalysis(validRawModelPayload(), catalog, {
     source: 'llm',

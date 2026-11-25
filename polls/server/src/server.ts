@@ -16,7 +16,7 @@
 //   LLM_MODEL               default gemini-4-hydrogen-high
 //   LLM_FALLBACK_MODEL      default muse-ember-1.0
 //   LLM_TIMEOUT_SECONDS     max LLM analysis timeout before fallback (default 60)
-//   POLL_FORMAT             active series: A, B or C                                      (default C)
+//   POLL_FORMAT             active questionnaire id                                         (default v2)
 //   DATA_DIR                SQLite emptyDir mount                                         (default ./data)
 //   SESSION_TTL_MINUTES     participant session lifetime                                  (default 30)
 //   ADMIN_SESSION_TTL_HOURS admin session lifetime                                        (default 12)
