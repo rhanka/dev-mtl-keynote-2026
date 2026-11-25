@@ -139,3 +139,24 @@ The `618` unclassified items in the 4-nature table combine `395` simple question
 - **Option B — Explicit exclusion (`timeEstimateV2.excludedUnclassifiedAlternative`):** drops the `618` unclassified decisions, leaving `4 442` classified decisions (`3 603` simple + `839` dossier) and `161.3 h` (`79.1 h` simple + `82.2 h` dossier). Rejected as primary display because it undercounts total attention time by `8.5%` and creates a discrepancy with the `5 060` headline count.
 
 New fields: `countsByKindNatureNoUnclassified`, `timeEstimateV2` (all prior fields unchanged).
+
+## Reclassifying logged decisions as simple questions (`focusOnly`, added 2026-11-24)
+
+In the initial count and in `timeEstimateV2`, the `dossier` column (`867` items) pooled two distinct artefacts:
+
+- **`581` questions from the `81` true decision dossiers** (`542` dossier-only, `35` merged with a native question dialog, `1` merged with a decision log entry, `3` merged across all three sources);
+- **`286` single-question entries recorded only in append-only decision logs** (`240` log-only + `46` merged with a native question dialog), which are logged decisions rather than decision dossiers.
+
+`focusOnly` reclassifies those `286` logged decisions into the `simple` column while leaving every prior field untouched:
+
+1. **Deduplication check.** Cross-source matching had already merged `63` links between native question dialogs and decision-log entries into `46` `native+log` decisions (plus `3` `dossier+native+log` kept in the `581` dossier questions) and `0` remaining pairs meet the pipeline's `0.6` token-containment threshold (`18` same-project pairs sit in the `0.50–0.59` band within `7` days). Moving the `286` items to `simple` raises simple questions from `4 193` to **`4 479`** and sets dossier questions to **`581`**, keeping the **`5 060`** total unchanged.
+2. **Nature and two-stage pro-rata reallocation.** Treated as `simple`, the `102` keyword-score ties among the `286` short log titles no longer default to `design` (a tie-breaker reserved for dossiers) and are reallocated pro rata in two stages with the other `395` simple nature ties:
+   - `simple` (`4 479`): **`1 269` design**, **`1 737` build**, **`1 473` run**;
+   - `dossier` (`581`): **`466` design**, **`36` build**, **`79` run**.
+3. **Unchanged V2 time model.** Evaluating the `81` dossiers with the whole-dossier V2 formula and the `4 479` simple questions (including the `286` logged decisions, mean `294.5` words, `103 s` mean / `61 s` median) with `200 wpm + 15 s`:
+   - **`81` dossiers (`581` questions):** **`43.7 min` mean**, **`39.4 min` median**, low **`28.8 min`**, high **`64.1 min`** (`6.1 min` mean per dossier question), totalling **`59.0 h`** (`2 822` min design, `208` min build, `513` min run);
+   - **`4 479` simple questions:** **`80 s` (`1.33 min`) mean**, **`67 s` (`1.12 min`) median** (low `64 s`, high `106 s` mean), totalling **`99.7 h`** (`1 689` min design, `2 313` min build, `1 977` min run);
+   - **Total attention time:** **`158.7 h`** (low **`118.8 h`**, high **`218.9 h`**); dossiers account for **`11.5%`** of decisions and **`37.2%`** of total attention time (low `32.7%`, high `39.6%`);
+   - **Per worked day:** **`18.7` decisions** and **`0.59 h` (`35.3 min`)** over the `270` worked days of the year (low `0.44 h`, high `0.81 h`); **`44.5` decisions** and **`1.48 h` (`88.5 min`)** over the `84` worked days of the last three months (`2026-09-01 → 2026-11-24`, low `1.09 h`, high `2.05 h`).
+
+New field: `focusOnly` (all prior fields unchanged).
