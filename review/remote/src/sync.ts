@@ -26,6 +26,9 @@ export type SyncState = {
   subs: SyncSubs;
   lang: SyncLang;
   sound: boolean;
+  chronoRunning?: boolean;
+  chronoBaseMs?: number;
+  chronoStartAt?: number;
 };
 
 export type SyncAppConfig = {
@@ -104,6 +107,18 @@ function parseCommand(raw: unknown): { ok: true; patch: Partial<Omit<SyncState, 
   if ('sound' in obj) {
     if (typeof obj.sound !== 'boolean') return { ok: false, error: 'Invalid sound' };
     patch.sound = obj.sound; count++;
+  }
+  if ('chronoRunning' in obj) {
+    if (typeof obj.chronoRunning !== 'boolean') return { ok: false, error: 'Invalid chronoRunning' };
+    patch.chronoRunning = obj.chronoRunning; count++;
+  }
+  if ('chronoBaseMs' in obj) {
+    if (typeof obj.chronoBaseMs !== 'number' || !Number.isInteger(obj.chronoBaseMs) || obj.chronoBaseMs < 0 || obj.chronoBaseMs > 86400000) return { ok: false, error: 'Invalid chronoBaseMs' };
+    patch.chronoBaseMs = obj.chronoBaseMs; count++;
+  }
+  if ('chronoStartAt' in obj) {
+    if (typeof obj.chronoStartAt !== 'number' || !Number.isInteger(obj.chronoStartAt) || obj.chronoStartAt < 0 || obj.chronoStartAt > 9007199254740991) return { ok: false, error: 'Invalid chronoStartAt' };
+    patch.chronoStartAt = obj.chronoStartAt; count++;
   }
   if (count === 0) return { ok: false, error: 'Empty command' };
   return { ok: true, patch };
