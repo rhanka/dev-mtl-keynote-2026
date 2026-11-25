@@ -12,6 +12,7 @@ type Discovery = { issuer: string; authorization_endpoint: string; token_endpoin
 const b64url = (b: Buffer) => b.toString('base64url');
 export const randomToken = (bytes = 32) => b64url(crypto.randomBytes(bytes));
 export const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
+export const hmacSha256 = (secret: string, value: string) => crypto.createHmac('sha256', secret).update(value).digest('hex');
 export const pkceChallenge = (verifier: string) => b64url(crypto.createHash('sha256').update(verifier).digest());
 
 export function createOidc(cfg: OidcConfig, fetchImpl: typeof fetch = fetch) {
@@ -34,11 +35,13 @@ export function createOidc(cfg: OidcConfig, fetchImpl: typeof fetch = fetch) {
   return {
     issuer: cfg.issuer,
     /** The URL the browser is sent to, and what must be kept until the callback. */
-    async start() {
+    async start(opts?: { loginHint?: string }) {
       const d = await discover(), state = randomToken(), nonce = randomToken(), codeVerifier = randomToken(48);
       const u = new URL(d.authorization_endpoint);
-      for (const [k, v] of Object.entries({ response_type: 'code', client_id: cfg.clientId, redirect_uri: cfg.redirectUri, scope: (cfg.scopes || ['openid', 'profile', 'email']).join(' '),
-        state, nonce, code_challenge: pkceChallenge(codeVerifier), code_challenge_method: 'S256' })) u.searchParams.set(k, v);
+      const params: Record<string, string> = { response_type: 'code', client_id: cfg.clientId, redirect_uri: cfg.redirectUri, scope: (cfg.scopes || ['openid', 'profile', 'email']).join(' '),
+        state, nonce, code_challenge: pkceChallenge(codeVerifier), code_challenge_method: 'S256' };
+      if (opts?.loginHint) params.login_hint = opts.loginHint;
+      for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
       return { url: u.toString(), state, nonce, codeVerifier };
     },
     /** Exchanges the code and returns the verified identity. Throws on anything that does not check out. */
