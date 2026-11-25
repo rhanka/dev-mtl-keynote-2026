@@ -426,15 +426,22 @@ function createCinematic(opts) {
     // chapter switch through a short dip to black
     let dipK = 1; if (dip > 0) { dip += dt / 0.8; if (dip >= 0.5 && pendingMode) { pendingMode = null; applyChapter(false); U.pos.set(0, 0, 0); userCam(0, time); userCam(1, time); } if (dip >= 1) dip = 0; dipK = dip > 0 ? Math.abs(Math.cos(dip * Math.PI)) : 1; }
     applyDay(dt); ATM.uTime.value = time;
-    stepParts(dt, time); kit.camPos = camera.position; kit.camQuat = camera.quaternion; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
+    stepParts(dt, time);
+    const curV = LAYOUT.views[C.lastView || C.view], isDiveOutCustom = !!(dive && dive.ph === 0 && curV && curV.diveCam && curV.diveCam[C.view]);
+    const trK = fac && !reduced && !isDiveOutCustom ? smooth((tx - 0.36) / 0.56) : 1;
+    if (kit.setTrans) kit.setTrans(trK, ink, C.lastView || C.view, parts, C.shell);
+    kit.camPos = camera.position; kit.camQuat = camera.quaternion; kit.camFov = camera.fov; kit.quality = C.quality; kit.lang = C.lang; for (let i = 0; i < kit.anim.length; i++) kit.anim[i](time);
     for (let i = 0; i < kit.halls.length; i++) kit.halls[i].visible = ink < 0.5;
+    env.group.visible = !(C.shell === 'S:dev' && ink > 0.5);
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
     document.body.classList.toggle('cine-on', tx > 0.02);
     stopI = focus.step(dt, fac && tx === 1 && dip === 0 && walkRem() <= 4.0 && !pendingMode && !dive && cam.mode === 'follow' && !(kit.holdFocus && kit.holdFocus()), avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
-    avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
+    avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw;
+    if (kit.avatarTrans) kit.avatarTrans(trK, ink, C.lastView || C.view, avatar.root, av, C.shell);
+    avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
     sky.scale.setScalar(1); sky.position.copy(camera.position);
     env.update(time, camera, day, post.h, 1, C.shell === 'S:dev' ? SHELLS.Sdev : (C.shell === 'S:brk' || C.shell === 'S:seg') ? SHELLS.S2 : C.shell && C.shell[0] === 'S' ? SHELLS.S : null);
@@ -446,7 +453,16 @@ function createCinematic(opts) {
     if (stopI >= 0) { let vis = false, sx = 0, sy = 0; if (FP.ok) { tA.copy(FP.anchor).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
       // the label's own point is out of the picture: the panel points at the middle of the part
       if (!vis && FP.arrived) { tA.copy(FP.cw).project(camera); sx = (tA.x * 0.5 + 0.5) * W; sy = (0.5 - tA.y * 0.5) * H; vis = tA.z < 1 && tA.z > -1 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8; } } focus.draw(W, H, sx, sy, vis, FP.ok && FP.arrived); }
-    post.ink = ink; post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? (preset().aperture != null ? preset().aperture : 1) : 0.55) * camK;
+    post.ink = ink;
+    if (post.inkBox) {
+      const vId = C.lastView || C.view;
+      if (C.shell === 'S:dev') {
+        if (vId === 'manage' || vId === 'dry' || vId === 'org') post.inkBox.set(-100, 158, -66, 22);
+        else if (vId === 'build') post.inkBox.set(-100, 122, -26, 20);
+        else post.inkBox.set(-100, 140, -34, 34);
+      } else post.inkBox.set(-70, 92, -30, 62);
+    }
+    post.focus = FP.ok ? camera.position.distanceTo(U.target) : cam.mode === 'follow' ? tA.set(av.x, 6, av.z).distanceTo(camera.position) : 400; post.aperture = (cam.mode === 'fly' ? 0.25 : fac ? (preset().aperture != null ? preset().aperture : 1) : 0.55) * camK;
     renderer.info.reset();
     post.render(scene, camera, env.hideInMirror.concat(kit.mirrorHide), { expo: day.expo * dipK, fade: fade, tint: day.tint, rays: 0.3 * (1 - ink), still: reduced, refl: ink < 0.9 });
     // frame rate watch: step the quality down, never up; give up below the lowest level
