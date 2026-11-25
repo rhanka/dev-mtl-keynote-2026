@@ -61,7 +61,7 @@
     function mark() {
       var m = META[S.view], ci = chapterOf(S.view);
       navBtns.forEach(function (b, i) { b.classList.toggle('is-active', i === ci); b.setAttribute('aria-current', i === ci ? 'true' : 'false'); });
-      var chip = '<span class="kn-chip kn-chip--' + m.kind + '">' + esc(T('st.' + m.kind)) + '</span>';
+      var chip = m.kind !== 'view' ? '<span class="kn-chip kn-chip--' + m.kind + '">' + esc(T('st.' + m.kind)) + '</span>' : '';
       title.classList.toggle('is-quote', !!m.quote);
       if (m.quote) { var en = S.lang === 'en' ? esc(T('s.fin.en')) : ''; title.innerHTML = '<span class="kn-title__q" lang="fr">« ' + esc(DATA.abstract.question) + ' »</span><span class="kn-title__s">' + en + '</span>' + chip; }
       else title.innerHTML = '<span class="kn-title__t">' + esc(T(m.t)) + '</span><span class="kn-title__s">' + esc(T(m.s)) + '</span>' + chip;
@@ -181,7 +181,7 @@
         h += '<p class="kn-eyebrow">dev-mtl.ca · Keynote · 8:30</p><h2>' + esc(T('ui.abstract')) + '</h2><blockquote lang="fr">' + sen.replace(q, '<mark>' + q + '</mark>') + '<cite>F. Antoine, dev-mtl.ca</cite></blockquote><p class="kn-note">' + esc(DATA.abstract.title) + '</p>';
       } else {
         var a = ABOUT[S.view], m = META[S.view];
-        h += '<p class="kn-eyebrow">' + esc(T('ui.about')) + ' · ' + esc(T('st.' + a.kind)) + '</p><h2>' + esc(m.quote ? T('view.fin') : T(m.t)) + '</h2><p class="kn-def">' + esc(tr(a)) + '</p>';
+        h += '<p class="kn-eyebrow">' + esc(T('ui.about')) + (a.kind !== 'view' ? ' · ' + esc(T('st.' + a.kind)) : '') + '</p><h2>' + esc(m.quote ? T('view.fin') : T(m.t)) + '</h2><p class="kn-def">' + esc(tr(a)) + '</p>';
         if (m.badge) h += '<p class="kn-def"><b>' + esc(T('badge')) + '</b></p>';
         if (S.view === 'y26') h += '<h4>' + esc(T('ui.events')) + '</h4>' + evButtons();
         h += srcList(a.sources);

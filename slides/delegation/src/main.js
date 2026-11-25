@@ -294,7 +294,7 @@
     function buildTwo() {
       var chip = function (lib, url, show, note) { return '<a class="dg-link' + (note ? ' dg-link--note' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener"><small>' + esc(T('two.lib')) + '</small><b>' + esc(lib) + '</b>' + (note ? '<em>' + esc(T(note)) + '</em>' : '') + '<span>' + esc(show) + '</span></a>'; };
       var quote = '<button type="button" class="dg-two__quote"><span class="dg-two__qtxt">' + esc(T('two.r.src')) + '</span><span class="dg-two__qcite">— ' + esc(T('two.r.cite')) + '</span></button>';
-      two.innerHTML = '<div class="dg-two__kick"><span>' + esc(T('two.kicker')) + '</span><button class="dg-chip">' + esc(T('two.view')) + '</button></div>' +
+      two.innerHTML = '<div class="dg-two__kick"><span>' + esc(T('two.kicker')) + '</span></div>' +
         '<div class="dg-two__div"></div>' +
         '<div class="dg-two__l"><h2><span>' + esc(T('two.l.title')) + '</span><i>=</i><em>' + esc(T('two.l.eq')) + '</em></h2>' +
         '<div class="dg-two__foot"><p>' + esc(T('two.l.src')) + '</p>' + chip('@sentropic/engram', 'https://github.com/rhanka/engram', 'github.com/rhanka/engram') + '</div></div>' +
@@ -302,7 +302,6 @@
         ['f1', 'f2', 'f3', 'f4'].map(function (k, i) { return '<li><svg viewBox="0 0 108 100">' + ICONS[k] + '</svg><div><b>' + (i + 1) + '. ' + esc(T('two.' + k)) + '</b><span>' + esc(T('two.' + k + 's')) + '</span></div></li>'; }).join('') +
         '</ol>' + quote +
         '<div class="dg-two__foot">' + chip('@sentropic/focus', 'https://www.npmjs.com/package/@sentropic/focus', 'npmjs.com/package/@sentropic/focus', 'two.focus') + chip('@sentropic/artifacts', 'https://www.npmjs.com/package/@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts') + '</div></div>';
-      two.querySelector('.dg-chip').addEventListener('click', function () { openPanel({ type: 'view' }); });
       two.querySelector('.dg-two__quote').addEventListener('click', function () { openPanel({ type: 'view' }); });
     }
 
@@ -400,7 +399,7 @@
         h += '<h4>' + esc(T('ui.relations')) + '</h4><ul class="dg-rel">' + cRel.filter(function (r) { return r.a === c || r.b === c; }).map(function (r) { return '<li><b>' + esc(tr(r.a.label)) + '</b> <i>' + esc(tr(r.label)) + '</i> <b>' + esc(tr(r.b.label)) + '</b></li>'; }).join('') + '</ul>';
       } else {
         var v = S.view === 'frame' ? 'graph' : S.view, ab = D.about[v];
-        h += '<p class="dg-eyebrow">' + esc(T('ui.about')) + ' · ' + esc(T('st.view')) + '</p><h2>' + esc(T('view.' + v)) + '</h2><p class="dg-def">' + esc(tr(ab)) + '</p>' + srcList(ab.sources);
+        h += '<p class="dg-eyebrow">' + esc(T('ui.about')) + '</p><h2>' + esc(T('view.' + v)) + '</h2><p class="dg-def">' + esc(tr(ab)) + '</p>' + srcList(ab.sources);
       }
       panelBody.innerHTML = h; panelBody.scrollTop = 0;
       Array.prototype.forEach.call(panelBody.querySelectorAll('[data-node]'), function (b) { b.addEventListener('click', function () { S.sel = nById[b.dataset.node]; openPanel({ type: 'node', id: b.dataset.node }); need(); }); });
