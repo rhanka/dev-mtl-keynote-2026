@@ -193,7 +193,6 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.PZTiming = T;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 // The presenter avatar: the drawn character of the bio slide (look 2025-2026, orange hoodie), bust only, on a
 // transparent Canvas2D. Geometry and colors are copied from slides/bio/src/art.js (function `me`, same repository);
 // the mouth, the gestures and the idle motion are added here. No WebGL, no network, no image of a real face.
@@ -296,7 +295,6 @@
   }
   window.PZAvatar = { create: create, VIEW: VIEW, POSES: Object.keys(POSES) };
 })();
-
 // Presenter: manual-by-default step player with optional autopilot, subtitles, avatar and timer on top of the deck player.
 // By default (Mode 3) nothing starts on its own: every click / arrow / clicker advances one step, and internal animations
 // finish before waiting for the next click. Play button or Space starts autoplay (Mode 1/2); pause returns to manual.
@@ -563,6 +561,15 @@
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
   }
+  function goSentence(index) {
+    if (!S.key || !S.tl || !S.tl.segs.length) return;
+    endBreath(true);
+    var n = Math.max(0, Math.min(S.tl.segs.length - 1, index || 0));
+    S.t = S.tl.segs[n].s; S.planNext = null; S.adj = 0; pendingSent = null;
+    (S.ch.cues || []).forEach(function (c, k) { S.fired[k] = cueTime(c, S.tl) < S.t ? 1 : 0; });
+    if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
+    emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
+  }
   function set(k, v) {
     O[k] = v; kept[k] = 1; keep(); if (k === 'speed' || k === 'voice' || k === 'sound') S.planNext = null;
     if (k === 'speed') { O.speed = Math.max(0.6, Math.min(1.6, Math.round(v * 20) / 20)); if (S.audio) S.audio.playbackRate = O.speed; keep(); }
@@ -708,6 +715,10 @@
 
   // Alt+key, on the page and (same origin only) inside the slides, so that slide keys are never shadowed.
   function onKey(e) {
+    if (window.__kdNavV2) {
+      if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'k' || e.key === 'K')) return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Comma' || e.code === 'Period')) return;
+    }
     if (window.DeckSync) {
       if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'k' || e.key === 'K') && window.DeckSync.role !== '3d') return;
       if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Comma' || e.code === 'Period') && (window.DeckSync.role === 'speaker' || window.DeckSync.role === 'remote')) return;
@@ -763,7 +774,7 @@
   // Never auto-start on load: playback only starts on an explicit gesture (play button or Space).
 
   window.Presenter = {
-    play: play, pause: pause, toggle: toggle, set: set, sentence: seekSentence, timerWindow: popup,
+    play: play, pause: pause, toggle: toggle, set: set, sentence: seekSentence, goSentence: goSentence, timerWindow: popup,
     avatar: function (on) { set('avatar', !!on); },
     on: function (fn) { listeners.push(fn); }, pipe: function (w) { pipes.push(w); },
     order: order, totals: totals, log: function () { return S.log; },

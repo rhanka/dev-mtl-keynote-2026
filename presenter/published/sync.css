@@ -44,7 +44,7 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px;background:#080a26;border-bottom:1px solid var(--sy-line)}
 .sync-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 
-/* Chrono button (real elapsed stopwatch) & alert icon */
+/* Chrono button (real elapsed stopwatch) & connection icon */
 .sync-chrono-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 13px;border-radius:10px;border:1.5px solid #3c4699;background:#161b54;color:#f5f6ff;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none}
 .sync-chrono-btn:hover{background:#212873;border-color:#6874d6}
 .sync-chrono-btn.is-running{background:#123d2d;border-color:var(--sy-green);color:#d7ffe9}
@@ -52,10 +52,31 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-chrono-reset{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:9px;border:1.5px solid #4952a8;background:#171c57;color:#dfe3ff;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .sync-chrono-reset:hover{background:#252c7a;color:#fff}
 .sync-chrono-reset[hidden]{display:none}
-.sync-remote-alert{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#593112;border:1.5px solid var(--sy-amber);color:#ffe09c;font-size:14px;line-height:1;flex:none}
-.sync-remote-alert[hidden]{display:none}
 
-/* Remote sync status pill & login button (corner bar on screen/3d; login button on all roles when unauth) */
+/* Compact icon-only buttons (top auth icon + single-line bottom options dock, >= 44 px targets) */
+.sync-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;width:44px;height:44px;padding:0;border-radius:10px;border:1.5px solid #353d8c;background:#171c57;color:#dfe3ff;cursor:pointer;touch-action:manipulation;flex:none;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+.sync-icon-btn:hover{background:#232a78;border-color:#5b66c4;color:#fff}
+.sync-icon-btn[hidden]{display:none}
+.sync-icon-btn .sync-ic{display:grid;place-items:center;line-height:0}
+.sync-icon-btn .sync-ic svg{display:block;width:22px;height:22px}
+.sync-icon-btn.is-on{background:#2a338c;border-color:#8b95f0;color:#fff}
+.sync-icon-btn .sync-ibadge{position:absolute;right:2px;bottom:2px;min-width:17px;padding:0 3px;border-radius:4px;background:#0b0d32;border:1px solid #4952a8;color:#f5f6ff;font-size:9px;font-weight:800;line-height:13px;letter-spacing:.02em;pointer-events:none;text-align:center}
+.sync-icon-btn.is-on .sync-ibadge{background:var(--sy-orange);border-color:#ffb085;color:#fff}
+.sync-mode-icon[data-mode="silent"]{background:#4e3214;border-color:var(--sy-amber);color:#ffd499}
+.sync-mode-icon[data-mode="voice"]{background:#144734;border-color:var(--sy-green);color:#b5ffd8}
+
+/* Connection status icon (green filled = connected, gray outline = unauth/offline, orange = connected but forbidden) */
+.sync-auth-btn{border-radius:999px}
+.sync-top-auth{min-width:38px;width:38px;height:38px}
+.sync-top-auth .sync-ic svg{width:20px;height:20px}
+.sync-auth-btn[data-auth-status="connected"]{background:#123d2d;border-color:var(--sy-green);color:var(--sy-green)}
+.sync-auth-btn[data-auth-status="unauth"],
+.sync-auth-btn[data-auth-status="offline"]{background:transparent;border-color:#4b5494;color:#9ea8db}
+.sync-auth-btn[data-auth-status="unauth"]:hover,
+.sync-auth-btn[data-auth-status="offline"]:hover{background:#1b2166;border-color:#7c88d8;color:#fff}
+.sync-auth-btn[data-auth-status="forbidden"]{background:#593112;border-color:var(--sy-amber);color:#ff9b62}
+
+/* Remote sync status pill & login button (corner bar on screen/3d only) */
 .sync-remote{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#171c52;color:var(--sy-muted);font-size:12px;font-weight:600;white-space:nowrap}
 .sync-remote::before{content:"";width:8px;height:8px;border-radius:50%;background:#6b74b2;flex:none}
 .sync-remote[data-remote-status="connected"]{color:#b9f5d2}
@@ -84,7 +105,8 @@ body.sync-role-remote #hd{pointer-events:none}
 /* Main area (speaker: 2 columns) */
 .sync-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,36%) 1fr;gap:18px;padding:16px 18px}
 .sync-side{display:flex;flex-direction:column;gap:12px;min-height:0}
-.sync-stage-slot{width:100%;aspect-ratio:16/9;flex:none;border-radius:10px;background:#070922}
+.sync-stage-slot{width:100%;aspect-ratio:16/9;flex:none;border-radius:10px;background:#070922;touch-action:pan-y;transition:box-shadow .18s ease}
+.sync-stage-slot.is-swipe-flash{box-shadow:0 0 0 3px var(--sy-orange)}
 
 .sync-upcoming{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:8px;border-radius:10px;background:var(--sy-card);border:1px solid var(--sy-line)}
 .sync-upcoming li{margin-bottom:4px}
@@ -95,7 +117,8 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-upcoming li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Teleprompter pitch */
-.sync-pitch{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 26px;border-radius:14px;background:var(--sy-card);border:1px solid var(--sy-line)}
+.sync-pitch{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 26px;border-radius:14px;background:var(--sy-card);border:1px solid var(--sy-line);touch-action:pan-y;transition:border-color .18s ease}
+.sync-pitch.is-swipe-flash{border-color:var(--sy-orange)}
 .sync-pitch-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .sync-sent-meta{font-size:14px;font-weight:700;color:var(--sy-muted);letter-spacing:.03em}
 .sync-mode-pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;background:#20276e;color:#d6dcff}
@@ -113,8 +136,9 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-next{margin:0;font-size:calc(clamp(18px,1.8vw,29px) * var(--sy-scale,1));line-height:1.35;font-weight:500;color:#c7cdf0;overflow-wrap:break-word;hyphens:none}
 
 /* Bottom control dock */
-.sync-dock{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#080a26;border-top:1px solid var(--sy-line)}
-.sync-nav-row,.sync-opt-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-dock{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 18px;background:#080a26;border-top:1px solid var(--sy-line)}
+.sync-nav-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-opt-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
 .sync-btn{min-height:46px;padding:8px 16px;border-radius:10px;border:1.5px solid #353d8c;background:#171c57;color:#f5f6ff;font-size:15px;font-weight:700;touch-action:manipulation;cursor:pointer}
 .sync-btn:hover{background:#232a78;border-color:#5b66c4}
 .sync-btn.is-on{background:#2a338c;border-color:#8b95f0;color:#fff}
@@ -122,18 +146,14 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-btn-play:hover{background:#d4621f;border-color:#d4621f}
 .sync-btn-play.is-playing{background:#c94d2c;border-color:#ff9b62}
 .sync-btn-next{background:#22308a;border-color:#4b5cd1}
-.sync-seg{display:inline-flex;border-radius:10px;overflow:hidden;border:1.5px solid #353d8c}
-.sync-seg .sync-seg-b{border:0;border-radius:0;min-height:44px;padding:8px 12px;font-size:13px;background:#14184a;color:#bfc6f2}
-.sync-seg .sync-seg-b.is-on{background:var(--sy-orange);color:#fff}
 
-/* ---------- Remote (smartphone portrait, thumb targets >= 56 px) ---------- */
+/* ---------- Remote (smartphone portrait, thumb targets >= 56 px, single-line >= 44 px icon bar) ---------- */
 .sync-shell-remote .sync-top{padding:4px 8px;gap:5px;flex-wrap:nowrap;align-items:center}
-.sync-shell-remote .sync-top-left{flex:0 1 auto;flex-wrap:nowrap;min-width:0;gap:4px}
+.sync-shell-remote .sync-top-left{flex:0 1 auto;flex-wrap:nowrap;min-width:0;gap:5px}
 .sync-shell-remote .sync-chrono-btn{min-height:30px;padding:3px 9px;font-size:12.5px;border-radius:8px}
 .sync-shell-remote .sync-chrono-reset{width:28px;height:28px;font-size:13px}
-.sync-shell-remote .sync-remote-alert{width:22px;height:22px;font-size:11px}
-.sync-shell-remote .sync-login-btn{padding:2px 8px;font-size:11px}
-.sync-shell-remote .sync-top-meta{display:none}
+.sync-shell-remote .sync-top-auth{min-width:30px;width:30px;height:30px}
+.sync-shell-remote .sync-top-auth .sync-ic svg{width:17px;height:17px}
 .sync-shell-remote .sync-clock-box{flex:1 1 auto;align-items:flex-end;gap:1px;min-width:0}
 .sync-shell-remote .sync-remain{font-size:12.5px;line-height:1.08;font-weight:800}
 .sync-shell-remote .sync-clock-sub{gap:4px;font-size:10.5px;line-height:1.08;justify-content:flex-end;flex-wrap:nowrap}
@@ -150,15 +170,14 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-shell-remote .sync-now{font-size:calc(clamp(40px,10.8vw,56px) * var(--sy-scale,1));line-height:1.1;overflow-wrap:break-word;hyphens:none}
 .sync-shell-remote .sync-lbl-next{margin-top:calc(10px * var(--sy-scale,1))}
 .sync-shell-remote .sync-next{font-size:calc(clamp(30px,8.2vw,40px) * var(--sy-scale,1));line-height:1.14;overflow-wrap:break-word;hyphens:none}
-.sync-shell-remote .sync-dock{flex-direction:column;align-items:stretch;gap:7px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px))}
-.sync-shell-remote .sync-nav-row{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%}
+.sync-shell-remote .sync-dock{flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.sync-shell-remote .sync-nav-row{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%}
 .sync-thumb-row{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;width:100%}
 .sync-thumb-nav{grid-template-columns:1fr 1.7fr}
-.sync-shell-remote .sync-nav-row .sync-btn{min-height:58px;font-size:18px;border-radius:12px;padding:10px 12px}
-.sync-shell-remote .sync-thumb-nav .sync-btn{min-height:62px;font-size:19px}
-.sync-shell-remote .sync-opt-row{justify-content:center;gap:6px}
-.sync-shell-remote .sync-opt-row .sync-btn{min-height:40px;padding:6px 9px;font-size:12px}
-.sync-shell-remote .sync-seg .sync-seg-b{min-height:40px;padding:6px 8px;font-size:12px}
+.sync-shell-remote .sync-nav-row .sync-btn{min-height:56px;font-size:18px;border-radius:12px;padding:8px 12px}
+.sync-shell-remote .sync-thumb-nav .sync-btn{min-height:60px;font-size:19px}
+.sync-shell-remote .sync-opt-row{justify-content:center;gap:4px;flex-wrap:nowrap;width:100%}
+.sync-shell-remote .sync-opt-row .sync-icon-btn{min-width:44px;width:44px;height:44px}
 
 /* Remote landscape auto-rotation: fullscreen slide edge-to-edge, invisible touch zones, discrete hideable sentence strip */
 .sync-land{display:none;position:fixed;inset:0;z-index:30;pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -177,9 +196,12 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-land-remain{font-size:12px;font-weight:700;color:#fff}
 .sync-land-delta{font-size:11px;padding:1px 6px}
 .sync-land-budget{font-size:11px;color:var(--sy-muted);font-weight:600}
-.sync-land-clock .sync-remote-alert{width:20px;height:20px;font-size:11px}
+.sync-land-clock .sync-land-auth{min-width:26px;width:26px;height:26px}
+.sync-land-clock .sync-land-auth .sync-ic svg{width:15px;height:15px}
 
-.sync-land-bar{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;align-items:flex-start;gap:10px;padding:8px 10px 8px 14px;border-radius:10px;background:rgba(11,13,50,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);color:#f7f8ff;font-family:"Inter Variable",Inter,system-ui,sans-serif;pointer-events:auto;max-height:44vh;overflow-y:auto;overflow-x:hidden}
+.sync-land-bar{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;align-items:flex-start;gap:10px;padding:8px 10px 8px 14px;border-radius:10px;background:rgba(11,13,50,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);color:#f7f8ff;font-family:"Inter Variable",Inter,system-ui,sans-serif;pointer-events:auto;max-height:38vh;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+.sync-land-opts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:33;display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:3px 6px;border-radius:12px;background:rgba(11,13,50,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);pointer-events:auto}
+.sync-land-opts .sync-icon-btn{min-width:44px;width:44px;height:44px}
 .sync-land-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .sync-land-text{margin:0;font-size:calc(clamp(26px,3.6vw,32px) * var(--sy-land-scale,1));line-height:1.18;font-weight:700;color:#fff;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
 .sync-land-next{margin:0;font-size:calc(clamp(19px,2.5vw,23px) * var(--sy-land-scale,1));line-height:1.22;font-weight:500;color:#c7cdf0;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}

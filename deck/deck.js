@@ -89,10 +89,11 @@
     Object.keys(frames).forEach(function (s) { var on = s === r.s; frames[s].el.classList.toggle('on', on); frames[s].el.setAttribute('aria-hidden', on ? 'false' : 'true'); if (!on) send(s, { type: 'pause' }); });
     shown = r.s; applyPause(); drawTools(); preload();
   }
-  // The keyboard goes to the slide on screen, unless someone is tabbing through the header or a panel is open.
-  var kbd = false;
+  // The keyboard goes to the slide on screen, unless someone is tabbing through the header or a panel/modal is open.
+  var kbd = false, homeModal = null, helpModal = null;
+  function modalOpen() { return !!((homeModal && !homeModal.hidden) || (helpModal && !helpModal.hidden)); }
   function focusSlide() {
-    var a = document.activeElement; if (!shown || !panel.hidden || !menu.hidden || (kbd && a && hd.contains(a))) return;
+    var a = document.activeElement; if (!shown || !panel.hidden || !menu.hidden || modalOpen() || (kbd && a && hd.contains(a))) return;
     if (paused && !playable()) { if (!(a && hd.contains(a))) try { stage.focus({ preventScroll: true }); } catch (e) { /* ignore */ } return; } // paused: the deck steps, the keys stay here
     try { frames[shown].el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }
@@ -372,7 +373,7 @@
   });
   document.addEventListener('pointerdown', function (e) { kbd = false; if (!menu.hidden && !menu.contains(e.target) && !(menu._for && menu._for.contains(e.target))) closeMenu(); }, true);
   window.addEventListener('blur', function () { closeMenu(); });
-  $('home').addEventListener('click', function (e) { show(0, 'start'); if (byMouse(e)) focusSlide(); });
+  $('home').addEventListener('click', function (e) { requestHome(); if (byMouse(e)) focusSlide(); });
 
   // ---------- organiser ----------
   function toggle() { panel.hidden = !panel.hidden; document.body.classList.toggle('org', !panel.hidden); if (!panel.hidden) draw(); else focusSlide(); }
@@ -409,6 +410,7 @@
       btn('Supprimer', 'Supprimer cette version', function () { if (!saved.current) return say('L’ordre publié ne se supprime pas.'); delete saved.variants[saved.current]; saved.current = ''; items = defaults(); store(); RUNS = runs(items); show(0, 'start'); draw(); say('Version supprimée, retour à l’ordre publié.'); }),
       btn('Copier le lien', 'Lien qui contient cet ordre', function () { var u = location.href.split('#')[0] + '#deck=' + encodeURIComponent(encode(items)); if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say('Lien copié.'); }, function () { say(u); }); else say(u); }),
       btn('Exporter', 'Télécharger deck-data.js pour publier cet ordre', function () { var o = JSON.parse(JSON.stringify(D)); o.items = items; var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['// Running order exported from the player.\nwindow.DECK = ' + JSON.stringify(o, null, 1) + ';\n'], { type: 'text/javascript' })); a.download = 'deck-data.js'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); say('deck-data.js téléchargé : à placer dans deck/ du dépôt pour le publier.'); }),
+      btn('Raccourcis (?)', 'Afficher l’aide clavier et gestes (?)', function () { toggleHelp(true); }),
       btn('Fermer', 'Fermer (O)', toggle, 'pri'));
     var list = $('list'), n = 0;
     runs(items, true).forEach(function (r) {
@@ -443,19 +445,219 @@
     if (T) { if (T.phase === 'exit' && d === 'prev') { send(T.out, { type: 'prev' }); back(T); } else if (T.phase !== 'wait') skip(); return; }
     if (RUNS[cur]) send(RUNS[cur].s, { type: d });
   }
+  function nextSlide(who_) {
+    if (!RUNS.length) return;
+    by(who_ || 'user');
+    if (cur < RUNS.length - 1) show(cur + 1, 'start', null, { api: who_ === 'api' });
+  }
+  function prevSlide(who_) {
+    if (!RUNS.length) return;
+    by(who_ || 'user');
+    if (cur > 0) show(cur - 1, 'start', null, { api: who_ === 'api' });
+    else if (RUNS[0] && view !== RUNS[0].items[0].v) show(0, 'start', null, { api: who_ === 'api' });
+  }
+  function goHome(resetChrono) {
+    closeModals();
+    var DS = window.DeckSync;
+    if (DS && DS.goHome) { DS.goHome(!!resetChrono); return; }
+    show(0, 'start');
+    var P = window.Presenter;
+    if (P && P.goSentence) P.goSentence(0);
+  }
+  function closeModals() {
+    if (homeModal) homeModal.hidden = true;
+    if (helpModal) helpModal.hidden = true;
+    focusSlide();
+  }
+  function requestHome() {
+    if (!RUNS.length) return;
+    if (cur < 3) { goHome(false); return; }
+    if (!homeModal) {
+      homeModal = el('div', 'dk-modal');
+      homeModal.id = 'dk-home-confirm';
+      homeModal.setAttribute('role', 'dialog');
+      homeModal.setAttribute('aria-modal', 'true');
+      homeModal.addEventListener('click', function (e) { if (e.target === homeModal) closeModals(); });
+      document.body.appendChild(homeModal);
+    }
+    var fr = lang !== 'en';
+    var DS = window.DeckSync;
+    var showChrono = !!(DS && (DS.role === 'speaker' || DS.role === 'remote'));
+    var slideTitle = RUNS[cur] && D.slides[RUNS[cur].s] ? D.slides[RUNS[cur].s].title : '';
+    homeModal.innerHTML = '';
+    var card = el('div', 'dk-card');
+    var head = el('div', 'dk-card-head');
+    head.appendChild(el('h2', '', fr ? 'Revenir au début ?' : 'Return to the start?'));
+    var xBtn = el('button', 'dk-card-close', '✕');
+    xBtn.type = 'button'; xBtn.setAttribute('aria-label', fr ? 'Fermer' : 'Close');
+    xBtn.addEventListener('click', closeModals);
+    head.appendChild(xBtn);
+    card.appendChild(head);
+    card.appendChild(el('p', '', fr
+      ? ('Vous êtes au slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '.')
+      : ('You are on slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '.')));
+    var chk = null;
+    if (showChrono) {
+      var lbl = el('label', 'dk-check');
+      chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.id = 'dk-home-reset-chrono'; chk.checked = false;
+      lbl.append(chk, el('span', '', fr ? 'Remettre aussi le chrono réel à zéro' : 'Also reset the real stopwatch to zero'));
+      card.appendChild(lbl);
+    }
+    var acts = el('div', 'dk-actions');
+    var cBtn = el('button', '', fr ? 'Annuler' : 'Cancel');
+    cBtn.type = 'button'; cBtn.id = 'dk-home-cancel';
+    cBtn.addEventListener('click', closeModals);
+    var oBtn = el('button', 'dk-pri', fr ? '⏮ Début' : '⏮ Start');
+    oBtn.type = 'button'; oBtn.id = 'dk-home-ok';
+    oBtn.addEventListener('click', function () { goHome(!!(chk && chk.checked)); });
+    acts.append(cBtn, oBtn);
+    card.appendChild(acts);
+    homeModal.appendChild(card);
+    if (helpModal) helpModal.hidden = true;
+    homeModal.hidden = false;
+    try { oBtn.focus(); } catch (e) { /* ignore */ }
+  }
+  function renderHelpModal() {
+    var fr = lang !== 'en';
+    helpModal.innerHTML = '';
+    var card = el('div', 'dk-card');
+    var head = el('div', 'dk-card-head');
+    head.appendChild(el('h2', '', fr ? 'Navigation et raccourcis' : 'Navigation & shortcuts'));
+    var xBtn = el('button', 'dk-card-close', '✕');
+    xBtn.type = 'button'; xBtn.id = 'dk-help-close'; xBtn.setAttribute('aria-label', fr ? 'Fermer' : 'Close');
+    xBtn.addEventListener('click', closeModals);
+    head.appendChild(xBtn);
+    card.appendChild(head);
+    var rows = fr ? [
+      ['<kbd>→</kbd> / <kbd>Page ↓</kbd>', 'Étape suivante (animation, puis slide suivant)'],
+      ['<kbd>←</kbd> / <kbd>Page ↑</kbd>', 'Étape précédente'],
+      ['<kbd>↓</kbd> / <kbd>↑</kbd>', 'Phrase suivante / précédente (change de slide en bout de chapitre)'],
+      ['<kbd>Maj</kbd>+<kbd>→</kbd> / <kbd>←</kbd>', 'Slide suivant / précédent directement'],
+      ['<kbd>Origine</kbd> / <kbd>⏮</kbd>', 'Retour au début (confirmation après le 3e slide)'],
+      ['<kbd>Espace</kbd> / <kbd>K</kbd>', 'Lecture auto / pause'],
+      ['<kbd>L</kbd> · <kbd>O</kbd> · <kbd>?</kbd>', 'Langue · Organiser · Cette aide']
+    ] : [
+      ['<kbd>→</kbd> / <kbd>PgDn</kbd>', 'Next step (slide animation, then next slide)'],
+      ['<kbd>←</kbd> / <kbd>PgUp</kbd>', 'Previous step'],
+      ['<kbd>↓</kbd> / <kbd>↑</kbd>', 'Next / previous sentence (crosses chapters at ends)'],
+      ['<kbd>Shift</kbd>+<kbd>→</kbd> / <kbd>←</kbd>', 'Next / previous slide directly'],
+      ['<kbd>Home</kbd> / <kbd>⏮</kbd>', 'Return to start (confirmation past slide 3)'],
+      ['<kbd>Space</kbd> / <kbd>K</kbd>', 'Autoplay / pause'],
+      ['<kbd>L</kbd> · <kbd>O</kbd> · <kbd>?</kbd>', 'Language · Organizer · This help']
+    ];
+    var tbl = el('table', 'dk-help-list');
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr'), td1 = document.createElement('td'), td2 = document.createElement('td');
+      td1.innerHTML = r[0]; td2.textContent = r[1]; tr.append(td1, td2); tbl.appendChild(tr);
+    });
+    card.appendChild(tbl);
+    card.appendChild(el('div', 'dk-help-sub', fr ? 'Télécommande smartphone (swipe)' : 'Smartphone remote (swipe)'));
+    var t2 = el('table', 'dk-help-list');
+    (fr ? [
+      ['Vignette ← / →', 'Étape ou slide suivant / précédent'],
+      ['Pitch ← / →', 'Phrase suivante / précédente'],
+      ['Double-tap vignette', 'Lecture auto / pause']
+    ] : [
+      ['Slide thumbnail ← / →', 'Next / previous step or slide'],
+      ['Pitch text ← / →', 'Next / previous sentence'],
+      ['Double-tap thumbnail', 'Autoplay / pause']
+    ]).forEach(function (r) {
+      var tr = document.createElement('tr'), td1 = document.createElement('td'), td2 = document.createElement('td');
+      td1.textContent = r[0]; td2.textContent = r[1]; tr.append(td1, td2); t2.appendChild(tr);
+    });
+    card.appendChild(t2);
+    helpModal.appendChild(card);
+  }
+  function toggleHelp(forceOpen) {
+    if (!helpModal) {
+      helpModal = el('div', 'dk-modal');
+      helpModal.id = 'dk-help';
+      helpModal.setAttribute('role', 'dialog');
+      helpModal.setAttribute('aria-modal', 'true');
+      helpModal.hidden = true;
+      helpModal.addEventListener('click', function (e) { if (e.target === helpModal) closeModals(); });
+      document.body.appendChild(helpModal);
+    }
+    var open = forceOpen === true ? true : forceOpen === false ? false : helpModal.hidden;
+    if (open) {
+      if (homeModal) homeModal.hidden = true;
+      renderHelpModal();
+      helpModal.hidden = false;
+      var cl = $('dk-help-close'); if (cl) try { cl.focus(); } catch (e) { /* ignore */ }
+    } else {
+      helpModal.hidden = true;
+      focusSlide();
+    }
+  }
+  function dispatchKey(k, shift, isRepeat) {
+    if (homeModal && !homeModal.hidden) {
+      if (k === 'Escape') { closeModals(); return true; }
+      if (k === 'Enter' && !isRepeat) { var okb = $('dk-home-ok'); if (okb) okb.click(); return true; }
+      return true;
+    }
+    if (helpModal && !helpModal.hidden) {
+      if (k === 'Escape' || k === '?') { if (!isRepeat) closeModals(); return true; }
+      return true;
+    }
+    var DS = window.DeckSync && window.DeckSync.role !== '3d' ? window.DeckSync : null;
+    if (k === 'Escape') {
+      if (!menu.hidden) { closeMenu(true); return true; }
+      if (!panel.hidden) { toggle(); return true; }
+      return false;
+    }
+    if (k === '?') { if (!isRepeat) toggleHelp(); return true; }
+    if (k === 'o' || k === 'O') { if (!DS) { if (!isRepeat) toggle(); return true; } return false; }
+    if (k === 'l' || k === 'L') { if (!isRepeat) { if (DS && DS.toggleLang) DS.toggleLang(); else setLang(lang === 'fr' ? 'en' : 'fr'); } return true; }
+    if (k === ' ' || k === 'k' || k === 'K') { if (!isRepeat) { if (DS && DS.togglePlay) DS.togglePlay(); else togglePlay(); } return true; }
+    if (k === 'Home') { if (!isRepeat) requestHome(); return true; }
+    if (k === 'ArrowRight') {
+      if (!isRepeat) {
+        if (shift) { if (DS && DS.nextSlide) DS.nextSlide(); else nextSlide(); }
+        else { if (DS && DS.next) DS.next(); else nav('next'); }
+      }
+      return true;
+    }
+    if (k === 'PageDown') { if (!isRepeat) { if (DS && DS.next) DS.next(); else nav('next'); } return true; }
+    if (k === 'ArrowLeft') {
+      if (!isRepeat) {
+        if (shift) { if (DS && DS.prevSlide) DS.prevSlide(); else prevSlide(); }
+        else { if (DS && DS.prev) DS.prev(); else nav('prev'); }
+      }
+      return true;
+    }
+    if (k === 'PageUp') { if (!isRepeat) { if (DS && DS.prev) DS.prev(); else nav('prev'); } return true; }
+    if (k === 'ArrowDown') {
+      if (!isRepeat) {
+        if (DS && DS.sentence) DS.sentence(1);
+        else if (window.Presenter && Presenter.sentence) Presenter.sentence(1);
+        else nav('next');
+      }
+      return true;
+    }
+    if (k === 'ArrowUp') {
+      if (!isRepeat) {
+        if (DS && DS.sentence) DS.sentence(-1);
+        else if (window.Presenter && Presenter.sentence) Presenter.sentence(-1);
+        else nav('prev');
+      }
+      return true;
+    }
+    return false;
+  }
   // Keys pressed while the focus is inside a slide (reported by the bridge).
   function slideKey(s, m) {
-    var k = m.key; if (k === 'k') return togglePlay();
-    if (m.handled) by('user');
-    if (k === 'o') return toggle(); if (k === 'l') return setLang(lang === 'fr' ? 'en' : 'fr');
-    var d = k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown' || k === 'Enter' ? 'next' : k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp' ? 'prev' : '';
-    if (!d) return;
-    if (T && T.out === s && T.phase === 'exit' && m.handled) { if (d === 'prev') back(T); else skip(); return; }
-    if (!m.handled && shown === s && !T && (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowLeft' || k === 'PageUp')) nav(d);
+    if (!m || !m.key) return;
+    if (m.handled) { by('user'); return; }
+    dispatchKey(m.key, !!m.shift, false);
   }
   $('prev').addEventListener('click', function () { nav('prev'); }); $('next').addEventListener('click', function () { nav('next'); });
-  // Transport of the header: previous, play / pause (the presenter's when it is hosted, else the deck's own pause), next, and the
+  if ($('bhome')) $('bhome').addEventListener('click', function () { requestHome(); });
+  if ($('bhelp')) $('bhelp').addEventListener('click', function () { toggleHelp(); });
+  // Transport of the header: home, previous, play / pause (the presenter's when it is hosted, else the deck's own pause), next, help, and the
   // progress line under the header (time of the narration when the presenter gives it, else chapters).
+  if ($('thome')) $('thome').addEventListener('click', function (e) { requestHome(); if (byMouse(e)) focusSlide(); });
+  if ($('thelp')) $('thelp').addEventListener('click', function (e) { toggleHelp(); if (byMouse(e) && helpModal && helpModal.hidden) focusSlide(); });
   $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
   $('tplay').addEventListener('click', function (e) { togglePlay(); if (byMouse(e)) focusSlide(); });
   if ($('tsound')) $('tsound').addEventListener('click', function (e) { var P = window.Presenter; if (P && P.set && P.state) { P.set('sound', !P.state().sound); drawPlay(); } if (byMouse(e)) focusSlide(); });
@@ -485,7 +687,9 @@
   function drawPlay() {
     var b = $('tplay'), on = playing(), fr = lang !== 'en'; b.classList.toggle('on', on);
     b.title = on ? (fr ? 'Pause (Espace)' : 'Pause (Space)') : (fr ? 'Lecture (Espace)' : 'Play (Space)'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('tprev').title = fr ? 'Précédent (←)' : 'Previous (←)'; $('tnext').title = fr ? 'Suivant (→)' : 'Next (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
+    $('tprev').title = fr ? 'Étape précédente (←)' : 'Previous step (←)'; $('tnext').title = fr ? 'Étape suivante (→)' : 'Next step (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
+    if ($('thome')) { $('thome').title = fr ? 'Revenir au début (Origine)' : 'Return to start (Home)'; $('thome').setAttribute('aria-label', $('thome').title); }
+    if ($('thelp')) { $('thelp').title = fr ? 'Aide et raccourcis (?)' : 'Help & shortcuts (?)'; $('thelp').setAttribute('aria-label', $('thelp').title); }
     var sb = $('tsound'), ps = pstate();
     if (sb) {
       var showS = !!(ps && playable());
@@ -520,15 +724,27 @@
   }
   $('lang').addEventListener('click', function (e) { setLang(lang === 'fr' ? 'en' : 'fr'); if (byMouse(e)) focusSlide(); });
   $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
+  window.__kdNavV2 = 1;
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') kbd = true;
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName) && (e.key === ' ' || e.key === 'Enter')) return;
-    if (e.key === 'Escape' && !menu.hidden) closeMenu(true);
-    else if (e.key === 'o' || e.key === 'O') toggle(); else if (e.key === 'Escape' && !panel.hidden) toggle();
-    else if ((e.key === 'l' || e.key === 'L') && !/^(INPUT|SELECT)$/.test(e.target.tagName)) setLang(lang === 'fr' ? 'en' : 'fr');
-    else if (e.key === ' ' || e.key === 'k' || e.key === 'K') { if (e.key !== ' ' && playable()) return; togglePlay(); } // with the presenter, K is its own key
-    else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') nav('next'); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') nav('prev'); else return;
-    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName : '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) {
+      if (e.key === 'Escape' && modalOpen()) { closeModals(); e.preventDefault(); }
+      return;
+    }
+    if (e.altKey) {
+      if (e.code === 'Comma' || e.code === 'Period') {
+        if (dispatchKey(e.code === 'Period' ? 'ArrowDown' : 'ArrowUp', false, !!e.repeat)) {
+          e.preventDefault(); e.stopPropagation();
+        }
+      }
+      return;
+    }
+    if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    if (dispatchKey(e.key, !!e.shiftKey, !!e.repeat)) {
+      e.preventDefault(); e.stopPropagation();
+    }
   });
   var hintT; window.addEventListener('mousemove', function () { document.body.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(function () { document.body.classList.remove('hint'); }, 1800); });
   document.body.classList.add('hint'); setTimeout(function () { document.body.classList.remove('hint'); }, 4000);
@@ -575,6 +791,8 @@
     state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '', paused: playable() ? pstate().mode !== 'playing' : paused, playing: playing(), section: secs[openAt] && secs[openAt].s }; },
     encode: function () { return encode(items); }, items: function () { return items; },
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
+    nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
+    requestHome: requestHome, goHome: goHome, toggleHelp: toggleHelp,
     // Deck.go('usine') or Deck.go('usine', 'y26'): the first run of the running order that holds it.
     go: function (s, v, step) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
     // What the header shows: one section per run, the open one with its entries.
