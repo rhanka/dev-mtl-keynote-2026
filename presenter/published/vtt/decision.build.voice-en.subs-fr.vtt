@@ -23,18 +23,18 @@ Le portique humain suit une règle
 simple : réversible ou irréversible.
 
 5
-00:00:16.600 --> 00:00:20.782 line:88% align:center
+00:00:16.600 --> 00:00:22.820 line:88% align:center
 Chez Doctolib, leurs Product Builders
-tranchent seuls le réversible — ils
+tranchent seuls le réversible.
 
 6
-00:00:20.782 --> 00:00:24.047 line:88% align:center
-informent au lieu de demander
-la permission — et laissent
+00:00:22.900 --> 00:00:24.293 line:88% align:center
+Ils informent au lieu de
+demander la permission,
 
 7
-00:00:24.047 --> 00:00:25.250 line:88% align:center
-l'irréversible au PM.
+00:00:24.293 --> 00:00:25.250 line:88% align:center
+et laissent l'irréversible au PM.
 
 8
 00:00:25.700 --> 00:00:29.515 line:88% align:center
