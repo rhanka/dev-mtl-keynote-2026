@@ -151,6 +151,7 @@ button.us-label:focus-visible, .us-card:focus-visible, .us-mode:focus-visible, .
 /* second pass: sign on the facade, tags on the sheet, names under graph nodes */
 .us-label--sign { background: none; padding: 0; font-size: 21px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: center; white-space: normal; width: 178px; line-height: 1.05; }
 .us-label--tag { background: none; padding: 0 4px; font-size: 19px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
+.us-label--title { font-size: 16px; letter-spacing: .03em; }
 .us-label--name { font-size: 26px; font-weight: 750; background: rgb(255 255 255 / .92); }
 .us-label--num { display: block; }
 

@@ -1239,63 +1239,83 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       }
       if (mode === 'count' && DC && DC.count) {
         const C = DC.count, splitX = 768;
+        const fmtPct = (v) => Math.round(+v * 100) + (L === 'fr' ? '\u00a0%' : '%');
         x.strokeStyle = 'rgba(207,214,230,.22)'; x.lineWidth = 3;
         x.beginPath(); x.moveTo(splitX, 34); x.lineTo(splitX, h - 34); x.stroke();
-        // left panel: 5 060, ≈ 19/j, ≈ 44,5/j (1 decimal!), ≈ 137 h, auto mode box
+        // left panel: 5 060, ≈ 19/j, ≈ 44,5/j, ≈ 159 h, dossiers share summary, BCG box
         const lx = 44, lw = splitX - 88;
-        x.fillStyle = '#ffffff'; x.font = '800 144px ' + FONT; x.fillText(fmtNum(C.all, L), lx, 44);
-        x.fillStyle = '#e8eefc'; x.font = '650 31px ' + FONT;
-        let y = 208; wrapLines(x, dTerm('n.all'), lw, 2).forEach((l) => { x.fillText(l, lx, y); y += 39; });
+        x.fillStyle = '#ffffff'; x.font = '800 140px ' + FONT; x.fillText(fmtNum(C.all, L), lx, 40);
+        x.fillStyle = '#e8eefc'; x.font = '650 30px ' + FONT;
+        let y = 198; wrapLines(x, dTerm('n.all'), lw, 2).forEach((l) => { x.fillText(l, lx, y); y += 37; });
         const per = C.periodLabel ? (C.periodLabel[L] || C.periodLabel.fr) : dTerm('n.period');
-        x.fillStyle = '#9fe6ff'; x.font = '550 25px ' + FONT; x.fillText(per, lx, y + 10);
-        y += 66; x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, y, lw, 2); y += 28;
+        x.fillStyle = '#9fe6ff'; x.font = '550 24px ' + FONT; x.fillText(per, lx, y + 8);
+        y += 56; x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, y, lw, 2); y += 22;
         const rows = [
           ['≈ ' + fmtNum(C.perWorkingDay, L), dTerm('n.perday'), '#ffffff'],
           C.recent ? ['≈ ' + fmtNum(C.recent.perWorkingDay, L, true), dTerm('n.recent'), '#ff9d5c'] : null,
           C.hours ? [fmtHrs(C.hours * 60, L), dTerm('n.time'), '#7fe3ff'] : null
         ].filter(Boolean);
         rows.forEach(function (r) {
-          x.fillStyle = r[2]; x.font = '750 38px ' + FONT; x.fillText(r[0], lx, y);
+          x.fillStyle = r[2]; x.font = '750 37px ' + FONT; x.fillText(r[0], lx, y);
           const nw = x.measureText(r[0]).width;
-          x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 23px ' + FONT;
-          wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 4 + j * 27));
-          y += 74;
+          x.fillStyle = 'rgba(232,238,252,.88)'; x.font = '500 22.5px ' + FONT;
+          wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 4 + j * 26));
+          y += 64;
         });
-        const oy = h - 278, oh = 240;
+        if (C.time && C.time.shareDecisions != null && DC.terms['n.key']) {
+          const keyTxt = dTerm('n.key')
+            .replace('{sd}', fmtPct(C.time.shareDecisions))
+            .replace('{st}', fmtPct(C.time.shareTime))
+            .replace('{half}', DC.terms['n.half'] ? dTerm('n.half') : '')
+            .replace('{dm}', '≈\u00a0' + fmtNum(C.time.dossierMin, L) + '\u00a0min')
+            .replace('{ss}', '≈\u00a0' + fmtNum(C.time.simpleSec, L) + '\u00a0s');
+          y += 4;
+          x.fillStyle = 'rgba(220,234,255,.88)'; x.font = '560 22px ' + FONT;
+          wrapLines(x, keyTxt, lw, 3).forEach((l) => { x.fillText(l, lx, y); y += 29; });
+        }
+        const oy = h - 256, oh = 224;
         x.fillStyle = 'rgba(232,116,50,.08)'; x.strokeStyle = 'rgba(255,157,92,.48)'; x.lineWidth = 2.5;
         x.beginPath(); x.roundRect(lx, oy, lw, oh, 12); x.fill(); x.stroke();
         x.fillStyle = '#e87432'; x.fillRect(lx, oy, 9, oh);
-        x.font = '640 25.5px ' + FONT;
+        x.font = '640 24.5px ' + FONT;
         const oLines = wrapLines(x, dTerm('n.ops'), lw - 44, 5);
         oLines.forEach((l, j) => {
-          const ly = oy + 18 + j * 33;
+          const ly = oy + 16 + j * 31;
           let cx0 = lx + 24;
           l.split(/(47(?:\u00a0| )?%|41(?:\u00a0| )?%)/).forEach((seg) => {
             if (!seg) return;
             const hi = /^(47|41)/.test(seg);
             x.fillStyle = hi ? '#ffb98a' : '#f2f6ff';
-            x.font = (hi ? '800' : '620') + ' 25.5px ' + FONT;
+            x.font = (hi ? '800' : '620') + ' 24.5px ' + FONT;
             x.fillText(seg, cx0, ly); cx0 += x.measureText(seg).width;
           });
         });
         if (DC && DC.terms['n.ops.cite']) {
-          const cy = oy + oh - 40;
-          x.fillStyle = '#9fe6ff'; FIT(x, '— ' + dTerm('n.ops.cite'), 24, 650, lw - 44);
+          const cy = oy + oh - 38;
+          x.fillStyle = '#9fe6ff'; FIT(x, '— ' + dTerm('n.ops.cite'), 23, 650, lw - 44);
           x.fillText('— ' + dTerm('n.ops.cite'), lx + 24, cy);
         }
-        // right side: column headers bar above the extruded 3D mosaicBlocks
+        // right side: column headers (title + hours, then decisions / dossiers breakdown) above the extruded 3D mosaicBlocks
         if (mos) {
           const rx0 = Math.round(((mos.Mx0 + W / 2) / W) * w), rx1 = Math.round(((mos.Mx1 + W / 2) / W) * w);
-          const headY = 58;
+          const rw = rx1 - rx0;
           x.textBaseline = 'middle';
           mos.cols.forEach(function (c, i) {
             const txt = dTerm('n.' + c.kind) + '  ' + (c.m != null ? fmtHrs(c.m, L) : fmtNum(c.n, L));
-            x.fillStyle = i ? '#ffb98a' : '#9fe6ff'; FIT(x, txt, 33, 720, (rx1 - rx0) * 0.45);
+            x.fillStyle = i ? '#ffb98a' : '#9fe6ff'; FIT(x, txt, 32, 740, rw * 0.48);
             x.textAlign = i ? 'right' : 'left';
-            x.fillText(txt, i ? rx1 : rx0, headY + 34);
+            x.fillText(txt, i ? rx1 : rx0, 66);
+            const sub = c.kind === 'dossier' && C.dossiers && DC.terms['n.dossiers']
+              ? dTerm('n.dossiers').replace('{d}', fmtNum(C.dossiers.count, L)).replace('{q}', fmtNum(C.dossiers.questions, L)).replace('{pq}', fmtNum(C.dossiers.perDossier, L))
+              : (c.m != null ? fmtNum(c.n, L) + ' ' + dTerm('n.dec') : '');
+            if (sub) {
+              x.fillStyle = i ? 'rgba(255,217,194,.88)' : 'rgba(207,232,255,.85)';
+              FIT(x, sub, 22, 560, i ? rw * 0.62 : rw * 0.36);
+              x.fillText(sub, i ? rx1 : rx0, 112);
+            }
           });
-          x.fillStyle = '#070b16'; x.fillRect(rx0 - 6, 152, rx1 - rx0 + 12, h - 196);
-          x.strokeStyle = 'rgba(159,230,255,.22)'; x.lineWidth = 2; x.strokeRect(rx0 - 6, 152, rx1 - rx0 + 12, h - 196);
+          x.fillStyle = '#070b16'; x.fillRect(rx0 - 6, 152, rw + 12, h - 196);
+          x.strokeStyle = 'rgba(159,230,255,.22)'; x.lineWidth = 2; x.strokeRect(rx0 - 6, 152, rw + 12, h - 196);
         }
         return;
       }
@@ -1534,8 +1554,8 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
             x.fillStyle = '#ffffff'; FIT(x, hTxt, Math.min(54, bh * 0.34), 780, bw - 26); x.fillText(hTxt, midX, midY - bh * 0.17);
             x.fillStyle = COL_HI[s.nat] || '#fff'; FIT(x, natTxt, Math.min(34, bh * 0.22), 650, bw - 26); x.fillText(natTxt, midX, midY + bh * 0.13);
             x.fillStyle = 'rgba(232,238,252,.78)'; FIT(x, nTxt, Math.min(24, bh * 0.16), 500, bw - 26); x.fillText(nTxt, midX, midY + bh * 0.33);
-          } else if (bh >= 44) {
-            x.fillStyle = '#ffffff'; FIT(x, hTxt + ' · ' + natTxt, Math.min(30, bh * 0.5), 700, bw - 18); x.fillText(hTxt + ' · ' + natTxt, midX, midY);
+          } else if (bh >= 34) {
+            x.fillStyle = '#ffffff'; FIT(x, hTxt + ' · ' + natTxt, Math.min(28, bh * 0.54), 700, bw - 18); x.fillText(hTxt + ' · ' + natTxt, midX, midY);
           } else {
             x.fillStyle = '#ffffff'; FIT(x, hTxt, 22, 650, bw - 14); x.fillText(hTxt, midX, midY);
           }

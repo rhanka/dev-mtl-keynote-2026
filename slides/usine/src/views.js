@@ -167,13 +167,13 @@
       num('1', 'mp0', [-13, 0, 9], [-70, 30]), num('2', 'mp1', [-12.5, 0, 0], [-70, 0]), num('3', 'mr0', [0.25, 0, -10], [60, -45]),
       num('4', 'mp2', [-1.3, 0, 0], [-70, -30]), num('5', 'mb1', [0.6, 0, 0.6], [70, 50]),
       tag('sh.plan', [-20, 0, -19.6]), tag('sh.section', [18, 0, -20.6]), tag('sh.parts', [18, 0, -6.6]),
-      tag('sh.steps', [-12, 0, 10.6]), tag('sh.title', [22.2, 0, 15.5]), tag('l.fictional', [22.2, 0, 18.4]),
+      tag('sh.steps', [-12, 0, 10.6]), lab('sh.title', 'mpage', [20, 0, 15.5], [0, 0], { cls: 'tag title' }), tag('l.fictional', [20, 0, 18.4]),
       lab('A', 'mpage', [-27.5, 0, -17.2], [0, 0], { cls: 'tag', raw: true }), lab('A', 'mpage', [1.5, 0, -17.2], [0, 0], { cls: 'tag', raw: true })
     ] },
     mfg27c: { year: 27, vision: 'mfg', title: 'v.mfg', sub: 's.mfg27c', group: GM, labels: [
       kw('arvr', 'l.assisted', 'arworker', [0, 7.4, 0], [-140, -60], { cls: 'kw big' }),
-      zone('l.step', 'mb1', [0.8, 2, 0], [130, -90], { cls: 'zone accent' }),
-      plain('l.manual2d', 'mpage', [-34, 0, 24], [-60, 110]),
+      zone('l.step', 'mb1', [0.8, 2, 0], [210, -55], { cls: 'zone accent' }),
+      plain('l.manual2d', 'mpage', [0, 0, 24], [30, 275]),
       kw('physical', 'k.physical', 'r0', [0, 6.4, -1.3], [-60, -90])
     ] }
   };

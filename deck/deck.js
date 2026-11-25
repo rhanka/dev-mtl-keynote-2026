@@ -82,8 +82,8 @@
   }
   // The swap itself, without any motion: slide of run `r` on screen, every other slide paused.
   function activate(r, from, at) {
-    var vs = views(r);
-    send(r.s, { type: 'sequence', views: vs });
+    var vs = views(r), f = frame(r.s), sk = vs.join(',');
+    if (f.seqKey !== sk) { f.seqKey = sk; send(r.s, { type: 'sequence', views: vs }); }
     if (at && CAT[r.s].views.indexOf(at) >= 0) send(r.s, { type: 'goto', view: at }); else send(r.s, { type: 'enter', from: from === 'end' ? 'end' : 'start' });
     send(r.s, { type: 'resume' });
     Object.keys(frames).forEach(function (s) { var on = s === r.s; frames[s].el.classList.toggle('on', on); frames[s].el.setAttribute('aria-hidden', on ? 'false' : 'true'); if (!on) send(s, { type: 'pause' }); });

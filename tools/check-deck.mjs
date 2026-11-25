@@ -624,67 +624,109 @@ async function sync(url, errs) {
   ok(spkDown.at === 'usine/y22' && spkDown.s === 1 && spkUp.at === 'usine/y22' && spkUp.s === 0 && spkShiftR.startsWith('connaissance/') && spkShiftL.startsWith('usine/') && spkHomeModal.open && !spkHomeModal.chkChecked && keptChrono && resetChrono, 'N15 sync keyboard (↓/↑ sentence, Shift+→/← slide) + #sync-home-btn confirm & optional chrono reset (' + JSON.stringify({ spkDown, spkUp, spkShiftR, spkShiftL, spkHomeModal, keptChrono, resetChrono }) + ')');
 
   // N15 smartphone touch swipe (390x844 portrait + 844x390 landscape): thumbnail = slide/step, pitch = sentence, vertical = no action, double-tap thumbnail = play/pause
+  await pRem.bringToFront();
   await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.waitForFunction(() => {
+    const ui = document.getElementById('sync-ui'), slot = document.getElementById('sync-stage-slot');
+    return !DeckSync.landscape() && ui && getComputedStyle(ui).display !== 'none' && slot && slot.getBoundingClientRect().width > 50;
+  }, null, { timeout: 10000 });
+  const waitUsineView = async (pg, want) => pg.waitForFunction((v) => {
+    if (Deck.state().slide !== 'usine' || Deck.state().view !== v || Deck.state().transition) return false;
+    if (DeckSync.state().chapter !== 'usine/' + v) return false;
+    const f = [...document.querySelectorAll('#stage iframe')].find((el) => /usine/.test(el.src));
+    try { return !f || !f.contentWindow || !f.contentWindow.UsineSlide || f.contentWindow.UsineSlide.state().view === v; } catch { return true; }
+  }, want, { timeout: 12000 });
   await pRem.evaluate(() => DeckSync.go('usine/y22'));
-  await pRem.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
-  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
-  const swipeEl = async (pg, sel, dx, dy) => pg.evaluate(({ sel, dx, dy }) => {
-    const el = document.querySelector(sel);
-    const r = el.getBoundingClientRect();
-    const sx = Math.round(r.left + r.width * 0.5), sy = Math.round(r.top + r.height * 0.5);
-    const mk = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
-    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [mk(sx, sy)], changedTouches: [mk(sx, sy)] }));
-    el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [mk(sx + dx * 0.5, sy + dy * 0.5)], changedTouches: [mk(sx + dx * 0.5, sy + dy * 0.5)] }));
-    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [mk(sx + dx, sy + dy)] }));
-  }, { sel, dx, dy });
+  await waitUsineView(pRem, 'y22');
+  await pRem.waitForFunction(() => Presenter.state().id === 'usine/y22' && DeckSync.state().sentence === 0, null, { timeout: 12000 });
+  await waitUsineView(pScr, 'y22');
+  const swipeEl = async (pg, sel, dx, dy) => {
+    await pg.waitForFunction((s) => {
+      const el = document.querySelector(s);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 10 && r.height > 10 && getComputedStyle(el).visibility !== 'hidden';
+    }, sel, { timeout: 10000 });
+    await pg.evaluate(({ sel, dx, dy }) => {
+      const el = document.querySelector(sel);
+      const r = el.getBoundingClientRect();
+      const sx = Math.round(r.left + r.width * 0.5), sy = Math.round(r.top + r.height * 0.5);
+      const mk = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+      const t0 = mk(sx, sy), t1 = mk(sx + dx * 0.5, sy + dy * 0.5), t2 = mk(sx + dx, sy + dy);
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t0], targetTouches: [t0], changedTouches: [t0] }));
+      el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [t1], targetTouches: [t1], changedTouches: [t1] }));
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t2] }));
+    }, { sel, dx, dy });
+  };
   // Pitch horizontal swipe left -> sentence 0 -> 1 (same slide), vertical swipe -> ignored, swipe right -> sentence 1 -> 0
   await swipeEl(pRem, '.sync-pitch', -90, 4);
-  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  await pRem.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 8000 });
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 8000 });
   const swPitchNext = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
   await swipeEl(pRem, '.sync-pitch', 10, -95);
-  await pRem.waitForTimeout(200);
+  await pRem.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await pRem.waitForTimeout(150);
   const swPitchVert = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
   await swipeEl(pRem, '.sync-pitch', 90, 4);
-  await pScr.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 5000 });
+  await pRem.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 8000 });
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 8000 });
   const swPitchPrev = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
   // Slide thumbnail horizontal swipe left -> next step (usine/y22 -> usine/y25), swipe right -> back to usine/y22
   await swipeEl(pRem, '#sync-stage-slot', -90, 2);
-  await pScr.waitForFunction(() => Deck.state().view === 'y25', null, { timeout: 8000 });
-  await pRem.waitForFunction(() => Deck.state().view === 'y25' && !Deck.state().transition, null, { timeout: 8000 });
+  await waitUsineView(pRem, 'y25');
+  await waitUsineView(pScr, 'y25');
   const swThumbNext = await scrAt();
   await swipeEl(pRem, '#sync-stage-slot', 90, 2);
-  await pScr.waitForFunction(() => Deck.state().view === 'y22', null, { timeout: 8000 });
-  await pRem.waitForFunction(() => Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 8000 });
+  await waitUsineView(pRem, 'y22');
+  await waitUsineView(pScr, 'y22');
   const swThumbPrev = await scrAt();
-  // Double-tap thumbnail -> toggles play then pause (two discrete taps paced from Node so background-tab timer throttling never skews them)
-  const tapThumb = async () => pRem.evaluate(() => {
+  // Double-tap thumbnail -> toggles play then pause (foreground tab + deterministic 50 ms tap spacing so CI IPC jitter never exceeds the 360 ms window)
+  const dblTapThumb = async () => pRem.evaluate(() => new Promise((resolve) => {
     const el = document.getElementById('sync-stage-slot'), r = el.getBoundingClientRect();
     const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
-    const t = new Touch({ identifier: 2, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
-    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], changedTouches: [t] }));
-    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [t] }));
-  });
-  const dblTapThumb = async () => { await tapThumb(); await pRem.waitForTimeout(70); await tapThumb(); };
+    const tap = (id) => {
+      const t = new Touch({ identifier: id, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] }));
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] }));
+    };
+    tap(2);
+    setTimeout(() => { tap(3); resolve(); }, 50);
+  }));
   await dblTapThumb();
-  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  await pRem.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 8000 });
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 8000 });
   const thumbPlayOn = await pScr.evaluate(() => Presenter.state().playing);
-  await pRem.waitForTimeout(150);
   await dblTapThumb();
-  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
+  await pRem.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 8000 });
+  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 8000 });
   const thumbPlayOff = await pScr.evaluate(() => Presenter.state().playing);
+  // Ensure back on usine/y22 sentence 0 cleanly before landscape checks (in case brief playback advanced sentence)
+  await pRem.evaluate(() => DeckSync.go('usine/y22'));
+  await waitUsineView(pRem, 'y22');
+  await waitUsineView(pScr, 'y22');
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 0, null, { timeout: 8000 });
   // Landscape swipe (844x390): slide area swipe -> step, sentence bar swipe -> sentence, single-line icon bar present
   await pRem.setViewportSize({ width: 844, height: 390 });
-  await pRem.waitForTimeout(250);
+  await pRem.waitForFunction(() => {
+    const land = document.getElementById('sync-land'), bar = document.getElementById('sync-land-bar'), zn = document.getElementById('sync-zone-next');
+    const btns = [...document.querySelectorAll('#sync-land-opts .sync-icon-btn')];
+    return DeckSync.landscape() && land && getComputedStyle(land).display !== 'none'
+      && bar && bar.getBoundingClientRect().height > 20
+      && zn && zn.getBoundingClientRect().width > 100
+      && btns.length >= 6 && btns.every((b) => b.getBoundingClientRect().width >= 44);
+  }, null, { timeout: 10000 });
   const landOpts = await pRem.evaluate(() => {
     const btns = [...document.querySelectorAll('#sync-land-opts .sync-icon-btn')];
     const rects = btns.map((b) => b.getBoundingClientRect());
     return { count: btns.length, rows: new Set(rects.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size, minDim: Math.min(...rects.flatMap((r) => [Math.round(r.width), Math.round(r.height)])), topTxt: document.getElementById('sync-land-clock')?.textContent || '' };
   });
   await swipeEl(pRem, '#sync-land-bar', -90, 3);
-  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  await pRem.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 8000 });
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 8000 });
   const swLandPitch = await pRem.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, s: DeckSync.state().sentence }));
   await swipeEl(pRem, '#sync-zone-next', -95, 3);
-  await pScr.waitForFunction(() => Deck.state().view === 'y25', null, { timeout: 8000 });
+  await waitUsineView(pRem, 'y25');
+  await waitUsineView(pScr, 'y25');
   const swLandSlide = await scrAt();
   ok(swPitchNext.at === 'usine/y22' && swPitchNext.s === 1 && swPitchVert.s === 1 && swPitchPrev.s === 0 && swThumbNext === 'usine/y25' && swThumbPrev === 'usine/y22' && thumbPlayOn && !thumbPlayOff && landOpts.count >= 6 && landOpts.rows === 1 && landOpts.minDim >= 44 && !/non connecté|Se connecter|Écran éveillé|REMOTE/i.test(landOpts.topTxt) && swLandPitch.at === 'usine/y22' && swLandPitch.s === 1 && swLandSlide === 'usine/y25', 'N15 smartphone swipe (390x844 & 844x390): thumbnail=slide, pitch=sentence, vertical=ignored, dbltap=play/pause, landscape single-line icon bar (' + JSON.stringify({ swPitchNext, swPitchVert, swPitchPrev, swThumbNext, swThumbPrev, thumbPlayOn, thumbPlayOff, landOpts, swLandPitch, swLandSlide }) + ')');
 
