@@ -260,7 +260,7 @@
     var STATUS = { verified: 'verified', research: 'verified · research files', secondary: 'secondary', 'not found': 'not found' };
     function srcList(ids) {
       if (!ids || !ids.length) return '';
-      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="us-src">' + ids.map(function (id) { var s = C.sources[id]; return '<li><span class="us-st us-st--' + s.status.replace(' ', '-') + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : '') + '</li>'; }).join('') + '</ul>';
+      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="us-src">' + ids.map(function (id) { var s = C.sources[id]; return '<li><span class="us-st us-st--' + s.status.replace(' ', '-') + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + [s.url].concat(s.more || []).filter(Boolean).map(function (u) { return ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</li>'; }).join('') + '</ul>';
     }
     function abstractHtml() {
       var p = esc(DATA.abstract.echo);
