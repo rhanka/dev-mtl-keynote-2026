@@ -1,39 +1,44 @@
 {
-  "_about": "Hand-written. The 3D scenes under the open shed for slides/delegation (`manage`, `dry`) and slides/decision (`blind`, `decide`, `count`, `build`). Where parts stand, labels and guided stops. Every text is a key of the slide's own terms (slides/delegation/data/terms.json, or `terms` for another file), read at build time by tools/extract-delegation.mjs; `words` are the extra words by which the narration names a stop. Positions are scene units (1 unit is about 0.24 m), camera positions are world points. `dive`: transitions between the 2D LED wall and the 3D scene without a dip to black (src/80-main.js).",
+  "_about": "Hand-written. Persistent S:dev workshop scenes (decision: blind, decide, count, spec, build; delegation: manage, dry, org) under one continuous open shed. Every text is a key of slides/delegation/data/terms.json or slides/decision/data/content.json, extracted at build time by tools/extract-delegation.mjs.",
   "slide": "delegation",
   "view": "dry",
-  "shell": "S:dry",
+  "shell": "S:dev",
+  "persist": true,
   "dive": true,
   "stand": {
-    "avatar": [-51.4, 10.1],
-    "yaw": 2.21,
-    "aperture": 0.3,
+    "avatar": [29.5, 12.5],
+    "yaw": 2.22,
+    "aperture": 0.25,
     "heading": 140,
     "pitch": 8,
-    "dist": 30,
-    "shoulder": 8,
-    "lift": 8,
+    "dist": 31,
+    "shoulder": 9.5,
+    "lift": 8.0,
     "fov": 46,
     "day": "blue",
     "wide": true
   },
   "cam": {
-    "t": [6, 5, -4],
+    "t": [82, 5, -5],
     "az": 17,
     "el": 31,
-    "span": 128,
+    "span": 120,
     "fov": 14
   },
   "parts": {
     "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-    "dgline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-    "dgboard": { "p": [12, 0, -21.5], "r": -0.3, "s": 1, "a": 0 },
-    "dgcond": { "p": [-38, 0, -6], "r": 1.5708, "s": 1, "a": 0 },
-    "dgdesk": { "p": [-45, 0, 11], "r": -0.93, "s": 1, "a": 1 },
-    "dgknow": { "p": [-57, 0, -15.5], "r": 0.62, "s": 1, "a": 0 },
-    "dgsheet0": { "p": [-46.5, 0, -19], "r": 0.3, "s": 1, "a": 0 },
-    "dgsheet1": { "p": [-40, 0, -20], "r": 0.12, "s": 1, "a": 1 },
-    "dgdry": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
+    "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+    "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+    "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+    "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
+    "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+    "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
+    "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
+    "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+    "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "dry40" },
+    "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+    "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 0 },
+    "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0 }
   },
   "board": {
     "title": "d.title",
@@ -44,110 +49,174 @@
     "title0": "m.title"
   },
   "labels": [
-    { "text": ["m.dev"], "part": "dgdesk", "at": [-12, 5, 4.6], "cls": "kw accent" },
+    { "text": ["m.dev"], "part": "dgdesk", "at": [-10, 5.2, 4.2], "cls": "kw accent" },
     { "text": ["m.delegate"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "plain" },
-    { "text": ["#count", "ga.agents"], "join": " ", "part": "dgline", "at": [40, 6.6, -6], "cls": "zone" }
+    { "text": ["#count", "ga.agents"], "join": " ", "part": "devBelt", "at": [108, 6.6, -6], "cls": "zone" }
   ],
   "stops": [
     {
       "id": "dev", "part": "dgdesk", "at": [-3.4, 5.9, 4.4], "label": ["m.dev"],
       "def": { "about": "dry", "sentence": 0 },
       "words": { "fr": ["gestionnaire"], "en": ["manager"] },
-      "cam": { "p": [-63, 9, 31], "t": [-40, 5.2, 5], "fov": 38 }
+      "cam": { "p": [18, 9.5, 33], "t": [42, 5.2, 6], "fov": 40 }
     },
     {
       "id": "delegate", "part": "dgcond", "at": [0, 8.2, 0], "label": ["m.delegate"],
       "def": { "about": "manage", "sentence": 1 },
       "words": { "fr": [], "en": [] },
-      "cam": { "p": [-53, 8.4, 3], "t": [-30, 5.6, -8.5], "fov": 38 }
+      "cam": { "p": [28, 8.8, 6], "t": [52, 5.6, -8.5], "fov": 40 }
     },
     {
-      "id": "agents", "part": "dgline", "at": [-2, 6.4, -6], "label": ["#count", "ga.agents"], "join": " ",
+      "id": "agents", "part": "devBelt", "at": [78, 6.4, -6], "label": ["#count", "ga.agents"], "join": " ",
       "def": { "term": "d.title" },
       "words": { "fr": ["déléguer à des dizaines d'agents", "dizaines d'agents"], "en": ["delegating to dozens of agents", "dozens of agents"] },
-      "cam": { "p": [-44, 21, 30], "t": [20, 2, -9], "fov": 40 }
+      "cam": { "p": [36, 21, 31], "t": [92, 3, -9], "fov": 42 }
     },
     {
-      "id": "gauges", "part": "dgboard", "at": [14, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network"], "join": " · ",
+      "id": "gauges", "part": "dgboard", "at": [12, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network"], "join": " · ",
       "def": { "about": "dry", "sentence": [1, 2] },
       "words": { "fr": ["jauges", "s'épuise"], "en": ["gauges", "runs dry"] },
-      "cam": { "p": [-6.9, 13.5, 39.6], "t": [25.4, 15.5, -17.4], "fov": 38 }
+      "cam": { "p": [68, 14.5, 34], "t": [88, 15.5, -20], "fov": 40 }
     },
     {
-      "id": "short", "part": "dgline", "at": [-16, 4.6, -2.6], "label": ["ga.short"],
+      "id": "short", "part": "devBelt", "at": [66, 4.6, -2.6], "label": ["ga.short"],
       "def": { "term": "o.first" },
       "words": { "fr": ["quota"], "en": ["quota"] },
-      "cam": { "p": [-34, 7.6, 4.5], "t": [-9, 4, -7.5], "fov": 40 }
+      "cam": { "p": [46, 8.2, 7], "t": [72, 4, -7.5], "fov": 40 }
     }
   ],
   "scenes": [
     {
       "slide": "delegation",
       "view": "manage",
-      "shell": "S:dry",
+      "shell": "S:dev",
+      "persist": true,
       "dive": true,
       "stand": {
-        "avatar": [-51.4, 10.1],
-        "yaw": 2.6,
-        "aperture": 0.3,
+        "avatar": [29.5, 12.5],
+        "yaw": 2.55,
+        "aperture": 0.25,
         "heading": 158,
         "pitch": 7,
-        "dist": 27,
-        "shoulder": 7,
-        "lift": 7.6,
-        "fov": 46,
+        "dist": 30,
+        "shoulder": 8.5,
+        "lift": 7.8,
+        "fov": 48,
         "day": "blue",
         "wide": true
       },
-      "cam": { "t": [-28, 5, -4], "az": 17, "el": 31, "span": 92, "fov": 14 },
+      "cam": { "t": [52, 5, -5], "az": 17, "el": 31, "span": 92, "fov": 14 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dgline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dgboard": { "p": [12, 0, -21.5], "r": -0.3, "s": 1, "a": 0 },
-        "dgcond": { "p": [-38, 0, -6], "r": 1.5708, "s": 1, "a": 0 },
-        "dgdesk": { "p": [-45, 0, 11], "r": -0.93, "s": 1, "a": 1 },
-        "dgknow": { "p": [-57, 0, -15.5], "r": 0.62, "s": 1, "a": 0 },
-        "dgsheet0": { "p": [-46.5, 0, -19], "r": 0.3, "s": 1, "a": 0 },
-        "dgsheet1": { "p": [-40, 0, -20], "r": 0.12, "s": 1, "a": 1 },
-        "dgrun": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
+        "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "manage12" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 0 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0 }
       },
       "labels": [
-        { "text": ["m.know"], "part": "dgknow", "at": [0, 13.4, 0], "cls": "zone" },
-        { "text": ["m.design"], "part": "dgsheet0", "at": [0, 10.2, 0], "cls": "kw" },
-        { "text": ["m.decide"], "part": "dgsheet1", "at": [0, 10.2, 0], "cls": "kw" },
+        { "text": ["m.know"], "part": "mainBoard", "at": [0, 22.8, 0], "cls": "zone" },
+        { "text": ["m.design"], "part": "specBoard", "at": [0, 14.8, 0], "cls": "kw" },
+        { "text": ["m.decide"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "kw" },
         { "text": ["m.delegate"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "plain" },
-        { "text": ["m.dev"], "part": "dgdesk", "at": [-12, 5, 4.6], "cls": "kw accent" }
+        { "text": ["m.dev"], "part": "dgdesk", "at": [-10, 5.2, 4.2], "cls": "kw accent" }
       ],
       "stops": [
         {
-          "id": "know", "part": "dgknow", "at": [0, 8, 0.3], "label": ["m.know"],
+          "id": "know", "part": "mainBoard", "at": [0, 12, 0.3], "label": ["m.know"],
           "def": { "about": "manage", "sentence": 0 },
           "words": { "fr": ["tableau dans l'usine"], "en": ["board in the factory"] },
-          "cam": { "p": [-44, 9, 6], "t": [-57, 7.5, -15.5], "fov": 40 }
+          "cam": { "p": [12, 11, 14], "t": [-2, 10, -15], "fov": 42 }
         },
         {
-          "id": "design", "part": "dgsheet0", "at": [0, 6.5, 0.3], "label": ["m.design"],
+          "id": "design", "part": "specBoard", "at": [0, 8, 0.3], "label": ["m.design"],
           "def": { "about": "manage", "sentence": 1 },
           "words": { "fr": ["co-conçoit avec un modèle"], "en": ["co-designs with a model"] },
-          "cam": { "p": [-41, 8, -2], "t": [-46.5, 6.2, -19], "fov": 36 }
+          "cam": { "p": [24, 9.5, 10], "t": [23.5, 7.5, -15], "fov": 40 }
         },
         {
-          "id": "decide", "part": "dgsheet1", "at": [0, 6.5, 0.3], "label": ["m.decide"],
+          "id": "decide", "part": "planBoard", "at": [0, 8, 0.3], "label": ["m.decide"],
           "def": { "about": "manage", "sentence": 1 },
           "words": { "fr": ["décide les orientations"], "en": ["decides the directions"] },
-          "cam": { "p": [-37, 8, -3], "t": [-40, 6.2, -20], "fov": 36 }
+          "cam": { "p": [36, 9.5, 10], "t": [35.5, 7.5, -15], "fov": 40 }
         },
         {
           "id": "delegate", "part": "dgcond", "at": [0, 8.2, 0], "label": ["m.delegate"],
           "def": { "about": "manage", "sentence": 1 },
           "words": { "fr": ["délègue à un conductor"], "en": ["delegates to a conductor"] },
-          "cam": { "p": [-53, 8.4, 3], "t": [-30, 5.6, -8.5], "fov": 38 }
+          "cam": { "p": [30, 8.8, 12], "t": [48, 5.6, -7], "fov": 40 }
         },
         {
           "id": "dev", "part": "dgdesk", "at": [-3.4, 5.9, 4.4], "label": ["m.dev"],
           "def": { "term": "m.title" },
           "words": { "fr": ["il la pilote"], "en": ["runs it"] },
-          "cam": { "p": [-66, 10, 28], "t": [-36, 5, -2], "fov": 40 }
+          "cam": { "p": [16, 11, 34], "t": [46, 5.5, -2], "fov": 42 }
+        }
+      ]
+    },
+    {
+      "slide": "delegation",
+      "view": "org",
+      "shell": "S:dev",
+      "persist": true,
+      "dive": true,
+      "stand": {
+        "avatar": [29.5, 12.5],
+        "yaw": 2.34,
+        "aperture": 0.25,
+        "heading": 144,
+        "pitch": 8,
+        "dist": 31,
+        "shoulder": 9.5,
+        "lift": 8.0,
+        "fov": 46,
+        "day": "blue",
+        "wide": true
+      },
+      "cam": { "t": [82, 5, -5], "az": 17, "el": 31, "span": 120, "fov": 14 },
+      "diveCam": {
+        "timeline": { "t": [84, 3.6, -6], "az": 0, "el": 0, "span": 34, "fov": 14 }
+      },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
+        "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "org24" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 0 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 0 }
+      },
+      "labels": [
+        { "text": ["o.b1", "o.b2", "o.b3"], "join": " · ", "part": "dgboard", "at": [0, 26.2, 0], "cls": "kw accent" },
+        { "text": ["o.gain"], "part": "devBelt", "at": [92, 6.8, -6], "cls": "zone" }
+      ],
+      "stops": [
+        {
+          "id": "budgets", "part": "dgboard", "at": [0, 14, 0], "label": ["o.b1", "o.b2", "o.b3"], "join": " · ",
+          "panel": false,
+          "def": { "about": "org", "sentence": 0 },
+          "words": { "fr": ["s'organise", "budgets", "files d'attente", "priorités"], "en": ["organizes", "budgets", "queues", "priorities"] },
+          "cam": { "p": [68, 14.5, 34], "t": [86, 15.5, -20], "fov": 42 }
+        },
+        {
+          "id": "gain", "part": "devBelt", "at": [84, 6.2, -6], "label": ["o.gain"],
+          "panel": false,
+          "def": { "term": "o.gain" },
+          "words": { "fr": ["gain est réel", "productivité"], "en": ["real gain", "productivity"] },
+          "cam": { "p": [34, 15, 35], "t": [82, 7.5, -9], "fov": 44 }
         }
       ]
     },
@@ -191,7 +260,14 @@
         "dcagent": { "p": [-56, 0, 2], "r": 0.75, "s": 1, "a": 0, "mode": "blind" },
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1 },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "standby", "dim": 1 },
-        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 }
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": -0.35, "s": 1, "a": 0, "active": false },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "off" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
       },
       "labels": [
         { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" },
@@ -256,7 +332,14 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decide", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
-        "dcagent": { "p": [18.0, 0, -11.0], "r": -0.5, "s": 1, "a": 0, "mode": "idle" }
+        "dcagent": { "p": [18.0, 0, -11.0], "r": -0.5, "s": 1, "a": 0, "mode": "idle" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": -0.35, "s": 1, "a": 0, "active": false },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "off" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
       },
       "labels": [
         { "text": ["l.claude"], "part": "dcagent", "at": [0, 8.2, 0], "cls": "plain" }
@@ -312,7 +395,14 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "count", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 1 },
-        "dcagent": { "p": [20.5, 0, -12.5], "r": -0.6, "s": 1, "a": 0, "mode": "idle" }
+        "dcagent": { "p": [20.5, 0, -12.5], "r": -0.6, "s": 1, "a": 0, "mode": "idle" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": -0.35, "s": 1, "a": 0, "active": false },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "off" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
       },
       "labels": [],
       "stops": [
@@ -341,70 +431,136 @@
     },
     {
       "slide": "decision",
-      "view": "build",
-      "shell": "S:dry",
+      "view": "spec",
+      "shell": "S:dev",
+      "persist": true,
       "dive": true,
       "terms": "slides/decision/data/content.json",
       "stand": {
-        "avatar": [16.5, 4.8],
+        "avatar": [12.0, 6.0],
+        "yaw": 0.35,
+        "aperture": 0.22,
+        "heading": 178,
+        "pitch": 4,
+        "dist": 40,
+        "shoulder": 1.5,
+        "lift": 10.2,
+        "fov": 46,
+        "day": "night",
+        "wide": true
+      },
+      "cam": { "t": [12, 11.0, -12], "az": 4, "el": 7, "span": 46, "fov": 13 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decision-done", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "dcagent": { "p": [23.5, 0, -5.5], "r": -0.35, "s": 1, "a": 0, "mode": "idle" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
+        "dgcond": { "p": [44, 0, -6], "r": -0.35, "s": 1, "a": 0, "active": false },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "off" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
+      },
+      "labels": [
+        { "text": ["z.decision"], "part": "mainBoard", "at": [0, 22.8, 0], "cls": "zone" },
+        { "text": ["z.spec"], "part": "specBoard", "at": [0, 14.8, 0], "cls": "zone" },
+        { "text": ["z.plan"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "zone" },
+        { "text": ["l.validated"], "part": "specBoard", "at": [2.8, 3.2, 0.5], "cls": "kw accent" },
+        { "text": ["l.conductor"], "part": "dgcond", "at": [0, 8.2, 0], "cls": "plain" }
+      ],
+      "stops": [
+        {
+          "id": "spec", "part": "specBoard", "at": [0, 8, 0.3], "label": ["z.spec"],
+          "panel": false,
+          "def": { "about": "spec", "sentence": 0 },
+          "words": { "fr": ["spécification", "spec"], "en": ["specification", "spec"] },
+          "cam": { "p": [14, 11.5, 36], "t": [14, 10.5, -14], "fov": 44 }
+        },
+        {
+          "id": "plan", "part": "planBoard", "at": [0, 8, 0.3], "label": ["z.plan"],
+          "panel": false,
+          "def": { "about": "spec", "sentence": 1 },
+          "words": { "fr": ["plan", "lots", "marques orange", "valide"], "en": ["plan", "lots", "orange marks", "validates"] },
+          "cam": { "p": [22, 11.5, 34], "t": [24, 10.0, -14], "fov": 44 }
+        }
+      ]
+    },
+    {
+      "slide": "decision",
+      "view": "build",
+      "shell": "S:dev",
+      "persist": true,
+      "dive": true,
+      "terms": "slides/decision/data/content.json",
+      "stand": {
+        "avatar": [86.0, 6.5],
         "yaw": -2.25,
-        "aperture": 0.3,
+        "aperture": 0.28,
         "heading": 192,
         "pitch": 11,
         "dist": 36,
-        "shoulder": -14.5,
+        "shoulder": -15.5,
         "lift": 6.8,
         "fov": 46,
         "day": "night",
         "wide": true
       },
-      "cam": { "t": [0.2, 6.4, -2], "az": 11, "el": 17, "span": 48.5, "fov": 14 },
+      "cam": { "t": [70, 6.4, -4], "az": 11, "el": 17, "span": 48.5, "fov": 14 },
       "parts": {
         "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dgbuildline": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
-        "dgcond": { "p": [-25.2, 0, 8], "r": 1.35, "s": 1, "a": 0 },
-        "dgsheet1": { "p": [-35, 0, -9], "r": 0.18, "s": 1.25, "a": 1 },
-        "dggate": { "p": [16.5, 0, -4], "r": 0, "s": 1, "a": 1 },
-        "dgship": { "p": [33.5, 0, -3], "r": 0, "s": 1, "a": 0 },
-        "dgrun": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 }
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decision-done", "dim": 0.6 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0.6, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "build12" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1, "sign": true },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
       },
       "labels": [
-        { "text": ["l.plan"], "part": "dgsheet1", "at": [0, 10.2, 0], "cls": "zone" },
+        { "text": ["l.plan"], "part": "planBoard", "at": [0, 14.8, 0], "cls": "zone" },
         { "text": ["l.conductor"], "part": "dgcond", "at": [0, 7.8, 0], "cls": "kw" },
-        { "text": ["l.agents"], "part": "dgbuildline", "at": [-3, 6.6, -4], "cls": "zone" },
-        { "text": ["l.gate"], "part": "dggate", "at": [0, 8.2, 0], "cls": "kw accent" },
-        { "text": ["l.software"], "part": "dgship", "at": [0, 7, 0], "cls": "zone" }
+        { "text": ["l.agents"], "part": "devBelt", "at": [66, 6.6, -6], "cls": "zone" },
+        { "text": ["l.software"], "part": "devBelt", "at": [124, 7.0, -6], "cls": "zone" }
       ],
       "stops": [
         {
-          "id": "agents", "part": "dgbuildline", "at": [-3, 6.4, -4], "label": ["l.agents"],
+          "id": "agents", "part": "devBelt", "at": [66, 6.4, -6], "label": ["l.agents"],
           "def": { "about": "build", "sentence": 0 },
           "words": { "fr": ["les agents construisent"], "en": ["the agents build"] },
-          "cam": { "p": [14, 13, 18], "t": [-3, 4, -4], "fov": 40 }
+          "cam": { "p": [82, 14, 24], "t": [66, 4.5, -6], "fov": 42 }
         },
         {
           "id": "conductor", "part": "dgcond", "at": [0, 8.2, 0], "label": ["l.conductor"],
           "def": { "term": "l.conductor.s" },
           "words": { "fr": ["un programme"], "en": ["a program"] },
-          "cam": { "p": [-12, 8.5, 22], "t": [-25.2, 5.5, 7], "fov": 38 }
+          "cam": { "p": [54, 9.5, 22], "t": [44, 5.5, -6], "fov": 40 }
         },
         {
-          "id": "stalled", "part": "dgbuildline", "at": [-3, 6, 0.5], "label": ["l.stalled"],
+          "id": "stalled", "part": "devBelt", "at": [64, 6, -1], "label": ["l.stalled"],
           "def": { "about": "build", "sentence": 1 },
           "words": { "fr": ["se bloque"], "en": ["stalls"] },
-          "cam": { "p": [6, 9, 13], "t": [-4, 4.5, -4], "fov": 40 }
+          "cam": { "p": [74, 10, 16], "t": [62, 4.5, -6], "fov": 42 }
         },
         {
-          "id": "gate", "part": "dggate", "at": [0, 8.4, 0], "label": ["l.gate"],
+          "id": "gate", "part": "dggate", "at": [0, 8.8, 0], "label": ["l.gate"],
           "def": { "about": "build", "sentence": 2 },
-          "words": { "fr": ["points de décision", "revient à la décision"], "en": ["decision points", "back to the decision"] },
-          "cam": { "p": [28, 9, 16], "t": [15, 5, -3], "fov": 38 }
+          "words": { "fr": ["irréversibles", "fin de chaîne", "points de décision", "revient à la décision"], "en": ["irreversible", "end of the line", "decision points", "back to the decision"] },
+          "cam": { "p": [96, 10, 18], "t": [84, 5, -5], "fov": 40 }
         },
         {
-          "id": "software", "part": "dgship", "at": [0, 7.2, 0], "label": ["l.software"],
+          "id": "software", "part": "devBelt", "at": [124, 7.2, -6], "label": ["l.software"],
           "def": { "term": "s.build" },
           "words": { "fr": ["l'usine tourne"], "en": ["the factory runs"] },
-          "cam": { "p": [20, 10, 14], "t": [33.5, 3, -3], "fov": 38 }
+          "cam": { "p": [104, 12, 22], "t": [116, 4, -6], "fov": 42 }
         }
       ]
     }
