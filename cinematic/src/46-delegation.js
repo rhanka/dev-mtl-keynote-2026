@@ -376,10 +376,10 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     x.font = wt + ' ' + minSz + 'px ' + FONT;
     return { lines: wrapLines(x, text, maxW, maxLines), px: minSz };
   }
-  function bar(x, bx, by, bw, bh, lv, short, isOrg) {
-    const low = !isOrg && lv < 0.3, out = !isOrg && lv < 0.16;
+  function bar(x, bx, by, bw, bh, lv, short, isOrg, isMeasured) {
+    const low = !isMeasured && !isOrg && lv < 0.3, out = !isMeasured && !isOrg && lv < 0.16;
     x.fillStyle = low ? '#e87432' : isOrg ? '#66e0c8' : '#7fe3ff'; x.fillRect(bx + 5, by + 5, (bw - 10) * lv, bh - 10); x.strokeStyle = low ? '#e87432' : isOrg ? '#8ef0dd' : '#cfd6e6'; x.lineWidth = Math.max(3, bh * 0.08); x.strokeRect(bx, by, bw, bh);
-    if (isOrg) { const tx = bx + 5 + (bw - 10) * 0.78; x.strokeStyle = '#ff9d5c'; x.lineWidth = 4; x.beginPath(); x.moveTo(tx, by - 5); x.lineTo(tx, by + bh + 5); x.stroke(); }
+    if (isOrg && !isMeasured) { const tx = bx + 5 + (bw - 10) * 0.78; x.strokeStyle = '#ff9d5c'; x.lineWidth = 4; x.beginPath(); x.moveTo(tx, by - 5); x.lineTo(tx, by + bh + 5); x.stroke(); }
     if (out && short) { x.fillStyle = '#ff9d5c'; x.textAlign = 'right'; FIT(x, short, bh * 0.62, 750, bw * 0.6); x.fillText(short, bx + bw - bh * 0.3, by + bh / 2 + 2); x.textAlign = 'left'; }
   }
 
@@ -474,22 +474,34 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         return;
       }
       x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
-      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, 68, 680, w - 140); x.fillText(tt, 70, 76); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(70, 134, w - 140, 4);
-      x.fillStyle = '#fff'; x.font = '750 265px ' + FONT; const n = String(ST.count); x.fillText(n, 66, org ? 320 : 370); const cw = x.measureText(n).width; x.font = '560 76px ' + FONT; x.fillText(T.agents[L], 66 + cw + 24, org ? 376 : 426);
-      T.gauges.forEach(function (gk, i) { const y = (org ? 218 : 254) + i * (org ? 112 : 132); x.fillStyle = '#fff3e2'; FIT(x, gk[L], 64, 620, 320); x.fillText(gk[L], 860, y + 2); bar(x, 1220, y - 38, 626, 76, ST.lev[i], T.short[L].toUpperCase(), org); });
-      if (org && T.pills) {
-        let px = 70; const py = 540;
-        T.pills.forEach(function (pl) {
-          const s = pl[L]; x.font = '700 38px ' + FONT; const pw = x.measureText(s).width + 54;
-          x.fillStyle = 'rgba(102,224,200,.16)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3.5;
-          x.beginPath(); x.roundRect(px, py - 30, pw, 60, 30); x.fill(); x.stroke();
-          x.fillStyle = '#aef7e8'; x.fillText(s, px + 27, py + 1); px += pw + 22;
+      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, org ? 60 : 64, 680, w - 140); x.fillText(tt, 70, org ? 62 : 70); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(70, org ? 112 : 122, w - 140, 4);
+      x.fillStyle = '#fff'; x.font = '750 ' + (org ? 220 : 250) + 'px ' + FONT; const n = String(ST.count); x.fillText(n, 66, org ? 250 : 390); const cw = x.measureText(n).width; x.font = '560 ' + (org ? 64 : 72) + 'px ' + FONT; x.fillText(T.agents[L], 66 + cw + 20, org ? 302 : 444);
+      const lx = org ? 760 : 720, bx = org ? 1200 : 1190, bw = w - 70 - bx, bh = org ? 50 : 64, lMax = bx - lx - 28;
+      T.gauges.forEach(function (gk, i) { const y = (org ? 162 : 188) + i * (org ? 70 : 92); x.fillStyle = '#fff3e2'; FIT(x, gk[L], org ? 44 : 50, 620, lMax); x.fillText(gk[L], lx, y + 2); bar(x, bx, y - bh / 2, bw, bh, ST.lev[i], T.short[L].toUpperCase(), org, false); });
+      if (T.measured && T.measured.length) {
+        x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, org ? 344 : 428, w - 70 - lx, 2);
+        T.measured.forEach(function (mk, j) {
+          const y = (org ? 388 : 482) + j * (org ? 116 : 144);
+          x.fillStyle = '#fff3e2'; FIT(x, mk.label[L], org ? 44 : 50, 620, lMax); x.fillText(mk.label[L], lx, y + 2);
+          bar(x, bx, y - bh / 2, bw, bh, mk.level, '', org, true);
+          if (mk.sub && mk.sub[L]) {
+            x.fillStyle = org ? '#c8f5eb' : '#cfe8ff'; FIT(x, mk.sub[L], org ? 28 : 32, 560, bw); x.fillText(mk.sub[L], bx, y + (org ? 46 : 58));
+          }
         });
-        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 44, 740, 920); x.fillText(gt, 70, 616);
-        x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 34px ' + FONT; x.fillText(T.note[L], w - 70, 616); x.textAlign = 'left';
+      }
+      if (org && T.pills) {
+        let px = 70; const py = 420;
+        T.pills.forEach(function (pl) {
+          const s = pl[L]; x.font = '700 32px ' + FONT; const pw = x.measureText(s).width + 40;
+          x.fillStyle = 'rgba(102,224,200,.16)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3;
+          x.beginPath(); x.roundRect(px, py - 26, pw, 52, 26); x.fill(); x.stroke();
+          x.fillStyle = '#aef7e8'; x.fillText(s, px + 20, py + 1); px += pw + 16;
+        });
+        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 40, 740, lx - 96); x.fillText(gt, 70, 508);
+        x.fillStyle = 'rgba(255,255,255,.76)'; x.textAlign = 'right'; FIT(x, T.note[L], 30, 500, w - 140); x.fillText(T.note[L], w - 70, 632); x.textAlign = 'left';
         // Prominent full-width quote strip for Stack Overflow 2026 / Chandrasekar (ZERO truncation, wrapped cleanly)
         if (T.src && T.src[L]) {
-          const sy = 664, sh = 194, parts = String(T.src[L]).split(' — ');
+          const sy = 674, sh = 188, parts = String(T.src[L]).split(' — ');
           const qTxt = parts[0], cTxt = parts.length > 1 ? '— ' + parts.slice(1).join(' — ') : '';
           x.fillStyle = 'rgba(127,227,255,.09)'; x.strokeStyle = 'rgba(159,230,255,.42)'; x.lineWidth = 3;
           x.beginPath(); x.roundRect(70, sy, w - 140, sh, 14); x.fill(); x.stroke();
@@ -497,13 +509,13 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.textBaseline = 'top';
           x.fillStyle = '#ffffff';
           const sq = fitWrap(x, qTxt, w - 210, 40, 700, 2);
-          sq.lines.forEach((ln, j) => x.fillText(ln, 106, sy + (sq.lines.length > 1 ? 18 : 30) + j * Math.round(sq.px * 1.2)));
+          sq.lines.forEach((ln, j) => x.fillText(ln, 106, sy + (sq.lines.length > 1 ? 18 : 28) + j * Math.round(sq.px * 1.2)));
           if (cTxt) {
-            x.fillStyle = '#9fe6ff'; FIT(x, cTxt, 34, 650, w - 210); x.fillText(cTxt, 106, sy + sh - 52);
+            x.fillStyle = '#9fe6ff'; FIT(x, cTxt, 34, 650, w - 210); x.fillText(cTxt, 106, sy + sh - 50);
           }
         }
       } else {
-        x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 38px ' + FONT; x.fillText(T.note[L], w - 70, 814);
+        x.fillStyle = 'rgba(255,255,255,.76)'; x.textAlign = 'right'; FIT(x, T.note[L], 34, 500, w - 140); x.fillText(T.note[L], w - 70, 822); x.textAlign = 'left';
       }
     }, 1.25);
     mat.roughness = 0.85; mat.metalness = 0.0;

@@ -46,6 +46,10 @@
     "title": "d.title",
     "agents": "ga.agents",
     "gauges": ["ga.tokens", "ga.compute", "ga.network"],
+    "measured": [
+      { "id": "cicd", "label": "ga.cicd", "sub": "ga.cicd.sub" },
+      { "id": "chain", "label": "ga.chain", "sub": "ga.chain.sub" }
+    ],
     "short": "ga.short",
     "note": "ga.note",
     "title0": "m.title"
@@ -75,9 +79,9 @@
       "cam": { "p": [36, 21, 31], "t": [92, 3, -9], "fov": 42 }
     },
     {
-      "id": "gauges", "part": "dgboard", "at": [12, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network"], "join": " · ",
+      "id": "gauges", "part": "dgboard", "at": [12, 5.2, -0.3], "label": ["ga.tokens", "ga.compute", "ga.network", "ga.cicd", "ga.chain"], "join": " · ",
       "def": { "about": "dry", "sentence": [1, 2] },
-      "words": { "fr": ["jauges", "s'épuise"], "en": ["gauges", "runs dry"] },
+      "words": { "fr": ["jauges", "s'épuise", "CI/CD", "chaîne"], "en": ["gauges", "runs dry", "CI/CD", "pipeline"] },
       "cam": { "p": [68, 14.5, 34], "t": [88, 15.5, -20], "fov": 40 }
     },
     {
