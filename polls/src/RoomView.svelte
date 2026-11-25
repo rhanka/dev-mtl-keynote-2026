@@ -32,6 +32,7 @@
   import {
     callAdmin,
     connectPollStream,
+    fetchAnalysis,
     fetchGraph,
     fetchResults,
   } from './api-client.js';
@@ -63,6 +64,7 @@
   // État live (SSE + contrôles admin)
   let liveResults = $state(null);
   let liveGraph = $state(null);
+  let liveAnalysis = $state(null);
   let liveStreamOk = $state(false);
   let liveAdminNotice = $state('');
   let liveAdminError = $state('');
@@ -71,16 +73,22 @@
     if (!isLive) {
       liveResults = null;
       liveGraph = null;
+      liveAnalysis = null;
       liveStreamOk = false;
       return;
     }
     let active = true;
     (async () => {
       try {
-        const [r, g] = await Promise.all([fetchResults(apiBase), fetchGraph(apiBase)]);
+        const [r, g, a] = await Promise.all([
+          fetchResults(apiBase),
+          fetchGraph(apiBase),
+          fetchAnalysis(apiBase).catch(() => ({ analysis: null })),
+        ]);
         if (!active) return;
         liveResults = r;
         liveGraph = g;
+        liveAnalysis = a?.analysis || null;
         if (r?.format?.id) onLiveFormatChange?.(r.format.id);
       } catch (e) {
         if (active) liveAdminError = e instanceof Error ? e.message : String(e);
@@ -99,6 +107,7 @@
           if (snap.results.format?.id) onLiveFormatChange?.(snap.results.format.id);
         }
         if (snap.graph) liveGraph = snap.graph;
+        if ('analysis' in snap) liveAnalysis = snap.analysis || null;
       },
       onError: () => {
         if (active) liveStreamOk = false;
@@ -142,6 +151,7 @@
   let statsMode = $state('sector');
   let statsTabsKey = $state(0);
   let graphView = $state('sankey');
+  let simAnalysisAt = $state('');
 
   let rafId = 0;
   let lastFrameTs = 0;
@@ -260,6 +270,7 @@
     }
     statsProcessed = processed;
     graphProcessed = processed;
+    simAnalysisAt = new Date().toISOString();
     feedStatus = 'closed';
   }
 
@@ -271,6 +282,7 @@
     statsProcessed = 0;
     graphProcessed = 0;
     floatProcessed = 0;
+    simAnalysisAt = '';
     selectedNodeId = null;
     selectedSector = 'all';
     statsMode = 'sector';
@@ -723,11 +735,80 @@
       : analysis.stats.filter((st) => st.id === selectedQuestionId)
   );
 
-  const dossier = $derived(
-    effectiveStatus === 'closed' && analysis.funnel.submitted > 0
-      ? buildAgentDossier(analysis.id || formatId, analysis, lang)
-      : null
-  );
+  function formatAnalysisTime(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleTimeString(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    } catch {
+      return '—';
+    }
+  }
+
+  const dossier = $derived.by(() => {
+    if (isLive) {
+      if (liveAnalysis) {
+        const block = liveAnalysis[lang] || liveAnalysis.fr || liveAnalysis.en;
+        if (block) {
+          return {
+            source: liveAnalysis.source || 'llm',
+            model: liveAnalysis.model || 'rules-v1',
+            generatedAt: liveAnalysis.generatedAt || '',
+            isPreview: effectiveStatus !== 'closed',
+            title: block.title || '',
+            findings: (block.findings || []).map((f) => f.text),
+            tensions: (block.tensions || []).map((x) => (typeof x === 'string' ? x : x.text)),
+            lifecycleTakeaway: block.lifecycleTakeaway || '',
+            notice: block.notice || '',
+          };
+        }
+      }
+      if (effectiveStatus === 'closed' && analysis.funnel.submitted > 0) {
+        const sim = buildAgentDossier(analysis.id || formatId, analysis, lang);
+        return {
+          source: 'rules-fallback',
+          model: 'rules-v1',
+          generatedAt: liveResults?.updatedAt || sim.generatedAt,
+          isPreview: false,
+          title: sim.title,
+          findings: sim.findings.map((f) => f.text),
+          tensions: sim.tensions.map((x) => x.text),
+          lifecycleTakeaway: sim.lifecycleTakeaway,
+          notice:
+            lang === 'fr'
+              ? 'Analyse pré-écrite par règles à partir des agrégats (sans IA)'
+              : 'Rule-based pre-written analysis from aggregates (without AI)',
+        };
+      }
+      return null;
+    }
+
+    if (effectiveStatus === 'closed' && analysis.funnel.submitted > 0) {
+      const sim = buildAgentDossier(
+        analysis.id || formatId,
+        analysis,
+        lang,
+        simAnalysisAt || new Date().toISOString()
+      );
+      return {
+        source: 'simulation',
+        model: sim.model,
+        generatedAt: sim.generatedAt,
+        isPreview: false,
+        title: sim.title,
+        findings: sim.findings.map((f) => f.text),
+        tensions: sim.tensions.map((x) => x.text),
+        lifecycleTakeaway: sim.lifecycleTakeaway,
+        notice: sim.notice,
+      };
+    }
+    return null;
+  });
 
   const TONES = [
     'category1',
@@ -1481,16 +1562,30 @@
       </EmptyState>
     </Card>
   {:else}
-    <!-- Dossier de la salle écrit par l'agent (mis en avant dès fermeture) -->
+    <!-- Section Analyse de la salle (LLM ou repli par règles, chiffres réinjectés) -->
     {#if dossier}
       <Card>
         <Stack gap={4}>
           <Inline justify="between" align="center" wrap={true} gap={2}>
-            <Typography variant="h4" as="h3">
-              {t.room.dossierTitle} — {fmt.id} · {fmt.name[lang] || fmt.name.fr}
-            </Typography>
+            <Stack gap={1}>
+              <Typography variant="caption" tone="secondary">
+                {t.room.dossierTitle} — {fmt.id} · {fmt.name[lang] || fmt.name.fr}
+              </Typography>
+              <Typography variant="h4" as="h3">{dossier.title}</Typography>
+            </Stack>
             <Inline gap={2} wrap={true}>
+              {#if dossier.source === 'rules-fallback'}
+                <Badge tone="warning">{t.room.dossierBadgeRules}</Badge>
+              {:else}
+                <Badge tone="success">
+                  {t.room.dossierBadgeModel(dossier.model, dossier.source === 'simulation')}
+                </Badge>
+              {/if}
+              <Badge tone="neutral">{t.room.dossierBadgeTime(formatAnalysisTime(dossier.generatedAt))}</Badge>
               <Badge tone="info">{t.room.dossierBadgeService}</Badge>
+              {#if dossier.isPreview}
+                <Badge tone="warning">{t.room.dossierBadgePreview}</Badge>
+              {/if}
               {#if !isLive}
                 <Badge tone="warning">{t.room.dossierBadgeSim}</Badge>
               {/if}
@@ -1501,24 +1596,29 @@
 
           <Stack gap={2}>
             <Typography variant="h5" as="h4">{t.room.dossierFactsHeading}</Typography>
-            <UnorderedList items={dossier.facts} />
+            <UnorderedList items={dossier.findings} />
           </Stack>
 
           <Stack gap={2}>
-            <Typography variant="h5" as="h4">{t.room.dossierImpactHeading}</Typography>
-            <UnorderedList items={dossier.impacts} />
+            <Typography variant="h5" as="h4">{t.room.dossierTensionsHeading}</Typography>
+            <UnorderedList items={dossier.tensions} />
           </Stack>
 
-          <Alert tone="info" title={t.room.dossierDecisionHeading} message={dossier.decision} />
+          <Alert tone="info" title={t.room.dossierImpactHeading} message={dossier.lifecycleTakeaway} />
 
-          <Typography variant="caption" tone="secondary">
-            {t.room.dossierLimits(
-              analysis.funnel.submitted,
-              analysis.funnel.complete,
-              analysis.funnel.partial,
-              analysis.funnel.manualCount
-            )}
-          </Typography>
+          <Stack gap={1}>
+            <Typography variant="caption" weight="semibold" tone="secondary">
+              {dossier.notice}
+            </Typography>
+            <Typography variant="caption" tone="secondary">
+              {t.room.dossierLimits(
+                analysis.funnel.submitted,
+                analysis.funnel.complete,
+                analysis.funnel.partial,
+                analysis.funnel.manualCount
+              )}
+            </Typography>
+          </Stack>
         </Stack>
       </Card>
     {:else}

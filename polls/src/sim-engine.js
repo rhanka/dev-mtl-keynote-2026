@@ -570,11 +570,22 @@ function pctOf(analysis, qid, optionIds, typeId = null) {
 
 const fmtPct = (v, lang) => (v === null ? (lang === 'fr' ? '< 5 rép.' : '< 5 resp.') : lang === 'fr' ? `${v} %` : `${v}%`);
 
-// Produit le dossier de la salle rédigé par l'agent (inspiré des exemples-agent de dossier.json)
-// avec réinjection systématique des vrais chiffres issus des agrégats courants.
-export function buildAgentDossier(formatId, analysis, lang = 'fr') {
+// Produit une analyse simulée réaliste au même gabarit que le module LLM (titre, 3 à 5 constats
+// avec chiffre réinjecté et secteur, 1 à 2 tensions, 1 phrase cycle de développement, mention IA).
+// Aucun appel réseau ; tous les chiffres sont réinjectés depuis les agrégats courants.
+export function buildAgentDossier(formatId, analysis, lang = 'fr', generatedAt = new Date().toISOString()) {
   const fr = lang === 'fr';
   const lowN = analysis.funnel.lowN;
+  const notice = fr
+    ? 'Analyse générée par IA à partir des agrégats (simulation locale, sans appel réseau)'
+    : 'AI-generated analysis from aggregates (local simulation, no network call)';
+  const baseMeta = {
+    source: 'simulation',
+    model: 'gemini-4-hydrogen-high',
+    provider: 'local-simulation',
+    generatedAt,
+    notice,
+  };
 
   if (formatId === 'A') {
     const ide = pctOf(analysis, 'code_tools', 'ide');
@@ -589,32 +600,77 @@ export function buildAgentDossier(formatId, analysis, lang = 'fr') {
     const quotas = pctOf(analysis, 'quotas', ['q_week', 'q_month']);
     const qWeekSt = pctOf(analysis, 'quotas', 'q_week', 'startup');
 
+    const findings = [
+      {
+        sector: 'room',
+        text: fr
+          ? `Salle entière : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE et ${fmtPct(claude, 'fr')} utilisent Claude Code.`
+          : `Whole room: ${fmtPct(ide, 'en')} use an IDE agent and ${fmtPct(claude, 'en')} use Claude Code.`,
+      },
+      ...(!lowN && claudeSt !== null && claudeMn !== null
+        ? [
+            {
+              sector: 'startup',
+              text: fr
+                ? `Secteur startup : ${fmtPct(claudeSt, 'fr')} utilisent Claude Code, contre ${fmtPct(claudeMn, 'fr')} en manufacturier.`
+                : `Startup sector: ${fmtPct(claudeSt, 'en')} use Claude Code, versus ${fmtPct(claudeMn, 'en')} in manufacturing.`,
+            },
+          ]
+        : []),
+      {
+        sector: 'room',
+        text: fr
+          ? `Salle entière : ${fmtPct(revPressure, 'fr')} relisent ligne à ligne ou voient la file de revue grandir.`
+          : `Whole room: ${fmtPct(revPressure, 'en')} review line by line or see review queues grow.`,
+      },
+      ...(!lowN && shadowSrv !== null
+        ? [
+            {
+              sector: 'services',
+              text: fr
+                ? `Secteur services : ${fmtPct(shadowSrv, 'fr')} utilisent un compte personnel non déclaré.`
+                : `Services sector: ${fmtPct(shadowSrv, 'en')} use an undeclared personal account.`,
+            },
+          ]
+        : []),
+      {
+        sector: !lowN && qWeekSt !== null ? 'startup' : 'room',
+        text: fr
+          ? !lowN && qWeekSt !== null
+            ? `Secteur startup : ${fmtPct(qWeekSt, 'fr')} ont atteint un quota cette semaine (${fmtPct(quotas, 'fr')} ce mois-ci dans la salle).`
+            : `Salle entière : ${fmtPct(quotas, 'fr')} ont atteint une limite de quota ce mois-ci.`
+          : !lowN && qWeekSt !== null
+            ? `Startup sector: ${fmtPct(qWeekSt, 'en')} hit a token quota this week (${fmtPct(quotas, 'en')} this month in the room).`
+            : `Whole room: ${fmtPct(quotas, 'en')} hit a token quota limit this month.`,
+      },
+    ].slice(0, 5);
+
     return {
-      facts: fr
+      ...baseMeta,
+      title: fr
+        ? 'Outils adoptés, revue sous pression et quotas actifs'
+        : 'Adopted tools, review pressure, and active quotas',
+      findings,
+      tensions: fr
         ? [
-            `Outils : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE et ${fmtPct(claude, 'fr')} Claude Code${!lowN && claudeSt !== null && claudeMn !== null ? ` (${fmtPct(claudeSt, 'fr')} en startup contre ${fmtPct(claudeMn, 'fr')} en manufacturier)` : ''}.`,
-            `Goulot de revue et cadre : ${fmtPct(revPressure, 'fr')} relisent ligne à ligne ou voient la file s’allonger ; ${fmtPct(shadow, 'fr')} passent par un compte personnel non déclaré${!lowN && shadowSrv !== null ? ` (${fmtPct(shadowSrv, 'fr')} dans les grands services)` : ''}.`,
-            `Contexte, specs et quotas : ${fmtPct(promptOnly, 'fr')} ne donnent que la conversation à lire, ${fmtPct(specs, 'fr')} découpent une spec en lots vérifiables, et ${fmtPct(quotas, 'fr')} ont touché un quota ce mois-ci${!lowN && qWeekSt !== null ? ` (${fmtPct(qWeekSt, 'fr')} dès cette semaine en startup)` : ''}.`,
+            {
+              text: `Écart de cadrage : ${fmtPct(promptOnly, 'fr')} ne donnent que le chat, contre ${fmtPct(specs, 'fr')} avec une spec en lots.`,
+            },
+            {
+              text: `Usage hors cadre : ${fmtPct(shadow, 'fr')} de la salle travaillent avec un compte personnel non déclaré.`,
+            },
           ]
         : [
-            `Tools: ${fmtPct(ide, 'en')} use an IDE agent and ${fmtPct(claude, 'en')} use Claude Code${!lowN && claudeSt !== null && claudeMn !== null ? ` (${fmtPct(claudeSt, 'en')} in startups vs ${fmtPct(claudeMn, 'en')} in manufacturing)` : ''}.`,
-            `Review bottleneck & governance: ${fmtPct(revPressure, 'en')} review line-by-line or see growing queues; ${fmtPct(shadow, 'en')} rely on an undeclared personal account${!lowN && shadowSrv !== null ? ` (${fmtPct(shadowSrv, 'en')} in large services)` : ''}.`,
-            `Context, specs & quotas: ${fmtPct(promptOnly, 'en')} provide only chat prompts, ${fmtPct(specs, 'en')} split written specs into verifiable batches, and ${fmtPct(quotas, 'en')} hit a token quota this month${!lowN && qWeekSt !== null ? ` (${fmtPct(qWeekSt, 'en')} this week in startups)` : ''}.`,
+            {
+              text: `Framing gap: ${fmtPct(promptOnly, 'en')} give chat prompts only, versus ${fmtPct(specs, 'en')} using batched specs.`,
+            },
+            {
+              text: `Ungoverned usage: ${fmtPct(shadow, 'en')} of the room rely on an undeclared personal account.`,
+            },
           ],
-      impacts: fr
-        ? [
-            'Les outils sont installés, mais la revue reste le goulot tant que tests et pré-revue ne suivent pas.',
-            'Cadrer par un prompt au fil de l’eau plafonne l’autonomie : le passage aux specs en lots distingue les équipes qui délèguent.',
-            'Les quotas de jetons deviennent une contrainte d’exploitation concrète dès que plusieurs agents tournent.',
-          ]
-        : [
-            'Tools are adopted, yet code review stays the bottleneck until automated tests and pre-review catch up.',
-            'Framing work via ad-hoc chat prompts caps autonomy: batched specs separate teams that truly delegate.',
-            'Token quotas turn into a real operational constraint as soon as multiple agents run.',
-          ],
-      decision: fr
-        ? 'Lundi : recenser les outils réels, versionner un fichier de règles par dépôt et exiger un plan validé avant de lancer un agent.'
-        : 'Monday: inventory actual tools, commit a rule file per repository, and require an approved plan before launching an agent.',
+      lifecycleTakeaway: fr
+        ? 'Ajoutez des tests automatisés et un plan validé avant le code pour absorber la revue.'
+        : 'Add automated tests and an approved plan before coding to absorb review load.',
     };
   }
 
@@ -624,7 +680,6 @@ export function buildAgentDossier(formatId, analysis, lang = 'fr') {
     const sdlcMn = pctOf(analysis, 'sdlc', ['m4', 'm5'], 'manuf');
     const govLow = pctOf(analysis, 'governance', ['g1', 'g2']);
     const memNone = pctOf(analysis, 'memory', 'none');
-    const memGraph = pctOf(analysis, 'memory', 'graph');
     const growth = pctOf(analysis, 'org_intent', 'i_growth');
     const cost = pctOf(analysis, 'org_intent', 'i_cost');
     const dtFlow = pctOf(analysis, 'decision_trace', 'dt_flow');
@@ -632,32 +687,73 @@ export function buildAgentDossier(formatId, analysis, lang = 'fr') {
     const blkSecMn = pctOf(analysis, 'blocker', 'securite', 'manuf');
     const blkQualSt = pctOf(analysis, 'blocker', 'qualite', 'startup');
 
+    const findings = [
+      {
+        sector: 'room',
+        text: fr
+          ? `Salle entière : ${fmtPct(sdlcHigh, 'fr')} intègrent déjà les agents dans le cycle logiciel.`
+          : `Whole room: ${fmtPct(sdlcHigh, 'en')} already integrate agents into the software lifecycle.`,
+      },
+      ...(!lowN && sdlcSt !== null && sdlcMn !== null
+        ? [
+            {
+              sector: 'startup',
+              text: fr
+                ? `Secteur startup : ${fmtPct(sdlcSt, 'fr')} atteignent les niveaux avancés du cycle, contre ${fmtPct(sdlcMn, 'fr')} en manufacturier.`
+                : `Startup sector: ${fmtPct(sdlcSt, 'en')} reach advanced lifecycle levels, versus ${fmtPct(sdlcMn, 'en')} in manufacturing.`,
+            },
+          ]
+        : []),
+      {
+        sector: 'room',
+        text: fr
+          ? `Salle entière : ${fmtPct(govLow, 'fr')} n’ont aucune règle ou seulement une charte générale.`
+          : `Whole room: ${fmtPct(govLow, 'en')} have no rule or only a general policy.`,
+      },
+      ...(!lowN && blkSecMn !== null && blkQualSt !== null
+        ? [
+            {
+              sector: 'manuf',
+              text: fr
+                ? `Secteur manufacturier : ${fmtPct(blkSecMn, 'fr')} citent la sécurité en premier frein (qualité à ${fmtPct(blkQualSt, 'fr')} en startup).`
+                : `Manufacturing sector: ${fmtPct(blkSecMn, 'en')} cite security as top blocker (quality at ${fmtPct(blkQualSt, 'en')} in startups).`,
+            },
+          ]
+        : []),
+      {
+        sector: 'room',
+        text: fr
+          ? `Salle entière : ${fmtPct(growth, 'fr')} visent la croissance à équipe fixe, contre ${fmtPct(cost, 'fr')} pour la baisse des coûts.`
+          : `Whole room: ${fmtPct(growth, 'en')} target growth with the same team size, versus ${fmtPct(cost, 'en')} for cost cutting.`,
+      },
+    ].slice(0, 5);
+
     return {
-      facts: fr
+      ...baseMeta,
+      title: fr
+        ? 'Adoption rapide, harnais et mémoire en retard'
+        : 'Fast adoption, harness and memory lagging behind',
+      findings,
+      tensions: fr
         ? [
-            `Usine et gouvernance : ${fmtPct(sdlcHigh, 'fr')} intègrent les agents au cycle${!lowN && sdlcSt !== null && sdlcMn !== null ? ` (${fmtPct(sdlcSt, 'fr')} en startup, ${fmtPct(sdlcMn, 'fr')} en manufacturier)` : ''}, tandis que ${fmtPct(govLow, 'fr')} n’ont encore aucune règle ou une simple charte.`,
-            `Connaissance et cap : ${fmtPct(memNone, 'fr')} repartent de zéro à chaque session (${fmtPct(memGraph, 'fr')} ont un graphe ou une ontologie), et ${fmtPct(growth, 'fr')} visent la croissance à équipe fixe plutôt que la baisse d’effectif (${fmtPct(cost, 'fr')}).`,
-            `Décisions, dormants et freins : ${fmtPct(dtFlow, 'fr')} tranchent au fil de l’eau sans trace, ${fmtPct(dormNew, 'fr')} découvrent la notion d’agent dormant${!lowN && blkSecMn !== null && blkQualSt !== null ? `, et le frein varie selon le type (sécurité à ${fmtPct(blkSecMn, 'fr')} en manufacturier, qualité à ${fmtPct(blkQualSt, 'fr')} en startup)` : ''}.`,
+            {
+              text: `Contexte volatil : ${fmtPct(memNone, 'fr')} repartent sans mémoire et ${fmtPct(dtFlow, 'fr')} tranchent sans trace.`,
+            },
+            {
+              text: `Agents dormants peu connus : ${fmtPct(dormNew, 'fr')} découvrent encore cette approche.`,
+            },
           ]
         : [
-            `Code factory & governance: ${fmtPct(sdlcHigh, 'en')} build agents into the lifecycle${!lowN && sdlcSt !== null && sdlcMn !== null ? ` (${fmtPct(sdlcSt, 'en')} in startups, ${fmtPct(sdlcMn, 'en')} in manufacturing)` : ''}, while ${fmtPct(govLow, 'en')} still have no rule or only a general policy.`,
-            `Knowledge & goal: ${fmtPct(memNone, 'en')} start every session from scratch (${fmtPct(memGraph, 'en')} have a graph or ontology), and ${fmtPct(growth, 'en')} target growth at constant headcount over cost cutting (${fmtPct(cost, 'en')}).`,
-            `Decisions, dormant agents & blockers: ${fmtPct(dtFlow, 'en')} settle decisions on the fly without trace, ${fmtPct(dormNew, 'en')} are new to dormant agents${!lowN && blkSecMn !== null && blkQualSt !== null ? `, and top blockers diverge (security at ${fmtPct(blkSecMn, 'en')} in manufacturing, quality at ${fmtPct(blkQualSt, 'en')} in startups)` : ''}.`,
+            {
+              text: `Volatile context: ${fmtPct(memNone, 'en')} start without memory and ${fmtPct(dtFlow, 'en')} decide without a trace.`,
+            },
+            {
+              text: `Unfamiliar dormant agents: ${fmtPct(dormNew, 'en')} are still new to this approach.`,
+            },
           ],
-      impacts: fr
-        ? [
-            'L’écart entre adoption et gouvernance par agent confirme le chantier du harnais avant l’autonomie.',
-            'La connaissance non écrite et les décisions prises au fil du chat bloquent le passage à l’échelle bien avant le choix de modèle.',
-            'Chaque type d’organisation affronte un frein dominant distinct : une feuille de route unique échoue.',
-          ]
-        : [
-            'The gap between adoption and per-agent governance confirms building the harness before scaling autonomy.',
-            'Unwritten domain knowledge and untraced chat decisions block scaling well before model choice.',
-            'Each organisation type faces a distinct primary blocker: a single roadmap fails.',
-          ],
-      decision: fr
-        ? 'Lundi : écrire le vocabulaire et les règles d’un projet pilote, puis tracer séparément les décisions réversibles et irréversibles.'
-        : 'Monday: document glossary and rules for one pilot project, and trace reversible vs irreversible decisions separately.',
+      lifecycleTakeaway: fr
+        ? 'Écrivez les règles métier et tracez les choix clés avant d’élargir l’autonomie des agents.'
+        : 'Write down domain rules and trace key choices before expanding agent autonomy.',
     };
   }
 
@@ -673,31 +769,68 @@ export function buildAgentDossier(formatId, analysis, lang = 'fr') {
   const quotas = pctOf(analysis, 'quotas', ['q_week', 'q_month']);
   const roleShift = pctOf(analysis, 'role_shift', ['rs_spec', 'rs_decide']);
 
+  const findings = [
+    {
+      sector: 'room',
+      text: fr
+        ? `Salle entière : ${fmtPct(ide, 'fr')} utilisent un agent d’IDE et ${fmtPct(claude, 'fr')} utilisent Claude Code.`
+        : `Whole room: ${fmtPct(ide, 'en')} use an IDE agent and ${fmtPct(claude, 'en')} use Claude Code.`,
+    },
+    {
+      sector: 'room',
+      text: fr
+        ? `Salle entière : ${fmtPct(sdlcLow, 'fr')} restent aux essais initiaux contre ${fmtPct(sdlcHigh, 'fr')} avec agents intégrés au cycle.`
+        : `Whole room: ${fmtPct(sdlcLow, 'en')} stay at early trials versus ${fmtPct(sdlcHigh, 'en')} with agents built into the lifecycle.`,
+    },
+    ...(!lowN && hiddenSt !== null
+      ? [
+          {
+            sector: 'startup',
+            text: fr
+              ? `Secteur startup : ${fmtPct(hiddenSt, 'fr')} ont déjà jeté le travail d’un agent à cause d’une décision cachée.`
+              : `Startup sector: ${fmtPct(hiddenSt, 'en')} have thrown away agent work due to a hidden decision.`,
+          },
+        ]
+      : []),
+    {
+      sector: 'room',
+      text: fr
+        ? `Salle entière : ${fmtPct(deleg, 'fr')} délèguent par lot autonome et ${fmtPct(quotas, 'fr')} ont atteint un quota ce mois-ci.`
+        : `Whole room: ${fmtPct(deleg, 'en')} delegate autonomous batches and ${fmtPct(quotas, 'en')} hit a quota this month.`,
+    },
+    {
+      sector: 'room',
+      text: fr
+        ? `Salle entière : ${fmtPct(roleShift, 'fr')} voient grandir surtout les specs et la décision.`
+        : `Whole room: ${fmtPct(roleShift, 'en')} see specs and decision-making growing most.`,
+    },
+  ].slice(0, 5);
+
   return {
-    facts: fr
+    ...baseMeta,
+    title: fr
+      ? 'Outils présents, mémoire absente et décisions cachées'
+      : 'Tools in place, missing memory, and hidden decisions',
+    findings,
+    tensions: fr
       ? [
-          `Outils et cycle : ${fmtPct(ide, 'fr')} citent un agent d’IDE et ${fmtPct(claude, 'fr')} Claude Code ; ${fmtPct(sdlcLow, 'fr')} restent aux niveaux 1 et 2 du cycle contre ${fmtPct(sdlcHigh, 'fr')} aux niveaux 4 et 5.`,
-          `Mémoire et décisions cachées : ${fmtPct(memNone, 'fr')} repartent sans mémoire entre sessions, et ${fmtPct(hidden, 'fr')} ont déjà jeté le travail d’un agent à cause d’une décision cachée${!lowN && hiddenSt !== null ? ` (${fmtPct(hiddenSt, 'fr')} en startup)` : ''}.`,
-          `Délégation, quotas et métier : ${fmtPct(deleg, 'fr')} délèguent par lot autonome ou en parallèle, ${fmtPct(quotas, 'fr')} ont heurté un quota ce mois-ci, et ${fmtPct(roleShift, 'fr')} voient grandir surtout les specs et la décision.`,
+          {
+            text: `Tension mémoire-délégation : ${fmtPct(memNone, 'fr')} repartent de zéro alors que ${fmtPct(deleg, 'fr')} délèguent déjà des lots.`,
+          },
+          {
+            text: `Coût des choix implicites : ${fmtPct(hidden, 'fr')} de la salle ont déjà jeté la sortie d’un agent.`,
+          },
         ]
       : [
-          `Tools & lifecycle: ${fmtPct(ide, 'en')} cite an IDE agent and ${fmtPct(claude, 'en')} Claude Code; ${fmtPct(sdlcLow, 'en')} remain at lifecycle levels 1–2 versus ${fmtPct(sdlcHigh, 'en')} at levels 4–5.`,
-          `Memory & hidden decisions: ${fmtPct(memNone, 'en')} start sessions with no memory, and ${fmtPct(hidden, 'en')} have thrown away agent output due to a hidden decision${!lowN && hiddenSt !== null ? ` (${fmtPct(hiddenSt, 'en')} in startups)` : ''}.`,
-          `Delegation, quotas & role shift: ${fmtPct(deleg, 'en')} delegate autonomous batches or parallel agents, ${fmtPct(quotas, 'en')} hit a quota this month, and ${fmtPct(roleShift, 'en')} see specs and decision-making growing most.`,
+          {
+            text: `Memory-delegation gap: ${fmtPct(memNone, 'en')} start from scratch while ${fmtPct(deleg, 'en')} already delegate batches.`,
+          },
+          {
+            text: `Cost of implicit choices: ${fmtPct(hidden, 'en')} of the room have already discarded agent output.`,
+          },
         ],
-    impacts: fr
-      ? [
-          'Jeter du travail faute d’avoir vu une décision cachée est l’expérience qui fait passer du prompt rapide à la spec.',
-          'Sans mémoire structurée, la délégation reste cantonnée aux petites tâches supervisées.',
-          'Là où l’autonomie avance, le métier bascule déjà du code vers la connaissance, l’arbitrage et la gestion des quotas.',
-        ]
-      : [
-          'Throwing away work after a hidden decision is what moves teams from quick prompts to written specs.',
-          'Without structured memory, delegation stays confined to small supervised tasks.',
-          'Where autonomy advances, engineering shifts from writing code to structuring knowledge, decisions and token budgets.',
-        ],
-    decision: fr
-      ? 'Lundi : consigner le contexte du dépôt, rendre explicites les choix d’orientation avant le code et suivre un budget de jetons par équipe.'
-      : 'Monday: commit repository context, surface key choices before coding, and track a token budget per team.',
+    lifecycleTakeaway: fr
+      ? 'Versionnez le contexte du dépôt et rendez chaque choix explicite avant de lancer un agent.'
+      : 'Commit repository context and make every choice explicit before launching an agent.',
   };
 }
