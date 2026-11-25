@@ -256,11 +256,11 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
 
   // ---- persistent suspended gauge board (`manage`, `dry`, `org`, dark standby elsewhere in S:dev) ----
   B.dgboard = function () {
-    const g = new THREE.Group(), W = 38, H = 16.0, y0 = 9.2, T = DG.board;
+    const g = new THREE.Group(), W = 38, H = 17.2, y0 = 8.4, T = DG.board;
     box(g, M.steelD, 0, y0 - 0.4, -0.36, W + 1, H + 0.8, 0.5); [-14, 14].forEach((x) => box(g, M.steelD, x, 0, -0.36, 0.8, y0 - 0.4, 0.6));
     const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
     let last = '', dim = 1, dimTo = 1;
-    const mat = M.screenMat(1400, 600, function (x, w, h) {
+    const mat = M.screenMat(1400, 648, function (x, w, h) {
       x.fillStyle = '#090c16'; x.fillRect(0, 0, w, h);
       if (dimTo >= 0.9) {
         x.strokeStyle = 'rgba(127,227,255,.06)'; x.lineWidth = 2;
@@ -273,7 +273,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       x.fillStyle = '#fff'; x.font = '750 215px ' + FONT; const n = String(ST.count); x.fillText(n, 50, 290); const cw = x.measureText(n).width; x.font = '560 62px ' + FONT; x.fillText(T.agents[L], 50 + cw + 20, 336);
       T.gauges.forEach(function (gk, i) { const y = 192 + i * 96; x.fillStyle = '#fff3e2'; FIT(x, gk[L], 54, 620, 250); x.fillText(gk[L], 640, y + 2); bar(x, 910, y - 32, 436, 62, ST.lev[i], T.short[L].toUpperCase(), org); });
       if (org && T.pills) {
-        let px = 54; const py = 468;
+        let px = 54; const py = 462;
         T.pills.forEach(function (pl) {
           const s = pl[L]; x.font = '700 32px ' + FONT; const pw = x.measureText(s).width + 44;
           x.fillStyle = 'rgba(102,224,200,.14)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3;
@@ -281,14 +281,17 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.fillStyle = '#aef7e8'; x.fillText(s, px + 22, py + 1); px += pw + 18;
         });
         const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 35, 720, 490);
-        const gw = x.measureText(gt).width; x.fillText(gt, 54, 544);
+        const gw = x.measureText(gt).width; x.fillText(gt, 54, 534);
         const ch = T.chip[L]; x.font = '600 23px ' + FONT; const chw = x.measureText(ch).width + 26;
         const chx = Math.min(w - chw - 395, 54 + gw + 20);
         x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(chx, 526, chw, 36, 18); x.fill(); x.stroke();
-        x.fillStyle = '#ffb98a'; x.fillText(ch, chx + 13, 545);
+        x.beginPath(); x.roundRect(chx, 516, chw, 36, 18); x.fill(); x.stroke();
+        x.fillStyle = '#ffb98a'; x.fillText(ch, chx + 13, 535);
+        if (T.src && T.src[L]) {
+          x.fillStyle = 'rgba(226,236,252,.88)'; FIT(x, T.src[L], 26, 520, w - 108); x.fillText(T.src[L], 54, 598);
+        }
       }
-      x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 30px ' + FONT; x.fillText(T.note[L], 1346, 554);
+      x.fillStyle = 'rgba(255,255,255,.72)'; x.textAlign = 'right'; x.font = '500 30px ' + FONT; x.fillText(T.note[L], 1346, org ? 535 : 596);
     }, 1.25);
     mat.roughness = 0.85; mat.metalness = 0.0;
     M.plane(g, mat, 0, y0 + H / 2, 0, W, H);

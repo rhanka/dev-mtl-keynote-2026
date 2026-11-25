@@ -203,6 +203,10 @@
       "en": "A real productivity gain",
       "fr": "Un vrai gain de productivité"
     },
+    "o.src": {
+      "en": "“AI doesn't fix a team; it amplifies what's already there.” — DORA, Sept. 2025",
+      "fr": "« L'IA ne répare pas une équipe ; elle amplifie ce qui est déjà là. » — DORA, sept. 2025"
+    },
     "o.b1": {
       "en": "budgets",
       "fr": "budgets"
@@ -340,9 +344,10 @@
     },
     "org": {
       "kind": "view",
-      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The productivity gain is the speaker's view. Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
-      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. Le gain de productivité est le point de vue de l'orateur. Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
+      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The productivity gain is the speaker's view, backed on the slide by the 2025 DORA report's finding that AI amplifies the existing system rather than fixing an unorganized workflow. Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
+      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. Le gain de productivité est le point de vue de l'orateur, appuyé sur la slide par le constat du rapport DORA 2025 (traduit en français à l'écran) selon lequel l'IA amplifie le système existant au lieu de réparer un fonctionnement désorganisé. Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
       "sources": [
+        "dora",
         "bain",
         "faros"
       ]
@@ -412,6 +417,12 @@
     "figures": {
       "status": "verified",
       "label": "slides/bio/data/figures.json (collected 2026-11-22): commits on the default branches of the public repositories since January 2025, cumulated; includes commits written by agents; not a productivity measure"
+    },
+    "dora": {
+      "status": "verified",
+      "label": "DORA (Google Cloud), “2025 State of AI-assisted Software Development” (N. Harvey, D. DeBellis, announcement post, 23 September 2025; report overview on dora.dev), nearly 5,000 technology professionals; pages read 2026-11-24",
+      "quote": "AI doesn't fix a team; it amplifies what's already there. [...] The greatest return comes not from the AI tools themselves, but from a strategic focus on the quality of internal platforms, the clarity of workflows, and the alignment of teams.",
+      "url": "https://dora.dev/research/2025/dora-report/"
     },
     "bain": {
       "status": "research",
