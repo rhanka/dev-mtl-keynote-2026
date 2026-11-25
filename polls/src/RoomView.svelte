@@ -54,6 +54,7 @@
   let {
     lang = 'fr',
     mode = 'simulation',
+    surface = 'demo',
     apiBase = '',
     me = null,
     manualRows = [],
@@ -1333,26 +1334,26 @@
 <Stack gap={5}>
   <!-- Panneau de contrôle : live ou simulation -->
   {#if isLive}
-    <Card>
-      <Stack gap={3}>
-        <Inline justify="between" align="center" wrap={true} gap={2}>
-          <Typography variant="h4" as="h2">{t.liveAdminTitle}</Typography>
-          <Inline gap={2} wrap={true}>
-            <Badge tone={statusTone}>{t.room.statusLabels[effectiveStatus]}</Badge>
-            <Badge tone={liveStreamOk ? 'success' : 'warning'}>
-              {liveStreamOk ? t.liveStreamConnected : t.liveStreamReconnecting}
-            </Badge>
+    {#if me?.admin}
+      <Card>
+        <Stack gap={3}>
+          <Inline justify="between" align="center" wrap={true} gap={2}>
+            <Typography variant="h4" as="h2">{t.liveAdminTitle}</Typography>
+            <Inline gap={2} wrap={true}>
+              <Badge tone={statusTone}>{t.room.statusLabels[effectiveStatus]}</Badge>
+              <Badge tone={liveStreamOk ? 'success' : 'warning'}>
+                {liveStreamOk ? t.liveStreamConnected : t.liveStreamReconnecting}
+              </Badge>
+            </Inline>
           </Inline>
-        </Inline>
 
-        {#if liveAdminError}
-          <Alert tone="error" title={liveAdminError} />
-        {/if}
-        {#if liveAdminNotice}
-          <Alert tone="success" title={liveAdminNotice} />
-        {/if}
+          {#if liveAdminError}
+            <Alert tone="error" title={liveAdminError} />
+          {/if}
+          {#if liveAdminNotice}
+            <Alert tone="success" title={liveAdminNotice} />
+          {/if}
 
-        {#if me?.admin}
           <Inline justify="between" align="center" wrap={true} gap={2}>
             <Inline gap={2} wrap={true}>
               <Button variant="primary" type="button" onclick={() => runAdmin('open')}>
@@ -1369,9 +1370,21 @@
               {t.liveAdminReset}
             </Button>
           </Inline>
+        </Stack>
+      </Card>
+    {:else}
+      <Inline justify="between" align="center" wrap={true} gap={2}>
+        <Inline gap={2} wrap={true}>
+          <Badge tone={statusTone}>{t.room.statusLabels[effectiveStatus]}</Badge>
+          <Badge tone={liveStreamOk ? 'success' : 'warning'}>
+            {liveStreamOk ? t.liveStreamConnected : t.liveStreamReconnecting}
+          </Badge>
+        </Inline>
+        {#if liveAdminError}
+          <Alert tone="error" title={liveAdminError} />
         {/if}
-      </Stack>
-    </Card>
+      </Inline>
+    {/if}
   {:else}
     <Card>
       <Stack gap={4}>
@@ -1526,7 +1539,7 @@
 
   {#if analysis.funnel.submitted === 0}
     <Card>
-      <EmptyState title={t.room.emptyTitle} message={t.room.emptyMsg}>
+      <EmptyState title={t.room.emptyTitle} message={isLive ? t.room.emptyLiveMsg : t.room.emptyMsg}>
         {#snippet action()}
           {#if !isLive}
             <Button variant="primary" type="button" onclick={startFeed}>
@@ -1596,7 +1609,11 @@
         </Stack>
       </Card>
     {:else}
-      <Alert tone="info" title={t.room.dossierLockedTitle} message={t.room.dossierLockedMsg}>
+      <Alert
+        tone="info"
+        title={t.room.dossierLockedTitle}
+        message={isLive && !me?.admin ? t.room.dossierLockedLiveMsg : t.room.dossierLockedMsg}
+      >
         {#snippet actions()}
           {#if !isLive}
             <Button variant="secondary" size="sm" type="button" onclick={closePoll}>

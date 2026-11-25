@@ -121,5 +121,19 @@ if (REMOTE) {
   fs.writeFileSync(idx, h.slice(0, k) + '<script src="review/config.js"></script><script src="review/review.js" defer></script>' + h.slice(k));
   console.log('online comments: review module included, service ' + REMOTE);
 }
+// Live audience poll (polls/build.mjs): published at site/sondage/ (participant) and site/sondage/salle/ (16:9 room view).
+if (fs.existsSync(path.join(root, 'polls/build.mjs'))) {
+  const pollApi = (process.env.POLL_API !== undefined ? process.env.POLL_API : 'https://feedbacks.sent-tech.ca').replace(/\/$/, '');
+  const pollTheme = process.env.POLL_THEME || 'devmtl';
+  const rv = path.join(root, 'review'), pl = path.join(root, 'polls');
+  const hasDs = (dir) => fs.existsSync(path.join(dir, 'node_modules/esbuild')) && fs.existsSync(path.join(dir, 'node_modules/@sentropic/design-system-svelte'));
+  if (!hasDs(pl) && !hasDs(rv)) {
+    const r = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: rv, stdio: 'inherit' });
+    if (r.status !== 0) { console.error('polls: `npm ci` failed in review/'); process.exit(1); }
+  }
+  const { buildLiveSite } = await import(path.join(pl, 'build.mjs'));
+  const res = await buildLiveSite(path.join(out, 'sondage'), { api: pollApi, theme: pollTheme });
+  console.log('live poll: site/sondage/ and site/sondage/salle/ built (' + (res.bytes / 1024).toFixed(0) + ' kB, theme ' + pollTheme + ', api ' + pollApi + ')');
+}
 // Swap the finished build in (two renames, so site/ is never missing for more than an instant).
 { const old = path.join(root, 'site.old-' + process.pid); if (fs.existsSync(site)) fs.renameSync(site, old); fs.renameSync(out, site); swapped = true; fs.rmSync(old, { recursive: true, force: true }); }

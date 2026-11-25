@@ -19,11 +19,27 @@ function resolveTheme() {
   return chosen;
 }
 
+function resolveSurface() {
+  let chosen = typeof __POLL_DEFAULT_SURFACE__ === 'string' ? __POLL_DEFAULT_SURFACE__ : 'demo';
+  try {
+    if (typeof window.__POLL_SURFACE__ === 'string' && window.__POLL_SURFACE__) {
+      chosen = window.__POLL_SURFACE__;
+    } else if (typeof location !== 'undefined' && location.search) {
+      const p = new URLSearchParams(location.search).get('surface');
+      if (p === 'participant' || p === 'room' || p === 'demo') chosen = p;
+    }
+  } catch {
+    // Repli silencieux
+  }
+  return chosen === 'participant' || chosen === 'room' ? chosen : 'demo';
+}
+
 const target = document.getElementById('app');
 if (target) {
   const themeId = resolveTheme();
   const apiBase = resolveApiBase(typeof __POLL_DEFAULT_API__ === 'string' ? __POLL_DEFAULT_API__ : '');
+  const surface = resolveSurface();
   target.setAttribute('data-st-theme', themeId);
   document.documentElement.setAttribute('data-st-theme', themeId);
-  mount(App, { target, props: { apiBase } });
+  mount(App, { target, props: { apiBase, surface } });
 }

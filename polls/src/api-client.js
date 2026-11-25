@@ -45,6 +45,17 @@ export function fetchMe(apiBase) {
   return jsonFetch(`${apiBase}/api/polls/me`);
 }
 
+export function getPollReturnUrl() {
+  if (typeof location === 'undefined') return '';
+  try {
+    const u = new URL(location.href);
+    u.hash = '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
 export function buildLoginUrl(apiBase, returnTo, email = '') {
   const u = new URL(`${apiBase}/auth/login`);
   if (returnTo) u.searchParams.set('return_to', returnTo);
