@@ -1,0 +1,68 @@
+WEBVTT
+
+NOTE decision/build
+
+1
+00:00:00.000 --> 00:00:01.920 line:88% align:center
+Ensuite, les agents construisent.
+Pendant des semaines.
+
+2
+00:00:02.000 --> 00:00:04.820 line:88% align:center
+Un conductor exécute le plan : c'est
+un programme, pas une personne.
+
+3
+00:00:04.900 --> 00:00:09.320 line:88% align:center
+Il lance les agents lot après lot, il
+repère celui qui se bloque, il le relance.
+
+4
+00:00:09.400 --> 00:00:13.320 line:88% align:center
+L'humain n'est sollicité que pour les
+décisions irréversibles, par lot.
+
+5
+00:00:13.400 --> 00:00:16.504 line:88% align:center
+Et en fin de chaîne, il confirme
+d'un coup les décisions
+
+6
+00:00:16.504 --> 00:00:19.220 line:88% align:center
+réversibles que les agents
+ont prises et tracées.
+
+7
+00:00:19.300 --> 00:00:22.950 line:88% align:center
+Quand ça dérape, on revient
+à la décision, pas au code.
+
+8
+00:00:23.100 --> 00:00:26.850 line:88% align:center
+Le nombre d'agents et la durée,
+ici, sont une illustration.
+
+9
+00:00:27.000 --> 00:00:30.008 line:88% align:center
+Un repère, dans une enquête
+auprès d'équipes en production :
+
+10
+00:00:30.008 --> 00:00:33.768 line:88% align:center
+soixante-huit pour cent des agents
+exécutent au plus dix étapes avant qu'un
+
+11
+00:00:33.768 --> 00:00:34.720 line:88% align:center
+humain intervienne.
+
+12
+00:00:34.800 --> 00:00:37.520 line:88% align:center
+L'usine tourne. Mais
+on la regarde tourner.
+
+13
+00:00:37.600 --> 00:00:41.250 line:88% align:center
+Reprenons maintenant cette
+architecture, celle du tableau.
+
