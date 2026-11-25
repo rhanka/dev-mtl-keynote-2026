@@ -1310,7 +1310,7 @@
      }
     },
     {
-     "at": "s2-0.15",
+     "at": "s2-0.3",
      "send": {
       "type": "clip",
       "sound": true
@@ -1355,7 +1355,7 @@
    "fr": [
     "Le frein de tous ces refactorings, c'est de savoir décider.",
     "Regardez cette scène.",
-    "Et là, on s'est tous pris au jeu.",
+    "On s'est tous pris au jeu.",
     "L'agent propose A ou B. On n'a pas le temps de lire. On choisit A.",
     "Mais le vrai sujet, ce n'est pas de choisir vite.",
     "C'est la décision cachée : celle que l'agent a déjà prise, ou cadrée, pour nous, sans montrer l'enjeu.",
@@ -1368,7 +1368,7 @@
    "en": [
     "What slows down all this refactoring is knowing how to decide.",
     "Watch this scene.",
-    "And here, we have all been caught up in the game.",
+    "We have all been caught up in the game.",
     "The agent proposes A or B. No time to read. We pick A.",
     "But the real subject is not choosing fast.",
     "It is the hidden decision: the one the agent has already taken, or framed, for us, without showing what is at stake.",
@@ -1611,6 +1611,7 @@
   },
   {
    "id": "delegation/two",
+   "retake": true,
    "subs": {
     "pos": "top",
     "covers": true
@@ -1630,7 +1631,10 @@
     "L'écriture contrôlée, c'est l'ASD-STE100 : l'anglais simplifié de l'aéronautique, né dans les années quatre-vingt.",
     "Le manuel d'assemblage, encore lui.",
     "Pour ça aussi, je publie une librairie : Focus.",
-    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs."
+    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs.",
+    "Et une distinction simple : réversible ou irréversible.",
+    "Ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible, il me le pose par lot.",
+    "Doctolib, par exemple, en fait un principe."
    ],
    "en": [
     "Two contributions, this year, from Andrej Karpathy. Putting them together is my reading, not his.",
@@ -1643,9 +1647,12 @@
     "Controlled writing is ASD-STE100: the simplified English of aerospace, born in the nineteen-eighties.",
     "The assembly manual, once again.",
     "For that too, I publish a library: Focus.",
-    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams."
+    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams.",
+    "And one simple distinction: reversible or irreversible.",
+    "What is reversible, the agent settles and logs; what is irreversible, it brings to me in batches.",
+    "Doctolib, for example, makes a principle of it."
    ],
-   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the last two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide."
+   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide. Reversible / irreversible (Type 2 two-way doors vs Type 1 one-way doors): Jeff Bezos, 2015 Letter to Shareholders (Amazon, Apr 2016), cited in the slide's sources panel; Doctolib is the speaker's example (speaker's reading, no public publication found)."
   },
   {
    "id": "delegation/manage",
