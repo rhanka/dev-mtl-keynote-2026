@@ -132,7 +132,7 @@
       title.classList.toggle('is-reframed', reframed);
       title.innerHTML = reframed
         ? '<span class="us-title__t dc-title-swap"><span class="dc-struck"><span>' + esc(T('t.decide.old')) + '</span><svg class="dc-strike" viewBox="0 0 320 28" preserveAspectRatio="none" aria-hidden="true"><path d="M3 19 C 88 13, 184 16, 317 9 M14 24 C 118 19, 220 17, 309 15"/></svg></span><span class="dc-explicit">' + esc(T('t.decide.new')) + '</span></span><span class="us-title__s dc-lesson">' + esc(T('s.decide.end')) + '</span>'
-        : '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span><span class="us-chip us-chip--' + v.chip + '">' + esc(T('st.' + v.chip)) + '</span>';
+        : '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span>' + (v.chip && v.chip !== 'view' ? '<span class="us-chip us-chip--' + v.chip + '">' + esc(T('st.' + v.chip)) + '</span>' : '');
       title.title = T('ui.about') + ' (I)';
       stage.dataset.view = S.view;
       stage.classList.toggle('is-compact', !!v.compact);
@@ -615,14 +615,15 @@
       S.panel = what; var h = '';
       if (what.type === 'kw' && C.panels[what.id]) {
         var k = C.panels[what.id];
-        h += '<p class="us-eyebrow">' + esc(T('st.' + (TERMS['st.' + k.status] ? k.status : 'view'))) + '</p>';
+        var stKey = TERMS['st.' + k.status] ? k.status : 'view';
+        if (stKey !== 'view') h += '<p class="us-eyebrow">' + esc(T('st.' + stKey)) + '</p>';
         h += '<h2>' + esc(T(k.term)) + '</h2>' + String(tr(k)).split('\n').map(function (x) { return '<p class="us-def">' + esc(x) + '</p>'; }).join('');
         if (k.quote) h += '<blockquote lang="fr">« ' + esc(k.quote) + ' »<cite>F. Antoine, dev-mtl.ca</cite></blockquote>';
         h += srcList(k.sources);
       } else {
         S.panel = { type: 'view' };
         var cv = C.views[S.view], v = VIEWS[S.view];
-        h += '<p class="us-eyebrow">' + esc(T('ui.about')) + ' · ' + esc(T('st.' + v.chip)) + '</p><h2>' + esc(T(v.title)) + '</h2><p class="us-def">' + esc(tr(cv)) + '</p>';
+        h += '<p class="us-eyebrow">' + esc(T('ui.about')) + (v.chip && v.chip !== 'view' ? ' · ' + esc(T('st.' + v.chip)) : '') + '</p><h2>' + esc(T(v.title)) + '</h2><p class="us-def">' + esc(tr(cv)) + '</p>';
         if (S.view === 'decide' || S.view === 'arch') h += '<p class="us-kwrow"><button class="us-kwbtn" data-go="' + (S.view === 'decide' ? 'arch' : 'decide') + '">' + esc(T(S.view === 'decide' ? 'ui.zoom' : 'ui.back')) + '</button></p>';
         h += srcList(cv.sources);
       }

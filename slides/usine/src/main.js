@@ -77,7 +77,7 @@
       Array.prototype.forEach.call(cards.children, function (b) { b.classList.toggle('is-active', b.dataset.v === m.vision); });
       // headline
       var kind = (C.views[S.view] || {}).kind || 'view';
-      title.innerHTML = '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span><span class="us-chip us-chip--' + kind + '">' + esc(T('st.' + kind)) + '</span>';
+      title.innerHTML = '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span>' + (kind !== 'view' ? '<span class="us-chip us-chip--' + kind + '">' + esc(T('st.' + kind)) + '</span>' : '');
       title.title = T('ui.about') + ' (I)';
       // sub-steps of a group (3D / 2D / assisted, convergence / two segments)
       modes.innerHTML = '';
@@ -271,7 +271,7 @@
       stStop(); S.panel = what; var h = '';
       if (what.type === 'kw') {
         var k = C.keywords[what.id];
-        h += '<p class="us-eyebrow">' + esc(T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay')) + ' · ' + esc(T('st.' + k.status)) + '</p>';
+        h += '<p class="us-eyebrow">' + esc(T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay')) + (k.status !== 'view' ? ' · ' + esc(T('st.' + k.status)) : '') + '</p>';
         h += '<h2>' + esc(T(k.term)) + '</h2><p class="us-def">' + esc(tr(k.def)) + '</p>';
         if (k.quote) h += '<blockquote lang="fr">« ' + esc(k.quote) + ' »<cite>F. Antoine, dev-mtl.ca</cite></blockquote>';
         h += '<h4>' + esc(T('ui.talks')) + '</h4>';
@@ -289,7 +289,7 @@
         h += '<p class="us-eyebrow">dev-mtl.ca · Keynote · 8:30</p><h2>' + esc(T('ui.abstract')) + '</h2>' + abstractHtml() + '<p class="us-note">' + esc(DATA.abstract.title) + '</p>';
       } else {
         var cv = C.views[S.view], v = VIEWS[S.view];
-        h += '<p class="us-eyebrow">' + esc(T('ui.about')) + ' · ' + esc(T('st.' + cv.kind)) + '</p><h2>' + esc(T(v.title)) + '</h2><p class="us-def">' + esc(tr(cv)) + '</p>';
+        h += '<p class="us-eyebrow">' + esc(T('ui.about')) + (cv.kind !== 'view' ? ' · ' + esc(T('st.' + cv.kind)) : '') + '</p><h2>' + esc(T(v.title)) + '</h2><p class="us-def">' + esc(tr(cv)) + '</p>';
         var kws = []; v.labels.forEach(function (l) { if (l.kw && kws.indexOf(l.kw) < 0) kws.push(l.kw); });
         if (kws.length) h += '<p class="us-kwrow">' + kws.map(function (id) { return '<button class="us-kwbtn" data-kw="' + id + '">' + esc(T(C.keywords[id].term)) + '</button>'; }).join('') + '</p>';
         h += srcList(cv.sources);

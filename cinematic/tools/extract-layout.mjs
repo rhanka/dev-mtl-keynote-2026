@@ -104,8 +104,8 @@ export function extractLayout() {
   // ---- text of the slide's detail panel, per keyword ----
   const kws = {};
   for (const [id, k] of Object.entries(CONTENT.keywords)) {
-    const from = T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay'), st = T('st.' + k.status);
-    kws[id] = { title: T(k.term), names: names(k.term), eyebrow: { fr: from.fr + ' · ' + st.fr, en: from.en + ' · ' + st.en }, def: k.def, quote: k.quote || null };
+    const from = T(k.origin === 'abstract' ? 'ui.fromAbstract' : k.origin === 'request' ? 'ui.fromRequest' : 'ui.fromDay'), st = k.status !== 'view' ? T('st.' + k.status) : null;
+    kws[id] = { title: T(k.term), names: names(k.term), eyebrow: st ? { fr: from.fr + ' · ' + st.fr, en: from.en + ' · ' + st.en } : from, def: k.def, quote: k.quote || null };
   }
 
   // ---- the sessions of the day a keyword echoes (at most two per keyword) ----
