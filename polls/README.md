@@ -47,8 +47,9 @@ Une bascule `En direct` / `Simulation` apparaît alors dans l'en-tête.
 ### Build et tests du backend
 
 ```bash
-npm --prefix polls run server:build   # produit polls/server/dist/poll-server.mjs
-npm --prefix polls run server:test    # tests node:test + export engram + charge 800 participants
+npm --prefix polls run server:build   # produit polls/server/dist/poll-server.mjs et poll-analyst.mjs
+npm --prefix polls run server:test    # tests node:test (auth, S3/engram, analyse LLM, charge 800)
+npm --prefix polls run analyst        # script laptop de scène (agrégats -> passerelle h2a locale -> vue salle)
 ```
 
-Voir [polls/server/DEPLOY.md](server/DEPLOY.md) pour le déploiement k8s (`stp-apps`), les variables d'environnement, les Secrets et les snapshots S3.
+Voir [polls/server/DEPLOY.md](server/DEPLOY.md) pour le déploiement k8s (`stp-apps`), les variables d'environnement, les Secrets, les snapshots S3 et le protocole d'analyse LLM (repli laptop de scène + point d'extension `cluster-mesh`), ainsi que [polls/analyst/README.md](analyst/README.md).

@@ -40,6 +40,12 @@ This document contains **zero PII and zero secret values** and is safe to mirror
 | `S3_REGION` | for S3 | `us-east-1` | S3 signing region |
 | `S3_BUCKET` | for S3 | unset | Target bucket name |
 | `S3_PREFIX` | no | `keynote-polls` | Object key prefix inside the bucket |
+| `ADMIN_ANALYSIS_TOKEN` | for stage analyst | unset | Short admin token (from Secret `keynote-polls-analysis`) for `POST /api/polls/admin/analysis` |
+| `LLM_MESH_URL` | optional (unset in pod for Friday) | unset | Optional in-process gateway URL; left unset on Friday pod because `polls/analyst/` runs on the stage laptop against `http://127.0.0.1:3002` |
+| `LLM_API_STYLE` | no | `openai` | `openai` (`/v1/chat/completions`) or `anthropic` (`/v1/messages`) |
+| `LLM_MODEL` | no | `gemini-4-hydrogen-high` | Primary model (Muse quota exhausted until Nov 30) |
+| `LLM_FALLBACK_MODEL` | no | `muse-ember-1.0` | Fallback model if primary fails |
+| `LLM_TIMEOUT_SECONDS` | no | `60` | Max LLM wait time before falling back to last valid pass or rule-based dossier |
 | `PORT` | no | `8080` | Container listening port |
 | `HOST` | no | `0.0.0.0` | Container bind address |
 
@@ -54,6 +60,8 @@ Inject via `secretKeyRef` in the Deployment manifest (namespace `sentropic`):
 3. **`keynote-polls-s3`** (required for S3 persistence)
    - Key `S3_ACCESS_KEY`: S3 access key ID
    - Key `S3_SECRET_KEY`: S3 secret access key
+4. **`keynote-polls-analysis`** (required for stage-laptop LLM analysis push)
+   - Key `ADMIN_ANALYSIS_TOKEN`: 32+ byte random hex string used by `polls/analyst/` to authenticate `POST /api/polls/admin/analysis` via `Authorization: Bearer <token>`.
 
 Create out-of-git on the cluster before rollout:
 
@@ -67,6 +75,9 @@ kubectl -n sentropic create secret generic keynote-polls-hmac \
 kubectl -n sentropic create secret generic keynote-polls-s3 \
   --from-literal=S3_ACCESS_KEY='<s3-access-key>' \
   --from-literal=S3_SECRET_KEY='<s3-secret-key>'
+
+kubectl -n sentropic create secret generic keynote-polls-analysis \
+  --from-literal=ADMIN_ANALYSIS_TOKEN="$(openssl rand -hex 32)"
 ```
 
 ## OIDC Client Registration (`auth.sent-tech.ca`)
@@ -106,12 +117,43 @@ On the Traefik route/service for `polls.sent-tech.ca`:
 | `PUT /api/polls/draft` | session + `x-review: 1` | Saves 30-min draft (and optional company name in separate table) |
 | `POST /api/polls/submit` | session + `x-review: 1` | Submits full or explicit `partial: true` subset (idempotent) |
 | `GET /api/polls/results` | public | Masked aggregates by question and type (`< 5` masked, whole-room `< 120`) |
+| `GET /api/polls/analysis` | public | Latest validated analysis dossier (LLM or rule-based fallback, figures reinjected) |
 | `GET /api/polls/graph` | public | Live weighted graph (`?format=engram` returns NetworkX node-link JSON) |
-| `GET /api/polls/stream` | public | Live SSE stream of `{ results, graph, status, rev }` + 15 s ping |
+| `GET /api/polls/stream` | public | Live SSE stream of `{ results, graph, analysis, status, rev }` + 15 s ping |
 | `POST /api/polls/admin/open` | admin + `x-review: 1` | Opens poll |
-| `POST /api/polls/admin/close` | admin + `x-review: 1` | Closes poll and triggers immediate S3 + final `graph.json` export |
+| `POST /api/polls/admin/close` | admin + `x-review: 1` | Closes poll, ensures immediate fallback dossier if needed, and triggers S3 + final `graph.json` export |
+| `POST /api/polls/admin/analysis` | admin or `ADMIN_ANALYSIS_TOKEN` + `x-review: 1` | Validates stage-laptop LLM output, reinjects exact figures from server aggregates, persists and broadcasts over SSE |
 | `POST /api/polls/admin/reset` | admin + `x-review: 1` | Clears data; optional `{ "format": "A"|"B"|"C" }` |
 | `POST /api/polls/admin/purge` | admin + `x-review: 1` | Post-event purge of all salted e-mail HMACs (preserves anonymous results) |
+
+## LLM Analysis (Friday Stage-Laptop Fallback & Future `cluster-mesh` Extension)
+
+### Why Stage Laptop for Friday (2026-11-27)
+
+Pod-level enrolled service seats are not yet available in `@sentropic/cluster-mesh` (application gateway access is still in status `proposed`, feature flag disabled; only personal seats exist today). Therefore, for Friday's keynote:
+
+1. The Kubernetes pod (`polls.sent-tech.ca`) stays self-contained and exposes public anonymous aggregates (`GET /api/polls/results`, cells `< 5` removed, zero PII, zero company names).
+2. The stage laptop runs `polls/analyst/run.mjs` (`polls/server/dist/poll-analyst.mjs`), which:
+   - polls `GET https://polls.sent-tech.ca/api/polls/results`,
+   - runs one analysis pass every 60 s after 100 responses (keeping the last valid pass as backup) and immediately on poll close,
+   - calls the local h2a gateway on `http://127.0.0.1:3002` (queries `GET /v1/models` when reachable to resolve exact model IDs; supports OpenAI `/v1/chat/completions` with `Authorization: Bearer` or Anthropic `/v1/messages` with `x-api-key`, token read from env `LLM_MESH_TOKEN` / `H2A_GATEWAY_TOKEN` and never logged),
+   - sends the model output to `POST https://polls.sent-tech.ca/api/polls/admin/analysis` authenticated with `ADMIN_ANALYSIS_TOKEN` (from Secret `keynote-polls-analysis`) or an admin OIDC session cookie.
+3. The server validates the strict JSON schema (`polls/server/prompts/analyse.md`, ~80% ASD-STE100 clarity rules), rejects any free number or uncatalogued/`< 5` metric, reinjects exact figures from its own live aggregates, persists the dossier in SQLite, and broadcasts it over SSE to the room view. On timeout (60 s) or out-of-template output, it falls back cleanly to the last valid LLM pass or the deterministic rule-based dossier (`rules-fallback`).
+
+### Model Choice & Estimated Cost
+
+- **Default model**: `gemini-4-hydrogen-high` (Muse, including Ember, has its quota exhausted until Nov 30).
+- **Fallback / option**: `muse-ember-1.0`.
+- **Token budget per pass**: ~1 800–2 200 input tokens (prompt + anonymous aggregate catalog) and ~600–800 output tokens (bilingual FR/EN JSON dossier).
+- **Estimated cost**: ~\$0.005–\$0.015 USD per pass depending on gateway tier; a full 10-minute keynote poll (~6–10 passes including final close) stays well under **\$0.15 USD total**.
+
+### Future Extension Point (`@sentropic/cluster-mesh` Service Seat)
+
+`polls/server/src/llm-adapter.ts` already defines the `LlmAdapter` interface and a `createClusterMeshSeatAdapter` extension point. Once pod service seats leave `proposed` status in `@sentropic/cluster-mesh`, open questions to confirm before wiring it in-pod:
+
+1. Exact enrolled service-seat enrollment API & credential mount (k8s Secret name/key for seat certificate or token).
+2. Exact `@sentropic/cluster-mesh` npm package version and client method signature for routing `llm-mesh` completions + `GET /v1/models`.
+3. NetworkPolicy egress target inside the `sentropic` namespace for the mesh gateway endpoint.
 
 ## Privacy & Post-Event Purge
 
