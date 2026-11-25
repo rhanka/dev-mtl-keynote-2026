@@ -33,7 +33,7 @@
   ST.push(['gate', 26, -10.2, 15.4, 'g'], ['gov', 46, -16.6, 20.4, 'h'], ['dep', 62, -5.5, 5.6, 'g'], ['dock', 8, 26, 2.4, 's']);
   var SP = {}; ST.forEach(function (s) { SP[s[0]] = [s[1], s[2]]; });
   // typed edges, as paths on the factory floor: plain = work flows, dashed (1) = context, feedback, escalation
-  var EDGES = [[[SP.gw, SP.table]], [[SP.cab, SP.table], 1], [[SP.table, SP.a0]],
+  var EDGES = [[[SP.gov, [18, -14], SP.table], 1], [[SP.gw, SP.table]], [[SP.cab, SP.table], 1], [[SP.table, SP.a0]],
     [arc(0.5, 0.4)], [arc(0.4, 0.3)], [arc(0.3, 0.2)], [arc(0.2, 0.1)], [arc(0.1, 0)], [arc(0, -0.25)], [arc(-0.25, -0.5), 1],
     [[SP.gate, SP.gov], 1], [[SP.gate, [44, -11.5], SP.dep]], [[SP.dep, [63, 21], [19, 26], SP.dock]]];
   // where a point of the floor (x, z) lands in the mirror
@@ -153,7 +153,7 @@
     E.part('manM', function (p) { book(p, 0, 1.25); p.strut([3.4, 0.4, 0.6], [4.6, 1.5, -0.4], 0.22); }, { w: 0.85 }); // master copy, with a pen
     // one link at a time between a station and its node in the mirror
     var T3 = window.THREE, UP = new T3.Vector3(0, 1, 0), dir = new T3.Vector3();
-    var ORDER = [1, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 2]; // the walk follows the work: intent, gateway, loop, gate, govern, deploy, dock, data
+    var ORDER = [10, 1, 0, 3, 4, 5, 6, 7, 8, 9, 11, 12, 2]; // the walk follows the work: intent/govern, specs table, gateway, loop, gate, deploy, dock, data
     function link(t, p) { // both parts sit at the origin of the factory, so they follow it while it moves or shrinks
       var c = p.cur, s = c.s[0], st = ST[ORDER[Math.floor(t / 1.3) % ORDER.length]], n = node(st[1], st[2]);
       var ax = c.p[0] + st[1] * s, ay = st[3] * s, az = c.p[2] + st[2] * s, bx = c.p[0] + n[0] * s, by = n[1] * s, bz = c.p[2] + n[2] * s;
@@ -191,7 +191,9 @@
           var a = ph * TAU, x = c[0] + Math.cos(a) * 26 * s, z = c[1] + Math.sin(a) * 13.8 * s;
           put('r' + k, x, 0, z, { s: s, r: face(x, z, c[0] + Math.cos(a) * 19.2 * s, c[1] + Math.sin(a) * 7.2 * s) });
         });
-        delete st.r6; delete st.r7;
+        // one agent joins the design table (specs on the shop floor can be delegated to agents too)
+        put('r6', st.hs3.p[0], 0, st.hs3.p[2], { r: TBQ[2], s: s });
+        delete st.hs3; delete st.r7;
         if (!k27) { c = T(92.5, -3); put('prod', c[0], 0, c[1], { r: -0.12 }); }     // in production: after the end of the ramp (in 2027 the physical cell stands there)
         c = T(73.5, -5.5); put('cyber', c[0], 0, c[1], { s: s });                // cyber: control gate straddling the CI/CD exit ramp
         c = T(57, 18.5); put('nhi', c[0], 0, c[1], { s: 0.85 * s, r: -0.25 }); // identity board out from behind the dock
@@ -213,7 +215,7 @@
     if (st.harness) {
       var hs = st.harness, n = 0;
       if (QA.manual === 'big') { var k = (typeof hs.s === 'number' ? hs.s : 1); st.man0 = { p: [hs.p[0], 0, hs.p[2]], r: 0.4, s: [k * 2.6, k * 2.2, k * 2.6] }; }
-      else for (var i = 0; i < 10 && n < 8; i++) { var rb = st['r' + i]; if (!rb || !rb.p) continue; var rs = typeof rb.s === 'number' ? rb.s : 1; if (rs < 0.6) continue;
+      else for (var i = 0; i < 10 && n < 8; i++) { if (m && +m[1] >= 26 && i === 6) continue; var rb = st['r' + i]; if (!rb || !rb.p) continue; var rs = typeof rb.s === 'number' ? rb.s : 1; if (rs < 0.6) continue;
         var rr = rb.r || 0; st['man' + n++] = { p: [rb.p[0] + (Math.cos(rr) * 3.2 - Math.sin(rr) * 2.2) * rs, rb.p[1], rb.p[2] + (-Math.sin(rr) * 3.2 - Math.cos(rr) * 2.2) * rs], r: 0.45, s: rs * 1.15 }; }
       delete st.harness;
     }
@@ -231,7 +233,7 @@
   set('y26', 'k.graphrag', QA.graph === 'floor' ? { at: [-22, 0.15, 49.4], d: [-40, 30] } : QA.graph === 'wall' ? { at: [-20, 28.8, -24.6], d: [-26, -20] } : { at: node(68, -27), d: [100, -22] });
   set('y26', 'k.evals', { at: [0.8, 15.4, -7.2], d: [0, -22] });
   set('y26', 'k.harness', QA.manual === 'big' ? { part: 'man0', at: [0, 0.2, 0.4], d: [0, 78] } : { part: 'man2', at: [0, 0.3, 0.6], d: [0, 40] });
-  set('y26', 'l.govern', { d: [150, -30] });
+  set('y26', 'l.govern', { d: [140, -25], cls: 'zone accent wrap' });
   set('y26', 'k.mcp', { at: [-18, 0, 18.5], d: [-30, 50] });
   set('y26', 'l.intent', { at: [-5.4, 0, 2.3], d: [-60, 110], cls: 'zone wrap' });
   set('y26', 'k.nhi', { at: [0, 0, 0.2], d: [30, 14] });
@@ -268,9 +270,9 @@
   // Where: the 2026 factory, and a later view only where the same station is named on the drawing. Never 2022 or 2025,
   // never the view of the break (A2UI, ui://). main.js lights them one after the other and shows the window.
   var STN = window.USINE_STATIONS = {
-    order: ['inputs', 'context', 'harness', 'graphrag', 'evals', 'finops', 'decision', 'cicd', 'cyber', 'prod'], // the walk follows the work
-    labels: { 'l.inputs': 'inputs', 'l.cyber': 'cyber', 'l.intent': 'context', 'k.harness': 'harness', 'k.graphrag': 'graphrag', 'k.evals': 'evals', 'k.finops': 'finops', 'l.govern': 'decision', 'k.decision': 'decision', 'l.deploy': 'cicd', 'l.prod': 'prod' },
-    parts: { inputs: ['pipe'], cyber: ['cyber'], context: ['table', 'manM'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'] },
+    order: ['decision', 'context', 'harness', 'graphrag', 'evals', 'finops', 'cicd', 'cyber', 'prod'], // the walk follows the work
+    labels: { 'l.cyber': 'cyber', 'l.intent': 'context', 'k.harness': 'harness', 'k.graphrag': 'graphrag', 'k.evals': 'evals', 'k.finops': 'finops', 'l.govern': 'decision', 'k.decision': 'decision', 'l.deploy': 'cicd', 'l.prod': 'prod' },
+    parts: { cyber: ['cyber'], context: ['table', 'manM', 'r6'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'] },
     partsIn: { svc26: { decision: ['h0'] } },
     skip: { brk: 1 }
   };

@@ -39,7 +39,7 @@ window.USINE_TERMS = {
   'k.a2ui.ui': { use: 'a', a: { en: 'A2UI · ui://', fr: 'A2UI · ui://' }, b: { en: 'Interfaces on demand', fr: 'Interfaces à la demande' }, c: { en: 'Generated screens', fr: 'Écrans générés' } },
 
   // ---- D7 · govern ----------------------------------------------------------------------------
-  'l.govern': { use: 'a', a: { en: '③ Govern', fr: '③ Gouverner' }, b: { en: '③ Decide', fr: '③ Décider' }, c: { en: '③ Steer', fr: '③ Piloter' }, d: { en: '③ Human validation', fr: '③ Validation humaine' } },
+  'l.govern': { use: 'a', a: { en: '① Intent & governance', fr: '① Intention & gouvernance' }, b: { en: '① Intent · govern', fr: '① Intention · gouverner' }, c: { en: '① Steer', fr: '① Piloter' }, d: { en: '① Human validation', fr: '① Validation humaine' } },
   'k.decision': { use: 'a', a: { en: 'Human decision', fr: 'Décision humaine' }, b: { en: 'Human in the loop', fr: 'Humain dans la boucle' }, c: { en: 'The dial', fr: 'Le curseur' } },
 
   // ---- D8 · 2027 ------------------------------------------------------------------------------
@@ -87,8 +87,9 @@ window.USINE_TERMS = {
 
   // ---- zone labels ------------------------------------------------------------------------------
   'l.inputs': { en: 'Inputs · specs', fr: 'Entrées · specs' },
-  'l.intent': { en: '① Human intent', fr: '① Intention humaine' },
-  'l.loop': { en: '② Production loop · agents', fr: '② Boucle de production · agents' },
+  'l.needs': { en: 'Inputs · needs', fr: 'Entrées · besoins' },
+  'l.intent': { en: '② Specs & design', fr: '② Specs & conception' },
+  'l.loop': { en: '③ Production loop · agents', fr: '③ Boucle de production · agents' },
   'l.deploy': { en: 'Deploy · CI/CD', fr: 'Déploiement · CI/CD' },
   'l.prod': { en: 'In production', fr: 'En production' },
   'l.cyber': { en: 'Cyber · shipping', fr: 'Cyber · livraison' },
