@@ -20,18 +20,20 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   const sinks = (k) => k % 3 === 1 || k % 7 === 2;   // agents that sink when gauges run dry (slides/delegation/src/factory.js)
   const isOrgSlot = (k) => (k >> 1) % 5 !== 1 && (k >> 1) % 5 !== 3; // 12 evenly spaced pairs = 24 organized agents along the belt
   // ---- shared state for the persistent S:dev workshop (chapters 41-50) ----
-  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipSub: null, clipCtrl: null };
+  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindRefs: 0, blindT0: 0, blindQ: null, clipSound: false, clipSub: null, clipCtrl: null };
   const marker = () => function () { const g = new THREE.Group(); g.userData.dyn = true; return g; }; B.dgdry = marker(); B.dgrun = marker();
   K.setSub = function (n, view, instant) {
     const v = +n || 0;
     if (view === 'blind') {
       ST.decSub = 0;
       if (v > 0) {
+        if (!ST.blindPhase) ST.blindT0 = ST.time;
         ST.blindPhase = 1;
         if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
         if (K.setViewPreset) K.setViewPreset('blind2', instant);
       } else {
         ST.blindPhase = 0;
+        if (!ST.beat) ST.blindRefs = 0;
         if (ST.clipCtrl) ST.clipCtrl.setDim(0);
         if (K.setViewPreset) K.setViewPreset('blind', instant);
       }
@@ -42,7 +44,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   K.slideCamFor = function (view) {
     if (view === 'blind') {
       return ST.blindPhase > 0
-        ? { t: [-43.5, 5.2, 2], az: 2, el: 7, span: 22, fov: 13 }
+        ? { t: [-43.5, 6.2, 2], az: 2, el: 7, span: 23, fov: 13 }
         : { t: [-74, 8.1, -4], az: 0, el: 0, span: 17.2, fov: 14 };
     }
     return null;
@@ -58,6 +60,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     if (m.type === 'clip-end') {
       ST.clipSub = null;
       if (onBlind) {
+        if (!ST.blindPhase) ST.blindT0 = ST.time;
         ST.blindPhase = 1;
         if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
         if (K.setViewPreset) K.setViewPreset('blind2');
@@ -70,17 +73,23 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       else if (m.action === 'resume' && onBlind) { if (ST.clipCtrl) ST.clipCtrl.resume(m.sound !== false); else ST.clipSound = true; }
       else if (m.action === 'sound') { if (ST.clipCtrl) ST.clipCtrl.setSound(!!m.sound); else ST.clipSound = !!m.sound; }
       else if ((m.sound || m.hosted) && onBlind) {
-        ST.blindPhase = 0;
+        ST.blindPhase = 0; ST.blindRefs = 0;
         if (K.setViewPreset) K.setViewPreset('blind');
         if (ST.clipCtrl) ST.clipCtrl.playSound(m.sound !== false);
       } else if (ST.clipCtrl) ST.clipCtrl.stopSound();
     } else if (m.type === 'beat') {
-      ST.beat = m.beat ? { k: m.beat, t0: ST.time } : null;
+      ST.blindRefs = m.beat === 'pick' ? 1 : (m.beat === 'hidden' || m.beat === 'toss') ? 2 : 0;
+      if (m.beat === 'hidden') {
+        if (!ST.beat || ST.beat.k !== 'pick') ST.beat = { k: 'pick', t0: ST.time - 3.2 };
+      } else {
+        ST.beat = m.beat ? { k: m.beat, t0: ST.time } : null;
+      }
       if (m.beat === 'wait' && onBlind) {
         ST.blindPhase = 0;
         if (ST.clipCtrl) ST.clipCtrl.setDim(0);
         if (K.setViewPreset) K.setViewPreset('blind');
-      } else if (onBlind && (m.beat === 'show' || m.beat === 'pick' || m.beat === 'toss')) {
+      } else if (onBlind && (m.beat === 'show' || m.beat === 'pick' || m.beat === 'hidden' || m.beat === 'toss')) {
+        if (!ST.blindPhase) ST.blindT0 = ST.time;
         ST.blindPhase = 1;
         if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
         if (K.setViewPreset) K.setViewPreset('blind2');
@@ -580,7 +589,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     function subLine(l, t) { const list = subs[l] || []; for (let i = 0; i < list.length; i++) if (t >= list[i].a && t < list[i].b) return list[i].t; return ''; }
     function clearFbSub() { if (fbSubKey !== null) { fbSubKey = null; ST.clipSub = null; try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-sub', fr: '', en: '' }, '*'); } catch (e) { /* ignore */ } } }
     function finishFallbackClip() {
-      stopSound(); dimTo = 0.72; ST.blindPhase = 1;
+      stopSound(); dimTo = 0.72; if (!ST.blindPhase) ST.blindT0 = ST.time; ST.blindPhase = 1;
       if (K.setViewPreset) K.setViewPreset('blind2');
       try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-end' }, '*'); } catch (e) { /* ignore */ }
     }
@@ -684,7 +693,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     g.userData.setState = function (st, instant) {
       if (!st || st.inactive) { stopAll(); dimTo = 1; if (instant) dim = 1; return; }
       if (st.dim || st.parked) { stopSound(); dimTo = typeof st.dim === 'number' ? clamp(st.dim, 0, 1) : 1; if (instant) dim = dimTo; return; }
-      dimTo = 0; ST.blindPhase = 0; ST.beat = null;
+      dimTo = 0; ST.blindPhase = 0; ST.blindRefs = 0; ST.beat = null;
       if (instant) dim = 0;
       ensurePoster();
       if (!slideVideoEl()) bootMedia();
@@ -745,16 +754,17 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     return g;
   };
 
-  // ---- 41 `decision/blind` Plan 2: A/B easels, tick on A, 5 produced boxes tossed to bin (driven by `beat` cues) ----
+  // ---- 41 `decision/blind` Plan 2: A/B easels, tick on A, 5 produced boxes tossed to bin + suspended Anthropic board ----
   const BLIND_BEAT = { wait: [0, 0], show: [0, 2.1], pick: [2.1, 7.5], toss: [7.5, 11.1] }, BLIND_TP = 12.4;
   const BLIND_MADE = [3.3, 3.85, 4.4, 4.95, 5.5], BLIND_GONE = [9.2, 8.9, 8.6, 8.3, 8.0], BLIND_FLY = 1.0;
   function blindState(t) {
-    const b = ST.beat, r = b && BLIND_BEAT[b.k];
-    const u = reduced ? 8.65 : !r ? (t % BLIND_TP) : Math.min(r[1], r[0] + Math.max(0, t - b.t0));
+    const b = ST.beat, r = b && BLIND_BEAT[b.k], dt0 = Math.max(0, t - (ST.blindT0 || 0));
+    const u = reduced ? 8.65 : !r ? (dt0 % BLIND_TP) : Math.min(r[1], r[0] + Math.max(0, t - b.t0));
+    const refs = ST.blindPhase <= 0 ? 0 : b ? (ST.blindRefs || 0) : reduced ? 2 : dt0 >= 4.0 ? 2 : dt0 >= 2.1 ? 1 : 0;
     const pulse = (a, d) => Math.sin(clamp((u - a) / d, 0, 1) * Math.PI);
     const fade = 1 - smooth((u - 11.55) / 0.55);
     return {
-      u: u, show: [pulse(0.15, 0.95), pulse(1.0, 0.95)],
+      u: u, refs: refs, show: [pulse(0.15, 0.95), pulse(1.0, 0.95)],
       sel: smooth((u - 2.55) / 0.35) * fade,
       work: smooth((u - 3.1) / 0.35) * (1 - smooth((u - 6.3) / 0.4)),
       turn: smooth((u - 3.05) / 0.45) * (1 - smooth((u - 11.5) / 0.5)),
@@ -765,6 +775,53 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   }
   B.dcblind = function () {
     const g = new THREE.Group();
+    // Persistent suspended reference board (always mounted in S:dev, dark standby when parked or before `pick` — zero spawn)
+    const bx = 14.8, by = 15.75, bz = -2.5, BW = 23.2, BH = 4.5;
+    M.sh(box(g, M.steelD, bx, by - BH / 2 - 0.16, bz - 0.24, BW + 0.7, BH + 0.32, 0.38));
+    [-7.5, 7.5].forEach((dx) => box(g, M.steelD, bx + dx, by + BH / 2 + 0.16, bz - 0.24, 0.42, 11.5, 0.42));
+    const refTrim = box(g, M.orangeGlow, bx, by - BH / 2 - 0.28, bz + 0.02, BW + 0.7, 0.1, 0.1, { noShadow: true }); refTrim.userData.dyn = true;
+    const rCv = document.createElement('canvas'); rCv.width = 1856; rCv.height = 360;
+    const rCx = rCv.getContext('2d'), rTex = new THREE.CanvasTexture(rCv); rTex.colorSpace = THREE.SRGBColorSpace; rTex.anisotropy = 8;
+    const rMat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.85, metalness: 0.0, emissive: 0xffffff, emissiveMap: rTex, emissiveIntensity: 0.10 });
+    M.plane(g, rMat, bx, by, bz, BW, BH);
+    let rDim = 1, rA1 = 0, rA2 = 0, rKey = '';
+    function drawRefBoard() {
+      const w = rCv.width, h = rCv.height;
+      rCx.fillStyle = '#090c16'; rCx.fillRect(0, 0, w, h);
+      if (rDim >= 0.92 || (rA1 < 0.02 && rA2 < 0.02)) {
+        rCx.strokeStyle = 'rgba(127,227,255,.06)'; rCx.lineWidth = 2;
+        for (let gx = 80; gx < w; gx += 80) { rCx.beginPath(); rCx.moveTo(gx, 0); rCx.lineTo(gx, h); rCx.stroke(); }
+        for (let gy = 60; gy < h; gy += 60) { rCx.beginPath(); rCx.moveTo(0, gy); rCx.lineTo(w, gy); rCx.stroke(); }
+        rTex.needsUpdate = true; return;
+      }
+      rCx.fillStyle = '#0b1020'; rCx.fillRect(0, 0, w, h);
+      rCx.strokeStyle = 'rgba(159,230,255,.26)'; rCx.lineWidth = 3; rCx.strokeRect(12, 12, w - 24, h - 24);
+      function row(ry, rh, alpha, badge, kTxt, kCite, isAcc) {
+        if (alpha < 0.02) return;
+        rCx.save(); rCx.globalAlpha = clamp(alpha, 0, 1);
+        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.15)' : 'rgba(127,227,255,.08)';
+        rCx.strokeStyle = isAcc ? 'rgba(255,157,92,.65)' : 'rgba(159,230,255,.35)'; rCx.lineWidth = 2.4;
+        rCx.beginPath(); rCx.roundRect(26, ry, w - 52, rh, 12); rCx.fill(); rCx.stroke();
+        rCx.fillStyle = isAcc ? '#e87432' : '#7fe3ff'; rCx.fillRect(26, ry, 9, rh);
+        // Numeric pill on the left (93 % / 86 %)
+        rCx.fillStyle = isAcc ? 'rgba(232,116,50,.28)' : 'rgba(127,227,255,.16)';
+        rCx.beginPath(); rCx.roundRect(52, ry + 20, 142, rh - 40, 10); rCx.fill();
+        rCx.fillStyle = isAcc ? '#ffb98a' : '#9fe6ff'; rCx.font = '850 48px ' + FONT; rCx.textAlign = 'center'; rCx.textBaseline = 'middle';
+        rCx.fillText(badge, 123, ry + rh / 2 + 2);
+        // Quote line + citation line
+        rCx.textAlign = 'left'; rCx.textBaseline = 'middle';
+        const tx = 216, maxW = w - tx - 48;
+        const txt = dTerm(kTxt), cite = '— ' + dTerm(kCite);
+        rCx.fillStyle = '#ffffff'; FIT(rCx, txt, 35, 640, maxW); rCx.fillText(txt, tx, ry + rh * 0.37);
+        rCx.fillStyle = isAcc ? '#ffd9c2' : '#bdd8f2'; FIT(rCx, cite, 26, 580, maxW); rCx.fillText(cite, tx, ry + rh * 0.74);
+        rCx.restore();
+      }
+      const L = lang();
+      row(24, 148, rA1, L === 'fr' ? '93 %' : '93%', 'l.auto', 'l.auto.cite', false);
+      row(188, 148, rA2, L === 'fr' ? '86 %' : '86%', 'l.lean', 'l.lean.cite', true);
+      rTex.needsUpdate = true;
+    }
+    drawRefBoard();
     function easel(ch, x, z) {
       const eg = new THREE.Group(); eg.position.set(x, 6.0, z); eg.userData.dyn = true;
       strut(eg, M.steelD, [-0.9, -1.9, -0.15], [-1.5, -6.0, 0.55], 0.12); strut(eg, M.steelD, [0.9, -1.9, -0.15], [1.5, -6.0, 0.55], 0.12); strut(eg, M.steelD, [0, -1.9, -0.25], [0, -6.0, -1.2], 0.12);
@@ -804,11 +861,21 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       if (!g.visible) return;
       if (parked) {
         ST.blindQ = null;
+        rDim = reduced ? 1 : damp(rDim, 1, 5, ST.dt); rA1 = rA2 = 0;
+        rMat.emissiveIntensity = lerp(1.18, 0.10, rDim); refTrim.visible = rDim < 0.7;
+        const pk = 'P|' + (rDim >= 0.92 ? 1 : 0); if (pk !== rKey) { rKey = pk; drawRefBoard(); }
         ea.scale.setScalar(1); ea.rotation.z = 0; eb.scale.setScalar(1); eb.rotation.z = 0;
         tick.visible = false; boxes.forEach((b) => { b.visible = false; }); trash.visible = true; trash.scale.setScalar(0.8);
         return;
       }
       const q = blindState(t); ST.blindQ = q;
+      const wantDim = q.refs > 0 ? 0 : 1, w1 = q.refs >= 1 ? 1 : 0, w2 = q.refs >= 2 ? 1 : 0;
+      rDim = reduced ? wantDim : damp(rDim, wantDim, 5.5, ST.dt);
+      rA1 = reduced ? w1 : damp(rA1, w1, 6.0, ST.dt);
+      rA2 = reduced ? w2 : damp(rA2, w2, 6.0, ST.dt);
+      rMat.emissiveIntensity = lerp(1.18, 0.10, rDim); refTrim.visible = rDim < 0.7;
+      const rk = lang() + '|' + (rDim >= 0.92 ? 'S' : Math.round(rA1 * 40) + ':' + Math.round(rA2 * 40));
+      if (rk !== rKey) { rKey = rk; drawRefBoard(); }
       const onA = Math.max(q.show[0] * 0.78, q.sel * 0.5), onB = q.show[1] * 0.78;
       ea.scale.setScalar(1 + onA * 0.08); ea.rotation.z = onA * 0.05;
       eb.scale.setScalar(1 + onB * 0.08); eb.rotation.z = -onB * 0.05;

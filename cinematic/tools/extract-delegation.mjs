@@ -13,7 +13,7 @@ const vttTime = (s) => { const m = /^(?:(\d+):)?(\d\d):(\d\d)[.,](\d{3})$/.exec(
 const parseVtt = (txt) => txt.replace(/\r/g, '').split(/\n\n+/).map((b) => b.split('\n')).filter((l) => l.some((x) => x.includes('-->'))).map((l) => { const i = l.findIndex((x) => x.includes('-->')), [a, b] = l[i].split('-->'); return { a: vttTime(a), b: vttTime(b.trim().split(/\s+/)[0]), t: l.slice(i + 1).join('\n').trim() }; });
 
 const DEC_TERMS = [
-  'gag.closed', 'gag.clipcredit', 'l.options', 'l.hidden', 'l.dev', 'l.devsub', 'l.claude', 'l.thrown',
+  'gag.closed', 'gag.clipcredit', 'l.options', 'l.hidden', 'l.dev', 'l.devsub', 'l.claude', 'l.thrown', 'l.auto', 'l.auto.cite', 'l.lean', 'l.lean.cite',
   't.decide', 's.decide', 't.decide.old', 't.decide.new', 's.decide.end',
   'b.prop.k', 'b.hid.k', 'b.hid.ctx', 'b.ai.k', 'b.ai.when', 'b.ai.text', 'b.hid.what', 'b.hid.miss',
   'b.ok.k', 'b.q', 'q.phone', 'q.remote', 'q.session', 'q.2fa', 'q.8h',

@@ -208,6 +208,26 @@
       "en": "Sometimes, the result goes to the bin",
       "fr": "Parfois, le résultat part à la corbeille"
     },
+    "p.blind.refs": {
+      "en": "Empirical benchmarks · Anthropic (2026)",
+      "fr": "Repères mesurés · Anthropic (2026)"
+    },
+    "l.auto": {
+      "en": "“Manual prompts […] in practice users accept 93% of them anyway” (approval fatigue).",
+      "fr": "En mode manuel, 93 % des demandes de permission sont acceptées (« approval fatigue »)."
+    },
+    "l.auto.cite": {
+      "en": "Anthropic, How we built Claude Code auto mode, 25 Mar 2026",
+      "fr": "Anthropic, How we built Claude Code auto mode, 25 mars 2026"
+    },
+    "l.lean": {
+      "en": "50 analysts “went with their agent’s lean 86% of the time” on open-ended choices (“their own judgment”).",
+      "fr": "Choix ouverts : 50 analystes suivent le penchant implicite de l’agent 86 % du temps, pensant décider eux-mêmes."
+    },
+    "l.lean.cite": {
+      "en": "Anthropic, How AI agents shape experts’ judgment calls, 27 Oct 2026",
+      "fr": "Anthropic, How AI agents shape experts’ judgment calls, 27 oct. 2026"
+    },
     "b.prop.k": {
       "en": "Proposed decision · my product",
       "fr": "Proposition de décision · mon produit"
@@ -641,12 +661,14 @@
     "blind": {
       "kind": "view",
       "sources": [
+        "autoMode",
+        "judgmentCalls",
         "clip",
         "clipsrc",
         "film"
       ],
-      "en": "One continuous scene: first, a short film excerpt centred large with subtitles (fed into the presenter bar during playback, or shown under the frame in manual mode) and audio in the language of the deck (S for sound in manual mode); at the end of the excerpt, it glides and shrinks to the left while the decision drawing enters on the right. Deciding blind is not only picking A or B without reading: behind the two options there is often a hidden decision that the agent took, or framed, without showing what is at stake. The agent builds artefacts from that choice; later, that produced work — not the ticked choice — goes to the bin because the hidden decision did not suit us.",
-      "fr": "Une seule scène continue : d'abord un court extrait de film, centré en grand avec sous-titres (relayés dans la barre du présentateur pendant la lecture, ou affichés sous l'image en navigation manuelle) et bande-son dans la langue du deck (S pour le son en manuel) ; à la fin de l'extrait, la vidéo rétrécit et se tasse à gauche pendant que le dessin de la décision entre à droite. Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire : derrière les deux options, il y a souvent une décision cachée que l'agent a prise, ou cadrée, sans montrer l'enjeu. L'agent produit alors des artefacts à partir de ce choix ; plus tard, c'est ce produit construit, et non le choix coché, qui part à la corbeille, parce que la décision cachée ne nous convenait pas."
+      "en": "One continuous scene: first, a short film excerpt centred large with subtitles (fed into the presenter bar during playback, or shown under the frame in manual mode) and audio in the language of the deck (S for sound in manual mode); at the end of the excerpt, it glides and shrinks to the left while the decision drawing enters on the right. Deciding blind is not only picking A or B without reading (in Claude Code manual mode, users accept 93% of permission prompts — \"approval fatigue\"): behind the two options there is often a hidden decision that the agent took, or framed, without showing what is at stake (in a study of 50 experienced analysts on open-ended choices, participants followed their agent’s coin-flipped lean 86% of the time while calling it their own judgment). The agent builds artefacts from that choice; later, that produced work — not the ticked choice — goes to the bin because the hidden decision did not suit us.",
+      "fr": "Une seule scène continue : d'abord un court extrait de film, centré en grand avec sous-titres (relayés dans la barre du présentateur pendant la lecture, ou affichés sous l'image en navigation manuelle) et bande-son dans la langue du deck (S pour le son en manuel) ; à la fin de l'extrait, la vidéo rétrécit et se tasse à gauche pendant que le dessin de la décision entre à droite. Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire (en mode manuel dans Claude Code, 93 % des demandes de permission sont acceptées, « approval fatigue ») : derrière les deux options, il y a souvent une décision cachée que l'agent a prise, ou cadrée, sans montrer l'enjeu (chez 50 analystes expérimentés sur des choix ouverts, le penchant tiré à pile ou face de l'agent est suivi 86 % du temps, tout en pensant décider eux-mêmes). L'agent produit alors des artefacts à partir de ce choix ; plus tard, c'est ce produit construit, et non le choix coché, qui part à la corbeille, parce que la décision cachée ne nous convenait pas."
     },
     "decide": {
       "kind": "reading",
@@ -805,9 +827,31 @@
       ],
       "en": "Shown only when the clip cannot be played: an original drawing made for this talk. Two closed folders, a stamp, the next pile: the leader decides without opening anything.",
       "fr": "Affiché seulement si l’extrait ne peut pas être lu : un dessin original fait pour cette présentation. Deux dossiers fermés, un tampon, la pile suivante : le dirigeant décide sans rien ouvrir."
+    },
+    "blindRefs": {
+      "term": "p.blind.refs",
+      "status": "view",
+      "sources": [
+        "autoMode",
+        "judgmentCalls"
+      ],
+      "en": "Two 2026 Anthropic publications measure the two faces of deciding blind: clicking through without reading (93% of manual permission prompts accepted in Claude Code, \"approval fatigue\") and following an unstated framing without noticing (across four open-ended analytical choices, 50 experienced causal-inference analysts went with their agent’s coin-flipped lean 86% of the time vs 50% by chance, while still calling the result their own judgment).",
+      "fr": "Deux publications d’Anthropic en 2026 mesurent les deux facettes de la décision à l’aveugle : cliquer sans lire (93 % des demandes de permission manuelles acceptées dans Claude Code, « approval fatigue ») et suivre un cadrage implicite sans le voir (sur quatre choix analytiques ouverts, 50 analystes expérimentés suivent le penchant tiré à pile ou face de l’agent 86 % du temps contre 50 % au hasard, tout en pensant avoir décidé eux-mêmes)."
     }
   },
   "sources": {
+    "autoMode": {
+      "status": "verified",
+      "label": "Anthropic Engineering, \"How we built Claude Code auto mode: a safer way to skip permissions\", 25 Mar 2026 (official page checked 2026-11-25).",
+      "quote": "Manual prompts sit in the middle, and in practice users accept 93% of them anyway.",
+      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+    },
+    "judgmentCalls": {
+      "status": "verified",
+      "label": "Amaç Herdağdelen, Hailey Joren & Alex Tamkin (Anthropic Alignment), \"How AI agents shape experts’ judgment calls\", 27 Oct 2026 (50 professional analysts on open-ended choices; official page checked 2026-11-25).",
+      "quote": "Across the four analytical choices, analysts went with their agent’s lean 86% of the time.",
+      "url": "https://www.anthropic.com/research/agents-judgment-calls"
+    },
     "film": {
       "status": "secondary",
       "label": "The Simpsons Movie (2007, 20th Century Fox, now 20th Century Studios): Oval Office scene. Five numbered options are presented; the President picks number 3 without reading them.",

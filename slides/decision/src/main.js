@@ -158,6 +158,7 @@
         (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small><small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
       if (l.html === 'quote') return '<span class="dc-quote__t">' + esc(T(l.k)) + '</span><span class="dc-quote__c">— ' + esc(T(l.sub)) + '</span>';
+      if (l.html === 'bref') return '<span class="dc-bref__t">' + esc(T(l.k)).replace(/\b(93(?:\u00a0| )?%|86(?:\u00a0| )?%)/g, '<b>$1</b>') + '</span><span class="dc-bref__c">— ' + esc(T(l.sub)) + '</span>';
       return '<span>' + esc(T(l.k)) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
     }
     // numbers of the count view: grouped by thousands in the language of the slide; "…" while the count is a placeholder
@@ -202,6 +203,7 @@
         var q = live[i], l = q.l;
         if (l.minSub && S.sub < l.minSub) { q.n.style.visibility = 'hidden'; hide(q); continue; }
         var p = E.projectLocal(l.part, l.at);
+        if (l.ref) q.n.classList.toggle('is-on', (SCN.blindRefs ? SCN.blindRefs(E.clock()) : 0) >= l.ref);
         if (l.kw === 'gate') q.n.classList.toggle('is-lit', !!(gt && gt.lit > 0.22));
         if (p && l.live === 'stall' && !reduced && !(SCN.stall(E.clock()).down > 0.2)) p = null;
         if (p && l.live === 'gate-irr' && !(gt && gt.kind === 'irr')) p = null;
@@ -505,7 +507,7 @@
     }
     function go(id, instant) {
       if (!VIEWS[id]) return false;
-      var changed = id !== S.view || S.leaving || S.sub > 0; if (id !== S.view) SC.beat = null;   // the story of « blind » loops by itself until a narration drives it
+      var changed = id !== S.view || S.leaving || S.sub > 0; if (id !== S.view) { SC.beat = null; SC.refs = 0; }   // the story of « blind » loops by itself until a narration drives it
       S.view = id; S.sub = SC.sub = 0;
       if (S.leaving) { S.leaving = false; stage.classList.remove('is-leaving'); }
       if (S.intro) endIntro(true);
@@ -527,7 +529,7 @@
       S.sub = SC.sub = n;
       if (S.view === 'blind') {
         if (n > 0) SC.storyT0 = E.clock();
-        else resetClipToPoster();
+        else { if (!SC.beat) SC.refs = 0; resetClipToPoster(); }
         var stB = SCN.states('blind'); E.setTargets(stB.parts, stB.cam, n > 0 ? 850 : 450);
         buildLabels(); syncClip(); postState();
         return;
@@ -667,7 +669,14 @@
       else if (m.type === 'pause') { if (S.clipPlaying || S.sound || S.clipEnded) resetClipToPoster(); pause(); } else if (m.type === 'resume') resume();
       else if (m.type === 'presenter') { S.hosted = !!m.playing; clipBox.classList.toggle('is-hosted', S.hosted); if (!S.hosted) clearHostSub(); syncClip(); }
       else if (m.type === 'clip') clipCmd(m);
-      else if (m.type === 'beat') { SC.beat = SCN.BEAT[m.beat] ? { k: m.beat, t0: E.clock() } : null; if (m.beat === 'wait' && S.view === 'blind' && SC.clip && S.sub > 0 && !S.clipPlaying) setSub(0); else if (m.beat && m.beat !== 'wait' && S.view === 'blind' && SC.clip && S.sub === 0 && !S.clipPlaying) setSub(1); E.kick(); }   // « blind »: the narration starts a beat of the story (scene.js)
+      else if (m.type === 'beat') {
+        SC.refs = m.beat === 'pick' ? 1 : (m.beat === 'hidden' || m.beat === 'toss') ? 2 : 0;
+        if (m.beat === 'hidden') { if (!SC.beat || SC.beat.k !== 'pick') SC.beat = { k: 'pick', t0: E.clock() - 3.2 }; }
+        else SC.beat = SCN.BEAT[m.beat] ? { k: m.beat, t0: E.clock() } : null;
+        if (m.beat === 'wait' && S.view === 'blind' && SC.clip && S.sub > 0 && !S.clipPlaying) setSub(0);
+        else if (m.beat && m.beat !== 'wait' && S.view === 'blind' && SC.clip && S.sub === 0 && !S.clipPlaying) setSub(1);
+        E.kick();
+      }   // « blind »: the narration starts a beat of the story (scene.js)
       else if (m.type === 'state') postState();
     }
     window.addEventListener('message', onMsg);

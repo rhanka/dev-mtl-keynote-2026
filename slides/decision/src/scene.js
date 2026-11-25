@@ -11,7 +11,7 @@
   var BD = [16, 0, -9];               // decision board
   var ST = [78, 85, 92, 99, 106, 117];   // stations along the belt (x); the gate stands at 111.5
   var BZ = -4, BX0 = 73, BX1 = 122, GATE = 111.5;
-  var SC = { mode: 'blind', clip: false, sub: 0, beat: null, storyT0: 0,
+  var SC = { mode: 'blind', clip: false, sub: 0, beat: null, refs: 0, storyT0: 0,
     // the diagram of the board, defined in the stage px of the exit frame and mapped onto the board:
     // K px per world unit around DG (board-local)
     K: 92.9, DG: [8.95, 14.3], optY: [10.2, 8.35, 6.05], optX: -1.5, split: -2.6, tick: 1, reduced: false,
@@ -64,6 +64,13 @@
     if (SC.reduced) return 8.65;
     if (!r) return Math.max(0, t - (SC.storyT0 || 0)) % TP;
     return Math.min(r[1], r[0] + Math.max(0, t - b.t0));
+  }
+  function blindRefs(t) { // how many Anthropic reference lines (0, 1 or 2) are shown in Plan 2
+    if (SC.clip && SC.sub <= 0) return 0;
+    if (SC.beat) return SC.refs || 0;
+    if (SC.reduced) return 2;
+    var dt = Math.max(0, t - (SC.storyT0 || 0));
+    return dt >= 4.0 ? 2 : dt >= 2.1 ? 1 : 0;
   }
   function blind(t) {   // what the drawing needs at clock t
     var u = story(t), pulse = function (a, d) { return Math.sin(clamp((u - a) / d, 0, 1) * PI); };
@@ -371,5 +378,5 @@
     return { parts: st, cam: CAMS[id] };
   }
 
-  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, gateAt: gateAt, GX: GX, BD: BD, CAMS: CAMS };
+  window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, blindRefs: blindRefs, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, gateAt: gateAt, GX: GX, BD: BD, CAMS: CAMS };
 })();
