@@ -10,6 +10,7 @@
 //   /api/polls/graph[?format=engram]                       GET  live weighted graph or NetworkX node-link Engram JSON
 //   /api/polls/stream                                      GET  public SSE stream of live aggregates + analysis + 15 s ping
 //   /api/polls/admin/{open,close,reset,purge,analysis}     POST admin controls (verified ADMIN_EMAILS or ADMIN_ANALYSIS_TOKEN)
+//   /api/polls/admin/open-answers                          GET  admin-only scrubbed unlinkable open answers for post-event review
 import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
@@ -746,9 +747,19 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
 
     const t = now();
     const companyForScrub = companyName ?? store.getDraftCompanyName(auth.session.emailHmac, t);
+    const answersObj =
+      body.answers && typeof body.answers === 'object' && !Array.isArray(body.answers)
+        ? (body.answers as Record<string, unknown>)
+        : null;
+    const rawOpenFeedback =
+      'openFeedback' in body
+        ? body.openFeedback
+        : answersObj && 'open_feedback' in answersObj
+          ? answersObj.open_feedback
+          : undefined;
     let openFeedbackClean: string | null = null;
-    if ('openFeedback' in body) {
-      const scrubbed = scrubOpenFeedback(body.openFeedback, companyForScrub);
+    if (rawOpenFeedback !== undefined) {
+      const scrubbed = scrubOpenFeedback(rawOpenFeedback, companyForScrub);
       if (!scrubbed.ok) return c.json({ code: 'invalid_open_feedback', error: scrubbed.error }, 400);
       openFeedbackClean = scrubbed.value;
     }
@@ -866,6 +877,24 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   });
 
   // ---------- admin endpoints ----------
+  api.get('/polls/admin/open-answers', (c) => {
+    const auth = requireAdmin(c);
+    if (!auth.ok) return auth.res;
+    const formatId = store.getFormat();
+    const rows = store.listOpenFeedback(formatId);
+    return c.json({
+      format: formatId,
+      status: store.getStatus(),
+      count: rows.length,
+      minSynthesisThreshold: 15,
+      items: rows.map((r) => ({
+        id: r.feedbackId,
+        text: r.textClean,
+        createdAt: new Date(r.createdAt).toISOString(),
+      })),
+    });
+  });
+
   api.post('/polls/admin/open', (c) => {
     const auth = requireAdmin(c);
     if (!auth.ok) return auth.res;
@@ -1001,16 +1030,18 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     const auth = requireAdmin(c);
     if (!auth.ok) return auth.res;
     let includeCompanies = false;
+    let includeOpenAnswers = false;
     try {
       const text = await c.req.text();
       if (text.trim()) {
-        const parsed = JSON.parse(text) as { includeCompanies?: unknown };
+        const parsed = JSON.parse(text) as { includeCompanies?: unknown; includeOpenAnswers?: unknown };
         includeCompanies = parsed.includeCompanies === true;
+        includeOpenAnswers = parsed.includeOpenAnswers === true;
       }
     } catch {
       return c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400);
     }
-    const purged = store.purgeEmails({ includeCompanies, nowMs: now() });
+    const purged = store.purgeEmails({ includeCompanies, includeOpenAnswers, nowMs: now() });
     scheduleBroadcast(true);
     return c.json({ ok: true, purged });
   });
