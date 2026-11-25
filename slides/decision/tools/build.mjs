@@ -45,9 +45,10 @@ if (fs.existsSync(decFile)) {
     decisions.splitNote = { en: 'Build = ' + os.definitions.en.build + '. Run = ' + os.definitions.en.run + '.' + (pc != null ? ' Build / run is a keyword heuristic: ' + pc + '% agreement with hand labels on a blind sample of ' + rl.blindSample + ' (' + rl.scored + ' scored); both build and run are slightly over-estimated.' : '') + ' That AIs have asked more questions in auto mode over recent months is the speaker’s observation, not measured here.',
       fr: 'Build = ' + os.definitions.fr.build + '. Run = ' + os.definitions.fr.run + '.' + (pc != null ? ' Build / run : heuristique de mots-clés, ' + pc + ' % d’accord avec l’étiquetage manuel sur un échantillon aveugle de ' + rl.blindSample + ' (' + rl.scored + ' notés) ; build et run sont tous deux légèrement surestimés.' : '') + ' Le fait que les IA posent davantage de questions en mode auto depuis quelques mois est un constat de l’orateur, non mesuré ici.' };
   } else console.log('note: no operationalSplit in decisions-2026.json: operational is shown as one segment');
-  // the mosaic of the view: form (columns) x nature (cells). countsByKindNatureNoUnclassified gives design / build / run
-  // after two-stage pro-rata reallocation of unclassified items, preserving the 5 060 total; every cell is read here.
-  const sp = decisions.operationalSplit && decisions.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = d.countsByKindNatureNoUnclassified;
+  // the mosaic of the view: form (columns) x nature (cells). focusOnly keeps only true Focus decision dossiers in the
+  // dossier column and moves logged-only decisions to simple questions; falls back to countsByKindNatureNoUnclassified.
+  const fo = d.focusOnly;
+  const sp = decisions.operationalSplit && decisions.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = (fo && fo.countsByKindNature) || d.countsByKindNatureNoUnclassified;
   if (nu && nu.simple && nu.dossier) {
     decisions.mosaic = { natures: ['design', 'build', 'run'],
       cols: ['simple', 'dossier'].map((k) => ({ kind: k, v: { design: +nu[k].design, build: +nu[k].build, run: +nu[k].run } })) };
@@ -56,23 +57,41 @@ if (fs.existsSync(decFile)) {
       cols: ['simple', 'dossier'].map((k) => ({ kind: k, v: sp ? { design: g(k + '/design'), build: +sp[k].build || 0, run: +sp[k].run || 0, unclassified: g(k + '/unclassified') + (+sp[k].unclassified || 0) } : { design: g(k + '/design'), operational: g(k + '/operational'), unclassified: g(k + '/unclassified') } })) };
   }
   const cell = (c, n) => decisions.mosaic.cols[c].v[n] || 0, colSum = (c) => decisions.mosaic.natures.reduce((a, n) => a + cell(c, n), 0);
-  if (colSum(0) !== +t.simpleQuestions || colSum(1) !== +t.dossiers) throw new Error('decisions-2026.json: the mosaic does not add up to the totals');
-  // The surfaces of the mosaic are estimated TIME (reading and deciding), not counts: timeEstimateV2.minutesByKindNature,
-  // written by the count with its dossier-first model and a low / high range.
-  const te = d.timeEstimateV2 || d.timeEstimate;
+  if (fo) {
+    const fSimple = +(fo.simpleQuestions || {}).count, fDos = +(fo.dossiers || {}).count, fDosQ = +(fo.dossiers || {}).questions;
+    if (!Number.isFinite(fSimple) || !Number.isFinite(fDos) || !Number.isFinite(fDosQ) || fSimple + fDosQ !== +t.all) throw new Error('decisions-2026.json: focusOnly counts do not add up to totals.all');
+    if (colSum(0) !== fSimple || colSum(1) !== fDosQ) throw new Error('decisions-2026.json: focusOnly mosaic does not add up to column counts');
+    decisions.totals.simpleQuestions = fSimple; decisions.totals.dossiers = fDosQ;
+    decisions.dossiers = { count: fDos, questions: fDosQ, perDossier: Math.round(fDosQ / fDos) };
+  } else if (colSum(0) !== +t.simpleQuestions || colSum(1) !== +t.dossiers) throw new Error('decisions-2026.json: the mosaic does not add up to the totals');
+  // The surfaces of the mosaic are estimated TIME (reading and deciding), not counts: focusOnly (or timeEstimateV2)
+  // gives minutesByKindNature from the V2 dossier-first model with a low / high range.
+  const te = fo || d.timeEstimateV2 || d.timeEstimate;
   if (te && te.minutesByKindNature) {
     decisions.mosaic.cols.forEach((c, i) => { c.t = {}; for (const n of decisions.mosaic.natures) { const m = +(te.minutesByKindNature[c.kind] || {})[n]; if (!Number.isFinite(m)) throw new Error('decisions-2026.json: timeEstimate has no minutes for ' + c.kind + '/' + n); c.t[n] = m;
       if (te.countsByKindNature && +(te.countsByKindNature[c.kind] || {})[n] !== cell(i, n)) throw new Error('decisions-2026.json: timeEstimate counts differ from the mosaic for ' + c.kind + '/' + n); } });
-    const hk = te.hoursByKind || {}, lo = te.low || {}, hi = te.high || {}, pct = (x) => Math.round(+x * 100);
-    const spSec = (te.secondsPerDecision || {}).simple || {}, dsMin = (te.minutesPerDecision || {}).dossier || {}, dsSec = (te.secondsPerDecision || {}).dossier || {};
-    const simpleSec = Number.isFinite(+spSec.median) && Number.isFinite(+spSec.mean) ? Math.round(((+spSec.median + +spSec.mean) / 2) / 5) * 5 : Number.isFinite(+spSec.mean) ? Math.round(+spSec.mean / 5) * 5 : null;
-    const dossierMin = Number.isFinite(+dsMin.mean) ? Math.round(+dsMin.mean) : Number.isFinite(+dsSec.mean) ? Math.round(+dsSec.mean / 60) : null;
-    for (const [k, v] of Object.entries({ totalHours: te.totalHours, low: lo.totalHours, high: hi.totalHours, simple: hk.simple, dossier: hk.dossier, shareTime: te.dossierShareOfTime, shareDecisions: te.dossierShareOfDecisions })) if (!Number.isFinite(+v)) throw new Error('decisions-2026.json: timeEstimate.' + k + ' is not a number');
-    decisions.time = { hours: +te.totalHours, low: +lo.totalHours, high: +hi.totalHours, byKind: { simple: +hk.simple, dossier: +hk.dossier }, shareDecisions: +te.dossierShareOfDecisions, shareTime: +te.dossierShareOfTime, simpleSec, dossierMin };
-    const h = (x) => Math.round(+x);
-    decisions.timeNote = { en: 'Areas of the mosaic = estimated time of reading and deciding (V2 model), about ' + h(te.totalHours) + ' h in all (range ' + h(lo.totalHours) + ' to ' + h(hi.totalHours) + ' h): simple questions ' + h(hk.simple) + ' h' + (simpleSec ? ' (~' + simpleSec + ' s per question)' : '') + ', decision dossiers ' + h(hk.dossier) + ' h' + (dossierMin ? ' (~' + dossierMin + ' min per dossier question)' : '') + '. Dossiers represent ' + pct(te.dossierShareOfDecisions) + '% of the decisions and ' + pct(te.dossierShareOfTime) + '% of the time (nearly half). ' + ((te.method || {}).en || ''),
-      fr: 'Surfaces de la mosaïque = temps estimé de lecture et de décision (modèle V2), environ ' + h(te.totalHours) + ' h au total (fourchette de ' + h(lo.totalHours) + ' à ' + h(hi.totalHours) + ' h) : questions simples ' + h(hk.simple) + ' h' + (simpleSec ? ' (≈ ' + simpleSec + ' s par question)' : '') + ', dossiers de décision ' + h(hk.dossier) + ' h' + (dossierMin ? ' (≈ ' + dossierMin + ' min par question de dossier)' : '') + '. Les dossiers font ' + pct(te.dossierShareOfDecisions) + ' % des décisions et ' + pct(te.dossierShareOfTime) + ' % du temps (près de la moitié). ' + ((te.method || {}).fr || '') };
-    const tc = te.caveats || {}; if (tc.en || tc.fr) for (const l of ['en', 'fr']) decisions.timeNote[l] += ' ' + [].concat(tc[l] || []).join(' ');
+    const hk = te.hoursByKind || {}, lo = te.low || {}, hi = te.high || {}, pct = (x) => Math.round(+x * 100), h = (x) => Math.round(+x);
+    if (fo) {
+      const spSec = (fo.simpleQuestions || {}).secondsPerQuestion || {}, dsMin = (fo.dossiers || {}).minutesPerDossier || {};
+      const simpleSec = Number.isFinite(+spSec.mean) ? Math.round(+spSec.mean) : null;
+      const dossierMin = Number.isFinite(+dsMin.mean) ? Math.round(+dsMin.mean) : null;
+      for (const [k, v] of Object.entries({ totalHours: fo.totalHours, low: lo.totalHours, high: hi.totalHours, simple: hk.simple, dossier: hk.dossier, shareTime: fo.shareDossierTime, shareDecisions: fo.shareDossierDecisions })) if (!Number.isFinite(+v)) throw new Error('decisions-2026.json: focusOnly.' + k + ' is not a number');
+      decisions.time = { hours: +fo.totalHours, low: +lo.totalHours, high: +hi.totalHours, byKind: { simple: +hk.simple, dossier: +hk.dossier }, shareDecisions: +fo.shareDossierDecisions, shareTime: +fo.shareDossierTime, simpleSec, dossierMin, perDossier: true };
+      const dc = decisions.dossiers;
+      decisions.timeNote = {
+        en: 'Areas of the mosaic = estimated time of reading and deciding (V2 model, Focus dossiers only), about ' + h(fo.totalHours) + ' h in all (range ' + h(lo.totalHours) + ' to ' + h(hi.totalHours) + ' h): simple questions ' + h(hk.simple) + ' h (range ' + h((lo.hoursByKind || {}).simple) + ' to ' + h((hi.hoursByKind || {}).simple) + ' h' + (simpleSec ? ', ~' + simpleSec + ' s mean per question' : '') + '), decision dossiers ' + h(hk.dossier) + ' h (range ' + h((lo.hoursByKind || {}).dossier) + ' to ' + h((hi.hoursByKind || {}).dossier) + ' h; ' + dc.count + ' dossiers, ' + dc.questions + ' decisions, ~' + dc.perDossier + ' questions and ~' + dossierMin + ' min per dossier, range ' + h(dsMin.low) + ' to ' + h(dsMin.high) + ' min). Dossiers represent ' + pct(fo.shareDossierDecisions) + '% of the decisions and ' + pct(fo.shareDossierTime) + '% of the time. ' + ((fo.method || {}).en || ''),
+        fr: 'Surfaces de la mosaïque = temps estimé de lecture et de décision (modèle V2, dossiers Focus uniquement), environ ' + h(fo.totalHours) + ' h au total (fourchette de ' + h(lo.totalHours) + ' à ' + h(hi.totalHours) + ' h) : questions simples ' + h(hk.simple) + ' h (fourchette de ' + h((lo.hoursByKind || {}).simple) + ' à ' + h((hi.hoursByKind || {}).simple) + ' h' + (simpleSec ? ', ≈ ' + simpleSec + ' s en moyenne par question' : '') + '), dossiers de décision ' + h(hk.dossier) + ' h (fourchette de ' + h((lo.hoursByKind || {}).dossier) + ' à ' + h((hi.hoursByKind || {}).dossier) + ' h ; ' + dc.count + ' dossiers, ' + dc.questions + ' décisions, ≈ ' + dc.perDossier + ' questions et ≈ ' + dossierMin + ' min par dossier, fourchette de ' + h(dsMin.low) + ' à ' + h(dsMin.high) + ' min). Les dossiers font ' + pct(fo.shareDossierDecisions) + ' % des décisions et ' + pct(fo.shareDossierTime) + ' % du temps. ' + ((fo.method || {}).fr || '')
+      };
+    } else {
+      const spSec = (te.secondsPerDecision || {}).simple || {}, dsMin = (te.minutesPerDecision || {}).dossier || {}, dsSec = (te.secondsPerDecision || {}).dossier || {};
+      const simpleSec = Number.isFinite(+spSec.median) && Number.isFinite(+spSec.mean) ? Math.round(((+spSec.median + +spSec.mean) / 2) / 5) * 5 : Number.isFinite(+spSec.mean) ? Math.round(+spSec.mean / 5) * 5 : null;
+      const dossierMin = Number.isFinite(+dsMin.mean) ? Math.round(+dsMin.mean) : Number.isFinite(+dsSec.mean) ? Math.round(+dsSec.mean / 60) : null;
+      for (const [k, v] of Object.entries({ totalHours: te.totalHours, low: lo.totalHours, high: hi.totalHours, simple: hk.simple, dossier: hk.dossier, shareTime: te.dossierShareOfTime, shareDecisions: te.dossierShareOfDecisions })) if (!Number.isFinite(+v)) throw new Error('decisions-2026.json: timeEstimate.' + k + ' is not a number');
+      decisions.time = { hours: +te.totalHours, low: +lo.totalHours, high: +hi.totalHours, byKind: { simple: +hk.simple, dossier: +hk.dossier }, shareDecisions: +te.dossierShareOfDecisions, shareTime: +te.dossierShareOfTime, simpleSec, dossierMin };
+      decisions.timeNote = { en: 'Areas of the mosaic = estimated time of reading and deciding (V2 model), about ' + h(te.totalHours) + ' h in all (range ' + h(lo.totalHours) + ' to ' + h(hi.totalHours) + ' h): simple questions ' + h(hk.simple) + ' h' + (simpleSec ? ' (~' + simpleSec + ' s per question)' : '') + ', decision dossiers ' + h(hk.dossier) + ' h' + (dossierMin ? ' (~' + dossierMin + ' min per dossier question)' : '') + '. Dossiers represent ' + pct(te.dossierShareOfDecisions) + '% of the decisions and ' + pct(te.dossierShareOfTime) + '% of the time (nearly half). ' + ((te.method || {}).en || ''),
+        fr: 'Surfaces de la mosaïque = temps estimé de lecture et de décision (modèle V2), environ ' + h(te.totalHours) + ' h au total (fourchette de ' + h(lo.totalHours) + ' à ' + h(hi.totalHours) + ' h) : questions simples ' + h(hk.simple) + ' h' + (simpleSec ? ' (≈ ' + simpleSec + ' s par question)' : '') + ', dossiers de décision ' + h(hk.dossier) + ' h' + (dossierMin ? ' (≈ ' + dossierMin + ' min par question de dossier)' : '') + '. Les dossiers font ' + pct(te.dossierShareOfDecisions) + ' % des décisions et ' + pct(te.dossierShareOfTime) + ' % du temps (près de la moitié). ' + ((te.method || {}).fr || '') };
+      const tc = te.caveats || {}; if (tc.en || tc.fr) for (const l of ['en', 'fr']) decisions.timeNote[l] += ' ' + [].concat(tc[l] || []).join(' ');
+    }
   } else console.log('note: no timeEstimate in decisions-2026.json: the areas of the mosaic are counts');
   // the full table (nature x form, with totals) goes to the method panel as text
   const NAT = { en: { design: 'Design', build: 'Build', run: 'Run', operational: 'Operational', unclassified: 'Not classified' }, fr: { design: 'Design', build: 'Build', run: 'Run', operational: 'Opérationnel', unclassified: 'Non classé' } };
@@ -80,7 +99,8 @@ if (fs.existsSync(decFile)) {
   const unN = (+t.unclassified || 0) + (os ? +os.unclassified || 0 : 0);
   decisions.tableNote = Object.fromEntries(['en', 'fr'].map((l) => [l, (l === 'fr' ? 'Tableau (questions simples + dossiers de décision = total) : ' : 'Table (simple questions + decision dossiers = total): ') +
     decisions.mosaic.natures.map((n) => NAT[l][n] + ' ' + nf(l, cell(0, n)) + ' + ' + nf(l, cell(1, n)) + ' = ' + nf(l, cell(0, n) + cell(1, n))).join(l === 'fr' ? ' ; ' : '; ') + (l === 'fr' ? ' ; total ' : '; total ') + nf(l, colSum(0)) + ' + ' + nf(l, colSum(1)) + ' = ' + nf(l, colSum(0) + colSum(1)) + '.' +
-    (nu ? (l === 'fr' ? ' Les ' + nf(l, unN) + ' décisions non classées par les heuristiques (' + nf(l, +t.unclassified || 0) + ' sans nature nette et ' + nf(l, os ? +os.unclassified || 0 : 0) + ' demandes opérationnelles à égalité build / run) ont été réparties au prorata dans chaque colonne.' : ' The ' + nf(l, unN) + ' decisions left unclassified by the heuristics (' + nf(l, +t.unclassified || 0) + ' nature ties and ' + nf(l, os ? +os.unclassified || 0 : 0) + ' operational build / run ties) were reallocated pro rata within each column.')
+    (fo ? (l === 'fr' ? ' Les décisions à égalité de score ont été réparties au prorata dans chaque colonne.' : ' Keyword-score ties were reallocated pro rata within each column.')
+      : nu ? (l === 'fr' ? ' Les ' + nf(l, unN) + ' décisions non classées par les heuristiques (' + nf(l, +t.unclassified || 0) + ' sans nature nette et ' + nf(l, os ? +os.unclassified || 0 : 0) + ' demandes opérationnelles à égalité build / run) ont été réparties au prorata dans chaque colonne.' : ' The ' + nf(l, unN) + ' decisions left unclassified by the heuristics (' + nf(l, +t.unclassified || 0) + ' nature ties and ' + nf(l, os ? +os.unclassified || 0 : 0) + ' operational build / run ties) were reallocated pro rata within each column.')
       : sp ? (l === 'fr' ? ' « Non classé » réunit les décisions sans nature trouvée et l’opérationnel ni build ni run.' : ' "Not classified" gathers the decisions with no nature found and the operational ones that are neither build nor run.') : '')]));
   const knSum = (re) => Object.entries(kn).filter(([k]) => re.test(k)).reduce((a, [, v]) => a + +v, 0);
   if (knSum(/^simple\//) !== +t.simpleQuestions || knSum(/^dossier\//) !== +t.dossiers || knSum(/\/design$/) !== +t.design || knSum(/\/operational$/) !== +t.operational) throw new Error('decisions-2026.json: kindNature does not add up to the totals');

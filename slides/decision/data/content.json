@@ -564,13 +564,17 @@
       "en": "decisions",
       "fr": "décisions"
     },
+    "n.dossiers": {
+      "en": "{d} dossiers · {q} decisions · ≈ {pq} per dossier",
+      "fr": "{d} dossiers · {q} décisions · ≈ {pq} par dossier"
+    },
     "n.half": {
       "en": "nearly half the time",
       "fr": "près de la moitié du temps"
     },
     "n.key": {
-      "en": "Dossiers are {sd} of decisions yet {half}: {dm} per dossier question vs {ss} per simple question.",
-      "fr": "Les dossiers font {sd} des décisions mais {half} : {dm} par question de dossier contre {ss} par question simple."
+      "en": "Dossiers are {sd} of decisions yet {st} of the time: {dm} per dossier vs {ss} per simple question.",
+      "fr": "Les dossiers font {sd} des décisions mais {st} du temps : {dm} par dossier contre {ss} par question simple."
     }
   },
   "views": {
@@ -600,8 +604,8 @@
       "sources": [
         "count"
       ],
-      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions. The large figure is their number (5,060). The mosaic shows where the time went: every area is an estimated time of reading and deciding (176 h in all, range 128 to 247 h). Width: the form, simple questions (about 91 h) vs decision dossiers (about 85 h). Height, inside each column: design, build and run; decisions left unclassified by the keyword heuristics were reallocated pro rata within each column so that all 5,060 decisions are accounted for. Each cell gives its estimated hours, with its number of decisions in small print; the orange outline marks the largest cell of each column (build for simple questions, design for dossiers). Dossiers are 17% of the decisions yet nearly half the time: about 6 min per dossier question against about 75 s per simple question. For a few months AIs have asked more questions in auto mode (the speaker’s observation, not measured). The V2 time model, its range, the pro-rata reallocation and the limits are in \"How it was counted\".",
-      "fr": "Les décisions que les agents de l’orateur lui ont demandées en 2026, comptées dans ses propres sessions d’agents. Le grand chiffre est leur nombre (5 060). La mosaïque montre où est passé le temps : chaque surface est un temps estimé de lecture et de décision (176 h au total, fourchette de 128 à 247 h). En largeur : la forme, questions simples (environ 91 h) contre dossiers de décision (environ 85 h). En hauteur, dans chaque colonne : design, build et run ; les décisions non classées par les heuristiques de mots-clés ont été réparties au prorata dans chaque colonne pour conserver les 5 060 décisions. Chaque case donne ses heures estimées, avec le nombre de décisions en petit ; le contour orange marque la plus grande case de chaque colonne (build pour les questions simples, design pour les dossiers). Les dossiers font 17 % des décisions mais près de la moitié du temps : environ 6 min par question de dossier contre environ 75 s par question simple. Depuis quelques mois, les IA posent davantage de questions en mode auto (constat de l’orateur, non mesuré). Le modèle de temps V2, sa fourchette, la répartition au prorata et les limites sont dans la fiche « Comment c’est compté »."
+      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions. The large figure is their number (5,060). The mosaic shows where the time went: every area is an estimated time of reading and deciding (about 159 h in all, range 119 to 219 h). Width: the form, simple questions including logged-only decisions (4,479 decisions, about 100 h) vs Focus decision dossiers (81 dossiers, 581 decisions, ~7 per dossier, about 59 h). Height, inside each column: design, build and run; keyword-score ties were reallocated pro rata within each column so that all 5,060 decisions are accounted for. Each cell gives its estimated hours, with its number of decisions in small print; the orange outline marks the largest cell of each column (build for simple questions, design for dossiers). Dossiers are 12% of the decisions yet 37% of the time: ~7 questions and ~44 min per dossier against ~80 s per simple question. For a few months AIs have asked more questions in auto mode (the speaker’s observation, not measured). The V2 time model, its range, the pro-rata reallocation and the limits are in \"How it was counted\".",
+      "fr": "Les décisions que les agents de l’orateur lui ont demandées en 2026, comptées dans ses propres sessions d’agents. Le grand chiffre est leur nombre (5 060). La mosaïque montre où est passé le temps : chaque surface est un temps estimé de lecture et de décision (environ 159 h au total, fourchette de 119 à 219 h). En largeur : la forme, questions simples incluant les décisions seulement journalisées (4 479 décisions, environ 100 h) contre dossiers de décision Focus (81 dossiers, 581 décisions, ≈ 7 par dossier, environ 59 h). En hauteur, dans chaque colonne : design, build et run ; les égalités des heuristiques de mots-clés ont été réparties au prorata dans chaque colonne pour conserver les 5 060 décisions. Chaque case donne ses heures estimées, avec le nombre de décisions en petit ; le contour orange marque la plus grande case de chaque colonne (build pour les questions simples, design pour les dossiers). Les dossiers font 12 % des décisions mais 37 % du temps : ≈ 7 questions et ≈ 44 min par dossier contre ≈ 80 s par question simple. Depuis quelques mois, les IA posent davantage de questions en mode auto (constat de l’orateur, non mesuré). Le modèle de temps V2, sa fourchette, la répartition au prorata et les limites sont dans la fiche « Comment c’est compté »."
     },
     "arch": {
       "kind": "redrawn",
