@@ -20,7 +20,8 @@ const DEC_TERMS = [
   'b.oa', 'b.oa.s', 'b.oa.tag', 'b.oa.rev', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt', 'b.sec',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
   'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
-  'z.decision', 'z.spec', 'z.plan', 'l.validated', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
+  'z.decision', 'z.spec', 'z.plan', 'l.validated', 't.build', 'st.illustration', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
+  'r.rev.k', 'r.rev.tag', 'r.rev.t', 'r.rev.s', 'r.irr.k', 'r.irr.tag', 'r.irr.t', 'r.irr.s', 'r.doc.k', 'r.doc.brand', 'r.doc.q', 'r.doc.split', 'r.doc.cite',
   't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
   'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];
@@ -92,7 +93,7 @@ export function extractDelegation() {
     agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note),
     pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), chip: term('st.view'), src: term('o.src')
   };
-  const twoKeys = ['two.kicker', 'two.view', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.r.cite', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.rev', 'two.revs', 'two.revex', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
+  const twoKeys = ['two.kicker', 'two.view', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.r.cite', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
   const two = {}; twoKeys.forEach((k) => { two[k] = term(k); });
   const graph = {
     classes: (data.classes || []).map((c) => ({ id: c.id, card: c.card, en: c.en, fr: c.fr, p: c.p, q: c.q })),
