@@ -6,20 +6,32 @@
   import Card from 'ds/Card.svelte';
   import ContentSwitcher from 'ds/ContentSwitcher.svelte';
   import Divider from 'ds/Divider.svelte';
+  import DonutChart from 'ds/DonutChart.svelte';
   import EmptyState from 'ds/EmptyState.svelte';
   import ForceGraph from 'ds/ForceGraph.svelte';
   import Grid from 'ds/Grid.svelte';
+  import HeatmapChart from 'ds/HeatmapChart.svelte';
   import Inline from 'ds/Inline.svelte';
   import KpiCard from 'ds/KpiCard.svelte';
+  import LollipopChart from 'ds/LollipopChart.svelte';
   import ProgressBar from 'ds/ProgressBar.svelte';
   import Select from 'ds/Select.svelte';
   import Slider from 'ds/Slider.svelte';
   import Stack from 'ds/Stack.svelte';
+  import StackedBarChart from 'ds/StackedBarChart.svelte';
   import Table from 'ds/Table.svelte';
   import Tag from 'ds/Tag.svelte';
+  import TreemapChart from 'ds/TreemapChart.svelte';
   import Typography from 'ds/Typography.svelte';
   import UnorderedList from 'ds/UnorderedList.svelte';
+  import WaffleChart from 'ds/WaffleChart.svelte';
 
+  import {
+    callAdmin,
+    connectPollStream,
+    fetchGraph,
+    fetchResults,
+  } from './api-client.js';
   import { UI } from './i18n.js';
   import {
     ASSUMPTIONS,
@@ -35,9 +47,77 @@
   let {
     formatId = 'C',
     lang = 'fr',
+    mode = 'simulation',
+    apiBase = '',
+    me = null,
     manualRows = [],
     onResetAll,
+    onLiveFormatChange,
   } = $props();
+
+  const isLive = $derived(mode === 'live' && Boolean(apiBase));
+
+  // État live (SSE + contrôles admin)
+  let liveResults = $state(null);
+  let liveGraph = $state(null);
+  let liveStreamOk = $state(false);
+  let liveAdminNotice = $state('');
+  let liveAdminError = $state('');
+
+  $effect(() => {
+    if (!isLive) {
+      liveResults = null;
+      liveGraph = null;
+      liveStreamOk = false;
+      return;
+    }
+    let active = true;
+    (async () => {
+      try {
+        const [r, g] = await Promise.all([fetchResults(apiBase), fetchGraph(apiBase)]);
+        if (!active) return;
+        liveResults = r;
+        liveGraph = g;
+        if (r?.format?.id) onLiveFormatChange?.(r.format.id);
+      } catch (e) {
+        if (active) liveAdminError = e instanceof Error ? e.message : String(e);
+      }
+    })();
+
+    const disconnect = connectPollStream(apiBase, {
+      onOpen: () => {
+        if (active) liveStreamOk = true;
+      },
+      onSnapshot: (snap) => {
+        if (!active) return;
+        liveStreamOk = true;
+        if (snap.results) {
+          liveResults = snap.results;
+          if (snap.results.format?.id) onLiveFormatChange?.(snap.results.format.id);
+        }
+        if (snap.graph) liveGraph = snap.graph;
+      },
+      onError: () => {
+        if (active) liveStreamOk = false;
+      },
+    });
+
+    return () => {
+      active = false;
+      disconnect();
+    };
+  });
+
+  async function runAdmin(action, body) {
+    liveAdminError = '';
+    liveAdminNotice = '';
+    try {
+      await callAdmin(apiBase, action, body);
+      if (action === 'purge') liveAdminNotice = t.livePurgedOk;
+    } catch (e) {
+      liveAdminError = e instanceof Error ? e.message : String(e);
+    }
+  }
 
   const t = $derived(UI[lang] || UI.fr);
   const fmt = $derived(getFormat(formatId));
@@ -210,18 +290,42 @@
     return manualRows.length > 0 ? [...simSlice, ...manualRows] : simSlice;
   });
 
-  const analysis = $derived(analyseRows(formatId, activeRowsForStats));
-  const graphAnalysis = $derived(
-    graphProcessed === statsProcessed ? analysis : analyseRows(formatId, activeRowsForGraph)
+  const simAnalysis = $derived(analyseRows(formatId, activeRowsForStats));
+  const simGraphAnalysis = $derived(
+    graphProcessed === statsProcessed ? simAnalysis : analyseRows(formatId, activeRowsForGraph)
+  );
+
+  const emptyLiveAnalysis = $derived({
+    id: formatId,
+    funnel: { enrolled: 0, returnedWithin30m: 0, submitted: 0, complete: 0, partial: 0, manualCount: 0, lowN: true },
+    stats: [],
+    graph: { nodes: [], edges: [] },
+  });
+
+  const analysis = $derived(
+    isLive
+      ? liveResults
+        ? {
+            id: liveResults.format?.id || formatId,
+            funnel: { ...liveResults.funnel, manualCount: 0 },
+            stats: liveResults.stats || [],
+            graph: liveGraph || { nodes: [], edges: [] },
+          }
+        : emptyLiveAnalysis
+      : simAnalysis
+  );
+
+  const effectiveStatus = $derived(
+    isLive ? (liveResults?.status === 'closed' ? 'closed' : 'running') : feedStatus
   );
 
   // Traduction dynamique du libellé « Salle entière » en EN si besoin
   const graphNodes = $derived(
-    graphAnalysis.graph.nodes.map((n) =>
+    (isLive ? liveGraph?.nodes || [] : simGraphAnalysis.graph.nodes).map((n) =>
       n.id === 'room:all' ? { ...n, label: t.typeLabels.room } : n
     )
   );
-  const graphEdges = $derived(graphAnalysis.graph.edges);
+  const graphEdges = $derived(isLive ? liveGraph?.edges || [] : simGraphAnalysis.graph.edges);
 
   const legendEntries = $derived([
     { label: t.room.graphLegendTypes, shape: 'hexagon', tone: 'category1' },
@@ -252,11 +356,11 @@
   });
 
   const statusTone = $derived(
-    feedStatus === 'running'
+    effectiveStatus === 'running'
       ? 'success'
-      : feedStatus === 'closed'
+      : effectiveStatus === 'closed'
         ? 'info'
-        : feedStatus === 'paused'
+        : effectiveStatus === 'paused'
           ? 'warning'
           : 'neutral'
   );
@@ -268,8 +372,8 @@
   );
 
   const dossier = $derived(
-    feedStatus === 'closed' && analysis.funnel.submitted > 0
-      ? buildAgentDossier(formatId, analysis, lang)
+    effectiveStatus === 'closed' && analysis.funnel.submitted > 0
+      ? buildAgentDossier(analysis.id || formatId, analysis, lang)
       : null
   );
 
@@ -284,14 +388,239 @@
     'category8',
   ];
 
-  function buildBarData(st) {
+  // Évite category1 sur LollipopChart afin que l'étiquette de valeur au-dessus du point reste foncée sur fond clair.
+  const LOLLIPOP_TONES = [
+    'category2',
+    'category3',
+    'category4',
+    'category5',
+    'category6',
+    'category7',
+    'category8',
+  ];
+
+  // Libellés courts (<= 9 car.) pour les axes afin d'éviter toute troncature dans les SVG.
+  // Le libellé complet reste dans la légende, l'infobulle et le tableau juste dessous.
+  const AXIS_SHORT = {
+    manuf: { fr: 'Manuf.', en: 'Manuf.' },
+    services: { fr: 'Services', en: 'Services' },
+    pme: { fr: 'PME', en: 'SME' },
+    startup: { fr: 'Startup', en: 'Startup' },
+    autre: { fr: 'Autre', en: 'Other' },
+    claude: { fr: 'Claude', en: 'Claude' },
+    codex: { fr: 'Codex', en: 'Codex' },
+    muse: { fr: 'Muse', en: 'Muse' },
+    agy: { fr: 'Antigrav.', en: 'Antigrav.' },
+    opencode: { fr: 'OpenCode', en: 'OpenCode' },
+    kimi: { fr: 'Kimi', en: 'Kimi' },
+    glm: { fr: 'GLM', en: 'GLM' },
+    vibe: { fr: 'Vibe', en: 'Vibe' },
+    ide: { fr: 'IDE', en: 'IDE' },
+    aucun: { fr: 'Aucun', en: 'None' },
+    chatgpt: { fr: 'ChatGPT', en: 'ChatGPT' },
+    copilot: { fr: 'Copilot', en: 'Copilot' },
+    gemini: { fr: 'Gemini', en: 'Gemini' },
+    lechat: { fr: 'Le Chat', en: 'Le Chat' },
+    aucune: { fr: 'Aucune', en: 'None' },
+    r_manual: { fr: 'Manuel', en: 'Manual' },
+    r_queue: { fr: 'File +', en: 'Queue +' },
+    r_tests: { fr: 'Tests +', en: 'Tests +' },
+    r_ai: { fr: 'Agent', en: 'Agent' },
+    r_na: { fr: 'Peu IA', en: 'Low AI' },
+    fourni: { fr: 'Fourni', en: 'Provided' },
+    tolere: { fr: 'Toléré', en: 'Tolerated' },
+    nondecl: { fr: 'Non décl.', en: 'Undecl.' },
+    interdit: { fr: 'Interdit', en: 'Banned' },
+    ctx_prompt: { fr: 'Chat', en: 'Chat' },
+    ctx_rules: { fr: 'Règles', en: 'Rules' },
+    ctx_docs: { fr: 'RAG', en: 'RAG' },
+    ctx_graph: { fr: 'Graphe', en: 'Graph' },
+    ctx_none: { fr: 'Aucun', en: 'None' },
+    sp_chat: { fr: 'Chat', en: 'Chat' },
+    sp_plan: { fr: 'Plan', en: 'Plan' },
+    sp_spec: { fr: 'Spec', en: 'Spec' },
+    sp_none: { fr: 'Aucun', en: 'None' },
+    q_week: { fr: 'Semaine', en: 'Week' },
+    q_month: { fr: 'Mois', en: 'Month' },
+    q_never: { fr: 'Jamais', en: 'Never' },
+    q_nsp: { fr: 'N/A', en: 'N/A' },
+    none: { fr: 'Aucune', en: 'None' },
+    files: { fr: 'Fichiers', en: 'Files' },
+    vector: { fr: 'RAG', en: 'RAG' },
+    graph: { fr: 'Graphe', en: 'Graph' },
+    nsp: { fr: 'NSP', en: 'N/A' },
+    securite: { fr: 'Sécurité', en: 'Security' },
+    qualite: { fr: 'Qualité', en: 'Quality' },
+    connaissance: { fr: 'Savoir', en: 'Domain' },
+    gouvernance: { fr: 'Gouv.', en: 'Gov.' },
+    cout: { fr: 'Coût', en: 'Cost' },
+    competences: { fr: 'Méthode', en: 'Skills' },
+    hd_often: { fr: 'Souvent', en: 'Often' },
+    hd_sometimes: { fr: 'Parfois', en: 'Sometimes' },
+    hd_rarely: { fr: 'Rarement', en: 'Rarely' },
+    hd_na: { fr: 'N/A', en: 'N/A' },
+    rs_code: { fr: 'Code', en: 'Code' },
+    rs_review: { fr: 'Revue', en: 'Review' },
+    rs_spec: { fr: 'Specs', en: 'Specs' },
+    rs_decide: { fr: 'Décider', en: 'Decide' },
+    rs_same: { fr: 'Stable', en: 'Same' },
+  };
+
+  function axisShortLabel(o) {
+    const mapped = AXIS_SHORT[o.id];
+    if (mapped) return mapped[lang] || mapped.fr;
+    const raw = o.short || o.id;
+    return raw.length <= 9 ? raw : `${raw.slice(0, 8)}…`;
+  }
+
+  function optionPct(st, o) {
+    if (o.masked === true || typeof o.n !== 'number' || o.n < MIN_CELL || st.n < MIN_CELL) return null;
+    return typeof o.pct === 'number' ? o.pct : Math.round((100 * o.n) / st.n);
+  }
+
+  function typeCellPct(st, o, tp) {
+    if (analysis.funnel.lowN || !o.byType) return null;
+    const cell = o.byType[tp];
+    if (cell && typeof cell === 'object') {
+      return cell.masked || typeof cell.pct !== 'number' ? null : cell.pct;
+    }
+    const denom = st.nByType ? st.nByType[tp] : null;
+    if (typeof cell !== 'number' || typeof denom !== 'number' || cell < MIN_CELL || denom < MIN_TYPE_SIZE) {
+      return null;
+    }
+    return Math.round((100 * cell) / denom);
+  }
+
+  function hasUnmaskedData(st) {
+    return st.options.some((o) => optionPct(st, o) !== null);
+  }
+
+  function chartKindFor(st) {
+    if (st.theme === 'company_type') return 'donut';
+    if (st.type === 'multi') return 'lollipop';
+    if (st.type === 'scale' || st.theme === 'autonomy') return 'stacked';
+    if (
+      (st.theme === 'agent_memory' || st.theme === 'blocker' || st.theme === 'review') &&
+      !analysis.funnel.lowN
+    ) {
+      return 'heatmap';
+    }
+    if (
+      st.theme === 'hidden_decision' ||
+      st.theme === 'governance' ||
+      st.theme === 'dormant_agents' ||
+      st.theme === 'decision_trace'
+    ) {
+      return 'waffle';
+    }
+    if (st.theme === 'role_shift' || st.theme === 'org_intent') return 'treemap';
+    return 'bar';
+  }
+
+  function buildDonutData(st) {
+    return st.options
+      .map((o, idx) => {
+        const pct = optionPct(st, o);
+        if (pct === null) return null;
+        return {
+          id: o.id,
+          label: o.short,
+          value: pct,
+          tone: TONES[idx % TONES.length],
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function buildLollipopData(st) {
+    return st.options
+      .map((o, idx) => {
+        const pct = optionPct(st, o);
+        if (pct === null) return null;
+        return {
+          label: axisShortLabel(o),
+          value: pct,
+          tone: LOLLIPOP_TONES[idx % LOLLIPOP_TONES.length],
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.value - a.value);
+  }
+
+  function buildStackedData(st) {
+    const groups = [];
+    const roomSegs = st.options.map((o, idx) => ({
+      label: o.short,
+      value: optionPct(st, o) ?? 0,
+      tone: TONES[idx % TONES.length],
+    }));
+    if (roomSegs.some((s) => s.value > 0)) {
+      groups.push({ label: lang === 'fr' ? 'Salle' : 'Room', segments: roomSegs });
+    }
+    if (!analysis.funnel.lowN) {
+      for (const tp of TYPES) {
+        const denom = st.nByType ? st.nByType[tp] : null;
+        if (typeof denom !== 'number' || denom < MIN_TYPE_SIZE) continue;
+        const segs = st.options.map((o, idx) => ({
+          label: o.short,
+          value: typeCellPct(st, o, tp) ?? 0,
+          tone: TONES[idx % TONES.length],
+        }));
+        if (segs.some((s) => s.value > 0)) {
+          groups.push({ label: t.typeLabels[tp], segments: segs });
+        }
+      }
+    }
+    return groups;
+  }
+
+  function buildHeatmapData(st) {
+    const cells = [];
+    for (const o of st.options) {
+      const y = axisShortLabel(o);
+      for (const tp of TYPES) {
+        const pct = typeCellPct(st, o, tp);
+        if (pct === null) continue;
+        cells.push({ x: t.typeLabels[tp], y, value: pct });
+      }
+    }
+    return cells;
+  }
+
+  function buildWaffleData(st) {
+    return st.options
+      .map((o, idx) => {
+        const pct = optionPct(st, o);
+        if (pct === null) return null;
+        return {
+          label: o.short,
+          value: pct,
+          tone: TONES[idx % TONES.length],
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function buildTreemapData(st) {
+    return st.options
+      .map((o, idx) => {
+        const pct = optionPct(st, o);
+        if (pct === null) return null;
+        return {
+          label: o.short,
+          value: pct,
+          tone: TONES[idx % TONES.length],
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function buildVerticalBarData(st) {
     return st.options.map((o, idx) => {
-      const masked = o.n < MIN_CELL;
-      const pct = st.n > 0 && !masked ? Math.round((100 * o.n) / st.n) : 0;
-      const label = masked ? `${o.short} (${t.room.masked})` : o.short;
+      const pct = optionPct(st, o);
       return {
-        label,
-        value: pct,
+        label: axisShortLabel(o),
+        value: pct ?? 0,
         tone: TONES[idx % TONES.length],
       };
     });
@@ -313,22 +642,40 @@
   }
 
   function formatCell(count, denom) {
-    if (count < MIN_CELL || denom < MIN_CELL) return t.room.masked;
+    if (typeof count !== 'number' || typeof denom !== 'number' || count < MIN_CELL || denom < MIN_CELL) {
+      return t.room.masked;
+    }
     const pct = Math.round((100 * count) / denom);
     return lang === 'fr' ? `${pct} %` : `${pct}%`;
   }
 
+  function formatTypeCell(cell, denom) {
+    if (cell && typeof cell === 'object') {
+      if (cell.masked || typeof cell.pct !== 'number') return t.room.masked;
+      return lang === 'fr' ? `${cell.pct} %` : `${cell.pct}%`;
+    }
+    if (typeof denom !== 'number' || denom < MIN_TYPE_SIZE) return t.room.masked;
+    return formatCell(cell, denom);
+  }
+
   function buildStatRows(st) {
     return st.options.map((o) => {
+      const masked = o.masked === true || typeof o.n !== 'number' || o.n < MIN_CELL;
       const base = {
         option: o[lang] || o.fr,
-        room: formatCell(o.n, st.n),
-        count: o.n < MIN_CELL ? t.room.masked : String(o.n),
+        room: masked
+          ? t.room.masked
+          : typeof o.pct === 'number'
+            ? lang === 'fr'
+              ? `${o.pct} %`
+              : `${o.pct}%`
+            : formatCell(o.n, st.n),
+        count: masked ? t.room.masked : String(o.n),
       };
       if (!analysis.funnel.lowN) {
         for (const tp of TYPES) {
-          const denom = st.nByType[tp] || 0;
-          base[tp] = denom < MIN_TYPE_SIZE ? t.room.masked : formatCell(o.byType[tp] || 0, denom);
+          const denom = st.nByType ? st.nByType[tp] : null;
+          base[tp] = o.byType ? formatTypeCell(o.byType[tp], denom) : t.room.masked;
         }
       }
       return base;
@@ -337,6 +684,48 @@
 </script>
 
 <Stack gap={5}>
+  <!-- Panneau de contrôle : live (admin/statut SSE) ou simulation -->
+  {#if isLive}
+    <Card>
+      <Stack gap={3}>
+        <Inline justify="between" align="center" wrap={true} gap={2}>
+          <Typography variant="h4" as="h2">{t.liveAdminTitle}</Typography>
+          <Inline gap={2} wrap={true}>
+            <Badge tone={statusTone}>{t.room.statusLabels[effectiveStatus]}</Badge>
+            <Badge tone={liveStreamOk ? 'success' : 'warning'}>
+              {liveStreamOk ? t.liveStreamConnected : t.liveStreamReconnecting}
+            </Badge>
+          </Inline>
+        </Inline>
+
+        {#if liveAdminError}
+          <Alert tone="error" title={liveAdminError} />
+        {/if}
+        {#if liveAdminNotice}
+          <Alert tone="success" title={liveAdminNotice} />
+        {/if}
+
+        {#if me?.admin}
+          <Inline justify="between" align="center" wrap={true} gap={2}>
+            <Inline gap={2} wrap={true}>
+              <Button variant="primary" type="button" onclick={() => runAdmin('open')}>
+                {t.liveAdminOpen}
+              </Button>
+              <Button variant="secondary" type="button" onclick={() => runAdmin('close')}>
+                {t.liveAdminClose}
+              </Button>
+              <Button variant="secondary" type="button" onclick={() => runAdmin('purge')}>
+                {t.liveAdminPurge}
+              </Button>
+            </Inline>
+            <Button variant="danger" type="button" onclick={() => runAdmin('reset')}>
+              {t.liveAdminReset}
+            </Button>
+          </Inline>
+        {/if}
+      </Stack>
+    </Card>
+  {:else}
   <!-- Panneau de contrôle de simulation -->
   <Card>
     <Stack gap={4}>
@@ -430,6 +819,7 @@
       />
     </Stack>
   </Card>
+  {/if}
 
   <!-- Compteurs en direct -->
   <Grid minItemWidth="210px" gap={3}>
@@ -470,9 +860,11 @@
     <Card>
       <EmptyState title={t.room.emptyTitle} message={t.room.emptyMsg}>
         {#snippet action()}
-          <Button variant="primary" type="button" onclick={startFeed}>
-            {t.room.startBtn}
-          </Button>
+          {#if !isLive}
+            <Button variant="primary" type="button" onclick={startFeed}>
+              {t.room.startBtn}
+            </Button>
+          {/if}
         {/snippet}
       </EmptyState>
     </Card>
@@ -487,7 +879,9 @@
             </Typography>
             <Inline gap={2} wrap={true}>
               <Badge tone="info">{t.room.dossierBadgeService}</Badge>
-              <Badge tone="warning">{t.room.dossierBadgeSim}</Badge>
+              {#if !isLive}
+                <Badge tone="warning">{t.room.dossierBadgeSim}</Badge>
+              {/if}
             </Inline>
           </Inline>
 
@@ -518,9 +912,15 @@
     {:else}
       <Alert tone="info" title={t.room.dossierLockedTitle} message={t.room.dossierLockedMsg}>
         {#snippet actions()}
-          <Button variant="secondary" size="sm" type="button" onclick={closePoll}>
-            {t.room.closeBtn}
-          </Button>
+          {#if !isLive}
+            <Button variant="secondary" size="sm" type="button" onclick={closePoll}>
+              {t.room.closeBtn}
+            </Button>
+          {:else if me?.admin}
+            <Button variant="secondary" size="sm" type="button" onclick={() => runAdmin('close')}>
+              {t.liveAdminClose}
+            </Button>
+          {/if}
         {/snippet}
       </Alert>
     {/if}
@@ -591,17 +991,116 @@
                   </Inline>
                 </Inline>
 
-                <div class="poll-chart-wrap">
-                  <BarChart
-                    data={buildBarData(st)}
-                    orientation="horizontal"
-                    domain={[0, 100]}
-                    width={640}
-                    height={Math.max(170, st.options.length * 40 + 44)}
-                    label={st.label[lang] || st.label.fr}
-                    dataLabels={{ format: (v) => (lang === 'fr' ? `${v} %` : `${v}%`) }}
-                  />
-                </div>
+                {#if !hasUnmaskedData(st)}
+                  <Alert tone="info" title={t.room.allMaskedNote} />
+                {:else}
+                  {@const kind = chartKindFor(st)}
+                  {#if kind === 'donut'}
+                    {@const donutItems = buildDonutData(st)}
+                    <div class="poll-chart-compact">
+                      <div class="poll-donut-box">
+                        <DonutChart
+                          data={donutItems}
+                          size={220}
+                          thickness={40}
+                          centerLabel={String(st.n)}
+                          label={st.label[lang] || st.label.fr}
+                          dataLabels={{ format: (v) => `${v}%` }}
+                        />
+                      </div>
+                      <ul class="poll-donut-legend" aria-hidden="true">
+                        {#each donutItems as item (item.id)}
+                          <li>
+                            <span class="poll-legend-swatch poll-legend-swatch--{item.tone}"></span>
+                            <span>{item.label}</span>
+                            <span class="poll-legend-pct">{lang === 'fr' ? `${item.value} %` : `${item.value}%`}</span>
+                          </li>
+                        {/each}
+                      </ul>
+                    </div>
+                  {:else if kind === 'lollipop'}
+                    <div class="poll-chart-wrap">
+                      <LollipopChart
+                        data={buildLollipopData(st)}
+                        orientation="vertical"
+                        domain={[0, 100]}
+                        width={700}
+                        height={250}
+                        label={st.label[lang] || st.label.fr}
+                      />
+                    </div>
+                  {:else if kind === 'stacked'}
+                    <div class="poll-chart-wrap">
+                      <StackedBarChart
+                        data={buildStackedData(st)}
+                        width={680}
+                        height={280}
+                        showLegend={true}
+                        label={st.label[lang] || st.label.fr}
+                        dataLabels={{ format: (v) => `${v}%` }}
+                      />
+                    </div>
+                  {:else if kind === 'heatmap'}
+                    {@const heatCells = buildHeatmapData(st)}
+                    {#if heatCells.length > 0}
+                      <div class="poll-chart-wrap">
+                        <HeatmapChart
+                          data={heatCells}
+                          scale="sequential"
+                          legend={true}
+                          width={640}
+                          height={Math.max(210, st.options.length * 38 + 72)}
+                          label={st.label[lang] || st.label.fr}
+                        />
+                      </div>
+                    {:else}
+                      <div class="poll-chart-wrap">
+                        <BarChart
+                          data={buildVerticalBarData(st)}
+                          orientation="vertical"
+                          domain={[0, 100]}
+                          width={640}
+                          height={240}
+                          label={st.label[lang] || st.label.fr}
+                          dataLabels={{ format: (v) => (lang === 'fr' ? `${v} %` : `${v}%`) }}
+                        />
+                      </div>
+                    {/if}
+                  {:else if kind === 'waffle'}
+                    <div class="poll-waffle-box">
+                      <WaffleChart
+                        data={buildWaffleData(st)}
+                        totalCells={100}
+                        columns={10}
+                        size={200}
+                        label={st.label[lang] || st.label.fr}
+                      />
+                    </div>
+                  {:else if kind === 'treemap'}
+                    <div class="poll-chart-wrap">
+                      <TreemapChart
+                        data={buildTreemapData(st)}
+                        showLabels={true}
+                        legend={true}
+                        width={640}
+                        height={230}
+                        label={st.label[lang] || st.label.fr}
+                      />
+                    </div>
+                  {:else}
+                    <div class="poll-chart-wrap">
+                      <BarChart
+                        data={buildVerticalBarData(st)}
+                        orientation="vertical"
+                        domain={[0, 100]}
+                        width={640}
+                        height={240}
+                        label={st.label[lang] || st.label.fr}
+                        dataLabels={{ format: (v) => (lang === 'fr' ? `${v} %` : `${v}%`) }}
+                      />
+                    </div>
+                  {/if}
+                {/if}
 
                 <Table
                   columns={buildStatColumns()}
