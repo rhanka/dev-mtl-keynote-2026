@@ -232,6 +232,56 @@ html, body {
   width: 100%;
   overflow-x: auto;
 }
+.poll-dual-desktop {
+  display: block;
+}
+.poll-dual-mobile {
+  display: none;
+}
+.poll-dual-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.poll-dual-table th,
+.poll-dual-table td {
+  padding: var(--st-spacing-2, 0.5rem) var(--st-spacing-2, 0.5rem);
+  border-bottom: 1px solid var(--st-semantic-border-subtle, #e2e8f0);
+  vertical-align: middle;
+}
+.poll-dual-table th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--st-semantic-text-secondary, #475569);
+  text-align: left;
+}
+.poll-dual-table th.is-center,
+.poll-dual-table td.is-center {
+  text-align: center;
+  width: 72px;
+}
+.poll-dual-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.poll-dual-cell .st-choice {
+  gap: 0;
+  grid-template-columns: auto;
+  justify-items: center;
+}
+.poll-dual-cell .st-choice__content {
+  display: none;
+}
+@media (max-width: 679px) {
+  .poll-dual-desktop {
+    display: none;
+  }
+  .poll-dual-mobile {
+    display: block;
+  }
+}
 @media (max-width: 820px) {
   .poll-phone-layout {
     grid-template-columns: minmax(0, 1fr);
