@@ -135,6 +135,7 @@
   let participants = $state(ASSUMPTIONS.defaultOpeners);
   let noOpenPct = $state(ASSUMPTIONS.defaultNoOpenPct);
   let deepPct = $state(ASSUMPTIONS.defaultDeepPct);
+  let personalSharePct = $state(ASSUMPTIONS.defaultPersonalSharePct);
   let speed = $state('5');
 
   // État du flux : 'idle' | 'running' | 'paused' | 'closed'
@@ -211,7 +212,7 @@
       statsProcessed = 0;
       graphProcessed = 0;
       floatProcessed = 0;
-      cohort = generateCohort(participants, noOpenPct, deepPct);
+      cohort = generateCohort(participants, noOpenPct, deepPct, personalSharePct);
     }
     feedStatus = 'running';
     lastFrameTs = 0;
@@ -233,7 +234,7 @@
   function closePoll() {
     stopLoop();
     if (processed === 0 && manualRows.length === 0) {
-      cohort = generateCohort(participants, noOpenPct, deepPct);
+      cohort = generateCohort(participants, noOpenPct, deepPct, personalSharePct);
       processed = cohort.length;
       floatProcessed = cohort.length;
     }
@@ -756,6 +757,18 @@
     sk_product: { fr: 'Produit', en: 'Product' },
     sk_orchestrate: { fr: 'Agents', en: 'Agents' },
     sk_core: { fr: 'Fondam.', en: 'Core' },
+    imp_vneg: { fr: 'Très nég.', en: 'Very neg.' },
+    imp_neg: { fr: 'Négatif', en: 'Negative' },
+    imp_pos: { fr: 'Positif', en: 'Positive' },
+    imp_vpos: { fr: 'Très pos.', en: 'Very pos.' },
+    co_vneg: { fr: 'Très préocc.', en: 'Very conc.' },
+    co_neg: { fr: 'Préoccup.', en: 'Concerning' },
+    co_pos: { fr: 'Enthous.', en: 'Encourag.' },
+    co_vpos: { fr: 'Très enth.', en: 'Very enc.' },
+    cl_m2: { fr: 'Très lourde', en: 'Much heav.' },
+    cl_m1: { fr: 'Alourdie', en: 'Heavier' },
+    cl_p1: { fr: 'Allégée', en: 'Lighter' },
+    cl_p2: { fr: 'Très allég.', en: 'Much light.' },
   };
 
   function axisShortLabel(o, maxLen = 10) {
@@ -846,9 +859,9 @@
       }
       if (pct === null) return;
       if (idx < neutralIdx) {
-        bars.push({ label: o.short, value: -pct, tone: 'negative' });
+        bars.push({ label: axisShortLabel(o, 12), value: -pct, tone: 'negative' });
       } else {
-        bars.push({ label: o.short, value: pct, tone: 'positive' });
+        bars.push({ label: axisShortLabel(o, 12), value: pct, tone: 'positive' });
       }
     });
 
@@ -1403,6 +1416,18 @@
             max={70}
             step={2}
             bind:value={deepPct}
+            valueFormatter={(v) => `${v} %`}
+            disabled={feedStatus === 'running'}
+            onchange={handleParamChange}
+          />
+
+          <Slider
+            label={t.room.personalShareLabel}
+            helperText={t.room.personalShareHelper}
+            min={20}
+            max={70}
+            step={2}
+            bind:value={personalSharePct}
             valueFormatter={(v) => `${v} %`}
             disabled={feedStatus === 'running'}
             onchange={handleParamChange}
