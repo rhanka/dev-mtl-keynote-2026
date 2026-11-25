@@ -250,7 +250,7 @@
         pendingSent = { key: pk, index: Math.max(0, ps.length - 1), until: performance.now() + 2500 };
         unfreeze();
         var parts = pk.split('/');
-        if (Deck.go) Deck.go(parts[0], parts.slice(1).join('/'));
+        if (Deck.go) Deck.go(parts[0], parts.slice(1).join('/'), null, S.mode !== 'playing' ? { settle: true } : null);
         else if (Deck.prev) Deck.prev(); else $('prev').click();
       } else if (segs.length) {
         S.t = segs[0].s;

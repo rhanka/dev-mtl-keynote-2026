@@ -171,6 +171,68 @@ async function play(url, errs) {
   const dkBio = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   ok(bioRan && !bioEnd.playing && bioEnd.seg === '1994' && bioEnd.presenter === false && dkBio === 'bio/1994', 'paused presenter + bio: view plays to its end and stops without auto-advancing (' + JSON.stringify(bioEnd) + ', deck ' + dkBio + ')');
 
+  // N21: bio manual stepping on deck (FR, ArrowRight/PageDown forward & ArrowLeft backward): plays only the next segment at normal speed, never rewinds/scrubs from 1994, backward lands at previous segment end.
+  {
+    const SEGS = ['1994', '2002', '2008', '2016', '2022', '2025', '2026'];
+    const STARTS = [0, 9, 18, 26, 36, 43, 49];
+    await p.evaluate(() => { Presenter.pause(); Deck.go('ouverture', 'qui'); });
+    await p.waitForFunction(() => Deck.state().slide === 'ouverture' && Deck.state().view === 'qui' && !Deck.state().transition, null, { timeout: 15000 });
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(() => Deck.state().slide === 'bio' && Deck.state().view === '1994' && !Deck.state().transition, null, { timeout: 15000 });
+    const bFr = p.frames().find((fr) => /slides\/bio/.test(fr.url()));
+    await bFr.evaluate(() => {
+      window.__n21 = { samples: [], timer: 0 };
+      window.__n21.timer = setInterval(() => {
+        const s = window.BioSlide && window.BioSlide.state();
+        if (s) window.__n21.samples.push({ t: s.t, seg: s.seg, playing: s.playing, scrub: s.scrubbing });
+      }, 40);
+    });
+    await p.waitForTimeout(450);
+    const enterState = await bFr.evaluate(() => {
+      const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
+      return { seg: s.seg, t: +s.t.toFixed(2), playing: s.playing, scrub: xs.some((x) => x.scrub) };
+    });
+    const fwdOk = [];
+    for (let i = 1; i < SEGS.length; i++) {
+      const prevT = await bFr.evaluate(() => { window.__n21.samples = []; return window.BioSlide.state().t; });
+      await p.keyboard.press(i % 2 ? 'ArrowRight' : 'PageDown');
+      await p.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v, SEGS[i], { timeout: 5000 });
+      await p.waitForTimeout(450);
+      const r = await bFr.evaluate(([minExpect, prev, wantSeg]) => {
+        const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
+        const allT = xs.map((x) => x.t);
+        const afterArr = xs.filter((x) => x.seg === wantSeg).map((x) => x.t);
+        const minAll = allT.length ? Math.min(...allT) : s.t;
+        const minArr = afterArr.length ? Math.min(...afterArr) : s.t;
+        const maxArr = afterArr.length ? Math.max(...afterArr) : s.t;
+        const anyScrub = xs.some((x) => x.scrub) || s.scrubbing;
+        return { seg: s.seg, minAll: +minAll.toFixed(2), minArr: +minArr.toFixed(2), maxArr: +maxArr.toFixed(2), t: +s.t.toFixed(2), playing: s.playing, anyScrub, never1994: minAll >= prev - 0.1 && minArr >= minExpect - 0.1 && minArr >= 8.9 };
+      }, [STARTS[i], prevT, SEGS[i]]);
+      fwdOk.push({ want: SEGS[i], ...r, ok: r.seg === SEGS[i] && r.never1994 && !r.anyScrub && r.playing && (r.maxArr - r.minArr < 2.0) });
+    }
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
+    const exitToUsine = await p.evaluate(() => Deck.state().slide);
+    const backOk = [];
+    for (let i = SEGS.length - 1; i >= 0; i--) {
+      await bFr.evaluate(() => { window.__n21.samples = []; }).catch(() => {});
+      await p.keyboard.press('ArrowLeft');
+      await p.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v && !Deck.state().transition, SEGS[i], { timeout: 15000 });
+      await p.waitForTimeout(250);
+      const r = await bFr.evaluate(() => {
+        const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
+        return { seg: s.seg, t: +s.t.toFixed(2), playing: s.playing, anyScrub: xs.some((x) => x.scrub) || s.scrubbing };
+      });
+      backOk.push({ want: SEGS[i], ...r, ok: r.seg === SEGS[i] && !r.playing && !r.anyScrub && r.t >= STARTS[i] + 3 });
+    }
+    await bFr.evaluate(() => { clearInterval(window.__n21.timer); delete window.__n21; });
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForFunction(() => Deck.state().slide === 'ouverture' && !Deck.state().transition, null, { timeout: 15000 });
+    const backToOuv = await p.evaluate(() => Deck.state().slide);
+    ok(enterState.seg === '1994' && enterState.playing && !enterState.scrub && enterState.t > 0.1 && fwdOk.every((x) => x.ok) && exitToUsine === 'usine' && backOk.every((x) => x.ok) && backToOuv === 'ouverture',
+      'N21 bio manual deck (FR, 7 segments fwd/back): enters playing 1994, advances segment by segment without returning to 1994 or fast-scrubbing, rewinds to previous segment end (' + JSON.stringify({ enterState, fwdBad: fwdOk.filter((x) => !x.ok), exitToUsine, backBad: backOk.filter((x) => !x.ok), backToOuv }) + ')');
+  }
+
   // Presenter seekSentence crosses chapters on last/first sentence.
   await p.evaluate(() => { Presenter.pause(); Deck.go('usine', 'y22'); });
   await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
@@ -729,6 +791,82 @@ async function sync(url, errs) {
   await waitUsineView(pScr, 'y25');
   const swLandSlide = await scrAt();
   ok(swPitchNext.at === 'usine/y22' && swPitchNext.s === 1 && swPitchVert.s === 1 && swPitchPrev.s === 0 && swThumbNext === 'usine/y25' && swThumbPrev === 'usine/y22' && thumbPlayOn && !thumbPlayOff && landOpts.count >= 6 && landOpts.rows === 1 && landOpts.minDim >= 44 && !/non connecté|Se connecter|Écran éveillé|REMOTE/i.test(landOpts.topTxt) && swLandPitch.at === 'usine/y22' && swLandPitch.s === 1 && swLandSlide === 'usine/y25', 'N15 smartphone swipe (390x844 & 844x390): thumbnail=slide, pitch=sentence, vertical=ignored, dbltap=play/pause, landscape single-line icon bar (' + JSON.stringify({ swPitchNext, swPitchVert, swPitchPrev, swThumbNext, swThumbPrev, thumbPlayOn, thumbPlayOff, landOpts, swLandPitch, swLandSlide }) + ')');
+
+  // N21: bio 7 segments forward & backward via ?role=remote (button + swipe) synced to ?role=screen (FR): t never returns to 1994 while advancing, no fast-scrub, backward settles at previous segment end on both tabs.
+  {
+    const SEGS = ['1994', '2002', '2008', '2016', '2022', '2025', '2026'];
+    const STARTS = [0, 9, 18, 26, 36, 43, 49];
+    await pRem.setViewportSize({ width: 390, height: 844 });
+    await pRem.waitForFunction(() => getComputedStyle(document.getElementById('sync-ui')).display !== 'none', null, { timeout: 10000 });
+    await pRem.evaluate(() => DeckSync.go('ouverture/qui'));
+    await pRem.waitForFunction(() => Deck.state().slide === 'ouverture' && Deck.state().view === 'qui' && !Deck.state().transition, null, { timeout: 15000 });
+    await pScr.waitForFunction(() => Deck.state().slide === 'ouverture' && Deck.state().view === 'qui' && !Deck.state().transition, null, { timeout: 15000 });
+    await pRem.click('#sync-next');
+    await pRem.waitForFunction(() => Deck.state().slide === 'bio' && Deck.state().view === '1994' && !Deck.state().transition, null, { timeout: 15000 });
+    await pScr.waitForFunction(() => Deck.state().slide === 'bio' && Deck.state().view === '1994' && !Deck.state().transition, null, { timeout: 15000 });
+    const frR = pRem.frames().find((f) => /slides\/bio/.test(f.url()));
+    const frS = pScr.frames().find((f) => /slides\/bio/.test(f.url()));
+    const armMonitor = (fr) => fr.evaluate(() => {
+      window.__n21s = { samples: [], timer: 0 };
+      window.__n21s.timer = setInterval(() => {
+        const s = window.BioSlide && window.BioSlide.state();
+        if (s) window.__n21s.samples.push({ t: s.t, seg: s.seg, playing: s.playing, scrub: s.scrubbing });
+      }, 40);
+    });
+    const resetMonitor = (fr) => fr.evaluate(() => { if (window.__n21s) window.__n21s.samples = []; return window.BioSlide ? window.BioSlide.state().t : 0; });
+    const readMonitor = (fr, minExpect, prev, wantSeg) => fr.evaluate(([me, pv, ws]) => {
+      const s = window.BioSlide.state(), xs = (window.__n21s && window.__n21s.samples.splice(0)) || [];
+      const allT = xs.map((x) => x.t);
+      const afterArr = ws ? xs.filter((x) => x.seg === ws).map((x) => x.t) : allT;
+      const minAll = allT.length ? Math.min(...allT) : s.t;
+      const minArr = afterArr.length ? Math.min(...afterArr) : s.t;
+      const maxArr = afterArr.length ? Math.max(...afterArr) : s.t;
+      return { seg: s.seg, t: +s.t.toFixed(2), minAll: +minAll.toFixed(2), minArr: +minArr.toFixed(2), maxArr: +maxArr.toFixed(2), playing: s.playing, anyScrub: xs.some((x) => x.scrub) || s.scrubbing, never1994: minAll >= pv - 0.1 && minArr >= me - 0.1 && (me === 0 || minArr >= 8.9) };
+    }, [minExpect, prev, wantSeg]);
+    await armMonitor(frR); await armMonitor(frS);
+    await pRem.waitForTimeout(450);
+    const enterR = await readMonitor(frR, 0, 0, '1994'), enterS = await readMonitor(frS, 0, 0, '1994');
+    const fwdSync = [];
+    for (let i = 1; i < SEGS.length; i++) {
+      const prevR = await resetMonitor(frR), prevS = await resetMonitor(frS);
+      if (i % 2 === 1) await pRem.click('#sync-next');
+      else await swipeEl(pRem, '#sync-stage-slot', -90, 2);
+      await pRem.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v, SEGS[i], { timeout: 8000 });
+      await pScr.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v, SEGS[i], { timeout: 8000 });
+      await pRem.waitForTimeout(450);
+      const rR = await readMonitor(frR, STARTS[i], prevR, SEGS[i]), rS = await readMonitor(frS, STARTS[i], prevS, SEGS[i]);
+      fwdSync.push({
+        want: SEGS[i], rR, rS,
+        ok: rR.seg === SEGS[i] && rS.seg === SEGS[i] && rR.never1994 && rS.never1994 && !rR.anyScrub && !rS.anyScrub && rR.playing && rS.playing && (rR.maxArr - rR.minArr < 2.2) && (rS.maxArr - rS.minArr < 2.2)
+      });
+    }
+    await pRem.click('#sync-next');
+    await pRem.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
+    await pScr.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
+    const syncExitOk = (await scrAt()).startsWith('usine/');
+    const backSync = [];
+    for (let i = SEGS.length - 1; i >= 0; i--) {
+      await resetMonitor(frR); await resetMonitor(frS);
+      if (i % 2 === 1) await pRem.click('#sync-prev');
+      else await swipeEl(pRem, '#sync-stage-slot', 90, 2);
+      await pRem.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v && !Deck.state().transition, SEGS[i], { timeout: 15000 });
+      await pScr.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v && !Deck.state().transition, SEGS[i], { timeout: 15000 });
+      await pRem.waitForTimeout(250);
+      const rR = await readMonitor(frR, 0, 0, SEGS[i]), rS = await readMonitor(frS, 0, 0, SEGS[i]);
+      backSync.push({
+        want: SEGS[i], rR, rS,
+        ok: rR.seg === SEGS[i] && rS.seg === SEGS[i] && !rR.playing && !rS.playing && !rR.anyScrub && !rS.anyScrub && rR.t >= STARTS[i] + 3 && rS.t >= STARTS[i] + 3
+      });
+    }
+    await frR.evaluate(() => { clearInterval(window.__n21s.timer); delete window.__n21s; });
+    await frS.evaluate(() => { clearInterval(window.__n21s.timer); delete window.__n21s; });
+    await pRem.click('#sync-prev');
+    await pRem.waitForFunction(() => Deck.state().slide === 'ouverture' && !Deck.state().transition, null, { timeout: 15000 });
+    await pScr.waitForFunction(() => Deck.state().slide === 'ouverture' && !Deck.state().transition, null, { timeout: 15000 });
+    const syncBackOuv = (await scrAt()).startsWith('ouverture/');
+    ok(enterR.seg === '1994' && enterS.seg === '1994' && enterR.playing && enterS.playing && !enterR.anyScrub && !enterS.anyScrub && fwdSync.every((x) => x.ok) && syncExitOk && backSync.every((x) => x.ok) && syncBackOuv,
+      'N21 bio remote + screen sync (FR, button + swipe, 7 segments fwd/back): never returns to 1994 or fast-scrubs, backward settles at previous segment end on both tabs (' + JSON.stringify({ enterR, enterS, fwdBad: fwdSync.filter((x) => !x.ok), syncExitOk, backBad: backSync.filter((x) => !x.ok), syncBackOuv }) + ')');
+  }
 
   // P0 connection icon states: 200 -> connected (green), 401 -> unauth (gray outline), 403 -> forbidden (orange)
   if (!live) {
