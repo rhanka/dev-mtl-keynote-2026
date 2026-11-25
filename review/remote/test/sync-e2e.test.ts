@@ -235,31 +235,33 @@ test('sync e2e: phone (role=remote) drives laptop (speaker/screen) across separa
     await pPhone.goto(`${siteUrl}/?role=remote&sync=${syncParam}`);
     await pPhone.waitForFunction(() => (window as any).DeckSync && (window as any).Deck && !(window as any).Deck.state().transition, null, { timeout: 20000 });
 
-    // Unauthenticated (401): status shows "distant : non connecté" and login button is visible
+    // Unauthenticated (401): alert icon shows unauth and login button is visible
     await pPhone.waitForFunction(() => (window as any).DeckSync.remoteStatus() === 'unauth', null, { timeout: 10000 });
     const phoneUnauth = await pPhone.evaluate(() => ({
-      status: document.getElementById('sync-remote-status')?.textContent,
+      alertVis: !document.getElementById('sync-remote-alert')?.hidden,
+      alertStatus: document.getElementById('sync-remote-alert')?.dataset.remoteStatus,
       btnVis: !document.getElementById('sync-login-btn')?.hidden,
       btnText: document.getElementById('sync-login-btn')?.textContent,
       hash: location.hash,
     }));
-    assert.equal(phoneUnauth.status, 'distant : non connecté');
+    assert.equal(phoneUnauth.alertVis, true);
+    assert.equal(phoneUnauth.alertStatus, 'unauth');
     assert.equal(phoneUnauth.btnVis, true);
     assert.equal(phoneUnauth.btnText, `Se connecter (127.0.0.1:${syncPort})`);
     assert.equal(phoneUnauth.hash, '');
     await shot(pPhone, 'remote-unauth.png');
 
-    // Click login button -> OIDC login -> returns to same URL -> auto-reconnects
+    // Click login button -> OIDC login -> returns to same URL -> auto-reconnects (alert hidden when connected)
     await pPhone.click('#sync-login-btn');
     await pPhone.waitForURL((u: URL) => u.origin === siteUrl && u.searchParams.get('role') === 'remote', { timeout: 15000 });
     await pPhone.waitForFunction(() => (window as any).DeckSync && (window as any).DeckSync.remoteStatus() === 'connected', null, { timeout: 15000 });
     const phoneConn = await pPhone.evaluate(() => ({
-      status: document.getElementById('sync-remote-status')?.textContent,
+      alertHidden: !!document.getElementById('sync-remote-alert')?.hidden,
       btnHidden: !!document.getElementById('sync-login-btn')?.hidden,
       canSound: (window as any).DeckSync.canEmitSound,
       hash: location.hash,
     }));
-    assert.equal(phoneConn.status, 'distant : connecté');
+    assert.equal(phoneConn.alertHidden, true);
     assert.equal(phoneConn.btnHidden, true);
     assert.equal(phoneConn.canSound, false);
     assert.equal(phoneConn.hash, '');
@@ -316,12 +318,12 @@ test('sync e2e: phone (role=remote) drives laptop (speaker/screen) across separa
     await pSpeaker.click('#sync-prev');
     await pPhone.waitForFunction(() => (window as any).Deck.state().slide === 'usine' && (window as any).Deck.state().view === 'y22', null, { timeout: 10000 });
 
-    // Offline resilience: kill sync-server -> status shows "distant : hors ligne", local BroadcastChannel still syncs laptop tabs
+    // Offline resilience: kill sync-server -> alert icon appears on speaker & phone, local BroadcastChannel still syncs laptop tabs
     await stopSyncServer();
     await pSpeaker.waitForFunction(() => (window as any).DeckSync.remoteStatus() === 'offline', null, { timeout: 10000 });
     await pPhone.waitForFunction(() => (window as any).DeckSync.remoteStatus() === 'offline', null, { timeout: 10000 });
-    assert.equal(await pSpeaker.textContent('#sync-remote-status'), 'distant : hors ligne');
-    assert.equal(await pPhone.textContent('#sync-remote-status'), 'distant : hors ligne');
+    assert.equal(await pSpeaker.evaluate(() => !document.getElementById('sync-remote-alert')?.hidden && document.getElementById('sync-remote-alert')?.dataset.remoteStatus === 'offline'), true);
+    assert.equal(await pPhone.evaluate(() => !document.getElementById('sync-remote-alert')?.hidden && document.getElementById('sync-remote-alert')?.dataset.remoteStatus === 'offline'), true);
 
     await pSpeaker.click('#sync-next');
     await pScreen.waitForFunction(() => (window as any).Deck.state().slide === 'usine' && (window as any).Deck.state().view === 'y25', null, { timeout: 10000 });

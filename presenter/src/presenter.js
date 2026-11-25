@@ -15,30 +15,41 @@
   function $(id) { return document.getElementById(id); }
   function el(tag, attrs, text) { var e = document.createElement(tag), k; for (k in attrs || {}) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
 
-  // ---------- settings (URL > browser storage > script defaults) ----------
+  // ---------- settings (URL > French/manual defaults; never restore auto mode or language from localStorage) ----------
   var def = SC.defaults || {}, saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  var scrubbed = false;
+  ['mode', 'auto', 'autoplay', 'playing', 'voice', 'subs'].forEach(function (k) {
+    if (k in saved) { delete saved[k]; scrubbed = true; }
+  });
+  if (scrubbed) {
+    try {
+      if (Object.keys(saved).length) localStorage.setItem(KEY, JSON.stringify(saved));
+      else localStorage.removeItem(KEY);
+    } catch (e) { /* private mode */ }
+  }
   function q(name, re) { var m = new RegExp('[#&?]' + name + '=(' + re + ')').exec(location.hash + '&' + location.search); return m ? m[1] : null; }
   function ui() { return document.documentElement.lang === 'en' ? 'en' : 'fr'; }
   var urlVoice = q('voice', 'fr|en');
   var O = {
-    voice: urlVoice || ui() || saved.voice || def.voice || 'fr',               // narration language (follows deck lang unless #voice= is set)
+    voice: urlVoice || ui() || 'fr',                                            // French by default unless ?lang= / ?voice= is explicit
     sound: (q('sound', '0|1') || (saved.sound != null ? saved.sound : def.sound === false ? '0' : '1')) !== '0',
-    subs: q('subs', 'fr|en|off') || saved.subs || 'fr',   // French subtitles by default (owner, 25/11)
+    subs: q('subs', 'fr|en|off') || 'fr',                                       // French subtitles by default unless ?subs= is explicit
     speed: +(q('speed', '[0-9.]+') || saved.speed || 1) || 1,
     avatar: (q('avatar', '0|1') || (saved.avatar != null ? saved.avatar : def.avatar === false ? '0' : '1')) !== '0',
     size: q('size', 's|m|l') || saved.size || def.size || 'm',
     layout: q('layout', 'frame|overlay') || saved.layout || def.layout || 'frame',
-    takeover: q('takeover', 'pause|follow') || def.takeover || 'follow',      // navigation while playing: follow = keep playing from there, pause = stop there
+    takeover: q('takeover', 'pause|follow') || def.takeover || 'follow',        // navigation while playing: follow = keep playing from there, pause = stop there
     timer: false
   };
-  // Only the settings changed with a control are kept. An option that came from the link (#layout=overlay ...) or from the
-  // script defaults is not stored: stored, it would silently become the layout of every later visit of this origin
-  // (all file:// pages share one storage).
-  var kept = {}, STORE = ['voice', 'sound', 'subs', 'speed', 'avatar', 'size', 'layout']; STORE.forEach(function (k) { if (saved[k] != null) kept[k] = 1; });
+  // Only the settings changed with a control are kept (never mode/auto/voice/subs, so fresh links always start manual & FR).
+  var kept = {}, STORE = ['sound', 'speed', 'avatar', 'size', 'layout']; STORE.forEach(function (k) { if (saved[k] != null) kept[k] = 1; });
   function keep() { var o = {}; STORE.forEach(function (k) { if (kept[k]) o[k] = k === 'sound' || k === 'avatar' ? (O[k] ? '1' : '0') : O[k]; }); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* private mode: not kept */ } }
-  var mq = function (s) { try { return window.matchMedia(s).matches; } catch (e) { return false; } };
-  var REDUCED = mq('(prefers-reduced-motion: reduce)'), PHONE = mq('(max-width: 760px)') || mq('(pointer: coarse) and (hover: none)'), AUTO = q('auto', '0|1') || (q('mode', 'auto|manual') === 'auto' ? '1' : null); // ?mode=auto (or the old #auto=1) starts playing; default: manual
-  var autoStart = AUTO === '1';
+  // Never auto-start on load (neither on deck nor on any role): playback requires an explicit gesture (play button or Space).
+  var autoStart = false;
+  if (window.Deck && Deck.param) {
+    if (q('mode', 'auto|manual') === 'auto') Deck.param('mode', null);
+    if (q('auto', '0|1') === '1') Deck.param('auto', null);
+  }
   var L = {
     fr: { play: 'Lecture automatique', pause: 'Pause', hold: 'Reprendre ici', resume: 'Reprendre', start: 'Lancer la présentation', explore: 'En pause : à vous.', prevS: 'Phrase précédente', nextS: 'Phrase suivante', slower: 'Plus lent', faster: 'Plus vite', voice: 'Voix', sound: 'Son', subs: 'Sous-titres', off: 'non', avatar: 'Avatar', size: 'Taille', timer: 'Chrono', layout: 'Cadre', win: 'Fenêtre', left: 'reste', elapsed: 'écoulé', total: 'script', budget: 'créneau', margin: 'marge', over: 'dépassement', manual: 'Navigation manuelle : la narration attend.', done: 'Fin du fil.', nosound: 'Son bloqué par le navigateur : cliquez sur lecture.', stuck: 'Le slide n’avance pas : à vous.', draft: 'brouillon', none: 'pas de texte', now: 'En cours', next: 'Ensuite',
       nAvatar: 'Avatar animé', nRec: 'voix enregistrée de l’orateur', nSyn: 'voix de synthèse d’après la voix de l’orateur', nTest: 'voix de synthèse d’essai', nMute: 'sans voix' },
@@ -209,10 +220,9 @@
     if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'resume', sound: S.breathSound !== false, hosted: true, subs: O.subs });
     else playAudio();
     emit({ type: 'speak', track: track(), t: S.t }); paint();
-    if (window.Deck && Deck.param) Deck.param('mode', 'auto');
   }
   function pause() {
-    if (S.mode !== 'playing') return; S.mode = 'paused'; if (window.Deck && Deck.param) Deck.param('mode', null); S.expect = null; pendingSent = null; note_('pause'); if (S.audio) S.audio.pause();
+    if (S.mode !== 'playing') return; S.mode = 'paused'; S.expect = null; pendingSent = null; note_('pause'); if (S.audio) S.audio.pause();
     if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'pause' });
     notifyHost(false); unfreeze();
     emit({ type: 'clock', id: S.key.replace('/', '.'), t: S.t, playing: false, rate: O.speed }); paint();
@@ -451,12 +461,7 @@
 
   setInterval(function () { hookFrames(); tick(); }, 50);
   paint();
-  // Never auto-start on load (Modes 1 & 2 start from the header play button or Space; Mode 3 stays manual), unless #auto=1.
-  if (autoStart) { var tries = 0, boot = setInterval(function () {
-    if (S.ran || S.mode === 'playing') return clearInterval(boot);
-    if (!deckKey() || Deck.state().transition) { if (++tries > 200) clearInterval(boot); return; }
-    clearInterval(boot); play();
-  }, 100); }
+  // Never auto-start on load: playback only starts on an explicit gesture (play button or Space).
 
   window.Presenter = {
     play: play, pause: pause, toggle: toggle, set: set, sentence: seekSentence, timerWindow: popup,

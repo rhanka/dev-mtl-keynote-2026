@@ -71,6 +71,11 @@ if (process.env.PRESENTER === 'voice') {
   const pub = path.join(root, 'presenter/published');
   if (!fs.existsSync(path.join(pub, 'script-data.js'))) { console.error('PRESENTER=voice: presenter/published/ missing (node tools/publish-media.mjs --voice)'); process.exit(1); }
   fs.cpSync(pub, pz, { recursive: true }); fs.rmSync(path.join(pz, 'narration-takes.json'), { force: true });
+  const pSrc = path.join(root, 'presenter/src');
+  if (['timing.js', 'avatar.js', 'presenter.js'].every((f) => fs.existsSync(path.join(pSrc, f)))) {
+    fs.writeFileSync(path.join(pz, 'presenter.js'), ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(pSrc, f), 'utf8')).join('\n'));
+  }
+  if (fs.existsSync(path.join(pSrc, 'presenter.css'))) fs.copyFileSync(path.join(pSrc, 'presenter.css'), path.join(pz, 'presenter.css'));
 } else if (process.env.PRESENTER !== '0') {
   const tool = path.join(root, 'presenter/tools/build.mjs');
   if (fs.existsSync(tool)) { const r = spawnSync(process.execPath, [tool, '--out', pz, '--catalog', path.join(out, 'deck-catalog.js'), '--audio', 'none'], { stdio: ['ignore', 'ignore', 'inherit'] }); if (r.status !== 0) { console.log('presenter build failed (' + r.status + '): falling back to presenter/dist'); fs.rmSync(pz, { recursive: true, force: true }); } }

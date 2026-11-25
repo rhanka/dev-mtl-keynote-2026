@@ -19,6 +19,7 @@ body.sync-role-remote #wip,
 body.sync-role-screen #pz-bar,
 body.sync-role-screen #bar,
 body.sync-role-screen #wip,
+body.sync-role-screen #tsound,
 body.sync-role-3d #hd,
 body.sync-role-3d #pz-bar,
 body.sync-role-3d #pz-subs,
@@ -41,15 +42,20 @@ body.sync-role-remote #hd{pointer-events:none}
 /* ---------- Pilot shell (speaker + remote) ---------- */
 .sync-shell{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--sy-bg);color:var(--sy-fg);font-family:"Inter Variable",Inter,system-ui,sans-serif;user-select:none}
 .sync-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px;background:#080a26;border-bottom:1px solid var(--sy-line)}
-.sync-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sync-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#1f2568;color:#d8ddff;font-size:12px;font-weight:700;letter-spacing:.06em}
-.sync-peers{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#171c52;color:var(--sy-muted);font-size:12px;font-weight:600}
-.sync-peers::before{content:"";width:8px;height:8px;border-radius:50%;background:#6b74b2}
-.sync-peers.is-linked{color:#b9f5d2}.sync-peers.is-linked::before{background:var(--sy-green)}
-.sync-wake{display:none;padding:3px 8px;border-radius:999px;background:#18215c;color:#95a0dd;font-size:11px;font-weight:600}
-.sync-wake.is-on{display:inline-flex;color:#ffe09c}
+.sync-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 
-/* Remote sync status pill & login button (all roles) */
+/* Chrono button (real elapsed stopwatch) & alert icon */
+.sync-chrono-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 13px;border-radius:10px;border:1.5px solid #3c4699;background:#161b54;color:#f5f6ff;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none}
+.sync-chrono-btn:hover{background:#212873;border-color:#6874d6}
+.sync-chrono-btn.is-running{background:#123d2d;border-color:var(--sy-green);color:#d7ffe9}
+.sync-chrono-btn.is-paused{background:#473114;border-color:var(--sy-amber);color:#ffe4b0}
+.sync-chrono-reset{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:9px;border:1.5px solid #4952a8;background:#171c57;color:#dfe3ff;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.sync-chrono-reset:hover{background:#252c7a;color:#fff}
+.sync-chrono-reset[hidden]{display:none}
+.sync-remote-alert{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#593112;border:1.5px solid var(--sy-amber);color:#ffe09c;font-size:14px;line-height:1;flex:none}
+.sync-remote-alert[hidden]{display:none}
+
+/* Remote sync status pill & login button (corner bar on screen/3d; login button on all roles when unauth) */
 .sync-remote{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#171c52;color:var(--sy-muted);font-size:12px;font-weight:600;white-space:nowrap}
 .sync-remote::before{content:"";width:8px;height:8px;border-radius:50%;background:#6b74b2;flex:none}
 .sync-remote[data-remote-status="connected"]{color:#b9f5d2}
@@ -66,10 +72,14 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-chap-idx{font-size:16px;font-weight:700;color:var(--sy-orange);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sync-chap-title{font-size:15px;color:#dfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.sync-clock-box{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sync-remain{font-size:28px;font-weight:800;line-height:1;color:#fff}
-.sync-margin{font-size:14px;font-weight:700;padding:3px 8px;border-radius:6px;background:#151a50}
-.sync-margin.is-ok{color:var(--sy-green)}.sync-margin.is-bad{color:#ff8f57}
+.sync-clock-box{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sync-remain{font-size:20px;font-weight:800;line-height:1.1;color:#fff}
+.sync-clock-sub{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.15}
+.sync-delta{font-weight:700;padding:1px 6px;border-radius:5px;background:#151a50}
+.sync-delta[hidden]{display:none}
+.sync-delta.is-early,.sync-delta.is-ok{color:var(--sy-green)}
+.sync-delta.is-late{color:#ff9b62}
+.sync-budget{color:var(--sy-muted);font-weight:600}
 
 /* Main area (speaker: 2 columns) */
 .sync-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,36%) 1fr;gap:18px;padding:16px 18px}
@@ -117,20 +127,21 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-seg .sync-seg-b.is-on{background:var(--sy-orange);color:#fff}
 
 /* ---------- Remote (smartphone portrait, thumb targets >= 56 px) ---------- */
-.sync-shell-remote .sync-top{padding:5px 8px;gap:6px;flex-wrap:wrap}
-.sync-shell-remote .sync-top-left{flex:1;flex-wrap:wrap;min-width:0;gap:4px}
-.sync-shell-remote .sync-badge{flex:none;padding:2px 6px;font-size:10px;white-space:nowrap}
-.sync-shell-remote .sync-peers{display:none}
-.sync-shell-remote .sync-remote{padding:2px 6px;font-size:10px;gap:4px}
-.sync-shell-remote .sync-remote::before{width:6px;height:6px}
-.sync-shell-remote .sync-login-btn{padding:3px 9px;font-size:11px}
+.sync-shell-remote .sync-top{padding:4px 8px;gap:5px;flex-wrap:nowrap;align-items:center}
+.sync-shell-remote .sync-top-left{flex:0 1 auto;flex-wrap:nowrap;min-width:0;gap:4px}
+.sync-shell-remote .sync-chrono-btn{min-height:30px;padding:3px 9px;font-size:12.5px;border-radius:8px}
+.sync-shell-remote .sync-chrono-reset{width:28px;height:28px;font-size:13px}
+.sync-shell-remote .sync-remote-alert{width:22px;height:22px;font-size:11px}
+.sync-shell-remote .sync-login-btn{padding:2px 8px;font-size:11px}
 .sync-shell-remote .sync-top-meta{display:none}
-.sync-shell-remote .sync-clock-box{gap:5px}
-.sync-shell-remote .sync-remain{font-size:17px}
-.sync-shell-remote .sync-margin{font-size:10px;padding:2px 5px}
-.sync-shell-remote .sync-main{display:flex;flex-direction:column;gap:6px;padding:6px 10px}
+.sync-shell-remote .sync-clock-box{flex:1 1 auto;align-items:flex-end;gap:1px;min-width:0}
+.sync-shell-remote .sync-remain{font-size:12.5px;line-height:1.08;font-weight:800}
+.sync-shell-remote .sync-clock-sub{gap:4px;font-size:10.5px;line-height:1.08;justify-content:flex-end;flex-wrap:nowrap}
+.sync-shell-remote .sync-delta{padding:0 4px;font-size:10.5px}
+.sync-shell-remote .sync-budget{font-size:10px}
+.sync-shell-remote .sync-main{display:flex;flex-direction:column;gap:5px;padding:5px 10px}
 .sync-shell-remote .sync-side{flex:none;align-items:center}
-.sync-shell-remote .sync-stage-slot{width:min(100%,calc(11vh * 16 / 9));max-height:11vh;aspect-ratio:16/9}
+.sync-shell-remote .sync-stage-slot{width:min(100%,calc(10vh * 16 / 9));max-height:10vh;aspect-ratio:16/9}
 .sync-shell-remote .sync-pitch{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:calc(8px * var(--sy-scale,1)) 12px;border-radius:12px}
 .sync-shell-remote .sync-pitch-head{margin-bottom:calc(4px * var(--sy-scale,1));gap:6px}
 .sync-shell-remote .sync-sent-meta{font-size:12px}
@@ -157,6 +168,16 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-zone-next{right:0}
 .sync-land-flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);padding:12px 20px;border-radius:999px;background:rgba(11,13,50,.72);color:#fff;font:700 28px/1 "Inter Variable",Inter,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .18s ease,transform .18s ease}
 .sync-land-flash.is-show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* Remote landscape compact top timing pill */
+.sync-land-clock{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:32;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:3px 10px 3px 4px;border-radius:999px;background:rgba(11,13,50,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);color:#f7f8ff;font-family:"Inter Variable",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:auto}
+.sync-land-chrono{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid #4952a8;background:#171c57;color:#fff;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-user-select:none}
+.sync-land-chrono.is-running{background:#123d2d;border-color:var(--sy-green);color:#d7ffe9}
+.sync-land-chrono.is-paused{background:#473114;border-color:var(--sy-amber);color:#ffe4b0}
+.sync-land-remain{font-size:12px;font-weight:700;color:#fff}
+.sync-land-delta{font-size:11px;padding:1px 6px}
+.sync-land-budget{font-size:11px;color:var(--sy-muted);font-weight:600}
+.sync-land-clock .sync-remote-alert{width:20px;height:20px;font-size:11px}
 
 .sync-land-bar{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;align-items:flex-start;gap:10px;padding:8px 10px 8px 14px;border-radius:10px;background:rgba(11,13,50,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);color:#f7f8ff;font-family:"Inter Variable",Inter,system-ui,sans-serif;pointer-events:auto;max-height:44vh;overflow-y:auto;overflow-x:hidden}
 .sync-land-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -194,11 +215,22 @@ body.sync-role-remote.sync-remote-land #stage{left:0!important;top:0!important;r
 .sync-gate-alt{padding:10px 20px;border-radius:10px;border:1.5px solid #4952a8;background:transparent;color:#d6dcff;font-size:16px;font-weight:600;cursor:pointer}
 .sync-gate-alt:hover{background:#1b2166}
 
-.sync-arm-badge{position:fixed;top:16px;right:18px;z-index:35;padding:10px 20px;border-radius:12px;font-family:"Inter Variable",Inter,system-ui,sans-serif;font-size:clamp(18px,1.8vw,28px);font-weight:800;letter-spacing:.05em;pointer-events:none;transition:opacity .4s ease}
+.sync-arm-badge{position:fixed;top:16px;right:18px;z-index:35;padding:10px 20px;border-radius:12px;font-family:"Inter Variable",Inter,system-ui,sans-serif;font-size:clamp(18px,1.8vw,28px);font-weight:800;letter-spacing:.05em;pointer-events:none;transition:opacity .35s ease}
 .sync-arm-badge[hidden]{display:none}
 .sync-arm-badge.is-unarmed{background:#8b1e1e;color:#fff;border:2px solid #ff7878}
 .sync-arm-badge.is-armed{background:#135c36;color:#eafff3;border:2px solid var(--sy-green)}
 .sync-arm-badge.is-quiet{opacity:0}
+
+/* Ongoing screen sound indicator: small speaker icon inside #hd, or discrete <= 28 px corner pill if #hd is hidden */
+#hd .sync-hd-sound{width:38px;height:40px;margin-left:4px;border-radius:8px;display:grid;place-items:center;opacity:1;transition:background .2s,color .2s}
+#hd .sync-hd-sound svg{display:block;width:24px;height:24px}
+#hd .sync-hd-sound.is-armed{color:#157a47;background:#e8f8ef}
+#hd .sync-hd-sound.is-unarmed{color:#b42318;background:#feeceb}
+.sync-sound-pill{position:fixed;top:8px;right:8px;z-index:35;width:26px;height:26px;padding:0;border-radius:999px;border:1.5px solid transparent;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0004}
+.sync-sound-pill[hidden]{display:none}
+.sync-sound-pill svg{display:block;width:15px;height:15px}
+.sync-sound-pill.is-armed{background:rgba(19,92,54,.86);border-color:var(--sy-green);color:#eafff3}
+.sync-sound-pill.is-unarmed{background:rgba(139,30,30,.92);border-color:#ff7878;color:#fff}
 
 .sync-dup-warn{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:45;padding:14px 26px;border-radius:12px;background:#9e2a12;border:2px solid #ffb085;color:#fff;font:700 clamp(18px,1.7vw,24px)/1.3 "Inter Variable",Inter,system-ui,sans-serif;box-shadow:0 8px 28px #0008}
 .sync-dup-warn[hidden]{display:none}

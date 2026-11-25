@@ -1,21 +1,41 @@
-// Multi-screen local sync (Lot 1): speaker, remote, screen, 3d over BroadcastChannel('kd-sync-v1').
-// Loaded lazily ONLY when location.hash carries role=<speaker|remote|screen|3d>.
+// Multi-screen sync (Lot 1 local BroadcastChannel + Lot 2 remote SSE/POST via SyncRemote).
+// Loaded lazily ONLY when location.search (or legacy location.hash) carries role=<speaker|remote|screen|3d>.
 // Uses the existing Deck and Presenter public APIs without modifying presenter.js.
 (function () {
   'use strict';
-  var RM = /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.hash + '&' + location.search);
+  var RM = /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.search + '&' + location.hash);
   if (!RM) return;
   var ROLE = RM[1];
   var Deck = window.Deck, Presenter = window.Presenter, T = window.PZTiming, SC = window.PRESENTER_SCRIPT, D = window.DECK, CAT = window.DECK_CATALOG || {};
   if (!Deck || !Presenter || !T || !SC) return;
 
-  function qHash(name, re) {
-    var m = new RegExp('[?#&]' + name + '=(' + re + ')(?:&|$)').exec(location.hash + '&' + location.search);
+  function qParam(name, re) {
+    var m = new RegExp('[?#&]' + name + '=(' + re + ')(?:&|$)').exec(location.search + '&' + location.hash);
     return m ? m[1] : null;
   }
 
-  var PIN_SUBS = ROLE === 'screen' ? qHash('subs', 'en|fr|off') : null;
-  var PIN_SOUND = ROLE === 'screen' ? qHash('sound', '0|1') : null;
+  var DEFAULT_SYNC_ORIGIN = 'https://sync.sent-tech.ca';
+  function resolveSyncOrigin() {
+    var raw = qParam('sync', '[^&#]+');
+    if (raw != null) {
+      try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+      raw = raw.trim();
+      if (!raw || raw === '0' || raw === 'off' || raw === 'none') return '';
+      try {
+        var u = new URL(raw);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin;
+      } catch (e) { /* ignore invalid origin */ }
+      return '';
+    }
+    if (location.protocol === 'file:') return '';
+    return DEFAULT_SYNC_ORIGIN;
+  }
+  var SYNC_ORIGIN = resolveSyncOrigin();
+  var SYNC_HOST = '';
+  try { SYNC_HOST = SYNC_ORIGIN ? new URL(SYNC_ORIGIN).host : ''; } catch (e) { SYNC_HOST = SYNC_ORIGIN; }
+
+  var PIN_SUBS = ROLE === 'screen' ? qParam('subs', 'en|fr|off') : null;
+  var PIN_SOUND = ROLE === 'screen' ? qParam('sound', '0|1') : null;
   var CAN_SOUND = ROLE === 'screen' && PIN_SOUND !== '0';
   var MUTED_ROLE = !CAN_SOUND;
   var TAB_ID = ROLE + '-' + Math.random().toString(36).slice(2, 8);
@@ -149,6 +169,10 @@
     if (PIN_SUBS) pSet('subs', PIN_SUBS);
     if (PIN_SOUND === '0') pSet('sound', false);
   }
+  // Never start playing on boot on any role (defensive guard against any auto-start).
+  if (Presenter.state().playing) {
+    try { Presenter.pause(); } catch (e) { /* ignore */ }
+  }
 
   document.body.classList.add('sync-on', 'sync-role-' + ROLE);
   if (MUTED_ROLE) document.body.classList.add('sync-muted');
@@ -161,14 +185,20 @@
     sentence: 0,
     playing: false,
     mode: 'manual', // 'voice' | 'silent' | 'manual'
-    subs: PIN_SUBS || (Presenter.state().subs || 'en'),
+    subs: PIN_SUBS || (Presenter.state().subs || 'fr'),
     lang: uiLang(),
     sound: PIN_SOUND === '1' ? true : false,
-    clip: false
+    clip: false,
+    chronoRunning: false,
+    chronoBaseMs: 0,
+    chronoStartAt: 0
   };
   var isPilot = (ROLE === 'speaker' || ROLE === 'remote');
   var remoteGuardUntil = 0;
   var armed = false;
+  var armAudioCtx = null;
+  var armConfirmActive = false;
+  var armConfirmQuiet = false;
   var dupScreenWarn = false;
   var sentActive = false;
   var peers = {}; // tabId -> { role, armed, at }
@@ -177,6 +207,25 @@
   var pendingPilotSeek = null; // deferred pilot sentence seek after crossing to previous chapter
   var navGuard = null; // shields pilot chapter/sentence briefly against stale slide `sequence` echoes
   var wakeLock = null;
+
+  function chronoElapsedSec() {
+    var ms = state.chronoBaseMs || 0;
+    if (state.chronoRunning && state.chronoStartAt > 0) {
+      ms += Math.max(0, Date.now() - state.chronoStartAt);
+    }
+    return ms / 1000;
+  }
+  function chronoHasStarted() {
+    return !!(state.chronoRunning || (state.chronoBaseMs || 0) > 0);
+  }
+  function ensureChronoStarted() {
+    if (!state.chronoRunning && !(state.chronoBaseMs > 0)) {
+      state.chronoRunning = true;
+      state.chronoStartAt = Date.now();
+      return true;
+    }
+    return false;
+  }
 
   function currentSentenceIndex() {
     var ps = Presenter.state();
@@ -233,13 +282,241 @@
       subs: state.subs,
       lang: state.lang,
       sound: state.sound,
-      clip: !!state.clip
+      clip: !!state.clip,
+      chronoRunning: !!state.chronoRunning,
+      chronoBaseMs: Math.max(0, Math.round(state.chronoBaseMs || 0)),
+      chronoStartAt: Math.max(0, Math.round(state.chronoStartAt || 0))
     };
   }
   function broadcast(why) {
     state.rev += 1;
     postMsg(snapshot(why));
+    sendRemoteState();
     render();
+  }
+
+  // ---------- Remote sync transport (Lot 2, SSE + POST via SyncRemote) ----------
+  var remoteStatus = 'offline'; // 'connected' | 'unauth' | 'offline'
+  var remoteRev = 0;
+  var remoteInFlight = 0;
+  var remoteStop = null;
+  var remoteRetryTimer = 0;
+  var remoteRetryMs = 2000;
+  var remoteProbing = false;
+
+  function cspAllowsOrigin(origin) {
+    if (!origin) return false;
+    if (origin === location.origin) return true;
+    var meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    if (!meta) return true;
+    var content = meta.getAttribute('content') || '';
+    var m = /(?:^|;)\s*connect-src\s+([^;]+)/i.exec(content);
+    if (!m) return true;
+    var tokens = m[1].trim().split(/\s+/);
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t === '*' || t === origin) return true;
+      if (t === 'https:' && origin.indexOf('https://') === 0) return true;
+      if (t === 'http:' && origin.indexOf('http://') === 0) return true;
+    }
+    return false;
+  }
+
+  function setRemoteStatus(next) {
+    if (remoteStatus === next) return;
+    remoteStatus = next;
+    render();
+  }
+
+  function remoteStatusLabel() {
+    if (remoteStatus === 'connected') return 'distant : connecté';
+    if (remoteStatus === 'unauth') return 'distant : non connecté';
+    return 'distant : hors ligne';
+  }
+
+  function remoteLoginLabel() {
+    return 'Se connecter (' + (SYNC_HOST || 'sync.sent-tech.ca') + ')';
+  }
+
+  function openRemoteLogin() {
+    if (!SYNC_ORIGIN) return;
+    location.assign(SYNC_ORIGIN + '/auth/login?return_to=' + encodeURIComponent(location.href));
+  }
+
+  function remotePayload() {
+    var payload = {
+      chapter: state.chapter || '',
+      sub: typeof state.sub === 'number' ? Math.max(0, Math.min(100, Math.round(state.sub))) : 0,
+      sentence: typeof state.sentence === 'number' ? Math.max(-1, Math.min(1000, Math.round(state.sentence))) : -1,
+      playing: !!state.playing,
+      mode: (state.mode === 'voice' || state.mode === 'silent' || state.mode === 'manual') ? state.mode : 'manual',
+      subs: (state.subs === 'en' || state.subs === 'fr' || state.subs === 'off') ? state.subs : 'fr',
+      lang: state.lang === 'en' ? 'en' : 'fr',
+      sound: !!state.sound,
+      chronoRunning: !!state.chronoRunning,
+      chronoBaseMs: Math.max(0, Math.min(86400000, Math.round(state.chronoBaseMs || 0))),
+      chronoStartAt: Math.max(0, Math.round(state.chronoStartAt || 0))
+    };
+    return payload;
+  }
+
+  function sameSyncFields(a, b) {
+    var chronoSame = true;
+    if ('chronoRunning' in a && typeof a.chronoRunning === 'boolean') {
+      chronoSame = (!!a.chronoRunning === !!b.chronoRunning) &&
+        (Math.round(a.chronoBaseMs || 0) === Math.round(b.chronoBaseMs || 0)) &&
+        (Math.round(a.chronoStartAt || 0) === Math.round(b.chronoStartAt || 0));
+    }
+    return (a.chapter || '') === (b.chapter || '') &&
+      (a.sub || 0) === (b.sub || 0) &&
+      (a.sentence == null ? -1 : a.sentence) === (b.sentence == null ? -1 : b.sentence) &&
+      !!a.playing === !!b.playing &&
+      a.mode === b.mode &&
+      a.subs === b.subs &&
+      a.lang === b.lang &&
+      !!a.sound === !!b.sound &&
+      chronoSame;
+  }
+
+  function stopRemoteStream() {
+    if (remoteStop) {
+      var fn = remoteStop;
+      remoteStop = null;
+      try { fn(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function scheduleRemoteRetry() {
+    if (!SYNC_ORIGIN || remoteStatus === 'unauth') return;
+    clearTimeout(remoteRetryTimer);
+    var delay = remoteRetryMs;
+    remoteRetryMs = Math.min(15000, Math.round(remoteRetryMs * 1.7));
+    remoteRetryTimer = setTimeout(function () {
+      remoteRetryTimer = 0;
+      connectRemote();
+    }, delay);
+  }
+
+  function handleRemoteState(s, isInitial) {
+    if (!s || typeof s !== 'object' || typeof s.rev !== 'number') return;
+    if (s.rev <= 0) return; // fresh server initial state: keep local state
+    if (s.rev <= remoteRev) return; // rev deduplication
+    remoteRev = s.rev;
+    if (sameSyncFields(s, state)) {
+      if (s.rev > state.rev) state.rev = s.rev;
+      return;
+    }
+    var nextRev = Math.max(state.rev + 1, s.rev);
+    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
+    var why = isInitial ? 'hello' : ((!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote'));
+    var msg = {
+      rev: nextRev,
+      why: why,
+      chapter: s.chapter,
+      sub: s.sub,
+      sentence: s.sentence,
+      playing: s.playing,
+      mode: s.mode,
+      subs: s.subs,
+      lang: s.lang,
+      sound: s.sound
+    };
+    if (typeof s.chronoRunning === 'boolean') msg.chronoRunning = s.chronoRunning;
+    if (typeof s.chronoBaseMs === 'number') msg.chronoBaseMs = s.chronoBaseMs;
+    if (typeof s.chronoStartAt === 'number') msg.chronoStartAt = s.chronoStartAt;
+    applyRemote(msg, !!isInitial);
+    // Relay to sibling local BroadcastChannel tabs with the same remoteRev so they deduplicate SSE
+    var relay = snapshot(why);
+    relay.remoteRev = s.rev;
+    postMsg(relay);
+  }
+
+  function openRemoteStream() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN) return;
+    stopRemoteStream();
+    try {
+      remoteStop = SR.connect(SYNC_ORIGIN, function (st) {
+        remoteRetryMs = 2000;
+        setRemoteStatus('connected');
+        handleRemoteState(st);
+      }, function (st) {
+        if (st === 'open') {
+          remoteRetryMs = 2000;
+          setRemoteStatus('connected');
+        } else if (st === 'error') {
+          stopRemoteStream();
+          setRemoteStatus('offline');
+          scheduleRemoteRetry();
+        }
+      });
+    } catch (e) {
+      setRemoteStatus('offline');
+      scheduleRemoteRetry();
+    }
+  }
+
+  function connectRemote() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN || !cspAllowsOrigin(SYNC_ORIGIN)) {
+      setRemoteStatus('offline');
+      return;
+    }
+    if (remoteProbing) return;
+    remoteProbing = true;
+    clearTimeout(remoteRetryTimer);
+    remoteRetryTimer = 0;
+    var probe = SR.getState
+      ? SR.getState(SYNC_ORIGIN)
+      : fetch(SYNC_ORIGIN + '/api/sync/state', { credentials: 'include' }).then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (data) { return { ok: r.ok, status: r.status, state: r.ok ? data : null }; });
+        });
+    probe.then(function (res) {
+      remoteProbing = false;
+      if (res.status === 401 || res.status === 403) {
+        stopRemoteStream();
+        setRemoteStatus('unauth');
+        return;
+      }
+      if (!res.ok) {
+        stopRemoteStream();
+        setRemoteStatus('offline');
+        scheduleRemoteRetry();
+        return;
+      }
+      remoteRetryMs = 2000;
+      setRemoteStatus('connected');
+      if (res.state) handleRemoteState(res.state, true);
+      openRemoteStream();
+    }).catch(function () {
+      remoteProbing = false;
+      stopRemoteStream();
+      setRemoteStatus('offline');
+      scheduleRemoteRetry();
+    });
+  }
+
+  function sendRemoteState() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN || remoteStatus !== 'connected') return;
+    remoteInFlight += 1;
+    SR.send(remotePayload()).then(function (res) {
+      remoteInFlight = Math.max(0, remoteInFlight - 1);
+      if (res && typeof res.rev === 'number') {
+        if (res.rev > remoteRev) remoteRev = res.rev;
+        if (res.rev > state.rev) state.rev = res.rev;
+      }
+    }).catch(function (err) {
+      remoteInFlight = Math.max(0, remoteInFlight - 1);
+      if (err && (err.status === 401 || err.status === 403)) {
+        stopRemoteStream();
+        setRemoteStatus('unauth');
+      } else {
+        stopRemoteStream();
+        setRemoteStatus('offline');
+        scheduleRemoteRetry();
+      }
+    });
   }
 
   function applyLocalAudioPolicy() {
@@ -279,7 +556,8 @@
     if (MUTED_ROLE) silenceClips();
   }
 
-  function applyRemote(m) {
+  function applyRemote(m, isInitial) {
+    var initial = !!(isInitial || m.why === 'hello');
     var prev = {
       chapter: state.chapter,
       sub: state.sub,
@@ -300,12 +578,22 @@
     if (m.chapter) state.chapter = m.chapter;
     if (typeof m.sub === 'number') state.sub = m.sub;
     if (typeof m.sentence === 'number') state.sentence = m.sentence;
-    if (typeof m.playing === 'boolean') state.playing = m.playing;
-    if (m.mode === 'voice' || m.mode === 'silent' || m.mode === 'manual') state.mode = m.mode;
+    // Never auto-start playback on initial load from a previous session / tab snapshot: start in Manuel mode.
+    if (initial) {
+      state.playing = false;
+      state.mode = 'manual';
+    } else {
+      if (typeof m.playing === 'boolean') state.playing = m.playing;
+      if (m.mode === 'voice' || m.mode === 'silent' || m.mode === 'manual') state.mode = m.mode;
+    }
     if (m.subs === 'en' || m.subs === 'fr' || m.subs === 'off') state.subs = m.subs;
     if (m.lang === 'fr' || m.lang === 'en') state.lang = m.lang;
     if (typeof m.sound === 'boolean') state.sound = m.sound;
-    state.clip = !!m.clip;
+    if (typeof m.chronoRunning === 'boolean') state.chronoRunning = m.chronoRunning;
+    if (typeof m.chronoBaseMs === 'number' && isFinite(m.chronoBaseMs) && m.chronoBaseMs >= 0) state.chronoBaseMs = Math.round(m.chronoBaseMs);
+    if (typeof m.chronoStartAt === 'number' && isFinite(m.chronoStartAt) && m.chronoStartAt >= 0) state.chronoStartAt = Math.round(m.chronoStartAt);
+    if ('clip' in m) state.clip = !!m.clip;
+    else if (m.chapter && m.chapter !== prev.chapter) state.clip = false;
 
     // 1. Language
     if (state.lang !== uiLang()) setDeckLang(state.lang);
@@ -417,12 +705,18 @@
       }
       if (m.type === 'state') {
         peers[m.from] = { role: m.role, armed: peers[m.from] && peers[m.from].armed, at: Date.now() };
+        if (typeof m.remoteRev === 'number' && m.remoteRev > remoteRev) remoteRev = m.remoteRev;
         if (m.rev < state.rev) return;
         if (m.rev === state.rev && m.why !== 'hello') return;
-        applyRemote(m);
+        applyRemote(m, m.why === 'hello');
       }
     };
-    window.addEventListener('beforeunload', function () { postMsg({ type: 'bye', from: TAB_ID }); });
+    window.addEventListener('beforeunload', function () {
+      postMsg({ type: 'bye', from: TAB_ID });
+      stopRemoteStream();
+    });
+  } else {
+    window.addEventListener('beforeunload', stopRemoteStream);
   }
 
   function checkDupScreens() {
@@ -455,10 +749,12 @@
 
   function doNext() {
     var seq = claimPilot();
+    var chronoStarted = ensureChronoStarted();
     var beforeCh = deckChapter();
     var beforeSub = slideSub[beforeCh] || 0;
     var wasClip = beforeCh === 'decision/blind' && readDecisionClipPlaying();
     Deck.next();
+    if (chronoStarted) render();
     setTimeout(function () {
       if (seq !== actionSeq) return;
       var afterCh = deckChapter() || state.chapter;
@@ -474,7 +770,7 @@
         state.sub = afterSub; state.clip = false; changed = true;
       }
       if (MUTED_ROLE) silenceClips();
-      if (changed) broadcast('nav');
+      if (changed || chronoStarted) broadcast(changed ? 'nav' : 'chrono');
     }, 90);
   }
 
@@ -525,6 +821,7 @@
       state.mode = 'manual';
       Presenter.pause();
     } else {
+      ensureChronoStarted();
       state.playing = true;
       state.mode = state.sound ? 'voice' : 'silent';
       applyLocalAudioPolicy();
@@ -545,12 +842,14 @@
       state.sound = false;
       Presenter.pause();
     } else if (mode === 'silent') {
+      ensureChronoStarted();
       state.playing = true;
       state.sound = false;
       applyLocalAudioPolicy();
       Presenter.play();
       resumePilotSentence(wantS);
     } else {
+      ensureChronoStarted();
       state.playing = true;
       state.sound = true;
       applyLocalAudioPolicy();
@@ -559,6 +858,38 @@
     }
     if (MUTED_ROLE) silenceClips();
     broadcast('transport');
+  }
+
+  function doChronoStart() {
+    claimPilot();
+    if (!state.chronoRunning) {
+      state.chronoRunning = true;
+      state.chronoStartAt = Date.now();
+      broadcast('chrono');
+    }
+  }
+
+  function doChronoPause() {
+    claimPilot();
+    if (state.chronoRunning) {
+      state.chronoBaseMs = Math.max(0, (state.chronoBaseMs || 0) + Math.max(0, Date.now() - (state.chronoStartAt || Date.now())));
+      state.chronoStartAt = 0;
+      state.chronoRunning = false;
+      broadcast('chrono');
+    }
+  }
+
+  function doChronoReset() {
+    claimPilot();
+    state.chronoRunning = false;
+    state.chronoBaseMs = 0;
+    state.chronoStartAt = 0;
+    broadcast('chrono');
+  }
+
+  function doChronoToggle() {
+    if (state.chronoRunning) doChronoPause();
+    else doChronoStart();
   }
 
   function doToggleSound() {
@@ -713,6 +1044,9 @@
           state.mode = nowPlay ? (state.sound ? 'voice' : 'silent') : 'manual';
           broadcast('transport');
         }
+        if (ROLE === 'screen' && CAN_SOUND && armed && !nowPlay && /bloqu|blocked/i.test(Presenter.state().msg || '')) {
+          disarmScreen('autoplay');
+        }
       }
       if (ev.type === 'option' && performance.now() > remoteGuardUntil && isPilot) {
         if (ev.key === 'subs' && ev.value !== state.subs) { state.subs = ev.value; broadcast('option'); }
@@ -792,31 +1126,111 @@
   }
   if (ROLE === 'remote') {
     requestWakeLock();
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') {
-        requestWakeLock();
-        postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: false });
-      }
-    });
     window.addEventListener('pointerdown', function onceWake() {
       if (!wakeLock) requestWakeLock();
     }, { passive: true });
   }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      if (ROLE === 'screen' && CAN_SOUND && armed) {
+        disarmScreen('hidden');
+      }
+      return;
+    }
+    if (document.visibilityState === 'visible') {
+      if (ROLE === 'screen' && CAN_SOUND && armed && armAudioCtx && armAudioCtx.state !== 'running') {
+        disarmScreen('suspended');
+      }
+      if (ROLE === 'remote') {
+        requestWakeLock();
+        postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: false });
+      }
+      if (SYNC_ORIGIN) {
+        if (remoteStatus !== 'connected') {
+          remoteRetryMs = 2000;
+          connectRemote();
+        } else if (ROLE === 'remote' && window.SyncRemote && window.SyncRemote.getState) {
+          window.SyncRemote.getState(SYNC_ORIGIN).then(function (res) {
+            if (res.status === 401 || res.status === 403) {
+              stopRemoteStream();
+              setRemoteStatus('unauth');
+            } else if (res.ok && res.state) {
+              handleRemoteState(res.state, false);
+            }
+          }).catch(function () { /* SSE error handler will recover */ });
+        }
+      }
+    }
+  });
 
   // ---------- screen audio + fullscreen arming gate ----------
-  var gateEl = null, armBadgeEl = null, dupWarnEl = null, manualSubsEl = null, manualSubsSpan = null;
-  var armHideTimer = 0;
+  var gateEl = null, armBadgeEl = null, hdSoundBtn = null, soundPillEl = null, dupWarnEl = null, manualSubsEl = null, manualSubsSpan = null;
+  var armHideTimer = 0, armClearTimer = 0;
+
+  var SVG_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  var SVG_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+
+  function isHeaderVisible() {
+    var hd = document.getElementById('hd');
+    if (!hd || hd.hidden) return false;
+    var cs = getComputedStyle(hd);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+    var r = hd.getBoundingClientRect();
+    return r.width > 10 && r.height > 4;
+  }
+
+  function disarmScreen() {
+    if (!CAN_SOUND) return;
+    armed = false;
+    armConfirmActive = false;
+    armConfirmQuiet = false;
+    clearTimeout(armHideTimer);
+    clearTimeout(armClearTimer);
+    if (gateEl) gateEl.hidden = false;
+    if (armBadgeEl) {
+      armBadgeEl.hidden = true;
+      armBadgeEl.classList.remove('is-quiet');
+    }
+    postMsg({ type: 'screen-arm', from: TAB_ID, armed: false });
+    checkDupScreens();
+    render();
+  }
+
+  if (ROLE === 'screen' && CAN_SOUND && window.HTMLMediaElement && window.HTMLMediaElement.prototype) {
+    (function () {
+      var origPlay = window.HTMLMediaElement.prototype.play;
+      if (!origPlay) return;
+      window.HTMLMediaElement.prototype.play = function () {
+        var res = origPlay.apply(this, arguments);
+        if (res && typeof res.catch === 'function') {
+          res.catch(function (err) {
+            if (armed && err && err.name === 'NotAllowedError') disarmScreen('autoplay');
+          });
+        }
+        return res;
+      };
+    })();
+  }
 
   function unlockAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
-        var ctx = new AC();
-        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
-        var buf = ctx.createBuffer(1, 1, 22050);
-        var src = ctx.createBufferSource();
+        if (!armAudioCtx || armAudioCtx.state === 'closed') {
+          armAudioCtx = new AC();
+          armAudioCtx.addEventListener('statechange', function () {
+            if (armed && armAudioCtx && armAudioCtx.state !== 'running') {
+              disarmScreen('ctx');
+            }
+          });
+        }
+        if (armAudioCtx.state === 'suspended') {
+          armAudioCtx.resume().catch(function () { if (armed) disarmScreen('resume'); });
+        }
+        var buf = armAudioCtx.createBuffer(1, 1, 22050);
+        var src = armAudioCtx.createBufferSource();
         src.buffer = buf;
-        src.connect(ctx.destination);
+        src.connect(armAudioCtx.destination);
         src.start(0);
       }
     } catch (e) { /* ignore */ }
@@ -826,6 +1240,8 @@
     if (!CAN_SOUND) return;
     unlockAudio();
     armed = true;
+    armConfirmActive = true;
+    armConfirmQuiet = false;
     if (gateEl) gateEl.hidden = true;
     if (wantFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(function () {});
@@ -838,9 +1254,17 @@
     }
     render();
     clearTimeout(armHideTimer);
+    clearTimeout(armClearTimer);
     armHideTimer = setTimeout(function () {
-      if (armBadgeEl && state.playing) armBadgeEl.classList.add('is-quiet');
-    }, 4500);
+      armConfirmQuiet = true;
+      if (armBadgeEl) armBadgeEl.classList.add('is-quiet');
+    }, 1550);
+    armClearTimer = setTimeout(function () {
+      armConfirmActive = false;
+      armConfirmQuiet = false;
+      if (armBadgeEl) armBadgeEl.hidden = true;
+      render();
+    }, 1950);
   }
 
   // ---------- UI builders ----------
@@ -853,12 +1277,34 @@
 
   var ui = {};
 
+  function makeRemoteWidgets() {
+    var rPill = el('span', 'sync-remote', remoteStatusLabel());
+    rPill.id = 'sync-remote-status';
+    rPill.setAttribute('role', 'status');
+    rPill.dataset.remoteStatus = remoteStatus;
+    var lBtn = el('button', 'sync-login-btn', remoteLoginLabel());
+    lBtn.type = 'button';
+    lBtn.id = 'sync-login-btn';
+    lBtn.hidden = true;
+    lBtn.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); lBtn.blur(); });
+    return { remotePill: rPill, loginBtn: lBtn };
+  }
+
   function buildScreenUI() {
     manualSubsEl = el('div', 'sync-subs');
     manualSubsEl.id = 'sync-subs';
     manualSubsSpan = el('span');
     manualSubsEl.appendChild(manualSubsSpan);
     document.body.appendChild(manualSubsEl);
+
+    var rw = makeRemoteWidgets();
+    var cornerBar = el('div', 'sync-corner-bar');
+    cornerBar.id = 'sync-corner-bar';
+    cornerBar.append(rw.remotePill, rw.loginBtn);
+    document.body.appendChild(cornerBar);
+    ui.cornerBar = cornerBar;
+    ui.remotePill = rw.remotePill;
+    ui.loginBtn = rw.loginBtn;
 
     if (CAN_SOUND) {
       gateEl = el('div', 'sync-gate');
@@ -883,7 +1329,34 @@
       armBadgeEl = el('div', 'sync-arm-badge');
       armBadgeEl.id = 'sync-arm-badge';
       armBadgeEl.setAttribute('role', 'status');
+      armBadgeEl.hidden = true;
       document.body.appendChild(armBadgeEl);
+
+      var tp = document.getElementById('tp');
+      if (tp) {
+        hdSoundBtn = el('button', 'tl sync-hd-sound is-unarmed');
+        hdSoundBtn.type = 'button';
+        hdSoundBtn.id = 'sync-hd-sound';
+        hdSoundBtn.innerHTML = SVG_SOUND_OFF;
+        hdSoundBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!armed && gateEl) gateEl.hidden = false;
+          hdSoundBtn.blur();
+        });
+        tp.appendChild(hdSoundBtn);
+      }
+
+      soundPillEl = el('button', 'sync-sound-pill is-unarmed');
+      soundPillEl.type = 'button';
+      soundPillEl.id = 'sync-sound-pill';
+      soundPillEl.hidden = true;
+      soundPillEl.innerHTML = SVG_SOUND_OFF;
+      soundPillEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!armed && gateEl) gateEl.hidden = false;
+        soundPillEl.blur();
+      });
+      document.body.appendChild(soundPillEl);
 
       dupWarnEl = el('div', 'sync-dup-warn', '⚠ Attention : deux écrans sonores sont armés dans ce navigateur.');
       dupWarnEl.id = 'sync-dup-warn';
@@ -892,18 +1365,68 @@
     }
   }
 
+  function bindChronoButton(btn) {
+    var holdTimer = 0, longFired = false;
+    function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } }
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      e.stopPropagation();
+      longFired = false;
+      clearHold();
+      holdTimer = setTimeout(function () {
+        holdTimer = 0;
+        longFired = true;
+        if (state.chronoRunning) doChronoPause();
+        else if ((state.chronoBaseMs || 0) > 0) doChronoReset();
+      }, 600);
+    });
+    btn.addEventListener('pointerup', clearHold);
+    btn.addEventListener('pointercancel', clearHold);
+    btn.addEventListener('pointerleave', clearHold);
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      clearHold();
+      if (longFired) { longFired = false; btn.blur(); return; }
+      if (!state.chronoRunning) doChronoStart();
+      btn.blur();
+    });
+  }
+
   function buildPilotUI() {
     var root = el('div', 'sync-shell sync-shell-' + ROLE);
     root.id = 'sync-ui';
 
-    // Top bar
+    // Top bar: clear timings only (real chrono vs theoretical remaining + delta + total slot), plus alert icon only on real sync issue
     var top = el('header', 'sync-top');
     var left = el('div', 'sync-top-left');
-    var badge = el('span', 'sync-badge', ROLE === 'speaker' ? 'SPEAKER · MUET' : 'REMOTE · MUET');
-    var peerPill = el('span', 'sync-peers', 'Local');
-    var wakePill = ROLE === 'remote' ? el('span', 'sync-wake', 'Écran éveillé') : null;
-    left.append(badge, peerPill);
-    if (wakePill) left.appendChild(wakePill);
+    var chronoBtn = el('button', 'sync-chrono-btn', '⏱ 0:00 écoulé');
+    chronoBtn.type = 'button';
+    chronoBtn.id = 'sync-chrono-btn';
+    chronoBtn.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+    chronoBtn.setAttribute('aria-label', 'Chronomètre réel');
+    bindChronoButton(chronoBtn);
+
+    var chronoReset = el('button', 'sync-chrono-reset', '↺');
+    chronoReset.type = 'button';
+    chronoReset.id = 'sync-chrono-reset';
+    chronoReset.title = 'Remettre le chrono à zéro';
+    chronoReset.setAttribute('aria-label', 'Remettre le chrono à zéro');
+    chronoReset.hidden = true;
+    chronoReset.addEventListener('click', function (e) { e.stopPropagation(); doChronoReset(); chronoReset.blur(); });
+
+    var remoteAlert = el('span', 'sync-remote-alert', '⚠');
+    remoteAlert.id = 'sync-remote-alert';
+    remoteAlert.setAttribute('role', 'status');
+    remoteAlert.hidden = true;
+
+    var loginBtn = el('button', 'sync-login-btn', remoteLoginLabel());
+    loginBtn.type = 'button';
+    loginBtn.id = 'sync-login-btn';
+    loginBtn.hidden = true;
+    loginBtn.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); loginBtn.blur(); });
+
+    left.append(chronoBtn, chronoReset, remoteAlert, loginBtn);
 
     var meta = el('div', 'sync-top-meta');
     var chapIdx = el('span', 'sync-chap-idx', '1 / 1');
@@ -911,9 +1434,16 @@
     meta.append(chapIdx, chapTitle);
 
     var clockBox = el('div', 'sync-clock-box');
-    var remain = el('span', 'sync-remain', '−0:00');
-    var margin = el('span', 'sync-margin', '');
-    clockBox.append(remain, margin);
+    var remain = el('span', 'sync-remain', 'reste 0:00 à pitcher');
+    remain.id = 'sync-remain';
+    var clockSub = el('div', 'sync-clock-sub');
+    var delta = el('span', 'sync-delta', '');
+    delta.id = 'sync-delta';
+    delta.hidden = true;
+    var budget = el('span', 'sync-budget', 'sur 30:00');
+    budget.id = 'sync-budget';
+    clockSub.append(delta, budget);
+    clockBox.append(remain, clockSub);
 
     top.append(left, meta, clockBox);
 
@@ -988,7 +1518,7 @@
     var bVoice = makeBtn('sync-m-voice', 'Voix off', 'sync-seg-b', function () { doSetMode('voice'); });
     modeGrp.append(bManual, bSilent, bVoice);
 
-    var bSubs = makeBtn('sync-subs-btn', 'ST EN', 'sync-btn-opt', doCycleSubs);
+    var bSubs = makeBtn('sync-subs-btn', 'ST FR', 'sync-btn-opt', doCycleSubs);
     var bSound = makeBtn('sync-sound-btn', '🔇 Voix écran', 'sync-btn-opt', doToggleSound);
     var bLang = makeBtn('sync-lang-btn', 'FR', 'sync-btn-opt', doToggleLang);
     var bFs = ROLE === 'remote' ? makeBtn('sync-fs-btn', '⛶ Plein écran', 'sync-btn-opt sync-btn-fs', doToggleRemoteFullscreen) : null;
@@ -1000,8 +1530,9 @@
     root.append(top, main, dock);
     document.body.appendChild(root);
 
-    // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + hideable bottom sentence strip
-    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
+    // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + top timing strip + hideable bottom sentence strip
+    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landLogin = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
+    var landClock = null, landChrono = null, landRemain = null, landDelta = null, landBudget = null, landAlert = null;
     if (ROLE === 'remote') {
       landRoot = el('div', 'sync-land');
       landRoot.id = 'sync-land';
@@ -1033,6 +1564,22 @@
       }
       zPrev.addEventListener('click', function (e) { e.stopPropagation(); onZoneTap(-1); zPrev.blur(); });
       zNext.addEventListener('click', function (e) { e.stopPropagation(); onZoneTap(1); zNext.blur(); });
+
+      landClock = el('div', 'sync-land-clock');
+      landClock.id = 'sync-land-clock';
+      landClock.addEventListener('click', function (e) { e.stopPropagation(); });
+      landChrono = el('button', 'sync-land-chrono', '⏱ 0:00 écoulé');
+      landChrono.type = 'button';
+      landChrono.id = 'sync-land-chrono';
+      landChrono.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+      bindChronoButton(landChrono);
+      landRemain = el('span', 'sync-land-remain', 'reste 0:00 à pitcher');
+      landDelta = el('span', 'sync-delta sync-land-delta', '');
+      landDelta.hidden = true;
+      landBudget = el('span', 'sync-land-budget', 'sur 30:00');
+      landAlert = el('span', 'sync-remote-alert', '⚠');
+      landAlert.hidden = true;
+      landClock.append(landChrono, landRemain, landDelta, landBudget, landAlert);
 
       landFlash = el('div', 'sync-land-flash');
       landFlash.id = 'sync-land-flash';
@@ -1074,8 +1621,14 @@
         if (!landBarHidden) fitPitch(true);
       });
 
-      landBar.append(landCopy, landExit, landToggle);
-      landRoot.append(zPrev, zNext, landFlash, landBar);
+      landLogin = el('button', 'sync-login-btn sync-land-login', remoteLoginLabel());
+      landLogin.type = 'button';
+      landLogin.id = 'sync-land-login';
+      landLogin.hidden = true;
+      landLogin.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); landLogin.blur(); });
+
+      landBar.append(landCopy, landLogin, landExit, landToggle);
+      landRoot.append(zPrev, zNext, landClock, landFlash, landBar);
       document.body.appendChild(landRoot);
 
       fsHint = el('div', 'sync-fs-hint');
@@ -1085,14 +1638,15 @@
     }
 
     ui = {
-      root: root, badge: badge, peerPill: peerPill, wakePill: wakePill,
-      chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, margin: margin,
+      root: root, chronoBtn: chronoBtn, chronoReset: chronoReset, remoteAlert: remoteAlert, loginBtn: loginBtn,
+      chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, delta: delta, budget: budget,
       stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
       sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
       bSubs: bSubs, bSound: bSound, bLang: bLang, bFs: bFs,
-      landRoot: landRoot, landBar: landBar, landText: landText, landNext: landNext, landToggle: landToggle,
+      landRoot: landRoot, landClock: landClock, landChrono: landChrono, landRemain: landRemain, landDelta: landDelta, landBudget: landBudget, landAlert: landAlert,
+      landBar: landBar, landText: landText, landNext: landNext, landLogin: landLogin, landToggle: landToggle,
       landExit: landExit, landFlash: landFlash, fsHint: fsHint
     };
 
@@ -1117,6 +1671,7 @@
     });
     if (window.ResizeObserver) {
       new ResizeObserver(syncStagePosition).observe(stageSlot);
+      new ResizeObserver(syncStagePosition).observe(top);
       new ResizeObserver(function () { fitPitch(false); }).observe(pitch);
       if (landBar) new ResizeObserver(function () { fitPitch(false); }).observe(landBar);
     }
@@ -1272,9 +1827,16 @@
   }
 
   function build3dUI() {
+    var rw = makeRemoteWidgets();
+    var cornerBar = el('div', 'sync-corner-bar');
+    cornerBar.id = 'sync-corner-bar';
     var pill = el('div', 'sync-3d-pill', '3D · MUET');
     pill.id = 'sync-3d-pill';
-    document.body.appendChild(pill);
+    cornerBar.append(rw.remotePill, rw.loginBtn, pill);
+    document.body.appendChild(cornerBar);
+    ui.cornerBar = cornerBar;
+    ui.remotePill = rw.remotePill;
+    ui.loginBtn = rw.loginBtn;
     ui.pill3d = pill;
     // Enter 3D cinematic mode automatically on boot
     var boot3d = function () {
@@ -1291,7 +1853,46 @@
   else if (ROLE === '3d') build3dUI();
 
   // ---------- render ----------
+  function renderRemoteUI() {
+    if (ui.remotePill) {
+      ui.remotePill.hidden = !SYNC_ORIGIN;
+      ui.remotePill.textContent = remoteStatusLabel();
+      ui.remotePill.dataset.remoteStatus = remoteStatus;
+    }
+    var showLogin = remoteStatus === 'unauth' && !!SYNC_ORIGIN;
+    var showAlert = !!SYNC_ORIGIN && remoteStatus !== 'connected' && cspAllowsOrigin(SYNC_ORIGIN);
+    var alertTip = remoteStatus === 'unauth' ? 'Synchro distante : connexion requise' : 'Synchro distante hors ligne';
+    if (ui.remoteAlert) {
+      var changedA = ui.remoteAlert.hidden !== !showAlert;
+      ui.remoteAlert.hidden = !showAlert;
+      ui.remoteAlert.dataset.remoteStatus = remoteStatus;
+      ui.remoteAlert.title = alertTip;
+      ui.remoteAlert.setAttribute('aria-label', alertTip);
+      if (changedA) syncStagePosition();
+    }
+    if (ui.landAlert) {
+      ui.landAlert.hidden = !showAlert;
+      ui.landAlert.dataset.remoteStatus = remoteStatus;
+      ui.landAlert.title = alertTip;
+      ui.landAlert.setAttribute('aria-label', alertTip);
+    }
+    if (ui.loginBtn) {
+      var changedVis = ui.loginBtn.hidden !== !showLogin;
+      ui.loginBtn.hidden = !showLogin;
+      ui.loginBtn.textContent = remoteLoginLabel();
+      if (changedVis) syncStagePosition();
+    }
+    if (ui.landLogin) {
+      ui.landLogin.hidden = !showLogin;
+      ui.landLogin.textContent = remoteLoginLabel();
+    }
+    if (ROLE === 'screen' && ui.cornerBar) {
+      ui.cornerBar.classList.toggle('is-quiet', !showLogin && state.playing);
+    }
+  }
+
   function render() {
+    renderRemoteUI();
     var ps = Presenter.state();
     var lang = state.lang;
     var otherLang = lang === 'fr' ? 'en' : 'fr';
@@ -1311,16 +1912,44 @@
         manualSubsEl.classList.toggle('is-show', !!showManual);
         manualSubsEl.lang = effSubs;
       }
-      if (armBadgeEl) {
-        armBadgeEl.dataset.armed = armed ? 'true' : 'false';
-        armBadgeEl.hidden = !armed && !!(gateEl && !gateEl.hidden);
-        if (!armed) {
-          armBadgeEl.textContent = 'SON NON ARMÉ';
-          armBadgeEl.className = 'sync-arm-badge is-unarmed';
-        } else {
-          var modeTxt = state.mode === 'voice' ? 'VOIX OFF' : 'HYBRIDE (CLIPS)';
-          armBadgeEl.textContent = '✓ SON ARMÉ · ' + modeTxt;
-          armBadgeEl.className = 'sync-arm-badge is-armed' + (state.playing ? ' is-quiet' : '');
+      if (CAN_SOUND) {
+        var modeTxt = state.mode === 'voice' ? 'voix off' : 'hybride (clips)';
+        var tip = armed ? ('Son armé · ' + modeTxt) : 'Son non armé — cliquer pour armer';
+        var svgIcon = armed ? SVG_SOUND_ON : SVG_SOUND_OFF;
+        var hdVis = isHeaderVisible();
+        if (armBadgeEl) {
+          armBadgeEl.dataset.armed = armed ? 'true' : 'false';
+          if (armed && armConfirmActive) {
+            armBadgeEl.hidden = false;
+            armBadgeEl.textContent = '✓ SON ARMÉ · ' + modeTxt.toUpperCase();
+            armBadgeEl.className = 'sync-arm-badge is-armed' + (armConfirmQuiet ? ' is-quiet' : '');
+          } else {
+            armBadgeEl.hidden = true;
+            armBadgeEl.className = 'sync-arm-badge ' + (armed ? 'is-armed is-quiet' : 'is-unarmed');
+          }
+        }
+        if (hdSoundBtn) {
+          if (hdSoundBtn.dataset.armed !== (armed ? 'true' : 'false')) {
+            hdSoundBtn.dataset.armed = armed ? 'true' : 'false';
+            hdSoundBtn.innerHTML = svgIcon;
+          }
+          hdSoundBtn.dataset.mode = state.mode === 'voice' ? 'voice' : 'hybrid';
+          hdSoundBtn.classList.toggle('is-armed', armed);
+          hdSoundBtn.classList.toggle('is-unarmed', !armed);
+          hdSoundBtn.title = tip;
+          hdSoundBtn.setAttribute('aria-label', tip);
+        }
+        if (soundPillEl) {
+          soundPillEl.hidden = hdVis;
+          if (soundPillEl.dataset.armed !== (armed ? 'true' : 'false')) {
+            soundPillEl.dataset.armed = armed ? 'true' : 'false';
+            soundPillEl.innerHTML = svgIcon;
+          }
+          soundPillEl.dataset.mode = state.mode === 'voice' ? 'voice' : 'hybrid';
+          soundPillEl.classList.toggle('is-armed', armed);
+          soundPillEl.classList.toggle('is-unarmed', !armed);
+          soundPillEl.title = tip;
+          soundPillEl.setAttribute('aria-label', tip);
         }
       }
       if (dupWarnEl) dupWarnEl.hidden = !dupScreenWarn;
@@ -1341,20 +1970,60 @@
     var tt = Presenter.totals();
     var idx = tt.index >= 0 ? tt.index + 1 : 1;
     var count = tt.count || 1;
-    var nP = Object.keys(peers).length;
-    var hasScreen = false;
-    for (var pk in peers) if (peers[pk].role === 'screen') hasScreen = true;
-
-    ui.peerPill.textContent = nP ? (nP + (nP > 1 ? ' écrans' : ' écran') + (hasScreen ? ' · projecteur OK' : '')) : 'Local (aucun écran lié)';
-    ui.peerPill.classList.toggle('is-linked', nP > 0);
-    if (ui.wakePill) ui.wakePill.classList.toggle('is-on', !!wakeLock);
 
     ui.chapIdx.textContent = idx + ' / ' + count;
     ui.chapTitle.textContent = chapterLabel(state.chapter) + ' (' + state.chapter + ')';
-    ui.remain.textContent = '−' + T.clock(tt.left);
-    var marg = tt.budget - tt.all;
-    ui.margin.textContent = (marg >= 0 ? '+' : '−') + T.clock(Math.abs(marg));
-    ui.margin.className = 'sync-margin ' + (marg >= 0 ? 'is-ok' : 'is-bad');
+
+    // Real chrono vs theoretical remaining time & delta
+    var realSec = chronoElapsedSec();
+    var chronoOn = !!state.chronoRunning;
+    var chronoStarted = chronoHasStarted();
+    var remainSec = Math.max(0, tt.left);
+    var theoElapsed = Math.max(0, tt.all - tt.left);
+    var deltaSec = Math.round(realSec - theoElapsed);
+    var chronoTxt = (chronoOn ? '⏱ ' : chronoStarted ? '⏸ ' : '⏱ ') + T.clock(realSec) + (chronoOn || !chronoStarted ? ' écoulé' : ' pause');
+    var remainTxt = 'reste ' + T.clock(remainSec) + ' à pitcher';
+    var budgetTxt = 'sur ' + T.clock(tt.budget);
+    var deltaTxt = '', deltaCls = 'sync-delta';
+    if (chronoStarted) {
+      if (deltaSec >= 5) { deltaTxt = '+' + T.clock(deltaSec) + ' en retard'; deltaCls = 'sync-delta is-late'; }
+      else if (deltaSec <= -5) { deltaTxt = '−' + T.clock(Math.abs(deltaSec)) + ' en avance'; deltaCls = 'sync-delta is-early'; }
+      else { deltaTxt = 'à l’heure'; deltaCls = 'sync-delta is-ok'; }
+    }
+
+    if (ui.chronoBtn) {
+      ui.chronoBtn.textContent = chronoTxt;
+      ui.chronoBtn.classList.toggle('is-running', chronoOn);
+      ui.chronoBtn.classList.toggle('is-paused', !chronoOn && chronoStarted);
+      ui.chronoBtn.title = chronoOn
+        ? 'Chrono en cours · Appui long : pause'
+        : chronoStarted
+          ? 'Chrono en pause · Cliquer : reprendre · Appui long : zéro'
+          : 'Démarrer le chrono · Démarre aussi au 1er play / Suivant';
+    }
+    if (ui.chronoReset) {
+      ui.chronoReset.hidden = chronoOn || !chronoStarted;
+    }
+    if (ui.remain) ui.remain.textContent = remainTxt;
+    if (ui.delta) {
+      ui.delta.textContent = deltaTxt;
+      ui.delta.className = deltaCls;
+      ui.delta.hidden = !deltaTxt;
+    }
+    if (ui.budget) ui.budget.textContent = budgetTxt;
+
+    if (ui.landChrono) {
+      ui.landChrono.textContent = chronoTxt;
+      ui.landChrono.classList.toggle('is-running', chronoOn);
+      ui.landChrono.classList.toggle('is-paused', !chronoOn && chronoStarted);
+    }
+    if (ui.landRemain) ui.landRemain.textContent = remainTxt;
+    if (ui.landDelta) {
+      ui.landDelta.textContent = deltaTxt;
+      ui.landDelta.className = deltaCls + ' sync-land-delta';
+      ui.landDelta.hidden = !deltaTxt;
+    }
+    if (ui.landBudget) ui.landBudget.textContent = budgetTxt;
 
     ui.sentMeta.textContent = sents.length ? ('Phrase ' + (sentIdx + 1) + ' / ' + sents.length + ' · ' + lang.toUpperCase()) : 'Sans texte';
     var modeLabel = state.mode === 'voice' ? 'AUTO · VOIX OFF' : state.mode === 'silent' ? 'AUTO · HYBRIDE' : 'MANUEL · LIVE';
@@ -1449,14 +2118,23 @@
 
   // Announce presence so any active pilot shares its current state immediately.
   postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
+  connectRemote();
   render();
 
   window.DeckSync = {
     role: ROLE,
     canEmitSound: CAN_SOUND,
+    syncOrigin: SYNC_ORIGIN,
+    remoteStatus: function () { return remoteStatus; },
     armed: function () { return armed; },
     arm: function (fs) { armScreen(!!fs); },
+    disarm: function () { disarmScreen('api'); },
     state: function () { return Object.assign({}, state); },
+    chrono: function () { return { running: !!state.chronoRunning, elapsedSec: chronoElapsedSec(), baseMs: state.chronoBaseMs || 0, startAt: state.chronoStartAt || 0 }; },
+    startChrono: doChronoStart,
+    pauseChrono: doChronoPause,
+    resetChrono: doChronoReset,
+    toggleChrono: doChronoToggle,
     peers: function () { return Object.keys(peers).length; },
     wakeLock: function () { return !!wakeLock; },
     landscape: isRemoteLandscape,
