@@ -1,21 +1,41 @@
-// Multi-screen local sync (Lot 1): speaker, remote, screen, 3d over BroadcastChannel('kd-sync-v1').
-// Loaded lazily ONLY when location.hash carries role=<speaker|remote|screen|3d>.
+// Multi-screen sync (Lot 1 local BroadcastChannel + Lot 2 remote SSE/POST via SyncRemote).
+// Loaded lazily ONLY when location.search (or legacy location.hash) carries role=<speaker|remote|screen|3d>.
 // Uses the existing Deck and Presenter public APIs without modifying presenter.js.
 (function () {
   'use strict';
-  var RM = /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.hash + '&' + location.search);
+  var RM = /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.search + '&' + location.hash);
   if (!RM) return;
   var ROLE = RM[1];
   var Deck = window.Deck, Presenter = window.Presenter, T = window.PZTiming, SC = window.PRESENTER_SCRIPT, D = window.DECK, CAT = window.DECK_CATALOG || {};
   if (!Deck || !Presenter || !T || !SC) return;
 
-  function qHash(name, re) {
-    var m = new RegExp('[?#&]' + name + '=(' + re + ')(?:&|$)').exec(location.hash + '&' + location.search);
+  function qParam(name, re) {
+    var m = new RegExp('[?#&]' + name + '=(' + re + ')(?:&|$)').exec(location.search + '&' + location.hash);
     return m ? m[1] : null;
   }
 
-  var PIN_SUBS = ROLE === 'screen' ? qHash('subs', 'en|fr|off') : null;
-  var PIN_SOUND = ROLE === 'screen' ? qHash('sound', '0|1') : null;
+  var DEFAULT_SYNC_ORIGIN = 'https://sync.sent-tech.ca';
+  function resolveSyncOrigin() {
+    var raw = qParam('sync', '[^&#]+');
+    if (raw != null) {
+      try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+      raw = raw.trim();
+      if (!raw || raw === '0' || raw === 'off' || raw === 'none') return '';
+      try {
+        var u = new URL(raw);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin;
+      } catch (e) { /* ignore invalid origin */ }
+      return '';
+    }
+    if (location.protocol === 'file:') return '';
+    return DEFAULT_SYNC_ORIGIN;
+  }
+  var SYNC_ORIGIN = resolveSyncOrigin();
+  var SYNC_HOST = '';
+  try { SYNC_HOST = SYNC_ORIGIN ? new URL(SYNC_ORIGIN).host : ''; } catch (e) { SYNC_HOST = SYNC_ORIGIN; }
+
+  var PIN_SUBS = ROLE === 'screen' ? qParam('subs', 'en|fr|off') : null;
+  var PIN_SOUND = ROLE === 'screen' ? qParam('sound', '0|1') : null;
   var CAN_SOUND = ROLE === 'screen' && PIN_SOUND !== '0';
   var MUTED_ROLE = !CAN_SOUND;
   var TAB_ID = ROLE + '-' + Math.random().toString(36).slice(2, 8);
@@ -161,7 +181,7 @@
     sentence: 0,
     playing: false,
     mode: 'manual', // 'voice' | 'silent' | 'manual'
-    subs: PIN_SUBS || (Presenter.state().subs || 'en'),
+    subs: PIN_SUBS || (Presenter.state().subs || 'fr'),
     lang: uiLang(),
     sound: PIN_SOUND === '1' ? true : false,
     clip: false
@@ -239,7 +259,217 @@
   function broadcast(why) {
     state.rev += 1;
     postMsg(snapshot(why));
+    sendRemoteState();
     render();
+  }
+
+  // ---------- Remote sync transport (Lot 2, SSE + POST via SyncRemote) ----------
+  var remoteStatus = 'offline'; // 'connected' | 'unauth' | 'offline'
+  var remoteRev = 0;
+  var remoteInFlight = 0;
+  var remoteStop = null;
+  var remoteRetryTimer = 0;
+  var remoteRetryMs = 2000;
+  var remoteProbing = false;
+
+  function cspAllowsOrigin(origin) {
+    if (!origin) return false;
+    if (origin === location.origin) return true;
+    var meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    if (!meta) return true;
+    var content = meta.getAttribute('content') || '';
+    var m = /(?:^|;)\s*connect-src\s+([^;]+)/i.exec(content);
+    if (!m) return true;
+    var tokens = m[1].trim().split(/\s+/);
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t === '*' || t === origin) return true;
+      if (t === 'https:' && origin.indexOf('https://') === 0) return true;
+      if (t === 'http:' && origin.indexOf('http://') === 0) return true;
+    }
+    return false;
+  }
+
+  function setRemoteStatus(next) {
+    if (remoteStatus === next) return;
+    remoteStatus = next;
+    render();
+  }
+
+  function remoteStatusLabel() {
+    if (remoteStatus === 'connected') return 'distant : connecté';
+    if (remoteStatus === 'unauth') return 'distant : non connecté';
+    return 'distant : hors ligne';
+  }
+
+  function remoteLoginLabel() {
+    return 'Se connecter (' + (SYNC_HOST || 'sync.sent-tech.ca') + ')';
+  }
+
+  function openRemoteLogin() {
+    if (!SYNC_ORIGIN) return;
+    location.assign(SYNC_ORIGIN + '/auth/login?return_to=' + encodeURIComponent(location.href));
+  }
+
+  function remotePayload() {
+    return {
+      chapter: state.chapter || '',
+      sub: typeof state.sub === 'number' ? Math.max(0, Math.min(100, Math.round(state.sub))) : 0,
+      sentence: typeof state.sentence === 'number' ? Math.max(-1, Math.min(1000, Math.round(state.sentence))) : -1,
+      playing: !!state.playing,
+      mode: (state.mode === 'voice' || state.mode === 'silent' || state.mode === 'manual') ? state.mode : 'manual',
+      subs: (state.subs === 'en' || state.subs === 'fr' || state.subs === 'off') ? state.subs : 'fr',
+      lang: state.lang === 'en' ? 'en' : 'fr',
+      sound: !!state.sound
+    };
+  }
+
+  function sameSyncFields(a, b) {
+    return (a.chapter || '') === (b.chapter || '') &&
+      (a.sub || 0) === (b.sub || 0) &&
+      (a.sentence == null ? -1 : a.sentence) === (b.sentence == null ? -1 : b.sentence) &&
+      !!a.playing === !!b.playing &&
+      a.mode === b.mode &&
+      a.subs === b.subs &&
+      a.lang === b.lang &&
+      !!a.sound === !!b.sound;
+  }
+
+  function stopRemoteStream() {
+    if (remoteStop) {
+      var fn = remoteStop;
+      remoteStop = null;
+      try { fn(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function scheduleRemoteRetry() {
+    if (!SYNC_ORIGIN || remoteStatus === 'unauth') return;
+    clearTimeout(remoteRetryTimer);
+    var delay = remoteRetryMs;
+    remoteRetryMs = Math.min(15000, Math.round(remoteRetryMs * 1.7));
+    remoteRetryTimer = setTimeout(function () {
+      remoteRetryTimer = 0;
+      connectRemote();
+    }, delay);
+  }
+
+  function handleRemoteState(s) {
+    if (!s || typeof s !== 'object' || typeof s.rev !== 'number') return;
+    if (s.rev <= 0) return; // fresh server initial state: keep local state
+    if (s.rev <= remoteRev) return; // rev deduplication
+    remoteRev = s.rev;
+    if (sameSyncFields(s, state)) {
+      if (s.rev > state.rev) state.rev = s.rev;
+      return;
+    }
+    var nextRev = Math.max(state.rev + 1, s.rev);
+    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
+    var why = (!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote');
+    applyRemote({
+      rev: nextRev,
+      why: why,
+      chapter: s.chapter,
+      sub: s.sub,
+      sentence: s.sentence,
+      playing: s.playing,
+      mode: s.mode,
+      subs: s.subs,
+      lang: s.lang,
+      sound: s.sound
+    });
+    // Relay to sibling local BroadcastChannel tabs with the same remoteRev so they deduplicate SSE
+    var relay = snapshot(why);
+    relay.remoteRev = s.rev;
+    postMsg(relay);
+  }
+
+  function openRemoteStream() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN) return;
+    stopRemoteStream();
+    try {
+      remoteStop = SR.connect(SYNC_ORIGIN, function (st) {
+        remoteRetryMs = 2000;
+        setRemoteStatus('connected');
+        handleRemoteState(st);
+      }, function (st) {
+        if (st === 'open') {
+          remoteRetryMs = 2000;
+          setRemoteStatus('connected');
+        } else if (st === 'error') {
+          stopRemoteStream();
+          setRemoteStatus('offline');
+          scheduleRemoteRetry();
+        }
+      });
+    } catch (e) {
+      setRemoteStatus('offline');
+      scheduleRemoteRetry();
+    }
+  }
+
+  function connectRemote() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN || !cspAllowsOrigin(SYNC_ORIGIN)) {
+      setRemoteStatus('offline');
+      return;
+    }
+    if (remoteProbing) return;
+    remoteProbing = true;
+    clearTimeout(remoteRetryTimer);
+    remoteRetryTimer = 0;
+    var probe = SR.getState
+      ? SR.getState(SYNC_ORIGIN)
+      : fetch(SYNC_ORIGIN + '/api/sync/state', { credentials: 'include' }).then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (data) { return { ok: r.ok, status: r.status, state: r.ok ? data : null }; });
+        });
+    probe.then(function (res) {
+      remoteProbing = false;
+      if (res.status === 401 || res.status === 403) {
+        stopRemoteStream();
+        setRemoteStatus('unauth');
+        return;
+      }
+      if (!res.ok) {
+        stopRemoteStream();
+        setRemoteStatus('offline');
+        scheduleRemoteRetry();
+        return;
+      }
+      remoteRetryMs = 2000;
+      setRemoteStatus('connected');
+      if (res.state) handleRemoteState(res.state);
+      openRemoteStream();
+    }).catch(function () {
+      remoteProbing = false;
+      stopRemoteStream();
+      setRemoteStatus('offline');
+      scheduleRemoteRetry();
+    });
+  }
+
+  function sendRemoteState() {
+    var SR = window.SyncRemote;
+    if (!SR || !SYNC_ORIGIN || remoteStatus !== 'connected') return;
+    remoteInFlight += 1;
+    SR.send(remotePayload()).then(function (res) {
+      remoteInFlight = Math.max(0, remoteInFlight - 1);
+      if (res && typeof res.rev === 'number') {
+        if (res.rev > remoteRev) remoteRev = res.rev;
+        if (res.rev > state.rev) state.rev = res.rev;
+      }
+    }).catch(function (err) {
+      remoteInFlight = Math.max(0, remoteInFlight - 1);
+      if (err && (err.status === 401 || err.status === 403)) {
+        stopRemoteStream();
+        setRemoteStatus('unauth');
+      } else {
+        stopRemoteStream();
+        setRemoteStatus('offline');
+        scheduleRemoteRetry();
+      }
+    });
   }
 
   function applyLocalAudioPolicy() {
@@ -305,7 +535,8 @@
     if (m.subs === 'en' || m.subs === 'fr' || m.subs === 'off') state.subs = m.subs;
     if (m.lang === 'fr' || m.lang === 'en') state.lang = m.lang;
     if (typeof m.sound === 'boolean') state.sound = m.sound;
-    state.clip = !!m.clip;
+    if ('clip' in m) state.clip = !!m.clip;
+    else if (m.chapter && m.chapter !== prev.chapter) state.clip = false;
 
     // 1. Language
     if (state.lang !== uiLang()) setDeckLang(state.lang);
@@ -417,12 +648,18 @@
       }
       if (m.type === 'state') {
         peers[m.from] = { role: m.role, armed: peers[m.from] && peers[m.from].armed, at: Date.now() };
+        if (typeof m.remoteRev === 'number' && m.remoteRev > remoteRev) remoteRev = m.remoteRev;
         if (m.rev < state.rev) return;
         if (m.rev === state.rev && m.why !== 'hello') return;
         applyRemote(m);
       }
     };
-    window.addEventListener('beforeunload', function () { postMsg({ type: 'bye', from: TAB_ID }); });
+    window.addEventListener('beforeunload', function () {
+      postMsg({ type: 'bye', from: TAB_ID });
+      stopRemoteStream();
+    });
+  } else {
+    window.addEventListener('beforeunload', stopRemoteStream);
   }
 
   function checkDupScreens() {
@@ -792,16 +1029,33 @@
   }
   if (ROLE === 'remote') {
     requestWakeLock();
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') {
-        requestWakeLock();
-        postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: false });
-      }
-    });
     window.addEventListener('pointerdown', function onceWake() {
       if (!wakeLock) requestWakeLock();
     }, { passive: true });
   }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      if (ROLE === 'remote') {
+        requestWakeLock();
+        postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: false });
+      }
+      if (SYNC_ORIGIN) {
+        if (remoteStatus !== 'connected') {
+          remoteRetryMs = 2000;
+          connectRemote();
+        } else if (ROLE === 'remote' && window.SyncRemote && window.SyncRemote.getState) {
+          window.SyncRemote.getState(SYNC_ORIGIN).then(function (res) {
+            if (res.status === 401 || res.status === 403) {
+              stopRemoteStream();
+              setRemoteStatus('unauth');
+            } else if (res.ok && res.state) {
+              handleRemoteState(res.state);
+            }
+          }).catch(function () { /* SSE error handler will recover */ });
+        }
+      }
+    }
+  });
 
   // ---------- screen audio + fullscreen arming gate ----------
   var gateEl = null, armBadgeEl = null, dupWarnEl = null, manualSubsEl = null, manualSubsSpan = null;
@@ -853,12 +1107,34 @@
 
   var ui = {};
 
+  function makeRemoteWidgets() {
+    var rPill = el('span', 'sync-remote', remoteStatusLabel());
+    rPill.id = 'sync-remote-status';
+    rPill.setAttribute('role', 'status');
+    rPill.dataset.remoteStatus = remoteStatus;
+    var lBtn = el('button', 'sync-login-btn', remoteLoginLabel());
+    lBtn.type = 'button';
+    lBtn.id = 'sync-login-btn';
+    lBtn.hidden = true;
+    lBtn.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); lBtn.blur(); });
+    return { remotePill: rPill, loginBtn: lBtn };
+  }
+
   function buildScreenUI() {
     manualSubsEl = el('div', 'sync-subs');
     manualSubsEl.id = 'sync-subs';
     manualSubsSpan = el('span');
     manualSubsEl.appendChild(manualSubsSpan);
     document.body.appendChild(manualSubsEl);
+
+    var rw = makeRemoteWidgets();
+    var cornerBar = el('div', 'sync-corner-bar');
+    cornerBar.id = 'sync-corner-bar';
+    cornerBar.append(rw.remotePill, rw.loginBtn);
+    document.body.appendChild(cornerBar);
+    ui.cornerBar = cornerBar;
+    ui.remotePill = rw.remotePill;
+    ui.loginBtn = rw.loginBtn;
 
     if (CAN_SOUND) {
       gateEl = el('div', 'sync-gate');
@@ -901,8 +1177,11 @@
     var left = el('div', 'sync-top-left');
     var badge = el('span', 'sync-badge', ROLE === 'speaker' ? 'SPEAKER · MUET' : 'REMOTE · MUET');
     var peerPill = el('span', 'sync-peers', 'Local');
+    var rw = makeRemoteWidgets();
+    var remotePill = rw.remotePill;
+    var loginBtn = rw.loginBtn;
     var wakePill = ROLE === 'remote' ? el('span', 'sync-wake', 'Écran éveillé') : null;
-    left.append(badge, peerPill);
+    left.append(badge, peerPill, remotePill, loginBtn);
     if (wakePill) left.appendChild(wakePill);
 
     var meta = el('div', 'sync-top-meta');
@@ -1001,7 +1280,7 @@
     document.body.appendChild(root);
 
     // Remote landscape fullscreen overlay: invisible left/right zones + double-tap play/pause + hideable bottom sentence strip
-    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
+    var landRoot = null, landBar = null, landCopy = null, landText = null, landNext = null, landLogin = null, landToggle = null, landExit = null, landFlash = null, fsHint = null;
     if (ROLE === 'remote') {
       landRoot = el('div', 'sync-land');
       landRoot.id = 'sync-land';
@@ -1074,7 +1353,13 @@
         if (!landBarHidden) fitPitch(true);
       });
 
-      landBar.append(landCopy, landExit, landToggle);
+      landLogin = el('button', 'sync-login-btn sync-land-login', remoteLoginLabel());
+      landLogin.type = 'button';
+      landLogin.id = 'sync-land-login';
+      landLogin.hidden = true;
+      landLogin.addEventListener('click', function (e) { e.stopPropagation(); openRemoteLogin(); landLogin.blur(); });
+
+      landBar.append(landCopy, landLogin, landExit, landToggle);
       landRoot.append(zPrev, zNext, landFlash, landBar);
       document.body.appendChild(landRoot);
 
@@ -1085,14 +1370,14 @@
     }
 
     ui = {
-      root: root, badge: badge, peerPill: peerPill, wakePill: wakePill,
+      root: root, badge: badge, peerPill: peerPill, remotePill: remotePill, loginBtn: loginBtn, wakePill: wakePill,
       chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, margin: margin,
       stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
       sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
       bSubs: bSubs, bSound: bSound, bLang: bLang, bFs: bFs,
-      landRoot: landRoot, landBar: landBar, landText: landText, landNext: landNext, landToggle: landToggle,
+      landRoot: landRoot, landBar: landBar, landText: landText, landNext: landNext, landLogin: landLogin, landToggle: landToggle,
       landExit: landExit, landFlash: landFlash, fsHint: fsHint
     };
 
@@ -1117,6 +1402,7 @@
     });
     if (window.ResizeObserver) {
       new ResizeObserver(syncStagePosition).observe(stageSlot);
+      new ResizeObserver(syncStagePosition).observe(top);
       new ResizeObserver(function () { fitPitch(false); }).observe(pitch);
       if (landBar) new ResizeObserver(function () { fitPitch(false); }).observe(landBar);
     }
@@ -1272,9 +1558,16 @@
   }
 
   function build3dUI() {
+    var rw = makeRemoteWidgets();
+    var cornerBar = el('div', 'sync-corner-bar');
+    cornerBar.id = 'sync-corner-bar';
     var pill = el('div', 'sync-3d-pill', '3D · MUET');
     pill.id = 'sync-3d-pill';
-    document.body.appendChild(pill);
+    cornerBar.append(rw.remotePill, rw.loginBtn, pill);
+    document.body.appendChild(cornerBar);
+    ui.cornerBar = cornerBar;
+    ui.remotePill = rw.remotePill;
+    ui.loginBtn = rw.loginBtn;
     ui.pill3d = pill;
     // Enter 3D cinematic mode automatically on boot
     var boot3d = function () {
@@ -1291,7 +1584,29 @@
   else if (ROLE === '3d') build3dUI();
 
   // ---------- render ----------
+  function renderRemoteUI() {
+    if (ui.remotePill) {
+      ui.remotePill.textContent = remoteStatusLabel();
+      ui.remotePill.dataset.remoteStatus = remoteStatus;
+    }
+    var showLogin = remoteStatus === 'unauth' && !!SYNC_ORIGIN;
+    if (ui.loginBtn) {
+      var changedVis = ui.loginBtn.hidden !== !showLogin;
+      ui.loginBtn.hidden = !showLogin;
+      ui.loginBtn.textContent = remoteLoginLabel();
+      if (changedVis) syncStagePosition();
+    }
+    if (ui.landLogin) {
+      ui.landLogin.hidden = !showLogin;
+      ui.landLogin.textContent = remoteLoginLabel();
+    }
+    if (ROLE === 'screen' && ui.cornerBar) {
+      ui.cornerBar.classList.toggle('is-quiet', !showLogin && state.playing);
+    }
+  }
+
   function render() {
+    renderRemoteUI();
     var ps = Presenter.state();
     var lang = state.lang;
     var otherLang = lang === 'fr' ? 'en' : 'fr';
@@ -1449,11 +1764,14 @@
 
   // Announce presence so any active pilot shares its current state immediately.
   postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
+  connectRemote();
   render();
 
   window.DeckSync = {
     role: ROLE,
     canEmitSound: CAN_SOUND,
+    syncOrigin: SYNC_ORIGIN,
+    remoteStatus: function () { return remoteStatus; },
     armed: function () { return armed; },
     arm: function (fs) { armScreen(!!fs); },
     state: function () { return Object.assign({}, state); },
