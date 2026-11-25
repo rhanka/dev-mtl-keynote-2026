@@ -18,6 +18,7 @@ export const ASSUMPTIONS = {
   defaultOpeners: 350,
   defaultNoOpenPct: 10,
   defaultDeepPct: 38,
+  defaultPersonalSharePct: 48, // 26 % perso seul + 22 % les deux (52 % entreprise seule)
   minCell: MIN_CELL,
   typeMix: { manuf: 0.14, services: 0.30, pme: 0.24, startup: 0.20, autre: 0.12 },
   scopeMix: { enterprise: 0.52, personal: 0.26, both: 0.22 },
@@ -366,9 +367,15 @@ function drawContextualLayer(R, type, z, isPersonal) {
   };
 }
 
-function createPerson(R, i, deepPct) {
+function createPerson(R, i, deepPct, personalSharePct) {
   const type = R.pick(ASSUMPTIONS.typeMix);
-  const defaultScope = type === 'autre' && R.r() < 0.55 ? 'personal' : R.pick(ASSUMPTIONS.scopeMix);
+  const pShare = Math.max(0.1, Math.min(0.8, personalSharePct / 100));
+  const scopeMix = {
+    enterprise: Math.max(0.1, 1 - pShare),
+    personal: pShare * 0.54,
+    both: pShare * 0.46,
+  };
+  const defaultScope = type === 'autre' && R.r() < 0.55 ? 'personal' : R.pick(scopeMix);
   const zEnt = ASSUMPTIONS.mu[type] + ASSUMPTIONS.sd * R.norm();
   const zPerso = zEnt + Math.max(0, ASSUMPTIONS.personalBoostMean + ASSUMPTIONS.personalBoostSd * R.norm());
   const zEff = defaultScope === 'personal' ? zPerso : defaultScope === 'both' ? (zEnt + zPerso) / 2 : zEnt;
@@ -523,10 +530,11 @@ function answerForQuestion(q, p, D) {
 export function generateCohort(
   openers = ASSUMPTIONS.defaultOpeners,
   noOpenPct = ASSUMPTIONS.defaultNoOpenPct,
-  deepPct = ASSUMPTIONS.defaultDeepPct
+  deepPct = ASSUMPTIONS.defaultDeepPct,
+  personalSharePct = ASSUMPTIONS.defaultPersonalSharePct
 ) {
   const R = mk(rng(ASSUMPTIONS.seed));
-  const people = Array.from({ length: openers }, (_, i) => createPerson(R, i, deepPct));
+  const people = Array.from({ length: openers }, (_, i) => createPerson(R, i, deepPct, personalSharePct));
   const enr = ASSUMPTIONS.enrollment;
   const noOpenRate = Math.max(0.08, Math.min(0.15, noOpenPct / 100));
   const E = mk(rng(ASSUMPTIONS.seed + 30));

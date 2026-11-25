@@ -25,7 +25,8 @@
   $effect(() => {
     if (!dataModeInitialized) {
       dataModeInitialized = true;
-      if (apiBase) dataMode = 'live';
+      const isFileProto = typeof location !== 'undefined' && location.protocol === 'file:';
+      if (apiBase && !isFileProto) dataMode = 'live';
     }
   });
   let lang = $state('fr');

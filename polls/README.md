@@ -1,6 +1,6 @@
 # Sondage /dev/mtl 2026 — Questionnaire & simulation (100 % Design System)
 
-Application Svelte 5 bâtie exclusivement avec les composants de `@sentropic/design-system-svelte` (`0.45.0`) pour présenter et simuler les trois séries de questionnaire (A, B, C) en français et en anglais.
+Application Svelte 5 bâtie exclusivement avec les composants de `@sentropic/design-system-svelte` (`0.45.0`) pour présenter et simuler le questionnaire unique à orientation multiple (`v2`, tronc de 8 questions `~2 min` + 6 thèmes d’approfondissement dont « Carrière & rôle » jusqu’à 39 questions `6–8 min`, contexte Entreprise / Perso / Les deux, question ouverte facultative et graphe deux couches) en français et en anglais.
 
 ## Build
 
