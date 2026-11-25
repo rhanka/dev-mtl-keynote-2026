@@ -228,7 +228,7 @@ Replace `<base>` with `http://127.0.0.1:8790/` (local) or `https://dev-mtl-keyno
 | Role | URL | Purpose & Audio |
 |---|---|---|
 | **Speaker** (laptop screen 1) | `<base>#role=speaker` | Confidence monitor: live 16:9 slide preview, oversized current + next sentence, chapter `i/N`, countdown clock & margin, upcoming chapters, transport/mode/subtitle/voice controls. **Hard-muted** (creates no `Audio`, mutes narration & clips). |
-| **Remote** (smartphone layout) | `<base>#role=remote` | Portrait mobile teleprompter: small 16:9 slide preview on top, current + next sentence below, thumb buttons (`>= 56 px`), Screen Wake Lock. **Hard-muted**. *(Lot 1 syncs within the same browser; cross-device sync comes in Lot 2.)* |
+| **Remote** (smartphone layout) | `<base>#role=remote` | Portrait mobile teleprompter (16:9 preview, current + next sentence, thumb buttons `>= 56 px`, `⛶ Plein écran` button) + automatic landscape fullscreen slide view on phone rotation (edge-to-edge slide, invisible touch zones, discrete hideable bottom sentence strip), Screen Wake Lock in both orientations. **Hard-muted**. *(Lot 1 syncs within the same browser; cross-device sync comes in Lot 2.)* |
 | **Screen** (audience projector) | `<base>#role=screen&sound=1` | Fullscreen public stage, presenter toolbar hidden, 3 m-readable audio/fullscreen arming gate (`SON NON ARMÉ` / `✓ SON ARMÉ`). **Sole role allowed to emit sound** (narration in `voice` mode, or slide clips only in hybrid `silent`/`manual` mode). |
 | **Screen (silent / pinned)** | `<base>#role=screen&sound=0&subs=en` | Secondary display with local overrides (`#subs=en\|fr\|off`, `#sound=0\|1`). `#sound=0` is structurally muted and skips the audio gate. |
 | **3D** (cinematic display) | `<base>#role=3d` | Automatically enters cinematic 3D mode, hides 2D chrome, follows chapter/sub/play/language state. **Hard-muted**. |
@@ -244,4 +244,18 @@ Replace `<base>` with `http://127.0.0.1:8790/` (local) or `https://dev-mtl-keyno
 - **Bluetooth ring / clicker**: rings and presentation clickers act as standard HID keyboards (`ArrowRight`/`PageDown`,
   `ArrowLeft`/`PageUp`, `Space`, plus `Alt+,`/`Alt+.` for sentences). Keep focus on `#role=speaker` (or `#role=remote`);
   commands propagate immediately to `screen` and `3d`.
+- **Smartphone `#role=remote` auto-rotation & fullscreen**:
+  - **Portrait**: teleprompter view (slide preview, current & next sentence, thumb controls, `⛶ Plein écran` button).
+  - **Landscape (automatic on rotation)**: switches automatically via CSS `@media (orientation: landscape)` and
+    `screen.orientation` without any tap — edge-to-edge slide with no chrome, invisible touch zones (left half =
+    previous, right half = next, double tap = play/pause), and a thin hideable current-sentence strip at the bottom.
+    Screen Wake Lock stays active and audio stays hard-muted in both orientations.
+  - **Android Chrome**: tapping `⛶ Plein écran` in portrait calls `requestFullscreen()` in the user gesture, then
+    attempts `screen.orientation.lock('landscape')` (any rejection is silently ignored).
+  - **iPhone Safari**: iOS Safari blocks both element `requestFullscreen()` and `screen.orientation.lock()`. Rotating
+    the phone still switches automatically to the landscape slide view. For true edge-to-edge fullscreen without the
+    Safari address bar on iPhone, open `<base>#role=remote`, tap **Share → Add to Home Screen** (`Sur l’écran
+    d’accueil`) and launch from the home-screen icon: when `#role=` is present, the page injects
+    `apple-mobile-web-app-capable`, `viewport-fit=cover` and a minimal manifest (`presenter/remote-manifest.json`,
+    `display: "fullscreen"`). Without `#role=`, none of these tags or files are loaded.
 
