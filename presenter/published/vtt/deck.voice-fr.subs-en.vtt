@@ -1579,385 +1579,389 @@ The human gate follows one simple
 rule: reversible or irreversible.
 
 320
-00:15:46.330 --> 00:15:50.031 line:88% align:center
-At Doctolib, their Product Builders settle
-reversible decisions on their own —
+00:15:46.330 --> 00:15:48.133 line:88% align:center
+At Doctolib, their Product Builders
+settle reversible decisions
 
 321
-00:15:50.031 --> 00:15:53.780 line:88% align:center
-informing instead of asking permission —
-and leave irreversible ones to the PM.
+00:15:48.133 --> 00:15:49.650 line:88% align:center
+on their own, informing
+instead of asking permission.
 
 322
+00:15:49.730 --> 00:15:53.780 line:88% align:center
+And leave irreversible ones to the PM.
+
+323
 00:15:54.030 --> 00:15:56.760 line:88% align:center
 On my line, it is the same
 split between the agent and me:
 
-323
+324
 00:15:56.760 --> 00:15:59.820 line:88% align:center
 what is reversible is settled,
 logged, and confirmed in one go at
 
-324
+325
 00:15:59.820 --> 00:16:02.880 line:88% align:center
 the end of the line; what is
 irreversible comes to me in batches.
 
-325
+326
 00:16:03.230 --> 00:16:06.050 line:88% align:center
 When it goes wrong, we go back to
 the decision, not to the code.
 
-326
+327
 00:16:06.130 --> 00:16:09.550 line:88% align:center
 The number of agents and the
 duration, here, are an illustration.
 
-327
+328
 00:16:09.630 --> 00:16:12.486 line:88% align:center
 One marker, from a survey
 of teams in production:
 
-328
+329
 00:16:12.486 --> 00:16:17.150 line:88% align:center
 sixty-eight percent of agents execute at
 most ten steps before a human steps in.
 
-329
+330
 00:16:17.230 --> 00:16:19.850 line:88% align:center
 The factory runs. But we watch it run.
 
-330
+331
 00:16:19.930 --> 00:16:22.980 line:88% align:center
 Now let us take that architecture
 again, the one on the board.
 
 NOTE delegation/graph
 
-331
+332
 00:16:23.480 --> 00:16:25.730 line:88% align:center
 This architecture is a graph.
 
-332
+333
 00:16:25.880 --> 00:16:28.764 line:88% align:center
 Entities: libraries, repositories,
 
-333
+334
 00:16:28.764 --> 00:16:31.733 line:88% align:center
 commits, specs, user stories, cloud
 
-334
+335
 00:16:31.733 --> 00:16:33.430 line:88% align:center
 services, decisions.
 
-335
+336
 00:16:33.580 --> 00:16:38.600 line:88% align:center
 And typed relations: specifies,
 implements, depends on, decided by.
 
-336
+337
 00:16:38.680 --> 00:16:44.730 line:88% align:center
 The names you see are public: they are
 my libraries, on npm and on GitHub.
 
 NOTE delegation/two
 
-337
+338
 00:16:45.240 --> 00:16:47.881 line:88% align:center
 Two contributions, this
 year, from Andrej Karpathy.
 
-338
+339
 00:16:47.881 --> 00:16:49.280 line:88% align:center
 Putting them together is my
 
-339
+340
 00:16:49.280 --> 00:16:50.160 line:88% align:center
 reading, not his.
 
-340
+341
 00:16:50.240 --> 00:16:55.660 line:88% align:center
 In April, the LLM Wiki: a knowledge base
 that the model writes and maintains.
 
-341
+342
 00:16:55.740 --> 00:16:58.960 line:88% align:center
 He writes: "the wiki is a
 persistent, compounding artifact".
 
-342
+343
 00:16:59.040 --> 00:17:02.260 line:88% align:center
 I read an ontology in it. And I
 publish a library for that: engram.
 
-343
+344
 00:17:02.340 --> 00:17:05.279 line:88% align:center
 On 2 October, a post: "We'll
 be spending a lot more time
 
-344
+345
 00:17:05.279 --> 00:17:08.060 line:88% align:center
 trying to understand the
 outputs of language models."
 
-345
+346
 00:17:08.140 --> 00:17:12.660 line:88% align:center
 In other words: understanding what models
 produce becomes a large part of the job.
 
-346
+347
 00:17:12.740 --> 00:17:16.160 line:88% align:center
 And he names four formats:
 controlled writing,
 
-347
+348
 00:17:16.160 --> 00:17:19.060 line:88% align:center
 diagrams, HTML pages, explainer videos.
 
-348
+349
 00:17:19.140 --> 00:17:22.231 line:88% align:center
 Controlled writing is ASD-STE100:
 the simplified English
 
-349
+350
 00:17:22.231 --> 00:17:24.660 line:88% align:center
 of aerospace, born in
 the nineteen-eighties.
 
-350
+351
 00:17:24.740 --> 00:17:26.360 line:88% align:center
 The assembly manual, once again.
 
-351
+352
 00:17:26.440 --> 00:17:29.260 line:88% align:center
 For that too, I publish a library: Focus.
 
-352
+353
 00:17:29.340 --> 00:17:32.006 line:88% align:center
 It is built for this: giving
 each decision its time,
 
-353
+354
 00:17:32.006 --> 00:17:35.390 line:88% align:center
 two minutes per question, and
 illustrating it with clear diagrams.
 
 NOTE delegation/manage
 
-354
+355
 00:17:35.860 --> 00:17:36.580 line:88% align:center
 Let us step back.
 
-355
+356
 00:17:36.660 --> 00:17:39.380 line:88% align:center
 Seen from far, this graph is
 just one board in the factory.
 
-356
+357
 00:17:39.460 --> 00:17:41.380 line:88% align:center
 The developer structures knowledge.
 
-357
+358
 00:17:41.460 --> 00:17:43.180 line:88% align:center
 Co-designs with a model.
 
-358
+359
 00:17:43.260 --> 00:17:44.780 line:88% align:center
 Decides the directions.
 
-359
+360
 00:17:44.860 --> 00:17:46.380 line:88% align:center
 Then delegates to a conductor.
 
-360
+361
 00:17:46.460 --> 00:17:48.680 line:88% align:center
 The developer no longer codes the
 factory: the developer runs it.
 
-361
+362
 00:17:48.760 --> 00:17:50.770 line:88% align:center
 It is a change of trade,
 not a change of tool.
 
 NOTE delegation/dry
 
-362
+363
 00:17:51.220 --> 00:17:55.040 line:88% align:center
 And by delegating to dozens of agents,
 the developer discovers a manager's job.
 
-363
+364
 00:17:55.120 --> 00:17:56.940 line:88% align:center
 Tokens, compute, network.
 
-364
+365
 00:17:57.020 --> 00:17:58.540 line:88% align:center
 And it runs dry: shortage.
 
-365
+366
 00:17:58.620 --> 00:18:01.140 line:88% align:center
 These gauges are an
 illustration, not a measurement.
 
-366
+367
 00:18:01.220 --> 00:18:04.570 line:88% align:center
 But ask around you who
 hit a quota this week.
 
 NOTE delegation/org
 
-367
+368
 00:18:05.060 --> 00:18:09.180 line:88% align:center
 So the developer gets organized:
 budgets, queues, priorities.
 
-368
+369
 00:18:09.260 --> 00:18:12.380 line:88% align:center
 The developer is the first to
 face that kind of management.
 
-369
+370
 00:18:12.460 --> 00:18:15.980 line:88% align:center
 And when it is organized, the gain is
 real: that is my view, not a figure.
 
-370
+371
 00:18:16.060 --> 00:18:18.410 line:88% align:center
 So much for my reading. Now, the day.
 
 NOTE journee/timeline
 
-371
+372
 00:18:18.980 --> 00:18:20.500 line:88% align:center
 This line is time.
 
-372
+373
 00:18:20.580 --> 00:18:26.500 line:88% align:center
 From 1994, my book, to November
 2026: key texts, a selection.
 
-373
+374
 00:18:26.580 --> 00:18:28.900 line:88% align:center
 Their density is not a
 measurement: it is my choice.
 
-374
+375
 00:18:28.980 --> 00:18:30.800 line:88% align:center
 Below, two measured series.
 
-375
+376
 00:18:30.880 --> 00:18:33.235 line:88% align:center
 The notable models listed by Epoch AI:
 
-376
+377
 00:18:33.235 --> 00:18:35.900 line:88% align:center
 around a hundred and
 ten a year since 2023.
 
-377
+378
 00:18:35.980 --> 00:18:39.100 line:88% align:center
 No acceleration. So no, there
 are not more and more of them.
 
-378
+379
 00:18:39.180 --> 00:18:42.800 line:88% align:center
 What accelerates is their autonomy: what
 an agent can carry through on its own.
 
-379
+380
 00:18:42.880 --> 00:18:49.500 line:88% align:center
 The task horizon measured by METR
 doubles in 218 days, then 150, then 114.
 
-380
+381
 00:18:49.580 --> 00:18:52.030 line:88% align:center
 That is the curve that moves our jobs.
 
 NOTE journee/concepts
 
-381
+382
 00:18:52.580 --> 00:18:55.800 line:88% align:center
 Out of these texts come sixteen concepts.
 
-382
+383
 00:18:55.880 --> 00:18:58.230 line:88% align:center
 You will hear them all day.
 
 NOTE journee/graph
 
-383
+384
 00:18:58.920 --> 00:19:03.140 line:88% align:center
 Linked together, they form a
 graph: the graph of the day.
 
-384
+385
 00:19:03.220 --> 00:19:06.370 line:88% align:center
 Another one: you will have
 gathered that I like them.
 
 NOTE journee/talks
 
-385
+386
 00:19:06.900 --> 00:19:09.220 line:88% align:center
 And every talk today hooks onto it.
 
-386
+387
 00:19:09.300 --> 00:19:12.420 line:88% align:center
 At ten, context engineering,
 with Thomas Salmon.
 
-387
+388
 00:19:12.500 --> 00:19:16.165 line:88% align:center
 At a quarter past one, Carl Lapierre's
 seven principles of agentic
 
-388
+389
 00:19:16.165 --> 00:19:19.220 line:88% align:center
 engineering, and the supply
 chain with Dwayne McDaniel.
 
-389
+390
 00:19:19.300 --> 00:19:22.820 line:88% align:center
 And at a quarter past four, Sébastien
 Castiel asks the awkward question.
 
-390
+391
 00:19:22.900 --> 00:19:27.450 line:88% align:center
 If an AI agent writes the code,
 what still makes me a developer?
 
 NOTE journee/agenda
 
-391
+392
 00:19:27.940 --> 00:19:29.260 line:88% align:center
 Here is the full agenda.
 
-392
+393
 00:19:29.340 --> 00:19:30.660 line:88% align:center
 I leave you with two questions.
 
-393
+394
 00:19:30.740 --> 00:19:31.760 line:88% align:center
 Who writes the manual?
 
-394
+395
 00:19:31.840 --> 00:19:32.660 line:88% align:center
 And who decides?
 
-395
+396
 00:19:32.740 --> 00:19:34.060 line:88% align:center
 Ask every speaker.
 
-396
+397
 00:19:34.140 --> 00:19:36.260 line:88% align:center
 You are developers: you saw
 it coming before the others.
 
-397
+398
 00:19:36.340 --> 00:19:37.360 line:88% align:center
 Be the scouts.
 
-398
+399
 00:19:37.440 --> 00:19:40.390 line:88% align:center
 Thank you, and enjoy the day at /dev/mtl.
 

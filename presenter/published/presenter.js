@@ -374,7 +374,7 @@
   function notifyHost(playing) {
     var sl = S.key ? S.key.split('/')[0] : null;
     if (S.hosted && S.hosted !== sl) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
-    if (sl && playing) { sendSlide(sl, { type: 'presenter', playing: true, subs: O.subs }); S.hosted = sl; }
+    if (sl) { sendSlide(sl, { type: 'presenter', playing: !!playing, subs: O.subs }); S.hosted = playing ? sl : null; }
     else if (S.hosted) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
   }
   function endBreath(cancel) {
@@ -562,21 +562,41 @@
   // deck has no wrapper: the whole stage is resized (body.pz-legacy).
   var VIEW = !!$('view'); if (!VIEW) document.body.classList.add('pz-legacy');
   function box() {
-    var st = $('stage'), cs = st ? getComputedStyle(st) : null, v = function (name, d) { var x = cs ? parseFloat(cs.getPropertyValue(name)) : NaN; return isFinite(x) ? x : d; };
-    return VIEW ? { x: v('--st-x', 0), y: v('--st-y', 0), w: v('--st-w', innerWidth), h: v('--st-h', innerHeight), hd: v('--hd-h', 0) } : { x: 0, y: 0, w: innerWidth, h: innerHeight, hd: 0 };
+    var st = $('stage');
+    var vw = (st && st.clientWidth) || innerWidth, vh = (st && st.clientHeight) || innerHeight;
+    if (!VIEW) return { vw: vw, vh: vh, x: 0, y: 0, w: vw, h: vh, hd: 0 };
+    var sc = Math.min(vw / 1920, vh / 1080), w = 1920 * sc, h = 1080 * sc;
+    var hdEl = $('hd'), hdVis = !!(hdEl && !hdEl.hidden && hdEl.getBoundingClientRect().height > 0 && getComputedStyle(hdEl).visibility !== 'hidden');
+    return { vw: vw, vh: vh, x: (vw - w) / 2, y: (vh - h) / 2, w: w, h: h, hd: hdVis ? 100 * sc : 0 };
   }
   function layout() {
-    var cls = document.body.classList, ch = S.ch || {}, need = S.mode === 'playing' && (O.subs !== 'off' || O.avatar), K = { s: 0.11, m: 0.14, l: 0.19 }[O.size] || 0.14, k = 1 - K, g = box();
-    cls.toggle('pz-play', need && O.layout === 'frame'); cls.toggle('pz-frame', need && O.layout === 'frame'); cls.toggle('pz-overlay', need && O.layout === 'overlay');
+    var cls = document.body.classList, ch = S.ch || {}, hasAv = O.avatar && O.sound, need = S.mode === 'playing' && (O.subs !== 'off' || hasAv);
+    var K = { s: 0.11, m: 0.14, l: 0.19 }[O.size] || 0.14, g = box(), frame = O.layout === 'frame';
+    var k = 1 - K, tx = 0;
+    if (frame && !hasAv) {
+      var bodyH = Math.max(1, g.h - g.hd), wantBand = Math.min(K, 0.12) * bodyH;
+      var shrink = Math.max(0, Math.min(K, (wantBand - g.y) / bodyH));
+      k = 1 - shrink;
+      tx = g.w * (1 - k) / 2;
+    }
+    cls.toggle('pz-play', need && frame); cls.toggle('pz-frame', need && frame); cls.toggle('pz-overlay', need && O.layout === 'overlay');
+    cls.toggle('pz-no-avatar', need && frame && !hasAv);
+    var px = function (x) { return Math.round(x * 10) / 10 + 'px'; };
     document.body.style.setProperty('--pz-k', String(k));
-    var px = function (x) { return Math.round(x * 10) / 10 + 'px'; }, top = g.y + (1 - k) * g.hd + g.h * k, bandH = g.y + g.h - top, colW = g.w * (1 - k);
-    if (O.layout === 'frame') { subsBox.style.cssText = 'left:' + px(g.x) + ';width:' + px(g.w * k) + ';top:' + px(top) + ';height:' + px(bandH) + ';font-size:' + px(Math.max(14, Math.min(g.w * 0.0235, bandH * 0.31)));
-      avBox.style.cssText = 'right:auto;bottom:auto;left:' + px(g.x + g.w * k) + ';width:' + px(colW) + ';top:' + px(g.y + g.h - colW * 292 / 380); note.style.cssText = 'right:auto;bottom:auto;left:' + px(g.x + g.w * k) + ';width:' + px(colW) + ';top:' + px(g.y + g.h - colW * 292 / 380 - 34); }
+    document.body.style.setProperty('--pz-tx', px(tx));
+    document.body.style.setProperty('--pz-hd', px(g.hd));
+    var top = g.y + (1 - k) * g.hd + g.h * k, bandH = Math.max(0, g.vh - top), colW = g.w * (1 - k);
+    if (frame) {
+      var subL = g.x, subW = hasAv ? g.w * k : g.w;
+      subsBox.style.cssText = 'left:' + px(subL) + ';width:' + px(subW) + ';top:' + px(top) + ';height:' + px(bandH) + ';font-size:' + px(Math.max(14, Math.min(g.w * 0.0235, bandH * 0.31)));
+      avBox.style.cssText = 'right:auto;bottom:auto;left:' + px(g.x + g.w * k) + ';width:' + px(colW) + ';top:' + px(g.vh - colW * 292 / 380);
+      note.style.cssText = 'right:auto;bottom:auto;left:' + px(g.x + g.w * k) + ';width:' + px(colW) + ';top:' + px(g.vh - colW * 292 / 380 - 34);
+    }
     else { subsBox.style.cssText = ''; avBox.style.cssText = ''; note.style.cssText = ''; }
     cls.remove('pz-s', 'pz-m', 'pz-l'); cls.add('pz-' + O.size);
-    var sp = (ch.subs && ch.subs.pos) || 'bottom', ap = (ch.avatar && ch.avatar.pos) || 'br', frame = O.layout === 'frame';
+    var sp = (ch.subs && ch.subs.pos) || 'bottom', ap = (ch.avatar && ch.avatar.pos) || 'br';
     subsBox.className = (frame ? 'band' : sp) + (lastSub ? ' show' : ''); avBox.className = frame ? 'br' : ap;
-    var show = S.mode === 'playing' && O.avatar && !(O.layout === 'overlay' && ap === 'off') && !document.hidden;
+    var show = S.mode === 'playing' && hasAv && !(O.layout === 'overlay' && ap === 'off') && !document.hidden;
     avBox.hidden = !show;
     if (show) { if (!av) av = window.PZAvatar.create(avCanvas, {}); av.side(/l$/.test(avBox.className) ? 'left' : 'right'); av.resize(); av.start(); } else if (av) av.stop();
     note.className = avBox.className;
@@ -651,8 +671,12 @@
   }
   window.addEventListener('keydown', onKey, true);
   function hookFrames() { Array.prototype.forEach.call(document.querySelectorAll('#stage iframe'), function (f) { if (f.__pz) return; try { f.contentWindow.addEventListener('keydown', onKey, true); f.__pz = 1; f.addEventListener('load', function () { try { f.contentWindow.addEventListener('keydown', onKey, true); } catch (e) { /* file:// */ } }); } catch (e) { f.__pz = 1; /* file://: buttons only while the focus is in a slide */ } }); }
+  function relayout() { layout(); requestAnimationFrame(layout); }
   document.addEventListener('visibilitychange', function () { layout(); });
-  window.addEventListener('resize', function () { layout(); });
+  window.addEventListener('resize', relayout);
+  document.addEventListener('fullscreenchange', relayout);
+  document.addEventListener('webkitfullscreenchange', relayout);
+  if (window.ResizeObserver && $('stage')) new ResizeObserver(function () { layout(); }).observe($('stage'));
   // What the slides say about themselves (sub-step, playing) and, with a deck bridge, a click made inside a slide.
   window.addEventListener('message', function (ev) {
     var m = ev.data; if (!m || m.source !== 'slide') return; var fs = document.querySelectorAll('#stage iframe'), id = null;
@@ -662,7 +686,7 @@
       S.slide[id] = m; note_('slide', { slide: id, view: m.view, sub: m.sub, playing: m.playing, anim: m.anim, st: m.t });
       if (S.mode !== 'playing' && S.breathLeft > 0 && S.breathSlide === id && (m.sub > 0 || (S.key && m.view !== S.key.split('/')[1]))) { S.breathLeft = 0; S.breathSlide = null; S.clipSub = null; }
     }
-    else if (m.type === 'ready' && S.mode === 'playing' && S.key && S.key.split('/')[0] === id) { notifyHost(true); }
+    else if (m.type === 'ready') { var on = S.mode === 'playing' && !!(S.key && S.key.split('/')[0] === id); sendSlide(id, { type: 'presenter', playing: on, subs: O.subs }); if (on) S.hosted = id; }
     else if (m.type === 'clip-sub' && S.breathLeft > 0 && S.breathSlide === id) { S.clipSub = { fr: m.fr || '', en: m.en || '' }; paintLive(true); }
     else if (m.type === 'clip-end' && S.breathLeft > 0 && S.breathSlide === id) { endBreath(false); }
     else if (m.type === 'pointer' && !Deck.on && S.key && S.key.split('/')[0] === id) explore();
