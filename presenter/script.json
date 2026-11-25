@@ -1420,8 +1420,8 @@
     {
      "at": "s11",
      "word": {
-      "fr": "défaut",
-      "en": "default"
+      "fr": "configurable",
+      "en": "configurable"
      },
      "send": {
       "type": "next",
@@ -1443,6 +1443,7 @@
     }
    ],
    "status": "draft",
+   "retake": true,
    "fr": [
     "Je vous montre une vraie décision cachée.",
     "Je développe un remote control pour ma propre CLI : c'est mon produit.",
@@ -1453,11 +1454,11 @@
     "Ce que la question ne dit pas : cette option réactive une double authentification, toutes les huit heures.",
     "C'est une décision produit, et l'ergonomie de mon produit n'est nulle part dans la question.",
     "À droite, la même décision, rendue visible.",
-    "Une question simple, un schéma, trois options.",
+    "Une question simple, un schéma, quatre options.",
     "Là, je peux répondre.",
-    "J'ai pris B, par défaut : une fois par appareil.",
-    "Avec un commentaire : configurable selon l'environnement, et, côté sécurité, un contrôle comportemental des adresses IP.",
-    "Seule la configuration rend la décision réversible : c'est ce que l'agent aurait dû me proposer, et même l'option A aurait été acceptable si elle avait été configurable.",
+    "L'agent aurait dû proposer l'option D : configurable, donc réversible.",
+    "Réglable par environnement, pour pouvoir revenir en arrière — et, côté sécurité sur B, un contrôle comportemental des adresses IP.",
+    "C'est cette configurabilité qui rend la décision réversible, sans m'arrêter.",
     "Et en bas, ce que l'humain apporte.",
     "Du temps : deux minutes, annoncées.",
     "Du focus : une question à la fois, en comprenant mon intérêt dans la décision.",
@@ -1476,11 +1477,11 @@
     "What the question does not say: that option turns two-factor authentication back on, every eight hours.",
     "It is a product decision, and the ergonomics of my product are nowhere in the question.",
     "On the right, the same decision, made visible.",
-    "One plain question, one diagram, three options.",
+    "One plain question, one diagram, four options.",
     "Now I can answer.",
-    "I took B, the default: once per device.",
-    "With one comment: configurable per environment, and, on the security side, behavioural checks on IP addresses.",
-    "Configuration alone makes the decision reversible: that is what the agent should have offered me, and even option A would have been acceptable if it had been configurable.",
+    "The agent should have offered option D: configurable, hence reversible.",
+    "Set per environment, so it can be rolled back—and, on the security side on B, behavioural checks on IP addresses.",
+    "It is that configurability that makes the decision reversible, without stopping me.",
     "And at the bottom, what the human brings.",
     "Time: two minutes, announced.",
     "Focus: one question at a time, understanding my own interest in the decision.",
@@ -1489,7 +1490,7 @@
     "Here, the question came after planning: in the wrong place, and poorly presented.",
     "We move from a hidden, imposed decision to an explicit, reversible decision."
    ],
-   "check": "Updated on 24 Nov 2026 (sequential reveal, retake: true): sub 0 = the agent's post-planning WET-2.1 prompt word for word; sub 1 (at s6) = the hidden 2FA/8h product option; sub 2 (at s8) = plain presentation on the right + time/focus/posture band; sub 3 (at s11 on \"défaut\"/\"default\") = B ticked with configurability (what alone makes the decision reversible; even A acceptable if configurable) separated from the security counter-measure (behavioural IP checks); sub 4 (at s20 on \"cachée\"/\"hidden\") = \"Décision cachée, imposée\" struck out in orange for \"Décision explicite et réversible\", after his lesson that the agent could have picked A configurable and continued without him, and that this prompt came after planning, poorly presented."
+   "check": "Updated on 25 Nov 2026 (owner decision +option D configurable hence reversible, retake: true): 4 options A/B/C/D; sub 3 (at s11 on \"configurable\") ticks D; security counter-measure (behavioural IP checks) stays on B; redundant configurability notes removed from A and B; sub 4 reframes the title to \"Décision explicite et réversible\"."
   },
   {
    "id": "decision/count",
@@ -1500,12 +1501,13 @@
     "pos": "br"
    },
    "status": "draft",
+   "retake": true,
    "fr": [
     "Alors j'ai compté, dans mes propres sessions de 2026.",
     "Cinq mille soixante décisions que mes agents m'ont demandées.",
     "En moyenne sur l'année : près de dix-neuf par jour travaillé.",
     "Et sur les trois derniers mois : environ quarante-cinq par jour travaillé.",
-    "Cette hausse vient de davantage de systèmes en production, et d'IA plus vigilantes depuis quelques mois, qui posent davantage de questions en mode auto.",
+    "Cette hausse rejoint ce que mesure le BCG : quarante-sept pour cent des actifs passent désormais plus de temps à gérer et diriger l'IA qu'à exécuter le travail, et quarante et un pour cent voient leur charge cognitive augmenter.",
     "Près de neuf sur dix sont des questions simples : quelques options, une réponse dans le fil.",
     "Et ces questions simples, c'est surtout du build et du run : fabriquer le logiciel, puis l'exploiter.",
     "Les autres passent par quatre-vingt-un dossiers de décision : un document à lire avant de trancher.",
@@ -1522,7 +1524,7 @@
     "Five thousand and sixty decisions that my agents asked me to make.",
     "On average over the year: almost nineteen per working day.",
     "And over the last three months: about forty-five per working day.",
-    "That rise comes from more systems in production, and from AIs that have been more vigilant for a few months, asking more questions in auto mode.",
+    "That rise matches what BCG measures: forty-seven percent of workers now spend more time managing and directing AI than doing the work itself, and forty-one percent report a higher cognitive load.",
     "Nearly nine out of ten are simple questions: a few options, an answer in the flow.",
     "And those simple questions are mostly build and run: making the software, then operating it.",
     "The others go through eighty-one decision dossiers: a document to read before deciding.",
@@ -1534,7 +1536,7 @@
     "It is a local count, by heuristics: an order of magnitude.",
     "But it says one thing: deciding has become a real part of my work."
    ],
-   "check": "Updated on 24 Nov 2026 (focusOnly reclassification: only true Focus decision dossiers in dossier column, logged-only decisions moved to simple questions; retake: true): 5,060 decisions (4,479 simple + 581 across 81 dossiers), ~19 per working day on average (18.7), ~45 per working day over the last three months (44.5 across 84 worked days), ~159 h estimated reading and deciding time (158.7 h: 99.7 h simple vs 59.0 h dossier, range 119 to 219 h), ~7 questions (7.17) and ~44 min (43.7 min mean, 39.4 min median) per dossier vs ~80 s per simple question (80 s mean, 67 s median), dossiers 12% of decisions (11.5%) and 37% (37.2%) of the time; design is 466/581 (80%, four out of five) in dossiers. Recommendation followed: 67% (1176 of 1758 unique decisions)."
+   "check": "Updated on 25 Nov 2026 (replaced auto-mode observation with BCG AI at Work 2026 benchmark: 47% managing/directing AI > doing the work, 41% higher cognitive load, verified on bcg.com press release 3 June 2026; retake: true): 5,060 decisions (4,479 simple + 581 across 81 dossiers), ~19 per working day on average (18.7), ~45 per working day over the last three months (44.5 across 84 worked days), ~159 h estimated reading and deciding time (158.7 h: 99.7 h simple vs 59.0 h dossier, range 119 to 219 h), ~7 questions (7.17) and ~44 min (43.7 min mean, 39.4 min median) per dossier vs ~80 s per simple question (80 s mean, 67 s median), dossiers 12% of decisions (11.5%) and 37% (37.2%) of the time; design is 466/581 (80%, four out of five) in dossiers. Recommendation followed: 67% (1176 of 1758 unique decisions)."
   },
   {
    "id": "decision/spec",

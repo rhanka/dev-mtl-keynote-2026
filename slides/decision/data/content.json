@@ -264,6 +264,10 @@
       "en": "Another duration",
       "fr": "Une autre durée"
     },
+    "b.od": {
+      "en": "Configurable (hence reversible)",
+      "fr": "Configurable (donc réversible)"
+    },
     "b.time.k": {
       "en": "Time",
       "fr": "Temps"
@@ -488,6 +492,10 @@
       "en": "To be set: a day, a week…",
       "fr": "À fixer : un jour, une semaine…"
     },
+    "b.od.s": {
+      "en": "Set per environment, can be rolled back.",
+      "fr": "Réglable par environnement, on peut revenir en arrière."
+    },
     "q.phone": {
       "en": "Phone",
       "fr": "Téléphone"
@@ -552,14 +560,6 @@
       "en": "recommended by the agent",
       "fr": "recommandée par l’agent"
     },
-    "b.oa.rev": {
-      "en": "acceptable if configurable",
-      "fr": "acceptable si configurable"
-    },
-    "b.cmt": {
-      "en": "+ configurable per environment: that is what makes the decision reversible",
-      "fr": "+ configurable par environnement : c’est ce qui rend la décision réversible"
-    },
     "b.sec": {
       "en": "+ security counter-measure: behavioural IP checks",
       "fr": "+ mesure de sécurité : contrôle comportemental des IP"
@@ -621,8 +621,40 @@
       "fr": "Opérationnel"
     },
     "n.ops": {
-      "en": "For a few months, AIs have asked more questions in auto mode.",
-      "fr": "Depuis quelques mois, les IA posent davantage de questions en mode auto."
+      "en": "According to BCG, 47% of workers now spend more time managing and directing AI than doing the work itself, and 41% report a higher cognitive load.",
+      "fr": "Selon le BCG, 47\u00a0% des actifs passent désormais plus de temps à gérer et diriger l'IA qu'à exécuter le travail, et 41\u00a0% voient leur charge cognitive augmenter."
+    },
+    "n.ops.cite": {
+      "en": "BCG, AI at Work 2026, June 2026",
+      "fr": "BCG, AI at Work 2026, juin 2026"
+    },
+    "sp.src.t": {
+      "en": "Spec-driven development: validate the spec, then the plan, at checkpoints before the code.",
+      "fr": "Spec-driven development : valider la spec puis le plan par jalons avant le code."
+    },
+    "sp.src.speckit": {
+      "en": "GitHub Spec Kit, Sept 2025",
+      "fr": "GitHub Spec Kit, sept. 2025"
+    },
+    "sp.src.kiro": {
+      "en": "AWS Kiro, 2025",
+      "fr": "AWS Kiro, 2025"
+    },
+    "sp.src.openspec": {
+      "en": "OpenSpec",
+      "fr": "OpenSpec"
+    },
+    "sp.src.tw": {
+      "en": "Thoughtworks Radar, Nov 2025",
+      "fr": "Thoughtworks Radar, nov. 2025"
+    },
+    "sp.src.superpowers": {
+      "en": "Superpowers, for simpler projects",
+      "fr": "Superpowers, pour les projets plus simples"
+    },
+    "sp.src.cites": {
+      "en": "GitHub Spec Kit, Sept 2025 · AWS Kiro, 2025 · OpenSpec · Thoughtworks Radar, Nov 2025 · Superpowers, for simpler projects",
+      "fr": "GitHub Spec Kit, sept. 2025 · AWS Kiro, 2025 · OpenSpec · Thoughtworks Radar, nov. 2025 · Superpowers, pour les projets plus simples"
     },
     "n.build": {
       "en": "Build",
@@ -678,16 +710,17 @@
         "answer",
         "r7kit"
       ],
-      "en": "Revealed in sequence: (1) on the left, the proposed decision as the agent asked it — word for word, after planning, with the recommended option \"Yes, I countersign\"; (2) the hidden option in orange: it turns two-factor authentication back on every 8 hours, with nothing on product ergonomics; (3) on the right, the same decision made visible (one plain question, one diagram, three options) and, below, what the human brings (time, focus, posture); (4) the speaker’s answer: B, made configurable per environment — configuration alone is what makes the decision reversible (even A would have been acceptable if configurable) — plus a separate security counter-measure (behavioural IP checks); (5) \"Hidden, imposed decision\" struck out in orange for \"Explicit, reversible decision\": the agent could have picked A, made it configurable, and carried on with its spec or development without stopping him.",
-      "fr": "Révélée en séquence : (1) à gauche, la proposition de décision telle que l'agent l'a posée — mot pour mot, après la planification, avec l'option recommandée « Oui, je contresigne » ; (2) l'option cachée en orange : elle réactive une double authentification toutes les 8 h, sans un mot sur l'ergonomie produit ; (3) à droite, la même décision rendue visible (une question simple, un schéma, trois options) et, en bas, ce que l'humain apporte (temps, focus, posture) ; (4) la réponse de l'orateur : B, configurable par environnement — seule la configuration rend la décision réversible (même l'option A aurait été acceptable si elle avait été configurable) — plus, côté sécurité, un contrôle comportemental des IP ; (5) « Décision cachée, imposée » rayé en orange au profit de « Décision explicite et réversible » : l'agent aurait pu choisir A, la rendre configurable, et poursuivre sa spec ou son développement sans l'arrêter."
+      "en": "Revealed in sequence: (1) on the left, the proposed decision as the agent asked it — word for word, after planning, with the recommended option \"Yes, I countersign\"; (2) the hidden option in orange: it turns two-factor authentication back on every 8 hours, with nothing on product ergonomics; (3) on the right, the same decision made visible (one plain question, one diagram, four options including D: configurable hence reversible, plus behavioural IP checks on B) and, below, what the human brings (time, focus, posture); (4) option D ticked — configurable per environment so it can be rolled back; (5) \"Hidden, imposed decision\" struck out in orange for \"Explicit, reversible decision\": the agent could have picked A, made it configurable, and carried on with its spec or development without stopping him.",
+      "fr": "Révélée en séquence : (1) à gauche, la proposition de décision telle que l'agent l'a posée — mot pour mot, après la planification, avec l'option recommandée « Oui, je contresigne » ; (2) l'option cachée en orange : elle réactive une double authentification toutes les 8 h, sans un mot sur l'ergonomie produit ; (3) à droite, la même décision rendue visible (une question simple, un schéma, quatre options dont D : configurable donc réversible, plus le contrôle comportemental des IP sur B) et, en bas, ce que l'humain apporte (temps, focus, posture) ; (4) l'option D cochée — réglable par environnement pour pouvoir revenir en arrière ; (5) « Décision cachée, imposée » rayé en orange au profit de « Décision explicite et réversible » : l'agent aurait pu choisir A, la rendre configurable, et poursuivre sa spec ou son développement sans l'arrêter."
     },
     "count": {
       "kind": "counted",
       "sources": [
-        "count"
+        "count",
+        "bcg2026"
       ],
-      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions. The large figure is their number (5,060). The mosaic shows where the time went: every area is an estimated time of reading and deciding (about 159 h in all, range 119 to 219 h). Width: the form, simple questions including logged-only decisions (4,479 decisions, about 100 h) vs Focus decision dossiers (81 dossiers, 581 decisions, ~7 per dossier, about 59 h). Height, inside each column: design, build and run; keyword-score ties were reallocated pro rata within each column so that all 5,060 decisions are accounted for. Each cell gives its estimated hours, with its number of decisions in small print; the orange outline marks the largest cell of each column (build for simple questions, design for dossiers). Dossiers are 12% of the decisions yet 37% of the time: ~7 questions and ~44 min per dossier against ~80 s per simple question. For a few months AIs have asked more questions in auto mode (the speaker’s observation, not measured). The V2 time model, its range, the pro-rata reallocation and the limits are in \"How it was counted\".",
-      "fr": "Les décisions que les agents de l’orateur lui ont demandées en 2026, comptées dans ses propres sessions d’agents. Le grand chiffre est leur nombre (5 060). La mosaïque montre où est passé le temps : chaque surface est un temps estimé de lecture et de décision (environ 159 h au total, fourchette de 119 à 219 h). En largeur : la forme, questions simples incluant les décisions seulement journalisées (4 479 décisions, environ 100 h) contre dossiers de décision Focus (81 dossiers, 581 décisions, ≈ 7 par dossier, environ 59 h). En hauteur, dans chaque colonne : design, build et run ; les égalités des heuristiques de mots-clés ont été réparties au prorata dans chaque colonne pour conserver les 5 060 décisions. Chaque case donne ses heures estimées, avec le nombre de décisions en petit ; le contour orange marque la plus grande case de chaque colonne (build pour les questions simples, design pour les dossiers). Les dossiers font 12 % des décisions mais 37 % du temps : ≈ 7 questions et ≈ 44 min par dossier contre ≈ 80 s par question simple. Depuis quelques mois, les IA posent davantage de questions en mode auto (constat de l’orateur, non mesuré). Le modèle de temps V2, sa fourchette, la répartition au prorata et les limites sont dans la fiche « Comment c’est compté »."
+      "en": "The decisions the speaker’s agents asked him to make in 2026, counted in his own agent sessions. The large figure is their number (5,060). The mosaic shows where the time went: every area is an estimated time of reading and deciding (about 159 h in all, range 119 to 219 h). Width: the form, simple questions including logged-only decisions (4,479 decisions, about 100 h) vs Focus decision dossiers (81 dossiers, 581 decisions, ~7 per dossier, about 59 h). Height, inside each column: design, build and run; keyword-score ties were reallocated pro rata within each column so that all 5,060 decisions are accounted for. Each cell gives its estimated hours, with its number of decisions in small print; the orange outline marks the largest cell of each column (build for simple questions, design for dossiers). Dossiers are 12% of the decisions yet 37% of the time: ~7 questions and ~44 min per dossier against ~80 s per simple question. Benchmark: BCG AI at Work 2026 (June 2026, n = 11,749) reports 47% of workers spending more time managing and directing AI than doing the work itself, and 41% reporting a higher cognitive load. The V2 time model, its range, the pro-rata reallocation and the limits are in \"How it was counted\".",
+      "fr": "Les décisions que les agents de l’orateur lui ont demandées en 2026, comptées dans ses propres sessions d’agents. Le grand chiffre est leur nombre (5 060). La mosaïque montre où est passé le temps : chaque surface est un temps estimé de lecture et de décision (environ 159 h au total, fourchette de 119 à 219 h). En largeur : la forme, questions simples incluant les décisions seulement journalisées (4 479 décisions, environ 100 h) contre dossiers de décision Focus (81 dossiers, 581 décisions, ≈ 7 par dossier, environ 59 h). En hauteur, dans chaque colonne : design, build et run ; les égalités des heuristiques de mots-clés ont été réparties au prorata dans chaque colonne pour conserver les 5 060 décisions. Chaque case donne ses heures estimées, avec le nombre de décisions en petit ; le contour orange marque la plus grande case de chaque colonne (build pour les questions simples, design pour les dossiers). Les dossiers font 12 % des décisions mais 37 % du temps : ≈ 7 questions et ≈ 44 min par dossier contre ≈ 80 s par question simple. Repère externe : selon BCG AI at Work 2026 (juin 2026, n = 11 749), 47 % des actifs passent désormais plus de temps à gérer et diriger l'IA qu'à exécuter le travail, et 41 % voient leur charge cognitive augmenter. Le modèle de temps V2, sa fourchette, la répartition au prorata et les limites sont dans la fiche « Comment c’est compté »."
     },
     "arch": {
       "kind": "redrawn",
@@ -701,11 +734,16 @@
     "spec": {
       "kind": "view",
       "sources": [
+        "speckit",
+        "kiro",
+        "openspec",
+        "twradar33",
+        "superpowers",
         "h2aspec",
         "engramspec"
       ],
-      "en": "Once the direction is decided, it becomes a specification, then a plan cut into lots. The human validates each document before the next one starts (the orange marks).",
-      "fr": "Une fois l'orientation décidée, elle devient une spécification, puis un plan découpé en lots. L'humain valide chaque document avant de lancer le suivant (les marques orange)."
+      "en": "Once the direction is decided, it becomes a specification, then a plan cut into lots. The human validates each document before the next one starts (the orange marks). Spec-driven development references: GitHub Spec Kit (Sept 2025), AWS Kiro (2025), OpenSpec, Thoughtworks Radar (Nov 2025), and Superpowers for simpler projects.",
+      "fr": "Une fois l'orientation décidée, elle devient une spécification, puis un plan découpé en lots. L'humain valide chaque document avant de lancer le suivant (les marques orange). Références du spec-driven development : GitHub Spec Kit (sept. 2025), AWS Kiro (2025), OpenSpec, Thoughtworks Radar (nov. 2025), et Superpowers pour les projets plus simples."
     },
     "build": {
       "kind": "illustration",
@@ -807,14 +845,15 @@
         "answer",
         "r7kit"
       ],
-      "en": "The same decision as the speaker reads it: one question, one diagram, the consequence of each option in one line. His answer: B, the default, configurable per environment — configuration alone makes the decision reversible (even A would have been acceptable if configurable, and the agent could have picked A, made it configurable, and carried on without him) — plus a separate security counter-measure (behavioural IP checks).",
-      "fr": "La même décision, telle que l'orateur la lit : une question, un schéma, la conséquence de chaque option en une ligne. Sa réponse : B, par défaut, configurable selon l'environnement — seule la configuration rend la décision réversible (même A aurait été acceptable si configurable, et l'agent aurait pu choisir A, la rendre configurable, et continuer sans lui) — plus, à part, une mesure de sécurité (contrôle comportemental des IP)."
+      "en": "The same decision as the speaker reads it: one question, one diagram, four options including D (configurable, hence reversible — set per environment, can be rolled back) which is what the agent should have proposed, plus behavioural IP checks on B.",
+      "fr": "La même décision, telle que l'orateur la lit : une question, un schéma, quatre options dont D (configurable, donc réversible — réglable par environnement, on peut revenir en arrière), ce que l'agent aurait dû proposer, plus le contrôle comportemental des IP sur B."
     },
     "count": {
       "term": "p.count",
       "status": "view",
       "sources": [
-        "count"
+        "count",
+        "bcg2026"
       ],
       "en": "",
       "fr": ""
@@ -942,12 +981,58 @@
     },
     "answer": {
       "status": "owner",
-      "label": "Speaker’s statement (24 Nov 2026) on his answer: option B by default, with a comment: configurable per environment, plus a security counter-measure (behavioural IP protection, etc.)."
+      "label": "Speaker’s statement (24 & 25 Nov 2026): option D — configurable per environment (hence reversible) — is what the agent should have proposed; behavioural IP checks remain noted on B."
     },
     "count": {
       "status": "owner",
       "label": "Count made on 2026-11-24 in the speaker’s own agent sessions, read locally: questions of native dialogs, closing questions in plain text, decision logs, decision dossiers (data/decisions-2026.json, method note data/decisions-2026.md). Aggregates only: no project or employer name."
+    },
+    "bcg2026": {
+      "status": "verified",
+      "label": "Boston Consulting Group (BCG), \"AI at Work 2026: Why Strategy Matters More Than Tools\" (press release \"AI Is Reshaping Jobs Faster Than Companies Are Reshaping Work\", 11,749 workers across 14 markets, 3 June 2026; official pages checked 2026-11-25).",
+      "quote": "nearly half (47%) report spending more time managing and directing AI than doing the work itself [...] four in ten (41%) report increased cognitive load",
+      "url": "https://www.bcg.com/press/3june2026-ai-reshaping-jobs-faster-than-companies-reshaping-work",
+      "more": [
+        "https://www.bcg.com/publications/2026/ai-at-work-why-strategy-matters-more-than-tools"
+      ]
+    },
+    "speckit": {
+      "status": "verified",
+      "label": "Den Delimarsky (GitHub), \"Spec-driven development with AI: Get started with a new open source toolkit\", The GitHub Blog, 2 Sept 2025, and open-source repository github/spec-kit.",
+      "quote": "each phase has a specific job, and you don't move to the next one until the current task is fully validated.",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/",
+      "more": [
+        "https://github.com/github/spec-kit"
+      ]
+    },
+    "kiro": {
+      "status": "verified",
+      "label": "AWS Kiro, spec-driven development workflow (requirements.md, design.md, tasks.md), launched July 2025 / GA Nov 2025.",
+      "url": "https://kiro.dev/docs/specs/",
+      "more": [
+        "https://kiro.dev/blog/introducing-kiro/"
+      ]
+    },
+    "openspec": {
+      "status": "verified",
+      "label": "Fission AI, OpenSpec (github.com/Fission-AI/OpenSpec), lightweight spec-driven workflow (explore → propose → apply → archive).",
+      "quote": "Your AI writes these; you review the plan before any code is written.",
+      "url": "https://github.com/Fission-AI/OpenSpec"
+    },
+    "twradar33": {
+      "status": "verified",
+      "label": "Thoughtworks, Technology Radar Vol. 33 — Techniques: Spec-driven development, 5 Nov 2025 (and Birgitta Böckeler, martinfowler.com, 15 Oct 2025).",
+      "quote": "workflows that begin with a structured functional specification, then proceed through multiple steps to break it down into smaller pieces, solutions and tasks.",
+      "url": "https://www.thoughtworks.com/radar/techniques/spec-driven-development",
+      "more": [
+        "https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html"
+      ]
+    },
+    "superpowers": {
+      "status": "verified",
+      "label": "Jesse Vincent (obra), Superpowers — agentic skills framework and lightweight spec/plan workflow for simpler projects (github.com/obra/superpowers, checked 2026-11-25).",
+      "url": "https://github.com/obra/superpowers"
     }
   },
-  "tick": "b"
+  "tick": "d"
 }
