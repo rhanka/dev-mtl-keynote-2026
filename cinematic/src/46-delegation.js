@@ -919,7 +919,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   }
 
   B.mainBoard = B.dcboard = function () {
-    const g = new THREE.Group(), W = 38, H = 20.5, y0 = 1.2, tickOpt = (DC && DC.tick) || 'b';
+    const g = new THREE.Group(), W = 38, H = 20.5, y0 = 1.2, tickOpt = (DC && DC.tick) || 'd';
     M.sh(box(g, M.steelD, 0, y0 - 0.4, -0.35, W + 0.9, H + 0.8, 0.55));
     [-15, 15].forEach((x) => { M.sh(box(g, M.steelD, x, 0, -0.35, 0.8, y0, 0.7)); box(g, M.steelD, x, 0, -0.35, 3.0, 0.25, 1.6); });
     const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.04, W + 0.9, 0.14, 0.14, { noShadow: true }); trim.userData.dyn = true;
@@ -1004,55 +1004,60 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.fillStyle = '#7fe3ff'; x.font = '700 21px ' + FONT; x.fillText(dTerm('b.ok.k').toUpperCase(), rx, yStart);
           x.fillStyle = '#ffffff'; x.font = '700 31px ' + FONT;
           let qy = yStart + 34; wrapLines(x, dTerm('b.q'), rw, 3).forEach((l) => { x.fillText(l, rx, qy); qy += 38; });
-          const dy = Math.max(qy + 16, 190 + Math.round(topOff * 0.72)), cw = 285, ch = 74, cg = 88, cxs = [rx + 10, rx + 10 + cw + cg, rx + 10 + (cw + cg) * 2];
+          const dy = Math.max(qy + 12, 182 + Math.round(topOff * 0.72)), cw = 285, ch = 64, cg = 88, cxs = [rx + 10, rx + 10 + cw + cg, rx + 10 + (cw + cg) * 2];
           ['q.phone', 'q.remote', 'q.session'].forEach(function (dk, i) {
             const cx0 = cxs[i];
             x.fillStyle = '#121c34'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 3; x.beginPath(); x.roundRect(cx0, dy, cw, ch, 8); x.fill(); x.stroke();
             x.fillStyle = '#7fe3ff'; x.fillRect(cx0, dy, 8, ch);
-            x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; FIT(x, dTerm(dk), 25, 650, cw - 30); x.fillText(dTerm(dk), cx0 + cw / 2 + 4, dy + ch / 2);
+            x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; FIT(x, dTerm(dk), 24, 650, cw - 30); x.fillText(dTerm(dk), cx0 + cw / 2 + 4, dy + ch / 2);
           });
           x.strokeStyle = '#cfe8ff'; x.lineWidth = 3.5;
           [0, 1].forEach(function (i) { const x0 = cxs[i] + cw, x1 = cxs[i + 1], ym = dy + ch / 2; x.beginPath(); x.moveTo(x0 + 4, ym); x.lineTo(x1 - 6, ym); x.stroke(); x.beginPath(); x.moveTo(x1 - 16, ym - 9); x.lineTo(x1 - 4, ym); x.lineTo(x1 - 16, ym + 9); x.stroke(); });
           const mid01 = (cxs[0] + cw + cxs[1]) / 2;
-          x.fillStyle = '#0b1020'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(mid01 - 34, dy + 4, 68, 28, 14); x.fill(); x.stroke();
-          x.fillStyle = '#9fe6ff'; x.font = '700 19px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(dTerm('q.2fa'), mid01, dy + 18);
-          const ly = dy + ch + 38, lx0 = cxs[0] + cw / 2, lx1 = cxs[1] + cw / 2;
+          x.fillStyle = '#0b1020'; x.strokeStyle = '#9fe6ff'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(mid01 - 34, dy + 2, 68, 26, 13); x.fill(); x.stroke();
+          x.fillStyle = '#9fe6ff'; x.font = '700 18px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(dTerm('q.2fa'), mid01, dy + 15);
+          const ly = dy + ch + 32, lx0 = cxs[0] + cw / 2, lx1 = cxs[1] + cw / 2;
           x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
           x.beginPath(); x.moveTo(lx1, dy + ch + 3); x.lineTo(lx1, ly); x.lineTo(lx0, ly); x.lineTo(lx0, dy + ch + 6); x.stroke();
           x.beginPath(); x.moveTo(lx0 - 9, dy + ch + 18); x.lineTo(lx0, dy + ch + 5); x.lineTo(lx0 + 9, dy + ch + 18); x.stroke();
-          const ltxt = dTerm('q.8h'); x.font = '700 20px ' + FONT; const ltw = x.measureText(ltxt).width + 30;
-          x.fillStyle = '#29150b'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5; x.beginPath(); x.roundRect((lx0 + lx1 - ltw) / 2, ly - 16, ltw, 32, 16); x.fill(); x.stroke();
+          const ltxt = dTerm('q.8h'); x.font = '700 19px ' + FONT; const ltw = x.measureText(ltxt).width + 28;
+          x.fillStyle = '#29150b'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5; x.beginPath(); x.roundRect((lx0 + lx1 - ltw) / 2, ly - 15, ltw, 30, 15); x.fill(); x.stroke();
           x.fillStyle = '#ffb98a'; x.fillText(ltxt, (lx0 + lx1) / 2, ly + 1);
           x.textAlign = 'left'; x.textBaseline = 'top';
-          const optBase = ly + 32, optH = Math.min(130, Math.floor((bandY - optBase - 24) / 3));
-          const opts = ['a', 'b', 'c'];
+          const optBase = ly + 26, opts = ['a', 'b', 'c', 'd'], wts = [1, 1.24, 0.96, 1.04], wSum = 4.24, optGap = 8;
+          const avail = Math.max(300, bandY - optBase - 14), unit = Math.min(96, (avail - optGap * 3) / wSum);
+          let curY = optBase;
           opts.forEach(function (o, i) {
-            const oy = optBase + i * (optH + 8), chosen = o === tickOpt, tk = chosen ? ds.tick : 0, boxOh = chosen ? optH + 14 : optH - 4;
-            const oyAdj = i === 2 ? oy + 14 : oy;
+            const boxOh = Math.floor(unit * wts[i]), oyAdj = curY;
+            curY += boxOh + optGap;
+            const chosen = o === tickOpt, tk = chosen ? ds.tick : 0;
             x.fillStyle = tk > 0.05 ? 'rgba(232,116,50,' + (0.04 + 0.16 * tk).toFixed(3) + ')' : 'rgba(255,255,255,.04)';
             x.strokeStyle = tk > 0.1 ? '#e87432' : 'rgba(207,214,230,.24)'; x.lineWidth = 2 + 1.8 * tk;
             x.beginPath(); x.roundRect(rx, oyAdj, rw, boxOh, 10); x.fill(); x.stroke();
-            x.strokeStyle = tk > 0.1 ? '#e87432' : '#cfd6e6'; x.lineWidth = 3.5; x.strokeRect(rx + 20, oyAdj + 20, 36, 36);
+            const cbY = oyAdj + Math.max(12, Math.round((boxOh - 32) / 2));
+            x.strokeStyle = tk > 0.1 ? '#e87432' : '#cfd6e6'; x.lineWidth = 3.2; x.strokeRect(rx + 18, cbY, 32, 32);
             if (tk > 0.05) {
-              x.strokeStyle = '#ff9d5c'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+              x.strokeStyle = '#ff9d5c'; x.lineWidth = 5.5; x.lineCap = 'round'; x.lineJoin = 'round';
               const k1 = clamp(tk * 2, 0, 1), k2 = clamp(tk * 2 - 1, 0, 1);
-              x.beginPath(); x.moveTo(rx + 26, oyAdj + 38); x.lineTo(lerp(rx + 26, rx + 36, k1), lerp(oyAdj + 38, oyAdj + 48, k1));
-              if (k2 > 0) x.lineTo(lerp(rx + 36, rx + 52, k2), lerp(oyAdj + 48, oyAdj + 25, k2));
+              x.beginPath(); x.moveTo(rx + 23, cbY + 16); x.lineTo(lerp(rx + 23, rx + 32, k1), lerp(cbY + 16, cbY + 25, k1));
+              if (k2 > 0) x.lineTo(lerp(rx + 32, rx + 46, k2), lerp(cbY + 25, cbY + 5, k2));
               x.stroke();
             }
-            x.fillStyle = '#ffffff'; x.font = '750 26px ' + FONT;
-            const head = o.toUpperCase() + ' · ' + dTerm('b.o' + o); x.fillText(head, rx + 74, oyAdj + 14);
+            x.fillStyle = '#ffffff';
+            const head = o.toUpperCase() + ' · ' + dTerm('b.o' + o);
             if (o === 'a') {
-              const hw = x.measureText(head).width, tagT = dTerm('b.oa.tag'); x.font = '600 17px ' + FONT; const tw = x.measureText(tagT).width + 20;
-              x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2; x.beginPath(); x.roundRect(rx + 88 + hw, oyAdj + 15, tw, 28, 14); x.fill(); x.stroke();
-              x.fillStyle = '#ffb98a'; x.fillText(tagT, rx + 98 + hw, oyAdj + 20);
-            }
-            const subLine = dTerm('b.o' + o + '.s') + (o === 'a' && DC && DC.terms['b.oa.rev'] ? ' · ' + dTerm('b.oa.rev') : '');
-            if (chosen && tk > 0.35) {
-              x.fillStyle = '#ffb98a'; FIT(x, dTerm('b.cmt'), 20, 650, rw - 92); x.fillText(dTerm('b.cmt'), rx + 74, oyAdj + 52);
-              if (DC && DC.terms['b.sec']) { x.fillStyle = '#9fe6ff'; FIT(x, dTerm('b.sec'), 19, 550, rw - 92); x.fillText(dTerm('b.sec'), rx + 74, oyAdj + 82); }
+              x.font = '750 24px ' + FONT; x.fillText(head, rx + 68, oyAdj + 12);
+              const hw = x.measureText(head).width, tagT = dTerm('b.oa.tag'); x.font = '600 16px ' + FONT; const tw = x.measureText(tagT).width + 18;
+              x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2; x.beginPath(); x.roundRect(rx + 82 + hw, oyAdj + 12, tw, 26, 13); x.fill(); x.stroke();
+              x.fillStyle = '#ffb98a'; x.fillText(tagT, rx + 91 + hw, oyAdj + 16);
             } else {
-              x.fillStyle = 'rgba(214,226,248,.82)'; FIT(x, subLine, 21, 480, rw - 92); x.fillText(subLine, rx + 74, oyAdj + 52);
+              FIT(x, head, 24, 750, rw - 86); x.fillText(head, rx + 68, oyAdj + 12);
+            }
+            const subLine = dTerm('b.o' + o + '.s');
+            x.fillStyle = (chosen && tk > 0.35) ? '#ffb98a' : 'rgba(214,226,248,.82)';
+            FIT(x, subLine, 19.5, (chosen && tk > 0.35) ? 620 : 480, rw - 86); x.fillText(subLine, rx + 68, oyAdj + 44);
+            if (o === 'b' && DC && DC.terms['b.sec']) {
+              x.fillStyle = '#9fe6ff'; FIT(x, dTerm('b.sec'), 18, 560, rw - 86); x.fillText(dTerm('b.sec'), rx + 68, oyAdj + 72);
             }
           });
           const cells = [['time', 44], ['focus', 670], ['posture', 1296]];
@@ -1089,11 +1094,18 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           wrapLines(x, r[1], lw - nw - 18, 2).forEach((l, j) => x.fillText(l, lx + nw + 16, y + 5 + j * 29));
           y += 82;
         });
-        const oy = h - 208;
+        const oy = h - 252, oh = 206;
         x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.32)'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(lx, oy, lw, 162, 10); x.fill(); x.stroke();
-        x.fillStyle = '#e8eefc'; x.font = '600 25px ' + FONT;
-        wrapLines(x, dTerm('n.ops'), lw - 40, 4).forEach((l, j) => x.fillText(l, lx + 20, oy + 24 + j * 32));
+        x.beginPath(); x.roundRect(lx, oy, lw, oh, 10); x.fill(); x.stroke();
+        x.fillStyle = '#e87432'; x.fillRect(lx, oy, 7, oh);
+        x.fillStyle = '#e8eefc'; x.font = '600 22.5px ' + FONT;
+        const oLines = wrapLines(x, dTerm('n.ops'), lw - 44, 5);
+        oLines.forEach((l, j) => x.fillText(l, lx + 24, oy + 20 + j * 29));
+        if (DC && DC.terms['n.ops.cite']) {
+          const cy = Math.min(oy + oh - 34, oy + 20 + oLines.length * 29 + 12);
+          x.fillStyle = '#9fe6ff'; FIT(x, '· ' + dTerm('n.ops.cite'), 20, 620, lw - 44);
+          x.fillText('· ' + dTerm('n.ops.cite'), lx + 24, cy);
+        }
         // right side: column headers bar above the extruded 3D mosaicBlocks
         if (mos) {
           const rx0 = Math.round(((mos.Mx0 + W / 2) / W) * w), rx1 = Math.round(((mos.Mx1 + W / 2) / W) * w);
@@ -1119,13 +1131,13 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x.beginPath(); x.moveTo(w - 112, 80); x.lineTo(w - 98, 96); x.lineTo(w - 72, 62); x.stroke();
         // 5-card architecture diagram (matches slides/decision FRAME)
         const cards = [
-          [340, 380, 420, 175, 'c.step', 'c.step.s', false],
-          [340, 720, 420, 175, 'c.shadow', 'c.shadow.s', false],
-          [960, 550, 540, 250, 'c.graph', 'c.graph.s', true],
-          [1580, 380, 420, 175, 'c.prompt', 'c.prompt.s', false],
-          [1580, 720, 420, 175, 'c.session', 'c.session.s', false]
+          [340, 326, 420, 158, 'c.step', 'c.step.s', false],
+          [340, 626, 420, 158, 'c.shadow', 'c.shadow.s', false],
+          [960, 476, 540, 224, 'c.graph', 'c.graph.s', true],
+          [1580, 326, 420, 158, 'c.prompt', 'c.prompt.s', false],
+          [1580, 626, 420, 158, 'c.session', 'c.session.s', false]
         ];
-        const arrows = [[[550, 380], [620, 380], [620, 490], [690, 490]], [[550, 720], [620, 720], [620, 610], [690, 610]], [[1230, 490], [1300, 490], [1300, 380], [1370, 380]], [[1230, 610], [1300, 610], [1300, 720], [1370, 720]]];
+        const arrows = [[[550, 326], [620, 326], [620, 424], [690, 424]], [[550, 626], [620, 626], [620, 528], [690, 528]], [[1230, 424], [1300, 424], [1300, 326], [1370, 326]], [[1230, 528], [1300, 528], [1300, 626], [1370, 626]]];
         x.strokeStyle = '#9fe6ff'; x.lineWidth = 5;
         arrows.forEach(function (pts) {
           x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke();
@@ -1137,9 +1149,22 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.beginPath(); x.roundRect(cx0, cy0, c[2], c[3], 12); x.fill(); x.stroke();
           x.fillStyle = c[6] ? '#e87432' : '#7fe3ff'; x.fillRect(cx0, cy0, 10, c[3]);
           x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.fillStyle = '#ffffff'; FIT(x, dTerm(c[4]), c[6] ? 44 : 34, 720, c[2] - 48); x.fillText(dTerm(c[4]), c[0] + 4, c[1] - 20);
-          x.fillStyle = c[6] ? '#ffb98a' : '#9fe6ff'; FIT(x, dTerm(c[5]), c[6] ? 30 : 25, 550, c[2] - 48); x.fillText(dTerm(c[5]), c[0] + 4, c[1] + 28);
+          x.fillStyle = '#ffffff'; FIT(x, dTerm(c[4]), c[6] ? 42 : 34, 720, c[2] - 48); x.fillText(dTerm(c[4]), c[0] + 4, c[1] - 20);
+          x.fillStyle = c[6] ? '#ffb98a' : '#9fe6ff'; FIT(x, dTerm(c[5]), c[6] ? 29 : 24, 550, c[2] - 48); x.fillText(dTerm(c[5]), c[0] + 4, c[1] + 26);
         });
+        if (DC && DC.terms['sp.src.t']) {
+          const sy = 774, sh = 226;
+          x.textAlign = 'left'; x.textBaseline = 'top';
+          x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(159,230,255,.32)'; x.lineWidth = 2.5;
+          x.beginPath(); x.roundRect(48, sy, w - 96, sh, 12); x.fill(); x.stroke();
+          x.fillStyle = '#e87432'; x.fillRect(48, sy, 10, sh);
+          x.fillStyle = '#ffffff'; FIT(x, dTerm('sp.src.t'), 38, 700, w - 150);
+          x.fillText(dTerm('sp.src.t'), 82, sy + 24);
+          if (DC.terms['sp.src.cites']) {
+            x.fillStyle = '#9fe6ff'; x.font = '600 30px ' + FONT;
+            wrapLines(x, '· ' + dTerm('sp.src.cites'), w - 150, 3).forEach((ln, j) => x.fillText(ln, 82, sy + 82 + j * 42));
+          }
+        }
         return;
       }
       if (mode === 'graph-bg') {

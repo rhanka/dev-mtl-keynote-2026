@@ -18,9 +18,9 @@
 .us-label--jargon p { margin: 0; white-space: pre-wrap; font: 500 17px/1.36 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: var(--ink); letter-spacing: -.02em; }
 .us-label--ok .dc-kick { color: var(--accent); }
 .dc-q { display: block; font-size: 31px; line-height: 1.12; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
-.us-label--opt { background: none; padding: 0; font-size: 26px; font-weight: 550; white-space: nowrap; }
+.us-label--opt { background: none; padding: 0; font-size: 24px; line-height: 1.12; font-weight: 550; white-space: nowrap; }
 .us-label--opt b { font-weight: 800; }
-.us-label--opt em { font-style: normal; font-size: 15px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border: 2px dashed var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; position: relative; top: -2px; }
+.us-label--opt em { font-style: normal; font-size: 14px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border: 2px dashed var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; position: relative; top: -2px; }
 .us-label--opt-on { color: var(--navy); font-weight: 750; }
 .us-label--cell { background: none; padding: 2px 6px; white-space: nowrap; border-radius: 8px; }
 .us-label--cell .dc-kick { font-size: 16px; margin-bottom: 1px; }
@@ -73,7 +73,7 @@ button.us-label--cell:hover b, button.us-label--cell:hover .dc-kick { color: #ff
 .ss-stage.is-leaving .dc-people { opacity: 0; transition: opacity .35s; }
 .us-label--block.us-label--jargon, .us-label--block.us-label--ok { text-align: left; }
 button.us-label--block:hover { background: none; color: inherit; }
-.us-label--opt small { font-size: 19.5px; font-weight: 500; color: var(--ink); margin: 0 0 0 2px; }
+.us-label--opt small { font-size: 18px; line-height: 1.15; font-weight: 500; color: var(--ink); margin: 0 0 0 2px; }
 .us-label--opt-on span { color: var(--accent); font-weight: 800; }
 .us-label--pill { background: #fff; border: 2.4px solid var(--ink-line); border-radius: 999px; padding: 0 9px; font-size: 18px; font-weight: 750; white-space: nowrap; }
 .us-label--pill.us-label--accent { border-color: var(--accent); }
@@ -125,14 +125,9 @@ button.us-label--bref:hover .dc-bref__c, button.us-label--bref:focus-visible .dc
 .dc-hid__k { display: block; font-style: normal; font-size: 13.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
 .dc-hid b { display: block; font-size: 24px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
 .dc-hid span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 650; color: var(--accent); }
-/* Decide, right: the answer. B ticked, configurability (reversibility) and security note under it; discrete note on A */
-.dc-arev { display: none; font-style: normal; font-weight: 750; color: var(--navy); }
-.ss-stage.dc-ans-on .dc-arev { display: inline; }
-.us-label--opt .dc-cmt, .us-label--opt .dc-sec { display: none; }
-.us-label--opt .dc-cmt { color: var(--accent); font-weight: 750; font-size: 17px; letter-spacing: -.015em; margin-top: 2px; }
-.us-label--opt .dc-sec { color: var(--ink); font-weight: 600; font-size: 15.5px; margin-top: 1px; }
-.us-label--opt-on .dc-cmt, .us-label--opt-on .dc-sec { display: block; }
-.us-label--opt-on .dc-os { display: none; }
+/* Decide, right: the answer. D ticked (configurable, hence reversible); security note kept on B */
+.us-label--opt .dc-sec { display: block; color: var(--ink); font-weight: 600; font-size: 15.5px; margin-top: 1px; }
+.us-label--opt-on .dc-os { color: var(--navy-dark); font-weight: 650; }
 /* Decide, closing sub-step: "hidden, imposed decision" struck in orange -> "Explicit, reversible decision" + lesson */
 .us-title.is-reframed { left: 110px; right: 110px; top: 108px; }
 .dc-title-swap { display: flex; align-items: baseline; justify-content: center; gap: 22px; white-space: nowrap; font-size: 44px; line-height: 1.12; }
@@ -192,7 +187,19 @@ button.us-label--note:hover { background: none; color: var(--navy); }
 .us-label--seg.us-label--out b { font-size: 20px; margin-right: 6px; }
 .us-label--seg.us-label--out i { font-size: 17px; margin-left: 6px; }
 .us-label--seg.us-label--out::after { content: " ↑"; color: var(--muted); }
-.us-label--ops { background: none; padding: 0; border: 0; border-radius: 0; font-size: 21.5px; font-weight: 600; color: var(--navy-dark); white-space: nowrap; }
+.us-label--ops { background: none; padding: 0; border: 0; border-radius: 0; font-size: 19.5px; line-height: 1.28; font-weight: 550; color: var(--navy-dark); white-space: normal; text-align: left; }
+.us-label--ops b { color: var(--accent); font-weight: 800; }
+.dc-srclink { pointer-events: auto; cursor: pointer; color: var(--navy-light); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.dc-srclink:hover, .dc-srclink:focus-visible { color: var(--accent); outline: none; }
+
+/* Spec & plan: footer source line */
+.dc-specsrc { position: absolute; left: 56px; right: 56px; bottom: 54px; z-index: 2; padding: 7px 16px 8px 18px; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .95); font-size: 18px; line-height: 1.3; color: var(--navy-dark); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.ss-stage[data-view="spec"]:not(.is-intro):not(.is-leaving) .dc-specsrc { opacity: 1; }
+.ss-stage[data-view="spec"]:not(.is-intro):not(.is-leaving) .dc-specsrc a { pointer-events: auto; }
+.dc-specsrc__t { font-weight: 650; }
+.dc-specsrc__c { color: var(--muted); font-weight: 550; }
+@media (prefers-reduced-motion: reduce) { .dc-specsrc { transition: none; } }
+.ss-stage.is-reduced .dc-specsrc { transition: none; }
 
 /* Agents build: the human decision gate stays off, and lights up only on an irreversible batch or end-of-line confirmation */
 .us-label--gate { text-align: center; border-radius: 26px; padding: 8px 22px 10px; }

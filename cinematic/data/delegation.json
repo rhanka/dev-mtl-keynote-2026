@@ -473,8 +473,8 @@
         {
           "id": "visible", "part": "mainBoard", "at": [8.5, 14.5, 0.3], "label": ["b.ok.k"],
           "panel": false,
-          "def": { "term": "b.cmt" },
-          "words": { "fr": ["rendue visible", "un schéma", "trois options", "pris B", "commentaire", "réversible"], "en": ["made visible", "one diagram", "three options", "took B", "comment", "reversible"] },
+          "def": { "term": "b.od.s" },
+          "words": { "fr": ["rendue visible", "un schéma", "quatre options", "option D", "configurable", "réversible"], "en": ["made visible", "one diagram", "four options", "option D", "configurable", "reversible"] },
           "cam": { "p": [-1.5, 11.4, 24.5], "t": [-1.0, 11.2, -15], "fov": 44 }
         },
         {
@@ -529,7 +529,7 @@
           "id": "total", "part": "mainBoard", "at": [-12, 13.5, 0.4], "label": ["t.count"],
           "panel": false,
           "def": { "about": "count", "sentence": [0, 1] },
-          "words": { "fr": ["cinq mille", "dix-neuf", "quarante-cinq", "mode auto"], "en": ["five thousand", "nineteen", "forty-five", "auto mode"] },
+          "words": { "fr": ["cinq mille", "dix-neuf", "quarante-cinq", "BCG"], "en": ["five thousand", "nineteen", "forty-five", "BCG"] },
           "cam": { "p": [-6.5, 11.4, 27.5], "t": [-6.0, 11.2, -15], "fov": 44 }
         },
         {
