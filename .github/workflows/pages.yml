@@ -36,7 +36,7 @@ jobs:
     env:
       # Online comments (review/REMOTE.md). '' = off: the site holds no byte of the review module. To turn them on once
       # the service is live, set this ONE value to its origin: 'https://feedbacks.sent-tech.ca'
-      REVIEW_REMOTE: ''
+      REVIEW_REMOTE: 'https://feedbacks.sent-tech.ca'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
