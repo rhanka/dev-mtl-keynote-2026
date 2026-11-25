@@ -34,3 +34,21 @@ Dès que le thème `devmtl` est livré par l'équipe design system, deux options
    ```
 
 Au runtime, l'attribut `data-st-theme` sur le nœud racine peut aussi être surchargé via `window.__POLL_THEME__` ou `?theme=devmtl`.
+
+## Mode « live » et service backend (`polls/server/`)
+
+Par défaut, `polls/dist/sondage.html` démarre en mode simulation locale (0 appel réseau). Pour le brancher sur le backend de sondage en direct (`polls/server/`) :
+
+- au runtime : ouvrir avec `?api=https://polls.sent-tech.ca` ou définir `window.__POLL_API__` ;
+- au build : `POLL_API=https://polls.sent-tech.ca node polls/build.mjs`.
+
+Une bascule `En direct` / `Simulation` apparaît alors dans l'en-tête.
+
+### Build et tests du backend
+
+```bash
+npm --prefix polls run server:build   # produit polls/server/dist/poll-server.mjs
+npm --prefix polls run server:test    # tests node:test + export engram + charge 800 participants
+```
+
+Voir [polls/server/DEPLOY.md](server/DEPLOY.md) pour le déploiement k8s (`stp-apps`), les variables d'environnement, les Secrets et les snapshots S3.

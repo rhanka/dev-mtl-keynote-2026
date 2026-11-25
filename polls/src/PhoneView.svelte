@@ -17,6 +17,12 @@
   import Typography from 'ds/Typography.svelte';
   import UnorderedList from 'ds/UnorderedList.svelte';
 
+  import {
+    buildLoginUrl,
+    fetchDraft,
+    saveRemoteDraft,
+    submitRemotePoll,
+  } from './api-client.js';
   import { UI } from './i18n.js';
   import { getFormat, getScoredQuestions, shuffleOptionsForRespondent } from './sim-engine.js';
   import {
@@ -32,9 +38,16 @@
     formatId = 'C',
     lang = 'fr',
     resetToken = 0,
+    mode = 'simulation',
+    apiBase = '',
+    me = null,
+    pollStatus = 'open',
     onManualSubmit,
+    onLiveSubmitted,
     onGoToRoom,
   } = $props();
+
+  const isLive = $derived(mode === 'live' && Boolean(apiBase));
 
   const t = $derived(UI[lang] || UI.fr);
   const fmt = $derived(getFormat(formatId));
@@ -57,12 +70,15 @@
   let passkeySaved = $state(false);
   let lastFormat = $state('');
   let lastReset = $state(0);
+  let liveLoaded = $state(false);
+  let liveBusy = $state(false);
 
   // Réinitialise l'état du téléphone lors d'un changement de série ou d'une réinitialisation globale
   $effect(() => {
     if (formatId !== lastFormat || resetToken !== lastReset) {
       lastFormat = formatId;
       lastReset = resetToken;
+      liveLoaded = false;
       step = 'email';
       qIndex = 0;
       answers = {};
@@ -74,6 +90,34 @@
       submittedInfo = null;
       passkeySaved = hasPasskey(email);
     }
+  });
+
+  // En mode live : si déjà authentifié via auth.sent-tech.ca, restaure le brouillon distant
+  $effect(() => {
+    if (!isLive || !me?.authenticated || liveLoaded) return;
+    liveLoaded = true;
+    (async () => {
+      try {
+        const res = await fetchDraft(apiBase);
+        if (res.submitted) {
+          submittedInfo = { mode: 'complete', count: questions.length, total: questions.length };
+          step = 'thanks';
+          return;
+        }
+        if (res.draft) {
+          answers = { ...(res.draft.answers || {}) };
+          qIndex = Math.min(res.draft.qIndex || 0, Math.max(0, questions.length - 1));
+          expiresAt = res.draft.expiresAt || res.sessionExpiresAt || Date.now() + DRAFT_TTL_MS;
+          restoredBanner = Object.keys(answers).length > 0;
+          returnedSession = Boolean(res.draft.returned);
+        } else {
+          expiresAt = res.sessionExpiresAt || Date.now() + DRAFT_TTL_MS;
+        }
+        step = 'questions';
+      } catch (e) {
+        submitError = e instanceof Error ? e.message : String(e);
+      }
+    })();
   });
 
   // Compte à rebours 30 min (mis à jour toutes les secondes tant que le brouillon est ouvert)
@@ -129,6 +173,16 @@
   }
 
   function persistDraft(nextAnswers, nextQIndex, nextExpires) {
+    if (isLive) {
+      void saveRemoteDraft(apiBase, {
+        answers: nextAnswers,
+        qIndex: nextQIndex,
+        ...(company.trim() ? { companyName: company.trim() } : {}),
+      }).catch((e) => {
+        submitError = e instanceof Error ? e.message : String(e);
+      });
+      return;
+    }
     if (!email.trim()) return;
     saveDraft(formatId, email.trim(), {
       answers: nextAnswers,
@@ -146,6 +200,12 @@
       return;
     }
     emailError = '';
+    if (isLive) {
+      if (typeof window !== 'undefined') {
+        window.location.href = buildLoginUrl(apiBase, window.location.href, cleaned);
+      }
+      return;
+    }
     const found = loadDraft(formatId, cleaned);
     if (found) {
       answers = { ...(found.answers || {}) };
@@ -228,7 +288,7 @@
     step = 'email';
   }
 
-  function doSubmit(mode) {
+  async function doSubmit(submitMode) {
     if (!answers.type) {
       submitError = t.phone.needFirstAnswer;
       partialModalOpen = false;
@@ -242,7 +302,32 @@
       }
     }
     const count = Object.keys(cleanAnswers).length;
-    const isComplete = mode === 'complete' && count === questions.length;
+    const isComplete = submitMode === 'complete' && count === questions.length;
+    if (isLive) {
+      liveBusy = true;
+      submitError = '';
+      try {
+        const res = await submitRemotePoll(apiBase, {
+          answers: cleanAnswers,
+          partial: !isComplete,
+          ...(company.trim() ? { companyName: company.trim() } : {}),
+        });
+        submittedInfo = {
+          mode: res.complete ? 'complete' : 'partial',
+          count: res.answeredCount ?? count,
+          total: res.totalQuestions ?? questions.length,
+        };
+        partialModalOpen = false;
+        step = 'thanks';
+        onLiveSubmitted?.();
+      } catch (e) {
+        submitError = e?.code === 'poll_closed' ? t.livePollClosed : (e instanceof Error ? e.message : String(e));
+        partialModalOpen = false;
+      } finally {
+        liveBusy = false;
+      }
+      return;
+    }
     const row = {
       enrolled: true,
       returned: returnedSession,

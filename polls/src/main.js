@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { resolveApiBase } from './api-client.js';
 
 // Résolution du thème : sent-tech par défaut, ou devmtl via build (POLL_THEME=devmtl),
 // variable globale window.__POLL_THEME__ ou paramètre ?theme=devmtl.
@@ -21,7 +22,8 @@ function resolveTheme() {
 const target = document.getElementById('app');
 if (target) {
   const themeId = resolveTheme();
+  const apiBase = resolveApiBase(typeof __POLL_DEFAULT_API__ === 'string' ? __POLL_DEFAULT_API__ : '');
   target.setAttribute('data-st-theme', themeId);
   document.documentElement.setAttribute('data-st-theme', themeId);
-  mount(App, { target });
+  mount(App, { target, props: { apiBase } });
 }
