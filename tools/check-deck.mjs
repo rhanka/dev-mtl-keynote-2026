@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import http from 'node:h
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'site');
 const require = createRequire(import.meta.url); const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json' };
 const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[arg + 1] : process.env.DECK_URL; if (live && !live.endsWith('/')) live += '/';
 const srv = http.createServer((q, r) => { const p = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0])); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
@@ -79,12 +79,12 @@ async function sync(url, errs) {
   if (!/^https?:/.test(url)) return;
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const hook = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); };
-  // 1. Without #role=: sync.js / sync.css must not be requested or loaded
+  // 1. Without #role=: sync.js / sync.css / remote-manifest.json must not be requested or loaded
   const pPlain = await ctx.newPage(); hook(pPlain); const syncReqs = [];
-  pPlain.on('request', (r) => { if (/presenter\/sync\.(js|css)/.test(r.url())) syncReqs.push(r.url()); });
+  pPlain.on('request', (r) => { if (/presenter\/(sync\.(js|css)|remote-manifest\.json)/.test(r.url())) syncReqs.push(r.url()); });
   await pPlain.goto(url + '#auto=0'); await pPlain.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   if (!(await pPlain.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: sync checks skipped'); return ctx.close(); }
-  ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && !window.__KD_SYNC_MUTE)), 'sync: without #role=, sync.js/css are not loaded');
+  ok(syncReqs.length === 0 && (await pPlain.evaluate(() => typeof window.DeckSync === 'undefined' && !window.__KD_SYNC_MUTE && !document.querySelector('meta[name="apple-mobile-web-app-capable"],link[rel="manifest"]'))), 'sync: without #role=, sync.js/css and remote manifest are not loaded');
   await pPlain.close();
 
   // 2. Projector screen (#role=screen&sound=1) + Speaker (#role=speaker) + Remote (#role=remote)
@@ -137,21 +137,84 @@ async function sync(url, errs) {
   await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
   ok(!(await pSpk.evaluate(() => Presenter.state().playing)) && !(await pScr.evaluate(() => Presenter.state().playing)), 'sync: Space pauses both speaker and screen');
 
-  // Remote (smartphone viewport): thumb targets >= 56 px, muted, ArrowRight propagates
+  // Remote (smartphone viewport): thumb targets >= 56 px, muted, ArrowRight propagates, landscape auto-rotation fullscreen
   const pRem = await ctx.newPage(); hook(pRem);
   await pRem.setViewportSize({ width: 390, height: 844 });
   await pRem.goto(url + '#role=remote');
   await pRem.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pRem.waitForTimeout(400);
-  const remCheck = await pRem.evaluate(() => {
+  const remCheck = await pRem.evaluate(async () => {
     const hs = [...document.querySelectorAll('.sync-nav-row .sync-btn')].map((b) => Math.round(b.getBoundingClientRect().height));
-    return { minH: Math.min(...hs), can: DeckSync.canEmitSound, audio: Presenter.state().audio, els: document.querySelectorAll('audio').length };
+    const manEl = document.querySelector('link[rel="manifest"]');
+    let man = null;
+    if (manEl) { const r = await fetch(manEl.href); if (r.ok) man = await r.json(); }
+    return {
+      minH: Math.min(...hs), can: DeckSync.canEmitSound, audio: Presenter.state().audio, els: document.querySelectorAll('audio').length,
+      fsBtn: !!document.getElementById('sync-fs-btn') && getComputedStyle(document.getElementById('sync-fs-btn')).display !== 'none',
+      landHidden: getComputedStyle(document.getElementById('sync-land')).display === 'none',
+      appleMeta: !!document.querySelector('meta[name="apple-mobile-web-app-capable"][content="yes"]'),
+      manDisplay: man && man.display
+    };
   });
-  ok(remCheck.minH >= 56 && !remCheck.can && !remCheck.audio && remCheck.els === 0, 'sync: remote thumb buttons >= 56 px (' + remCheck.minH + ' px) and structurally muted');
+  ok(remCheck.minH >= 56 && !remCheck.can && !remCheck.audio && remCheck.els === 0 && remCheck.fsBtn && remCheck.landHidden && remCheck.appleMeta && remCheck.manDisplay === 'fullscreen', 'sync: remote portrait (>= ' + remCheck.minH + ' px, fullscreen btn, muted, iOS/manifest display=fullscreen)');
   const beforeRem = await scrAt();
   await pRem.keyboard.press('ArrowRight');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, beforeRem, { timeout: 10000 });
   ok((await scrAt()) !== beforeRem, 'sync: remote ArrowRight (ring/clicker) propagates to screen (' + beforeRem + ' → ' + (await scrAt()) + ')');
+  await pRem.waitForFunction(() => !Deck.state().transition, null, { timeout: 15000 });
+  await pScr.waitForFunction(() => !Deck.state().transition, null, { timeout: 15000 });
+
+  // Auto-rotation to landscape (844x390): edge-to-edge slide, no bars, invisible touch zones, hideable sentence strip, still muted
+  await pRem.setViewportSize({ width: 844, height: 390 });
+  await pRem.waitForTimeout(250);
+  const landGeo = await pRem.evaluate(() => {
+    const st = document.getElementById('stage').getBoundingClientRect();
+    return {
+      shellHidden: getComputedStyle(document.getElementById('sync-ui')).display === 'none',
+      landVis: getComputedStyle(document.getElementById('sync-land')).display !== 'none',
+      w: Math.round(st.width), h: Math.round(st.height), l: Math.round(st.left), t: Math.round(st.top),
+      txt: (document.getElementById('sync-land-text').textContent || '').trim().length > 0,
+      can: DeckSync.canEmitSound, els: document.querySelectorAll('audio').length, isLand: DeckSync.landscape()
+    };
+  });
+  ok(landGeo.shellHidden && landGeo.landVis && landGeo.isLand && landGeo.w === 844 && landGeo.h === 390 && landGeo.l === 0 && landGeo.t === 0 && landGeo.txt && !landGeo.can && landGeo.els === 0, 'sync: remote landscape auto-rotates to edge-to-edge fullscreen slide (' + landGeo.w + 'x' + landGeo.h + ') with sentence strip and zero audio');
+  // Toggle sentence strip visibility
+  await pRem.click('#sync-land-toggle');
+  const stripHid = await pRem.evaluate(() => document.getElementById('sync-land-bar').classList.contains('is-hidden'));
+  await pRem.click('#sync-land-toggle');
+  const stripShown = await pRem.evaluate(() => !document.getElementById('sync-land-bar').classList.contains('is-hidden'));
+  ok(stripHid && stripShown, 'sync: remote landscape sentence strip toggles hidden/visible');
+  // Invisible touch zones: right half = next, left half = prev, double tap = play/pause (on usine/y22 so bio's own autoplay never interferes)
+  await pRem.evaluate(() => DeckSync.go('usine/y22'));
+  await pRem.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
+  const chLand0 = await scrAt();
+  await pRem.click('#sync-zone-next');
+  await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, chLand0, { timeout: 10000 });
+  await pRem.waitForFunction(() => !Deck.state().transition, null, { timeout: 15000 });
+  const chLand1 = await scrAt();
+  await pRem.click('#sync-zone-prev');
+  await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, chLand1, { timeout: 10000 });
+  await pRem.waitForFunction(() => !Deck.state().transition, null, { timeout: 15000 });
+  const chLand2 = await scrAt();
+  ok(chLand1 !== chLand0 && chLand2 === chLand0, 'sync: remote landscape touch zones right=next / left=prev propagate (' + chLand0 + ' → ' + chLand1 + ' → ' + chLand2 + ')');
+  // Double tap toggles play then pause
+  await pRem.dblclick('#sync-zone-next');
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  const playingOn = await pScr.evaluate(() => Presenter.state().playing);
+  await pRem.dblclick('#sync-zone-prev');
+  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
+  const playingOff = await pScr.evaluate(() => Presenter.state().playing);
+  ok(playingOn && !playingOff, 'sync: remote landscape double-tap toggles play/pause');
+  // Rotate back to portrait (390x844)
+  await pRem.setViewportSize({ width: 390, height: 844 });
+  await pRem.waitForTimeout(250);
+  const backPort = await pRem.evaluate(() => ({
+    shellVis: getComputedStyle(document.getElementById('sync-ui')).display !== 'none',
+    landHidden: getComputedStyle(document.getElementById('sync-land')).display === 'none',
+    h: Math.round(document.getElementById('stage').getBoundingClientRect().height)
+  }));
+  ok(backPort.shellVis && backPort.landHidden && backPort.h < 300, 'sync: remote rotates back cleanly to portrait (' + backPort.h + ' px thumbnail)');
 
   // Pinned silent screen (#role=screen&sound=0&subs=off)
   const pSil = await ctx.newPage(); hook(pSil);
