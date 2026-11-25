@@ -4,8 +4,8 @@
 /* #view: the slide frames and the transition. While the presenter plays (body.pz-play) it shrinks from the top-left corner
    of the 16:9 box (transform-origin set by deck.js), under the header: a band frees up below and a column at the right. */
 #view{position:absolute;inset:0;z-index:1;transition:scale .35s cubic-bezier(.3,0,.2,1),translate .35s cubic-bezier(.3,0,.2,1)}
-body.pz-play #view{scale:var(--pz-k,.86);translate:0 calc((1 - var(--pz-k,.86))*var(--hd-h,0px))}
-body.cine-wall.pz-play #view{scale:1;translate:0 0} /* cinematic mode: the slide projected on the wall keeps its full size, subtitles are not in the slide's frame */
+body.pz-play #view{scale:var(--pz-k,.86);translate:var(--pz-tx,0px) calc((1 - var(--pz-k,.86))*var(--pz-hd,var(--hd-h,0px)));clip-path:inset(var(--st-y,0px) var(--st-x,0px))}
+body.cine-wall.pz-play #view{scale:1;translate:0 0;clip-path:none} /* cinematic mode: the slide projected on the wall keeps its full size, subtitles are not in the slide's frame */
 /* Paused (deck.js): a click on the stage does nothing; the play button answers. */
 #shield{position:absolute;inset:0;z-index:2}#shield[hidden]{display:none}
 .tp-play.nudge{animation:tp-nudge .5s ease-out}@keyframes tp-nudge{0%{box-shadow:0 0 0 0 rgb(232 116 50/.6)}100%{box-shadow:0 0 0 16px rgb(232 116 50/0)}}
@@ -35,6 +35,7 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 /* ---- Header of the deck: dev-mtl.ca look, same metrics as the slides' own header (1920 x 100 design px, scaled with the stage) ---- */
 .hd{--fs:18px;--gap:30px;--sg:26px;--pad:56px;position:absolute;left:0;top:0;z-index:4;width:1920px;height:100px;transform-origin:0 0;display:flex;align-items:center;gap:40px;padding:0 var(--pad);
   background:#fff;color:var(--navy);box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);font-family:"Inter Variable",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;white-space:nowrap;user-select:none}
+.hd[hidden]{display:none}
 .hd :where(button){all:unset;cursor:pointer;box-sizing:border-box}
 .hd.meas{visibility:hidden;pointer-events:none;z-index:-1}.hd.meas *{transition:none!important}
 .hd-logo{flex:none;width:200px;height:46px;overflow:hidden;color:var(--navy)}.hd-logo svg{display:block;width:207.6px;height:46px}.hd-logo text{font-family:Arial,"Inter Variable",sans-serif}
@@ -85,7 +86,7 @@ button.pri{background:var(--navy);color:#fff}#pos{min-width:110px;text-align:cen
 .hd[data-lv="8"] .sec.open{flex:0 1 auto;min-width:0}.hd[data-lv="8"] .sec.open .sub{min-width:0}.hd[data-lv="8"] .sec.open .sub-in{overflow-x:auto;scrollbar-width:none}
 .hd[data-lv="8"] .hd-tools{gap:2px}.hd[data-lv="8"] .tg{margin-left:2px}.hd[data-lv="8"] .hd-lang span{padding:6px 8px}.hd[data-lv="8"] .hd-tp .tl{width:28px}
 /* While the presenter plays, the bar leaves the corner of the avatar. */
-body.pz-play #bar{bottom:auto;top:calc(var(--hd-h,100px) + 12px)}
+body.pz-play #bar{bottom:auto;top:calc(var(--st-y,0px) + var(--pz-hd,var(--hd-h,100px)) + 12px)}
 /* ---- Transition: the ink line of the handover frames (x 70 -> 1850, y 600, 3.4 px), the section name written on it ---- */
 #tr{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;visibility:hidden}#tr.on{visibility:visible}
 #tr .board{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:"Inter Variable",Inter,system-ui,sans-serif}

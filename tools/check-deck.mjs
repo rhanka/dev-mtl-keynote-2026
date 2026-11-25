@@ -72,6 +72,30 @@ async function play(url, errs) {
   ok(f.at !== e.at && /nav:user/.test(ev) && /nav:api/.test(ev) && /transition:start/.test(ev) && /transition:end/.test(ev), 'header next works and the deck reports who navigated: ' + ev);
   await p.click('#tplay'); await p.waitForTimeout(900); const g = await box(); ok(g.mode === 'playing', 'the header button resumes (' + g.mode + ')');
   ok([a, c, d, e, f, g].every((x) => x.hd === a.hd), 'the header does not move between play and pause (' + a.hd + ')');
+  // Without voice-over (sound=false): avatar & right column disappear, slide widens and centers (16:9 kept); subtitles stay inside the bottom blue band.
+  await p.evaluate(() => Presenter.set('sound', true)); await p.waitForTimeout(500);
+  const sOn = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), r: Math.round(v.right), w: Math.round(v.width), b: Math.round(v.bottom), av: !av.hidden }; });
+  await p.evaluate(() => Presenter.set('sound', false)); await p.waitForTimeout(500);
+  const sOff = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), sb = document.getElementById('pz-subs').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), r: Math.round(v.right), w: Math.round(v.width), b: Math.round(v.bottom), av: !av.hidden, st: Math.round(sb.top), sb: Math.round(sb.bottom) }; });
+  await p.evaluate(() => Presenter.set('sound', true)); await p.waitForTimeout(500);
+  const sBack = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), w: Math.round(v.width), av: !av.hidden }; });
+  ok(sOn.av && !sOff.av && sBack.av && sOff.w > sOn.w && Math.abs(sOff.l - (1600 - sOff.r)) <= 2 && sBack.l <= 2 && sOff.st >= sOff.b - 1 && sOff.sb <= 901, 'sound=false hides avatar column and centers wider slide, subtitles fit bottom band (' + JSON.stringify({ on: sOn, off: sOff, back: sBack }) + ')');
+  // Bio while presenter is paused: plays current view animation to the end then stops without advancing to the next view.
+  await p.evaluate(() => { Presenter.pause(); Deck.go('bio', '1994'); });
+  await p.waitForFunction(() => Deck.state().slide === 'bio' && !Deck.state().transition, null, { timeout: 15000 });
+  const bioFr = p.frames().find((fr) => /slides\/bio/.test(fr.url()));
+  await p.waitForFunction(() => Presenter.state().mode !== 'playing', null, { timeout: 5000 });
+  let bioRan = false;
+  for (const end = Date.now() + 25000; Date.now() < end;) {
+    const bs = await bioFr.evaluate(() => window.BioSlide && window.BioSlide.state());
+    if (bs && bs.playing) bioRan = true;
+    else if (bioRan && bs && !bs.scrubbing) break;
+    await p.waitForTimeout(200);
+  }
+  await p.waitForTimeout(1500);
+  const bioEnd = await bioFr.evaluate(() => { const s = window.BioSlide.state(); return { seg: s.seg, playing: s.playing, presenter: s.presenter, t: Math.round(s.t * 10) / 10 }; });
+  const dkBio = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  ok(bioRan && !bioEnd.playing && bioEnd.seg === '1994' && bioEnd.presenter === false && dkBio === 'bio/1994', 'paused presenter + bio: view plays to its end and stops without auto-advancing (' + JSON.stringify(bioEnd) + ', deck ' + dkBio + ')');
   await ctx.close();
 }
 // ---- multi-screen local sync (BroadcastChannel, Lot 1): lazy load, speaker/remote -> screen propagation, structural mute ----
