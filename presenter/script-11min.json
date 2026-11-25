@@ -829,7 +829,6 @@
   },
   {
    "id": "decision/blind",
-   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -850,7 +849,6 @@
   },
   {
    "id": "decision/decide",
-   "retake": true,
    "subs": {
     "pos": "bottom",
     "covers": true
@@ -923,7 +921,6 @@
   },
   {
    "id": "decision/count",
-   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -964,7 +961,6 @@
   },
   {
    "id": "decision/build",
-   "retake": true,
    "subs": {
     "pos": "bottom"
    },

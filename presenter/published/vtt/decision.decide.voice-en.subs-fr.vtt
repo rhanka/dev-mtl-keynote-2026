@@ -1,0 +1,138 @@
+WEBVTT
+
+NOTE decision/decide
+
+1
+00:00:00.000 --> 00:00:02.450 line:88% align:center
+Je vous montre une vraie décision cachée.
+
+2
+00:00:02.700 --> 00:00:06.520 line:88% align:center
+Je développe un remote control pour
+ma propre CLI : c'est mon produit.
+
+3
+00:00:06.600 --> 00:00:10.220 line:88% align:center
+En plein travail, un agent me
+demande de contresigner un contrat.
+
+4
+00:00:10.300 --> 00:00:13.220 line:88% align:center
+Des identifiants, des révisions,
+deux empreintes recalculées.
+
+5
+00:00:13.300 --> 00:00:18.320 line:88% align:center
+Et à la fin : « Acceptez-vous ce couple
+comme contrat WET-2.1 contresigné ? »
+
+6
+00:00:18.400 --> 00:00:21.920 line:88% align:center
+Avec une option recommandée,
+bien sûr : oui, je contresigne.
+
+7
+00:00:22.000 --> 00:00:24.938 line:88% align:center
+Ce que la question ne dit
+pas : cette option réactive
+
+8
+00:00:24.938 --> 00:00:27.820 line:88% align:center
+une double authentification,
+toutes les huit heures.
+
+9
+00:00:27.900 --> 00:00:30.350 line:88% align:center
+C'est une décision produit,
+et l'ergonomie de mon
+
+10
+00:00:30.350 --> 00:00:32.450 line:88% align:center
+produit n'est nulle part dans la question.
+
+11
+00:00:32.600 --> 00:00:34.920 line:88% align:center
+À droite, la même
+décision, rendue visible.
+
+12
+00:00:35.000 --> 00:00:37.720 line:88% align:center
+Une question simple, un
+schéma, trois options.
+
+13
+00:00:37.800 --> 00:00:39.020 line:88% align:center
+Là, je peux répondre.
+
+14
+00:00:39.100 --> 00:00:41.520 line:88% align:center
+J'ai pris B, par défaut
+: une fois par appareil.
+
+15
+00:00:41.600 --> 00:00:45.202 line:88% align:center
+Avec un commentaire : configurable
+selon l'environnement,
+
+16
+00:00:45.202 --> 00:00:49.120 line:88% align:center
+et, côté sécurité, un contrôle
+comportemental des adresses IP.
+
+17
+00:00:49.200 --> 00:00:52.009 line:88% align:center
+Seule la configuration rend
+la décision réversible :
+
+18
+00:00:52.009 --> 00:00:54.331 line:88% align:center
+c'est ce que l'agent
+aurait dû me proposer,
+
+19
+00:00:54.331 --> 00:00:58.220 line:88% align:center
+et même l'option A aurait été acceptable
+si elle avait été configurable.
+
+20
+00:00:58.300 --> 00:01:00.620 line:88% align:center
+Et en bas, ce que l'humain apporte.
+
+21
+00:01:00.700 --> 00:01:03.020 line:88% align:center
+Du temps : deux minutes, annoncées.
+
+22
+00:01:03.100 --> 00:01:07.320 line:88% align:center
+Du focus : une question à la fois, en
+comprenant mon intérêt dans la décision.
+
+23
+00:01:07.400 --> 00:01:10.720 line:88% align:center
+Et une posture : décider,
+reporter, demander, ou déléguer.
+
+24
+00:01:10.800 --> 00:01:14.188 line:88% align:center
+L'agent aurait pu prendre l'option
+A, la rendre configurable,
+
+25
+00:01:14.188 --> 00:01:17.020 line:88% align:center
+et continuer sa spec ou son
+développement sans moi.
+
+26
+00:01:17.100 --> 00:01:19.491 line:88% align:center
+Ici, la question est arrivée
+après la planification
+
+27
+00:01:19.491 --> 00:01:21.320 line:88% align:center
+: au mauvais endroit, et mal présentée.
+
+28
+00:01:21.400 --> 00:01:27.650 line:88% align:center
+On passe d'une décision cachée, imposée,
+à une décision explicite et réversible.
+
