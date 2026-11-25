@@ -92,7 +92,7 @@ export function extractDelegation() {
     agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note),
     pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), chip: term('st.view')
   };
-  const twoKeys = ['two.kicker', 'two.view', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.rev', 'two.revs', 'two.revex', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
+  const twoKeys = ['two.kicker', 'two.view', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.r.cite', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.rev', 'two.revs', 'two.revex', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
   const two = {}; twoKeys.forEach((k) => { two[k] = term(k); });
   const graph = {
     classes: (data.classes || []).map((c) => ({ id: c.id, card: c.card, en: c.en, fr: c.fr, p: c.p, q: c.q })),

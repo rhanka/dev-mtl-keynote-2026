@@ -81,13 +81,17 @@ button.dg-chip { cursor: pointer; }
 .dg-two h2 { margin: 0; display: flex; align-items: baseline; gap: 20px; font-size: 62px; line-height: 1.1; font-weight: 780; letter-spacing: -.015em; white-space: nowrap; }
 .dg-two h2 i { font-style: normal; font-weight: 400; color: var(--muted); }
 .dg-two h2 em { font-style: normal; color: var(--orange-dark); }
-.dg-two ol { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.dg-two ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 11px; }
 .dg-two li { display: flex; align-items: center; gap: 22px; }
-.dg-two li svg { width: 88px; height: 82px; flex: none; fill: none; stroke: var(--ink-line); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.dg-two li svg { width: 82px; height: 76px; flex: none; fill: none; stroke: var(--ink-line); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .dg-two li b { display: block; font-size: 34px; font-weight: 700; line-height: 1.12; }
 .dg-two li span { display: block; font-size: 23px; line-height: 1.2; color: var(--ink); margin-top: 2px; }
-.dg-two__rsrc { margin: 14px 0 0; font-size: 19px; line-height: 1.28; color: var(--ink); }
-.dg-stamp { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 4px; width: 842px; margin: 26px 0 0 2px; padding: 14px 24px 15px; color: var(--orange-dark); background: rgb(255 247 241 / .88); border-radius: 12px; transform: rotate(-1.5deg); transform-origin: center center; }
+.dg-two__quote { all: unset; box-sizing: border-box; cursor: pointer; display: block; margin: 14px 0 0; padding: 2px 0 2px 16px; border-left: 3.4px solid var(--ink-line); color: var(--navy-dark); }
+.dg-two__quote:hover, .dg-two__quote:focus-visible { border-left-color: var(--orange-dark); outline: none; }
+.dg-two__qtxt { display: block; font-size: 19.5px; line-height: 1.28; font-weight: 520; color: var(--navy-dark); }
+.dg-two__qcite { display: block; margin-top: 4px; font-size: 17.5px; line-height: 1.2; font-weight: 620; color: var(--muted); }
+.dg-two__quote:hover .dg-two__qcite, .dg-two__quote:focus-visible .dg-two__qcite { color: var(--orange-dark); }
+.dg-stamp { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 4px; width: 842px; margin: 18px 0 0 2px; padding: 13px 24px 14px; color: var(--orange-dark); background: rgb(255 247 241 / .88); border-radius: 12px; transform: rotate(-1.5deg); transform-origin: center center; }
 .dg-stamp:hover, .dg-stamp:focus-visible { background: rgb(255 241 230 / .96); outline: none; }
 .dg-stamp__frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dg-stamp__top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }

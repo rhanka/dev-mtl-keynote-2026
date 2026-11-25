@@ -296,6 +296,7 @@
       '</svg>';
     function buildTwo() {
       var chip = function (lib, url, show, note) { return '<a class="dg-link' + (note ? ' dg-link--note' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener"><small>' + esc(T('two.lib')) + '</small><b>' + esc(lib) + '</b>' + (note ? '<em>' + esc(T(note)) + '</em>' : '') + '<span>' + esc(show) + '</span></a>'; };
+      var quote = '<button type="button" class="dg-two__quote"><span class="dg-two__qtxt">' + esc(T('two.r.src')) + '</span><span class="dg-two__qcite">— ' + esc(T('two.r.cite')) + '</span></button>';
       var stamp = '<button type="button" class="dg-stamp">' + STAMP_SVG +
         '<span class="dg-stamp__top"><b>' + esc(T('two.rev')) + '</b><i>' + esc(T('two.revex')) + '</i></span>' +
         '<span class="dg-stamp__sub">' + esc(T('two.revs')) + '</span></button>';
@@ -305,9 +306,10 @@
         '<div class="dg-two__foot"><p>' + esc(T('two.l.src')) + '</p>' + chip('@sentropic/engram', 'https://github.com/rhanka/engram', 'github.com/rhanka/engram') + '</div></div>' +
         '<div class="dg-two__r"><h2><span>' + esc(T('two.r.title')) + '</span><i>=</i><em>' + esc(T('two.r.eq')) + '</em></h2><ol>' +
         ['f1', 'f2', 'f3', 'f4'].map(function (k, i) { return '<li><svg viewBox="0 0 108 100">' + ICONS[k] + '</svg><div><b>' + (i + 1) + '. ' + esc(T('two.' + k)) + '</b><span>' + esc(T('two.' + k + 's')) + '</span></div></li>'; }).join('') +
-        '</ol><p class="dg-two__rsrc">' + esc(T('two.r.src')) + '</p>' + stamp +
+        '</ol>' + quote + stamp +
         '<div class="dg-two__foot">' + chip('@sentropic/focus', 'https://www.npmjs.com/package/@sentropic/focus', 'npmjs.com/package/@sentropic/focus', 'two.focus') + chip('@sentropic/artifacts', 'https://www.npmjs.com/package/@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts') + '</div></div>';
       two.querySelector('.dg-chip').addEventListener('click', function () { openPanel({ type: 'view' }); });
+      two.querySelector('.dg-two__quote').addEventListener('click', function () { openPanel({ type: 'view' }); });
       two.querySelector('.dg-stamp').addEventListener('click', function () { openPanel({ type: 'view' }); });
     }
 
