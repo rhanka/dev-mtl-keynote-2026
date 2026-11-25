@@ -38,6 +38,7 @@ export async function build() {
   const devmtlPath = process.env.DEVMTL_THEME_CSS || path.join(here, 'src/themes/devmtl.css');
   const devmtlCss = fs.existsSync(devmtlPath) ? fs.readFileSync(devmtlPath, 'utf8') : '';
   const defaultTheme = process.env.POLL_THEME || 'sent-tech';
+  const defaultApi = process.env.POLL_API || '';
 
   // Si un thème devmtl vide/minimal est activé, on duplique les tokens sent-tech sur [data-st-theme="devmtl"]
   // comme base pour que la page reste 100 % stylée avant livraison du fichier devmtl final.
@@ -45,6 +46,11 @@ export async function build() {
 
   // CSS de mise en page strictement minimal (aucun style de composant maison)
   const layoutCss = `
+/* TEMPORARY workaround for the DS Stepper horizontal alignment bug (fix in progress upstream,
+   branch fix/stepper-horizontal-alignment); remove once the fixed design-system-svelte is used. */
+.st-stepper.st-stepper--horizontal .st-stepper__connector { margin-top: 0 !important; }
+.st-stepper.st-stepper--horizontal .st-stepper__indicator { justify-content: flex-start !important; }
+.st-stepper.st-stepper--horizontal .st-stepper__step:last-child { flex: 0 0 auto !important; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -106,6 +112,7 @@ html, body {
     },
     define: {
       __POLL_DEFAULT_THEME__: JSON.stringify(defaultTheme),
+      __POLL_DEFAULT_API__: JSON.stringify(defaultApi),
     },
     plugins: [
       sveltePlugin({
