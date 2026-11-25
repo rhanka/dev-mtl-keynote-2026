@@ -1054,16 +1054,16 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x.beginPath(); x.roundRect(44, 170, 868, 620, 12); x.stroke();
         x.fillStyle = 'rgba(214,228,248,.82)'; FIT(x, t2('two.l.src'), 22, 500, 868); x.fillText(t2('two.l.src'), 44, 814);
         libCard(44, 858, 560, 134, '@sentropic/engram', 'github.com/rhanka/engram', null, false);
-        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + orange stamp + Focus & Artifacts
+        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Karpathy Sequoia quote + orange stamp + Focus & Artifacts
         const rx = midX + 38, rw = w - rx - 40;
         colHead(rx, 'two.r.title', 'two.r.eq');
         const fKeys = ['f1', 'f2', 'f3', 'f4'];
         fKeys.forEach(function (fk, i) {
-          const fy = 164 + i * 106, fh = 96;
+          const fy = 158 + i * 96, fh = 88;
           x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = 'rgba(159,230,255,.26)'; x.lineWidth = 2;
           x.beginPath(); x.roundRect(rx, fy, rw, fh, 12); x.fill(); x.stroke();
           // icon badge
-          const ix = rx + 16, iy = fy + 11, iw = 74, ih = 74;
+          const ix = rx + 14, iy = fy + 10, iw = 68, ih = 68;
           x.fillStyle = '#121d38'; x.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; x.lineWidth = 2.5;
           x.beginPath(); x.roundRect(ix, iy, iw, ih, 10); x.fill(); x.stroke();
           x.save(); x.translate(ix, iy); x.scale(iw / 86, ih / 86);
@@ -1084,15 +1084,24 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
             x.beginPath(); x.moveTo(26, 70); x.lineTo(60, 70); x.moveTo(43, 60); x.lineTo(43, 70); x.stroke();
           }
           x.restore();
-          const tx = rx + 108;
-          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 28, 740, rw - 124); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 14);
-          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 20px ' + FONT;
-          wrapLines(x, t2('two.' + fk + 's'), rw - 124, 2).forEach((l, j) => x.fillText(l, tx, fy + 48 + j * 22));
+          const tx = rx + 100;
+          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 27, 740, rw - 116); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 11);
+          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 19.5px ' + FONT;
+          wrapLines(x, t2('two.' + fk + 's'), rw - 116, 2).forEach((l, j) => x.fillText(l, tx, fy + 44 + j * 21));
         });
-        x.fillStyle = 'rgba(214,228,248,.82)'; x.font = '500 19px ' + FONT;
-        wrapLines(x, t2('two.r.src'), rw, 2).forEach((l, j) => x.fillText(l, rx, 590 + j * 24));
+        const qy = 548;
+        x.font = '520 19.5px ' + FONT;
+        const qLines = wrapLines(x, t2('two.r.src'), rw - 20, 4);
+        const qCiteY = qy + qLines.length * 24.5 + 4;
+        x.fillStyle = '#7fe3ff'; x.fillRect(rx, qy + 3, 4, (qCiteY - qy) + 20);
+        x.fillStyle = '#eef4ff';
+        qLines.forEach((l, j) => x.fillText(l, rx + 18, qy + j * 24.5));
+        if (DG.two && DG.two['two.r.cite']) {
+          const citeTxt = '— ' + t2('two.r.cite');
+          x.fillStyle = '#9fe6ff'; FIT(x, citeTxt, 18, 620, rw - 20); x.fillText(citeTxt, rx + 18, qCiteY);
+        }
         if (DG.two && DG.two['two.rev']) {
-          const sw = rw - 8, sh = 112, sx = rx + rw / 2, sy = 740;
+          const sw = rw - 8, sh = 108, sx = rx + rw / 2, sy = Math.max(756, Math.min(768, qCiteY + 34 + sh / 2));
           x.save(); x.translate(sx, sy); x.rotate(-0.025);
           x.fillStyle = 'rgba(232,116,50,.15)'; x.beginPath(); x.roundRect(-sw / 2, -sh / 2, sw, sh, 12); x.fill();
           x.strokeStyle = '#ff8c47'; x.lineWidth = 3.6; x.lineCap = 'round'; x.lineJoin = 'round';
@@ -1108,14 +1117,14 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           x.beginPath(); x.roundRect(-sw / 2 + 7, -sh / 2 + 7, sw - 14, sh - 14, 8); x.stroke();
           const ex = t2('two.revex'); x.font = '720 18px ' + FONT; const exw = x.measureText(ex).width + 24;
           x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
-          x.beginPath(); x.roundRect(sw / 2 - exw - 22, -sh / 2 + 18, exw, 30, 15); x.fill(); x.stroke();
-          x.fillStyle = '#ffd2b3'; x.fillText(ex, sw / 2 - exw - 10, -sh / 2 + 23);
-          x.fillStyle = '#ff9d5c'; FIT(x, t2('two.rev'), 30, 780, sw - exw - 64); x.fillText(t2('two.rev'), -sw / 2 + 22, -sh / 2 + 17);
-          x.fillStyle = '#ffe6d4'; FIT(x, t2('two.revs'), 20.5, 620, sw - 44); x.fillText(t2('two.revs'), -sw / 2 + 22, -sh / 2 + 64);
+          x.beginPath(); x.roundRect(sw / 2 - exw - 22, -sh / 2 + 17, exw, 30, 15); x.fill(); x.stroke();
+          x.fillStyle = '#ffd2b3'; x.fillText(ex, sw / 2 - exw - 10, -sh / 2 + 22);
+          x.fillStyle = '#ff9d5c'; FIT(x, t2('two.rev'), 30, 780, sw - exw - 64); x.fillText(t2('two.rev'), -sw / 2 + 22, -sh / 2 + 16);
+          x.fillStyle = '#ffe6d4'; FIT(x, t2('two.revs'), 20.5, 620, sw - 44); x.fillText(t2('two.revs'), -sw / 2 + 22, -sh / 2 + 62);
           x.restore();
         }
-        libCard(rx, 856, 476, 142, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
-        libCard(rx + 494, 856, rw - 494, 142, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);
+        libCard(rx, 858, 476, 142, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
+        libCard(rx + 494, 858, rw - 494, 142, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);
         return;
       }
       // fallback 'know': compact knowledge graph

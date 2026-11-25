@@ -1,6 +1,6 @@
 {
   "_about": "Every word shown by the delegation slide, in English and French, the graph (classes, instances, relations) and the sources with their status. Edit here, then run: node tools/build.mjs",
-  "checked": "2026-11-22",
+  "checked": "2026-11-24",
   "sequence": [
     "graph",
     "two",
@@ -100,8 +100,12 @@
       "fr": "ASD-STE100"
     },
     "two.r.src": {
-      "en": "“We'll be spending a lot more time trying to understand the outputs of language models.” A. Karpathy, X, 2 October 2026",
-      "fr": "“We'll be spending a lot more time trying to understand the outputs of language models.” A. Karpathy, X, 2 octobre 2026"
+      "en": "“You can outsource your thinking, but you can't outsource your understanding. […] I am becoming the bottleneck of even knowing what we are trying to build, why it is worth doing, and how to direct my agents.”",
+      "fr": "« On peut sous-traiter la réflexion, pas la compréhension. […] Je deviens le goulot : savoir ce qu'on construit, pourquoi, et comment diriger mes agents. »"
+    },
+    "two.r.cite": {
+      "en": "A. Karpathy, Sequoia Ascent, 30 Apr 2026",
+      "fr": "A. Karpathy, Sequoia Ascent, 30 avr. 2026"
     },
     "two.f1": {
       "en": "Controlled writing",
@@ -308,10 +312,11 @@
     },
     "two": {
       "kind": "view",
-      "en": "Two texts by Andrej Karpathy in 2026, read by the speaker as two halves of the same practice. Left: the LLM Wiki, a knowledge base that the model writes and maintains; the speaker reads it as an ontology and publishes engram for it. Right: his post of 2 October 2026 on understanding what language models produce. It lists four formats, in this order: writing in ASD-STE100 controlled English, diagrams or images, web pages in HTML, explainer videos (3Blue1Brown style, with audio narration). He writes that he sometimes softens the instruction (“80% of the way to ASD-STE100”) because the specification is stringent: this softens an instruction, it is not a measurement. The speaker applies these formats to decision dossiers and publishes focus for it: a stated reading time for each decision (for example 2 minutes per question) and clear diagrams. The words “ontologies” and “decisions” are the speaker's, not Karpathy's. The orange stamp adds the distinction between reversible and irreversible decisions (Jeff Bezos, 2015 letter to Amazon shareholders: Type 1 “one-way doors” and Type 2 “two-way doors”): what is reversible, the agent settles and logs; what is irreversible is batched with the human. Doctolib is cited as an example from the speaker's reading (no public publication found).",
-      "fr": "Deux textes d'Andrej Karpathy en 2026, lus par l'orateur comme les deux moitiés d'une même pratique. À gauche : le LLM Wiki, une base de connaissance que le modèle écrit et entretient ; l'orateur la lit comme une ontologie et publie engram pour cela. À droite : son message du 2 octobre 2026 sur la compréhension de ce que produisent les modèles de langage. Il y liste quatre formats, dans cet ordre : l'écriture en anglais contrôlé ASD-STE100, les diagrammes ou images, les pages web en HTML, les vidéos explicatives (façon 3Blue1Brown, avec narration audio). Il écrit qu'il adoucit parfois la consigne (« 80% of the way to ASD-STE100 ») parce que la spécification est exigeante : c'est un adoucissement de consigne, pas une mesure. L'orateur applique ces formats aux dossiers de décision et publie focus pour cela : un temps de lecture annoncé pour chaque décision (par exemple 2 minutes par question) et des diagrammes clairs. Les mots « ontologies » et « décisions » sont de l'orateur, pas de Karpathy. Le tampon orange ajoute la distinction entre décisions réversibles et irréversibles (Jeff Bezos, lettre aux actionnaires d'Amazon de 2015 : décisions de type 1, « portes à sens unique », et de type 2, « portes à double sens ») : ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible est posé par lot avec l'humain. Doctolib est cité à titre d'exemple par l'orateur (lecture de l'orateur, sans publication publique trouvée).",
+      "en": "Three texts by Andrej Karpathy in 2026, read by the speaker as two halves of the same practice. Left: the LLM Wiki, a knowledge base that the model writes and maintains; the speaker reads it as an ontology and publishes engram for it. Right: his post of 2 October 2026 on understanding what language models produce. It opens with “We'll be spending a lot more time trying to understand the outputs of language models” and lists four formats, in this order: writing in ASD-STE100 controlled English, diagrams or images, web pages in HTML, explainer videos (3Blue1Brown style, with audio narration). He writes that he sometimes softens the instruction (“80% of the way to ASD-STE100”) because the specification is stringent: this softens an instruction, it is not a measurement. Below the four formats, the quote from his Sequoia Ascent 2026 summary (30 April 2026) states why understanding remains the human bottleneck when directing agents. The speaker applies these formats to decision dossiers and publishes focus for it: a stated reading time for each decision (for example 2 minutes per question) and clear diagrams. The words “ontologies” and “decisions” are the speaker's, not Karpathy's. The orange stamp adds the distinction between reversible and irreversible decisions (Jeff Bezos, 2015 letter to Amazon shareholders: Type 1 “one-way doors” and Type 2 “two-way doors”): what is reversible, the agent settles and logs; what is irreversible is batched with the human. Doctolib is cited as an example from the speaker's reading (no public publication found).",
+      "fr": "Trois textes d'Andrej Karpathy en 2026, lus par l'orateur comme les deux moitiés d'une même pratique. À gauche : le LLM Wiki, une base de connaissance que le modèle écrit et entretient ; l'orateur la lit comme une ontologie et publie engram pour cela. À droite : son message du 2 octobre 2026 sur la compréhension de ce que produisent les modèles de langage. Il s'ouvre sur « We'll be spending a lot more time trying to understand the outputs of language models » et liste quatre formats, dans cet ordre : l'écriture en anglais contrôlé ASD-STE100, les diagrammes ou images, les pages web en HTML, les vidéos explicatives (façon 3Blue1Brown, avec narration audio). Il écrit qu'il adoucit parfois la consigne (« 80% of the way to ASD-STE100 ») parce que la spécification est exigeante : c'est un adoucissement de consigne, pas une mesure. Sous les quatre formats, la citation de son résumé de Sequoia Ascent 2026 (30 avril 2026) dit pourquoi la compréhension reste le goulot humain pour diriger ses agents. L'orateur applique ces formats aux dossiers de décision et publie focus pour cela : un temps de lecture annoncé pour chaque décision (par exemple 2 minutes par question) et des diagrammes clairs. Les mots « ontologies » et « décisions » sont de l'orateur, pas de Karpathy. Le tampon orange ajoute la distinction entre décisions réversibles et irréversibles (Jeff Bezos, lettre aux actionnaires d'Amazon de 2015 : décisions de type 1, « portes à sens unique », et de type 2, « portes à double sens ») : ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible est posé par lot avec l'humain. Doctolib est cité à titre d'exemple par l'orateur (lecture de l'orateur, sans publication publique trouvée).",
       "sources": [
         "wiki",
+        "ascent",
         "kste",
         "ste",
         "bezos",
@@ -350,6 +355,13 @@
       "quote": "the wiki is a persistent, compounding artifact.",
       "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
       "note": "status taken from slides/journee/data/timeline.json and research/C-graph-factory-people.md"
+    },
+    "ascent": {
+      "status": "verified",
+      "label": "Andrej Karpathy, “Sequoia Ascent 2026 summary” (fireside chat with Stephanie Zhan at Sequoia AI Ascent), personal blog, 30 April 2026; page read 2026-11-24",
+      "quote": "You can outsource your thinking, but you can't outsource your understanding. […] I am becoming the bottleneck of even knowing what we are trying to build, why it is worth doing, and how to direct my agents.",
+      "url": "https://karpathy.bearblog.dev/sequoia-ascent-2026/",
+      "note": "Section “Education and Understanding” (first sentence also highlighted in section 12). Karpathy introduces the first sentence as a recent post he read (“There was a tweet that blew my mind recently, and I keep thinking about it”); the ellipsis omits three sentences (“That is nicely put. I am still part of the system. Information still has to make it into my brain.”)."
     },
     "kste": {
       "status": "verified",
