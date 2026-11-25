@@ -359,6 +359,56 @@ test('partial/complete submit, dual-scope answers, scrubbed isolated open feedba
   const results = JSON.parse(resultsText);
   assert.equal(results.funnel.submitted, 2);
   assert.equal(results.funnel.openFeedbackCount, null); // 2 < 5 masked!
+
+  // open_feedback passed inside answers.open_feedback is also stripped & scrubbed into open_feedback_entries
+  const u3 = ctx.jar();
+  await u3.login({ sub: 'u3', email: 'u3@example.org', email_verified: true });
+  const viaAnswers = await u3.call('POST', '/api/polls/submit', {
+    body: {
+      defaultScope: 'enterprise',
+      depthMode: 'fast',
+      answers: {
+        ...FULL_CORE_V2,
+        code_tools: { personal: ['codex'] }, // per-question toggle from enterprise to personal
+        open_feedback: 'Question ouverte via answers@test.ca',
+      },
+    },
+  });
+  assert.equal(viaAnswers.status, 200);
+  const storedU3 = ctx.store.listSubmissions('v2').find((s) => (s.answers.code_tools as any)?.personal?.[0] === 'codex');
+  assert.ok(storedU3);
+  assert.equal('open_feedback' in storedU3.answers, false);
+
+  // GET /api/polls/admin/open-answers: 401 anon, 403 participant, 200 admin with scrubbed unlinkable items
+  assert.equal((await ctx.jar().call('GET', '/api/polls/admin/open-answers')).status, 401);
+  assert.equal((await u1.call('GET', '/api/polls/admin/open-answers')).status, 403);
+
+  const admin = ctx.jar();
+  await admin.login({ sub: 'adm-open', email: 'admin@example.org', email_verified: true });
+  const openRes = await admin.call('GET', '/api/polls/admin/open-answers');
+  assert.equal(openRes.status, 200);
+  const openJson = await openRes.json();
+  assert.equal(openJson.format, 'v2');
+  assert.equal(openJson.count, 3);
+  assert.equal(openJson.minSynthesisThreshold, 15);
+  assert.equal(openJson.items.length, 3);
+  const openSerialized = JSON.stringify(openJson);
+  assert.equal(openSerialized.includes('Confidential Co'), false);
+  assert.equal(openSerialized.includes('alice@test.ca'), false);
+  assert.equal(openSerialized.includes('answers@test.ca'), false);
+  assert.equal(openSerialized.includes('email_hmac'), false);
+  assert.equal(openSerialized.includes('submission_id'), false);
+  assert.ok(openJson.items.some((it: any) => it.text === 'Bon sondage'));
+  assert.ok(openJson.items.some((it: any) => it.text.includes('[email]')));
+
+  // Purge with includeOpenAnswers clears open answers
+  const purged = await (
+    await admin.call('POST', '/api/polls/admin/purge', { body: { includeCompanies: true, includeOpenAnswers: true } })
+  ).json();
+  assert.equal(purged.ok, true);
+  assert.equal(purged.purged.openAnswers, 3);
+  const afterPurgeOpen = await (await admin.call('GET', '/api/polls/admin/open-answers')).json();
+  assert.equal(afterPurgeOpen.count, 0);
 });
 
 test('personal-only answers NEVER enter enterprise sector columns; masking < 5 & lowN < 120 enforced', async () => {

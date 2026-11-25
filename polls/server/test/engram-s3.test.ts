@@ -150,9 +150,62 @@ test('Engram v2 export produces valid 8-community NetworkX JSON with scope/tier/
   assert.ok(personalClaude);
   assert.equal(personalClaude.scope, 'personal');
 
+  // Verify personal-only observations NEVER link directly to org_<sector> nodes in personal layer
+  const orgPersonalLink = graph.links.find(
+    (l) =>
+      (l.source.startsWith('org_') || l.target.startsWith('org_')) &&
+      l.weight_personal !== null
+  );
+  assert.equal(orgPersonalLink, undefined, 'org_<sector> nodes must never carry personal-layer weight');
+
   const serialized = JSON.stringify(graph);
   assert.equal(serialized.includes('Secret Company'), false);
   assert.equal(serialized.includes('Private remark'), false);
+  store.close();
+});
+
+test('Engram v2 export captures per-question scope toggles even when defaultScope is enterprise', () => {
+  const store = new SqlitePollStore(':memory:', 'v2');
+  for (let i = 0; i < 12; i++) {
+    store.submit({
+      emailHmac: `toggle-${i}`,
+      formatId: 'v2',
+      respondentType: 'pme',
+      defaultScope: 'enterprise',
+      depthMode: 'fast',
+      selectedThemes: [],
+      answers: {
+        type: 'pme',
+        ai_impact_year: 'imp_pos',
+        code_tools: { enterprise: ['ide'], personal: ['codex'] },
+        memory: { enterprise: 'files', personal: 'graph' },
+        hidden_decision: { enterprise: 'hd_sometimes' },
+        autonomy: { enterprise: 'c2' },
+        career_role_change: 'rc_scope',
+        role_shift: { enterprise: 'rs_spec' },
+      },
+      isComplete: true,
+      answeredCount: 8,
+      nowMs: 1_764_250_000_000 + i * 1000,
+    });
+  }
+
+  const graph = buildEngramGraph('v2', store.listSubmissions('v2'), 1_764_250_100_000);
+  assertValidEngramGraph(graph);
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  assert.ok(byId.has('ctx_enterprise'));
+  assert.ok(byId.has('ctx_personal'));
+  assert.equal(byId.get('tool_codex')?.weight_personal, 12);
+  assert.equal(byId.get('tool_codex')?.weight_enterprise, null);
+  const personalEdge = graph.links.find(
+    (l) =>
+      (l.source === 'ctx_personal' && l.target === 'tool_codex') ||
+      (l.source === 'tool_codex' && l.target === 'ctx_personal')
+  );
+  assert.ok(personalEdge);
+  assert.equal(personalEdge.scope, 'personal');
+  assert.equal(personalEdge.weight_personal, 12);
+  assert.equal(personalEdge.weight_enterprise, null);
   store.close();
 });
 

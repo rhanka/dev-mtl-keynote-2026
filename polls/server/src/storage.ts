@@ -49,12 +49,19 @@ export type SubmitResult = {
   answeredCount: number;
 };
 
+export type OpenFeedbackRecord = {
+  feedbackId: string;
+  textClean: string;
+  createdAt: number;
+};
+
 export type PurgeResult = {
   enrollments: number;
   drafts: number;
   sessions: number;
   submissionKeys: number;
   companyNames: number;
+  openAnswers: number;
 };
 
 export interface PollStore {
@@ -110,6 +117,7 @@ export interface PollStore {
 
   // Read aggregates
   listSubmissions(formatId: FormatId): StoredSubmission[];
+  listOpenFeedback(formatId: FormatId): OpenFeedbackRecord[];
   getFunnelCounts(): { enrolled: number; returnedWithin30m: number; openFeedbackCount: number };
   getCompanyNameCount(): number;
   getOpenFeedbackCount(): number;
@@ -120,7 +128,7 @@ export interface PollStore {
 
   // Admin maintenance
   reset(opts?: { formatId?: FormatId; nowMs?: number }): void;
-  purgeEmails(opts?: { includeCompanies?: boolean; nowMs?: number }): PurgeResult;
+  purgeEmails(opts?: { includeCompanies?: boolean; includeOpenAnswers?: boolean; nowMs?: number }): PurgeResult;
 
   // Snapshot / lifecycle
   vacuumInto(destPath: string): void;
@@ -659,6 +667,18 @@ export class SqlitePollStore implements PollStore {
     }));
   }
 
+  listOpenFeedback(formatId: FormatId): OpenFeedbackRecord[] {
+    // Ordered by random UUID (feedback_id), never by created_at, to prevent submission-order correlation.
+    const rows = this.db
+      .prepare('SELECT feedback_id, text_clean, created_at FROM open_feedback_entries WHERE format_id = ? ORDER BY feedback_id ASC')
+      .all(formatId) as { feedback_id: string; text_clean: string; created_at: number }[];
+    return rows.map((r) => ({
+      feedbackId: r.feedback_id,
+      textClean: r.text_clean,
+      createdAt: r.created_at,
+    }));
+  }
+
   getOpenFeedbackCount(): number {
     const row = this.db
       .prepare('SELECT COUNT(*) AS c FROM open_feedback_entries WHERE format_id = ?')
@@ -725,7 +745,7 @@ export class SqlitePollStore implements PollStore {
     });
   }
 
-  purgeEmails(opts: { includeCompanies?: boolean; nowMs?: number } = {}): PurgeResult {
+  purgeEmails(opts: { includeCompanies?: boolean; includeOpenAnswers?: boolean; nowMs?: number } = {}): PurgeResult {
     const nowMs = opts.nowMs ?? Date.now();
     return this.tx(() => {
       const enrollments = Number(this.db.prepare('DELETE FROM enrollments').run().changes || 0);
@@ -738,9 +758,13 @@ export class SqlitePollStore implements PollStore {
       if (opts.includeCompanies) {
         companyNames = Number(this.db.prepare('DELETE FROM company_names').run().changes || 0);
       }
+      let openAnswers = 0;
+      if (opts.includeOpenAnswers) {
+        openAnswers = Number(this.db.prepare('DELETE FROM open_feedback_entries').run().changes || 0);
+      }
       this.setMeta('purged_at', new Date(nowMs).toISOString());
       this.bumpWrites();
-      return { enrollments, drafts, sessions, submissionKeys, companyNames };
+      return { enrollments, drafts, sessions, submissionKeys, companyNames, openAnswers };
     });
   }
 

@@ -772,6 +772,24 @@ function themeVisual(section: string, theme: string) {
   return { shape: 'diamond', tone: 'category5', family: 'practices' };
 }
 
+function submissionScopes(
+  s: StoredSubmission,
+  qs: QuestionDef[]
+): { hasEnterprise: boolean; hasPersonal: boolean } {
+  let hasEnterprise = s.defaultScope !== 'personal';
+  let hasPersonal = s.defaultScope !== 'enterprise';
+  if (hasEnterprise && hasPersonal) return { hasEnterprise, hasPersonal };
+  for (const q of qs) {
+    if (!q.contextual) continue;
+    const val = s.answers[q.id];
+    if (!isContextualObject(val)) continue;
+    if (asArr(val.enterprise).length > 0) hasEnterprise = true;
+    if (asArr(val.personal).length > 0) hasPersonal = true;
+    if (hasEnterprise && hasPersonal) break;
+  }
+  return { hasEnterprise, hasPersonal };
+}
+
 export function buildLiveGraph(
   _formatId: FormatId,
   status: 'open' | 'closed',
@@ -789,8 +807,13 @@ export function buildLiveGraph(
     return { format: QUESTIONNAIRE_ID, status, rev, lowN, submitted, nodes, edges };
   }
 
-  const enterpriseSubs = submissions.filter((s) => s.defaultScope !== 'personal').length;
-  const personalSubs = submissions.filter((s) => s.defaultScope !== 'enterprise').length;
+  let enterpriseSubs = 0;
+  let personalSubs = 0;
+  for (const s of submissions) {
+    const sc = submissionScopes(s, qs);
+    if (sc.hasEnterprise) enterpriseSubs++;
+    if (sc.hasPersonal) personalSubs++;
+  }
   const hasTwoLayers = enterpriseSubs >= MIN_CELL_SIZE && personalSubs >= MIN_CELL_SIZE;
 
   if (lowN) {
@@ -1086,9 +1109,14 @@ export function buildEngramGraph(
   const nodeEnterpriseWeight = new Map<string, number>();
   const nodePersonalWeight = new Map<string, number>();
 
-  // Context root nodes in community 0
-  const entTotal = submissions.filter((s) => s.defaultScope !== 'personal').length;
-  const perTotal = submissions.filter((s) => s.defaultScope !== 'enterprise').length;
+  // Context root nodes in community 0 (counting both defaultScope and per-question scope toggles)
+  const subScopeCache = submissions.map((s) => submissionScopes(s, qs));
+  let entTotal = 0;
+  let perTotal = 0;
+  for (const sc of subScopeCache) {
+    if (sc.hasEnterprise) entTotal++;
+    if (sc.hasPersonal) perTotal++;
+  }
   if (entTotal >= MIN_CELL_SIZE) {
     validNodeIds.add('ctx_enterprise');
     nodeEnterpriseWeight.set('ctx_enterprise', entTotal);
@@ -1164,14 +1192,16 @@ export function buildEngramGraph(
     }
   };
 
-  for (const s of submissions) {
+  for (let si = 0; si < submissions.length; si++) {
+    const s = submissions[si];
+    const sc = subScopeCache[si];
     const entItems: { qid: string; nid: string }[] = [];
     const perItems: { qid: string; nid: string }[] = [];
 
-    if (s.defaultScope !== 'personal' && validNodeIds.has('ctx_enterprise')) {
+    if (sc.hasEnterprise && validNodeIds.has('ctx_enterprise')) {
       entItems.push({ qid: '__ctx', nid: 'ctx_enterprise' });
     }
-    if (s.defaultScope !== 'enterprise' && validNodeIds.has('ctx_personal')) {
+    if (sc.hasPersonal && validNodeIds.has('ctx_personal')) {
       perItems.push({ qid: '__ctx', nid: 'ctx_personal' });
     }
 

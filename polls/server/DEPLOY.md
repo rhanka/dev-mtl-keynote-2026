@@ -30,7 +30,7 @@ This document contains **zero PII and zero secret values** and is safe to mirror
 | `OIDC_ISSUER` | no | `https://auth.sent-tech.ca` | Existing IdP issuer URL |
 | `OIDC_CLIENT_ID` | no | `keynote-polls` | Public OIDC client (PKCE S256) |
 | `OIDC_CLIENT_SECRET` | no | unset | Leave unset for public PKCE client |
-| `POLL_FORMAT` | no | `C` | Active questionnaire series (`A`, `B`, or `C`) |
+| `POLL_FORMAT` | no | `v2` | Active questionnaire id (`v2`, single multi-orientation questionnaire with career section) |
 | `DATA_DIR` | no | `./data` | Mount `emptyDir` at `/data` and set `DATA_DIR=/data` |
 | `SESSION_TTL_MINUTES` | no | `30` | Participant session & draft window (30 minutes) |
 | `ADMIN_SESSION_TTL_HOURS` | no | `12` | Admin session lifetime |
@@ -112,19 +112,20 @@ On the Traefik route/service for `polls.sent-tech.ca`:
 | `GET /auth/logout/done` | public | Post-logout redirect URI |
 | `GET /api/me` | public | Session status (`authenticated`, `admin`, `hasDraft`, `submitted`; never returns e-mail) |
 | `POST /api/logout` | session + `x-review: 1` | Clears session cookie and returns IdP logout URL |
-| `GET /api/polls/config` | public | Active series (`A`/`B`/`C`), locales, rules, questions |
-| `GET /api/polls/draft` | session | Retrieves active 30-min draft for resumption |
-| `PUT /api/polls/draft` | session + `x-review: 1` | Saves 30-min draft (and optional company name in separate table) |
-| `POST /api/polls/submit` | session + `x-review: 1` | Submits full or explicit `partial: true` subset (idempotent) |
-| `GET /api/polls/results` | public | Masked aggregates by question and type (`< 5` masked, whole-room `< 120`) |
-| `GET /api/polls/analysis` | public | Latest validated analysis dossier (LLM or rule-based fallback, figures reinjected) |
-| `GET /api/polls/graph` | public | Live weighted graph (`?format=engram` returns NetworkX node-link JSON) |
+| `GET /api/polls/config` | public | Single v2 questionnaire (`v2` + career section), entry scope/depth options, themes, locales, rules, questions |
+| `GET /api/polls/draft` | session | Retrieves active 30-min draft (`defaultScope`, `depthMode`, `selectedThemes`, scoped answers) for resumption |
+| `PUT /api/polls/draft` | session + `x-review: 1` | Saves 30-min draft (`defaultScope`, `depthMode`, `selectedThemes`, per-question `{ enterprise, personal }` answers, optional `companyName` in separate table) |
+| `POST /api/polls/submit` | session + `x-review: 1` | Submits full or explicit `partial: true` subset (idempotent), with per-question scope / dual answers and optional PII-scrubbed `openFeedback` (280 chars max, stored unlinkably) |
+| `GET /api/polls/results` | public | Masked aggregates by question × sector × scope (`enterprise`/`personal`), `< 5` masked, `< 10` per sector, whole-room `< 120`, and `openFeedbackCount` only (masked `< 5`; raw text never exposed) |
+| `GET /api/polls/analysis` | public | Latest validated analysis dossier (LLM or rule-based fallback, figures reinjected, covering scope gap and career section) |
+| `GET /api/polls/graph` | public | Live two-layer weighted graph (`enterprise` sectors + `personal` layer); `?format=engram` returns NetworkX node-link Engram v2 JSON (8 communities, link `scope` attribute, zero company names or open text) |
 | `GET /api/polls/stream` | public | Live SSE stream of `{ results, graph, analysis, status, rev }` + 15 s ping |
+| `GET /api/polls/admin/open-answers` | admin | Admin-only read of PII-scrubbed, unlinkable open answers (no email HMAC, no submission ID, ordered by random UUID) for post-event owner synthesis |
 | `POST /api/polls/admin/open` | admin + `x-review: 1` | Opens poll |
 | `POST /api/polls/admin/close` | admin + `x-review: 1` | Closes poll, ensures immediate fallback dossier if needed, and triggers S3 + final `graph.json` export |
 | `POST /api/polls/admin/analysis` | admin or `ADMIN_ANALYSIS_TOKEN` + `x-review: 1` | Validates stage-laptop LLM output, reinjects exact figures from server aggregates, persists and broadcasts over SSE |
-| `POST /api/polls/admin/reset` | admin + `x-review: 1` | Clears data; optional `{ "format": "A"|"B"|"C" }` |
-| `POST /api/polls/admin/purge` | admin + `x-review: 1` | Post-event purge of all salted e-mail HMACs (preserves anonymous results) |
+| `POST /api/polls/admin/reset` | admin + `x-review: 1` | Clears data for the active `v2` questionnaire |
+| `POST /api/polls/admin/purge` | admin + `x-review: 1` | Post-event purge of all salted e-mail HMACs (preserves anonymous results; optional `includeCompanies` and `includeOpenAnswers`) |
 
 ## LLM Analysis (Friday Stage-Laptop Fallback & Future `cluster-mesh` Extension)
 
@@ -159,8 +160,9 @@ Pod-level enrolled service seats are not yet available in `@sentropic/cluster-me
 
 - Participant e-mails are never stored in plaintext, never returned by any endpoint, and never written to logs.
 - Only salted HMAC-SHA256 digests (`EMAIL_HMAC_SECRET`) are stored in dedicated tables (`enrollments`, `drafts`, `sessions`, `submission_keys`), separated from anonymous `submissions`.
-- Optional `company_name` is stored in a separate `company_names` table and is never returned by any public API or Engram graph export.
-- After the event, call `POST /api/polls/admin/purge` (pass `{"includeCompanies": true}` to also delete `company_names`) and let the next S3 snapshot overwrite `latest.db`.
+- Optional `company_name` is stored in a separate `company_names` table and is never returned by any public API, LLM payload, or Engram graph export.
+- Optional `open_feedback` (280 chars max) is PII-scrubbed synchronously (emails, URLs, phone numbers, `@handles`, and optional `company_name`) and stored in `open_feedback_entries` **without `email_hmac` or `submission_id`**. Public endpoints expose only the aggregate count (`openFeedbackCount`, masked if `< 5`); scrubbed text is accessible exclusively to verified admins via `GET /api/polls/admin/open-answers`.
+- After the event, call `POST /api/polls/admin/purge` (pass `{"includeCompanies": true, "includeOpenAnswers": true}` once post-event synthesis is done) and let the next S3 snapshot overwrite `latest.db`.
 
 ## Rollout Checklist
 
@@ -170,7 +172,7 @@ Pod-level enrolled service seats are not yet available in `@sentropic/cluster-me
 4. Copy `polls/server/dist/poll-server.mjs` into the `sentropic-apps` deploy folder and apply with `kubectl apply --server-side -k`.
 5. Verify:
    - `curl -fsS https://polls.sent-tech.ca/healthz` returns `{"ok":true,"storage":"sqlite+s3",...}`.
-   - `curl -fsS https://polls.sent-tech.ca/api/polls/config` returns series `C`.
-   - `curl -fsS "https://polls.sent-tech.ca/api/polls/graph?format=engram"` returns valid NetworkX node-link JSON.
+   - `curl -fsS https://polls.sent-tech.ca/api/polls/config` returns `format.id: "v2"` with themes including `carriere`.
+   - `curl -fsS "https://polls.sent-tech.ca/api/polls/graph?format=engram"` returns valid two-layer NetworkX node-link Engram v2 JSON.
    - `curl -sI https://polls.sent-tech.ca/auth/login` returns `302` to `auth.sent-tech.ca`.
 6. Pass `POLL_API=https://polls.sent-tech.ca` (or `?api=https://polls.sent-tech.ca`) to the poll frontend, and add `https://polls.sent-tech.ca` to the deck CSP `connect-src`.

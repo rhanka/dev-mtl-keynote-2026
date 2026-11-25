@@ -20,6 +20,8 @@ export type MetricEntry = {
   n: number;
   denom?: number;
   sector: SectorId;
+  scope?: 'room' | 'enterprise' | 'personal';
+  section?: string;
   questionId?: string;
   optionId?: string;
   labelFr: string;
@@ -256,10 +258,45 @@ function addCompositeMetrics(
           n: sum,
           denom: st.n,
           sector: 'room',
+          scope: 'room',
+          section: st.section,
           questionId: spec.questionId,
           labelFr: spec.labelFr,
           labelEn: spec.labelEn,
         };
+      }
+    }
+
+    // Scope-level composites (enterprise vs personal): only combine unmasked cells (>= MIN_CELL_SIZE).
+    if (st.nByScope) {
+      for (const sc of ['enterprise', 'personal'] as const) {
+        const denom = st.nByScope[sc] ?? 0;
+        if (denom < MIN_CELL_SIZE) continue;
+        let sum = 0;
+        let hasAny = false;
+        for (const o of opts) {
+          const cell = o.byScope?.[sc];
+          if (cell && !cell.masked && typeof cell.n === 'number' && cell.n >= MIN_CELL_SIZE) {
+            sum += cell.n;
+            hasAny = true;
+          }
+        }
+        if (hasAny && sum >= MIN_CELL_SIZE) {
+          const id = `c:${spec.id}:${sc}`;
+          metrics[id] = {
+            id,
+            kind: 'pct',
+            value: Math.min(100, Math.round((100 * sum) / denom)),
+            n: sum,
+            denom,
+            sector: 'room',
+            scope: sc,
+            section: st.section,
+            questionId: spec.questionId,
+            labelFr: `${spec.labelFr} (${sc === 'enterprise' ? 'Entreprise' : 'Perso'})`,
+            labelEn: `${spec.labelEn} (${sc === 'enterprise' ? 'Company' : 'Personal'})`,
+          };
+        }
       }
     }
 
@@ -285,6 +322,8 @@ function addCompositeMetrics(
             n: sum,
             denom,
             sector: tp,
+            scope: 'enterprise',
+            section: st.section,
             questionId: spec.questionId,
             labelFr: `${spec.labelFr} (${SECTOR_LABELS[tp].fr})`,
             labelEn: `${spec.labelEn} (${SECTOR_LABELS[tp].en})`,
@@ -310,9 +349,33 @@ export function buildAggregateCatalog(results: PollResults): AggregateCatalog {
       value: results.funnel.submitted,
       n: results.funnel.submitted,
       sector: 'room',
+      scope: 'room',
       labelFr: 'Nombre total de réponses soumises',
       labelEn: 'Total submitted responses',
     };
+  }
+  if (results.funnel.byScope) {
+    const scopeMeta: Array<{ key: 'enterprise' | 'personal' | 'both'; scope: 'enterprise' | 'personal' | 'room'; fr: string; en: string }> = [
+      { key: 'enterprise', scope: 'enterprise', fr: 'Répondants en contexte entreprise uniquement', en: 'Respondents answering for company practice only' },
+      { key: 'personal', scope: 'personal', fr: 'Répondants en pratique personnelle uniquement', en: 'Respondents answering for personal practice only' },
+      { key: 'both', scope: 'room', fr: 'Répondants ayant répondu en entreprise et en perso', en: 'Respondents answering for both company and personal practice' },
+    ];
+    for (const sm of scopeMeta) {
+      const cnt = results.funnel.byScope[sm.key] ?? 0;
+      if (cnt >= MIN_CELL_SIZE) {
+        const id = `scope:${sm.key}:count`;
+        metrics[id] = {
+          id,
+          kind: 'count',
+          value: cnt,
+          n: cnt,
+          sector: 'room',
+          scope: sm.scope,
+          labelFr: sm.fr,
+          labelEn: sm.en,
+        };
+      }
+    }
   }
 
   const statsById = new Map<string, QuestionAggregate>();
@@ -329,6 +392,8 @@ export function buildAggregateCatalog(results: PollResults): AggregateCatalog {
           n: o.n,
           denom: st.n,
           sector: 'room',
+          scope: 'room',
+          section: st.section,
           questionId: st.id,
           optionId: o.id,
           labelFr: `${st.label.fr} -> ${o.short}`,
@@ -355,6 +420,8 @@ export function buildAggregateCatalog(results: PollResults): AggregateCatalog {
               n: cell.n,
               denom,
               sector: 'room',
+              scope: sc,
+              section: st.section,
               questionId: st.id,
               optionId: o.id,
               labelFr: `${st.label.fr} -> ${o.short} (${sc === 'enterprise' ? 'Entreprise' : 'Perso'})`,
@@ -384,6 +451,8 @@ export function buildAggregateCatalog(results: PollResults): AggregateCatalog {
               n: cell.n,
               denom,
               sector: tp,
+              scope: 'enterprise',
+              section: st.section,
               questionId: st.id,
               optionId: o.id,
               labelFr: `${st.label.fr} -> ${o.short} (${SECTOR_LABELS[tp].fr})`,
@@ -419,6 +488,8 @@ export function buildLlmAggregatePayload(catalog: AggregateCatalog) {
     kind: m.kind,
     value: m.value,
     sector: m.sector,
+    ...(m.scope ? { scope: m.scope } : {}),
+    ...(m.section ? { section: m.section } : {}),
     label_fr: m.labelFr,
     label_en: m.labelEn,
   }));
@@ -427,6 +498,8 @@ export function buildLlmAggregatePayload(catalog: AggregateCatalog) {
     status: catalog.status,
     lowN: catalog.lowN,
     allowedSectors: catalog.lowN ? ['room'] : [...VALID_SECTORS],
+    scopes: ['enterprise', 'personal'],
+    sections: ['ouverture', 'usine', 'connaissance', 'decision', 'delegation', 'carriere', 'journee'],
     metrics: metricList,
   };
 }
