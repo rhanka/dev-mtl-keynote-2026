@@ -35,6 +35,8 @@
       title: 't.blind', sub: 's.blind', chip: 'view', chapter: 'blind', subs: 1,
       labels: [
         { k: 'gag.closed', cls: 'kw', part: 'ganchor', at: [0, 0, 0], d: [0, 40], kw: 'gag', lead: false },
+        { html: 'bref', k: 'l.auto', sub: 'l.auto.cite', cls: 'bref fix', part: 'dstand', at: [0, 0, 0], d: [8, -530], ax: 0, ay: 0, w: 996, kw: 'blindRefs', lead: false, ref: 1 },
+        { html: 'bref', k: 'l.lean', sub: 'l.lean.cite', cls: 'bref bref-2 fix', part: 'dstand', at: [0, 0, 0], d: [8, -468], ax: 0, ay: 0, w: 996, kw: 'blindRefs', lead: false, ref: 2 },
         { k: 'l.dev', sub: 'l.devsub', cls: 'zone accent', part: 'dstand', at: [5.1, 0, 0.35], d: [0, 34], ax: 0.5, ay: 0, kw: 'dev', lead: false },
         { k: 'l.options', sub: 'l.hidden', cls: 'plain two', part: 'dstand', at: [11.6, 8.05, 0], d: [0, -50] },
         { k: 'l.claude', cls: 'name', part: 'dstand', at: [17.2, 0, 0.15], d: [0, 38], lead: false },

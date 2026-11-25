@@ -1340,6 +1340,17 @@
      }
     },
     {
+     "at": "s5",
+     "word": {
+      "fr": "décision cachée",
+      "en": "hidden decision"
+     },
+     "send": {
+      "type": "beat",
+      "beat": "hidden"
+     }
+    },
+    {
      "at": "s8",
      "word": {
       "fr": "jeter",
