@@ -541,8 +541,8 @@
         "clipsrc",
         "film"
       ],
-      "en": "Deciding blind is not only picking A or B without reading. Behind the two options there is often a hidden decision: one the agent took, or framed, for us, without showing what is at stake. The agent builds artefacts from that choice; later, what goes to the bin is that produced work, not the ticked choice, because the hidden decision did not suit us. On the left: a short film excerpt, with subtitles in the language of the deck; its sound is off unless the speaker turns it on (S).",
-      "fr": "Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire. Derrière les deux options, il y a souvent une décision cachée : une décision que l'agent a prise, ou cadrée, pour nous, sans montrer l'enjeu. L'agent produit alors des artefacts à partir de ce choix ; plus tard, c'est ce produit construit, et non le choix coché, qui part à la corbeille, parce que la décision cachée ne nous convenait pas. À gauche : un court extrait de film, sous-titré dans la langue du deck ; son coupé, sauf si l'orateur l'active (S)."
+      "en": "Two sequences: first, a short film excerpt, nearly full-frame with subtitles and audio in the language of the deck (S for sound in manual mode); then it shrinks and exits, and the drawing takes the stage. Deciding blind is not only picking A or B without reading: behind the two options there is often a hidden decision that the agent took, or framed, without showing what is at stake. The agent builds artefacts from that choice; later, that produced work — not the ticked choice — goes to the bin because the hidden decision did not suit us.",
+      "fr": "En deux séquences : d'abord un court extrait de film, presque plein cadre avec sous-titres et bande-son dans la langue du deck (S pour le son en navigation manuelle) ; à la fin de l'extrait, il se réduit puis sort, et le dessin occupe la scène. Décider à l'aveugle, ce n'est pas seulement choisir A ou B sans lire : derrière les deux options, il y a souvent une décision cachée que l'agent a prise, ou cadrée, sans montrer l'enjeu. L'agent produit alors des artefacts à partir de ce choix ; plus tard, c'est ce produit construit, et non le choix coché, qui part à la corbeille, parce que la décision cachée ne nous convenait pas."
     },
     "decide": {
       "kind": "reading",
@@ -731,7 +731,7 @@
     },
     "clip": {
       "status": "owner",
-      "label": "Excerpt of 18.7 s shown on the left (with subtitles; sound off by default). Speaker’s statement, 24 Nov 2026: the conference authorised him to reuse this sequence. The film belongs to 20th Century Studios; provenance and encoding: slides/decision/media/README.md.",
+      "label": "Excerpt of 18.7 s shown in the first sequence of the view (with subtitles; sound off by default in manual mode). Speaker’s statement, 24 Nov 2026: the conference authorised him to reuse this sequence. The film belongs to 20th Century Studios; provenance and encoding: slides/decision/media/README.md.",
       "quote": "J'ai reçu l'autorisation de la conférence de réutiliser."
     },
     "clipsrc": {

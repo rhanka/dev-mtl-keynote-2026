@@ -181,7 +181,7 @@
     }
     function updateBubble() {
       if (S.view !== 'blind' || S.leaving || S.intro) { setBubble(null); return; }
-      if (SC.clip) { var cap = clipCaption(); if (cap) setBubble(cap, CLIP.x + CLIP.w / 2, CLIP.y - 6); else setBubble(null); return; }
+      if (SC.clip) { var cap = S.sub === 0 ? clipCaption() : null; if (cap) setBubble(cap, CLIP.x + CLIP.w / 2, CLIP.y - 6); else setBubble(null); return; }
       var p = bossPt;
       if (!p) { setBubble(null); return; }
       var ph = SCN.gagPhase(E.clock());
@@ -200,11 +200,12 @@
       if (fpsBox.classList.contains('is-on')) fpsBox.textContent = E.fps + ' fps · ' + E.rendererName;
     }
 
-    // ---------- media slot: a local clip (video or GIF) in place of the drawn gag ----------
+    // ---------- media slot: a local clip (video or GIF) as sequence 1 of « blind », before the drawing ----------
     // Muted in a loop with its subtitles (media/*.vtt, inlined at build time, in the language of the slide).
     // Sound: off by default so that it never covers the narration; S, the header button or the host message
-    // { type: 'clip', sound: true } plays the clip once from its first frame with sound, then it is muted again.
-    var CLIP = { x: 50, y: 330, w: 850 };
+    // { type: 'clip', sound: true } plays the clip once from its first frame with sound (FR dub in French, original in English),
+    // then shrinks and exits to reveal the decision drawing (sequence 2).
+    var CLIP = { x: 180, y: 252, w: 1560 };
     var SUBS = DATA.subs || {}, subBox = el('div', 'dc-clip__sub'), subKey = null;
     function updateSubs() {
       if (!SC.clip || !media || media.tagName !== 'VIDEO') return;
@@ -228,6 +229,7 @@
     }
     function setSound(on) {
       on = !!on && !!media && media.tagName === 'VIDEO' && SC.clip && S.view === 'blind' && !S.leaving;
+      if (on && S.sub > 0) setSub(0);
       S.sound = on; sndBtn.classList.toggle('is-on', on); sndBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (!media || media.tagName !== 'VIDEO') return;
       if (on) {
@@ -250,16 +252,15 @@
     function clipTime() { if (!media) return 0; if (media.tagName === 'VIDEO') return media.currentTime - clipCfg.start; var dur = +clipCfg.duration || 8; return ((performance.now() - mediaT0) / 1000) % dur; }
     function clipCaption() { var t = clipTime(), cs = clipCfg.captions; for (var i = 0; i < cs.length; i++) if (t >= cs[i].from && t < cs[i].to) return tr(cs[i]); return null; }
     function clipReady() {
-      if (SC.clip) return; SC.clip = true; mediaT0 = performance.now();
-      credit = el('span', 'dc-clip__credit', esc(T('gag.clipcredit'))); clipBox.appendChild(credit);
-      if (media.tagName === 'VIDEO') { clipBox.appendChild(subBox); clipBox.classList.add('has-sub'); }
-      if (S.view === 'blind') applyView(false);
+      mediaT0 = performance.now();
       syncClip();
     }
     function syncClip() {
-      var on = SC.clip && S.view === 'blind' && !S.leaving && !S.intro;
+      var inBlind = SC.clip && S.view === 'blind' && !S.leaving && !S.intro;
+      var on = inBlind && S.sub === 0;
       clipBox.classList.toggle('is-on', on);
-      sndBtn.disabled = !(on && media && media.tagName === 'VIDEO');
+      clipBox.classList.toggle('is-exit', inBlind && S.sub > 0);
+      sndBtn.disabled = !(inBlind && media && media.tagName === 'VIDEO');
       if (!on && S.sound) { S.sound = false; media.muted = true; stopDubs(); sndBtn.classList.remove('is-on'); sndBtn.setAttribute('aria-pressed', 'false'); }
       if (media && media.tagName === 'VIDEO') {
         if (on && !E.isPaused()) { var pr = media.play(); if (pr && pr.catch) pr.catch(function () { /* autoplay refused: the first frame stays */ }); if (S.sound) syncDub(false); }
@@ -267,13 +268,23 @@
       }
     }
     if (clipCfg.src) {
+      SC.clip = true; mediaT0 = performance.now();
       if (/\.(gif|webp|apng|png|jpe?g)(\?|#|$)/i.test(clipCfg.src)) {
         media = el('img'); media.alt = ''; media.addEventListener('load', clipReady);
       } else {
         media = el('video'); if (clipCfg.poster) media.poster = clipCfg.poster; media.muted = true; media.defaultMuted = true; media.playsInline = true; media.preload = 'auto'; media.setAttribute('muted', ''); media.setAttribute('playsinline', '');
         media.addEventListener('loadedmetadata', function () { try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } });
         media.addEventListener('loadeddata', clipReady);
-        var loopBack = function () { if (S.sound) setSound(false); if (clipCfg.loop === false) { media.pause(); return; } try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } syncClip(); };
+        var loopBack = function () {
+          if (S.sound) {
+            S.sound = false; media.muted = true; stopDubs(); sndBtn.classList.remove('is-on'); sndBtn.setAttribute('aria-pressed', 'false');
+            if (S.view === 'blind' && S.sub === 0 && !S.leaving) { setSub(1); return; }
+            syncClip(); return;
+          }
+          if (clipCfg.loop === false) { media.pause(); return; }
+          try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ }
+          syncClip();
+        };
         media.addEventListener('timeupdate', function () { if (clipCfg.end > clipCfg.start && media.currentTime >= clipCfg.end) loopBack(); if (S.sound) syncDub(false); updateSubs(); E.kick(); });
         media.addEventListener('ended', loopBack);
         if (clipCfg.audio) Object.keys(clipCfg.audio).forEach(function (lang) {
@@ -281,8 +292,15 @@
           a.src = clipCfg.audio[lang]; clipBox.appendChild(a); dubs[lang] = a;
         });
       }
-      media.addEventListener('error', function () { SC.clip = false; clipBox.classList.remove('is-on'); if (window.__decisionLog) window.__decisionLog.push({ type: 'clip-error', src: clipCfg.src }); });
-      clipBox.appendChild(media); media.src = clipCfg.src;
+      media.addEventListener('error', function () {
+        SC.clip = false; S.sub = SC.sub = 0; clipBox.classList.remove('is-on', 'is-exit');
+        if (window.__decisionLog) window.__decisionLog.push({ type: 'clip-error', src: clipCfg.src });
+        if (S.view === 'blind') { applyView(true); buildLabels(); syncClip(); }
+      });
+      clipBox.appendChild(media);
+      credit = el('span', 'dc-clip__credit', esc(T('gag.clipcredit'))); clipBox.appendChild(credit);
+      if (media.tagName === 'VIDEO') { clipBox.appendChild(subBox); clipBox.classList.add('has-sub'); }
+      media.src = clipCfg.src;
       if (clipCfg.ratio) clipBox.style.setProperty('--clip-h', Math.round(CLIP.w / clipCfg.ratio) + 'px');
     }
 
@@ -326,16 +344,29 @@
       SEQ.forEach(function (id, j) { if (ORDER.indexOf(id) < me) best = Math.max(best, j); });
       return best + 0.5;
     }
-    function setSub(n) { // a click inside a view (Decide: the developer ticks an option)
-      S.sub = SC.sub = n; var st = SCN.states(S.view); E.setTargets(st.parts, st.cam, 450);
+    function subsOf(id) { return id === 'blind' && !SC.clip ? 0 : (VIEWS[id].subs || 0); }
+    function setSub(n) { // a sub-step inside a view (blind: clip -> drawing; decide: the developer ticks an option)
+      S.sub = SC.sub = n;
+      if (S.view === 'blind') {
+        if (n > 0) SC.storyT0 = E.clock();
+        else if (media && media.tagName === 'VIDEO') { try { media.currentTime = clipCfg.start; } catch (e) { /* not seekable */ } }
+        var stB = SCN.states('blind'); E.setTargets(stB.parts, stB.cam, n > 0 ? 850 : 450);
+        buildLabels(); syncClip(); postState();
+        return;
+      }
+      var st = SCN.states(S.view); E.setTargets(st.parts, st.cam, 450);
       live.forEach(function (q) { if (q.l.o === TICK) q.n.classList.toggle('us-label--opt-on', n > 0); });
       postState();
     }
     function next() {
-      if (!S.leaving && (VIEWS[S.view].subs || 0) > S.sub) { setSub(S.sub + 1); return; }
+      if (!S.leaving && subsOf(S.view) > S.sub) { setSub(S.sub + 1); return; }
       var n = Math.floor(pos()) + 1; if (S.leaving || n >= SEQ.length) { leave(); return; } go(SEQ[n]);
     }
-    function prev() { if (S.leaving) { go(S.view); return; } var n = Math.ceil(pos()) - 1; if (n < 0) { edge('prev'); return; } go(SEQ[n]); }
+    function prev() {
+      if (S.leaving) { go(S.view); return; }
+      if (S.view === 'blind' && S.sub > 0) { setSub(S.sub - 1); return; }
+      var n = Math.ceil(pos()) - 1; if (n < 0) { edge('prev'); return; } go(SEQ[n]);
+    }
     function edge(dir) { steps.classList.remove('is-edge'); void steps.offsetWidth; steps.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
     function setLang(l) { if (l !== 'en' && l !== 'fr') return; S.lang = l; document.documentElement.lang = l; buildNav(); mark(); buildLabels(); bubbleKey = null; if (credit) credit.textContent = T('gag.clipcredit'); updateSubs(); if (S.sound) syncDub(false); if (S.panel) openPanel(S.panel); writeHash(); E.kick(); postState(); }
     function setSequence(ids) {
@@ -356,8 +387,8 @@
       if (!S.intro) return; S.intro = false; clearTimeout(introTimer);
       stage.classList.remove('is-intro');
       if (cut) { intro.classList.remove('is-out'); introG.style.transform = ''; syncClip(); return; }
-      var a = E.projectLocal('ganchor', [-5, 7, 0]), b = E.projectLocal('ganchor', [5, 7, 0]), tx, ty, sc;
-      if (SC.clip || !a || !b) { tx = CLIP.x + CLIP.w / 2; ty = CLIP.y + 164; sc = 0.5; } else { tx = (a[0] + b[0]) / 2; ty = (a[1] + b[1]) / 2; sc = Math.abs(b[0] - a[0]) / 790; }
+      var a = E.projectLocal('ganchor', [-5, 7, 0]), b = E.projectLocal('ganchor', [5, 7, 0]), ch = clipCfg.ratio ? Math.round(CLIP.w / clipCfg.ratio) : 637, tx, ty, sc;
+      if (SC.clip || !a || !b) { tx = CLIP.x + CLIP.w / 2; ty = CLIP.y + Math.round(ch / 2); sc = 0.72; } else { tx = (a[0] + b[0]) / 2; ty = (a[1] + b[1]) / 2; sc = Math.abs(b[0] - a[0]) / 790; }
       void intro.getBoundingClientRect(); intro.classList.add('is-out');
       introG.style.transform = 'translate(' + (tx - 960).toFixed(1) + 'px,' + (ty - 600).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
       syncClip(); E.kick();
@@ -451,7 +482,7 @@
       else if (m.type === 'lang') setLang(m.lang);
       else if (m.type === 'pause') pause(); else if (m.type === 'resume') resume();
       else if (m.type === 'clip') setSound(m.sound);
-      else if (m.type === 'beat') { SC.beat = SCN.BEAT[m.beat] ? { k: m.beat, t0: E.clock() } : null; E.kick(); }   // « blind »: the narration starts a beat of the story (scene.js)
+      else if (m.type === 'beat') { SC.beat = SCN.BEAT[m.beat] ? { k: m.beat, t0: E.clock() } : null; if (m.beat && m.beat !== 'wait' && S.view === 'blind' && SC.clip && S.sub === 0) setSub(1); E.kick(); }   // « blind »: the narration starts a beat of the story (scene.js)
       else if (m.type === 'state') postState();
     }
     window.addEventListener('message', onMsg);

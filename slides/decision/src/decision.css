@@ -81,12 +81,16 @@ button.us-label--block:hover { background: none; color: inherit; }
 .us-st--owner { background: #fff; color: var(--orange-dark); border: 1.5px solid var(--orange-dark); }
 
 /* ---- 24 Nov 2026: the clip with its subtitles, the hidden decision, my decisions in 2026 ---- */
-/* the clip: the picture (2.45:1) and, under it, a band for the subtitles in the language of the slide */
-.dc-clip { left: 50px; top: 330px; width: 850px; height: auto; display: flex; flex-direction: column; }
-.dc-clip video, .dc-clip img { height: var(--clip-h, 450px); object-fit: cover; flex: none; }
-.dc-clip__sub { display: none; height: 92px; padding: 0 20px; align-items: center; justify-content: center; text-align: center; color: #fff; font-size: 27px; line-height: 1.22; font-weight: 600; }
+/* the clip: centred, nearly full-frame in sequence 1, then shrinks and exits before the drawing in sequence 2 */
+.dc-clip { left: 180px; top: 252px; width: 1560px; height: auto; display: flex; flex-direction: column; transform-origin: 50% 46%; transform: scale(.94); transition: opacity .42s ease, transform .48s cubic-bezier(.2, .8, .2, 1); }
+.dc-clip.is-on { opacity: 1; transform: none; }
+.dc-clip.is-exit { opacity: 0; transform: translateY(-28px) scale(.46); transition: transform .62s cubic-bezier(.4, 0, .2, 1), opacity .36s .24s ease; }
+.dc-clip video, .dc-clip img { height: var(--clip-h, 637px); object-fit: contain; flex: none; }
+.dc-clip__sub { display: none; height: 104px; padding: 0 36px; align-items: center; justify-content: center; text-align: center; color: #fff; font-size: 32px; line-height: 1.24; font-weight: 600; }
 .dc-clip.has-sub .dc-clip__sub { display: flex; }
-.dc-clip__credit { right: 12px; bottom: auto; top: calc(var(--clip-h, 450px) - 24px); font-size: 13px; color: rgb(255 255 255 / .85); text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.dc-clip__credit { right: 16px; bottom: auto; top: calc(var(--clip-h, 637px) - 28px); font-size: 14px; color: rgb(255 255 255 / .85); text-shadow: 0 0 4px #000, 0 0 2px #000; }
+@media (prefers-reduced-motion: reduce) { .dc-clip, .dc-clip.is-exit, .us-layer, .us-leaders.is-on { transition: none; animation: none; } }
+.ss-stage.is-reduced .dc-clip, .ss-stage.is-reduced .dc-clip.is-exit, .ss-stage.is-reduced .us-layer, .ss-stage.is-reduced .us-leaders.is-on { transition: none; animation: none; }
 .ss-snd { all: unset; cursor: pointer; flex: none; width: 40px; height: 36px; display: grid; place-items: center; border: 2px solid var(--navy); border-radius: 8px; color: var(--navy); margin-right: -24px; }
 .ss-snd:disabled { visibility: hidden; }
 .ss-snd .w { display: none; }
