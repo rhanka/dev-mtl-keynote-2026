@@ -1,7 +1,7 @@
 {
  "version": 1,
  "status": "draft",
- "built": "2026-11-24",
+ "built": "2026-11-25",
  "order": [
   "ouverture/conf",
   "ouverture/titre",
@@ -62,7 +62,7 @@
  "note": "seconds at speed 1, no recording; types: goto, send, freeze, release, next, slide, end (src/timing.js, T.clicks)",
  "fr": {
   "voice": "fr",
-  "total": 1853.44,
+  "total": 1910.8,
   "chapters": [
    {
     "id": "ouverture/conf",
@@ -498,8 +498,8 @@
    {
     "id": "usine/y26",
     "start": 245.54,
-    "dur": 196.22,
-    "narr": 195.42,
+    "dur": 213.78,
+    "narr": 212.98,
     "after": 0,
     "gap": 0,
     "clicks": [
@@ -525,192 +525,192 @@
       "word": 0
      },
      {
-      "t": 255.23,
-      "rel": 9.69,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "context",
-       "view": "y26"
-      },
-      "sentence": 0,
-      "offset": 9.29,
-      "word": 18
-     },
-     {
-      "t": 264.33,
-      "rel": 18.79,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "inputs",
-       "view": "y26"
-      },
-      "sentence": 2,
-      "offset": 0.62,
-      "word": 1
-     },
-     {
-      "t": 270.89,
-      "rel": 25.34,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "cyber",
-       "view": "y26"
-      },
-      "sentence": 3,
-      "offset": 0.83,
-      "word": 2
-     },
-     {
-      "t": 276.29,
-      "rel": 30.74,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 4,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 285.84,
-      "rel": 40.3,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "harness",
-       "view": "y26"
-      },
-      "sentence": 5,
-      "offset": 2.97,
-      "word": 6
-     },
-     {
-      "t": 302.14,
-      "rel": 56.6,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 8,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 321.33,
-      "rel": 75.79,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "graphrag",
-       "view": "y26"
-      },
-      "sentence": 10,
-      "offset": 6.05,
-      "word": 12
-     },
-     {
-      "t": 326.3,
-      "rel": 80.76,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "evals",
-       "view": "y26"
-      },
-      "sentence": 11,
-      "offset": 4.79,
-      "word": 9
-     },
-     {
-      "t": 337.35,
-      "rel": 91.81,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "finops",
-       "view": "y26"
-      },
-      "sentence": 13,
-      "offset": 0.04,
-      "word": 0
-     },
-     {
-      "t": 344.03,
-      "rel": 98.49,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "cicd",
-       "view": "y26"
-      },
-      "sentence": 14,
-      "offset": 0.61,
-      "word": 1
-     },
-     {
-      "t": 356.7,
-      "rel": 111.15,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "prod",
-       "view": "y26"
-      },
-      "sentence": 16,
-      "offset": 0.81,
-      "word": 2
-     },
-     {
-      "t": 367.3,
-      "rel": 121.75,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 18,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 381.23,
-      "rel": 135.69,
+      "t": 259.34,
+      "rel": 13.79,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "decision",
        "view": "y26"
       },
-      "sentence": 20,
-      "offset": 0.45,
-      "word": 1
+      "sentence": 1,
+      "offset": 3.7,
+      "word": 8
      },
      {
-      "t": 395.42,
-      "rel": 149.88,
+      "t": 271.05,
+      "rel": 25.51,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "context",
+       "view": "y26"
+      },
+      "sentence": 2,
+      "offset": 6.76,
+      "word": 14
+     },
+     {
+      "t": 275.84,
+      "rel": 30.29,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "",
        "view": "y26"
       },
-      "sentence": 22,
+      "sentence": 3,
       "offset": 0,
       "word": 0
      },
      {
-      "t": 441.76,
-      "rel": 196.22,
+      "t": 285.39,
+      "rel": 39.85,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "harness",
+       "view": "y26"
+      },
+      "sentence": 4,
+      "offset": 2.97,
+      "word": 6
+     },
+     {
+      "t": 301.69,
+      "rel": 56.15,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 7,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 320.88,
+      "rel": 75.34,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "graphrag",
+       "view": "y26"
+      },
+      "sentence": 9,
+      "offset": 6.05,
+      "word": 12
+     },
+     {
+      "t": 325.85,
+      "rel": 80.31,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "evals",
+       "view": "y26"
+      },
+      "sentence": 10,
+      "offset": 4.79,
+      "word": 9
+     },
+     {
+      "t": 336.9,
+      "rel": 91.36,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "finops",
+       "view": "y26"
+      },
+      "sentence": 12,
+      "offset": 0.04,
+      "word": 0
+     },
+     {
+      "t": 343.58,
+      "rel": 98.04,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "cicd",
+       "view": "y26"
+      },
+      "sentence": 13,
+      "offset": 0.61,
+      "word": 1
+     },
+     {
+      "t": 356.74,
+      "rel": 111.19,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "cyber",
+       "view": "y26"
+      },
+      "sentence": 15,
+      "offset": 1.31,
+      "word": 3
+     },
+     {
+      "t": 372.76,
+      "rel": 127.21,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "prod",
+       "view": "y26"
+      },
+      "sentence": 17,
+      "offset": 0.81,
+      "word": 2
+     },
+     {
+      "t": 383.36,
+      "rel": 137.81,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 19,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 397.77,
+      "rel": 152.23,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "decision",
+       "view": "y26"
+      },
+      "sentence": 21,
+      "offset": 0.93,
+      "word": 2
+     },
+     {
+      "t": 412.99,
+      "rel": 167.44,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 23,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 459.33,
+      "rel": 213.78,
       "type": "next",
-      "sentence": 28,
+      "sentence": 29,
       "offset": 7.38,
       "word": 14
      }
@@ -718,14 +718,14 @@
    },
    {
     "id": "usine/small26",
-    "start": 441.76,
+    "start": 459.33,
     "dur": 14.46,
     "narr": 13.66,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 441.76,
+      "t": 459.33,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -733,7 +733,7 @@
       "by": "next"
      },
      {
-      "t": 456.22,
+      "t": 473.79,
       "rel": 14.46,
       "type": "next",
       "sentence": 2,
@@ -744,14 +744,14 @@
    },
    {
     "id": "usine/startup26",
-    "start": 456.22,
+    "start": 473.79,
     "dur": 16.29,
     "narr": 15.49,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 456.22,
+      "t": 473.79,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -759,7 +759,7 @@
       "by": "next"
      },
      {
-      "t": 456.22,
+      "t": 473.79,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -772,7 +772,7 @@
       "word": 0
      },
      {
-      "t": 459.1,
+      "t": 476.66,
       "rel": 2.88,
       "type": "send",
       "msg": {
@@ -785,7 +785,7 @@
       "word": 5
      },
      {
-      "t": 464.87,
+      "t": 482.43,
       "rel": 8.64,
       "type": "send",
       "msg": {
@@ -798,7 +798,7 @@
       "word": 11
      },
      {
-      "t": 470.33,
+      "t": 487.9,
       "rel": 14.11,
       "type": "send",
       "msg": {
@@ -811,7 +811,7 @@
       "word": 0
      },
      {
-      "t": 472.52,
+      "t": 490.08,
       "rel": 16.29,
       "type": "next",
       "sentence": 3,
@@ -822,14 +822,14 @@
    },
    {
     "id": "usine/svc26",
-    "start": 472.52,
+    "start": 490.08,
     "dur": 17.59,
     "narr": 16.79,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 472.52,
+      "t": 490.08,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -837,7 +837,7 @@
       "by": "next"
      },
      {
-      "t": 472.52,
+      "t": 490.08,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -850,7 +850,7 @@
       "word": 0
      },
      {
-      "t": 481.04,
+      "t": 498.61,
       "rel": 8.52,
       "type": "send",
       "msg": {
@@ -863,7 +863,7 @@
       "word": 10
      },
      {
-      "t": 490.11,
+      "t": 507.67,
       "rel": 17.59,
       "type": "next",
       "sentence": 2,
@@ -874,14 +874,14 @@
    },
    {
     "id": "usine/svc27",
-    "start": 490.11,
+    "start": 507.67,
     "dur": 17.46,
     "narr": 16.66,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 490.11,
+      "t": 507.67,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -889,7 +889,7 @@
       "by": "next"
      },
      {
-      "t": 507.57,
+      "t": 525.13,
       "rel": 17.46,
       "type": "next",
       "sentence": 2,
@@ -900,14 +900,14 @@
    },
    {
     "id": "usine/mfg26",
-    "start": 507.57,
+    "start": 525.13,
     "dur": 28.4,
     "narr": 27.6,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 507.57,
+      "t": 525.13,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -915,7 +915,7 @@
       "by": "next"
      },
      {
-      "t": 535.97,
+      "t": 553.53,
       "rel": 28.4,
       "type": "next",
       "sentence": 4,
@@ -926,14 +926,14 @@
    },
    {
     "id": "usine/mfg27",
-    "start": 535.97,
+    "start": 553.53,
     "dur": 19.08,
     "narr": 18.28,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 535.97,
+      "t": 553.53,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -941,7 +941,7 @@
       "by": "next"
      },
      {
-      "t": 555.05,
+      "t": 572.61,
       "rel": 19.08,
       "type": "next",
       "sentence": 2,
@@ -952,14 +952,14 @@
    },
    {
     "id": "usine/mfg27b",
-    "start": 555.05,
+    "start": 572.61,
     "dur": 9.51,
     "narr": 8.71,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 555.05,
+      "t": 572.61,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -967,7 +967,7 @@
       "by": "next"
      },
      {
-      "t": 564.55,
+      "t": 582.11,
       "rel": 9.51,
       "type": "next",
       "sentence": 1,
@@ -978,14 +978,14 @@
    },
    {
     "id": "usine/mfg27c",
-    "start": 564.55,
+    "start": 582.11,
     "dur": 8.23,
     "narr": 7.43,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 564.55,
+      "t": 582.11,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -993,7 +993,7 @@
       "by": "next"
      },
      {
-      "t": 572.78,
+      "t": 590.35,
       "rel": 8.23,
       "type": "next",
       "sentence": 1,
@@ -1004,14 +1004,14 @@
    },
    {
     "id": "usine/y27",
-    "start": 572.78,
+    "start": 590.35,
     "dur": 32.22,
     "narr": 31.42,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 572.78,
+      "t": 590.35,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -1019,7 +1019,7 @@
       "by": "next"
      },
      {
-      "t": 605.01,
+      "t": 622.57,
       "rel": 32.22,
       "type": "next",
       "sentence": 4,
@@ -1030,14 +1030,14 @@
    },
    {
     "id": "usine/small27",
-    "start": 605.01,
+    "start": 622.57,
     "dur": 13.9,
     "narr": 13.1,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 605.01,
+      "t": 622.57,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -1045,7 +1045,7 @@
       "by": "next"
      },
      {
-      "t": 618.91,
+      "t": 636.47,
       "rel": 13.9,
       "type": "next",
       "sentence": 1,
@@ -1056,14 +1056,14 @@
    },
    {
     "id": "usine/brk",
-    "start": 618.91,
+    "start": 636.47,
     "dur": 28.99,
     "narr": 28.19,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 618.91,
+      "t": 636.47,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -1071,7 +1071,7 @@
       "by": "next"
      },
      {
-      "t": 647.9,
+      "t": 665.46,
       "rel": 28.99,
       "type": "next",
       "sentence": 4,
@@ -1082,14 +1082,14 @@
    },
    {
     "id": "usine/seg",
-    "start": 647.9,
+    "start": 665.46,
     "dur": 33.94,
     "narr": 33.14,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 647.9,
+      "t": 665.46,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -1097,7 +1097,7 @@
       "by": "next"
      },
      {
-      "t": 647.9,
+      "t": 665.46,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -1110,7 +1110,7 @@
       "word": 0
      },
      {
-      "t": 651.12,
+      "t": 668.68,
       "rel": 3.22,
       "type": "send",
       "msg": {
@@ -1123,7 +1123,7 @@
       "word": 6
      },
      {
-      "t": 655.32,
+      "t": 672.88,
       "rel": 7.42,
       "type": "send",
       "msg": {
@@ -1136,7 +1136,7 @@
       "word": 0
      },
      {
-      "t": 681.84,
+      "t": 699.4,
       "rel": 33.94,
       "type": "next",
       "sentence": 6,
@@ -1147,14 +1147,14 @@
    },
    {
     "id": "connaissance/inf",
-    "start": 684.54,
+    "start": 702.1,
     "dur": 42.44,
     "narr": 41.64,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 684.54,
+      "t": 702.1,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1162,7 +1162,7 @@
       "by": "next"
      },
      {
-      "t": 726.98,
+      "t": 744.54,
       "rel": 42.44,
       "type": "next",
       "sentence": 8,
@@ -1173,14 +1173,14 @@
    },
    {
     "id": "connaissance/y26",
-    "start": 726.98,
+    "start": 744.54,
     "dur": 88.49,
     "narr": 87.69,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 726.98,
+      "t": 744.54,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1188,7 +1188,7 @@
       "by": "next"
      },
      {
-      "t": 815.47,
+      "t": 833.03,
       "rel": 88.49,
       "type": "next",
       "sentence": 15,
@@ -1199,14 +1199,14 @@
    },
    {
     "id": "connaissance/bpmn",
-    "start": 815.47,
+    "start": 833.03,
     "dur": 27.5,
     "narr": 26.7,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 815.47,
+      "t": 833.03,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1214,7 +1214,7 @@
       "by": "next"
      },
      {
-      "t": 842.97,
+      "t": 860.53,
       "rel": 27.5,
       "type": "next",
       "sentence": 4,
@@ -1225,14 +1225,14 @@
    },
    {
     "id": "connaissance/bpmn2",
-    "start": 842.97,
+    "start": 860.53,
     "dur": 23.22,
     "narr": 22.42,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 842.97,
+      "t": 860.53,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1240,7 +1240,7 @@
       "by": "next"
      },
      {
-      "t": 866.19,
+      "t": 883.76,
       "rel": 23.22,
       "type": "next",
       "sentence": 4,
@@ -1251,14 +1251,14 @@
    },
    {
     "id": "connaissance/field",
-    "start": 866.19,
+    "start": 883.76,
     "dur": 20.23,
     "narr": 19.43,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 866.19,
+      "t": 883.76,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1266,7 +1266,7 @@
       "by": "next"
      },
      {
-      "t": 886.42,
+      "t": 903.98,
       "rel": 20.23,
       "type": "next",
       "sentence": 3,
@@ -1277,14 +1277,14 @@
    },
    {
     "id": "connaissance/zones",
-    "start": 886.42,
+    "start": 903.98,
     "dur": 21.38,
     "narr": 20.58,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 886.42,
+      "t": 903.98,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1292,7 +1292,7 @@
       "by": "next"
      },
      {
-      "t": 907.8,
+      "t": 925.37,
       "rel": 21.38,
       "type": "next",
       "sentence": 2,
@@ -1303,14 +1303,14 @@
    },
    {
     "id": "connaissance/people",
-    "start": 907.8,
+    "start": 925.37,
     "dur": 20.45,
     "narr": 19.65,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 907.8,
+      "t": 925.37,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1318,7 +1318,7 @@
       "by": "next"
      },
      {
-      "t": 928.25,
+      "t": 945.81,
       "rel": 20.45,
       "type": "next",
       "sentence": 3,
@@ -1329,14 +1329,14 @@
    },
    {
     "id": "connaissance/scen",
-    "start": 928.25,
+    "start": 945.81,
     "dur": 43.3,
     "narr": 42.5,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 928.25,
+      "t": 945.81,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1344,7 +1344,7 @@
       "by": "next"
      },
      {
-      "t": 971.55,
+      "t": 989.11,
       "rel": 43.3,
       "type": "next",
       "sentence": 6,
@@ -1355,14 +1355,14 @@
    },
    {
     "id": "connaissance/scenb",
-    "start": 971.55,
+    "start": 989.11,
     "dur": 12.63,
     "narr": 11.83,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 971.55,
+      "t": 989.11,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1370,7 +1370,7 @@
       "by": "next"
      },
      {
-      "t": 984.17,
+      "t": 1001.74,
       "rel": 12.63,
       "type": "next",
       "sentence": 1,
@@ -1381,14 +1381,14 @@
    },
    {
     "id": "connaissance/robots",
-    "start": 984.17,
+    "start": 1001.74,
     "dur": 26.46,
     "narr": 25.66,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 984.17,
+      "t": 1001.74,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1396,7 +1396,7 @@
       "by": "next"
      },
      {
-      "t": 1010.63,
+      "t": 1028.19,
       "rel": 26.46,
       "type": "next",
       "sentence": 3,
@@ -1407,14 +1407,14 @@
    },
    {
     "id": "connaissance/collab",
-    "start": 1010.63,
+    "start": 1028.19,
     "dur": 58.19,
     "narr": 57.39,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1010.63,
+      "t": 1028.19,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1422,7 +1422,7 @@
       "by": "next"
      },
      {
-      "t": 1068.82,
+      "t": 1086.39,
       "rel": 58.19,
       "type": "next",
       "sentence": 7,
@@ -1433,14 +1433,14 @@
    },
    {
     "id": "connaissance/onto",
-    "start": 1068.82,
+    "start": 1086.39,
     "dur": 21.64,
     "narr": 20.84,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1068.82,
+      "t": 1086.39,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1448,7 +1448,7 @@
       "by": "next"
      },
      {
-      "t": 1090.46,
+      "t": 1108.03,
       "rel": 21.64,
       "type": "next",
       "sentence": 2,
@@ -1459,14 +1459,14 @@
    },
    {
     "id": "connaissance/layers",
-    "start": 1090.46,
+    "start": 1108.03,
     "dur": 31.29,
     "narr": 30.49,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1090.46,
+      "t": 1108.03,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1474,7 +1474,7 @@
       "by": "next"
      },
      {
-      "t": 1121.76,
+      "t": 1139.32,
       "rel": 31.29,
       "type": "next",
       "sentence": 4,
@@ -1485,14 +1485,14 @@
    },
    {
     "id": "connaissance/roles",
-    "start": 1121.76,
+    "start": 1139.32,
     "dur": 35.81,
     "narr": 35.01,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1121.76,
+      "t": 1139.32,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1500,7 +1500,7 @@
       "by": "next"
      },
      {
-      "t": 1157.56,
+      "t": 1175.13,
       "rel": 35.81,
       "type": "next",
       "sentence": 4,
@@ -1511,14 +1511,14 @@
    },
    {
     "id": "connaissance/fin",
-    "start": 1157.56,
+    "start": 1175.13,
     "dur": 24.5,
     "narr": 23.7,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1157.56,
+      "t": 1175.13,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -1526,7 +1526,7 @@
       "by": "next"
      },
      {
-      "t": 1182.06,
+      "t": 1199.63,
       "rel": 24.5,
       "type": "next",
       "sentence": 3,
@@ -1537,14 +1537,14 @@
    },
    {
     "id": "decision/blind",
-    "start": 1184.16,
-    "dur": 83.09,
-    "narr": 82.29,
+    "start": 1201.73,
+    "dur": 73.52,
+    "narr": 72.72,
     "after": 0,
     "gap": 2.1,
     "clicks": [
      {
-      "t": 1184.16,
+      "t": 1201.73,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -1552,46 +1552,70 @@
       "by": "next"
      },
      {
-      "t": 1184.16,
+      "t": 1201.73,
       "rel": 0,
       "type": "send",
       "msg": {
        "type": "beat",
-       "beat": "show"
+       "beat": "wait"
       },
       "sentence": -1,
       "offset": 0,
       "word": 0
      },
      {
-      "t": 1211.16,
-      "rel": 26.99,
+      "t": 1209,
+      "rel": 7.27,
+      "type": "send",
+      "msg": {
+       "type": "clip",
+       "sound": true
+      },
+      "sentence": 1,
+      "offset": 1.68,
+      "word": 3
+     },
+     {
+      "t": 1214.29,
+      "rel": 12.57,
+      "type": "send",
+      "msg": {
+       "type": "beat",
+       "beat": "show"
+      },
+      "sentence": 3,
+      "offset": 0.88,
+      "word": 2
+     },
+     {
+      "t": 1219.15,
+      "rel": 17.43,
       "type": "send",
       "msg": {
        "type": "beat",
        "beat": "pick"
       },
-      "sentence": 5,
+      "sentence": 3,
       "offset": 5.74,
       "word": 12
      },
      {
-      "t": 1241.74,
-      "rel": 57.58,
+      "t": 1249.74,
+      "rel": 48.01,
       "type": "send",
       "msg": {
        "type": "beat",
        "beat": "toss"
       },
-      "sentence": 10,
+      "sentence": 8,
       "offset": 2.2,
       "word": 5
      },
      {
-      "t": 1267.25,
-      "rel": 83.09,
+      "t": 1275.25,
+      "rel": 73.52,
       "type": "next",
-      "sentence": 12,
+      "sentence": 10,
       "offset": 6.92,
       "word": 13
      }
@@ -1599,14 +1623,14 @@
    },
    {
     "id": "decision/decide",
-    "start": 1267.25,
-    "dur": 98.99,
-    "narr": 98.19,
+    "start": 1275.25,
+    "dur": 125.08,
+    "narr": 124.28,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1267.25,
+      "t": 1275.25,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -1614,37 +1638,77 @@
       "by": "next"
      },
      {
-      "t": 1326.44,
+      "t": 1306.77,
+      "rel": 31.52,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 1
+      },
+      "sub": 1,
+      "sentence": 6,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 1322.8,
+      "rel": 47.55,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 2
+      },
+      "sub": 2,
+      "sentence": 8,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 1334.44,
       "rel": 59.19,
       "type": "send",
       "msg": {
-       "type": "next"
+       "type": "next",
+       "sub": 3
       },
-      "sub": 1,
+      "sub": 3,
       "sentence": 11,
       "offset": 1.38,
       "word": 3
      },
      {
-      "t": 1366.24,
-      "rel": 98.99,
+      "t": 1395.43,
+      "rel": 120.19,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 4
+      },
+      "sub": 4,
+      "sentence": 20,
+      "offset": 1.69,
+      "word": 4
+     },
+     {
+      "t": 1400.32,
+      "rel": 125.08,
       "type": "next",
-      "sentence": 17,
-      "offset": 9.11,
-      "word": 18
+      "sentence": 20,
+      "offset": 6.58,
+      "word": 12
      }
     ]
    },
    {
     "id": "decision/count",
-    "start": 1366.24,
-    "dur": 94.39,
-    "narr": 93.59,
+    "start": 1400.32,
+    "dur": 106.83,
+    "narr": 106.03,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1366.24,
+      "t": 1400.32,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -1652,10 +1716,10 @@
       "by": "next"
      },
      {
-      "t": 1460.63,
-      "rel": 94.39,
+      "t": 1507.16,
+      "rel": 106.83,
       "type": "next",
-      "sentence": 12,
+      "sentence": 14,
       "offset": 7.38,
       "word": 14
      }
@@ -1663,14 +1727,14 @@
    },
    {
     "id": "decision/spec",
-    "start": 1460.63,
+    "start": 1507.16,
     "dur": 28.39,
     "narr": 27.59,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1460.63,
+      "t": 1507.16,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -1678,7 +1742,7 @@
       "by": "next"
      },
      {
-      "t": 1489.02,
+      "t": 1535.55,
       "rel": 28.39,
       "type": "next",
       "sentence": 5,
@@ -1689,14 +1753,14 @@
    },
    {
     "id": "decision/build",
-    "start": 1489.02,
-    "dur": 51.93,
-    "narr": 51.13,
+    "start": 1535.55,
+    "dur": 62.78,
+    "narr": 61.98,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1489.02,
+      "t": 1535.55,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -1704,10 +1768,10 @@
       "by": "next"
      },
      {
-      "t": 1540.96,
-      "rel": 51.93,
+      "t": 1598.32,
+      "rel": 62.78,
       "type": "next",
-      "sentence": 8,
+      "sentence": 9,
       "offset": 4.15,
       "word": 7
      }
@@ -1715,14 +1779,14 @@
    },
    {
     "id": "delegation/graph",
-    "start": 1543.66,
+    "start": 1601.02,
     "dur": 26.85,
     "narr": 26.05,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1543.66,
+      "t": 1601.02,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1730,7 +1794,7 @@
       "by": "next"
      },
      {
-      "t": 1570.5,
+      "t": 1627.87,
       "rel": 26.85,
       "type": "next",
       "sentence": 3,
@@ -1741,14 +1805,14 @@
    },
    {
     "id": "delegation/two",
-    "start": 1570.5,
+    "start": 1627.87,
     "dur": 78.97,
     "narr": 78.17,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1570.5,
+      "t": 1627.87,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1756,7 +1820,7 @@
       "by": "next"
      },
      {
-      "t": 1649.48,
+      "t": 1706.84,
       "rel": 78.97,
       "type": "next",
       "sentence": 10,
@@ -1767,14 +1831,14 @@
    },
    {
     "id": "delegation/manage",
-    "start": 1649.48,
+    "start": 1706.84,
     "dur": 27.33,
     "narr": 26.53,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1649.48,
+      "t": 1706.84,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1782,7 +1846,7 @@
       "by": "next"
      },
      {
-      "t": 1676.8,
+      "t": 1734.17,
       "rel": 27.33,
       "type": "next",
       "sentence": 7,
@@ -1793,14 +1857,14 @@
    },
    {
     "id": "delegation/dry",
-    "start": 1676.8,
+    "start": 1734.17,
     "dur": 24.83,
     "narr": 24.03,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1676.8,
+      "t": 1734.17,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1808,7 +1872,7 @@
       "by": "next"
      },
      {
-      "t": 1701.63,
+      "t": 1759,
       "rel": 24.83,
       "type": "next",
       "sentence": 4,
@@ -1819,14 +1883,14 @@
    },
    {
     "id": "delegation/org",
-    "start": 1701.63,
+    "start": 1759,
     "dur": 23.24,
     "narr": 22.44,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1701.63,
+      "t": 1759,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1834,7 +1898,7 @@
       "by": "next"
      },
      {
-      "t": 1724.87,
+      "t": 1782.23,
       "rel": 23.24,
       "type": "next",
       "sentence": 3,
@@ -1845,14 +1909,14 @@
    },
    {
     "id": "journee/timeline",
-    "start": 1727.57,
+    "start": 1784.93,
     "dur": 52.98,
     "narr": 52.18,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1727.57,
+      "t": 1784.93,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1860,7 +1924,7 @@
       "by": "next"
      },
      {
-      "t": 1780.54,
+      "t": 1837.91,
       "rel": 52.98,
       "type": "next",
       "sentence": 8,
@@ -1871,14 +1935,14 @@
    },
    {
     "id": "journee/concepts",
-    "start": 1780.54,
+    "start": 1837.91,
     "dur": 7.65,
     "narr": 6.85,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1780.54,
+      "t": 1837.91,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1886,7 +1950,7 @@
       "by": "next"
      },
      {
-      "t": 1788.19,
+      "t": 1845.56,
       "rel": 7.65,
       "type": "next",
       "sentence": 1,
@@ -1897,14 +1961,14 @@
    },
    {
     "id": "journee/graph",
-    "start": 1788.19,
+    "start": 1845.56,
     "dur": 10.78,
     "narr": 9.98,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1788.19,
+      "t": 1845.56,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1912,7 +1976,7 @@
       "by": "next"
      },
      {
-      "t": 1798.97,
+      "t": 1856.34,
       "rel": 10.78,
       "type": "next",
       "sentence": 1,
@@ -1923,14 +1987,14 @@
    },
    {
     "id": "journee/talks",
-    "start": 1798.97,
+    "start": 1856.34,
     "dur": 31.87,
     "narr": 31.07,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1798.97,
+      "t": 1856.34,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1938,7 +2002,7 @@
       "by": "next"
      },
      {
-      "t": 1830.85,
+      "t": 1888.21,
       "rel": 31.87,
       "type": "next",
       "sentence": 4,
@@ -1949,14 +2013,14 @@
    },
    {
     "id": "journee/agenda",
-    "start": 1830.85,
+    "start": 1888.21,
     "dur": 22.59,
     "narr": 21.79,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1830.85,
+      "t": 1888.21,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1964,7 +2028,7 @@
       "by": "next"
      },
      {
-      "t": 1853.44,
+      "t": 1910.8,
       "rel": 22.59,
       "type": "end",
       "sentence": 7,
@@ -1977,7 +2041,7 @@
  },
  "en": {
   "voice": "en",
-  "total": 1702.4,
+  "total": 1761.54,
   "chapters": [
    {
     "id": "ouverture/conf",
@@ -2413,8 +2477,8 @@
    {
     "id": "usine/y26",
     "start": 220.07,
-    "dur": 172.23,
-    "narr": 171.43,
+    "dur": 190.23,
+    "narr": 189.43,
     "after": 0,
     "gap": 0,
     "clicks": [
@@ -2440,192 +2504,192 @@
       "word": 0
      },
      {
-      "t": 228.26,
-      "rel": 8.19,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "context",
-       "view": "y26"
-      },
-      "sentence": 0,
-      "offset": 7.79,
-      "word": 16
-     },
-     {
-      "t": 236.9,
-      "rel": 16.84,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "inputs",
-       "view": "y26"
-      },
-      "sentence": 2,
-      "offset": 0.7,
-      "word": 2
-     },
-     {
-      "t": 242.03,
-      "rel": 21.97,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "cyber",
-       "view": "y26"
-      },
-      "sentence": 3,
-      "offset": 0.86,
-      "word": 2
-     },
-     {
-      "t": 247.01,
-      "rel": 26.95,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 4,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 255.48,
-      "rel": 35.42,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "harness",
-       "view": "y26"
-      },
-      "sentence": 5,
-      "offset": 2.28,
-      "word": 5
-     },
-     {
-      "t": 270.82,
-      "rel": 50.76,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 8,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 287.25,
-      "rel": 67.19,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "graphrag",
-       "view": "y26"
-      },
-      "sentence": 10,
-      "offset": 5,
-      "word": 11
-     },
-     {
-      "t": 292.76,
-      "rel": 72.69,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "evals",
-       "view": "y26"
-      },
-      "sentence": 12,
-      "offset": 0.13,
-      "word": 0
-     },
-     {
-      "t": 300.93,
-      "rel": 80.86,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "finops",
-       "view": "y26"
-      },
-      "sentence": 12,
-      "offset": 8.3,
-      "word": 18
-     },
-     {
-      "t": 306.47,
-      "rel": 86.41,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "cicd",
-       "view": "y26"
-      },
-      "sentence": 14,
-      "offset": 0.58,
-      "word": 1
-     },
-     {
-      "t": 317.05,
-      "rel": 96.99,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "prod",
-       "view": "y26"
-      },
-      "sentence": 16,
-      "offset": 0.79,
-      "word": 2
-     },
-     {
-      "t": 325.24,
-      "rel": 105.18,
-      "type": "send",
-      "msg": {
-       "type": "station",
-       "id": "",
-       "view": "y26"
-      },
-      "sentence": 18,
-      "offset": 0,
-      "word": 0
-     },
-     {
-      "t": 338.54,
-      "rel": 118.48,
+      "t": 233.16,
+      "rel": 13.1,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "decision",
        "view": "y26"
       },
-      "sentence": 20,
-      "offset": 0.71,
-      "word": 2
+      "sentence": 1,
+      "offset": 4.51,
+      "word": 10
      },
      {
-      "t": 351.09,
-      "rel": 131.03,
+      "t": 244.16,
+      "rel": 24.09,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "context",
+       "view": "y26"
+      },
+      "sentence": 2,
+      "offset": 6.98,
+      "word": 16
+     },
+     {
+      "t": 249.13,
+      "rel": 29.07,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "",
        "view": "y26"
       },
-      "sentence": 22,
+      "sentence": 3,
       "offset": 0,
       "word": 0
      },
      {
-      "t": 392.29,
-      "rel": 172.23,
+      "t": 257.6,
+      "rel": 37.54,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "harness",
+       "view": "y26"
+      },
+      "sentence": 4,
+      "offset": 2.28,
+      "word": 5
+     },
+     {
+      "t": 272.94,
+      "rel": 52.88,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 7,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 289.37,
+      "rel": 69.31,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "graphrag",
+       "view": "y26"
+      },
+      "sentence": 9,
+      "offset": 5,
+      "word": 11
+     },
+     {
+      "t": 294.88,
+      "rel": 74.81,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "evals",
+       "view": "y26"
+      },
+      "sentence": 11,
+      "offset": 0.13,
+      "word": 0
+     },
+     {
+      "t": 303.05,
+      "rel": 82.98,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "finops",
+       "view": "y26"
+      },
+      "sentence": 11,
+      "offset": 8.3,
+      "word": 18
+     },
+     {
+      "t": 308.59,
+      "rel": 88.53,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "cicd",
+       "view": "y26"
+      },
+      "sentence": 13,
+      "offset": 0.58,
+      "word": 1
+     },
+     {
+      "t": 319.05,
+      "rel": 98.98,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "cyber",
+       "view": "y26"
+      },
+      "sentence": 15,
+      "offset": 0.66,
+      "word": 1
+     },
+     {
+      "t": 332.8,
+      "rel": 112.73,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "prod",
+       "view": "y26"
+      },
+      "sentence": 17,
+      "offset": 0.79,
+      "word": 2
+     },
+     {
+      "t": 340.98,
+      "rel": 120.92,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 19,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 354.55,
+      "rel": 134.48,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "decision",
+       "view": "y26"
+      },
+      "sentence": 21,
+      "offset": 0.97,
+      "word": 2
+     },
+     {
+      "t": 369.1,
+      "rel": 149.03,
+      "type": "send",
+      "msg": {
+       "type": "station",
+       "id": "",
+       "view": "y26"
+      },
+      "sentence": 23,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 410.3,
+      "rel": 190.23,
       "type": "next",
-      "sentence": 28,
+      "sentence": 29,
       "offset": 8.21,
       "word": 17
      }
@@ -2633,14 +2697,14 @@
    },
    {
     "id": "usine/small26",
-    "start": 392.29,
+    "start": 410.3,
     "dur": 12.75,
     "narr": 11.95,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 392.29,
+      "t": 410.3,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2648,7 +2712,7 @@
       "by": "next"
      },
      {
-      "t": 405.04,
+      "t": 423.04,
       "rel": 12.75,
       "type": "next",
       "sentence": 2,
@@ -2659,14 +2723,14 @@
    },
    {
     "id": "usine/startup26",
-    "start": 405.04,
+    "start": 423.04,
     "dur": 16.62,
     "narr": 15.82,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 405.04,
+      "t": 423.04,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2674,7 +2738,7 @@
       "by": "next"
      },
      {
-      "t": 405.04,
+      "t": 423.04,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -2687,7 +2751,7 @@
       "word": 0
      },
      {
-      "t": 407.75,
+      "t": 425.75,
       "rel": 2.71,
       "type": "send",
       "msg": {
@@ -2700,7 +2764,7 @@
       "word": 5
      },
      {
-      "t": 413.58,
+      "t": 431.59,
       "rel": 8.55,
       "type": "send",
       "msg": {
@@ -2713,7 +2777,7 @@
       "word": 12
      },
      {
-      "t": 418.29,
+      "t": 436.29,
       "rel": 13.25,
       "type": "send",
       "msg": {
@@ -2726,7 +2790,7 @@
       "word": 0
      },
      {
-      "t": 421.66,
+      "t": 439.67,
       "rel": 16.62,
       "type": "next",
       "sentence": 3,
@@ -2737,14 +2801,14 @@
    },
    {
     "id": "usine/svc26",
-    "start": 421.66,
+    "start": 439.67,
     "dur": 16.11,
     "narr": 15.31,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 421.66,
+      "t": 439.67,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2752,7 +2816,7 @@
       "by": "next"
      },
      {
-      "t": 421.66,
+      "t": 439.67,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -2765,7 +2829,7 @@
       "word": 0
      },
      {
-      "t": 428.37,
+      "t": 446.38,
       "rel": 6.71,
       "type": "send",
       "msg": {
@@ -2778,7 +2842,7 @@
       "word": 9
      },
      {
-      "t": 437.77,
+      "t": 455.77,
       "rel": 16.11,
       "type": "next",
       "sentence": 2,
@@ -2789,14 +2853,14 @@
    },
    {
     "id": "usine/svc27",
-    "start": 437.77,
+    "start": 455.77,
     "dur": 14.67,
     "narr": 13.87,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 437.77,
+      "t": 455.77,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2804,7 +2868,7 @@
       "by": "next"
      },
      {
-      "t": 452.44,
+      "t": 470.45,
       "rel": 14.67,
       "type": "next",
       "sentence": 2,
@@ -2815,14 +2879,14 @@
    },
    {
     "id": "usine/mfg26",
-    "start": 452.44,
+    "start": 470.45,
     "dur": 22.77,
     "narr": 21.97,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 452.44,
+      "t": 470.45,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2830,7 +2894,7 @@
       "by": "next"
      },
      {
-      "t": 475.21,
+      "t": 493.21,
       "rel": 22.77,
       "type": "next",
       "sentence": 4,
@@ -2841,14 +2905,14 @@
    },
    {
     "id": "usine/mfg27",
-    "start": 475.21,
+    "start": 493.21,
     "dur": 17.03,
     "narr": 16.23,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 475.21,
+      "t": 493.21,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2856,7 +2920,7 @@
       "by": "next"
      },
      {
-      "t": 492.24,
+      "t": 510.24,
       "rel": 17.03,
       "type": "next",
       "sentence": 2,
@@ -2867,14 +2931,14 @@
    },
    {
     "id": "usine/mfg27b",
-    "start": 492.24,
+    "start": 510.24,
     "dur": 9.39,
     "narr": 8.59,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 492.24,
+      "t": 510.24,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2882,7 +2946,7 @@
       "by": "next"
      },
      {
-      "t": 501.63,
+      "t": 519.63,
       "rel": 9.39,
       "type": "next",
       "sentence": 1,
@@ -2893,14 +2957,14 @@
    },
    {
     "id": "usine/mfg27c",
-    "start": 501.63,
+    "start": 519.63,
     "dur": 6.91,
     "narr": 6.11,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 501.63,
+      "t": 519.63,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2908,7 +2972,7 @@
       "by": "next"
      },
      {
-      "t": 508.54,
+      "t": 526.55,
       "rel": 6.91,
       "type": "next",
       "sentence": 1,
@@ -2919,14 +2983,14 @@
    },
    {
     "id": "usine/y27",
-    "start": 508.54,
+    "start": 526.55,
     "dur": 28.48,
     "narr": 27.68,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 508.54,
+      "t": 526.55,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2934,7 +2998,7 @@
       "by": "next"
      },
      {
-      "t": 537.02,
+      "t": 555.03,
       "rel": 28.48,
       "type": "next",
       "sentence": 4,
@@ -2945,14 +3009,14 @@
    },
    {
     "id": "usine/small27",
-    "start": 537.02,
+    "start": 555.03,
     "dur": 13.8,
     "narr": 13,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 537.02,
+      "t": 555.03,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2960,7 +3024,7 @@
       "by": "next"
      },
      {
-      "t": 550.82,
+      "t": 568.82,
       "rel": 13.8,
       "type": "next",
       "sentence": 1,
@@ -2971,14 +3035,14 @@
    },
    {
     "id": "usine/brk",
-    "start": 550.82,
+    "start": 568.82,
     "dur": 27.2,
     "narr": 26.4,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 550.82,
+      "t": 568.82,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -2986,7 +3050,7 @@
       "by": "next"
      },
      {
-      "t": 578.02,
+      "t": 596.02,
       "rel": 27.2,
       "type": "next",
       "sentence": 4,
@@ -2997,14 +3061,14 @@
    },
    {
     "id": "usine/seg",
-    "start": 578.02,
+    "start": 596.02,
     "dur": 32.17,
     "narr": 31.37,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 578.02,
+      "t": 596.02,
       "rel": 0,
       "type": "goto",
       "slide": "usine",
@@ -3012,7 +3076,7 @@
       "by": "next"
      },
      {
-      "t": 578.02,
+      "t": 596.02,
       "rel": 0,
       "type": "send",
       "msg": {
@@ -3025,7 +3089,7 @@
       "word": 0
      },
      {
-      "t": 581.47,
+      "t": 599.47,
       "rel": 3.45,
       "type": "send",
       "msg": {
@@ -3038,7 +3102,7 @@
       "word": 7
      },
      {
-      "t": 585.87,
+      "t": 603.87,
       "rel": 7.85,
       "type": "send",
       "msg": {
@@ -3051,7 +3115,7 @@
       "word": 0
      },
      {
-      "t": 610.19,
+      "t": 628.19,
       "rel": 32.17,
       "type": "next",
       "sentence": 6,
@@ -3062,14 +3126,14 @@
    },
    {
     "id": "connaissance/inf",
-    "start": 612.89,
+    "start": 630.89,
     "dur": 38.95,
     "narr": 38.15,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 612.89,
+      "t": 630.89,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3077,7 +3141,7 @@
       "by": "next"
      },
      {
-      "t": 651.83,
+      "t": 669.84,
       "rel": 38.95,
       "type": "next",
       "sentence": 8,
@@ -3088,14 +3152,14 @@
    },
    {
     "id": "connaissance/y26",
-    "start": 651.83,
+    "start": 669.84,
     "dur": 82.47,
     "narr": 81.67,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 651.83,
+      "t": 669.84,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3103,7 +3167,7 @@
       "by": "next"
      },
      {
-      "t": 734.3,
+      "t": 752.31,
       "rel": 82.47,
       "type": "next",
       "sentence": 15,
@@ -3114,14 +3178,14 @@
    },
    {
     "id": "connaissance/bpmn",
-    "start": 734.3,
+    "start": 752.31,
     "dur": 24.84,
     "narr": 24.04,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 734.3,
+      "t": 752.31,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3129,7 +3193,7 @@
       "by": "next"
      },
      {
-      "t": 759.14,
+      "t": 777.15,
       "rel": 24.84,
       "type": "next",
       "sentence": 4,
@@ -3140,14 +3204,14 @@
    },
    {
     "id": "connaissance/bpmn2",
-    "start": 759.14,
+    "start": 777.15,
     "dur": 22.46,
     "narr": 21.66,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 759.14,
+      "t": 777.15,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3155,7 +3219,7 @@
       "by": "next"
      },
      {
-      "t": 781.6,
+      "t": 799.61,
       "rel": 22.46,
       "type": "next",
       "sentence": 4,
@@ -3166,14 +3230,14 @@
    },
    {
     "id": "connaissance/field",
-    "start": 781.6,
+    "start": 799.61,
     "dur": 17.91,
     "narr": 17.11,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 781.6,
+      "t": 799.61,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3181,7 +3245,7 @@
       "by": "next"
      },
      {
-      "t": 799.51,
+      "t": 817.52,
       "rel": 17.91,
       "type": "next",
       "sentence": 3,
@@ -3192,14 +3256,14 @@
    },
    {
     "id": "connaissance/zones",
-    "start": 799.51,
+    "start": 817.52,
     "dur": 17.89,
     "narr": 17.09,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 799.51,
+      "t": 817.52,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3207,7 +3271,7 @@
       "by": "next"
      },
      {
-      "t": 817.4,
+      "t": 835.4,
       "rel": 17.89,
       "type": "next",
       "sentence": 2,
@@ -3218,14 +3282,14 @@
    },
    {
     "id": "connaissance/people",
-    "start": 817.4,
+    "start": 835.4,
     "dur": 17.91,
     "narr": 17.11,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 817.4,
+      "t": 835.4,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3233,7 +3297,7 @@
       "by": "next"
      },
      {
-      "t": 835.31,
+      "t": 853.31,
       "rel": 17.91,
       "type": "next",
       "sentence": 3,
@@ -3244,14 +3308,14 @@
    },
    {
     "id": "connaissance/scen",
-    "start": 835.31,
+    "start": 853.31,
     "dur": 40.03,
     "narr": 39.23,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 835.31,
+      "t": 853.31,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3259,7 +3323,7 @@
       "by": "next"
      },
      {
-      "t": 875.34,
+      "t": 893.34,
       "rel": 40.03,
       "type": "next",
       "sentence": 6,
@@ -3270,14 +3334,14 @@
    },
    {
     "id": "connaissance/scenb",
-    "start": 875.34,
+    "start": 893.34,
     "dur": 10.58,
     "narr": 9.78,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 875.34,
+      "t": 893.34,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3285,7 +3349,7 @@
       "by": "next"
      },
      {
-      "t": 885.92,
+      "t": 903.92,
       "rel": 10.58,
       "type": "next",
       "sentence": 1,
@@ -3296,14 +3360,14 @@
    },
    {
     "id": "connaissance/robots",
-    "start": 885.92,
+    "start": 903.92,
     "dur": 23.08,
     "narr": 22.28,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 885.92,
+      "t": 903.92,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3311,7 +3375,7 @@
       "by": "next"
      },
      {
-      "t": 909,
+      "t": 927,
       "rel": 23.08,
       "type": "next",
       "sentence": 3,
@@ -3322,14 +3386,14 @@
    },
    {
     "id": "connaissance/collab",
-    "start": 909,
+    "start": 927,
     "dur": 59.63,
     "narr": 58.83,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 909,
+      "t": 927,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3337,7 +3401,7 @@
       "by": "next"
      },
      {
-      "t": 968.63,
+      "t": 986.63,
       "rel": 59.63,
       "type": "next",
       "sentence": 7,
@@ -3348,14 +3412,14 @@
    },
    {
     "id": "connaissance/onto",
-    "start": 968.63,
+    "start": 986.63,
     "dur": 20.32,
     "narr": 19.52,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 968.63,
+      "t": 986.63,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3363,7 +3427,7 @@
       "by": "next"
      },
      {
-      "t": 988.95,
+      "t": 1006.95,
       "rel": 20.32,
       "type": "next",
       "sentence": 2,
@@ -3374,14 +3438,14 @@
    },
    {
     "id": "connaissance/layers",
-    "start": 988.95,
+    "start": 1006.95,
     "dur": 29.98,
     "narr": 29.18,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 988.95,
+      "t": 1006.95,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3389,7 +3453,7 @@
       "by": "next"
      },
      {
-      "t": 1018.93,
+      "t": 1036.94,
       "rel": 29.98,
       "type": "next",
       "sentence": 4,
@@ -3400,14 +3464,14 @@
    },
    {
     "id": "connaissance/roles",
-    "start": 1018.93,
+    "start": 1036.94,
     "dur": 34.39,
     "narr": 33.59,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1018.93,
+      "t": 1036.94,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3415,7 +3479,7 @@
       "by": "next"
      },
      {
-      "t": 1053.32,
+      "t": 1071.32,
       "rel": 34.39,
       "type": "next",
       "sentence": 4,
@@ -3426,14 +3490,14 @@
    },
    {
     "id": "connaissance/fin",
-    "start": 1053.32,
+    "start": 1071.32,
     "dur": 22.2,
     "narr": 21.4,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1053.32,
+      "t": 1071.32,
       "rel": 0,
       "type": "goto",
       "slide": "connaissance",
@@ -3441,7 +3505,7 @@
       "by": "next"
      },
      {
-      "t": 1075.52,
+      "t": 1093.52,
       "rel": 22.2,
       "type": "next",
       "sentence": 3,
@@ -3452,14 +3516,14 @@
    },
    {
     "id": "decision/blind",
-    "start": 1077.62,
-    "dur": 77.21,
-    "narr": 76.41,
+    "start": 1095.62,
+    "dur": 67.5,
+    "narr": 66.7,
     "after": 0,
     "gap": 2.1,
     "clicks": [
      {
-      "t": 1077.62,
+      "t": 1095.62,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -3467,46 +3531,70 @@
       "by": "next"
      },
      {
-      "t": 1077.62,
+      "t": 1095.62,
       "rel": 0,
       "type": "send",
       "msg": {
        "type": "beat",
-       "beat": "show"
+       "beat": "wait"
       },
       "sentence": -1,
       "offset": 0,
       "word": 0
      },
      {
-      "t": 1104.77,
-      "rel": 27.15,
+      "t": 1102.77,
+      "rel": 7.15,
+      "type": "send",
+      "msg": {
+       "type": "clip",
+       "sound": true
+      },
+      "sentence": 1,
+      "offset": 1.59,
+      "word": 3
+     },
+     {
+      "t": 1109.35,
+      "rel": 13.73,
+      "type": "send",
+      "msg": {
+       "type": "beat",
+       "beat": "show"
+      },
+      "sentence": 3,
+      "offset": 1.14,
+      "word": 3
+     },
+     {
+      "t": 1113.06,
+      "rel": 17.44,
       "type": "send",
       "msg": {
        "type": "beat",
        "beat": "pick"
       },
-      "sentence": 5,
+      "sentence": 3,
       "offset": 4.86,
       "word": 11
      },
      {
-      "t": 1133.03,
-      "rel": 55.41,
+      "t": 1141.32,
+      "rel": 45.7,
       "type": "send",
       "msg": {
        "type": "beat",
        "beat": "toss"
       },
-      "sentence": 10,
+      "sentence": 8,
       "offset": 1.86,
       "word": 4
      },
      {
-      "t": 1154.83,
-      "rel": 77.21,
+      "t": 1163.12,
+      "rel": 67.5,
       "type": "next",
-      "sentence": 12,
+      "sentence": 10,
       "offset": 6.06,
       "word": 12
      }
@@ -3514,14 +3602,14 @@
    },
    {
     "id": "decision/decide",
-    "start": 1154.83,
-    "dur": 92.26,
-    "narr": 91.46,
+    "start": 1163.12,
+    "dur": 121.38,
+    "narr": 120.58,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1154.83,
+      "t": 1163.12,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -3529,37 +3617,77 @@
       "by": "next"
      },
      {
-      "t": 1213.47,
+      "t": 1195.68,
+      "rel": 32.56,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 1
+      },
+      "sub": 1,
+      "sentence": 6,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 1210.65,
+      "rel": 47.53,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 2
+      },
+      "sub": 2,
+      "sentence": 8,
+      "offset": 0,
+      "word": 0
+     },
+     {
+      "t": 1221.77,
       "rel": 58.65,
       "type": "send",
       "msg": {
-       "type": "next"
+       "type": "next",
+       "sub": 3
       },
-      "sub": 1,
+      "sub": 3,
       "sentence": 11,
       "offset": 1.14,
       "word": 2
      },
      {
-      "t": 1247.09,
-      "rel": 92.26,
+      "t": 1279.27,
+      "rel": 116.15,
+      "type": "send",
+      "msg": {
+       "type": "next",
+       "sub": 4
+      },
+      "sub": 4,
+      "sentence": 20,
+      "offset": 0.96,
+      "word": 2
+     },
+     {
+      "t": 1284.5,
+      "rel": 121.38,
       "type": "next",
-      "sentence": 17,
-      "offset": 6.37,
-      "word": 13
+      "sentence": 20,
+      "offset": 6.18,
+      "word": 12
      }
     ]
    },
    {
     "id": "decision/count",
-    "start": 1247.09,
-    "dur": 90.33,
-    "narr": 89.53,
+    "start": 1284.5,
+    "dur": 100.23,
+    "narr": 99.43,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1247.09,
+      "t": 1284.5,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -3567,10 +3695,10 @@
       "by": "next"
      },
      {
-      "t": 1337.42,
-      "rel": 90.33,
+      "t": 1384.73,
+      "rel": 100.23,
       "type": "next",
-      "sentence": 12,
+      "sentence": 14,
       "offset": 6.92,
       "word": 14
      }
@@ -3578,14 +3706,14 @@
    },
    {
     "id": "decision/spec",
-    "start": 1337.42,
+    "start": 1384.73,
     "dur": 25.67,
     "narr": 24.87,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1337.42,
+      "t": 1384.73,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -3593,7 +3721,7 @@
       "by": "next"
      },
      {
-      "t": 1363.09,
+      "t": 1410.4,
       "rel": 25.67,
       "type": "next",
       "sentence": 5,
@@ -3604,14 +3732,14 @@
    },
    {
     "id": "decision/build",
-    "start": 1363.09,
-    "dur": 52.41,
-    "narr": 51.61,
+    "start": 1410.4,
+    "dur": 64.24,
+    "narr": 63.44,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1363.09,
+      "t": 1410.4,
       "rel": 0,
       "type": "goto",
       "slide": "decision",
@@ -3619,10 +3747,10 @@
       "by": "next"
      },
      {
-      "t": 1415.49,
-      "rel": 52.41,
+      "t": 1474.64,
+      "rel": 64.24,
       "type": "next",
-      "sentence": 8,
+      "sentence": 9,
       "offset": 6.06,
       "word": 12
      }
@@ -3630,14 +3758,14 @@
    },
    {
     "id": "delegation/graph",
-    "start": 1418.19,
+    "start": 1477.34,
     "dur": 20.82,
     "narr": 20.02,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1418.19,
+      "t": 1477.34,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3645,7 +3773,7 @@
       "by": "next"
      },
      {
-      "t": 1439.02,
+      "t": 1498.16,
       "rel": 20.82,
       "type": "next",
       "sentence": 3,
@@ -3656,14 +3784,14 @@
    },
    {
     "id": "delegation/two",
-    "start": 1439.02,
+    "start": 1498.16,
     "dur": 71.46,
     "narr": 70.66,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1439.02,
+      "t": 1498.16,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3671,7 +3799,7 @@
       "by": "next"
      },
      {
-      "t": 1510.48,
+      "t": 1569.62,
       "rel": 71.46,
       "type": "next",
       "sentence": 10,
@@ -3682,14 +3810,14 @@
    },
    {
     "id": "delegation/manage",
-    "start": 1510.48,
+    "start": 1569.62,
     "dur": 27.85,
     "narr": 27.05,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1510.48,
+      "t": 1569.62,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3697,7 +3825,7 @@
       "by": "next"
      },
      {
-      "t": 1538.33,
+      "t": 1597.48,
       "rel": 27.85,
       "type": "next",
       "sentence": 7,
@@ -3708,14 +3836,14 @@
    },
    {
     "id": "delegation/dry",
-    "start": 1538.33,
+    "start": 1597.48,
     "dur": 20.31,
     "narr": 19.51,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1538.33,
+      "t": 1597.48,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3723,7 +3851,7 @@
       "by": "next"
      },
      {
-      "t": 1558.64,
+      "t": 1617.79,
       "rel": 20.31,
       "type": "next",
       "sentence": 4,
@@ -3734,14 +3862,14 @@
    },
    {
     "id": "delegation/org",
-    "start": 1558.64,
+    "start": 1617.79,
     "dur": 21.82,
     "narr": 21.02,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1558.64,
+      "t": 1617.79,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3749,7 +3877,7 @@
       "by": "next"
      },
      {
-      "t": 1580.46,
+      "t": 1639.61,
       "rel": 21.82,
       "type": "next",
       "sentence": 3,
@@ -3760,14 +3888,14 @@
    },
    {
     "id": "journee/timeline",
-    "start": 1583.16,
+    "start": 1642.31,
     "dur": 49.83,
     "narr": 49.03,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1583.16,
+      "t": 1642.31,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3775,7 +3903,7 @@
       "by": "next"
      },
      {
-      "t": 1633,
+      "t": 1692.14,
       "rel": 49.83,
       "type": "next",
       "sentence": 8,
@@ -3786,14 +3914,14 @@
    },
    {
     "id": "journee/concepts",
-    "start": 1633,
+    "start": 1692.14,
     "dur": 7.22,
     "narr": 6.42,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1633,
+      "t": 1692.14,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3801,7 +3929,7 @@
       "by": "next"
      },
      {
-      "t": 1640.22,
+      "t": 1699.37,
       "rel": 7.22,
       "type": "next",
       "sentence": 1,
@@ -3812,14 +3940,14 @@
    },
    {
     "id": "journee/graph",
-    "start": 1640.22,
+    "start": 1699.37,
     "dur": 11.01,
     "narr": 10.21,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1640.22,
+      "t": 1699.37,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3827,7 +3955,7 @@
       "by": "next"
      },
      {
-      "t": 1651.23,
+      "t": 1710.38,
       "rel": 11.01,
       "type": "next",
       "sentence": 1,
@@ -3838,14 +3966,14 @@
    },
    {
     "id": "journee/talks",
-    "start": 1651.23,
+    "start": 1710.38,
     "dur": 28.58,
     "narr": 27.78,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1651.23,
+      "t": 1710.38,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3853,7 +3981,7 @@
       "by": "next"
      },
      {
-      "t": 1679.81,
+      "t": 1738.95,
       "rel": 28.58,
       "type": "next",
       "sentence": 4,
@@ -3864,14 +3992,14 @@
    },
    {
     "id": "journee/agenda",
-    "start": 1679.81,
+    "start": 1738.95,
     "dur": 22.59,
     "narr": 21.79,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1679.81,
+      "t": 1738.95,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3879,7 +4007,7 @@
       "by": "next"
      },
      {
-      "t": 1702.4,
+      "t": 1761.54,
       "rel": 22.59,
       "type": "end",
       "sentence": 7,
