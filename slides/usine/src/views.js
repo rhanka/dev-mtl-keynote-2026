@@ -33,9 +33,9 @@
     ] },
     y26: { year: 26, title: 'factory', sub: 's.y26', labels: [
       sign('sign.26'),
+      zone('l.govern', 'hl0', [0, 7.4, 0], [110, -80], { kw: 'decision', cls: 'zone accent' }),
       zone('l.intent', 'table', [-5.4, 0, 2.3], [-200, 140], { kw: 'context' }),
       zone('l.loop', 'conveyor', [6, 2.9, 9.8], [0, 250], { kw: 'swarm' }),
-      zone('l.govern', 'hl0', [0, 7.4, 0], [110, -80], { kw: 'decision', cls: 'zone accent' }),
       kw('graphrag', 'k.graphrag', 'kgraph', [-13, 17, -23.6], [-30, -110]),
       kw('evals', 'k.evals', 'evalst', [0.8, 15.4, -10], [-130, -130]),
       kw('harness', 'k.harness', 'harness', [0, 19.5, -7.3], [90, -110]),
@@ -43,7 +43,7 @@
       kw('nhi', 'k.nhi', 'nhi', [-3.6, 0, 0], [-150, 235]),
       kw('finops', 'k.finops', 'meter', [3, 8, 0], [70, 90]),
       plain('l.deploy', 'ramp', [80, 1.9, -2], [50, 70]),
-      plain('l.inputs', 'pipe', [-60.3, 10.5, 33.5], [-70, -90])
+      plain('l.needs', 'pipe', [-60.3, 10.5, 33.5], [-70, -90])
     ] },
     y27: { year: 27, title: 't.y27', sub: 's.y27', group: G27, labels: [
       plain('factory', 'block', [-50, 29, 24], [-40, -70]),

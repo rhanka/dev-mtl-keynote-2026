@@ -1,8 +1,8 @@
 {
   "note": "Hand-written (not generated): what the 3D mode adds to the factory slide for the stations of slides/usine/data/talks-y26.json that have no keyword in the slide (the slide shows their sessions only). Read by tools/extract-layout.mjs, for y26. Per station id: def, the one-line description of the panel; names, the extra words by which the narration names the station; at, where the panel's leader lands on the part when the label's own point would put the panel over the station.",
   "cards": {
-    "inputs": {
-      "def": {"fr":"Ce qui entre dans l'usine : le besoin, écrit avant le code. Une spec floue à l'entrée, et toute la ligne tourne à vide.","en":"What enters the factory: the need, written before the code. A vague spec at the door, and the whole line runs empty."}
+    "context": {
+      "names": {"fr":["specs","atelier"],"en":["specs","shop floor"]}
     },
     "cicd": {
       "def": {"fr":"La rampe de sortie : chaque pièce est testée, assemblée et livrée sans main humaine. Les agents écrivent bien plus de tests : la charge de la CI explose.","en":"The exit ramp: every piece is tested, assembled and shipped with no human hand. Agents write far more tests: the CI load explodes."},
