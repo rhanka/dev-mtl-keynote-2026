@@ -1,21 +1,16 @@
-// Tests for AWS SigV4, S3 snapshot upload + startup restore, and Engram NetworkX node-link JSON schema.
+// Tests for AWS SigV4, S3 snapshot upload + startup restore, and Engram v2 (8 communities + scope attributes).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildEngramGraph } from '../src/analytics.ts';
+import { ENGRAM_COMMUNITIES, buildEngramGraph } from '../src/analytics.ts';
 import type { EngramGraph } from '../src/analytics.ts';
 import { createSnapshotManager, restoreLatestDb, signV4 } from '../src/s3.ts';
 import type { S3Config } from '../src/s3.ts';
 import { SqlitePollStore } from '../src/storage.ts';
 
-const VALID_COMMUNITIES = new Map<number, string>([
-  [0, "Types d'organisation"],
-  [1, 'Outils'],
-  [2, 'Pratiques'],
-  [3, 'Niveaux'],
-]);
+const VALID_COMMUNITIES = new Map<number, string>(ENGRAM_COMMUNITIES.map((c) => [c.id, c.name]));
 
 function assertValidEngramGraph(g: EngramGraph) {
   assert.equal(g.directed, false);
@@ -35,10 +30,12 @@ function assertValidEngramGraph(g: EngramGraph) {
     assert.equal(n.file_type, 'concept');
     assert.ok(VALID_COMMUNITIES.has(n.community), `unexpected community: ${n.community}`);
     assert.equal(n.community_name, VALID_COMMUNITIES.get(n.community));
+    assert.ok(n.tier === 'core' || n.tier === 'deep');
     assert.equal(n.id.includes('company'), false, 'company_name must never be a node');
-    if (n.weight !== undefined) {
-      assert.ok(n.weight >= 5, `node weight must be >= 5 (got ${n.weight} for ${n.id})`);
-    }
+    assert.equal(n.id.includes('open_feedback'), false, 'open_feedback must never be a node');
+    assert.ok(n.weight >= 5, `node weight must be >= 5 (got ${n.weight} for ${n.id})`);
+    if (n.weight_enterprise !== null) assert.ok(n.weight_enterprise >= 5);
+    if (n.weight_personal !== null) assert.ok(n.weight_personal >= 5);
   }
 
   for (const l of g.links) {
@@ -46,13 +43,15 @@ function assertValidEngramGraph(g: EngramGraph) {
     assert.ok(nodeIds.has(l.target), `link target missing from nodes: ${l.target}`);
     assert.notEqual(l.source, l.target);
     assert.equal(l.relation, 'co_answered');
+    assert.ok(l.scope === 'enterprise' || l.scope === 'personal' || l.scope === 'both');
     assert.ok(Number.isInteger(l.weight) && l.weight >= 5, `link weight must be >= 5 (got ${l.weight})`);
+    if (l.weight_enterprise !== null) assert.ok(l.weight_enterprise >= 5);
+    if (l.weight_personal !== null) assert.ok(l.weight_personal >= 5);
     assert.equal(l.confidence, 'EXTRACTED');
     assert.equal(l.confidence_score, 1);
   }
 }
 
-// Official AWS documentation PUT Object SigV4 test vector
 test('signV4 matches the official AWS PUT Object signature vector', () => {
   const auth = signV4({
     method: 'PUT',
@@ -76,70 +75,91 @@ test('signV4 matches the official AWS PUT Object signature vector', () => {
   );
 });
 
-test('Engram export produces valid NetworkX node-link JSON with 4 communities, >= 5 threshold, and no company_name', () => {
-  const store = new SqlitePollStore(':memory:', 'C');
+test('Engram v2 export produces valid 8-community NetworkX JSON with scope/tier/lift and zero company_name or open_feedback', () => {
+  const store = new SqlitePollStore(':memory:', 'v2');
   const types = ['manuf', 'services', 'pme', 'startup', 'autre'];
   const tools = ['claude', 'ide', 'codex'];
-  const sdlcs = ['m2', 'm3', 'm4'];
   const mems = ['none', 'files', 'vector'];
 
   for (let i = 0; i < 150; i++) {
     const t = types[i % types.length];
+    const scope = i % 3 === 0 ? 'both' : i % 3 === 1 ? 'enterprise' : 'personal';
     store.submit({
       emailHmac: `e-${i}`,
-      formatId: 'C',
+      formatId: 'v2',
       respondentType: t,
+      defaultScope: scope,
+      depthMode: i % 2 === 0 ? 'deep' : 'fast',
+      selectedThemes: i % 2 === 0 ? ['usine', 'carriere', 'delegation'] : [],
       answers: {
         type: t,
-        code_tools: [tools[i % tools.length]],
-        sdlc: sdlcs[i % sdlcs.length],
-        memory: mems[i % mems.length],
-        hidden_decision: 'hd_sometimes',
-        autonomy: 'c2',
-        quotas: 'q_month',
-        role_shift: 'rs_spec',
+        ai_impact_year: 'imp_pos',
+        code_tools:
+          scope === 'both'
+            ? { enterprise: [tools[i % tools.length]], personal: ['claude'] }
+            : scope === 'personal'
+              ? { personal: ['claude'] }
+              : { enterprise: [tools[i % tools.length]] },
+        memory:
+          scope === 'personal' ? { personal: mems[i % mems.length] } : { enterprise: mems[i % mems.length] },
+        hidden_decision: { enterprise: 'hd_sometimes' },
+        autonomy: { enterprise: 'c2' },
+        career_role_change: 'rc_scope',
+        role_shift: { enterprise: 'rs_spec' },
+        ...(i % 2 === 0
+          ? {
+              sdlc: { enterprise: 'm3' },
+              quotas: { enterprise: 'q_month' },
+              career_time_split: { enterprise: 'ts_review', personal: 'ts_orchestrate' },
+            }
+          : {}),
       },
       isComplete: true,
-      answeredCount: 8,
+      answeredCount: i % 2 === 0 ? 11 : 8,
       companyName: `Secret Company ${i}`,
+      openFeedbackClean: `Private remark ${i}`,
       nowMs: 1_764_250_000_000 + i * 1000,
     });
   }
 
-  const graph = buildEngramGraph('C', store.listSubmissions('C'), 1_764_250_500_000);
+  const graph = buildEngramGraph('v2', store.listSubmissions('v2'), 1_764_250_500_000);
   assertValidEngramGraph(graph);
 
-  // Verify expected stable ASCII node IDs matching engram spec
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  assert.equal(byId.get('ctx_enterprise')?.community, 0);
+  assert.equal(byId.get('ctx_personal')?.community, 0);
   assert.equal(byId.get('org_pme')?.community, 0);
-  assert.equal(byId.get('org_pme')?.community_name, "Types d'organisation");
-  assert.equal(byId.get('org_pme')?.label, 'PME');
   assert.equal(byId.get('tool_claude_code')?.community, 1);
-  assert.equal(byId.get('tool_claude_code')?.community_name, 'Outils');
+  assert.ok((byId.get('tool_claude_code')?.weight_enterprise ?? 0) >= 5);
+  assert.ok((byId.get('tool_claude_code')?.weight_personal ?? 0) >= 5);
   assert.equal(byId.get('memory_files')?.community, 2);
-  assert.equal(byId.get('memory_files')?.community_name, 'Pratiques');
   assert.equal(byId.get('sdlc_m3')?.community, 3);
-  assert.equal(byId.get('sdlc_m3')?.community_name, 'Niveaux');
+  assert.equal(byId.get('sdlc_m3')?.tier, 'deep');
+  assert.equal(byId.get('autonomy_c2')?.community, 4);
+  assert.equal(byId.get('quotas_q_month')?.community, 5);
+  assert.equal(byId.get('role_shift_rs_spec')?.community, 6);
+  assert.equal(byId.get('career_role_change_rc_scope')?.community, 7);
+  assert.equal(byId.get('career_role_change_rc_scope')?.community_name, 'Carrière et rôle');
 
-  // Verify a link between org_pme and tool_claude_code exists
-  const pmeClaude = graph.links.find(
+  // Verify personal-only link from ctx_personal to tool_claude_code exists
+  const personalClaude = graph.links.find(
     (l) =>
-      (l.source === 'org_pme' && l.target === 'tool_claude_code') ||
-      (l.source === 'tool_claude_code' && l.target === 'org_pme')
+      (l.source === 'ctx_personal' && l.target === 'tool_claude_code') ||
+      (l.source === 'tool_claude_code' && l.target === 'ctx_personal')
   );
-  assert.ok(pmeClaude, 'expected co_answered link between org_pme and tool_claude_code');
-  assert.ok(pmeClaude.weight >= 5);
+  assert.ok(personalClaude);
+  assert.equal(personalClaude.scope, 'personal');
 
-  // Verify zero company names anywhere in serialized Engram JSON
   const serialized = JSON.stringify(graph);
   assert.equal(serialized.includes('Secret Company'), false);
+  assert.equal(serialized.includes('Private remark'), false);
   store.close();
 });
 
 test('S3 snapshot uploads latest.db + graph-<timestamp>.json + final graph.json and restores on startup', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kp-s3-'));
   const dbPath = path.join(dir, 'polls.db');
-  const store = new SqlitePollStore(dbPath, 'C');
+  const store = new SqlitePollStore(dbPath, 'v2');
   const objects = new Map<string, { body: Buffer; contentType: string }>();
 
   const fakeFetch = (async (url: URL, init: any) => {
@@ -171,9 +191,11 @@ test('S3 snapshot uploads latest.db + graph-<timestamp>.json + final graph.json 
   for (let i = 0; i < 12; i++) {
     store.submit({
       emailHmac: `s-${i}`,
-      formatId: 'C',
+      formatId: 'v2',
       respondentType: 'pme',
-      answers: { type: 'pme', code_tools: ['claude'] },
+      defaultScope: 'enterprise',
+      depthMode: 'fast',
+      answers: { type: 'pme', code_tools: { enterprise: ['claude'] } },
       isComplete: false,
       answeredCount: 2,
       nowMs: 1_764_250_000_000 + i * 100,
@@ -183,21 +205,19 @@ test('S3 snapshot uploads latest.db + graph-<timestamp>.json + final graph.json 
   const fixedDate = new Date('2026-11-27T14:05:10.000Z');
   const mgr = createSnapshotManager({
     store,
-    getEngramGraph: () => buildEngramGraph('C', store.listSubmissions('C'), fixedDate.getTime()),
+    getEngramGraph: () => buildEngramGraph('v2', store.listSubmissions('v2'), fixedDate.getTime()),
     s3,
     workDir: path.join(dir, 'snapshots'),
     fetchImpl: fakeFetch,
     now: () => fixedDate,
   });
 
-  // Periodic upload -> latest.db + timestamped graph-<ts>.json (no final graph.json yet)
   assert.equal(await mgr.snapshot(), 'uploaded');
   assert.equal(await mgr.snapshot(), 'unchanged');
   assert.ok(objects.has('/polls-bucket/devmtl-2026/latest.db'));
   assert.ok(objects.has('/polls-bucket/devmtl-2026/graph-20261127T140510Z.json'));
   assert.equal(objects.has('/polls-bucket/devmtl-2026/graph.json'), false);
 
-  // Final upload on poll close -> also writes graph.json
   assert.equal(await mgr.snapshot({ force: true, final: true }), 'uploaded');
   assert.ok(objects.has('/polls-bucket/devmtl-2026/graph.json'));
   const finalGraph = JSON.parse(objects.get('/polls-bucket/devmtl-2026/graph.json')!.body.toString('utf8')) as EngramGraph;
@@ -205,14 +225,13 @@ test('S3 snapshot uploads latest.db + graph-<timestamp>.json + final graph.json 
 
   store.close();
 
-  // Simulate pod restart with fresh emptyDir -> restoreLatestDb pulls latest.db from S3
   const freshDir = path.join(dir, 'restarted');
   const restoredDbPath = path.join(freshDir, 'polls.db');
   const outcome = await restoreLatestDb(s3, restoredDbPath, fakeFetch);
   assert.equal(outcome, 'restored');
 
-  const restoredStore = new SqlitePollStore(restoredDbPath, 'C');
-  assert.equal(restoredStore.listSubmissions('C').length, 12);
+  const restoredStore = new SqlitePollStore(restoredDbPath, 'v2');
+  assert.equal(restoredStore.listSubmissions('v2').length, 12);
   restoredStore.close();
 
   fs.rmSync(dir, { recursive: true, force: true });

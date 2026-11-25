@@ -29,11 +29,16 @@ import {
   buildResults,
   getFormat,
   getScoredQuestions,
+  getThemes,
+  isDepthMode,
   isFormatId,
+  isScopeMode,
   normalizeCompanyName,
+  scrubOpenFeedback,
   validateAnswers,
+  validateSelectedThemes,
 } from './analytics.ts';
-import type { EngramGraph, LiveGraphPayload, PollResults } from './analytics.ts';
+import type { DepthMode, EngramGraph, FormatId, LiveGraphPayload, PollResults, ScopeMode } from './analytics.ts';
 import { DEFAULT_LLM_TIMEOUT_MS } from './llm-adapter.ts';
 import type { LlmAdapter } from './llm-adapter.ts';
 import { hmacSha256, randomToken, sha256 } from './oidc.ts';
@@ -152,36 +157,45 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   };
 
   // ---------- cached aggregates & SSE fan-out ----------
-  let cacheVersion = -1;
+  let resultsVersion = -1;
+  let graphVersion = -1;
+  let engramVersion = -1;
   let cachedResults: PollResults | null = null;
   let cachedGraph: LiveGraphPayload | null = null;
   let cachedEngram: EngramGraph | null = null;
 
-  const ensureCache = () => {
-    const v = store.getDataVersion();
-    if (v === cacheVersion && cachedResults && cachedGraph && cachedEngram) return;
-    const formatId = store.getFormat();
-    const status = store.getStatus();
-    const submissions = store.listSubmissions(formatId);
-    const funnel = store.getFunnelCounts();
-    const t = now();
-    cachedResults = buildResults(formatId, status, v, submissions, funnel, t);
-    cachedGraph = buildLiveGraph(formatId, status, v, submissions);
-    cachedEngram = buildEngramGraph(formatId, submissions, t);
-    cacheVersion = v;
-  };
-
   const getResults = (): PollResults => {
-    ensureCache();
-    return cachedResults!;
+    const v = store.getDataVersion();
+    if (v !== resultsVersion || !cachedResults) {
+      const formatId = store.getFormat();
+      const status = store.getStatus();
+      const submissions = store.listSubmissions(formatId);
+      const funnel = store.getFunnelCounts();
+      cachedResults = buildResults(formatId, status, v, submissions, funnel, now());
+      resultsVersion = v;
+    }
+    return cachedResults;
   };
   const getLiveGraph = (): LiveGraphPayload => {
-    ensureCache();
-    return cachedGraph!;
+    const v = store.getDataVersion();
+    if (v !== graphVersion || !cachedGraph) {
+      const formatId = store.getFormat();
+      const status = store.getStatus();
+      const submissions = store.listSubmissions(formatId);
+      cachedGraph = buildLiveGraph(formatId, status, v, submissions);
+      graphVersion = v;
+    }
+    return cachedGraph;
   };
   const getEngramGraph = (): EngramGraph => {
-    ensureCache();
-    return cachedEngram!;
+    const v = store.getDataVersion();
+    if (v !== engramVersion || !cachedEngram) {
+      const formatId = store.getFormat();
+      const submissions = store.listSubmissions(formatId);
+      cachedEngram = buildEngramGraph(formatId, submissions, now());
+      engramVersion = v;
+    }
+    return cachedEngram;
   };
 
   const sseSnapshotFrame = () => {
@@ -535,6 +549,8 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
         name: fmt.name,
         estimatedSeconds: fmt.estimatedSeconds,
       },
+      entry: QUESTIONNAIRES.entry,
+      themes: getThemes(),
       availableFormats: FORMAT_IDS,
       locales: QUESTIONNAIRES.locales,
       defaultLocale: QUESTIONNAIRES.defaultLocale,
@@ -545,7 +561,9 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
         minTypeSize: 10,
         lowNThreshold: 120,
         anonymous: true,
+        oneQuestionnaire: true,
         companyNameDisplay: 'never',
+        openTextDisplay: 'count_only_live',
       },
       questions: fmt.questions,
       loginUrl: cfg.publicUrl + '/auth/login',
@@ -594,7 +612,34 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     const body = raw as Record<string, unknown>;
     const formatId = store.getFormat();
     const scored = getScoredQuestions(formatId);
-    const validated = validateAnswers(formatId, body.answers ?? {}, { allowEmpty: true });
+
+    let defaultScope: ScopeMode | null = null;
+    if (body.defaultScope !== undefined && body.defaultScope !== null && body.defaultScope !== '') {
+      if (!isScopeMode(body.defaultScope)) {
+        return c.json({ code: 'invalid_scope', error: 'defaultScope must be enterprise, personal or both' }, 400);
+      }
+      defaultScope = body.defaultScope;
+    }
+
+    let depthMode: DepthMode = 'fast';
+    if (body.depthMode !== undefined && body.depthMode !== null && body.depthMode !== '') {
+      if (!isDepthMode(body.depthMode)) {
+        return c.json({ code: 'invalid_depth', error: 'depthMode must be fast or deep' }, 400);
+      }
+      depthMode = body.depthMode;
+    }
+
+    const themesCheck = validateSelectedThemes(body.selectedThemes);
+    if (!themesCheck.ok) {
+      return c.json({ code: 'invalid_themes', error: themesCheck.error }, 400);
+    }
+
+    const validated = validateAnswers(formatId, body.answers ?? {}, {
+      allowEmpty: true,
+      defaultScope: defaultScope ?? 'enterprise',
+      depthMode,
+      selectedThemes: themesCheck.themes,
+    });
     if (!validated.ok) return c.json({ code: 'invalid_answers', error: validated.error }, 400);
 
     const qIndexRaw = body.qIndex ?? 0;
@@ -611,6 +656,9 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
 
     const draft = store.saveDraft(auth.session.emailHmac, {
       formatId,
+      defaultScope,
+      depthMode,
+      selectedThemes: themesCheck.themes,
       answers: validated.answers,
       qIndex: qIndexRaw,
       companyName,
@@ -621,7 +669,7 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     return c.json({
       ok: true,
       answeredCount: validated.answeredCount,
-      totalQuestions: scored.length,
+      totalQuestions: validated.expectedCount,
       draft,
     });
   });
@@ -648,8 +696,34 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
     }
     const body = raw as Record<string, unknown>;
     const formatId = store.getFormat();
-    const scored = getScoredQuestions(formatId);
-    const validated = validateAnswers(formatId, body.answers, { allowEmpty: false });
+
+    let defaultScope: ScopeMode = 'enterprise';
+    if (body.defaultScope !== undefined && body.defaultScope !== null && body.defaultScope !== '') {
+      if (!isScopeMode(body.defaultScope)) {
+        return c.json({ code: 'invalid_scope', error: 'defaultScope must be enterprise, personal or both' }, 400);
+      }
+      defaultScope = body.defaultScope;
+    }
+
+    let depthMode: DepthMode = 'fast';
+    if (body.depthMode !== undefined && body.depthMode !== null && body.depthMode !== '') {
+      if (!isDepthMode(body.depthMode)) {
+        return c.json({ code: 'invalid_depth', error: 'depthMode must be fast or deep' }, 400);
+      }
+      depthMode = body.depthMode;
+    }
+
+    const themesCheck = validateSelectedThemes(body.selectedThemes);
+    if (!themesCheck.ok) {
+      return c.json({ code: 'invalid_themes', error: themesCheck.error }, 400);
+    }
+
+    const validated = validateAnswers(formatId, body.answers, {
+      allowEmpty: false,
+      defaultScope,
+      depthMode,
+      selectedThemes: themesCheck.themes,
+    });
     if (!validated.ok) return c.json({ code: 'invalid_answers', error: validated.error }, 400);
 
     const partial = body.partial === true;
@@ -670,15 +744,28 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
       companyName = comp.value;
     }
 
+    const t = now();
+    const companyForScrub = companyName ?? store.getDraftCompanyName(auth.session.emailHmac, t);
+    let openFeedbackClean: string | null = null;
+    if ('openFeedback' in body) {
+      const scrubbed = scrubOpenFeedback(body.openFeedback, companyForScrub);
+      if (!scrubbed.ok) return c.json({ code: 'invalid_open_feedback', error: scrubbed.error }, 400);
+      openFeedbackClean = scrubbed.value;
+    }
+
     const res = store.submit({
       emailHmac: auth.session.emailHmac,
       formatId,
       respondentType: validated.respondentType,
+      defaultScope,
+      depthMode,
+      selectedThemes: themesCheck.themes,
       answers: validated.answers,
       isComplete: validated.isComplete,
       answeredCount: validated.answeredCount,
       companyName,
-      nowMs: now(),
+      openFeedbackClean,
+      nowMs: t,
     });
 
     if (!res.alreadySubmitted) {
@@ -690,7 +777,7 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
       alreadySubmitted: res.alreadySubmitted,
       complete: res.isComplete,
       answeredCount: res.answeredCount,
-      totalQuestions: scored.length,
+      totalQuestions: validated.expectedCount,
     });
   });
 
@@ -882,16 +969,16 @@ export function createPollApp(cfg: PollAppConfig, deps: { store: PollStore; oidc
   api.post('/polls/admin/reset', async (c) => {
     const auth = requireAdmin(c);
     if (!auth.ok) return auth.res;
-    let nextFormat: 'A' | 'B' | 'C' | undefined;
+    let nextFormat: FormatId | undefined;
     try {
       const text = await c.req.text();
       if (text.trim()) {
         const parsed = JSON.parse(text) as { format?: unknown };
         if (parsed.format !== undefined) {
           if (!isFormatId(parsed.format)) {
-            return c.json({ code: 'invalid_format', error: 'Format must be A, B or C' }, 400);
+            return c.json({ code: 'invalid_format', error: 'Format must be v2' }, 400);
           }
-          nextFormat = parsed.format;
+          nextFormat = 'v2';
         }
       }
     } catch {

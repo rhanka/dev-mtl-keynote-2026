@@ -1,8 +1,8 @@
-// Stockage local protégé par try/catch (compatible bac à sable claude.ai et file://).
+// Stockage local protégé par try/catch (compatible bac à sable et file://).
 // L'e-mail n'est jamais stocké en clair dans les agrégats ; une empreinte salée sert
-// uniquement à retrouver le brouillon pendant 30 minutes.
+// uniquement à retrouver le brouillon pendant 30 minutes (questionnaire unique v2).
 
-const DRAFT_PREFIX = 'devmtl-poll-draft-v1:';
+const DRAFT_PREFIX = 'devmtl-poll-draft-v2:';
 const PASSKEY_PREFIX = 'devmtl-poll-passkey-v1:';
 const SALT = 'devmtl-2026-11-27-poll-salt';
 const memoryStore = new Map();
@@ -47,14 +47,14 @@ export function hashEmail(email) {
     h2 ^= c + i;
     h2 = Math.imul(h2, 0x85ebca6b);
   }
-  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
 }
 
 export const DRAFT_TTL_MS = 30 * 60 * 1000;
 
-export function loadDraft(formatId, email) {
+export function loadDraft(email) {
   if (!email) return null;
-  const key = `${DRAFT_PREFIX}${formatId}:${hashEmail(email)}`;
+  const key = `${DRAFT_PREFIX}${hashEmail(email)}`;
   const raw = safeGet(key);
   if (!raw) return null;
   try {
@@ -70,15 +70,15 @@ export function loadDraft(formatId, email) {
   }
 }
 
-export function saveDraft(formatId, email, payload) {
+export function saveDraft(email, payload) {
   if (!email) return;
-  const key = `${DRAFT_PREFIX}${formatId}:${hashEmail(email)}`;
+  const key = `${DRAFT_PREFIX}${hashEmail(email)}`;
   safeSet(key, JSON.stringify(payload));
 }
 
-export function clearDraft(formatId, email) {
+export function clearDraft(email) {
   if (!email) return;
-  const key = `${DRAFT_PREFIX}${formatId}:${hashEmail(email)}`;
+  const key = `${DRAFT_PREFIX}${hashEmail(email)}`;
   safeRemove(key);
 }
 
@@ -98,7 +98,7 @@ export function clearAllPollStorage() {
     const toRemove = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const k = window.localStorage.key(i);
-      if (k && (k.startsWith(DRAFT_PREFIX) || k.startsWith(PASSKEY_PREFIX))) {
+      if (k && (k.startsWith(DRAFT_PREFIX) || k.startsWith('devmtl-poll-draft-v1:') || k.startsWith(PASSKEY_PREFIX))) {
         toRemove.push(k);
       }
     }
