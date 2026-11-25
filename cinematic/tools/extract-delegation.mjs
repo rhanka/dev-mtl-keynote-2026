@@ -99,7 +99,8 @@ export function extractDelegation() {
     agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term),
     measured: (cfg.board.measured || []).map((m) => ({ id: m.id, label: term(m.label), sub: term(m.sub), level: measuredLevels[m.id] ?? 0.5 })),
     short: term(cfg.board.short), note: term(cfg.board.note),
-    pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), src: term('o.src')
+    pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), src: term('o.src'),
+    resK: term('o.res.k'), resList: ['o.res.tokens', 'ga.compute', 'ga.network', 'ga.cicd', 'ga.chain'].map(term), resNote: term('o.res.note')
   };
   const twoKeys = ['two.kicker', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.r.cite', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
   const two = {}; twoKeys.forEach((k) => { two[k] = term(k); });

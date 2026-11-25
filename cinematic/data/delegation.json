@@ -218,7 +218,7 @@
           "id": "budgets", "part": "dgboard", "at": [0, 14, 0], "label": ["o.b1", "o.b2", "o.b3"], "join": " · ",
           "panel": false,
           "def": { "about": "org", "sentence": 0 },
-          "words": { "fr": ["s'organise", "budgets", "files d'attente", "priorités", "Stack Overflow", "manager", "Chandrasekar"], "en": ["organizes", "budgets", "queues", "priorities", "Stack Overflow", "manager", "Chandrasekar"] },
+          "words": { "fr": ["s'organise", "budgets", "files d'attente", "priorités", "ressources", "CI/CD", "chaîne", "Stack Overflow", "manager", "Chandrasekar"], "en": ["organizes", "budgets", "queues", "priorities", "resources", "CI/CD", "pipeline", "Stack Overflow", "manager", "Chandrasekar"] },
           "cam": { "p": [47, 16.5, 20], "t": [67, 18.5, -13], "fov": 42 }
         },
         {

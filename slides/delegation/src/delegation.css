@@ -122,14 +122,24 @@ button.dg-chip { cursor: pointer; }
 .dg-gauge--meas { margin-bottom: 7px; }
 .dg-gauge__sub { grid-column: 2; font-size: 16px; line-height: 1.2; font-weight: 550; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dg-gauges__note { font-size: 14.5px; line-height: 1.3; color: var(--muted); text-align: right; margin-top: 4px; }
-.dg-org { position: absolute; left: 56px; top: 782px; width: 960px; opacity: 0; pointer-events: none; color: var(--navy-dark); background: rgb(255 255 255 / .9); border-radius: 14px; padding: 8px 16px 10px 14px; }
+.dg-org { position: absolute; left: 56px; top: 744px; width: 910px; opacity: 0; pointer-events: none; color: var(--navy-dark); background: rgb(255 255 255 / .93); border-radius: 14px; padding: 8px 16px 10px 14px; }
 .ss-stage[data-view="org"] .dg-org { opacity: 1; pointer-events: auto; transition-delay: .5s; }
 .dg-org__row { display: flex; gap: 10px; flex-wrap: wrap; }
-.dg-pill { font-size: 25px; font-weight: 650; border: 3px solid var(--ink-line); border-radius: 999px; padding: 3px 16px 5px; background: #fff; }
-.dg-org__first { font-size: 24px; line-height: 1.25; margin-top: 12px; color: var(--ink); }
-.dg-org__gain { all: unset; cursor: pointer; display: block; margin-top: 10px; font-size: 36px; line-height: 1.12; font-weight: 780; color: var(--orange-dark); }
+.dg-pill { font-size: 23px; font-weight: 650; border: 3px solid var(--ink-line); border-radius: 999px; padding: 2px 15px 4px; background: #fff; }
+.dg-org__res { margin-top: 8px; cursor: pointer; width: fit-content; max-width: 100%; }
+.dg-org__res-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 5px; }
+.dg-org__res-k { font-size: 14.5px; font-weight: 720; letter-spacing: .06em; text-transform: uppercase; color: var(--navy-light); }
+.dg-org__res-note { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dg-org__res-list { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.dg-res { display: inline-flex; flex-direction: column; justify-content: center; font-size: 18.5px; line-height: 1.15; font-weight: 650; color: var(--navy-dark); border: 2px solid var(--ink-line); border-radius: 999px; padding: 5px 12px; background: #fff; white-space: nowrap; }
+.dg-res--meas { border-color: var(--orange-dark); border-radius: 12px; padding: 3px 11px 4px; background: #fff8f4; }
+.dg-res--meas b { font-size: 17.5px; line-height: 1.12; font-weight: 720; color: var(--navy-dark); }
+.dg-res--meas small { font-size: 13.5px; line-height: 1.18; font-weight: 560; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dg-res__sep { font-size: 18px; font-weight: 700; color: var(--muted); }
+.dg-org__first { font-size: 21px; line-height: 1.22; margin-top: 8px; color: var(--ink); }
+.dg-org__gain { all: unset; cursor: pointer; display: block; margin-top: 5px; font-size: 34px; line-height: 1.1; font-weight: 780; color: var(--orange-dark); }
 .dg-org__gain .dg-chip { vertical-align: 6px; margin-left: 6px; }
-.dg-org__src { all: unset; cursor: pointer; display: block; margin-top: 8px; font-size: 19.5px; line-height: 1.28; color: var(--ink); }
+.dg-org__src { all: unset; cursor: pointer; display: block; margin-top: 5px; font-size: 18.5px; line-height: 1.25; color: var(--ink); }
 .dg-org__src:hover, .dg-org__src:focus-visible { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 
 /* panel content */

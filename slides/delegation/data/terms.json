@@ -207,6 +207,18 @@
       "en": "priorities",
       "fr": "priorités"
     },
+    "o.res.k": {
+      "en": "Managed resources",
+      "fr": "Ressources gérées"
+    },
+    "o.res.tokens": {
+      "en": "Tokens",
+      "fr": "Jetons"
+    },
+    "o.res.note": {
+      "en": "measured on my pipelines, Nov 2026",
+      "fr": "mesuré sur mes pipelines, nov. 2026"
+    },
     "ga.tokens": {
       "en": "Tokens",
       "fr": "Tokens"
@@ -350,8 +362,8 @@
     },
     "org": {
       "kind": "view",
-      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The slide quotes the Stack Overflow 2026 Developer Survey: with AI, every developer becomes almost a manager of agents; the same survey measures how teams already manage AI resources (38% set usage limits, 28% review spending, 27% route work across models). Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
-      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. La slide cite l'enquête Stack Overflow 2026 : avec l'IA, chaque développeur devient presque un manager d'agents ; la même enquête mesure comment les équipes gèrent déjà les ressources de l'IA (38 % plafonnent l'usage, 28 % suivent la dépense, 27 % répartissent le travail entre modèles). Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
+      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The developer manages five resources: tokens, compute and network (illustrative), plus CI/CD (72.7% green, ~$3,680/mo equiv.) and pipeline time (12–35 min, 110,948 tests), measured on the speaker's pipelines in Nov 2026 (CI/CD source below). The slide quotes the Stack Overflow 2026 Developer Survey: with AI, every developer becomes almost a manager of agents; the same survey measures how teams already manage AI resources (38% set usage limits, 28% review spending, 27% route work across models). Other published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
+      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. Il pilote cinq ressources : jetons, calcul et réseau (illustratifs), ainsi que le CI/CD (72,7 % vert, ~3 680 $/mois équiv.) et le temps de chaîne (12–35 min, 110 948 tests), mesurés sur les pipelines de l'orateur en nov. 2026 (source CI/CD ci-dessous). La slide cite l'enquête Stack Overflow 2026 : avec l'IA, chaque développeur devient presque un manager d'agents ; la même enquête mesure comment les équipes gèrent déjà les ressources de l'IA (38 % plafonnent l'usage, 28 % suivent la dépense, 27 % répartissent le travail entre modèles). Les autres chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
       "sources": [
         "cicd",
         "stackoverflow2026",

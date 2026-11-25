@@ -474,14 +474,14 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         return;
       }
       x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
-      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, org ? 60 : 64, 680, w - 140); x.fillText(tt, 70, org ? 62 : 70); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(70, org ? 112 : 122, w - 140, 4);
-      x.fillStyle = '#fff'; x.font = '750 ' + (org ? 220 : 250) + 'px ' + FONT; const n = String(ST.count); x.fillText(n, 66, org ? 250 : 390); const cw = x.measureText(n).width; x.font = '560 ' + (org ? 64 : 72) + 'px ' + FONT; x.fillText(T.agents[L], 66 + cw + 20, org ? 302 : 444);
-      const lx = org ? 760 : 720, bx = org ? 1200 : 1190, bw = w - 70 - bx, bh = org ? 50 : 64, lMax = bx - lx - 28;
-      T.gauges.forEach(function (gk, i) { const y = (org ? 162 : 188) + i * (org ? 70 : 92); x.fillStyle = '#fff3e2'; FIT(x, gk[L], org ? 44 : 50, 620, lMax); x.fillText(gk[L], lx, y + 2); bar(x, bx, y - bh / 2, bw, bh, ST.lev[i], T.short[L].toUpperCase(), org, false); });
+      const tt = (org ? T.titleOrg : ST.isDry ? T.title : T.title0)[L]; x.fillStyle = '#fff3e2'; FIT(x, tt, org ? 58 : 64, 680, w - 140); x.fillText(tt, 70, org ? 56 : 70); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(70, org ? 102 : 122, w - 140, 4);
+      x.fillStyle = '#fff'; x.font = '750 ' + (org ? 182 : 250) + 'px ' + FONT; const n = String(ST.count); x.fillText(n, 66, org ? 198 : 390); const cw = x.measureText(n).width; x.font = '560 ' + (org ? 58 : 72) + 'px ' + FONT; x.fillText(T.agents[L], 66 + cw + 20, org ? 240 : 444);
+      const lx = org ? 760 : 720, bx = org ? 1200 : 1190, bw = w - 70 - bx, bh = org ? 48 : 64, lMax = bx - lx - 28;
+      T.gauges.forEach(function (gk, i) { const y = (org ? 152 : 188) + i * (org ? 66 : 92); x.fillStyle = '#fff3e2'; FIT(x, gk[L], org ? 44 : 50, 620, lMax); x.fillText(gk[L], lx, y + 2); bar(x, bx, y - bh / 2, bw, bh, ST.lev[i], T.short[L].toUpperCase(), org, false); });
       if (T.measured && T.measured.length) {
-        x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, org ? 344 : 428, w - 70 - lx, 2);
+        x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(lx, org ? 328 : 428, w - 70 - lx, 2);
         T.measured.forEach(function (mk, j) {
-          const y = (org ? 388 : 482) + j * (org ? 116 : 144);
+          const y = (org ? 372 : 482) + j * (org ? 114 : 144);
           x.fillStyle = '#fff3e2'; FIT(x, mk.label[L], org ? 44 : 50, 620, lMax); x.fillText(mk.label[L], lx, y + 2);
           bar(x, bx, y - bh / 2, bw, bh, mk.level, '', org, true);
           if (mk.sub && mk.sub[L]) {
@@ -490,15 +490,33 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         });
       }
       if (org && T.pills) {
-        let px = 70; const py = 420;
+        let px = 70; const py = 310;
         T.pills.forEach(function (pl) {
-          const s = pl[L]; x.font = '700 32px ' + FONT; const pw = x.measureText(s).width + 40;
+          const s = pl[L]; x.font = '700 30px ' + FONT; const pw = x.measureText(s).width + 36;
           x.fillStyle = 'rgba(102,224,200,.16)'; x.strokeStyle = '#66e0c8'; x.lineWidth = 3;
-          x.beginPath(); x.roundRect(px, py - 26, pw, 52, 26); x.fill(); x.stroke();
-          x.fillStyle = '#aef7e8'; x.fillText(s, px + 20, py + 1); px += pw + 16;
+          x.beginPath(); x.roundRect(px, py - 24, pw, 48, 24); x.fill(); x.stroke();
+          x.fillStyle = '#aef7e8'; x.fillText(s, px + 18, py + 1); px += pw + 14;
         });
-        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 40, 740, lx - 96); x.fillText(gt, 70, 508);
-        x.fillStyle = 'rgba(255,255,255,.76)'; x.textAlign = 'right'; FIT(x, T.note[L], 30, 500, w - 140); x.fillText(T.note[L], w - 70, 632); x.textAlign = 'left';
+        if (T.resK && T.resList) {
+          const rx = 70, ry = 352, rw = lx - 100, rh = 190;
+          x.fillStyle = 'rgba(102,224,200,.09)'; x.strokeStyle = 'rgba(102,224,200,.42)'; x.lineWidth = 2.6;
+          x.beginPath(); x.roundRect(rx, ry, rw, rh, 14); x.fill(); x.stroke();
+          x.fillStyle = '#e87432'; x.fillRect(rx, ry, 9, rh);
+          x.fillStyle = '#aef7e8'; FIT(x, T.resK[L].toUpperCase(), 21, 750, rw - 38); x.fillText(T.resK[L].toUpperCase(), rx + 24, ry + 26);
+          const listTxt = T.resList.map((r) => r[L]).join(' · ');
+          x.fillStyle = '#ffffff'; FIT(x, listTxt, 28, 700, rw - 38); x.fillText(listTxt, rx + 24, ry + 64);
+          if (T.measured && T.measured.length) {
+            T.measured.forEach(function (mk, j) {
+              const line = mk.label[L] + ' : ' + (mk.sub ? mk.sub[L] : '');
+              x.fillStyle = '#ffd9c2'; FIT(x, line, 24, 620, rw - 38); x.fillText(line, rx + 24, ry + 104 + j * 34);
+            });
+          }
+          if (T.resNote && T.resNote[L]) {
+            x.fillStyle = 'rgba(255,255,255,.78)'; FIT(x, T.resNote[L], 20, 500, rw - 38); x.fillText(T.resNote[L], rx + 24, ry + 170);
+          }
+        }
+        const gt = T.gain[L]; x.fillStyle = '#ffd9c2'; FIT(x, gt, 40, 740, lx - 96); x.fillText(gt, 70, 590);
+        x.fillStyle = 'rgba(255,255,255,.76)'; x.textAlign = 'right'; FIT(x, T.note[L], 29, 500, w - 140); x.fillText(T.note[L], w - 70, 638); x.textAlign = 'left';
         // Prominent full-width quote strip for Stack Overflow 2026 / Chandrasekar (ZERO truncation, wrapped cleanly)
         if (T.src && T.src[L]) {
           const sy = 674, sh = 188, parts = String(T.src[L]).split(' — ');
