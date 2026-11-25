@@ -12,6 +12,6 @@
     "esbuild": "0.25.12",
     "esbuild-svelte": "0.9.3",
     "jose": "6.2.18",
-    "svelte": "5.53.2"
+    "svelte": "5.59.1"
   }
 }
