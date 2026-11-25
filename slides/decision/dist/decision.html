@@ -1444,7 +1444,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     E.pool('b', NB, function (p) { p.box(0, 0, 0, 2.5, 2.5, 2.5, { bottom: true }); p.width(0.5); p.seg([0, 2.52, -1.25], [0, 2.52, 1.25]); }, { w: 0.8 });
     E.part('birr', function (p) { // (a) batch of irreversible decisions: two stacked dossiers with an attention mark
       p.fc = [1, 0.94, 0.88]; p.box(0, 0, 0, 2.9, 1.35, 2.6, { bottom: true }); p.box(-0.1, 1.35, 0, 2.5, 1.25, 2.3);
-      p.width(1.35); p.seg([0, 3.05, 0], [0, 4.15, 0]); p.circle([0, 2.75, 0], 0.14, 'xy', 6);
+      p.width(1.35); p.seg([0, 3.5, 0], [0, 4.55, 0]); p.circle([0, 3.05, 0], 0.16, 'xy', 6);
     }, { w: 0.9, anim: function (o, t, p) { p.cur.a = SC.mode === 'build' ? 0.35 + 0.65 * gateAt(t).irr : 0; } });
     E.part('brev', function (p) { // (b) end of the chain: box carrying the log sheet of traced reversible decisions
       p.fc = [0.95, 0.96, 1]; p.box(0, 0, 0, 2.6, 2.1, 2.5, { bottom: true });
@@ -1453,7 +1453,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }, { w: 0.88, anim: function (o, t, p) { p.cur.a = SC.mode === 'build' ? gateAt(t).end : 0; } });
     E.part('flag', function (p) { // "stalled": an exclamation mark above the agent (accent)
       p.width(1.6); p.seg([0, 1.3, 0], [0, 3.1, 0]); p.circle([0, 0.5, 0], 0.22, 'xy', 6); p.width(0.9); p.circle([0, 1.75, 0], 2.1, 'xy', 14);
-    }, { w: 1, anim: function (o, t) { o.scale.multiplyScalar(stall(t).down > 0.2 ? 1 : 0.001); } });
+    }, { w: 1, anim: function (o, t) { if (stall(t).down <= 0.2) o.visible = false; } });
     E.part('gate', function (p) { // the human decision gate across the belt: unlit by default, orange only on `irr` or `end`
       p.box(0, 0, -3.6, 0.9, 10.2, 0.9); p.box(0, 0, 3.6, 0.9, 10.2, 0.9); p.box(0, 10.2, 0, 1.4, 1.4, 8.6);
       p.width(0.9); p.seg([0.5, 9.0, -3.1], [0.5, 9.0, 3.1]);
@@ -1535,7 +1535,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       st.birr = { pf: function (t) { return [beltX(gateAt(t).s, IOFF), 4.05, BZ]; } };
       st.brev = { pf: function (t) { return [beltX(gateAt(t).s, ROFF), 4.05, BZ]; } };
       st.flag = { pf: function (t) { var q = slot(stall(t).k); return [q.x, 8.4, q.z]; }, a: 1, s: 1.05 };
-      put('hg', GATE, 0, BZ + 6.6, { s: 1.4 });
+      put('hg', GATE + 2.3, 0, BZ + 6.6, { s: 1.4 });
     }
     return { parts: st, cam: CAMS[id] };
   }
@@ -1750,7 +1750,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         { k: 'l.gate.irr', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-irr' },
         { k: 'l.gate.end', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-end' },
         { k: 'l.agents', cls: 'zone', part: 'belt0', at: [-4, 0, 7.4], d: [0, 70] },
-        { k: 'l.gate', sub: 'l.gate.s', cls: 'kw gate', part: 'hg', at: [0, 0, 0], d: [44, 50], ax: 0.5, ay: 0, kw: 'gate', lead: false },
+        { k: 'l.gate', sub: 'l.gate.s', cls: 'kw gate', part: 'hg', at: [0, 0, 0], d: [-20, 50], ax: 0.5, ay: 0, kw: 'gate', lead: false },
         { k: 'l.software', cls: 'zone', part: 'ship', at: [1.5, 6.6, 0], d: [0, -70] }
       ]
     }
