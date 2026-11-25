@@ -13,7 +13,7 @@ Single remote backend of the `/dev/mtl 2026` keynote deck (`https://dev-mtl-keyn
   - E-mails listed in `ADMIN_EMAILS` (and verified by the IdP) may moderate any comment and manage the live poll.
   - Text editing (`EDIT=1`) stays local: the online build has the comment mode only.
 - **Live poll**:
-  - Public read: `/api/polls/config`, `/api/polls/results` (cells `< 5` masked, `< 10` per sector, `lowN < 120`, open feedback count masked `< 5`), `/api/polls/analysis`, `/api/polls/graph[?format=engram]`, `/api/polls/stream` (SSE).
+  - Public read: `/api/polls/config`, `/api/polls/results` (cells `< 5` masked, `< 10` per sector, `lowN < 120`, open feedback count masked `< 5`), `/api/polls/analysis`, `/api/polls/graph[?format=engram[&full=1]]`, `/api/polls/stream` (SSE).
   - Participating (`/api/polls/draft`, `/api/polls/submit`): authenticated via `auth.sent-tech.ca` passwordless e-mail magic link (**no WebAuthn/2FA forced**), with IdP-verified e-mail (`email_verified: true`).
   - Admin (`/api/polls/admin/*`): verified e-mail in `ADMIN_EMAILS` (or optional `ADMIN_ANALYSIS_TOKEN` bearer token for stage-laptop `POST /api/polls/admin/analysis`).
 
@@ -28,7 +28,7 @@ Single remote backend of the `/dev/mtl 2026` keynote deck (`https://dev-mtl-keyn
 | IdP | `auth.sent-tech.ca` (existing) | Public OIDC client `keynote-feedbacks` (PKCE S256, EdDSA id_tokens, JWKS, magic link, no 2FA required) |
 | Stage-laptop analyst | `polls/analyst/run.mjs` | Reads public `/api/polls/results`, calls local h2a gateway, posts to `POST /api/polls/admin/analysis` |
 
-Code: `review/remote/src/` (`app.ts` shared Hono app, `oidc.ts` relying-party glue, `db.ts` SQLite + idempotent migration, `store.ts` `CommentStore`, `polls-store.ts` `SharedSqlitePollStore`, `polls-router.ts` `/api/polls/*` routes + SSE, `http.ts` `streamListener`, `snapshot.ts`, `server.ts` entry).
+Code: `review/remote/src/` (`app.ts` shared Hono app, `oidc.ts` relying-party glue, `db.ts` SQLite + idempotent migration, `store.ts` `CommentStore`, `polls-store.ts` `SharedSqlitePollStore`, `engram.ts` Engram v2 link filter + layer relations, `polls-router.ts` `/api/polls/*` routes + SSE, `http.ts` `streamListener`, `snapshot.ts`, `server.ts` entry).
 
 ## URLs of the service
 
@@ -57,7 +57,7 @@ Code: `review/remote/src/` (`app.ts` shared Hono app, `oidc.ts` relying-party gl
 | `POST /api/polls/submit` | verified session + `x-review: 1` | Submits full or explicit `partial: true` subset (idempotent), dual-scope `{ enterprise, personal }`, optional PII-scrubbed `openFeedback` (280 chars max, stored unlinkably) |
 | `GET /api/polls/results` | public | Masked aggregates by question × sector × scope (`< 5` masked, `< 10` per sector, `lowN < 120`, `openFeedbackCount` masked `< 5`; raw text & company names never exposed) |
 | `GET /api/polls/analysis` | public | Latest validated analysis dossier (LLM or `rules-fallback`, exact figures reinjected) |
-| `GET /api/polls/graph` | public | Live two-layer weighted graph (`enterprise` sectors + `personal` layer); **`?format=engram`** writes/serves the NetworkX node-link Engram v2 JSON snapshot from SQLite `polls_engram_snapshots` |
+| `GET /api/polls/graph` | public | Live two-layer weighted graph (`enterprise` sectors + `personal` layer); **`?format=engram`** writes/serves the filtered NetworkX node-link Engram v2 snapshot from SQLite `polls_engram_snapshots` (significant links only: `lift >= 1.2` OR union of top `k = 8` strongest links per node, `min_cell_size = 5`; `relation = co_answered_enterprise \| co_answered_personal \| co_answered_both`, keeping `scope`, `weight_*`, `lift_*`); add **`&full=1`** for the complete unfiltered graph (internal stats, still `min_cell_size = 5`) |
 | `GET /api/polls/stream` | public | Live SSE stream (`event: snapshot`, `{ results, graph, analysis, status, rev }`, 15 s `: ping`, `X-Accel-Buffering: no`) |
 | `GET /api/polls/admin/open-answers` | admin (`ADMIN_EMAILS`) | Scrubbed, unlinkable open answers ordered by random UUID (post-event synthesis) |
 | `POST /api/polls/admin/open` | admin + `x-review: 1` | Opens poll and broadcasts SSE |
@@ -97,7 +97,7 @@ On startup, `openDb()` runs an **idempotent** migration (`CREATE TABLE IF NOT EX
 | `polls_submissions` | Anonymous poll responses (no e-mail, no company name, no open text) |
 | `polls_company_names` | Optional company name per submission (never exposed by any public API, LLM payload, or Engram export) |
 | `polls_open_feedback` | PII-scrubbed open answers (**no `email_hmac`, no `submission_id`**, ordered by random UUID) |
-| `polls_engram_snapshots` | Persisted Engram v2 NetworkX node-link JSON snapshots (`rev`, `is_final`, `created_at`, `graph_json`) — replaces S3 graph uploads and served via `GET /api/polls/graph?format=engram` |
+| `polls_engram_snapshots` | Persisted filtered Engram v2 NetworkX node-link JSON snapshots (`rev`, `is_final`, `created_at`, `graph_json`, `lift >= 1.2` or top `k = 8` per node, `relation = co_answered_<scope>`) — replaces S3 graph uploads and served via `GET /api/polls/graph?format=engram` (use `&full=1` for complete graph) |
 
 ## Environment Variables & Secrets (No New Secret Required)
 
@@ -123,7 +123,7 @@ Same workload `deploy/keynote-feedbacks/` in `rhanka/sentropic-apps` (namespace 
 3. Verify:
    - `curl -fsS https://feedbacks.sent-tech.ca/healthz` -> `{"ok":true,"polls":{"format":"v2","status":"open","submitted":0}}`
    - `curl -fsS https://feedbacks.sent-tech.ca/api/polls/config` -> `format.id: "v2"`
-   - `curl -fsS "https://feedbacks.sent-tech.ca/api/polls/graph?format=engram"` -> valid NetworkX node-link Engram v2 JSON
+   - `curl -fsS "https://feedbacks.sent-tech.ca/api/polls/graph?format=engram"` -> valid filtered NetworkX node-link Engram v2 JSON (`relation = co_answered_<scope>`, `lift >= 1.2` or top `k = 8` per node; add `&full=1` for complete export)
    - Existing comments remain readable/writable with zero migration step.
 
 ## Build, tests

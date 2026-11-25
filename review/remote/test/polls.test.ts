@@ -25,7 +25,7 @@ import {
   runAnalysisPass,
   validateAndReinjectAnalysis,
 } from '../../../polls/server/src/analysis.ts';
-import { ENGRAM_COMMUNITIES, buildEngramGraph, buildResults } from '../../../polls/server/src/analytics.ts';
+import { ENGRAM_COMMUNITIES, buildResults } from '../../../polls/server/src/analytics.ts';
 import type { EngramGraph, StoredSubmission } from '../../../polls/server/src/analytics.ts';
 import {
   DEFAULT_LLM_MODEL,
@@ -38,6 +38,8 @@ import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
 import { createInitialAnalystState, runAnalystCycle } from '../../../polls/analyst/src/cli.ts';
 import { createApp } from '../src/app.ts';
 import { openDb } from '../src/db.ts';
+import { ENGRAM_MIN_LIFT, ENGRAM_TOP_K, formatEngramGraph } from '../src/engram.ts';
+import type { RemoteEngramGraph } from '../src/engram.ts';
 import { streamListener } from '../src/http.ts';
 import { createOidc, pkceChallenge } from '../src/oidc.ts';
 
@@ -60,10 +62,16 @@ const FULL_CORE_V2 = {
 
 const VALID_COMMUNITIES = new Map<number, string>(ENGRAM_COMMUNITIES.map((c) => [c.id, c.name]));
 
-function assertValidEngramGraph(g: EngramGraph) {
+function assertValidEngramGraph(g: RemoteEngramGraph, expectedMode?: 'filtered' | 'full') {
   assert.equal(g.directed, false);
   assert.equal(g.multigraph, false);
   assert.equal(typeof g.graph, 'object');
+  assert.equal(g.graph.min_cell_size, 5);
+  if (expectedMode) {
+    assert.equal(g.graph.export_mode, expectedMode);
+    assert.equal(g.graph.min_lift, expectedMode === 'full' ? null : ENGRAM_MIN_LIFT);
+    assert.equal(g.graph.top_k_per_node, expectedMode === 'full' ? null : ENGRAM_TOP_K);
+  }
   assert.ok(Array.isArray(g.nodes));
   assert.ok(Array.isArray(g.links));
   assert.ok(Array.isArray(g.hyperedges));
@@ -85,9 +93,12 @@ function assertValidEngramGraph(g: EngramGraph) {
     assert.ok(nodeIds.has(l.source));
     assert.ok(nodeIds.has(l.target));
     assert.notEqual(l.source, l.target);
-    assert.equal(l.relation, 'co_answered');
     assert.ok(l.scope === 'enterprise' || l.scope === 'personal' || l.scope === 'both');
+    assert.equal(l.relation, `co_answered_${l.scope}`);
     assert.ok(Number.isInteger(l.weight) && l.weight >= 5);
+    assert.ok(l.weight_enterprise === null || l.weight_enterprise >= 5);
+    assert.ok(l.weight_personal === null || l.weight_personal >= 5);
+    assert.ok('lift_enterprise' in l && 'lift_personal' in l);
     assert.equal(l.confidence, 'EXTRACTED');
     assert.equal(l.confidence_score, 1);
   }
@@ -660,23 +671,277 @@ test('personal-only answers NEVER enter enterprise sector columns; masking < 5 &
   assert.equal(codexOpt.byType.startup.masked, true);
   assert.equal(codexOpt.byScope.personal.pct, 100);
 
-  // GET /api/polls/graph?format=engram writes snapshot into polls_engram_snapshots and returns valid Engram v2 JSON
+  // GET /api/polls/graph?format=engram writes filtered snapshot into polls_engram_snapshots and returns valid Engram v2 JSON
   const engramRes = await ctx.jar().call('GET', '/api/polls/graph?format=engram');
   assert.equal(engramRes.status, 200);
-  const engram = (await engramRes.json()) as EngramGraph;
-  assertValidEngramGraph(engram);
+  const engram = (await engramRes.json()) as RemoteEngramGraph;
+  assertValidEngramGraph(engram, 'filtered');
   assert.equal(JSON.stringify(engram).includes('Secret Org'), false);
   assert.equal(JSON.stringify(engram).includes('Retour anonyme'), false);
   const snapsOpen = ctx.pollStore.listEngramSnapshots('v2');
   assert.equal(snapsOpen.length, 1);
   assert.equal(snapsOpen[0].isFinal, false);
+  assert.equal(ctx.pollStore.getEngramSnapshot('v2')?.graph.graph.export_mode, 'filtered');
 
-  // Closing the poll writes a final snapshot (is_final = 1) into polls_engram_snapshots
+  // Closing the poll writes a final filtered snapshot (is_final = 1) into polls_engram_snapshots
   assert.equal((await admin.call('POST', '/api/polls/admin/close')).status, 200);
   const snapsClosed = ctx.pollStore.listEngramSnapshots('v2');
   assert.ok(snapsClosed.some((s) => s.isFinal === true));
-  const engramAfterClose = (await (await ctx.jar().call('GET', '/api/polls/graph?format=engram')).json()) as EngramGraph;
-  assertValidEngramGraph(engramAfterClose);
+  const engramAfterClose = (await (await ctx.jar().call('GET', '/api/polls/graph?format=engram')).json()) as RemoteEngramGraph;
+  assertValidEngramGraph(engramAfterClose, 'filtered');
+  const engramFullAfterClose = (await (await ctx.jar().call('GET', '/api/polls/graph?format=engram&full=1')).json()) as RemoteEngramGraph;
+  assertValidEngramGraph(engramFullAfterClose, 'full');
+  assert.ok(engramFullAfterClose.links.length >= engramAfterClose.links.length);
+
+  ctx.close();
+});
+
+test('Engram export filters by lift >= 1.2 OR top-k=8 per node (union), supports ?full=1, and encodes layer in relation', async () => {
+  // 1) Pure unit test of filtering threshold, top-k union, min_cell_size=5, and relation encoding
+  const makeNode = (id: string) => ({
+    id,
+    label: id,
+    file_type: 'concept' as const,
+    community: 0,
+    community_name: ENGRAM_COMMUNITIES[0].name,
+    tier: 'core' as const,
+    weight: 50,
+    weight_enterprise: 30,
+    weight_personal: 20,
+  });
+  const nodes = [makeNode('hub'), makeNode('bridge'), makeNode('leaf')];
+  for (let i = 0; i < 12; i++) nodes.push(makeNode(`n_${i}`));
+
+  const rawLinks: EngramGraph['links'] = [];
+  // 12 dense nodes all connected to each other with high weight (30) so their top-8 are filled by clique edges,
+  // plus edges to `hub` with weights 10..21 and lift 1.0 (so `hub` only keeps its top 8: n_4..n_11).
+  for (let i = 0; i < 12; i++) {
+    for (let j = i + 1; j < 12; j++) {
+      rawLinks.push({
+        source: `n_${i}`,
+        target: `n_${j}`,
+        relation: 'co_answered',
+        scope: 'enterprise',
+        weight: 30,
+        weight_enterprise: 30,
+        weight_personal: null,
+        lift_enterprise: 1.0,
+        lift_personal: null,
+        confidence: 'EXTRACTED',
+        confidence_score: 1,
+      });
+    }
+    rawLinks.push({
+      source: 'hub',
+      target: `n_${i}`,
+      relation: 'co_answered',
+      scope: i % 3 === 0 ? 'enterprise' : i % 3 === 1 ? 'personal' : 'both',
+      weight: 10 + i,
+      weight_enterprise: i % 3 === 1 ? null : 5 + i,
+      weight_personal: i % 3 === 0 ? null : 5 + i,
+      lift_enterprise: i % 3 === 1 ? null : 1.0,
+      lift_personal: i % 3 === 0 ? null : 1.0,
+      confidence: 'EXTRACTED',
+      confidence_score: 1,
+    });
+  }
+  // Low-weight link (weight 6, outside hub's top-8 and n_0's top-8) rescued ONLY by lift >= 1.2
+  rawLinks.push({
+    source: 'hub',
+    target: 'bridge',
+    relation: 'co_answered',
+    scope: 'both',
+    weight: 6,
+    weight_enterprise: 6,
+    weight_personal: null,
+    lift_enterprise: 1.2,
+    lift_personal: null,
+    confidence: 'EXTRACTED',
+    confidence_score: 1,
+  });
+  // Link with lift 1.19 (below 1.2) between hub and n_0's clique partner (not in top-8 of either) -> dropped by default
+  rawLinks.push({
+    source: 'bridge',
+    target: 'n_0',
+    relation: 'co_answered',
+    scope: 'personal',
+    weight: 6,
+    weight_enterprise: null,
+    weight_personal: 6,
+    lift_enterprise: null,
+    lift_personal: 1.19,
+    confidence: 'EXTRACTED',
+    confidence_score: 1,
+  });
+  // Make bridge have 9 heavier links to n_1..n_9 so bridge--n_0 (weight 6, lift 1.19) is outside bridge's top-8 too
+  for (let i = 1; i <= 9; i++) {
+    rawLinks.push({
+      source: 'bridge',
+      target: `n_${i}`,
+      relation: 'co_answered',
+      scope: 'enterprise',
+      weight: 25,
+      weight_enterprise: 25,
+      weight_personal: null,
+      lift_enterprise: 1.0,
+      lift_personal: null,
+      confidence: 'EXTRACTED',
+      confidence_score: 1,
+    });
+  }
+  // Union check: hub--leaf has weight 5 and lift 1.0 (rank #13 for hub), but it is leaf's ONLY link (top-8 of leaf) -> kept!
+  rawLinks.push({
+    source: 'hub',
+    target: 'leaf',
+    relation: 'co_answered',
+    scope: 'personal',
+    weight: 5,
+    weight_enterprise: null,
+    weight_personal: 5,
+    lift_enterprise: null,
+    lift_personal: 1.0,
+    confidence: 'EXTRACTED',
+    confidence_score: 1,
+  });
+  // Below min_cell_size = 5: always excluded, even with high lift and even with full=true
+  rawLinks.push({
+    source: 'leaf',
+    target: 'bridge',
+    relation: 'co_answered',
+    scope: 'enterprise',
+    weight: 4,
+    weight_enterprise: 4,
+    weight_personal: null,
+    lift_enterprise: 3.5,
+    lift_personal: null,
+    confidence: 'EXTRACTED',
+    confidence_score: 1,
+  });
+
+  const rawGraph: EngramGraph = {
+    directed: false,
+    multigraph: false,
+    graph: { schema: 'keynote-poll/engram@2', format: 'v2', submitted: 200, low_n: false, min_cell_size: 5, communities: 8 },
+    nodes,
+    links: rawLinks,
+    hyperedges: [],
+  };
+
+  const filtered = formatEngramGraph(rawGraph, { full: false });
+  const full = formatEngramGraph(rawGraph, { full: true });
+  assertValidEngramGraph(filtered, 'filtered');
+  assertValidEngramGraph(full, 'full');
+
+  const hasEdge = (g: RemoteEngramGraph, a: string, b: string) =>
+    g.links.find((l) => (l.source === a && l.target === b) || (l.source === b && l.target === a));
+
+  // min_cell_size=5 strictly enforced in both modes
+  assert.equal(hasEdge(filtered, 'leaf', 'bridge'), undefined);
+  assert.equal(hasEdge(full, 'leaf', 'bridge'), undefined);
+
+  // lift >= 1.2 keeps hub--bridge despite low weight; lift 1.19 drops bridge--n_0 by default but keeps it in full
+  const hubBridge = hasEdge(filtered, 'hub', 'bridge');
+  assert.ok(hubBridge);
+  assert.equal(hubBridge.relation, 'co_answered_both');
+  assert.equal(hubBridge.scope, 'both');
+  assert.equal(hubBridge.lift_enterprise, 1.2);
+  assert.equal(hasEdge(filtered, 'bridge', 'n_0'), undefined);
+  const bridgeN0Full = hasEdge(full, 'bridge', 'n_0');
+  assert.ok(bridgeN0Full);
+  assert.equal(bridgeN0Full.relation, 'co_answered_personal');
+
+  // top-8 for hub keeps hub--n_4..n_11 (weights 14..21) and drops hub--n_0..n_3 (weights 10..13, outside n_0..n_3 top-8 too)
+  assert.equal(hasEdge(filtered, 'hub', 'n_0'), undefined);
+  assert.equal(hasEdge(filtered, 'hub', 'n_3'), undefined);
+  assert.ok(hasEdge(filtered, 'hub', 'n_4'));
+  assert.ok(hasEdge(filtered, 'hub', 'n_11'));
+
+  // Union keeps hub--leaf (top-8 of leaf even though low weight for hub)
+  const hubLeaf = hasEdge(filtered, 'hub', 'leaf');
+  assert.ok(hubLeaf);
+  assert.equal(hubLeaf.relation, 'co_answered_personal');
+  assert.ok(filtered.links.length < full.links.length);
+
+  // 2) HTTP route test: ?format=engram (default filtered + persisted) vs ?format=engram&full=1 (complete, does not overwrite snapshot)
+  const ctx = await setup();
+  const tools = ['claude', 'codex', 'ide', 'agy', 'opencode'] as const;
+  const mems = ['none', 'files', 'vector', 'graph', 'nsp'] as const;
+  const auts = ['c0', 'c1', 'c2', 'c3'] as const;
+  const roles = ['rs_code', 'rs_review', 'rs_spec', 'rs_decide', 'rs_same'] as const;
+  const hds = ['hd_often', 'hd_sometimes', 'hd_rarely', 'hd_na'] as const;
+  const rcs = ['rc_none', 'rc_tasks', 'rc_scope', 'rc_title', 'rc_solo'] as const;
+  const imps = ['imp_vneg', 'imp_neg', 'imp_neutral', 'imp_pos', 'imp_vpos'] as const;
+  const types = ['manuf', 'services', 'pme', 'startup', 'autre'] as const;
+
+  for (let i = 0; i < 160; i++) {
+    const scope = i % 3 === 0 ? 'both' : i % 3 === 1 ? 'enterprise' : 'personal';
+    const t = types[i % types.length];
+    const toolA = tools[i % tools.length];
+    const toolB = tools[(i + 2) % tools.length];
+    ctx.pollStore.submit({
+      emailHmac: `engram-${i}`,
+      formatId: 'v2',
+      respondentType: t,
+      defaultScope: scope,
+      depthMode: 'fast',
+      answers: {
+        type: t,
+        ai_impact_year: imps[(i * 3) % imps.length],
+        code_tools:
+          scope === 'both'
+            ? { enterprise: [toolA, toolB], personal: [tools[(i + 1) % tools.length], 'claude'] }
+            : scope === 'personal'
+              ? { personal: [toolA, 'claude'] }
+              : { enterprise: [toolA, toolB] },
+        memory:
+          scope === 'both'
+            ? { enterprise: mems[(i * 2) % mems.length], personal: mems[(i * 3 + 1) % mems.length] }
+            : scope === 'personal'
+              ? { personal: mems[(i * 2) % mems.length] }
+              : { enterprise: mems[(i * 2) % mems.length] },
+        hidden_decision:
+          scope === 'personal'
+            ? { personal: hds[(i * 5) % hds.length] }
+            : { enterprise: hds[(i * 5) % hds.length] },
+        autonomy:
+          scope === 'both'
+            ? { enterprise: auts[i % auts.length], personal: auts[(i + 1) % auts.length] }
+            : scope === 'personal'
+              ? { personal: auts[i % auts.length] }
+              : { enterprise: auts[i % auts.length] },
+        career_role_change: rcs[(i * 7) % rcs.length],
+        role_shift:
+          scope === 'personal'
+            ? { personal: roles[(i * 3) % roles.length] }
+            : { enterprise: roles[(i * 3) % roles.length] },
+      },
+      isComplete: true,
+      answeredCount: 8,
+      nowMs: 1_764_250_000_000 + i * 1000,
+    });
+  }
+
+  const defGraph = (await (await ctx.jar().call('GET', '/api/polls/graph?format=engram')).json()) as RemoteEngramGraph;
+  const fullGraph = (await (await ctx.jar().call('GET', '/api/polls/graph?format=engram&full=1')).json()) as RemoteEngramGraph;
+  assertValidEngramGraph(defGraph, 'filtered');
+  assertValidEngramGraph(fullGraph, 'full');
+
+  assert.ok(defGraph.links.length > 0);
+  assert.ok(defGraph.links.length < fullGraph.links.length, `expected filtered (${defGraph.links.length}) < full (${fullGraph.links.length})`);
+  assert.equal(defGraph.graph.unfiltered_links, fullGraph.links.length);
+
+  // All 3 scope relations present across the graph
+  const rels = new Set(fullGraph.links.map((l) => l.relation));
+  assert.ok(rels.has('co_answered_enterprise'));
+  assert.ok(rels.has('co_answered_personal'));
+  assert.ok(rels.has('co_answered_both'));
+  assert.equal(rels.has('co_answered' as any), false);
+
+  // Snapshot stored in SQLite remains the default filtered export even after ?full=1 is queried
+  const stored = ctx.pollStore.getEngramSnapshot('v2');
+  assert.ok(stored);
+  assert.equal(stored.graph.graph.export_mode, 'filtered');
+  assert.equal(stored.graph.links.length, defGraph.links.length);
 
   ctx.close();
 });

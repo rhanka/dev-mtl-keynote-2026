@@ -7,10 +7,11 @@
 //   - Engram v2 graph snapshots live in polls_engram_snapshots (replaces S3 graph uploads).
 import crypto from 'node:crypto';
 import { DEFAULT_FORMAT, isDepthMode, isFormatId, isScopeMode } from '../../../polls/server/src/analytics.ts';
-import type { AnswersMap, DepthMode, EngramGraph, FormatId, ScopeMode, StoredSubmission } from '../../../polls/server/src/analytics.ts';
+import type { AnswersMap, DepthMode, FormatId, ScopeMode, StoredSubmission } from '../../../polls/server/src/analytics.ts';
 import type { PollAnalysisDossier } from '../../../polls/server/src/analysis.ts';
 import { bumpDataVersion, ensurePollsSchema, tx } from './db.ts';
 import type { Db } from './db.ts';
+import type { RemoteEngramGraph } from './engram.ts';
 
 export type PollStatus = 'open' | 'closed';
 
@@ -46,7 +47,7 @@ export type EngramSnapshotRecord = {
   rev: number;
   isFinal: boolean;
   createdAt: string;
-  graph: EngramGraph;
+  graph: RemoteEngramGraph;
 };
 
 export type PurgeResult = {
@@ -514,7 +515,7 @@ export class SharedSqlitePollStore {
   saveEngramSnapshot(
     formatId: FormatId,
     rev: number,
-    graph: EngramGraph,
+    graph: RemoteEngramGraph,
     opts: { isFinal: boolean; nowMs: number }
   ): EngramSnapshotRecord {
     const createdAt = new Date(opts.nowMs).toISOString();
@@ -571,7 +572,7 @@ export class SharedSqlitePollStore {
       rev: row.rev,
       isFinal: row.is_final === 1,
       createdAt: row.created_at,
-      graph: JSON.parse(row.graph_json) as EngramGraph,
+      graph: JSON.parse(row.graph_json) as RemoteEngramGraph,
     };
   }
 

@@ -245,11 +245,20 @@ test('load test: 800 poll respondents + interleaved comments on shared SQLite WA
 
     const engram = await (await fetch(base + '/api/polls/graph?format=engram')).json();
     assert.equal(engram.directed, false);
+    assert.equal(engram.graph.export_mode, 'filtered');
+    assert.equal(engram.graph.min_lift, 1.2);
+    assert.equal(engram.graph.top_k_per_node, 8);
     assert.ok(engram.nodes.length >= 10);
     assert.ok(engram.links.length >= 10);
+    assert.ok(engram.links.every((l: { relation: string; scope: string }) => l.relation === `co_answered_${l.scope}`));
     assert.equal(JSON.stringify(engram).includes('Org '), false);
     assert.equal(JSON.stringify(engram).includes('formation pratique'), false);
     assert.equal(svc.pollStore.listEngramSnapshots('v2').length, 1);
+
+    const engramFull = await (await fetch(base + '/api/polls/graph?format=engram&full=1')).json();
+    assert.equal(engramFull.graph.export_mode, 'full');
+    assert.ok(engramFull.links.length >= engram.links.length);
+    assert.ok(engramFull.links.every((l: { relation: string; scope: string }) => l.relation === `co_answered_${l.scope}`));
 
     const cmtList = await (await fetch(base + art, { headers: { origin: 'http://127.0.0.1', cookie: reviewerCookie } })).json();
     assert.equal(cmtList.items.length, 21);
