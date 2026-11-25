@@ -20,7 +20,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   const sinks = (k) => k % 3 === 1 || k % 7 === 2;   // agents that sink when gauges run dry (slides/delegation/src/factory.js)
   const isOrgSlot = (k) => (k >> 1) % 5 !== 1 && (k >> 1) % 5 !== 3; // 12 evenly spaced pairs = 24 organized agents along the belt
   // ---- shared state for the persistent S:dev workshop (chapters 41-50) ----
-  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipCtrl: null };
+  const ST = { root: null, on: false, beltMode: 'off', isDry: false, isOrg: false, t0: 0, last: 0, dt: 0, time: 0, u: 0, count: DG.manage, lev: DG.levels[0].slice(), dry: 0, stall: -1, stallK: 0, gateLit: 0, gateMode: 'off', near: 0, far: 0, decSub: 0, beat: null, blindPhase: 0, blindQ: null, clipSound: false, clipSub: null, clipCtrl: null };
   const marker = () => function () { const g = new THREE.Group(); g.userData.dyn = true; return g; }; B.dgdry = marker(); B.dgrun = marker();
   K.setSub = function (n, view, instant) {
     const v = +n || 0;
@@ -51,15 +51,28 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   K.onHide = function () { if (ST.clipCtrl) ST.clipCtrl.stop(); };
   K.onCue = function (m, onBlind) {
     if (!m) return;
+    if (m.type === 'clip-sub') {
+      ST.clipSub = (m.fr || m.en) ? { fr: m.fr || '', en: m.en || '' } : null;
+      return;
+    }
+    if (m.type === 'clip-end') {
+      ST.clipSub = null;
+      if (onBlind) {
+        ST.blindPhase = 1;
+        if (ST.clipCtrl) { ST.clipCtrl.stopSound(); ST.clipCtrl.setDim(0.72); }
+        if (K.setViewPreset) K.setViewPreset('blind2');
+      }
+      return;
+    }
     if (m.type === 'clip') {
       if (m.action === 'stop') { if (ST.clipCtrl) ST.clipCtrl.stopSound(); }
-      else if (m.action === 'pause') { ST.clipSound = false; }
-      else if (m.action === 'resume' && onBlind) { ST.clipSound = true; }
-      else if (m.action === 'sound') { ST.clipSound = !!m.sound; }
+      else if (m.action === 'pause') { if (ST.clipCtrl) ST.clipCtrl.pause(); else ST.clipSound = false; }
+      else if (m.action === 'resume' && onBlind) { if (ST.clipCtrl) ST.clipCtrl.resume(m.sound !== false); else ST.clipSound = true; }
+      else if (m.action === 'sound') { if (ST.clipCtrl) ST.clipCtrl.setSound(!!m.sound); else ST.clipSound = !!m.sound; }
       else if ((m.sound || m.hosted) && onBlind) {
         ST.blindPhase = 0;
         if (K.setViewPreset) K.setViewPreset('blind');
-        if (ST.clipCtrl) ST.clipCtrl.playSound();
+        if (ST.clipCtrl) ST.clipCtrl.playSound(m.sound !== false);
       } else if (ST.clipCtrl) ST.clipCtrl.stopSound();
     } else if (m.type === 'beat') {
       ST.beat = m.beat ? { k: m.beat, t0: ST.time } : null;
@@ -477,7 +490,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     [-9.5, 9.5].forEach((x) => M.sh(box(g, M.steelD, x, 0, -0.35, 0.7, y0 - 0.4, 0.6)));
     const trim = box(g, M.orangeGlow, 0, y0 - 0.62, 0.02, W + 1.0, 0.12, 0.12, { noShadow: true }); trim.userData.dyn = true;
     const clip = DC && DC.clip, subs = (DC && DC.subs) || {};
-    let vid = null, poster = null, booted = false, lastDraw = 0, dim = 0, dimTo = 0;
+    let vid = null, poster = null, booted = false, lastDraw = 0, dim = 0, dimTo = 0, clipAudio = true, clipPaused = false, fbSubKey = null;
     const dubs = {};
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 420;
     const cx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -485,6 +498,13 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
     M.plane(g, mat, 0, y0 + H / 2, 0, W, H);
     function activeDub() { const d = dubs[lang()]; return d && !d.__err ? d : null; }
     function stopDubs() { for (const k in dubs) { dubs[k].pause(); try { dubs[k].currentTime = 0; } catch (e) { /* ignore */ } } }
+    function subLine(l, t) { const list = subs[l] || []; for (let i = 0; i < list.length; i++) if (t >= list[i].a && t < list[i].b) return list[i].t; return ''; }
+    function clearFbSub() { if (fbSubKey !== null) { fbSubKey = null; ST.clipSub = null; try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-sub', fr: '', en: '' }, '*'); } catch (e) { /* ignore */ } } }
+    function finishFallbackClip() {
+      stopSound(); dimTo = 0.72; ST.blindPhase = 1;
+      if (K.setViewPreset) K.setViewPreset('blind2');
+      try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-end' }, '*'); } catch (e) { /* ignore */ }
+    }
     function bootMedia() {
       if (booted || !clip) return;
       booted = true;
@@ -494,8 +514,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         vid.addEventListener('loadeddata', function () { drawScreen(); });
         vid.addEventListener('ended', function () {
           if (ST.clipSound) {
-            stopSound(); dimTo = 0.72; ST.blindPhase = 1;
-            if (K.setViewPreset) K.setViewPreset('blind2');
+            finishFallbackClip();
           } else if (dimTo < 0.5 && g.visible) {
             try { vid.currentTime = clip.start || 0; } catch (e) { /* ignore */ }
             const p = vid.play(); if (p && p.catch) p.catch(function () {});
@@ -509,27 +528,61 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         });
       }
     }
-    function slideVideo() {
+    function slideVideoEl() {
       try {
         const f = document.querySelector('#stage iframe.on');
-        const v = f && f.contentDocument && f.contentDocument.querySelector('.dc-clip video');
-        return v && v.readyState >= 2 && v.videoWidth > 0 ? v : null;
+        return (f && f.contentDocument && f.contentDocument.querySelector('.dc-clip video')) || null;
       } catch (e) { return null; }
     }
+    function slideVideo() {
+      const v = slideVideoEl();
+      return v && v.readyState >= 2 && v.videoWidth > 0 ? v : null;
+    }
     function stopSound() {
-      ST.clipSound = false;
+      ST.clipSound = false; clipPaused = false;
+      clearFbSub();
       if (vid) vid.muted = true;
       stopDubs();
     }
-    function playSound() {
+    function pauseClip() {
+      clipPaused = true;
+      if (!slideVideoEl()) {
+        if (vid && !vid.paused) vid.pause();
+        for (const k in dubs) dubs[k].pause();
+      }
+    }
+    function resumeClip(withAudio) {
+      clipPaused = false; clipAudio = withAudio !== false;
+      if (slideVideoEl()) { ST.clipSound = true; return; }
+      if (!vid || reduced) return;
+      ST.clipSound = true;
+      const d = clipAudio ? activeDub() : null;
+      vid.muted = !clipAudio || !!d;
+      const pv = vid.play(); if (pv && pv.catch) pv.catch(function () {});
+      if (d) { const pd = d.play(); if (pd && pd.catch) pd.catch(function () {}); }
+    }
+    function setClipSound(on) {
+      clipAudio = !!on;
+      if (slideVideoEl() || !vid) return;
+      const d = clipAudio ? activeDub() : null;
+      vid.muted = !clipAudio || !!d;
+      if (!d) stopDubs();
+      else if (ST.clipSound && !clipPaused && !vid.paused) {
+        const ct = Math.max(0, vid.currentTime - (clip ? clip.start : 0));
+        try { d.currentTime = ct; } catch (e) { /* ignore */ }
+        const pd = d.play(); if (pd && pd.catch) pd.catch(function () {});
+      }
+    }
+    function playSound(withAudio) {
+      clipAudio = withAudio !== false; clipPaused = false;
       // When the live 2D slide iframe is same-origin and unpaused, IT owns clip audio, presenter clip-sub and clip-end.
-      if (slideVideo()) { dimTo = 0; ST.clipSound = true; return; }
+      if (slideVideoEl()) { dimTo = 0; ST.clipSound = true; return; }
       bootMedia();
       if (!vid || reduced) return;
       dimTo = 0; ST.clipSound = true;
       if (K.silenceSlideClip) K.silenceSlideClip();
       try { vid.currentTime = clip.start || 0; } catch (e) { /* ignore */ }
-      const d = activeDub(); vid.muted = !!d;
+      const d = clipAudio ? activeDub() : null; vid.muted = !clipAudio || !!d;
       const pv = vid.play(); if (pv && pv.catch) pv.catch(function () { stopSound(); });
       if (d) {
         stopDubs();
@@ -541,13 +594,13 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       stopSound();
       if (vid && !vid.paused) vid.pause();
     }
-    ST.clipCtrl = { playSound: playSound, stopSound: stopSound, stop: stopAll, setDim: function (v) { dimTo = clamp(+v || 0, 0, 1); } };
+    ST.clipCtrl = { playSound: playSound, stopSound: stopSound, pause: pauseClip, resume: resumeClip, setSound: setClipSound, stop: stopAll, setDim: function (v) { dimTo = clamp(+v || 0, 0, 1); } };
     g.userData.setState = function (st, instant) {
       if (!st || st.inactive) { stopAll(); dimTo = 1; if (instant) dim = 1; return; }
       if (st.dim || st.parked) { stopSound(); dimTo = typeof st.dim === 'number' ? clamp(st.dim, 0, 1) : 1; if (instant) dim = dimTo; return; }
       dimTo = 0; ST.blindPhase = 0; ST.beat = null;
       if (instant) dim = 0;
-      if (!slideVideo()) bootMedia();
+      if (!slideVideoEl()) bootMedia();
     };
     function drawScreen() {
       const w = cv.width, h = cv.height, L = lang();
@@ -561,8 +614,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '600 32px ' + FONT; cx.textAlign = 'center'; cx.fillText(dTerm('gag.closed'), w / 2, 340);
       }
       const t = srcVid ? Math.max(0, srcVid.currentTime - (clip ? clip.start : 0)) : 7.0;
-      const list = subs[L] || subs.fr || []; let line = '';
-      for (let i = 0; i < list.length; i++) if (t >= list[i].a && t < list[i].b) { line = list[i].t; break; }
+      const line = subLine(L, t) || subLine('fr', t);
       const presenterPlaying = !!(window.Presenter && window.Presenter.state && window.Presenter.state().playing);
       if (line && dim < 0.6 && !presenterPlaying) {
         const ls = line.split('\n'); cx.font = '650 30px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -581,19 +633,21 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       mat.emissiveIntensity = lerp(1.25, 0.10, dim);
       trim.visible = dim < 0.7;
       if (dimTo > 0.5) { if (vid && !vid.paused) vid.pause(); if (t - lastDraw > 0.25) { lastDraw = t; drawScreen(); } return; }
-      const sv = slideVideo();
-      if (sv) {
+      const hasSv = !!slideVideoEl();
+      if (hasSv) {
         if (vid && !vid.paused) vid.pause();
         stopDubs();
       } else {
         bootMedia();
-        if (vid && !reduced && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
-        if (ST.clipSound && vid && !vid.paused) {
-          const d = activeDub();
-          vid.muted = !!d;
+        if (vid && !reduced && !clipPaused && vid.paused && vid.readyState >= 2) { const p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+        if (ST.clipSound && !clipPaused && vid && !vid.paused) {
+          const d = clipAudio ? activeDub() : null;
+          vid.muted = !clipAudio || !!d;
           const ct = Math.max(0, vid.currentTime - (clip ? clip.start : 0));
+          const fr = subLine('fr', ct), en = subLine('en', ct), hk = fr + '|' + en;
+          if (hk !== fbSubKey) { fbSubKey = hk; ST.clipSub = { fr: fr, en: en }; try { window.postMessage({ source: 'slide', slide: 'decision', type: 'clip-sub', fr: fr, en: en }, '*'); } catch (e) { /* ignore */ } }
           if (d && !d.paused && Math.abs(d.currentTime - ct) > 0.16) { try { d.currentTime = ct; } catch (e) { /* ignore */ } }
-          if (clip && clip.end > clip.start && vid.currentTime >= clip.end) { stopSound(); dimTo = 0.72; ST.blindPhase = 1; if (K.setViewPreset) K.setViewPreset('blind2'); }
+          if (clip && clip.end > clip.start && vid.currentTime >= clip.end) finishFallbackClip();
         }
       }
       if (t - lastDraw > 0.045) { lastDraw = t; drawScreen(); }
