@@ -104,7 +104,7 @@ function createCinematic(opts) {
       if (!p) { const b = kit.build(pid); if (!b) return; const obj = b.make(st.a > 0.5); obj.visible = false; factory.add(obj); p = parts[pid] = { obj: obj, o: 0, to: null, loopT: Math.random() * 100, s: [1, 1, 1], acc: st.a > 0.5, persistShell: persist ? v.shell : null }; obj.position.fromArray(st.p); obj.rotation.y = st.r; }
       if (persist) p.persistShell = v.shell;
       const s = typeof st.s === 'number' ? [st.s, st.s, st.s] : st.s;
-      p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, o: 1, persist: persist };
+      p.to = { p: st.p, r: st.r, s: s, loop: st.loop || null, path: st.path || null, exitTo: st.exitTo || null, o: 1, persist: persist };
       if (p.o < 0.01 && !instant && st.from) { p.obj.position.fromArray(st.from); p.obj.rotation.y = st.r; p.s = s.slice(); p.o = 0.6; }   // a part that comes in from somewhere (a row rolling in), not on the spot
       else if (p.o < 0.01 || instant) { p.obj.position.fromArray(st.p); p.obj.rotation.y = st.r; p.s = s.slice(); }
       if (instant || persist) { p.o = 1; p.obj.visible = true; }
@@ -122,7 +122,7 @@ function createCinematic(opts) {
         if (p.obj.userData.setState) p.obj.userData.setState({ parked: true }, instant);
         return;
       }
-      p.to = Object.assign({}, p.to, { o: 0, persist: false });
+      p.to = Object.assign({}, p.to, { o: 0, persist: false, p: p.to.exitTo || p.to.p });
       if (p.obj.userData.setState) p.obj.userData.setState({ inactive: true }, instant);
       if (instant) { p.o = 0; p.obj.visible = false; }
     });
@@ -140,7 +140,7 @@ function createCinematic(opts) {
       else if (to.path && p.o > 0.9) { const P = to.path, u = P.saw ? (P.u0 + t * P.f) % 1 : 0.5 + 0.5 * Math.cos(TAU * t / P.per + P.ph); o.position.set(lerp(P.a[0], P.b[0], u), lerp(P.a[1], P.b[1], u), lerp(P.a[2], P.b[2], u)); }   // a pulse along a link, a part held over its place
       else { o.position.x += (to.p[0] - o.position.x) * k; o.position.y += (to.p[1] - o.position.y) * k; o.position.z += (to.p[2] - o.position.z) * k; let dr = to.r - o.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.rotation.y += dr * k; }
       for (let i = 0; i < 3; i++) p.s[i] += (to.s[i] - p.s[i]) * k;
-      const e = to.persist ? 1 : 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e); o.userData.ps = p.s[0];
+      const e = (to.persist || o.userData.noScale) ? 1 : 0.35 + 0.65 * smooth(p.o); o.scale.set(p.s[0] * e, p.s[1] * e, p.s[2] * e); o.userData.ps = p.s[0];
     }
   }
 
