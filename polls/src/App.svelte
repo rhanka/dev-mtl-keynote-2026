@@ -139,11 +139,11 @@
 
 {#if surface === 'participant'}
   <div class="poll-shell poll-shell--participant">
-    <Container size="sm" padding={true}>
+    <Container size="full" padding={false} class="poll-participant-container">
       <Stack gap={3}>
         <header class="poll-participant-header">
-          <Inline justify="between" align="center" wrap={true} gap={2}>
-            <Stack gap={1}>
+          <Inline justify="between" align="center" wrap={false} gap={3}>
+            <Stack gap={1} class="poll-participant-title">
               <Typography variant="h3" as="h1">{t.appTitle}</Typography>
               <Typography variant="caption" tone="secondary">{t.participantSubtitle}</Typography>
             </Stack>

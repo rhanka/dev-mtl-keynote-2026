@@ -3,7 +3,6 @@
   import Badge from 'ds/Badge.svelte';
   import Button from 'ds/Button.svelte';
   import Card from 'ds/Card.svelte';
-  import Checkbox from 'ds/Checkbox.svelte';
   import CheckboxGroup from 'ds/CheckboxGroup.svelte';
   import ContentSwitcher from 'ds/ContentSwitcher.svelte';
   import Divider from 'ds/Divider.svelte';
@@ -509,13 +508,6 @@
     setQuestionAnswer(q, scopeKey, resolved, keepOtherSide);
   }
 
-  function toggleDualMultiOption(q, scopeKey, optionId) {
-    const rawPrev = getActiveValue(q, scopeKey);
-    const prev = Array.isArray(rawPrev) ? rawPrev : [];
-    const nextValues = prev.includes(optionId) ? prev.filter((x) => x !== optionId) : [...prev, optionId];
-    handleMultiChange(q, scopeKey, nextValues, true);
-  }
-
   function goPrev() {
     submitError = '';
     if (qIndex === coreQuestions.length && selectedThemes.length > 0) {
@@ -688,37 +680,36 @@
   }
 </script>
 
-<div class="poll-phone-layout">
-  <div class="poll-phone-frame">
-    <div class="poll-phone-notch" aria-hidden="true"></div>
-    <Card class="poll-phone-card">
-      <Stack gap={4}>
-        <Inline justify="between" align="center" wrap={true} gap={2}>
-          <Typography variant="h4" as="h2">
-            {questionnaire.name[lang] || questionnaire.name.fr}
-          </Typography>
-          {#if (step === 'questions' || step === 'entry_scope' || step === 'entry_depth' || step === 'gate' || step === 'open') && expiresAt > 0}
-            <Tag tone={draftExpired ? 'error' : 'info'} size="sm">
-              {t.phone.draftBadge(formatCountdown(remainingMs))}
-            </Tag>
-          {/if}
-        </Inline>
+<div class="poll-participant-layout">
+  <Card class="poll-participant-card">
+    <Stack gap={4}>
+      <Inline justify="between" align="center" wrap={true} gap={2}>
+        <Typography variant="h4" as="h2">
+          {questionnaire.name[lang] || questionnaire.name.fr}
+        </Typography>
+        {#if (step === 'questions' || step === 'entry_scope' || step === 'entry_depth' || step === 'gate' || step === 'open') && expiresAt > 0}
+          <Tag tone={draftExpired ? 'error' : 'info'} size="sm">
+            {t.phone.draftBadge(formatCountdown(remainingMs))}
+          </Tag>
+        {/if}
+      </Inline>
 
-        <Stepper steps={t.phone.steps} current={stepIndex} label={t.tabs.phone} />
+      <Stepper steps={t.phone.steps} current={stepIndex} label={t.tabs.phone} />
 
-        <Divider />
+      <Divider />
 
-        {#if step === 'email'}
-          {#if isLive && surface === 'participant' && !liveChecked}
-            <Typography variant="body-sm" tone="secondary">{t.phone.liveCheckingSession}</Typography>
-          {:else}
-            <form onsubmit={handleSendLink}>
-              <Stack gap={4}>
-                <Stack gap={1}>
-                  <Typography variant="h5" as="h3">{t.phone.emailTitle}</Typography>
-                  <Typography variant="body-sm" tone="secondary">{t.phone.emailIntro}</Typography>
-                </Stack>
+      {#if step === 'email'}
+        {#if isLive && surface === 'participant' && !liveChecked}
+          <Typography variant="body-sm" tone="secondary">{t.phone.liveCheckingSession}</Typography>
+        {:else}
+          <form onsubmit={handleSendLink}>
+            <Stack gap={4}>
+              <Stack gap={1}>
+                <Typography variant="h5" as="h3">{t.phone.emailTitle}</Typography>
+                <Typography variant="body-sm" tone="secondary">{t.phone.emailIntro}</Typography>
+              </Stack>
 
+              <div class="poll-fields-grid">
                 <Input
                   type="email"
                   label={t.phone.emailFieldLabel}
@@ -738,6 +729,7 @@
                   maxlength={80}
                   bind:value={company}
                 />
+              </div>
 
                 {#if !isLive && existingDraft}
                   <Alert
@@ -815,6 +807,7 @@
             <Typography variant="h5" as="h3">{t.phone.entryScopeTitle}</Typography>
 
             <TileGroup
+              class="poll-tiles-grid"
               name="poll-entry-scope"
               legend={Q.entry.scope.label[lang] || Q.entry.scope.label.fr}
               items={scopeTileItems}
@@ -826,6 +819,7 @@
             />
 
             <Alert
+              class="poll-privacy-compact"
               tone="info"
               title={t.phone.sideCardTitle}
               message={t.phone.dataCommitmentSummary}
@@ -846,6 +840,7 @@
             <Typography variant="h5" as="h3">{t.phone.entryDepthTitle}</Typography>
 
             <TileGroup
+              class="poll-tiles-grid poll-tiles-grid--two"
               name="poll-entry-depth"
               legend={Q.entry.depth.label[lang] || Q.entry.depth.label.fr}
               items={depthTileItems}
@@ -910,7 +905,7 @@
             {/if}
 
             {#if currentQuestion.contextual && activeScopeForCurrent === 'both'}
-              <!-- Mode « Les deux » : grille double colonne sur >= 680 px, cartes empilées sur mobile 390 px -->
+              <!-- Mode « Les deux » : deux colonnes larges côte à côte dès >= 680 px, empilées sur mobile -->
               {@const entVal = getActiveValue(currentQuestion, 'enterprise')}
               {@const perVal = getActiveValue(currentQuestion, 'personal')}
               <Stack gap={3}>
@@ -929,120 +924,58 @@
                   {/if}
                 </Stack>
 
-                <div class="poll-dual-desktop">
-                  <table class="poll-dual-table" aria-label={currentQuestion.label[lang] || currentQuestion.label.fr}>
-                    <thead>
-                      <tr>
-                        <th>{t.phone.dualOptionHeader}</th>
-                        <th class="is-center">{t.phone.dualEnterpriseCol}</th>
-                        <th class="is-center">{t.phone.dualPersonalCol}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {#each displayedOptions as opt (opt.value)}
-                        <tr>
-                          <td><Typography variant="body-sm">{opt.label}</Typography></td>
-                          <td class="is-center">
-                            <span class="poll-dual-cell">
-                              {#if currentQuestion.type === 'multi'}
-                                <Checkbox
-                                  label={`${opt.label} — ${t.phone.dualEnterpriseTitle}`}
-                                  aria-label={`${opt.label} — ${t.phone.dualEnterpriseTitle}`}
-                                  checked={Array.isArray(entVal) && entVal.includes(opt.value)}
-                                  onchange={() => toggleDualMultiOption(currentQuestion, 'enterprise', opt.value)}
-                                />
-                              {:else}
-                                <Radio
-                                  name={`dual-ent-${currentQuestion.id}`}
-                                  value={opt.value}
-                                  label={`${opt.label} — ${t.phone.dualEnterpriseTitle}`}
-                                  aria-label={`${opt.label} — ${t.phone.dualEnterpriseTitle}`}
-                                  checked={entVal === opt.value}
-                                  onchange={() => handleSingleChange(currentQuestion, 'enterprise', opt.value, true)}
-                                />
-                              {/if}
-                            </span>
-                          </td>
-                          <td class="is-center">
-                            <span class="poll-dual-cell">
-                              {#if currentQuestion.type === 'multi'}
-                                <Checkbox
-                                  label={`${opt.label} — ${t.phone.dualPersonalTitle}`}
-                                  aria-label={`${opt.label} — ${t.phone.dualPersonalTitle}`}
-                                  checked={Array.isArray(perVal) && perVal.includes(opt.value)}
-                                  onchange={() => toggleDualMultiOption(currentQuestion, 'personal', opt.value)}
-                                />
-                              {:else}
-                                <Radio
-                                  name={`dual-per-${currentQuestion.id}`}
-                                  value={opt.value}
-                                  label={`${opt.label} — ${t.phone.dualPersonalTitle}`}
-                                  aria-label={`${opt.label} — ${t.phone.dualPersonalTitle}`}
-                                  checked={perVal === opt.value}
-                                  onchange={() => handleSingleChange(currentQuestion, 'personal', opt.value, true)}
-                                />
-                              {/if}
-                            </span>
-                          </td>
-                        </tr>
-                      {/each}
-                    </tbody>
-                  </table>
-                </div>
+                <div class="poll-dual-grid">
+                  <Card class="poll-dual-col">
+                    <Stack gap={2}>
+                      <div><Badge tone="info">{t.phone.dualEnterpriseTitle}</Badge></div>
+                      {#if currentQuestion.type === 'multi'}
+                        <CheckboxGroup
+                          name={`dual-ent-${currentQuestion.id}`}
+                          aria-label={t.phone.dualEnterpriseTitle}
+                          options={displayedOptions}
+                          value={Array.isArray(entVal) ? entVal : []}
+                          onchange={(vals) => handleMultiChange(currentQuestion, 'enterprise', vals, true)}
+                        />
+                      {:else}
+                        <RadioGroup
+                          name={`dual-ent-${currentQuestion.id}`}
+                          aria-label={t.phone.dualEnterpriseTitle}
+                          options={displayedOptions}
+                          value={typeof entVal === 'string' ? entVal : ''}
+                          onchange={(val) => handleSingleChange(currentQuestion, 'enterprise', val, true)}
+                        />
+                      {/if}
+                    </Stack>
+                  </Card>
 
-                <div class="poll-dual-mobile">
-                  <Stack gap={3}>
-                    <Card>
-                      <Stack gap={2}>
-                        <div><Badge tone="info">{t.phone.dualEnterpriseTitle}</Badge></div>
-                        {#if currentQuestion.type === 'multi'}
-                          <CheckboxGroup
-                            name={`mob-ent-${currentQuestion.id}`}
-                            aria-label={t.phone.dualEnterpriseTitle}
-                            options={displayedOptions}
-                            value={Array.isArray(entVal) ? entVal : []}
-                            onchange={(vals) => handleMultiChange(currentQuestion, 'enterprise', vals, true)}
-                          />
-                        {:else}
-                          <RadioGroup
-                            name={`mob-ent-${currentQuestion.id}`}
-                            aria-label={t.phone.dualEnterpriseTitle}
-                            options={displayedOptions}
-                            value={typeof entVal === 'string' ? entVal : ''}
-                            onchange={(val) => handleSingleChange(currentQuestion, 'enterprise', val, true)}
-                          />
-                        {/if}
-                      </Stack>
-                    </Card>
-
-                    <Card>
-                      <Stack gap={2}>
-                        <div><Badge tone="neutral">{t.phone.dualPersonalTitle}</Badge></div>
-                        {#if currentQuestion.type === 'multi'}
-                          <CheckboxGroup
-                            name={`mob-per-${currentQuestion.id}`}
-                            aria-label={t.phone.dualPersonalTitle}
-                            options={displayedOptions}
-                            value={Array.isArray(perVal) ? perVal : []}
-                            onchange={(vals) => handleMultiChange(currentQuestion, 'personal', vals, true)}
-                          />
-                        {:else}
-                          <RadioGroup
-                            name={`mob-per-${currentQuestion.id}`}
-                            aria-label={t.phone.dualPersonalTitle}
-                            options={displayedOptions}
-                            value={typeof perVal === 'string' ? perVal : ''}
-                            onchange={(val) => handleSingleChange(currentQuestion, 'personal', val, true)}
-                          />
-                        {/if}
-                      </Stack>
-                    </Card>
-                  </Stack>
+                  <Card class="poll-dual-col">
+                    <Stack gap={2}>
+                      <div><Badge tone="neutral">{t.phone.dualPersonalTitle}</Badge></div>
+                      {#if currentQuestion.type === 'multi'}
+                        <CheckboxGroup
+                          name={`dual-per-${currentQuestion.id}`}
+                          aria-label={t.phone.dualPersonalTitle}
+                          options={displayedOptions}
+                          value={Array.isArray(perVal) ? perVal : []}
+                          onchange={(vals) => handleMultiChange(currentQuestion, 'personal', vals, true)}
+                        />
+                      {:else}
+                        <RadioGroup
+                          name={`dual-per-${currentQuestion.id}`}
+                          aria-label={t.phone.dualPersonalTitle}
+                          options={displayedOptions}
+                          value={typeof perVal === 'string' ? perVal : ''}
+                          onchange={(val) => handleSingleChange(currentQuestion, 'personal', val, true)}
+                        />
+                      {/if}
+                    </Stack>
+                  </Card>
                 </div>
               </Stack>
             {:else if currentQuestion.type === 'multi'}
               {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
               <CheckboxGroup
+                class="poll-options-grid"
                 name={`q-v2-${currentQuestion.id}-${activeScopeForCurrent}`}
                 legend={currentQuestion.label[lang] || currentQuestion.label.fr}
                 helperText={currentQuestion.helperText?.[lang] ||
@@ -1056,6 +989,7 @@
               {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
               <Stack gap={3}>
                 <RadioGroup
+                  class="poll-options-grid poll-options-grid--bipolar"
                   name={`q-v2-${currentQuestion.id}`}
                   legend={currentQuestion.label[lang] || currentQuestion.label.fr}
                   helperText={currentQuestion.helperText?.[lang] || currentQuestion.helperText?.fr || t.phone.scaleHint}
@@ -1082,6 +1016,7 @@
             {:else}
               {@const curVal = getActiveValue(currentQuestion, activeScopeForCurrent)}
               <RadioGroup
+                class="poll-options-grid"
                 name={`q-v2-${currentQuestion.id}-${activeScopeForCurrent}`}
                 legend={currentQuestion.label[lang] || currentQuestion.label.fr}
                 helperText={currentQuestion.helperText?.[lang] ||
@@ -1109,26 +1044,28 @@
               </Button>
             </Inline>
 
-            <Divider />
+            {#if !isLive || answeredCount > 0}
+              <Divider />
 
-            <Inline justify={isLive ? 'end' : 'between'} align="center" wrap={true} gap={2}>
-              {#if !isLive}
-                <Button variant="ghost" size="sm" type="button" onclick={leaveForLater}>
-                  {t.phone.leaveAndResumeBtn}
-                </Button>
-              {/if}
+              <Inline justify={isLive ? 'end' : 'between'} align="center" wrap={true} gap={2}>
+                {#if !isLive}
+                  <Button variant="ghost" size="sm" type="button" onclick={leaveForLater}>
+                    {t.phone.leaveAndResumeBtn}
+                  </Button>
+                {/if}
 
-              {#if answeredCount > 0}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  type="button"
-                  onclick={() => (partialModalOpen = true)}
-                >
-                  {t.phone.submitPartialBtn(answeredCount, questions.length)}
-                </Button>
-              {/if}
-            </Inline>
+                {#if answeredCount > 0}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    onclick={() => (partialModalOpen = true)}
+                  >
+                    {t.phone.submitPartialBtn(answeredCount, questions.length)}
+                  </Button>
+                {/if}
+              </Inline>
+            {/if}
           </Stack>
         {:else if step === 'gate'}
           <!-- Palier après Q8 : Tout prendre / Choisir les thèmes / Envoyer mes 8 réponses -->
@@ -1138,7 +1075,7 @@
               <Typography variant="body-sm" tone="secondary">{t.phone.gateSubtitle}</Typography>
             </Stack>
 
-            <Stack gap={2}>
+            <div class="poll-gate-actions">
               <Button
                 variant={depthMode === 'fast' ? 'primary' : 'secondary'}
                 type="button"
@@ -1165,11 +1102,12 @@
               >
                 {t.phone.gatePickThemesBtn}
               </Button>
-            </Stack>
+            </div>
 
             {#if pickingThemes}
               <Divider />
               <CheckboxGroup
+                class="poll-options-grid"
                 name="poll-deep-themes"
                 legend={t.phone.gateThemesLegend}
                 helperText={t.phone.gateThemesHelper}
@@ -1223,6 +1161,7 @@
             </Stack>
 
             <Textarea
+              class="poll-field-wide"
               label={openQuestion?.label?.[lang] || openQuestion?.label?.fr || t.phone.openTitle}
               placeholder={openQuestion?.placeholder?.[lang] || openQuestion?.placeholder?.fr || ''}
               helperText={t.phone.openCharsLeft(openFeedback.length, 280)}
@@ -1310,7 +1249,7 @@
           </Stack>
         {/if}
 
-        <footer class="poll-phone-footer">
+        <footer class="poll-participant-footer">
           <Typography variant="caption" tone="secondary">
             <Link
               href="#engagement-donnees"
@@ -1327,7 +1266,6 @@
       </Stack>
     </Card>
   </div>
-</div>
 
 <Modal
   open={partialModalOpen}
