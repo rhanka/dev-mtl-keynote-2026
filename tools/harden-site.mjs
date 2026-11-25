@@ -4,10 +4,12 @@
 // so a new deck-data.js is picked up as soon as index.html is refetched.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 const site = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'site');
-// REVIEW_REMOTE (online comments, review/REMOTE.md): the one external origin the page may call, and only with that flag.
-const REMOTE = /^https:\/\/[\w.-]+(:\d+)?$/.test(process.env.REVIEW_REMOTE || '') ? ' ' + process.env.REVIEW_REMOTE : '';
+// REVIEW_REMOTE (online comments, review/REMOTE.md) and SYNC_REMOTE (multi-screen sync, review/remote/SYNC.md):
+// external origins the page may call, added to connect-src only when set.
+const REMOTE_RE = /^https:\/\/[\w.-]+(:\d+)?$/;
+const REMOTES = [...new Set([process.env.REVIEW_REMOTE, process.env.SYNC_REMOTE].filter((v) => REMOTE_RE.test(v || '')))].map((v) => ' ' + v).join('');
 const CSP = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-inline' blob:", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-  "font-src 'self' data:", "media-src 'self' data: blob:", "connect-src 'self' data: blob:" + REMOTE, "frame-src 'self'", "worker-src 'self' blob:",
+  "font-src 'self' data:", "media-src 'self' data: blob:", "connect-src 'self' data: blob:" + REMOTES, "frame-src 'self'", "worker-src 'self' blob:",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
 const MARK = '<!--hardened-->';
 const head = MARK + '<meta http-equiv="Content-Security-Policy" content="' + CSP + '"><meta name="robots" content="noindex,nofollow,noarchive">';
