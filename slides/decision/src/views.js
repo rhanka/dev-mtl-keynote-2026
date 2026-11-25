@@ -42,21 +42,21 @@
       ]
     },
     decide: {
-      title: 't.decide', sub: 's.decide', chip: 'reading', chapter: 'decide', subs: 1,
+      title: 't.decide', sub: 's.decide', chip: 'reading', chapter: 'decide', subs: 4,
       labels: [
         { html: 'jargon', cls: 'block jargon fix', part: 'board', at: [-18.3, 21.2, 0.2], d: [0, 0], ax: 0, ay: 0, w: 548, lead: false, kw: 'asked' },
-        { html: 'ok', cls: 'block ok fix', part: 'board', at: [sx, 21.2, 0.2], d: [0, 0], ax: 0, ay: 0, w: 730, lead: false, kw: 'reading' },
-        { k: 'q.phone', cls: 'card fix', part: 'bq', at: [QC[0][0] + 0.05, QC[0][1], 0.2], d: [0, 0], lead: false },
-        { k: 'q.remote', cls: 'card fix', part: 'bq', at: [QC[1][0] + 0.05, QC[1][1], 0.2], d: [0, 0], lead: false },
-        { k: 'q.session', cls: 'card fix', part: 'bq', at: [QC[2][0] + 0.05, QC[2][1], 0.2], d: [0, 0], lead: false },
-        { k: 'q.2fa', cls: 'pill fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, QC[0][1] + 0.85, 0.2], d: [0, 0], lead: false },
-        { k: 'q.8h', cls: 'pill accent fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, SC.Q.loopY, 0.2], d: [0, 0], lead: false },
-        { html: 'opt', o: 'a', cls: 'opt fix', part: 'board', at: [ox, oy[0], 0.2], d: [0, 0], ax: 0, lead: false },
-        { html: 'opt', o: 'b', cls: 'opt fix', part: 'board', at: [ox, oy[1], 0.2], d: [0, 0], ax: 0, lead: false },
-        { html: 'opt', o: 'c', cls: 'opt fix', part: 'board', at: [ox, oy[2], 0.2], d: [0, 0], ax: 0, lead: false },
-        { html: 'cell', c: 'time', cls: 'cell fix', part: 'board', at: [-17.9, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
-        { html: 'cell', c: 'focus', cls: 'cell fix', part: 'board', at: [-6.8, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
-        { html: 'cell', c: 'posture', cls: 'cell fix', part: 'board', at: [4.6, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture' },
+        { html: 'ok', cls: 'block ok fix', part: 'board', at: [sx, 21.2, 0.2], d: [0, 0], ax: 0, ay: 0, w: 730, lead: false, kw: 'reading', minSub: 2 },
+        { k: 'q.phone', cls: 'card fix', part: 'bq', at: [QC[0][0] + 0.05, QC[0][1], 0.2], d: [0, 0], lead: false, minSub: 2 },
+        { k: 'q.remote', cls: 'card fix', part: 'bq', at: [QC[1][0] + 0.05, QC[1][1], 0.2], d: [0, 0], lead: false, minSub: 2 },
+        { k: 'q.session', cls: 'card fix', part: 'bq', at: [QC[2][0] + 0.05, QC[2][1], 0.2], d: [0, 0], lead: false, minSub: 2 },
+        { k: 'q.2fa', cls: 'pill fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, QC[0][1] + 0.85, 0.2], d: [0, 0], lead: false, minSub: 2 },
+        { k: 'q.8h', cls: 'pill accent fix', part: 'bq', at: [(QC[0][0] + QC[1][0]) / 2, SC.Q.loopY, 0.2], d: [0, 0], lead: false, minSub: 2 },
+        { html: 'opt', o: 'a', cls: 'opt fix', part: 'board', at: [ox, oy[0], 0.2], d: [0, 0], ax: 0, lead: false, minSub: 2 },
+        { html: 'opt', o: 'b', cls: 'opt fix', part: 'board', at: [ox, oy[1], 0.2], d: [0, 0], ax: 0, lead: false, minSub: 2 },
+        { html: 'opt', o: 'c', cls: 'opt fix', part: 'board', at: [ox, oy[2], 0.2], d: [0, 0], ax: 0, lead: false, minSub: 2 },
+        { html: 'cell', c: 'time', cls: 'cell fix', part: 'board', at: [-17.9, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture', minSub: 2 },
+        { html: 'cell', c: 'focus', cls: 'cell fix', part: 'board', at: [-6.8, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture', minSub: 2 },
+        { html: 'cell', c: 'posture', cls: 'cell fix', part: 'board', at: [4.6, 2.95, 0.2], d: [0, 0], ax: 0, lead: false, kw: 'posture', minSub: 2 },
         { k: 'l.dev', sub: 'l.decides', cls: 'name accent fix', part: 'dev', at: [0, 7.6, 0], d: [0, -34], lead: false },
         { k: 'l.claude', cls: 'name fix', part: 'claude', at: [0, 7.9, 0], d: [0, -30], lead: false }
       ]
@@ -87,8 +87,10 @@
         { k: 'l.plan', cls: 'zone', part: 'plan', at: [0, 13.6, 0], d: [0, -40], lead: false },
         { k: 'l.conductor', sub: 'l.conductor.s', cls: 'kw', part: 'podium', at: [0, 0, 3.6], d: [0, 56], kw: 'conductor', lead: false },
         { k: 'l.stalled', cls: 'plain accent', part: 'flag', at: [0, 3.9, 0], d: [0, -46], live: 'stall' },
+        { k: 'l.gate.irr', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-irr' },
+        { k: 'l.gate.end', cls: 'plain accent', part: 'gate', at: [0, 13.0, 0], d: [0, -44], live: 'gate-end' },
         { k: 'l.agents', cls: 'zone', part: 'belt0', at: [-4, 0, 7.4], d: [0, 70] },
-        { k: 'l.gate', cls: 'kw accent', part: 'hg', at: [0, 0, 0], d: [0, 52], kw: 'gate', lead: false },
+        { k: 'l.gate', sub: 'l.gate.s', cls: 'kw gate', part: 'hg', at: [0, 0, 0], d: [-20, 50], ax: 0.5, ay: 0, kw: 'gate', lead: false },
         { k: 'l.software', cls: 'zone', part: 'ship', at: [1.5, 6.6, 0], d: [0, -70] }
       ]
     }

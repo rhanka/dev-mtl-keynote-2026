@@ -84,9 +84,12 @@
       sndBtn.title = T('ui.sound'); sndBtn.setAttribute('aria-label', T('ui.sound'));
     }
     function mark() {
-      var v = VIEWS[S.view], ch = chapterOf(S.view);
+      var v = VIEWS[S.view], ch = chapterOf(S.view), reframed = S.view === 'decide' && S.sub >= 4;
       CHAPTERS.forEach(function (c) { navBtns[c.id].classList.toggle('is-active', c.id === ch); navBtns[c.id].setAttribute('aria-current', c.id === ch ? 'true' : 'false'); });
-      title.innerHTML = '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span><span class="us-chip us-chip--' + v.chip + '">' + esc(T('st.' + v.chip)) + '</span>';
+      title.classList.toggle('is-reframed', reframed);
+      title.innerHTML = reframed
+        ? '<span class="us-title__t dc-title-swap"><span class="dc-struck"><span>' + esc(T('t.decide.old')) + '</span><svg class="dc-strike" viewBox="0 0 320 28" preserveAspectRatio="none" aria-hidden="true"><path d="M3 19 C 88 13, 184 16, 317 9 M14 24 C 118 19, 220 17, 309 15"/></svg></span><span class="dc-explicit">' + esc(T('t.decide.new')) + '</span></span><span class="us-title__s dc-lesson">' + esc(T('s.decide.end')) + '</span>'
+        : '<span class="us-title__t">' + esc(T(v.title)) + '</span><span class="us-title__s">' + esc(T(v.sub)) + '</span><span class="us-chip us-chip--' + v.chip + '">' + esc(T('st.' + v.chip)) + '</span>';
       title.title = T('ui.about') + ' (I)';
       stage.classList.toggle('is-compact', !!v.compact);
       steps.innerHTML = '';
@@ -99,9 +102,9 @@
     // ---------- labels and leader lines ----------
     var live = [];
     function labelHtml(l) {
-      if (l.html === 'jargon') return '<i class="dc-kick dc-kick--acc">' + esc(T('b.hid.k')) + '</i><b class="dc-ctx">' + esc(T('b.hid.ctx')) + '</b>' +
-        '<i class="dc-kick dc-kick--s">' + esc(T('b.ai.k')) + '</i><p lang="fr">' + esc(T('b.ai.text')) + '</p>' +
-        '<span class="dc-hid"><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>';
+      if (l.html === 'jargon') return '<i class="dc-kick dc-kick--acc">' + esc(T('b.prop.k')) + '</i><b class="dc-ctx">' + esc(T('b.hid.ctx')) + '</b>' +
+        '<span class="dc-ai-hd"><i class="dc-kick dc-kick--s">' + esc(T('b.ai.k')) + '</i><em class="dc-when">' + esc(T('b.ai.when')) + '</em></span><p lang="fr">' + esc(T('b.ai.text')) + '</p>' +
+        '<span class="dc-hid"><i class="dc-hid__k">' + esc(T('b.hid.k')) + '</i><b>' + esc(T('b.hid.what')) + '</b><span>' + esc(T('b.hid.miss')) + '</span></span>';
       if (l.html === 'big') return '<b class="dc-big">' + num(DEC.totals && DEC.totals.all) + '</b><span class="dc-big__c">' + esc(T('n.all')) + '</span><span class="dc-big__p">' + esc(DEC.periodLabel ? tr(DEC.periodLabel) : T('n.period')) + '</span>' +
         (DEC.perWorkingDay != null || DEC.placeholder ? '<span class="dc-big__d"><b>≈ ' + num(DEC.perWorkingDay) + '</b> ' + esc(T('n.perday')) + '</span>' : '') +
         (DEC.recent && DEC.recent.perWorkingDay != null ? '<span class="dc-big__d dc-big__d--now"><b>≈ ' + num(DEC.recent.perWorkingDay) + '</b> ' + esc(T('n.recent').replace('{from}', tr(DEC.recent.from))) + '</span>' : '') +
@@ -117,8 +120,9 @@
       if (l.html === 'ops') return esc(T('n.ops'));
       if (l.html === 'note') return esc(T('n.note')) + ' <u>' + esc(T('p.count')) + '</u>';
       if (l.html === 'split') { var hm = l.m != null ? ' <b>' + hrs(l.m) + '</b>' : ' <b>' + num(l.n) + '</b>'; return esc(T(l.k)) + hm; }
-      if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + '</small>' +
-        (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small>' : '');
+      if (l.html === 'ok') return '<i class="dc-kick">' + esc(T('b.ok.k')) + '</i><b class="dc-q">' + esc(T('b.q')) + '</b>';
+      if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + (TERMS['b.o' + l.o + '.rev'] ? ' <i class="dc-arev">· ' + esc(T('b.o' + l.o + '.rev')) + '</i>' : '') + '</small>' +
+        (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small><small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
       return '<span>' + esc(T(l.k)) + '</span>' + (l.sub ? '<small>' + esc(T(l.sub)) + '</small>' : '');
     }
@@ -147,13 +151,25 @@
       });
       labels.appendChild(layer);
       svg.classList.remove('is-on'); void svg.getBoundingClientRect(); svg.classList.add('is-on');
-      live.forEach(function (q) { q.w = q.n.offsetWidth; q.h = q.n.offsetHeight; if (q.l.o === TICK && S.sub > 0) q.n.classList.add('us-label--opt-on'); });
+      live.forEach(function (q) { q.w = q.n.offsetWidth; q.h = q.n.offsetHeight; });
+      syncDecide();
+    }
+    function syncDecide() {
+      var d = S.view === 'decide', ans = d && S.sub >= 3;
+      stage.classList.toggle('dc-hid-on', d && S.sub >= 1);
+      stage.classList.toggle('dc-ans-on', ans);
+      live.forEach(function (q) { if (q.l.o === TICK) q.n.classList.toggle('us-label--opt-on', ans); });
     }
     function hide(q) { if (q.line) { q.line.style.display = 'none'; q.dot.style.display = 'none'; } }
     function updateLeaders() {
       for (var i = 0; i < live.length; i++) {
-        var q = live[i], l = q.l, p = E.projectLocal(l.part, l.at);
+        var q = live[i], l = q.l;
+        if (l.minSub && S.sub < l.minSub) { q.n.style.visibility = 'hidden'; hide(q); continue; }
+        var p = E.projectLocal(l.part, l.at), gt = S.view === 'build' && !reduced && SCN.gateAt ? SCN.gateAt(E.clock()) : null;
+        if (l.kw === 'gate') q.n.classList.toggle('is-lit', !!(gt && gt.lit > 0.22));
         if (p && l.live === 'stall' && !reduced && !(SCN.stall(E.clock()).down > 0.2)) p = null;
+        if (p && l.live === 'gate-irr' && !(gt && gt.kind === 'irr')) p = null;
+        if (p && l.live === 'gate-end' && !(gt && gt.kind === 'end')) p = null;
         if (!p) { q.n.style.visibility = 'hidden'; hide(q); continue; }
         q.n.style.visibility = '';
         var d = l.d || [0, 0];
@@ -426,7 +442,7 @@
         return;
       }
       var st = SCN.states(S.view); E.setTargets(st.parts, st.cam, 450);
-      live.forEach(function (q) { if (q.l.o === TICK) q.n.classList.toggle('us-label--opt-on', n > 0); });
+      mark(); syncDecide(); updateLeaders();
       postState();
     }
     function next() {
@@ -435,7 +451,7 @@
     }
     function prev() {
       if (S.leaving) { go(S.view); return; }
-      if (S.view === 'blind' && S.sub > 0) { setSub(S.sub - 1); return; }
+      if (S.sub > 0) { setSub(S.sub - 1); return; }
       var n = Math.ceil(pos()) - 1; if (n < 0) { edge('prev'); return; } go(SEQ[n]);
     }
     function edge(dir) { steps.classList.remove('is-edge'); void steps.offsetWidth; steps.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
@@ -546,7 +562,7 @@
     function enter(from) { closePanel(); go(from === 'end' ? SEQ[SEQ.length - 1] : SEQ[0], true); if (from !== 'end' && S.view === 'blind') startIntro(); postState(); }
     function onMsg(ev) {
       var m = ev.data; if (!m || typeof m !== 'object' || (m.slide && m.slide !== ID) || m.source === NS) return;
-      if (m.type === 'next') next(); else if (m.type === 'prev') prev();
+      if (m.type === 'next') { if (typeof m.sub === 'number' && !S.leaving && m.sub <= subsOf(S.view)) setSub(m.sub); else next(); } else if (m.type === 'prev') prev();
       else if (m.type === 'goto') { if (m.view != null) go(String(m.view)); else if (typeof m.step === 'number' && SEQ[m.step]) go(SEQ[m.step]); }
       else if (m.type === 'enter') enter(m.from);
       else if (m.type === 'sequence') setSequence(m.views);

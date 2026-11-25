@@ -829,6 +829,7 @@
   },
   {
    "id": "decision/blind",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -849,6 +850,7 @@
   },
   {
    "id": "decision/decide",
+   "retake": true,
    "subs": {
     "pos": "bottom",
     "covers": true
@@ -858,21 +860,41 @@
    },
    "status": "draft-from-labels",
    "fr": [
-    "Une vraie décision cachée : je développe un remote control pour ma propre CLI.",
-    "L'agent me demande de contresigner un contrat ; l'option recommandée réactive une double authentification toutes les huit heures.",
-    "C'est une décision produit, et l'ergonomie n'est pas dans la question.",
-    "Rendue visible, je peux répondre : B, par défaut, configurable selon l'environnement, avec une contre-mesure de sécurité.",
-    "Du temps, du focus, une posture."
+    "Une vraie décision cachée : je développe un remote control pour ma propre CLI, et après la planification, l'agent me demande de contresigner un contrat WET-2.1.",
+    "Ce que la question ne dit pas : l'option recommandée réactive une double authentification toutes les huit heures, sans un mot sur l'ergonomie produit.",
+    "À droite, la même décision rendue visible, avec ce que l'humain apporte : du temps, du focus, une posture.",
+    "Je prends B, par défaut, configurable selon l'environnement, plus un contrôle comportemental des adresses IP côté sécurité.",
+    "Seule la configuration rend la décision réversible : c'est ce que l'agent aurait dû proposer, et même A aurait été acceptable si elle avait été configurable.",
+    "L'agent aurait pu prendre A, la rendre configurable, et continuer sa spec ou son développement sans moi : ici, la question est arrivée après la planification, mal présentée.",
+    "On passe d'une décision cachée, imposée, à une décision explicite et réversible."
    ],
    "en": [
-    "A real hidden decision: I am building a remote control for my own CLI.",
-    "The agent asks me to countersign a contract; the recommended option turns two-factor authentication back on every eight hours.",
-    "It is a product decision, and ergonomics are not in the question.",
-    "Made visible, I can answer: B, the default, configurable per environment, with a security counter-measure.",
-    "Time, focus, a posture."
+    "A real hidden decision: I am building a remote control for my own CLI, and after planning, the agent asks me to countersign a WET-2.1 contract.",
+    "What the question does not say: the recommended option turns two-factor authentication back on every eight hours, with not a word on product ergonomics.",
+    "On the right, the same decision made visible, with what the human brings: time, focus, a posture.",
+    "I pick B, the default, configurable per environment, plus behavioural IP checks on the security side.",
+    "Configuration alone makes the decision reversible: that is what the agent should have offered, and even A would have been acceptable if configurable.",
+    "The agent could have picked A, made it configurable, and carried on with its spec or development without me: here, the question came after planning, poorly presented.",
+    "We move from a hidden, imposed decision to an explicit, reversible decision."
    ],
-   "check": "His answer (B by default, with a comment) is his statement of 24 Nov 2026. The cue ticks B on \"défaut\" / \"default\".",
+   "check": "Sequential reveal aligned with the 4 sub-steps of decision/decide (retake: true): configurability alone makes the decision reversible; the agent could have picked A configurable and continued without him; post-planning prompt poorly presented; hidden imposed -> explicit reversible.",
    "cues": [
+    {
+     "at": "s1",
+     "send": {
+      "type": "next",
+      "sub": 1
+     },
+     "sub": 1
+    },
+    {
+     "at": "s2",
+     "send": {
+      "type": "next",
+      "sub": 2
+     },
+     "sub": 2
+    },
     {
      "at": "s3",
      "word": {
@@ -880,9 +902,22 @@
       "en": "default"
      },
      "send": {
-      "type": "next"
+      "type": "next",
+      "sub": 3
      },
-     "sub": 1
+     "sub": 3
+    },
+    {
+     "at": "s6",
+     "word": {
+      "fr": "cachée",
+      "en": "hidden"
+     },
+     "send": {
+      "type": "next",
+      "sub": 4
+     },
+     "sub": 4
     }
    ]
   },
@@ -929,6 +964,7 @@
   },
   {
    "id": "decision/build",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -939,13 +975,15 @@
    "fr": [
     "Ensuite, des agents construisent, pendant des semaines.",
     "Un conductor, un programme, pas une personne, exécute le plan et relance les agents bloqués.",
-    "L'humain reste aux points de décision.",
+    "L'humain n'est sollicité que pour les décisions irréversibles, par lot.",
+    "Et en fin de chaîne, il confirme d'un coup les décisions réversibles que les agents ont prises et tracées.",
     "Le nombre d'agents et la durée sont une illustration."
    ],
    "en": [
     "Then agents build, for weeks.",
     "A conductor, a program, not a person, runs the plan and relaunches the agents that stall.",
-    "The human stays at the decision points.",
+    "The human is only called in for irreversible decisions, in a batch.",
+    "And at the end of the line, the human confirms in one go the reversible decisions that the agents took and logged.",
     "The number of agents and the duration are an illustration."
    ]
   },

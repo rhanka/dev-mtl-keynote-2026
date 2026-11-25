@@ -102,18 +102,37 @@ button.us-label--block:hover { background: none; color: inherit; }
 .us-label--two small { font-size: 22px; font-weight: 650; color: var(--accent); text-align: center; }
 .us-label--two { text-align: center; }
 
-/* Decide, left: the hidden decision */
+/* Decide, left: the proposed decision, then the hidden option */
 .dc-kick--acc { color: var(--accent); font-size: 19px; }
 .dc-kick--s { font-size: 14.5px; margin: 16px 0 5px; }
+.dc-ai-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0 6px; }
+.dc-ai-hd .dc-kick--s { margin: 0; }
+.dc-when { font-style: normal; font-size: 14px; font-weight: 750; color: var(--accent); border: 1.8px dashed var(--accent); border-radius: 999px; padding: 1px 9px; background: #fff7f1; white-space: nowrap; }
 .dc-ctx { display: block; font-size: 29px; line-height: 1.14; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
-.us-label--jargon p { font-size: 16.5px; line-height: 1.36; color: var(--muted); }
-.dc-hid { display: block; margin-top: 18px; padding: 12px 16px 13px; border: 3.4px solid var(--accent); border-radius: 14px 9px 16px 10px; background: #fff7f1; }
-.dc-hid b { display: block; font-size: 25px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
-.dc-hid span { display: block; margin-top: 6px; font-size: 21px; line-height: 1.2; font-weight: 650; color: var(--accent); }
-/* Decide, right: the answer. B ticked, and the comment written under it */
-.us-label--opt .dc-cmt { display: none; color: var(--accent); font-weight: 700; font-size: 17px; letter-spacing: -.015em; }
-.us-label--opt-on .dc-cmt { display: block; }
+.us-label--jargon p { font-size: 16.5px; line-height: 1.36; color: var(--navy-dark); }
+.dc-hid { display: block; margin-top: 14px; padding: 10px 15px 12px; border: 3.4px solid var(--accent); border-radius: 14px 9px 16px 10px; background: #fff7f1; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .32s ease, transform .32s ease, visibility 0s .32s; }
+.ss-stage.dc-hid-on .dc-hid { opacity: 1; visibility: visible; transform: none; transition: opacity .32s ease, transform .32s ease; }
+.dc-hid__k { display: block; font-style: normal; font-size: 13.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.dc-hid b { display: block; font-size: 24px; line-height: 1.16; font-weight: 800; color: var(--navy-dark); }
+.dc-hid span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 650; color: var(--accent); }
+/* Decide, right: the answer. B ticked, configurability (reversibility) and security note under it; discrete note on A */
+.dc-arev { display: none; font-style: normal; font-weight: 750; color: var(--navy); }
+.ss-stage.dc-ans-on .dc-arev { display: inline; }
+.us-label--opt .dc-cmt, .us-label--opt .dc-sec { display: none; }
+.us-label--opt .dc-cmt { color: var(--accent); font-weight: 750; font-size: 17px; letter-spacing: -.015em; margin-top: 2px; }
+.us-label--opt .dc-sec { color: var(--ink); font-weight: 600; font-size: 15.5px; margin-top: 1px; }
+.us-label--opt-on .dc-cmt, .us-label--opt-on .dc-sec { display: block; }
 .us-label--opt-on .dc-os { display: none; }
+/* Decide, closing sub-step: "hidden, imposed decision" struck in orange -> "Explicit, reversible decision" + lesson */
+.us-title.is-reframed { left: 110px; right: 110px; top: 108px; }
+.dc-title-swap { display: flex; align-items: baseline; justify-content: center; gap: 22px; white-space: nowrap; font-size: 44px; line-height: 1.12; }
+.dc-struck { position: relative; display: inline-block; font-size: 33px; font-weight: 750; color: var(--muted); padding: 0 4px; }
+.dc-strike { position: absolute; left: -6px; right: -6px; top: 50%; width: calc(100% + 12px); height: 26px; transform: translateY(-50%); pointer-events: none; overflow: visible; }
+.dc-strike path { fill: none; stroke: var(--accent); stroke-width: 4.2; stroke-linecap: round; }
+.dc-explicit { color: var(--navy); font-weight: 850; font-size: 44px; letter-spacing: -.015em; }
+.us-title.is-reframed .dc-lesson { display: block; margin-top: 6px; font-size: 24.5px; line-height: 1.2; font-weight: 700; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .dc-hid, .ss-stage.dc-hid-on .dc-hid { transition: none; } }
+.ss-stage.is-reduced .dc-hid, .ss-stage.is-reduced.dc-hid-on .dc-hid { transition: none; }
 
 /* My decisions in 2026 */
 .us-chip--counted { border-color: var(--navy); color: var(--navy); }
@@ -159,3 +178,9 @@ button.us-label--note:hover { background: none; color: var(--navy); }
 .us-label--seg.us-label--out i { font-size: 17px; margin-left: 6px; }
 .us-label--seg.us-label--out::after { content: " ↑"; color: var(--muted); }
 .us-label--ops { background: none; padding: 0; border: 0; border-radius: 0; font-size: 21.5px; font-weight: 600; color: var(--navy-dark); white-space: nowrap; }
+
+/* Agents build: the human decision gate stays off, and lights up only on an irreversible batch or end-of-line confirmation */
+.us-label--gate { text-align: center; border-radius: 26px; padding: 8px 22px 10px; }
+.us-label--gate small { font-size: 19.5px; text-align: center; }
+.us-label--gate.is-lit { border-color: var(--accent); color: var(--accent); background: #fff7f1; }
+button.us-label--gate.is-lit:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
