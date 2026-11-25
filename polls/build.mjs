@@ -1,0 +1,179 @@
+// Build autonome : produit polls/dist/sondage.html (JS et CSS inline, 100 % DS Svelte 5).
+// Usage : node polls/build.mjs
+// Option thème devmtl : POLL_THEME=devmtl [DEVMTL_THEME_CSS=/chemin/devmtl.css] node polls/build.mjs
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const here = path.dirname(new URL(import.meta.url).pathname);
+const repoRoot = path.resolve(here, '..');
+
+// Résout les dépendances dans polls/node_modules en priorité, sinon review/node_modules
+function resolveNodeModules() {
+  const localNm = path.join(here, 'node_modules');
+  const reviewNm = path.join(repoRoot, 'review', 'node_modules');
+  if (fs.existsSync(path.join(localNm, '@sentropic/design-system-svelte'))) return localNm;
+  if (fs.existsSync(path.join(reviewNm, '@sentropic/design-system-svelte'))) return reviewNm;
+  throw new Error(
+    'Dépendances manquantes : installez via `npm --prefix polls ci --ignore-scripts` ou `npm --prefix review ci`.'
+  );
+}
+
+export async function build() {
+  const nm = resolveNodeModules();
+  const { default: esbuild } = await import(pathToFileURL(path.join(nm, 'esbuild/lib/main.js')).href);
+  const { default: sveltePlugin } = await import(
+    pathToFileURL(path.join(nm, 'esbuild-svelte/dist/index.mjs')).href
+  );
+
+  // Thème DS clair (sent-tech) + point d'accroche devmtl
+  const sentTechRaw = fs.readFileSync(
+    path.join(nm, '@sentropic/design-system-themes/css/sent-tech.css'),
+    'utf8'
+  );
+  const darkIdx = sentTechRaw.indexOf('@media (prefers-color-scheme: dark)');
+  const sentTechLight = darkIdx > 0 ? sentTechRaw.slice(0, darkIdx) : sentTechRaw;
+
+  const devmtlPath = process.env.DEVMTL_THEME_CSS || path.join(here, 'src/themes/devmtl.css');
+  const devmtlCss = fs.existsSync(devmtlPath) ? fs.readFileSync(devmtlPath, 'utf8') : '';
+  const defaultTheme = process.env.POLL_THEME || 'sent-tech';
+
+  // Si un thème devmtl vide/minimal est activé, on duplique les tokens sent-tech sur [data-st-theme="devmtl"]
+  // comme base pour que la page reste 100 % stylée avant livraison du fichier devmtl final.
+  const devmtlBase = sentTechLight.replaceAll('[data-st-theme="sent-tech"]', '[data-st-theme="devmtl"]');
+
+  // CSS de mise en page strictement minimal (aucun style de composant maison)
+  const layoutCss = `
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--st-semantic-surface-canvas, var(--st-semantic-surface-subtle, #f8fafc));
+  color: var(--st-semantic-text-primary, #0f172a);
+  font-family: var(--st-font-sans, Inter, system-ui, -apple-system, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+.poll-shell {
+  padding-block: var(--st-spacing-4, 1rem) var(--st-spacing-12, 3rem);
+  min-height: 100vh;
+}
+.poll-phone-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: var(--st-spacing-6, 1.5rem);
+  align-items: start;
+}
+.poll-phone-col, .poll-side-col { min-width: 0; }
+.poll-graph-wrap, .poll-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.poll-graph-wrap .st-forceGraph > svg {
+  display: block;
+  width: 100%;
+  height: 460px;
+  max-width: 100%;
+}
+.poll-chart-wrap svg {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+@media (max-width: 820px) {
+  .poll-phone-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+`;
+
+  const r = await esbuild.build({
+    entryPoints: [path.join(here, 'src/main.js')],
+    bundle: true,
+    format: 'iife',
+    target: 'es2022',
+    minify: true,
+    write: false,
+    outdir: path.join(here, 'dist'),
+    nodePaths: [nm],
+    legalComments: 'none',
+    logLevel: 'warning',
+    conditions: ['svelte', 'browser'],
+    mainFields: ['svelte', 'browser', 'module', 'main'],
+    alias: {
+      ds: path.join(nm, '@sentropic/design-system-svelte/dist'),
+    },
+    define: {
+      __POLL_DEFAULT_THEME__: JSON.stringify(defaultTheme),
+    },
+    plugins: [
+      sveltePlugin({
+        preprocess: {
+          async script({ content, attributes, filename }) {
+            if (attributes.lang !== 'ts') return;
+            const out = await esbuild.transform(content, {
+              loader: 'ts',
+              target: 'es2022',
+              sourcefile: filename,
+              tsconfigRaw: {
+                compilerOptions: {
+                  verbatimModuleSyntax: true,
+                },
+              },
+            });
+            return { code: out.code, map: out.map };
+          },
+        },
+        compilerOptions: { css: 'external', dev: false },
+        filterWarnings: (w) => !String(w.filename || '').includes('node_modules'),
+      }),
+    ],
+  });
+
+  const jsFile = r.outputFiles.find((f) => f.path.endsWith('.js'));
+  const cssFile = r.outputFiles.find((f) => f.path.endsWith('.css'));
+  if (!jsFile) throw new Error('Sortie JS introuvable');
+
+  // Échappement sûr des balises </script> dans le JS inline
+  const safeJs = jsFile.text.replace(/<\/script>/gi, '<\\/script>');
+  const rawCss = [sentTechLight, devmtlBase, devmtlCss, cssFile ? cssFile.text : '', layoutCss]
+    .filter(Boolean)
+    .join('\n');
+  const minCss = (
+    await esbuild.transform(rawCss, { loader: 'css', minify: true, legalComments: 'none' })
+  ).code;
+
+  const html = `<!doctype html>
+<html lang="fr" data-st-theme="${defaultTheme}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sondage /dev/mtl 2026 — Questionnaire et simulation</title>
+<link rel="icon" href="data:,">
+<style>${minCss}</style>
+</head>
+<body>
+<div id="app" data-st-theme="${defaultTheme}"></div>
+<script>${safeJs}</script>
+</body>
+</html>
+`;
+
+  // Contrôle des termes interdits dans le bundle généré
+  const forbiddenMatch = html.match(/honn[êe]t|honest|\ba220\b|\bairbus\b|\bbombardier\b|\bdoctolib\b/i);
+  if (forbiddenMatch) {
+    throw new Error(`Mot interdit détecté dans le bundle généré : ${forbiddenMatch[0]}`);
+  }
+
+  fs.mkdirSync(path.join(here, 'dist'), { recursive: true });
+  const outPath = path.join(here, 'dist/sondage.html');
+  fs.writeFileSync(outPath, html, 'utf8');
+  return { outPath, bytes: Buffer.byteLength(html, 'utf8') };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.join(here, 'build.mjs')) {
+  const { outPath, bytes } = await build();
+  console.log(`${path.relative(repoRoot, outPath)} ${(bytes / 1024).toFixed(0)} kB`);
+}

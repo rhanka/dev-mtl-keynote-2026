@@ -1,0 +1,16 @@
+{
+  "name": "dev-mtl-polls",
+  "private": true,
+  "type": "module",
+  "description": "Questionnaire de sondage /dev/mtl 2026 et simulation live, 100 % composants @sentropic/design-system-svelte.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@sentropic/design-system-svelte": "0.45.0",
+    "esbuild": "0.25.12",
+    "esbuild-svelte": "0.9.3",
+    "svelte": "5.53.2"
+  }
+}
