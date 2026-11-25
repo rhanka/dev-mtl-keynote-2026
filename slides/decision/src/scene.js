@@ -270,7 +270,6 @@
   }
 
   // ---------- views ----------
-  var CAM_BLIND_SOLO = { t: [15.4, 4.9, 2.0], az: 2, el: 7, span: 22, fov: 13 };
   var CAMS = {
     blind: { t: [2.2, 6.6, 0], az: 3, el: 7, span: 31.5, fov: 14 },
     decide: { t: [16, 13.6, -9], az: 0, el: 4, span: 30, fov: 12 },
@@ -342,7 +341,7 @@
       st.flag = { pf: function (t) { var q = slot(stall(t).k); return [q.x, 8.4, q.z]; }, a: 1, s: 1.05 };
       put('hg', GATE, 0, BZ + 6.6, { s: 1.4 });
     }
-    return { parts: st, cam: id === 'blind' && SC.clip ? CAM_BLIND_SOLO : CAMS[id] };
+    return { parts: st, cam: CAMS[id] };
   }
 
   window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
