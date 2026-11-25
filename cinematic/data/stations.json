@@ -14,9 +14,9 @@
       "names": {"fr":["systèmes en production","système en production","mise en production","au bout, la production","vulnérabilités","supervision","explosion des vulnérabilités"],"en":["systems in production","running in production","at the end, production","vulnerabilities","supervision","explosion of vulnerabilities"]}
     },
     "cyber": {
-      "at": [16.8,3.9,2.2],
-      "def": {"fr":"Le poste de garde à l'entrée de l'usine : tout ce qui entre est contrôlé, paquets, clés et postes de développement compris.","en":"The guard post at the factory entrance: everything that comes in is checked, packages, keys and developer laptops included."},
-      "names": {"fr":["cybersécurité","poste de garde","entrée de l'usine","sécurité"],"en":["cybersecurity","guard post","factory entrance","security"]}
+      "at": [0,10.6,0.9],
+      "def": {"fr":"Cadrée dès les specs (analyse de risques EBIOS), la cyber contrôle surtout tout ce qui sort sur la rampe CI/CD : analyse de code, dépendances et SBOM, secrets, signature des artefacts et chaîne logistique.","en":"Framed from the specs (EBIOS risk analysis), cyber mainly checks everything going out on the CI/CD ramp: code scanning, dependencies and SBOM, secrets, artifact signing and supply chain."},
+      "names": {"fr":["cybersécurité","cyber","EBIOS","tout ce qui sort","chaîne logistique","sécurité"],"en":["cybersecurity","cyber","EBIOS","everything that ships","supply chain","security"]}
     }
   }
 }

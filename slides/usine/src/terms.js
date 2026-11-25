@@ -91,7 +91,7 @@ window.USINE_TERMS = {
   'l.loop': { en: '② Production loop · agents', fr: '② Boucle de production · agents' },
   'l.deploy': { en: 'Deploy · CI/CD', fr: 'Déploiement · CI/CD' },
   'l.prod': { en: 'In production', fr: 'En production' },
-  'l.cyber': { en: 'Cyber', fr: 'Cyber' },
+  'l.cyber': { en: 'Cyber · shipping', fr: 'Cyber · livraison' },
   'l.ship': { en: 'Shipping · apps', fr: 'Expédition · apps' },
   'l.byhand': { en: 'Code by hand', fr: 'Code à la main' },
   'l.design': { en: 'Design', fr: 'Conception' },
