@@ -273,7 +273,13 @@
       var measHtml = MEASURED.map(function (m) { return '<div class="dg-gauge dg-gauge--meas" data-m="' + m.id + '"><span class="dg-gauge__l">' + esc(T('ga.' + m.id)) + '</span><span class="dg-gauge__bar"><i style="width:' + (m.level * 100).toFixed(1) + '%"></i></span><span class="dg-gauge__sub">' + esc(T('ga.' + m.id + '.sub')) + '</span></div>'; }).join('');
       gauges.innerHTML = '<div class="dg-count"><span class="dg-count__n"></span> ' + esc(T('ga.agents')) + '</div>' + illHtml + measHtml + '<div class="dg-gauges__note">' + esc(T('ga.note')) + '</div>';
       GA.forEach(function (g) { gaugeEls[g] = gauges.querySelector('[data-g="' + g + '"]'); });
-      orgBox.innerHTML = '<div class="dg-org__row">' + ['o.b1', 'o.b2', 'o.b3'].map(function (k) { return '<span class="dg-pill">' + esc(T(k)) + '</span>'; }).join('') + '</div><div class="dg-org__first">' + esc(T('o.first')) + '</div><button class="dg-org__gain">' + esc(T('o.gain')) + '</button><button type="button" class="dg-org__src">' + esc(T('o.src')) + '</button>';
+      var resHtml = '<div class="dg-org__res" role="button" tabindex="0"><div class="dg-org__res-head"><span class="dg-org__res-k">' + esc(T('o.res.k')) + '</span><span class="dg-org__res-note">' + esc(T('o.res.note')) + '</span></div><div class="dg-org__res-list">' +
+        ['o.res.tokens', 'ga.compute', 'ga.network'].map(function (k) { return '<span class="dg-res">' + esc(T(k)) + '</span>'; }).join('<span class="dg-res__sep" aria-hidden="true">·</span>') +
+        '<span class="dg-res__sep" aria-hidden="true">·</span>' +
+        MEASURED.map(function (m) { return '<span class="dg-res dg-res--meas"><b>' + esc(T('ga.' + m.id)) + '</b><small>' + esc(T('ga.' + m.id + '.sub')) + '</small></span>'; }).join('<span class="dg-res__sep" aria-hidden="true">·</span>') +
+        '</div></div>';
+      orgBox.innerHTML = '<div class="dg-org__row">' + ['o.b1', 'o.b2', 'o.b3'].map(function (k) { return '<span class="dg-pill">' + esc(T(k)) + '</span>'; }).join('') + '</div>' + resHtml + '<div class="dg-org__first">' + esc(T('o.first')) + '</div><button class="dg-org__gain">' + esc(T('o.gain')) + '</button><button type="button" class="dg-org__src">' + esc(T('o.src')) + '</button>';
+      orgBox.querySelector('.dg-org__res').addEventListener('click', function () { openPanel({ type: 'view' }); });
       orgBox.querySelector('.dg-org__gain').addEventListener('click', function () { openPanel({ type: 'view' }); });
       orgBox.querySelector('.dg-org__src').addEventListener('click', function () { openPanel({ type: 'view' }); });
       setGauges();
