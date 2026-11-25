@@ -1295,6 +1295,7 @@
   },
   {
    "id": "decision/blind",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -1310,15 +1311,15 @@
      }
     },
     {
-      "at": "s3",
-      "send": {
-       "type": "clip",
-       "sound": true
-      },
-      "breath": 19.5
+     "at": "s2-0.15",
+     "send": {
+      "type": "clip",
+      "sound": true
+     },
+     "breath": 22
     },
     {
-     "at": "s5",
+     "at": "s3",
      "word": {
       "fr": "propose",
       "en": "proposes"
@@ -1329,7 +1330,7 @@
      }
     },
     {
-     "at": "s5",
+     "at": "s3",
      "word": {
       "fr": "choisit",
       "en": "pick"
@@ -1340,7 +1341,7 @@
      }
     },
     {
-     "at": "s10",
+     "at": "s8",
      "word": {
       "fr": "jeter",
       "en": "throwing"
@@ -1354,9 +1355,7 @@
    "status": "draft",
    "fr": [
     "Le frein de tous ces refactorings, c'est de savoir décider.",
-    "Regardez la scène, à gauche.",
-    "Cinq options impensables. Le président n'en lit aucune : « numéro trois ! »",
-    "Élu pour diriger, pas pour lire.",
+    "Regardez cette scène.",
     "Et là, on s'est tous pris au jeu.",
     "L'agent propose A ou B. On n'a pas le temps de lire. On choisit A.",
     "Mais le vrai sujet, ce n'est pas de choisir vite.",
@@ -1369,9 +1368,7 @@
    ],
    "en": [
     "What slows down all this refactoring is knowing how to decide.",
-    "Watch the scene on the left.",
-    "Five unthinkable options. The president reads none of them: \"number three!\"",
-    "Elected to lead, not to read.",
+    "Watch this scene.",
     "And here, we have all been caught up in the game.",
     "The agent proposes A or B. No time to read. We pick A.",
     "But the real subject is not choosing fast.",
@@ -1382,7 +1379,7 @@
     "Our trade has changed: organize, manage knowledge, weigh risks, decide.",
     "And deciding takes focus time: understanding our own interest in each decision."
    ],
-   "check": "Rewritten on 24 Nov 2026 from his request: the theme is the hidden decision and focus time; throwing the result away is one sentence, not the leitmotiv (\"parfois on jette non pas la décision, mais le résultat de ce pour quoi on a pris la décision à l'aveugle, parce que la décision cachée ne nous convenait pas\"). First sentence and \"on s'est tous pris au jeu\": his words. Sentences 2 and 3 quote the clip shown on the left (subtitles of the slide); the film is not named aloud. The clip plays muted under the narration; he turns its sound on himself (S) if he lets it play alone. \"Organiser, gérer la connaissance, évaluer les risques, décider\": his abstract."
+   "check": "Updated on 24 Nov 2026: intro announces the centred clip ('Regardez cette scène.' / 'Watch this scene.'); the clip then plays with sound at -18 LUFS and feeds its VTT subtitles into the presenter bar, while the narration pauses until `clip-end`; the clip then tucks to the left as the decision drawing enters on the right, and narration resumes directly on 'Et là, on s'est tous pris au jeu.' (paraphrase sentences removed; retake: true)."
   },
   {
    "id": "decision/decide",

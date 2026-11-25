@@ -81,16 +81,17 @@ button.us-label--block:hover { background: none; color: inherit; }
 .us-st--owner { background: #fff; color: var(--orange-dark); border: 1.5px solid var(--orange-dark); }
 
 /* ---- 24 Nov 2026: the clip with its subtitles, the hidden decision, my decisions in 2026 ---- */
-/* the clip: centred, nearly full-frame in sequence 1, then shrinks and exits before the drawing in sequence 2 */
-.dc-clip { left: 180px; top: 252px; width: 1560px; height: auto; display: flex; flex-direction: column; transform-origin: 50% 46%; transform: scale(.94); transition: opacity .42s ease, transform .48s cubic-bezier(.2, .8, .2, 1); }
+/* the clip: centred, nearly full-frame in phase 1, then glides and shrinks to the left while the decision drawing enters on the right */
+.dc-clip { left: 180px; top: 260px; width: 1560px; height: auto; display: flex; flex-direction: column; transform-origin: 0 0; transform: translate(47px, 20px) scale(.94); transition: opacity .42s ease, transform .82s cubic-bezier(.22, .85, .24, 1); }
 .dc-clip.is-on { opacity: 1; transform: none; }
-.dc-clip.is-exit { opacity: 0; transform: translateY(-28px) scale(.46); transition: transform .62s cubic-bezier(.4, 0, .2, 1), opacity .36s .24s ease; }
+.dc-clip.is-on.is-docked { opacity: 1; transform: translate(-124px, 150px) scale(.5); }
 .dc-clip video, .dc-clip img { height: var(--clip-h, 637px); object-fit: contain; flex: none; }
 .dc-clip__sub { display: none; height: 104px; padding: 0 36px; align-items: center; justify-content: center; text-align: center; color: #fff; font-size: 32px; line-height: 1.24; font-weight: 600; }
 .dc-clip.has-sub .dc-clip__sub { display: flex; }
+.dc-clip.is-hosted .dc-clip__sub, .dc-clip.is-docked .dc-clip__sub { display: none; }
 .dc-clip__credit { right: 16px; bottom: auto; top: calc(var(--clip-h, 637px) - 28px); font-size: 14px; color: rgb(255 255 255 / .85); text-shadow: 0 0 4px #000, 0 0 2px #000; }
-@media (prefers-reduced-motion: reduce) { .dc-clip, .dc-clip.is-exit, .us-layer, .us-leaders.is-on { transition: none; animation: none; } }
-.ss-stage.is-reduced .dc-clip, .ss-stage.is-reduced .dc-clip.is-exit, .ss-stage.is-reduced .us-layer, .ss-stage.is-reduced .us-leaders.is-on { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .dc-clip, .dc-clip.is-docked, .us-layer, .us-leaders.is-on { transition: none; animation: none; } }
+.ss-stage.is-reduced .dc-clip, .ss-stage.is-reduced .dc-clip.is-docked, .ss-stage.is-reduced .us-layer, .ss-stage.is-reduced .us-leaders.is-on { transition: none; animation: none; }
 .ss-snd { all: unset; cursor: pointer; flex: none; width: 40px; height: 36px; display: grid; place-items: center; border: 2px solid var(--navy); border-radius: 8px; color: var(--navy); margin-right: -24px; }
 .ss-snd:disabled { visibility: hidden; }
 .ss-snd .w { display: none; }
