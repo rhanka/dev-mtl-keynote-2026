@@ -192,8 +192,8 @@
       "fr": "Un vrai gain de productivité"
     },
     "o.src": {
-      "en": "“AI doesn't fix a team; it amplifies what's already there.” — DORA, Sept. 2025",
-      "fr": "« L'IA ne répare pas une équipe ; elle amplifie ce qui est déjà là. » — DORA, sept. 2025"
+      "en": "“With AI, every individual becomes almost a manager of agents.” — Prashanth Chandrasekar, Stack Overflow Developer Survey, Oct. 2026",
+      "fr": "« Avec l’IA, chacun devient presque un manager d’agents : une rupture face au seul fait d’écrire du code. » — P. Chandrasekar, Stack Overflow Developer Survey, oct. 2026"
     },
     "o.b1": {
       "en": "budgets",
@@ -330,9 +330,10 @@
     },
     "org": {
       "kind": "view",
-      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The productivity gain is the speaker's view, backed on the slide by the 2025 DORA report's finding that AI amplifies the existing system rather than fixing an unorganized workflow. Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
-      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. Le gain de productivité est le point de vue de l'orateur, appuyé sur la slide par le constat du rapport DORA 2025 (traduit en français à l'écran) selon lequel l'IA amplifie le système existant au lieu de réparer un fonctionnement désorganisé. Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
+      "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The slide quotes the Stack Overflow 2026 Developer Survey: with AI, every developer becomes almost a manager of agents; the same survey measures how teams already manage AI resources (38% set usage limits, 28% review spending, 27% route work across models). Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
+      "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. La slide cite l'enquête Stack Overflow 2026 : avec l'IA, chaque développeur devient presque un manager d'agents ; la même enquête mesure comment les équipes gèrent déjà les ressources de l'IA (38 % plafonnent l'usage, 28 % suivent la dépense, 27 % répartissent le travail entre modèles). Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
       "sources": [
+        "stackoverflow2026",
         "dora",
         "bain",
         "faros"
@@ -409,6 +410,12 @@
       "status": "research",
       "label": "Faros AI, “AI Engineering Report 2026: The Acceleration Whiplash” (vendor telemetry, 22,000 developers). As recorded in research/A-stats-cabinets.md: task throughput +33.7%, deployments per week −11.7%, median review time about 5x",
       "url": "https://www.faros.ai/research/ai-acceleration-whiplash"
+    },
+    "stackoverflow2026": {
+      "status": "verified",
+      "label": "Stack Overflow, 2026 Developer Survey (n = 30,903), 2026-10-06; quote by CEO Prashanth Chandrasekar featured in the report; Tokenomics section: 38% set limits on usage, 28% reviewed spending data, 27% use different models for different work, 25% set limits on who gets to use AI; pages read 2026-11-25",
+      "quote": "With AI, every individual becomes almost a manager of agents. That's a sea change from just an individual that's writing code.",
+      "url": "https://survey.stackoverflow.co/2026"
     }
   },
   "classes": [
