@@ -6,12 +6,13 @@
 // Many robots, few draw calls: the agents of the belt are two instanced meshes (full and light LOD) blending four
 // poses baked once from one robot skeleton in the vertex shader. No skeleton at run time.
 const DG = (typeof DELEGATION !== 'undefined' && DELEGATION) || null;
-if (DG) { LAYOUT.views[DG.view] = DG.layout; for (const k in DG.scenes) LAYOUT.views[k] = DG.scenes[k]; }
+if (DG) { LAYOUT.views[DG.view] = DG.layout; for (const k in DG.scenes) LAYOUT.views[k] = DG.scenes[k]; if (DG.scenes.graph) LAYOUT.views.frame = DG.scenes.graph; }
 
 function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: its surfaces and helpers
   if (!DG) return;
   PRESETS[DG.view] = DG.layout.stand;
   for (const k in DG.scenes) { PRESETS[k] = DG.scenes[k].stand; if (DG.scenes[k].stand2) PRESETS[k + '2'] = DG.scenes[k].stand2; }
+  if (DG.scenes.graph) PRESETS.frame = DG.scenes.graph.stand;
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), lang = () => (K.lang === 'en' ? 'en' : 'fr');
   const LINE = { x0: 50, x1: 118, z: -6, n: DG.counts[DG.counts.length - 1], step: 3.4, off: 4.6, gateX: 86 }, RAMP = 5.3, WAIT = 0.8;
   const ORG_LEV = DG.orgLevels || [0.58, 0.64, 0.7], ORG_COUNT = DG.orgCount || 24;
@@ -438,6 +439,8 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
   // ========================================================================================================
   const DC = DG.decision || null;
   const dTerm = (k) => (DC && DC.terms[k] ? (DC.terms[k][lang()] || DC.terms[k].fr) : k);
+  const t2 = (k) => (DG.two && DG.two[k] ? (DG.two[k][lang()] || DG.two[k].fr) : k);
+  const trG = (o) => (o == null ? '' : typeof o === 'string' ? o : (o[lang()] || o.fr || o.en || ''));
   const fmtNum = (n, L, dec) => {
     if (dec) {
       const r = Math.round(+n * 10) / 10, whole = Math.floor(r), frac = Math.round((r - whole) * 10);
@@ -928,6 +931,103 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         });
         return;
       }
+      if (mode === 'graph-bg') {
+        x.fillStyle = '#070b18'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = 'rgba(127,227,255,.07)'; x.lineWidth = 1.5;
+        for (let gx = 64; gx < w; gx += 64) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
+        for (let gy = 64; gy < h; gy += 64) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
+        x.strokeStyle = 'rgba(159,230,255,.28)'; x.lineWidth = 3; x.strokeRect(24, 24, w - 48, h - 48);
+        x.fillStyle = '#ffffff'; FIT(x, t2('g.title'), 42, 740, 1280); x.fillText(t2('g.title'), 46, 40);
+        const tw = x.measureText(t2('g.title')).width;
+        x.fillStyle = '#7fe3ff'; FIT(x, '·  ' + t2('g.sub'), 26, 560, w - 120 - tw); x.fillText('·  ' + t2('g.sub'), 66 + tw, 52);
+        x.fillStyle = 'rgba(159,230,255,.22)'; x.fillRect(46, 100, w - 92, 2);
+        return;
+      }
+      if (mode === 'two') {
+        x.fillStyle = '#090e1d'; x.fillRect(0, 0, w, h);
+        // subtle grid on left half behind the 7 folded 3D classes
+        x.strokeStyle = 'rgba(127,227,255,.06)'; x.lineWidth = 1.5;
+        for (let gx = 48; gx < 940; gx += 56) { x.beginPath(); x.moveTo(gx, 165); x.lineTo(gx, 800); x.stroke(); }
+        for (let gy = 175; gy < 800; gy += 56) { x.beginPath(); x.moveTo(40, gy); x.lineTo(920, gy); x.stroke(); }
+        // top kicker bar
+        x.fillStyle = '#111a33'; x.fillRect(0, 0, w, 82);
+        x.fillStyle = '#ff9d5c'; x.font = '740 30px ' + FONT; x.fillText(t2('two.kicker'), 44, 25);
+        const vw = t2('two.view'); x.font = '640 22px ' + FONT; const vww = x.measureText(vw).width + 32;
+        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 2.5;
+        x.beginPath(); x.roundRect(w - vww - 44, 21, vww, 40, 20); x.fill(); x.stroke();
+        x.fillStyle = '#ffb98a'; x.fillText(vw, w - vww - 28, 29);
+        x.fillStyle = 'rgba(159,230,255,.32)'; x.fillRect(0, 82, w, 2);
+        // central vertical divider
+        const midX = 948;
+        x.strokeStyle = 'rgba(207,214,230,.28)'; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(midX, 102); x.lineTo(midX, h - 28); x.stroke();
+        // helper: column heading "Title = Eq"
+        function colHead(cx0, tk, ek) {
+          x.fillStyle = '#ffffff'; x.font = '780 42px ' + FONT; const s1 = t2(tk); x.fillText(s1, cx0, 104);
+          const w1 = x.measureText(s1).width;
+          x.fillStyle = '#e87432'; x.font = '700 40px ' + FONT; x.fillText(' = ', cx0 + w1 + 4, 104);
+          const w2 = x.measureText(' = ').width;
+          x.fillStyle = '#7fe3ff'; x.font = '760 42px ' + FONT; x.fillText(t2(ek), cx0 + w1 + w2 + 4, 104);
+        }
+        function libCard(cx0, cy0, cw, ch, name, url, note, hot) {
+          x.fillStyle = hot ? 'rgba(232,116,50,.14)' : 'rgba(127,227,255,.08)';
+          x.strokeStyle = hot ? '#e87432' : '#7fe3ff'; x.lineWidth = hot ? 3.5 : 2.5;
+          x.beginPath(); x.roundRect(cx0, cy0, cw, ch, 12); x.fill(); x.stroke();
+          const lb = t2('two.lib').toUpperCase(); x.font = '700 16px ' + FONT;
+          x.fillStyle = hot ? '#ffb98a' : '#9fe6ff'; x.fillText(lb, cx0 + 18, cy0 + 14);
+          x.fillStyle = '#ffffff'; FIT(x, name, 28, 760, cw - 36); x.fillText(name, cx0 + 18, cy0 + 38);
+          if (note) {
+            x.fillStyle = '#ffd9c2'; FIT(x, note, 20, 660, cw - 36); x.fillText(note, cx0 + 18, cy0 + 74);
+            x.fillStyle = 'rgba(159,230,255,.78)'; FIT(x, url, 17, 500, cw - 36); x.fillText(url, cx0 + 18, cy0 + 104);
+          } else {
+            x.fillStyle = 'rgba(159,230,255,.82)'; FIT(x, url, 19, 500, cw - 36); x.fillText(url, cx0 + 18, cy0 + 82);
+          }
+        }
+        // LEFT COLUMN: Ontologies = LLM Wiki (7 folded 3D classes float in y=180..780)
+        colHead(44, 'two.l.title', 'two.l.eq');
+        x.strokeStyle = 'rgba(127,227,255,.18)'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(44, 170, 868, 620, 12); x.stroke();
+        x.fillStyle = 'rgba(214,228,248,.82)'; FIT(x, t2('two.l.src'), 22, 500, 868); x.fillText(t2('two.l.src'), 44, 814);
+        libCard(44, 858, 560, 134, '@sentropic/engram', 'github.com/rhanka/engram', null, false);
+        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Focus & Artifacts
+        const rx = midX + 38, rw = w - rx - 40;
+        colHead(rx, 'two.r.title', 'two.r.eq');
+        const fKeys = ['f1', 'f2', 'f3', 'f4'];
+        fKeys.forEach(function (fk, i) {
+          const fy = 176 + i * 134, fh = 118;
+          x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = 'rgba(159,230,255,.26)'; x.lineWidth = 2;
+          x.beginPath(); x.roundRect(rx, fy, rw, fh, 12); x.fill(); x.stroke();
+          // icon badge
+          const ix = rx + 18, iy = fy + 16, iw = 86, ih = 86;
+          x.fillStyle = '#121d38'; x.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; x.lineWidth = 2.5;
+          x.beginPath(); x.roundRect(ix, iy, iw, ih, 10); x.fill(); x.stroke();
+          x.strokeStyle = i === 0 ? '#ff9d5c' : '#9fe6ff'; x.lineWidth = 3; x.lineCap = 'round'; x.lineJoin = 'round';
+          if (i === 0) { // open book / controlled writing
+            x.strokeRect(ix + 14, iy + 18, 28, 50); x.strokeRect(ix + 44, iy + 18, 28, 50);
+            x.beginPath(); x.moveTo(ix + 50, iy + 32); x.lineTo(ix + 66, iy + 32); x.moveTo(ix + 50, iy + 44); x.lineTo(ix + 68, iy + 44); x.moveTo(ix + 50, iy + 56); x.lineTo(ix + 62, iy + 56); x.stroke();
+          } else if (i === 1) { // diagram boxes
+            x.strokeRect(ix + 12, iy + 14, 26, 20); x.strokeRect(ix + 48, iy + 14, 26, 20); x.strokeRect(ix + 30, iy + 52, 26, 20);
+            x.beginPath(); x.moveTo(ix + 38, iy + 24); x.lineTo(ix + 48, iy + 24); x.moveTo(ix + 25, iy + 34); x.lineTo(ix + 25, iy + 44); x.lineTo(ix + 43, iy + 44); x.lineTo(ix + 43, iy + 52); x.stroke();
+          } else if (i === 2) { // web page HTML
+            x.strokeRect(ix + 12, iy + 16, 62, 54); x.beginPath(); x.moveTo(ix + 12, iy + 30); x.lineTo(ix + 74, iy + 30);
+            x.moveTo(ix + 34, iy + 42); x.lineTo(ix + 24, iy + 50); x.lineTo(ix + 34, iy + 58);
+            x.moveTo(ix + 52, iy + 42); x.lineTo(ix + 62, iy + 50); x.lineTo(ix + 52, iy + 58); x.stroke();
+          } else { // explainer video play button
+            x.strokeRect(ix + 12, iy + 16, 62, 44);
+            x.beginPath(); x.moveTo(ix + 36, iy + 28); x.lineTo(ix + 54, iy + 38); x.lineTo(ix + 36, iy + 48); x.closePath(); x.stroke();
+            x.beginPath(); x.moveTo(ix + 26, iy + 70); x.lineTo(ix + 60, iy + 70); x.moveTo(ix + 43, iy + 60); x.lineTo(ix + 43, iy + 70); x.stroke();
+          }
+          const tx = rx + 122;
+          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 30, 740, rw - 140); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 22);
+          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 22px ' + FONT;
+          wrapLines(x, t2('two.' + fk + 's'), rw - 140, 2).forEach((l, j) => x.fillText(l, tx, fy + 62 + j * 26));
+        });
+        x.fillStyle = 'rgba(214,228,248,.82)'; x.font = '500 20px ' + FONT;
+        wrapLines(x, t2('two.r.src'), rw, 2).forEach((l, j) => x.fillText(l, rx, 730 + j * 27));
+        libCard(rx, 842, 476, 150, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
+        libCard(rx + 494, 842, rw - 494, 150, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);
+        return;
+      }
       // fallback 'know': compact knowledge graph
       const N = [[280, 240], [880, 280], [1540, 220], [450, 740], [1120, 780], [1640, 620]], E = [[0, 1], [1, 2], [3, 1], [4, 3], [4, 5], [5, 2], [0, 3]];
       x.strokeStyle = 'rgba(207,214,230,.82)'; x.lineWidth = 8;
@@ -1053,6 +1153,237 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       else morph = morphTo;
       inner.visible = morph > 0.015;
       if (inner.visible) inner.scale.z = lerp(0.005, 1, smooth(morph));
+    });
+    return g;
+  };
+
+  // ---- persistent 3D floating software-dev graph in front of mainBoard (46 `graph` full -> 47 `two` folded -> 48 retracted) ----
+  B.devGraph3D = function () {
+    const g = new THREE.Group(), G = DG.graph;
+    if (!G || !G.classes || !G.classes.length) return g;
+    const inner = new THREE.Group(); inner.userData.dyn = true; g.add(inner);
+    const classes = G.classes.map(function (c, ci) {
+      return { id: c.id, ci: ci, en: c.en, fr: c.fr, p: c.p, q: c.q, members: [], x: c.p[0], y: c.p[1], w: 180, h: 52, cur: V3(0, 0, 0) };
+    });
+    const cById = {}; classes.forEach((c) => { cById[c.id] = c; });
+    const nodes = G.nodes.map(function (n) {
+      const c = cById[n.c];
+      const o = { id: n.id, cls: c, label: n.label, i: c.members.length, ox: 0, oy: 0, vx: 0, vy: 0, ph: c.ci * 2.1 + c.members.length * 1.3, w: 140, h: 36, cur: V3(0, 0, 0) };
+      c.members.push(o); return o;
+    });
+    const nById = {}; nodes.forEach((n) => { nById[n.id] = n; });
+    const cRel = G.classRelations.map((r) => ({ a: cById[r.a], b: cById[r.b], en: r.en, fr: r.fr }));
+    const rels = G.relations.map((r) => ({ a: nById[r.a], b: nById[r.b] })).filter((r) => r.a && r.b);
+
+    // Deterministic ring + gentle repulsion layout in 2D stage space (computed once so all 25 pills stay cleanly separated)
+    classes.forEach(function (c, ci) {
+      const n = c.members.length; c.ring = 112 + 12 * n;
+      c.members.forEach(function (m, i) {
+        const a = -1.2 + ci * 0.9 + (i / n) * TAU;
+        m.ox = Math.cos(a) * c.ring; m.oy = Math.sin(a) * c.ring * 0.78;
+      });
+    });
+    const allN = classes.concat(nodes);
+    for (let it = 0; it < 140; it++) {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i], c = n.cls, x = c.p[0] + n.ox, y = c.p[1] + n.oy;
+        const d = Math.hypot(n.ox, n.oy) || 1, f = 0.055 * (d - c.ring);
+        let fx = -n.ox / d * f, fy = -n.oy / d * f;
+        for (let j = 0; j < allN.length; j++) {
+          const o = allN[j]; if (o === n) continue;
+          const ox = o.members ? o.p[0] : o.cls.p[0] + o.ox, oy = o.members ? o.p[1] : o.cls.p[1] + o.oy;
+          const u = (x - ox) / ((n.w + o.w) / 2 + 28), v = (y - oy) / ((n.h + o.h) / 2 + 22), nd = Math.hypot(u, v) || 0.01;
+          if (nd < 1.45) { const k = (1.45 - nd) * (o.members ? 8 : 5.5) / nd; fx += u * k; fy += v * k; }
+        }
+        if (x < 105) fx += (105 - x) * 0.25; if (x > 1815) fx -= (x - 1815) * 0.25;
+        if (y < 230) fy += (230 - y) * 0.25; if (y > 960) fy -= (y - 960) * 0.25;
+        n.vx = clamp((n.vx + fx) * 0.78, -12, 12); n.vy = clamp((n.vy + fy) * 0.78, -12, 12);
+        n.ox += n.vx; n.oy += n.vy;
+      }
+    }
+
+    // Coordinate mappers onto mainBoard local space (x in [-19..+19], y in [1.2..21.7])
+    const mapFull = (sx, sy) => [(sx / 1920 - 0.5) * 35.6, 19.3 - ((sy - 190) / 790) * 16.5];
+    const mapFold = (qx, qy) => [-14.8 + ((qx - 200) / 540) * 10.6, 15.8 - ((qy - 330) / 502) * 8.8];
+
+    // Helper: crisp pill card mesh (3D backing plate + sharp canvas face)
+    const pills = [];
+    function makePill(isClass, getTxt, hWorld) {
+      const grp = new THREE.Group(); grp.userData.dyn = true;
+      const cv = document.createElement('canvas'); cv.width = isClass ? 440 : 360; cv.height = isClass ? 96 : 72;
+      const cx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, toneMapped: false });
+      const backMat = new THREE.MeshStandardMaterial({ color: isClass ? 0x18274a : 0x0f1830, roughness: 0.65, metalness: 0.15, emissive: isClass ? 0x204070 : 0x0b1428, emissiveIntensity: 0.5 });
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1, 1, isClass ? 0.22 : 0.12), backMat); back.position.z = isClass ? -0.12 : -0.07; grp.add(back);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); grp.add(face);
+      inner.add(grp);
+      const entry = { grp, back, face, tex, cx, cv, getTxt, isClass, hWorld, wWorld: 2.5, draw: function () {
+        const s = getTxt(), w = cv.width, h = cv.height;
+        cx.clearRect(0, 0, w, h);
+        cx.font = (isClass ? '720 42px ' : '580 31px ') + FONT;
+        const tw = Math.min(w - 48, cx.measureText(s).width);
+        const bw = Math.min(w - 8, Math.max(isClass ? 150 : 110, tw + (isClass ? 52 : 40))), bx = (w - bw) / 2;
+        cx.fillStyle = isClass ? '#132240' : '#0e172c';
+        cx.strokeStyle = isClass ? '#e87432' : '#7fe3ff'; cx.lineWidth = isClass ? 6 : 3.5;
+        cx.beginPath(); cx.roundRect(bx, 6, bw, h - 12, (h - 12) / 2); cx.fill(); cx.stroke();
+        cx.fillStyle = isClass ? '#ffffff' : '#e6f2ff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        FIT(cx, s, isClass ? 40 : 30, isClass ? 720 : 580, bw - 30);
+        cx.fillText(s, w / 2, h / 2 + 1);
+        tex.needsUpdate = true;
+        const wFull = hWorld * (w / h);
+        face.scale.set(wFull, hWorld, 1);
+        back.scale.set(wFull * (bw / w) * 0.96, hWorld * 0.84, 1);
+        entry.wWorld = wFull * (bw / w);
+      } };
+      entry.draw(); pills.push(entry); return entry;
+    }
+
+    const cCards = classes.map((c) => makePill(true, () => c[lang()] || c.fr, 1.32));
+    const nCards = nodes.map((n) => makePill(false, () => trG(n.label), 0.82));
+
+    // Dynamic line segments: class relations (orange/cyan bright), entity spokes & relations (soft cyan)
+    const cEdgeNonLoop = cRel.filter((r) => r.a !== r.b);
+    const cEdgePos = new Float32Array(cEdgeNonLoop.length * 6);
+    const cEdgeGeo = new THREE.BufferGeometry(); cEdgeGeo.setAttribute('position', new THREE.BufferAttribute(cEdgePos, 3));
+    const cEdgeMat = new THREE.LineBasicMaterial({ color: 0xffa66b, transparent: true, opacity: 0.9 });
+    const cEdges = new THREE.LineSegments(cEdgeGeo, cEdgeMat); cEdges.frustumCulled = false; cEdges.userData.dyn = true; inner.add(cEdges);
+
+    // Self-loop ring + label for lib -> lib ("dépend de") when folded
+    const loopRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 6, 22), new THREE.MeshBasicMaterial({ color: 0xffa66b, toneMapped: false }));
+    loopRing.userData.dyn = true; inner.add(loopRing);
+    const libCls = cById.lib, loopRel = cRel.find((r) => r.a === r.b) || null;
+    let loopTag = null;
+    if (loopRel) {
+      const lcv = document.createElement('canvas'); lcv.width = 256; lcv.height = 52;
+      const lcx = lcv.getContext('2d'), ltex = new THREE.CanvasTexture(lcv); ltex.colorSpace = THREE.SRGBColorSpace;
+      const lm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.46), new THREE.MeshBasicMaterial({ map: ltex, transparent: true, alphaTest: 0.04, toneMapped: false }));
+      lm.userData.dyn = true; inner.add(lm);
+      loopTag = { m: lm, draw: function () {
+        const s = loopRel[lang()] || loopRel.fr;
+        lcx.clearRect(0, 0, 256, 52); lcx.font = '600 24px ' + FONT;
+        const bw = Math.min(248, lcx.measureText(s).width + 26), bx = (256 - bw) / 2;
+        lcx.fillStyle = 'rgba(10,16,34,.88)'; lcx.strokeStyle = 'rgba(255,166,107,.65)'; lcx.lineWidth = 2;
+        lcx.beginPath(); lcx.roundRect(bx, 6, bw, 40, 12); lcx.fill(); lcx.stroke();
+        lcx.fillStyle = '#ffd9c2'; lcx.textAlign = 'center'; lcx.textBaseline = 'middle';
+        FIT(lcx, s, 23, 600, bw - 14); lcx.fillText(s, 128, 27);
+        ltex.needsUpdate = true;
+      } };
+      loopTag.draw();
+    }
+
+    const spokePos = new Float32Array((nodes.length + rels.length) * 6);
+    const spokeGeo = new THREE.BufferGeometry(); spokeGeo.setAttribute('position', new THREE.BufferAttribute(spokePos, 3));
+    const spokeMat = new THREE.LineBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.48 });
+    const spokes = new THREE.LineSegments(spokeGeo, spokeMat); spokes.frustumCulled = false; spokes.userData.dyn = true; inner.add(spokes);
+
+    // Relation verb chips at class-edge midpoints
+    const relTags = cEdgeNonLoop.map(function (r) {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 52;
+      const cx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, toneMapped: false });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.54), mat); m.userData.dyn = true; inner.add(m);
+      const o = { r, m, cx, cv, tex, draw: function () {
+        const s = r[lang()] || r.fr;
+        cx.clearRect(0, 0, 256, 52); cx.font = '600 24px ' + FONT;
+        const bw = Math.min(248, cx.measureText(s).width + 26), bx = (256 - bw) / 2;
+        cx.fillStyle = 'rgba(10,16,34,.88)'; cx.strokeStyle = 'rgba(255,166,107,.65)'; cx.lineWidth = 2;
+        cx.beginPath(); cx.roundRect(bx, 6, bw, 40, 12); cx.fill(); cx.stroke();
+        cx.fillStyle = '#ffd9c2'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        FIT(cx, s, 23, 600, bw - 14); cx.fillText(s, 128, 27);
+        tex.needsUpdate = true;
+      } };
+      o.draw(); return o;
+    });
+
+    let deploy = 0, deployTo = 0, fold = 0, foldTo = 0, lastL = '';
+    inner.visible = false;
+    g.userData.setState = function (st, instant) {
+      const gm = (st && !st.parked && !st.inactive && st.graphMode) ? st.graphMode : 'hidden';
+      deployTo = gm === 'hidden' ? 0 : 1;
+      if (gm !== 'hidden') foldTo = gm === 'folded' ? 1 : 0;
+      if (instant || reduced) { deploy = deployTo; fold = foldTo; inner.visible = deploy > 0.015; }
+    };
+
+    K.anim.push(function (t) {
+      if (!g.visible) return;
+      const L = lang(), dt = ST.dt;
+      if (L !== lastL) { lastL = L; pills.forEach((p) => p.draw()); relTags.forEach((o) => o.draw()); if (loopTag) loopTag.draw(); }
+      if (reduced) { deploy = deployTo; fold = foldTo; }
+      else {
+        deploy = damp(deploy, deployTo, deployTo > deploy ? 4.2 : 6.0, dt);
+        fold = damp(fold, foldTo, 4.5, dt);
+      }
+      inner.visible = deploy > 0.015;
+      if (!inner.visible) return;
+      const dE = smooth(deploy), fE = smooth(fold), live = !reduced && fE < 0.85;
+      // Update 7 class positions (lerp full <-> folded)
+      classes.forEach(function (c, ci) {
+        const pf = mapFull(c.p[0], c.p[1]), pq = mapFold(c.q[0], c.q[1]);
+        const wx = live ? Math.sin(t * 0.42 + ci * 1.7) * 0.18 * (1 - fE) : 0;
+        const wy = live ? Math.cos(t * 0.36 + ci * 2.1) * 0.14 * (1 - fE) : 0;
+        const lx = lerp(pf[0], pq[0], fE) + wx, ly = lerp(pf[1], pq[1], fE) + wy;
+        const lz = lerp(0.06, lerp(2.1 + (ci % 3) * 0.55, 1.15 + (ci % 2) * 0.22, fE), dE);
+        c.cur.set(lx, ly, lz);
+        const card = cCards[ci].grp;
+        card.position.copy(c.cur);
+        const sc = lerp(0.86, 1, dE) * lerp(1.0, 0.88, fE);
+        card.scale.setScalar(sc);
+      });
+      // Update 25 entity positions (orbit around class in full, tuck cleanly inside class in folded)
+      const entAlpha = (1 - fE) * dE;
+      nodes.forEach(function (n, ni) {
+        const c = n.cls, card = nCards[ni].grp;
+        if (entAlpha < 0.03) { card.visible = false; n.cur.copy(c.cur); return; }
+        card.visible = true;
+        const pf = mapFull(c.p[0] + n.ox, c.p[1] + n.oy);
+        const wx = live ? Math.sin(t * 0.55 + n.ph) * 0.12 : 0, wy = live ? Math.cos(t * 0.48 + n.ph * 1.3) * 0.10 : 0;
+        const lx = lerp(c.cur.x, pf[0] + wx, 1 - fE), ly = lerp(c.cur.y, pf[1] + wy, 1 - fE);
+        const lz = lerp(c.cur.z - 0.15, c.cur.z + 0.85 + ((n.i % 3) - 1) * 0.25, 1 - fE);
+        n.cur.set(lx, ly, lz);
+        card.position.copy(n.cur);
+        card.scale.setScalar(lerp(0.25, 1.0, entAlpha));
+      });
+      // Class relation segments + verb chips
+      cEdgeNonLoop.forEach(function (r, i) {
+        const a = r.a.cur, b = r.b.cur, o = i * 6;
+        cEdgePos[o] = a.x; cEdgePos[o + 1] = a.y; cEdgePos[o + 2] = a.z - 0.16;
+        cEdgePos[o + 3] = b.x; cEdgePos[o + 4] = b.y; cEdgePos[o + 5] = b.z - 0.16;
+        const rt = relTags[i].m;
+        rt.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2 - 0.04);
+        rt.scale.setScalar(lerp(1.0, 0.72, fE) * dE);
+        rt.visible = dE > 0.35;
+      });
+      cEdgeGeo.attributes.position.needsUpdate = true;
+      cEdgeMat.opacity = 0.88 * dE;
+      if (libCls) {
+        loopRing.visible = fE > 0.25 && dE > 0.35;
+        loopRing.position.set(libCls.cur.x + 1.45, libCls.cur.y + 0.52, libCls.cur.z - 0.12);
+        loopRing.scale.setScalar(smooth((fE - 0.2) / 0.8) * dE);
+        if (loopTag) {
+          loopTag.m.visible = loopRing.visible;
+          loopTag.m.position.set(libCls.cur.x + 1.45, libCls.cur.y + 1.38, libCls.cur.z - 0.02);
+          loopTag.m.scale.setScalar(smooth((fE - 0.2) / 0.8) * dE);
+        }
+      }
+      // Entity spokes & instance links
+      let si = 0;
+      if (entAlpha > 0.04) {
+        spokes.visible = true;
+        nodes.forEach(function (n) {
+          const a = n.cls.cur, b = n.cur;
+          spokePos[si++] = a.x; spokePos[si++] = a.y; spokePos[si++] = a.z - 0.14;
+          spokePos[si++] = b.x; spokePos[si++] = b.y; spokePos[si++] = b.z - 0.10;
+        });
+        rels.forEach(function (r) {
+          const a = r.a.cur, b = r.b.cur;
+          spokePos[si++] = a.x; spokePos[si++] = a.y; spokePos[si++] = a.z - 0.12;
+          spokePos[si++] = b.x; spokePos[si++] = b.y; spokePos[si++] = b.z - 0.12;
+        });
+        spokeGeo.attributes.position.needsUpdate = true;
+        spokeMat.opacity = 0.46 * entAlpha;
+      } else {
+        spokes.visible = false;
+      }
     });
     return g;
   };
