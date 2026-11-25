@@ -101,6 +101,16 @@ button.us-label--block:hover { background: none; color: inherit; }
 .ss-snd:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
 .us-label--two small { font-size: 22px; font-weight: 650; color: var(--accent); text-align: center; }
 .us-label--two { text-align: center; }
+.us-label--bref { box-sizing: border-box; white-space: normal; text-align: left; padding: 5px 14px 6px 15px; border: 0; border-left: 3.6px solid var(--ink-line); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .94); opacity: 0; pointer-events: none; transition: opacity .32s ease; }
+.us-label--bref-2 { border-left-color: var(--accent); background: rgb(255 247 241 / .95); }
+.us-label--bref.is-on { opacity: 1; pointer-events: auto; }
+.dc-bref__t { display: block; font-size: 18px; line-height: 1.22; font-weight: 560; color: var(--navy-dark); letter-spacing: -.01em; }
+.dc-bref__t b { font-weight: 820; color: var(--accent); }
+.dc-bref__c { display: block; margin-top: 2px; font-size: 15.5px; line-height: 1.18; font-weight: 630; color: var(--muted); }
+button.us-label--bref:hover, button.us-label--bref:focus-visible { border-left-color: var(--accent); background: #fff1e6; color: var(--navy-dark); }
+button.us-label--bref:hover .dc-bref__c, button.us-label--bref:focus-visible .dc-bref__c { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .us-label--bref { transition: none; } }
+.ss-stage.is-reduced .us-label--bref { transition: none; }
 
 /* Decide, left: the proposed decision, then the hidden option */
 .dc-kick--acc { color: var(--accent); font-size: 19px; }
