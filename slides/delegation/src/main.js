@@ -270,8 +270,9 @@
       farLabels.forEach(function (l) { l.node.innerHTML = (l.acc ? '' : '<b>' + l.node.dataset.n + '</b>') + esc(T('m.' + l.id)); });
       gauges.innerHTML = '<div class="dg-count"><span class="dg-count__n"></span> ' + esc(T('ga.agents')) + '</div>' + GA.map(function (g) { return '<div class="dg-gauge" data-g="' + g + '"><span class="dg-gauge__l">' + esc(T('ga.' + g)) + '</span><span class="dg-gauge__bar"><i></i><em></em></span><span class="dg-gauge__s">' + esc(T('ga.short')) + '</span></div>'; }).join('') + '<div class="dg-gauges__note">' + esc(T('ga.note')) + '</div>';
       GA.forEach(function (g) { gaugeEls[g] = gauges.querySelector('[data-g="' + g + '"]'); });
-      orgBox.innerHTML = '<div class="dg-org__row">' + ['o.b1', 'o.b2', 'o.b3'].map(function (k) { return '<span class="dg-pill">' + esc(T(k)) + '</span>'; }).join('') + '</div><div class="dg-org__first">' + esc(T('o.first')) + '</div><button class="dg-org__gain">' + esc(T('o.gain')) + ' <span class="dg-chip">' + esc(T('st.view')) + '</span></button>';
+      orgBox.innerHTML = '<div class="dg-org__row">' + ['o.b1', 'o.b2', 'o.b3'].map(function (k) { return '<span class="dg-pill">' + esc(T(k)) + '</span>'; }).join('') + '</div><div class="dg-org__first">' + esc(T('o.first')) + '</div><button class="dg-org__gain">' + esc(T('o.gain')) + ' <span class="dg-chip">' + esc(T('st.view')) + '</span></button><button type="button" class="dg-org__src">' + esc(T('o.src')) + '</button>';
       orgBox.querySelector('.dg-org__gain').addEventListener('click', function () { openPanel({ type: 'view' }); });
+      orgBox.querySelector('.dg-org__src').addEventListener('click', function () { openPanel({ type: 'view' }); });
       setGauges();
     }
     function levels() { if (S.view === 'dry') { var u = S.phase / (F.DRY.length - 1); return DRYL[0].map(function (v, i) { return lerp(v, DRYL[1][i], u); }); } return LEVELS[S.view] || LEVELS.manage; }
