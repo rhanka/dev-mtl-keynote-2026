@@ -1482,7 +1482,6 @@
   },
   {
    "id": "decision/count",
-   "retake": true,
    "subs": {
     "pos": "bottom"
    },
