@@ -8,7 +8,7 @@
   "dependencies": {
     "@sentropic/comments": "0.3.3",
     "@sentropic/design-system-review-core": "0.1.2",
-    "@sentropic/design-system-svelte": "0.45.0",
+    "@sentropic/design-system-svelte": "0.46.1",
     "esbuild": "0.25.12",
     "esbuild-svelte": "0.9.3",
     "jose": "6.2.18",
