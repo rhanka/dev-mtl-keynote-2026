@@ -3,14 +3,14 @@
 // Uses the existing Deck and Presenter public APIs without modifying presenter.js.
 (function () {
   'use strict';
-  var RM = /[#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.hash);
+  var RM = /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.hash + '&' + location.search);
   if (!RM) return;
   var ROLE = RM[1];
   var Deck = window.Deck, Presenter = window.Presenter, T = window.PZTiming, SC = window.PRESENTER_SCRIPT, D = window.DECK, CAT = window.DECK_CATALOG || {};
   if (!Deck || !Presenter || !T || !SC) return;
 
   function qHash(name, re) {
-    var m = new RegExp('[#&]' + name + '=(' + re + ')(?:&|$)').exec(location.hash);
+    var m = new RegExp('[?#&]' + name + '=(' + re + ')(?:&|$)').exec(location.hash + '&' + location.search);
     return m ? m[1] : null;
   }
 
@@ -174,6 +174,8 @@
   var peers = {}; // tabId -> { role, armed, at }
   var slideSub = {}; // 'slide/view' -> sub integer
   var pendingApply = null; // deferred target chapter/sub/sentence while transitioning
+  var pendingPilotSeek = null; // deferred pilot sentence seek after crossing to previous chapter
+  var navGuard = null; // shields pilot chapter/sentence briefly against stale slide `sequence` echoes
   var wakeLock = null;
 
   function currentSentenceIndex() {
@@ -196,9 +198,10 @@
     for (var guard = 0; guard < tl.segs.length + 3; guard++) {
       var cur = currentSentenceIndex();
       var psNow = Presenter.state();
-      if (cur === want && (want > 0 || psNow.t >= tl.segs[0].s - 0.1)) break;
-      if (cur < want || (cur === 0 && psNow.t < tl.segs[0].s - 0.1)) Presenter.sentence(1);
-      else Presenter.sentence(-1);
+      if (cur === want && !(want === 0 && psNow.playing && psNow.t > tl.segs[0].s + 1.2)) break;
+      if (cur < want) Presenter.sentence(1);
+      else if (cur > want || (want === 0 && psNow.playing && psNow.t > tl.segs[0].s + 1.2)) Presenter.sentence(-1);
+      else break;
     }
   }
 
@@ -289,6 +292,8 @@
       clip: state.clip
     };
     isPilot = false;
+    pendingPilotSeek = null;
+    navGuard = null;
     remoteGuardUntil = performance.now() + 500;
 
     state.rev = m.rev;
@@ -352,6 +357,14 @@
   }
 
   function flushPending() {
+    if (pendingPilotSeek) {
+      if (performance.now() > pendingPilotSeek.until) { pendingPilotSeek = null; }
+      else if (deckChapter() === pendingPilotSeek.chapter && !Deck.state().transition && Presenter.state().id === pendingPilotSeek.chapter) {
+        seekToSentence(pendingPilotSeek.sentence);
+        pendingPilotSeek = null;
+        render();
+      }
+    }
     if (!pendingApply) return;
     if (performance.now() > pendingApply.until) { pendingApply = null; return; }
     if (deckChapter() !== pendingApply.chapter) return;
@@ -426,6 +439,8 @@
     isPilot = true;
     remoteGuardUntil = 0;
     pendingApply = null;
+    pendingPilotSeek = null;
+    navGuard = null;
     return actionSeq;
   }
 
@@ -486,15 +501,24 @@
     claimPilot();
     var parts = key.split('/');
     if (parts.length < 2) return;
-    Deck.go(parts[0], parts.slice(1).join('/'));
     state.chapter = key;
     state.sub = 0;
     state.sentence = 0;
     state.clip = false;
+    navGuard = { chapter: key, sentence: 0, until: performance.now() + 10000 };
+    Deck.go(parts[0], parts.slice(1).join('/'));
     broadcast('nav');
   }
 
+  function resumePilotSentence(wantS) {
+    if (!(wantS > 0)) return;
+    if (Presenter.state().id === state.chapter) seekToSentence(wantS);
+    else pendingPilotSeek = { chapter: state.chapter, sentence: wantS, until: performance.now() + 6000 };
+    navGuard = { chapter: state.chapter, sentence: wantS, until: performance.now() + 10000 };
+  }
+
   function doTogglePlay() {
+    var wantS = state.sentence;
     claimPilot();
     if (state.playing) {
       state.playing = false;
@@ -505,6 +529,7 @@
       state.mode = state.sound ? 'voice' : 'silent';
       applyLocalAudioPolicy();
       Presenter.play();
+      resumePilotSentence(wantS);
     }
     if (MUTED_ROLE) silenceClips();
     broadcast('transport');
@@ -512,6 +537,7 @@
 
   function doSetMode(mode) {
     if (mode !== 'manual' && mode !== 'silent' && mode !== 'voice') return;
+    var wantS = state.sentence;
     claimPilot();
     state.mode = mode;
     if (mode === 'manual') {
@@ -523,11 +549,13 @@
       state.sound = false;
       applyLocalAudioPolicy();
       Presenter.play();
+      resumePilotSentence(wantS);
     } else {
       state.playing = true;
       state.sound = true;
       applyLocalAudioPolicy();
       Presenter.play();
+      resumePilotSentence(wantS);
     }
     if (MUTED_ROLE) silenceClips();
     broadcast('transport');
@@ -555,16 +583,55 @@
     broadcast('option');
   }
 
-  function doSentence(dir) {
+  function goChapterAtSentence(key, sentIdx) {
+    if (!key) return;
     claimPilot();
+    var parts = key.split('/');
+    if (parts.length < 2) return;
+    state.chapter = key;
+    state.sub = 0;
+    state.sentence = Math.max(0, sentIdx || 0);
+    state.clip = false;
+    pendingPilotSeek = { chapter: key, sentence: state.sentence, until: performance.now() + 6000 };
+    navGuard = { chapter: key, sentence: state.sentence, until: performance.now() + 10000 };
+    Deck.go(parts[0], parts.slice(1).join('/'));
+    if (MUTED_ROLE) silenceClips();
+    broadcast('sentence');
+  }
+
+  function doSentence(dir) {
     var ch = getChapter(state.chapter);
     var sents = T.sentences(ch, state.lang);
-    if (!sents.length) return;
-    var cur = state.playing ? currentSentenceIndex() : Math.max(0, state.sentence);
-    var next = Math.max(0, Math.min(sents.length - 1, cur + (dir > 0 ? 1 : -1)));
-    state.sentence = next;
-    if (Presenter.state().id === state.chapter) seekToSentence(next);
-    broadcast('sentence');
+    var cur = (state.playing && !pendingPilotSeek && Presenter.state().id === state.chapter) ? currentSentenceIndex() : Math.max(0, Math.min(sents.length - 1, state.sentence));
+    if (dir > 0) {
+      if (!sents.length || cur >= sents.length - 1) {
+        doNext();
+        return;
+      }
+      claimPilot();
+      var next = cur + 1;
+      state.sentence = next;
+      if (Presenter.state().id === state.chapter) seekToSentence(next);
+      broadcast('sentence');
+      return;
+    }
+    if (dir < 0) {
+      if (!sents.length || cur <= 0) {
+        var ord = Presenter.order();
+        var ci = ord.indexOf(state.chapter);
+        if (ci > 0) {
+          var prevKey = ord[ci - 1];
+          var prevSents = T.sentences(getChapter(prevKey), state.lang);
+          goChapterAtSentence(prevKey, Math.max(0, prevSents.length - 1));
+        }
+        return;
+      }
+      claimPilot();
+      var prev = cur - 1;
+      state.sentence = prev;
+      if (Presenter.state().id === state.chapter) seekToSentence(prev);
+      broadcast('sentence');
+    }
   }
 
   function doToggleClip() {
@@ -609,6 +676,7 @@
         var inGuard = performance.now() < remoteGuardUntil;
         if (!inGuard && (ev.by === 'user' || isPilot)) {
           if (ev.by === 'user') claimPilot();
+          if (navGuard && performance.now() < navGuard.until && k !== navGuard.chapter) return;
           if (k !== state.chapter) {
             state.chapter = k;
             state.sub = slideSub[k] || 0;
@@ -631,6 +699,13 @@
     Presenter.on(function (ev) {
       if (!ev) return;
       if (MUTED_ROLE && Presenter.state().sound) pSet('sound', false);
+      if (ev.type === 'speak') {
+        flushPending();
+        if (navGuard && performance.now() < navGuard.until && Presenter.state().id === navGuard.chapter && navGuard.sentence > 0 && currentSentenceIndex() !== navGuard.sentence) {
+          seekToSentence(navGuard.sentence);
+          render();
+        }
+      }
       if (ev.type === 'mode' && performance.now() > remoteGuardUntil) {
         var nowPlay = ev.mode === 'playing';
         if (isPilot && nowPlay !== state.playing) {
@@ -661,16 +736,17 @@
     }
 
     var k = e.key;
+    var inIframe = !!(e.view && e.view !== window);
     if (ROLE === 'speaker' || ROLE === 'remote') {
       if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); doNext(); return; }
       if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); doPrev(); return; }
-      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
-      if (k === 'l' || k === 'L') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doToggleLang(); return; }
+      if (!inIframe && (k === ' ' || k === 'k' || k === 'K')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
+      if (!inIframe && (k === 'l' || k === 'L')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doToggleLang(); return; }
     } else if (ROLE === 'screen') {
       // Fallback pilot directly on projector screen (Space / arrows / clicker)
       if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); e.stopPropagation(); doNext(); return; }
       if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); e.stopPropagation(); doPrev(); return; }
-      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
+      if (!inIframe && (k === ' ' || k === 'k' || k === 'K')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) doTogglePlay(); return; }
     }
   }
   window.addEventListener('keydown', handleKey, true);
@@ -698,6 +774,7 @@
     for (var i = 0; i < fs.length; i++) hookIframe(fs[i]);
   }
   var stageEl = document.getElementById('stage');
+  if (stageEl && (ROLE === 'speaker' || ROLE === 'remote')) stageEl.inert = true;
   if (stageEl && window.MutationObserver) {
     new MutationObserver(scanIframes).observe(stageEl, { childList: true, subtree: true });
   }
@@ -994,6 +1071,7 @@
         landToggle.setAttribute('aria-label', landBarHidden ? 'Afficher la phrase' : 'Masquer la phrase');
         landToggle.setAttribute('aria-pressed', landBarHidden ? 'true' : 'false');
         landToggle.blur();
+        if (!landBarHidden) fitPitch(true);
       });
 
       landBar.append(landCopy, landExit, landToggle);
@@ -1009,7 +1087,7 @@
     ui = {
       root: root, badge: badge, peerPill: peerPill, wakePill: wakePill,
       chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, margin: margin,
-      stageSlot: stageSlot, upcoming: upcoming,
+      stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
       sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, bManual: bManual, bSilent: bSilent, bVoice: bVoice,
@@ -1032,8 +1110,19 @@
       document.addEventListener('webkitfullscreenchange', updateRemoteFullscreenUI);
     }
     syncStagePosition();
-    window.addEventListener('resize', ROLE === 'remote' ? updateRemoteOrientation : syncStagePosition);
-    if (window.ResizeObserver) new ResizeObserver(syncStagePosition).observe(stageSlot);
+    window.addEventListener('resize', function () {
+      if (ROLE === 'remote') updateRemoteOrientation();
+      else syncStagePosition();
+      fitPitch(true);
+    });
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncStagePosition).observe(stageSlot);
+      new ResizeObserver(function () { fitPitch(false); }).observe(pitch);
+      if (landBar) new ResizeObserver(function () { fitPitch(false); }).observe(landBar);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { fitPitch(true); });
+    }
   }
 
   var landMQ = ROLE === 'remote' && window.matchMedia ? window.matchMedia('(orientation: landscape)') : null;
@@ -1087,8 +1176,38 @@
     if (ROLE !== 'remote') return;
     document.body.classList.toggle('sync-remote-land', isRemoteLandscape());
     syncStagePosition();
-    if (window.requestAnimationFrame) requestAnimationFrame(syncStagePosition);
+    fitPitch(true);
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { syncStagePosition(); fitPitch(true); });
     if (!wakeLock) requestWakeLock();
+  }
+
+  // ---------- pitch autoscale (remote portrait/landscape + speaker) ----------
+  var PITCH_MIN_SCALE = 0.6, PITCH_STEP = 0.02;
+  var fitKeys = { pitch: '', land: '' };
+  function fitBox(box, cssVar, slot, sig, force) {
+    if (!box || box.clientWidth < 20 || box.clientHeight < 20) return;
+    var key = sig + '|' + box.clientWidth + 'x' + box.clientHeight;
+    if (!force && fitKeys[slot] === key) return;
+    var sc = 1;
+    box.style.setProperty(cssVar, '1');
+    while ((box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) && sc > PITCH_MIN_SCALE + 0.001) {
+      sc = Math.max(PITCH_MIN_SCALE, +(sc - PITCH_STEP).toFixed(2));
+      box.style.setProperty(cssVar, String(sc));
+    }
+    box.scrollTop = 0;
+    fitKeys[slot] = sig + '|' + box.clientWidth + 'x' + box.clientHeight;
+  }
+  function fitPitch(force) {
+    if (!ui.root) return;
+    var isLand = ROLE === 'remote' && isRemoteLandscape();
+    if (!isLand && ui.pitch) {
+      var sigP = (ui.nowText ? ui.nowText.textContent : '') + '|' + (ui.altText ? ui.altText.textContent : '') + '|' + (ui.nextText ? ui.nextText.textContent : '') + '|' + (ui.clipBtn && !ui.clipBtn.hidden ? 1 : 0);
+      fitBox(ui.pitch, '--sy-scale', 'pitch', sigP, force);
+    }
+    if (isLand && ui.landBar && !landBarHidden) {
+      var sigL = (ui.landText ? ui.landText.textContent : '') + '|' + (ui.landNext && !ui.landNext.hidden ? ui.landNext.textContent : '');
+      fitBox(ui.landBar, '--sy-land-scale', 'land', sigL, force);
+    }
   }
 
   function doToggleRemoteFullscreen() {
@@ -1305,6 +1424,8 @@
         }
       }
     }
+
+    fitPitch(false);
   }
 
   // ---------- periodic housekeeping ----------
@@ -1314,7 +1435,8 @@
     if (ROLE === 'speaker' || ROLE === 'remote') {
       syncStagePosition();
       var dk = deckChapter();
-      if (dk && dk !== state.chapter && isPilot && performance.now() > remoteGuardUntil) {
+      var inNavGuard = navGuard && performance.now() < navGuard.until;
+      if (dk && dk !== state.chapter && isPilot && performance.now() > remoteGuardUntil && !inNavGuard) {
         state.chapter = dk;
         state.sub = slideSub[dk] || 0;
         state.sentence = 0;

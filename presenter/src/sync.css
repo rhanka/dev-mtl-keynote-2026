@@ -72,7 +72,7 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-upcoming li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Teleprompter pitch */
-.sync-pitch{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:20px 26px;border-radius:14px;background:var(--sy-card);border:1px solid var(--sy-line)}
+.sync-pitch{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 26px;border-radius:14px;background:var(--sy-card);border:1px solid var(--sy-line)}
 .sync-pitch-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .sync-sent-meta{font-size:14px;font-weight:700;color:var(--sy-muted);letter-spacing:.03em}
 .sync-mode-pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;background:#20276e;color:#d6dcff}
@@ -83,11 +83,11 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-clip-btn[hidden]{display:none}
 
 .sync-lbl{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--sy-orange);margin-bottom:6px}
-.sync-lbl-next{margin-top:20px;color:#8f98d4}
-.sync-now{margin:0;font-size:clamp(28px,3.1vw,50px);line-height:1.28;font-weight:700;color:#fff;text-wrap:pretty}
-.sync-alt{margin:10px 0 0;font-size:clamp(15px,1.35vw,21px);line-height:1.4;color:#a9b2e6}
+.sync-lbl-next{margin-top:calc(20px * var(--sy-scale,1));color:#8f98d4}
+.sync-now{margin:0;font-size:calc(clamp(28px,3.1vw,50px) * var(--sy-scale,1));line-height:1.28;font-weight:700;color:#fff;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
+.sync-alt{margin:10px 0 0;font-size:calc(clamp(15px,1.35vw,21px) * var(--sy-scale,1));line-height:1.4;color:#a9b2e6;overflow-wrap:break-word;hyphens:none}
 .sync-alt[hidden]{display:none}
-.sync-next{margin:0;font-size:clamp(18px,1.8vw,29px);line-height:1.35;font-weight:500;color:#c7cdf0}
+.sync-next{margin:0;font-size:calc(clamp(18px,1.8vw,29px) * var(--sy-scale,1));line-height:1.35;font-weight:500;color:#c7cdf0;overflow-wrap:break-word;hyphens:none}
 
 /* Bottom control dock */
 .sync-dock{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#080a26;border-top:1px solid var(--sy-line)}
@@ -116,14 +116,14 @@ body.sync-role-remote #hd{pointer-events:none}
 .sync-shell-remote .sync-main{display:flex;flex-direction:column;gap:6px;padding:6px 10px}
 .sync-shell-remote .sync-side{flex:none;align-items:center}
 .sync-shell-remote .sync-stage-slot{width:min(100%,calc(11vh * 16 / 9));max-height:11vh;aspect-ratio:16/9}
-.sync-shell-remote .sync-pitch{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 12px;border-radius:12px}
-.sync-shell-remote .sync-pitch-head{margin-bottom:4px;gap:6px}
+.sync-shell-remote .sync-pitch{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:calc(8px * var(--sy-scale,1)) 12px;border-radius:12px}
+.sync-shell-remote .sync-pitch-head{margin-bottom:calc(4px * var(--sy-scale,1));gap:6px}
 .sync-shell-remote .sync-sent-meta{font-size:12px}
 .sync-shell-remote .sync-mode-pill{padding:2px 8px;font-size:11px}
-.sync-shell-remote .sync-lbl{font-size:11px;margin-bottom:3px}
-.sync-shell-remote .sync-now{font-size:clamp(40px,10.8vw,56px);line-height:1.12;overflow-wrap:break-word;hyphens:none}
-.sync-shell-remote .sync-lbl-next{margin-top:10px}
-.sync-shell-remote .sync-next{font-size:clamp(30px,8.2vw,40px);line-height:1.18;overflow-wrap:break-word;hyphens:none}
+.sync-shell-remote .sync-lbl{font-size:11px;margin-bottom:calc(3px * var(--sy-scale,1))}
+.sync-shell-remote .sync-now{font-size:calc(clamp(40px,10.8vw,56px) * var(--sy-scale,1));line-height:1.1;overflow-wrap:break-word;hyphens:none}
+.sync-shell-remote .sync-lbl-next{margin-top:calc(10px * var(--sy-scale,1))}
+.sync-shell-remote .sync-next{font-size:calc(clamp(30px,8.2vw,40px) * var(--sy-scale,1));line-height:1.14;overflow-wrap:break-word;hyphens:none}
 .sync-shell-remote .sync-dock{flex-direction:column;align-items:stretch;gap:7px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px))}
 .sync-shell-remote .sync-nav-row{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%}
 .sync-thumb-row{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;width:100%}
@@ -145,8 +145,8 @@ body.sync-role-remote #hd{pointer-events:none}
 
 .sync-land-bar{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;align-items:flex-start;gap:10px;padding:8px 10px 8px 14px;border-radius:10px;background:rgba(11,13,50,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(174,182,230,.24);color:#f7f8ff;font-family:"Inter Variable",Inter,system-ui,sans-serif;pointer-events:auto;max-height:44vh;overflow-y:auto;overflow-x:hidden}
 .sync-land-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.sync-land-text{margin:0;font-size:clamp(26px,3.6vw,32px);line-height:1.18;font-weight:700;color:#fff;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
-.sync-land-next{margin:0;font-size:clamp(19px,2.5vw,23px);line-height:1.22;font-weight:500;color:#c7cdf0;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
+.sync-land-text{margin:0;font-size:calc(clamp(26px,3.6vw,32px) * var(--sy-land-scale,1));line-height:1.18;font-weight:700;color:#fff;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
+.sync-land-next{margin:0;font-size:calc(clamp(19px,2.5vw,23px) * var(--sy-land-scale,1));line-height:1.22;font-weight:500;color:#c7cdf0;text-wrap:pretty;overflow-wrap:break-word;hyphens:none}
 .sync-land-next[hidden]{display:none}
 .sync-land-btn{flex:none;min-height:28px;padding:3px 9px;border-radius:7px;border:1px solid rgba(174,182,230,.32);background:rgba(255,255,255,.08);color:#dfe3ff;font-size:12px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sync-land-btn:hover{background:rgba(255,255,255,.18);color:#fff}

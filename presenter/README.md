@@ -6,9 +6,7 @@ in `deck/`, `slides/` or `tools/`: it reads what the deck already exposes (`wind
 `window.DECK`, `window.DECK_CATALOG`, the `#next` button, the slide iframes). Classic scripts only: it runs from
 `file://` and from a static host, offline.
 
-Defaults: the presentation runs by itself from the first chapter; French narration, French interface (it follows the
-deck's language button), English subtitles (switchable FR / EN / off), avatar on, "frame" layout. Subtitles, avatar
-and frame exist only while it plays: paused or stopped, the slide is at full size with nothing over it.
+Defaults: **manual mode (Mode 3)** everywhere on load — nothing advances by itself. Each click, arrow key, or Bluetooth clicker (`PageDown` / arrows) advances one step (internal animations of a step play to their end, then wait for the next click; the video clip on `decision/blind` starts on click). Pressing the header play button (`▶`) or `Space` starts autoplay (Mode 1 with voice-over, Mode 2 without voice-over + subtitles); pausing returns to manual mode. Passing `?mode=auto` (or legacy `#auto=1`) forces autoplay on load. French narration, French interface (it follows the deck's language button), French subtitles by default (switchable FR / EN / off, reflected in `?subs=`), avatar on, "frame" layout. Subtitles, avatar and frame exist only while it plays: in manual mode or paused, the slide is at full size with nothing over it.
 
 ## Files
 
@@ -43,7 +41,7 @@ dist/                    build output without any recording (safe to publish)
 | ▶ / ⏸, `K`, `Alt+P`, Space (bound by the deck when the presenter is loaded) | play / pause |
 | "Reprendre" (orange, bottom centre, only when paused) | back into the run from the chapter on screen |
 | → ← PageDown PageUp, a clicker, the deck header, the organiser | next / previous / any chapter: followed (see below) |
-| ⏮ ⏭, `Alt+,` `Alt+.` | previous / next sentence (also the way to stay in step when he speaks live) |
+| ⏮ ⏭, `Alt+,` `Alt+.` | previous / next sentence — on the last sentence of a chapter `⏭` advances to the next step/slide, and on the first sentence `⏮` returns to the last sentence of the previous chapter |
 | − 1.00× +, `Alt+-` `Alt+=` | speed 0.6 to 1.6 (audio keeps its pitch) |
 | Voix FR/EN, `Alt+V` | narration language: sets the recording used and the pace |
 | 🔊 | sound on / off (off: same pace, silent: he speaks) |
@@ -52,15 +50,14 @@ dist/                    build output without any recording (safe to publish)
 | Cadre | layout: frame (nothing ever covers the slide) / overlay (full-size slide, positions per chapter) |
 | Chrono, `Alt+T` | timer panel; double-click it or `Alt+W` to open it in its own window (second screen) |
 
-The toolbar sits bottom-left and shows with the mouse, like the deck's. URL options (after `#`, joined with `&`):
-`auto=0|1`, `voice=fr|en`, `subs=fr|en|off`, `sound=0|1`, `speed=1.2`, `avatar=0|1`, `size=s|m|l`,
+The toolbar sits bottom-left and shows with the mouse, like the deck's. URL options (in the query string `?…`, joined with `&`; legacy `#…` links are still read and rewritten without `#`):
+`mode=auto` (or `auto=0|1`), `voice=fr|en`, `subs=fr|en|off`, `sound=0|1`, `speed=1.2`, `avatar=0|1`, `size=s|m|l`,
 `layout=frame|overlay`, `takeover=follow|pause`. Only a setting changed with a control is kept in the browser; an option
 given in a link is never stored.
 
-**Automatic start.** The run starts by itself once the deck shows its first chapter. It does not with
-`prefers-reduced-motion`, on a phone-width or touch-only screen, or with `#auto=0` (`#auto=1` forces it). Browsers block
-sound before a gesture: without a recording the run is silent and timed by the text; with a recording the start button
-("Lancer la présentation") waits for one click.
+**Manual default & autoplay.** On load, every view (including bio, 3D, embedded video clips, and multi-screen sync roles) starts in **manual mode** (`Manuel`): nothing advances without a click or key press. Press the header play button (`▶`), `Space`, `K`, or `Alt+P` to start autoplay (`?mode=auto` is written to the URL); press again to pause and return to manual mode (`mode=auto` is removed). Pass `?mode=auto` (or legacy `#auto=1`) in the URL to force autoplay on load (browsers still block sound before a user gesture).
+
+**Multi-screen teleprompter autoscale.** In `?role=remote` (portrait and landscape) and `?role=speaker`, the current and next sentences automatically scale down from their base size until both fit inside the pitch panel without scrolling or overflow (down to a 60 % readability floor), recalculating on each sentence, resize, and orientation change.
 
 **Navigation is always followed.** While it plays, any change of chapter (next, previous, a clicker, the header, the
 organiser, a jump) restarts the narration at the top of that chapter and keeps playing; while paused, the deck moves and
