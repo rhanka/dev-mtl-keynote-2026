@@ -203,6 +203,13 @@ restored, next request works. Every stop of the 11 views with agents opened in F
 no console error but the 404 the local deck already logged before); before / after contact sheet in
 `shots/robots/robots-avant-apres-fr.jpg` (git-ignored).
 
+## The continuous developer workshop `S:dev` (chapters 41–50) and `39 connaissance/roles`
+
+Chapters **41 to 50** (`decision/blind`, `decide`, `count`, `spec`, `build`, `delegation/graph`, `two`, `manage`, `dry`, `org`) share one persistent open-shed workshop (`shell: 'S:dev'`, `persist: true`):
+- **Continuous avatar**: `avWalk` walks the avatar across the floor (`mocap.walk` / `mocap.idle.1` / `mocap.talk.1`) or pivots in place (`d ≤ 0.6 u`), always at full scale `1.0` (no `hop` shrinking or teleporting).
+- **Persistent objects**: one cinema screen `cineScreen` (41, two-phase clip + FR dub / decision drawing with `beat` cues), one matte multi-surface `mainBoard` (`standby`, `decide` with 5 sequential sub-steps, `count` with extruded 3D `mosaicBlocks`, `decision-done`, `graph-bg`, `two` Karpathy/Focus diptych, `know`), one 3D floating `devGraph3D` (7 classes + 25 entities in 46, folding to 7 classes on the left in 47, retracting flat onto `mainBoard` in 48), persistent `specBoard` and `planBoard`, one unified `devBelt` with a 40-robot instanced pool (every robot stays at scale `1.0`, inactive robots step back calmly into reserve), and `dggate` (lights up orange only for irreversible batches or end-of-line grouped confirmation, with its two-line header sign).
+- **`39 connaissance/roles`**: stays in `S:layers` (continuous walk from `38 layers`, no dip), keeping `knGraph`, 1 pictogram per layer (`knRoleLayers`), and adding the 3 grounded figures (`knRoleFigures`, `noScale: true`: Lead Transfo IA with decision diamond at the crossing, two orange enterprise architects, agentic `miniFactory`), followed by aligned `dive` transitions only at place boundaries (`39 → 40`, `40 → 41`, `50 → 51`).
+
 ## The « Swarm » view of the delegation slide (`delegation/dry`)
 
 Owner decision of 2026-11-23: this view is a place of the same world instead of a picture on the LED wall. It stands under
