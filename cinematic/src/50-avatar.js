@@ -37,10 +37,10 @@ function makeAvatar(onReady, src) {
     Object.keys(child).forEach(function (b) { if (bones[b] && bones[child[b]]) rest[b].dir = bones[child[b]].getWorldPosition(V3(0, 0, 0)).sub(bones[b].getWorldPosition(v1)).applyQuaternion(inv).normalize(); });
     const clips = {}; (gltf.animations || []).forEach((c) => { clips[c.name.toLowerCase()] = c; });
     const pick = (list) => { for (let i = 0; i < list.length; i++) if (clips[list[i]]) return clips[list[i]]; return null; };
-    const cIdle = pick(['idle', 'mocap.idle.1', 'mocap.idle.2', 'mocap.idle.3']), cWalk = pick(['walk', 'mocap.walk']), cTalk = pick(['talk', 'mocap.talk.1', 'mocap.talk.2']);
+    const cIdle = pick(['idle', 'mocap.idle.1', 'mocap.idle.2', 'mocap.idle.3']), cWalk = pick(['walk', 'mocap.walk']), cJog = pick(['jog', 'mocap.jog']), cTalk = pick(['talk', 'mocap.talk.1', 'mocap.talk.2']);
     if (cIdle) {
       mixer = new THREE.AnimationMixer(model); actions = {};
-      [['idle', cIdle], ['walk', cWalk], ['talk', cTalk]].forEach(function (pair) {
+      [['idle', cIdle], ['walk', cWalk], ['jog', cJog], ['talk', cTalk]].forEach(function (pair) {
         if (pair[1]) { const a = mixer.clipAction(pair[1]); a.play(); a.setEffectiveWeight(pair[0] === 'idle' ? 1 : 0); actions[pair[0]] = a; }
       });
       mixer.update(0);
@@ -85,7 +85,19 @@ function makeAvatar(onReady, src) {
     lookY = still ? yaT : damp(lookY, yaT, 5, dt); lookP = still ? paT : damp(lookP, paT, 5, dt);
     if (mixer) {
       wWalk = still ? 0 : damp(wWalk, w, 8, dt); wTalk = still ? 0 : damp(wTalk, g * (1 - wWalk), 6, dt);
-      if (actions.walk) { actions.walk.setEffectiveWeight(wWalk); actions.walk.timeScale = clamp((A.speed || 12) / 11, 0.72, 1.55); }
+      // Native foot-locked speeds for the 1.872 m avatar scaled to 7.4 u (1 u = 0.2530 m):
+      // mocap.walk = 2.006 m/s (7.93 u/s), mocap.jog = 3.661 m/s (14.47 u/s).
+      const sp = A.speed || 7.93;
+      if (actions.walk && actions.jog) {
+        const jK = sp > 9.8 ? smooth((sp - 9.8) / 2.2) : 0;
+        actions.walk.setEffectiveWeight(wWalk * (1 - jK));
+        actions.walk.timeScale = jK > 0 ? 1.24 : clamp(sp / 7.93, 0.70, 1.25);
+        actions.jog.setEffectiveWeight(wWalk * jK);
+        actions.jog.timeScale = clamp(sp / 14.47, 0.68, 1.20);
+      } else if (actions.walk) {
+        actions.walk.setEffectiveWeight(wWalk);
+        actions.walk.timeScale = clamp(sp / 7.93, 0.70, 1.45);
+      }
       if (actions.talk) actions.talk.setEffectiveWeight(wTalk * 0.78);
       actions.idle.setEffectiveWeight(Math.max(0.05, 1 - wWalk - (actions.talk ? wTalk * 0.65 : 0)));
       mixer.update(still ? 0 : dt);

@@ -21,6 +21,7 @@ body.pz-play .cine-hud{opacity:0}.cine-hud b{font-weight:600;text-transform:uppe
 .cine-stats{position:absolute;right:1vw;top:1vw;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:6px 9px;white-space:pre;display:none;pointer-events:none}
 .cine-toast{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:20;background:rgba(11,13,50,.94);color:#fff;font:15px/1.4 ${FONT};padding:10px 18px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .3s}
 .cine-toast.is-on{opacity:1}
+body.cine-on.pz-frame #pz-subs span{background:rgba(11,13,50,.88);padding:.18em .7em .24em;border-radius:.3em}
 @media (prefers-reduced-motion:reduce){.cine-hud .cine-help,.cine-toast{transition:none}}`;
 const PRESETS = {
   factory: { avatar: [27, 13], yaw: -0.25, heading: 140, pitch: 6, dist: 23, shoulder: 7.5, lift: 7, fov: 46, day: 'golden' },
@@ -166,31 +167,71 @@ function createCinematic(opts) {
   const cam = { heading: 115 * DEG, pitch: 7 * DEG, dist: 24, shoulder: 7, lift: 6.6, fov: 40, mode: 'follow', flyPos: V3(0, 10, 40), idle: 0, back: 0 };
   const av = { x: 38, z: 17, yaw: -0.55, yawTo: -0.55, moving: 0 };
   let avWalk = null, camGoal = null; // floor locomotion and smooth camera glide between chapter marks in the same shell
-  const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
+  const keys = {}, tA = V3(0, 0, 0), tB = V3(0, 0, 0), tC = V3(0, 0, 0), tP = V3(0, 0, 0), L = V3(0, 0, 0), Rt = V3(0, 0, 0);
   function presetKey(mode, view) { if (mode === 'stage') { const k = 'stage:' + C.slide + '/' + view; return PRESETS[k] ? k : 'stage'; }   // a chapter on the wall may have its own mark and camera (src/46-delegation.js)
     const v = LAYOUT.views[view], fam = String(view).replace(/\d+[bc]?$/, ''); if (v.preset && PRESETS[v.preset]) return v.preset; if (v.parts.block) return view === 'y27' ? 'y27' : 'factory'; return PRESETS[view] ? view : PRESETS[fam] ? fam : 'small'; }
   function shellKey(mode, view) { const k = presetKey(mode, view), v = mode === 'stage' ? null : LAYOUT.views[view]; if (v && v.shell) return v.shell; return mode === 'stage' || k === 'factory' ? 'B' : k === 'y27' ? 'B27' : 'S:' + k; }   // what stands around: the factory, the factory of 2027, the shed of a view
   function preset() { return PRESETS[C.pkey] || PRESETS.factory; }
   function narrowK() { return clamp((16 / 9) / (W / H), 1, 1.5); }   // a window narrower than 16:9 (a tablet): a wide scene is looked at from further away, to keep its width in the picture
+  function presetCam(p, outPos, outTarget) {
+    const hd = p.heading * DEG, pt = p.pitch * DEG;
+    const lx = Math.sin(hd) * Math.cos(pt), ly = -Math.sin(pt), lz = Math.cos(hd) * Math.cos(pt);
+    const rx = -Math.cos(hd), rz = Math.sin(hd);
+    outTarget.set(p.avatar[0] + rx * p.shoulder, p.lift, p.avatar[1] + rz * p.shoulder);
+    const d = p.dist * (p.wide ? narrowK() : 1);
+    outPos.set(outTarget.x - lx * d, Math.max(1.4, outTarget.y - ly * d), outTarget.z - lz * d);
+  }
+  function offScreen(x, z, m) {
+    tP.set(x, 3.7, z).applyMatrix4(camera.matrixWorldInverse);
+    if (tP.z > -0.5) return true;
+    tP.set(x, 3.7, z).project(camera);
+    return Math.abs(tP.x) > m || Math.abs(tP.y) > m + 0.12;
+  }
   function applyPreset() { const p = preset(); avWalk = null; camGoal = null; av.x = p.avatar[0]; av.z = p.avatar[1]; av.yaw = av.yawTo = p.yaw; av.moving = 0; cam.heading = p.heading * DEG; cam.pitch = p.pitch * DEG; cam.dist = p.dist; cam.shoulder = p.shoulder; cam.lift = p.lift; cam.fov = p.fov; cam.mode = 'follow'; cam.idle = 0; avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; hudText(); }
-  function pathClear(x0, z0, x1, z1) { for (let i = 1; i < 8; i++) { const u = i / 8; if (blocked(lerp(x0, x1, u), lerp(z0, z1, u))) return false; } return true; }
-  function startWalkTo(tx, tz, yawEnd) {
+  function pathClear(x0, z0, x1, z1) {
+    const n = Math.max(8, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 1.5));
+    for (let i = 1; i < n; i++) { const u = i / n; if (blocked(lerp(x0, x1, u), lerp(z0, z1, u))) return false; }
+    return true;
+  }
+  function routeWalk(x0, z0, tx, tz) {
+    let pts = [[tx, tz]];
+    if (!pathClear(x0, z0, tx, tz)) {
+      const zAisle = Math.max(z0, tz, 6);
+      if (pathClear(x0, z0, x0, zAisle) && pathClear(x0, zAisle, tx, zAisle) && pathClear(tx, zAisle, tx, tz)) pts = [[x0, zAisle], [tx, zAisle], [tx, tz]];
+      else { const zAlt = zAisle + 8; if (pathClear(x0, z0, x0, zAlt) && pathClear(x0, zAlt, tx, zAlt) && pathClear(tx, zAlt, tx, tz)) pts = [[x0, zAlt], [tx, zAlt], [tx, tz]]; }
+    }
+    let len = 0, px = x0, pz = z0; pts.forEach((q) => { len += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; });
+    return { pts: pts, len: len };
+  }
+  function walkSpeed(len) {
+    // 1.872 m avatar = 7.4 u (1 u = 0.2530 m): calm walk <= 5 u (6.0 u/s), brisk walk <= 16 u (7.2-8.8 u/s), trot > 16 u (10.5-14.5 u/s, mocap.jog)
+    if (len <= 5) return 6.0;
+    if (len <= 16) return clamp(len / 1.8, 7.2, 8.8);
+    return clamp(len / 2.2, 10.5, 14.5);
+  }
+  function walkRem() {
+    if (!avWalk) return 0;
+    if (avWalk.cut) return 99;
+    let d = 0, px = av.x, pz = av.z;
+    for (let i = avWalk.i; i < avWalk.pts.length; i++) { const q = avWalk.pts[i]; d += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; }
+    return d;
+  }
+  function startWalkTo(tx, tz, yawEnd, entry) {
     const d = Math.hypot(tx - av.x, tz - av.z);
     if (d <= 0.6) { avWalk = null; av.yawTo = yawEnd; return; }   // turn in place: never scale, never teleport
-    let pts = [[tx, tz]];
-    if (!pathClear(av.x, av.z, tx, tz)) {
-      const zAisle = Math.max(av.z, tz, 6);
-      if (pathClear(av.x, av.z, av.x, zAisle) && pathClear(av.x, zAisle, tx, zAisle) && pathClear(tx, zAisle, tx, tz)) pts = [[av.x, zAisle], [tx, zAisle], [tx, tz]];
-      else { const zAlt = zAisle + 8; if (pathClear(av.x, av.z, av.x, zAlt) && pathClear(av.x, zAlt, tx, zAlt) && pathClear(tx, zAlt, tx, tz)) pts = [[av.x, zAlt], [tx, zAlt], [tx, tz]]; }
+    if (entry && d > 25) {
+      avWalk = { cut: true, entry: [entry[0], entry[1]], dest: [tx, tz], yawEnd: yawEnd, waitT: 0, pts: [[tx, tz]], i: 0, speed: 7.93 };
+      return;
     }
-    let len = 0, px = av.x, pz = av.z; pts.forEach((q) => { len += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; });
-    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 48) };
+    const r = routeWalk(av.x, av.z, tx, tz);
+    avWalk = { pts: r.pts, i: 0, yawEnd: yawEnd, speed: walkSpeed(r.len) };
   }
   function glidePreset() {
-    const p = preset();
-    camGoal = { heading: p.heading * DEG, pitch: p.pitch * DEG, dist: p.dist, shoulder: p.shoulder, lift: p.lift, fov: p.fov };
-    cam.mode = 'follow'; cam.idle = 0; cam.back = 1.6;
-    startWalkTo(p.avatar[0], p.avatar[1], p.yaw);
+    const p = preset(), gp = V3(0, 0, 0), gt = V3(0, 0, 0);
+    presetCam(p, gp, gt);
+    camGoal = { pos: gp, target: gt, heading: p.heading * DEG, pitch: p.pitch * DEG, dist: p.dist, shoulder: p.shoulder, lift: p.lift, fov: p.fov };
+    cam.mode = 'follow'; cam.idle = 0; cam.back = 0;
+    startWalkTo(p.avatar[0], p.avatar[1], p.yaw, p.entry || null);
     hudText();
   }
   function slideCam(out, W, H) {
@@ -232,36 +273,66 @@ function createCinematic(opts) {
       cam.shoulder = damp(cam.shoulder, C.mode === 'stage' ? 5 : cam.shoulder, 1.5, dt); if (C.mode === 'stage') { cam.dist = damp(cam.dist, 22, 1.2, dt); cam.lift = damp(cam.lift, 8, 1.2, dt); cam.pitch = damp(cam.pitch, 4 * DEG, 1.2, dt); }
       av.moving = damp(av.moving, 1, 9, dt);
     } else if (avWalk) {
-      const wp = avWalk.pts[avWalk.i], dx = wp[0] - av.x, dz = wp[1] - av.z, d = Math.hypot(dx, dz), step = avWalk.speed * dt;
-      cam.idle = 0; avatar.speed = avWalk.speed;
-      if (d <= step + 0.08) {
-        av.x = wp[0]; av.z = wp[1]; avWalk.i++;
-        if (avWalk.i >= avWalk.pts.length) { av.yawTo = avWalk.yawEnd; avWalk = null; }
+      if (avWalk.cut) {
+        avWalk.waitT += dt;
+        const oldOut = offScreen(av.x, av.z, 1.12), entOut = offScreen(avWalk.entry[0], avWalk.entry[1], 1.08);
+        if ((oldOut && entOut) || avWalk.waitT > 1.8) {
+          let ex = avWalk.entry[0], ez = avWalk.entry[1];
+          if (!entOut) {
+            const dx0 = ex - avWalk.dest[0], dz0 = ez - avWalk.dest[1], l0 = Math.hypot(dx0, dz0) || 1;
+            for (let k = 1; k <= 4 && !offScreen(ex, ez, 1.06); k++) { ex += dx0 / l0 * 4; ez += dz0 / l0 * 4; }
+          }
+          av.x = ex; av.z = ez;
+          av.yaw = av.yawTo = Math.atan2(avWalk.dest[0] - ex, avWalk.dest[1] - ez);
+          const r = routeWalk(ex, ez, avWalk.dest[0], avWalk.dest[1]);
+          avWalk = { pts: r.pts, i: 0, yawEnd: avWalk.yawEnd, speed: r.len <= 5 ? 6.0 : 7.93 };
+          av.moving = 1; avatar.speed = avWalk.speed;
+        } else {
+          cam.idle = 0;
+          av.moving = damp(av.moving, 0, 9, dt);
+        }
       } else {
-        av.x += dx / d * step; av.z += dz / d * step;
-        if (d > 0.25) av.yawTo = Math.atan2(dx, dz);
+        const wp = avWalk.pts[avWalk.i], dx = wp[0] - av.x, dz = wp[1] - av.z, d = Math.hypot(dx, dz), step = avWalk.speed * dt;
+        cam.idle = 0; avatar.speed = avWalk.speed;
+        if (d <= step + 0.08) {
+          av.x = wp[0]; av.z = wp[1]; avWalk.i++;
+          if (avWalk.i >= avWalk.pts.length) { av.yawTo = avWalk.yawEnd; avWalk = null; }
+        } else {
+          av.x += dx / d * step; av.z += dz / d * step;
+          if (d > 0.25) av.yawTo = Math.atan2(dx, dz);
+        }
+        av.moving = damp(av.moving, avWalk ? 1 : 0, 10, dt);
       }
-      av.moving = damp(av.moving, avWalk ? 1 : 0, 10, dt);
     } else {
       cam.idle += dt;
       av.moving = damp(av.moving, 0, 9, dt);
     }
     if (camGoal && dt > 0) {
       let dh = camGoal.heading - cam.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-      const ck = 1 - Math.exp(-3.4 * dt);
+      const ck = reduced ? 1 : 1 - Math.exp(-3.4 * dt);
       cam.heading += dh * ck; cam.pitch = lerp(cam.pitch, camGoal.pitch, ck); cam.dist = lerp(cam.dist, camGoal.dist, ck);
       cam.shoulder = lerp(cam.shoulder, camGoal.shoulder, ck); cam.lift = lerp(cam.lift, camGoal.lift, ck); cam.fov = lerp(cam.fov, camGoal.fov, ck);
-      if (Math.abs(dh) < 0.002 && Math.abs(cam.pitch - camGoal.pitch) < 0.002 && Math.abs(cam.dist - camGoal.dist) < 0.05 && Math.abs(cam.shoulder - camGoal.shoulder) < 0.05 && Math.abs(cam.lift - camGoal.lift) < 0.05 && Math.abs(cam.fov - camGoal.fov) < 0.05) camGoal = null;
     }
     let dy = av.yawTo - av.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); av.yaw += dy * (1 - Math.exp(-8 * dt));
     const drift = reduced || cam.idle < 4 ? 0 : Math.sin((cam.idle - 4) * 0.11) * 0.05 * smooth((cam.idle - 4) / 5);
     const hd = cam.heading + drift; L.set(Math.sin(hd) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(hd) * Math.cos(cam.pitch)); Rt.set(-Math.cos(hd), 0, Math.sin(hd));
     tA.set(av.x, cam.lift, av.z).addScaledVector(Rt, cam.shoulder); tB.copy(tA).addScaledVector(L, -cam.dist * (preset().wide ? narrowK() : 1)); if (tB.y < 1.4) tB.y = 1.4;
     if (stopI >= 0 && focusPose(stopI)) { // guided: ease to the stop (a cut under reduced motion), the avatar looks at it
+      camGoal = null;
       const k = reduced ? 1 : 1 - Math.exp(-3.3 * dt); U.pos.lerp(FP.pos, k); U.target.lerp(FP.target, k); U.fov = lerp(U.fov, FP.fov, k); cam.back = 1.4;
       FP.arrived = U.pos.distanceTo(FP.pos) < 0.05 * FP.dist + 0.4; avatar.look.copy(FP.target).sub(avatar.root.position); return;
     }
     FP.ok = false; if (cam.back > 0) cam.back -= dt;
+    if (camGoal) {
+      // Frame the destination scene directly instead of chasing the walking avatar
+      const ck = reduced ? 1 : 1 - Math.exp(-3.4 * dt);
+      U.pos.lerp(camGoal.pos, ck); U.target.lerp(camGoal.target, ck); U.fov = lerp(U.fov, camGoal.fov, ck);
+      if (!avWalk && U.pos.distanceTo(camGoal.pos) < 0.08 && U.target.distanceTo(camGoal.target) < 0.08 && Math.abs(U.fov - camGoal.fov) < 0.05) {
+        cam.heading = camGoal.heading; cam.pitch = camGoal.pitch; cam.dist = camGoal.dist; cam.shoulder = camGoal.shoulder; cam.lift = camGoal.lift; cam.fov = camGoal.fov;
+        camGoal = null;
+      }
+      avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8); return;
+    }
     const k = reduced ? 1 : 1 - Math.exp(-(cam.back > 0 ? 2.8 : 7) * dt); U.pos.lerp(tB, k); U.target.lerp(tA, k); U.fov = lerp(U.fov, cam.fov, k);
     avatar.look.copy(U.pos).sub(avatar.root.position).setY(U.pos.y - 6.8);
   }
@@ -360,7 +431,8 @@ function createCinematic(opts) {
     const me = fac && !reduced ? smooth((tx - 0.42) / 0.5) : 1; if (me !== kit.mirrorE) kit.setMirror(me);   // the mirror of the factory: as drawn while the picture is the drawing, on the roof afterwards
     // the stop the talk is on (the presenter's clock, stale after 2.5 s without a message), or the tour when nobody talks
     const talking = !!(avatar.track && avatar.playing && (!avatar.external || now - heard < 2500)), was = focus.src;
-    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && !avWalk && !pendingMode && !dive && cam.mode === 'follow' && !(kit.holdFocus && kit.holdFocus()), avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
+    document.body.classList.toggle('cine-on', tx > 0.02);
+    stopI = focus.step(dt, fac && tx === 1 && dip === 0 && walkRem() <= 4.0 && !pendingMode && !dive && cam.mode === 'follow' && !(kit.holdFocus && kit.holdFocus()), avatar.track, avatar.trackT, talking); if (focus.src !== was) hudText();
     userCam(dt, time);
     avatar.root.position.set(av.x, 0, av.z); avatar.root.rotation.y = av.yaw; avatar.walk = av.moving; avatar.lookK = damp(avatar.lookK, av.moving > 0.3 ? 0 : 1, 3, dt); avatar.update(dt, time, reduced);
     blendCam(camK, W, H);
@@ -402,7 +474,7 @@ function createCinematic(opts) {
   C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
   C.toggle = function () { if (C.active) C.exit(); else C.enter(); return C.active; };
   function hide() {
-    C.tx = 0; C.dir = 0; root.style.display = 'none'; stage.restoreStyle(); if (slidePaused && opts.send) { slidePaused = false; opts.send('resume'); }
+    C.tx = 0; C.dir = 0; root.style.display = 'none'; document.body.classList.remove('cine-on'); stage.restoreStyle(); if (slidePaused && opts.send) { slidePaused = false; opts.send('resume'); }
     if (kit.onHide) kit.onHide();
     try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(true); } catch (e) { /* optional */ }
     if (opts.onHidden) opts.onHidden();
@@ -450,15 +522,15 @@ function createCinematic(opts) {
     if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; }
     else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing);
     else if (m.type === 'stop') avatar.stop();
-    else if (m.type === 'clip' || m.type === 'beat') { if (kit.onCue) kit.onCue(m, C.active && C.mode === 'factory' && C.view === 'blind'); }
+    else if (m.type === 'clip' || m.type === 'beat' || m.type === 'clip-sub' || m.type === 'clip-end') { if (kit.onCue) kit.onCue(m, C.active && C.mode === 'factory' && C.view === 'blind'); }
     kick();
   };
   C.speak = function (track) { avatar.external = false; avatar.speak(track, 0); kick(); };
   C.point = function (on, dir) { avatar.manualPoint = on ? 1 : 0; if (dir) avatar.pointDir.fromArray(dir).normalize(); kick(); };
-  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)], avYaw: +av.yaw.toFixed(2), avScale: +avatar.root.scale.x.toFixed(3), walking: !!avWalk }; };
+  C.stats = function () { return { active: C.active, tx: C.tx, mode: C.mode, slide: C.slide, view: C.view, lang: C.lang, quality: C.quality, fps: +fps.toFixed(1), renderer: gpu, software: soft, size: [post.w, post.h], calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, day: dayName, cam: focus.src === 'tour' ? 'tour' : cam.mode, focus: focus.info(), avatar: avatar.info, mapped: stage.shown, shell: C.shell, preset: C.pkey, mirror: +kit.mirrorE.toFixed(2), robots: kit.robots ? kit.robots.stats() : null, labels: labels.items.filter((i) => i.a > 0.5).map((i) => i.s.textContent), reduced: reduced, frames: frames, camPos: camera.position.toArray().map((v) => +v.toFixed(1)), av: [+av.x.toFixed(1), +av.z.toFixed(1)], avYaw: +av.yaw.toFixed(2), avScale: +avatar.root.scale.x.toFixed(3), avSpeed: +(avatar.speed || 0).toFixed(1), walking: !!avWalk, walkRem: +walkRem().toFixed(1) }; };
   C.debug = { avatar: avatar, cam: cam, av: av, keys: keys, focus: focus, pose: FP, parts: parts, kit: kit, setDay: function (d) { dayOverride = d; setDay(d, true); hudText(); kick(); }, renderer: renderer, kick: kick, camera: camera };
   C.destroy = function () {
-    if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); stage.release(); if (slidePaused && opts.send) opts.send('resume');
+    if (C.dead) return; C.dead = true; cancelAnimationFrame(raf); clearTimeout(disposeT); clearTimeout(idleTimer); clearTimeout(helpT); document.body.classList.remove('cine-on'); stage.release(); if (slidePaused && opts.send) opts.send('resume');
     window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis);
     labels.dispose(); focus.dispose(); disposeTree(scene); disposeTree(envScene); if (envRT) envRT.dispose(); pmrem.dispose(); post.dispose(); for (const k in SURF) { const s = SURF[k]; s.map.dispose(); s.normalMap.dispose(); s.roughnessMap.dispose(); delete SURF[k]; }
     renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* ignore */ } root.remove();
