@@ -38,7 +38,7 @@
         { k: 'l.dev', sub: 'l.devsub', cls: 'zone accent', part: 'dstand', at: [5.1, 0, 0.35], d: [0, 34], ax: 0.5, ay: 0, kw: 'dev', lead: false },
         { k: 'l.options', sub: 'l.hidden', cls: 'plain two', part: 'dstand', at: [11.6, 8.05, 0], d: [0, -50] },
         { k: 'l.claude', cls: 'name', part: 'dstand', at: [17.2, 0, 0.15], d: [0, 38], lead: false },
-        { k: 'l.thrown', cls: 'plain', part: 'dstand', at: [25.7, 0, 1.95], d: [150, 78], ax: 1, lead: false }
+        { k: 'l.thrown', cls: 'plain', part: 'dstand', at: [25.7, 0, 1.95], d: [24, 82], ax: 1, lead: false }
       ]
     },
     decide: {
