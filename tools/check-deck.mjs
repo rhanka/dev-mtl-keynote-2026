@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url); const { chromium } = require(pro
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json' };
 const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[arg + 1] : process.env.DECK_URL; if (live && !live.endsWith('/')) live += '/';
-const srv = http.createServer((q, r) => { const p = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0])); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
+const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; const p = path.join(root, u === '/' ? 'index.html' : path.normalize(u)); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
 // REVIEW_REMOTE (a site built with online comments, review/REMOTE.md): the page asks the comments service who is signed
@@ -49,18 +49,50 @@ async function pause(url, errs) {
   }
   await ctx.close();
 }
-// ---- automatic run (presenter module, when the site hosts it): starts by itself, the header never moves, Space pauses ----
+// ---- manual default & optional autoplay (presenter module): manual by default, #auto=1 forces autoplay, Space toggles ----
 async function play(url, errs) {
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto(url); await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   if (!(await p.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: play checks skipped'); return ctx.close(); }
   const box = () => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((x) => Math.round(x)).join(','); }; return { mode: Presenter.state().mode, hd: r(document.getElementById('hd')), view: r(document.getElementById('view')), at: Deck.state().slide + '/' + Deck.state().view, btn: !document.getElementById('tplay').hidden && document.getElementById('tplay').getAttribute('aria-pressed') }; });
+  // Default mode is manual everywhere & French subtitles by default; query-string URL has no # (over http).
+  await p.waitForTimeout(2500);
+  const m0 = await box();
+  const u0 = await p.evaluate(() => ({ subs: Presenter.state().subs, search: location.search, hash: location.hash }));
+  const isHttp = /^https?:/.test(url);
+  ok(m0.mode !== 'playing' && m0.btn === 'false' && u0.subs === 'fr' && (!isHttp || (u0.hash === '' && /[?&]at=/.test(u0.search) && !/[?&]mode=auto/.test(u0.search))), 'default mode is manual on load, subs=fr, query-string URL without # (' + JSON.stringify({ ...m0, ...u0 }) + ')');
+  // Query-string URL (?at=decision/build&subs=fr&mode=auto&sound=0) + legacy hash URL (#at=usine/y22) + #auto=1 compatibility.
+  if (isHttp) {
+    const pQ = await ctx.newPage(); pQ.on('pageerror', (e) => errs.push(e.message)); pQ.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await pQ.goto(url + '?at=decision/build&subs=fr&mode=auto&sound=0');
+    await pQ.waitForFunction(() => window.Presenter && Presenter.state().mode === 'playing' && Deck.state().slide === 'decision' && Deck.state().view === 'build' && !Deck.state().transition, null, { timeout: 15000 }).catch(() => {});
+    const qInfo = await pQ.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, mode: Presenter.state().mode, subs: Presenter.state().subs, search: location.search, hash: location.hash }));
+    await pQ.evaluate(() => Presenter.set('subs', 'en'));
+    const qSubEn = await pQ.evaluate(() => ({ search: location.search, hash: location.hash }));
+    await pQ.evaluate(() => Presenter.pause());
+    const qPaused = await pQ.evaluate(() => ({ mode: Presenter.state().mode, search: location.search, hash: location.hash }));
+    await pQ.evaluate(() => { try { localStorage.removeItem('kd-presenter-v1'); } catch (e) {} });
+    await pQ.close();
+    ok(qInfo.at === 'decision/build' && qInfo.mode === 'playing' && qInfo.subs === 'fr' && qInfo.hash === '' && /mode=auto/.test(qInfo.search) && /subs=en/.test(qSubEn.search) && qSubEn.hash === '' && qPaused.mode === 'paused' && !/mode=auto/.test(qPaused.search) && qPaused.hash === '', 'query-string URL (?at=decision/build&subs=fr&mode=auto) + subs/play/pause reflected in ?query without # (' + JSON.stringify({ qInfo, qSubEn, qPaused }) + ')');
+
+    const pLeg = await ctx.newPage(); pLeg.on('pageerror', (e) => errs.push(e.message)); pLeg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await pLeg.goto(url + '#at=usine/y22');
+    await pLeg.waitForFunction(() => window.Deck && Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 }).catch(() => {});
+    const legInfo = await pLeg.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, search: location.search, hash: location.hash }));
+    await pLeg.close();
+    ok(legInfo.at === 'usine/y22' && legInfo.hash === '' && /at=usine\/y22/.test(legInfo.search), 'legacy #at= link opens target chapter and rewrites to query string without # (' + JSON.stringify(legInfo) + ')');
+  }
+  const pAuto = await ctx.newPage(); pAuto.on('pageerror', (e) => errs.push(e.message)); pAuto.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await pAuto.goto(url + '#auto=1&sound=0');
+  await pAuto.waitForFunction(() => window.Presenter && Presenter.state().mode === 'playing', null, { timeout: 10000 }).catch(() => {});
+  const autoOk = await pAuto.evaluate(() => window.Presenter && Presenter.state().mode === 'playing');
+  ok(autoOk, '#auto=1 forces autoplay on load');
+  await pAuto.close();
+  // Clicking the header play button starts autoplay.
+  await p.locator('#tplay').click();
   await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {});
-  // With the narration hosted, the browser lets sound start only after a gesture: the presenter waits for one click on play.
-  const voiced = await p.evaluate(() => (window.PRESENTER_SCRIPT.chapters || []).some((c) => c.audio));
-  if (voiced && (await p.evaluate(() => Presenter.state().mode)) !== 'playing') { await p.locator('#tplay').click(); await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 8000 }).catch(() => {}); }
   await p.waitForTimeout(900); const a = await box();
-  ok(a.mode === 'playing' && a.btn === 'true', voiced ? 'the narrated presentation starts on the first click on play (' + a.mode + ')' : 'the presentation starts by itself (' + a.mode + ')');
+  ok(a.mode === 'playing' && a.btn === 'true', 'clicking header play starts autoplay (' + a.mode + ')');
   await p.evaluate(() => { window.__ev = []; Deck.on((e) => __ev.push(e.type + (e.by ? ':' + e.by : e.phase ? ':' + e.phase : ''))); });
   await p.locator('#nav .sec-b').nth(1).click(); await p.waitForFunction(() => Deck.state().run === 1 && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(1500); const c = await box();
   ok(c.mode === 'playing', 'a header click while playing keeps playing from there (' + c.mode + ' at ' + c.at + ')');
@@ -96,6 +128,50 @@ async function play(url, errs) {
   const bioEnd = await bioFr.evaluate(() => { const s = window.BioSlide.state(); return { seg: s.seg, playing: s.playing, presenter: s.presenter, t: Math.round(s.t * 10) / 10 }; });
   const dkBio = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   ok(bioRan && !bioEnd.playing && bioEnd.seg === '1994' && bioEnd.presenter === false && dkBio === 'bio/1994', 'paused presenter + bio: view plays to its end and stops without auto-advancing (' + JSON.stringify(bioEnd) + ', deck ' + dkBio + ')');
+
+  // Presenter seekSentence crosses chapters on last/first sentence.
+  await p.evaluate(() => { Presenter.pause(); Deck.go('usine', 'y22'); });
+  await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+  const y22N = await p.evaluate(() => (Presenter.state().track && Presenter.state().track.sentences || []).length);
+  for (let i = 0; i < y22N; i++) { await p.evaluate(() => Presenter.sentence(1)); await p.waitForTimeout(120); }
+  await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && !Deck.state().transition && Presenter.state().id === 'usine/y25', null, { timeout: 10000 }).catch(() => {});
+  const fwdAt = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  await p.evaluate(() => Presenter.sentence(-1));
+  await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 10000 }).catch(() => {});
+  await p.waitForTimeout(200);
+  const backInfo = await p.evaluate(() => {
+    const st = Presenter.state(), sents = (st.track && st.track.sentences) || [];
+    let idx = -1; sents.forEach((g, k) => { if (st.t >= g.t - 0.05) idx = k; });
+    return { at: Deck.state().slide + '/' + Deck.state().view, idx, len: sents.length };
+  });
+  ok(fwdAt === 'usine/y25' && backInfo.at === 'usine/y22' && backInfo.idx === backInfo.len - 1, 'presenter seekSentence: last sentence advances to next chapter, first sentence rewinds to previous chapter last sentence (' + fwdAt + ' → ' + JSON.stringify(backInfo) + ')');
+
+  // 20 s idle check in default manual mode on bio, usine, decision/blind, delegation: none may auto-advance; decision/blind clip starts only on click.
+  const idleTargets = ['bio/1994', 'usine/y22', 'decision/blind', 'delegation/graph'];
+  const idlePages = await Promise.all(idleTargets.map(async (target) => {
+    const pg = await ctx.newPage();
+    pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await pg.goto(url + '#at=' + target);
+    await pg.waitForFunction((t) => window.Deck && window.Presenter && !Deck.state().transition && (Deck.state().slide + '/' + Deck.state().view) === t, target, { timeout: 20000 });
+    return { target, pg };
+  }));
+  await p.waitForTimeout(20000);
+  const idleRes = await Promise.all(idlePages.map(async ({ target, pg }) => {
+    const r = await pg.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, mode: Presenter.state().mode }));
+    let clipBefore = null, clipAfter = null;
+    if (target === 'decision/blind') {
+      const df = pg.frames().find((f) => /slides\/decision/.test(f.url()));
+      clipBefore = df ? await df.evaluate(() => !!document.querySelector('.dc-clip.is-playing')) : null;
+      await pg.click('#tnext');
+      await pg.waitForTimeout(700);
+      clipAfter = df ? await df.evaluate(() => !!document.querySelector('.dc-clip.is-playing')) : null;
+    }
+    await pg.close();
+    return { target, ...r, clipBefore, clipAfter };
+  }));
+  const idleOk = idleRes.every((r) => r.at === r.target && r.mode !== 'playing' && (r.target !== 'decision/blind' || (r.clipBefore === false && r.clipAfter === true)));
+  ok(idleOk, 'default manual mode: 20 s without click stays on chapter (bio, usine, decision/blind, delegation) and blind clip starts on click (' + JSON.stringify(idleRes) + ')');
+
   await ctx.close();
 }
 // ---- multi-screen local sync (BroadcastChannel, Lot 1): lazy load, speaker/remote -> screen propagation, structural mute ----
@@ -123,6 +199,8 @@ async function sync(url, errs) {
   await pSpk.goto(url + '#role=speaker');
   await pSpk.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pSpk.waitForTimeout(400);
+  const spkDefaultManual = await pSpk.evaluate(() => DeckSync.state().mode === 'manual' && !Presenter.state().playing && document.getElementById('sync-m-manual').classList.contains('is-on'));
+  ok(spkDefaultManual, 'sync: speaker starts in Manuel mode by default');
   const spkAt = () => pSpk.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const scrAt = () => pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   const ch0 = await spkAt();
@@ -161,10 +239,10 @@ async function sync(url, errs) {
   await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
   ok(!(await pSpk.evaluate(() => Presenter.state().playing)) && !(await pScr.evaluate(() => Presenter.state().playing)), 'sync: Space pauses both speaker and screen');
 
-  // Remote (smartphone viewport): thumb targets >= 56 px, muted, ArrowRight propagates, landscape auto-rotation fullscreen
+  // Remote (smartphone viewport, via ?role=remote query string): thumb targets >= 56 px, muted, ArrowRight propagates, landscape auto-rotation fullscreen
   const pRem = await ctx.newPage(); hook(pRem);
   await pRem.setViewportSize({ width: 390, height: 844 });
-  await pRem.goto(url + '#role=remote');
+  await pRem.goto(url + '?role=remote');
   await pRem.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pRem.waitForTimeout(400);
   const remCheck = await pRem.evaluate(async () => {
@@ -177,10 +255,11 @@ async function sync(url, errs) {
       fsBtn: !!document.getElementById('sync-fs-btn') && getComputedStyle(document.getElementById('sync-fs-btn')).display !== 'none',
       landHidden: getComputedStyle(document.getElementById('sync-land')).display === 'none',
       appleMeta: !!document.querySelector('meta[name="apple-mobile-web-app-capable"][content="yes"]'),
-      manDisplay: man && man.display
+      manDisplay: man && man.display,
+      hash: location.hash, search: location.search
     };
   });
-  ok(remCheck.minH >= 56 && !remCheck.can && !remCheck.audio && remCheck.els === 0 && remCheck.fsBtn && remCheck.landHidden && remCheck.appleMeta && remCheck.manDisplay === 'fullscreen', 'sync: remote portrait (>= ' + remCheck.minH + ' px, fullscreen btn, muted, iOS/manifest display=fullscreen)');
+  ok(remCheck.minH >= 56 && !remCheck.can && !remCheck.audio && remCheck.els === 0 && remCheck.fsBtn && remCheck.landHidden && remCheck.appleMeta && remCheck.manDisplay === 'fullscreen' && remCheck.hash === '' && /role=remote/.test(remCheck.search), 'sync: ?role=remote portrait (>= ' + remCheck.minH + ' px, fullscreen btn, muted, no #, iOS/manifest display=fullscreen)');
   const beforeRem = await scrAt();
   await pRem.keyboard.press('ArrowRight');
   await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, beforeRem, { timeout: 10000 });
@@ -258,6 +337,73 @@ async function sync(url, errs) {
   ok(!blindSpk.audio && !blindSpk.sound && !blindSpk.can && blindScr.clip && !blindScr.audio && !blindScr.sound && blindScr.can && blindScr.armed, 'sync: hybrid mode on decision/blind — narration muted, clip triggered on armed screen only');
   await pSpk.click('.sync-clip-btn');
 
+  // Sentence next (⏭) on last sentence advances to next chapter; prev (⏮) on first sentence rewinds to previous chapter's last sentence (manual, playing, and Alt+./Alt+,)
+  await pSpk.evaluate(() => DeckSync.go('usine/y22'));
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+  const y22Len = await pSpk.evaluate(() => (Presenter.state().track && Presenter.state().track.sentences || []).length);
+  for (let i = 0; i < y22Len - 1; i++) { await pSpk.click('#sync-next-s'); await pSpk.waitForTimeout(120); }
+  const atLast = await pSpk.evaluate(() => DeckSync.state().sentence);
+  await pSpk.click('#sync-next-s');
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25', null, { timeout: 10000 });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && DeckSync.state().chapter === 'usine/y25', null, { timeout: 10000 });
+  const afterNextS = { spk: await spkAt(), scr: await scrAt(), sent: await pScr.evaluate(() => DeckSync.state().sentence) };
+  await pSpk.click('#sync-prev-s');
+  await pScr.waitForFunction((n) => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && DeckSync.state().sentence === n, y22Len - 1, { timeout: 10000 });
+  await pSpk.waitForFunction((n) => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && DeckSync.state().sentence === n, y22Len - 1, { timeout: 10000 });
+  const afterPrevS = { spk: await spkAt(), scr: await scrAt(), spkSent: await pSpk.evaluate(() => DeckSync.state().sentence), scrSent: await pScr.evaluate(() => DeckSync.state().sentence) };
+  // Keyboard shortcuts Alt+. (advance) and Alt+, (rewind to last sentence)
+  await pSpk.keyboard.press('Alt+Period');
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25', null, { timeout: 10000 });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && DeckSync.state().chapter === 'usine/y25', null, { timeout: 10000 });
+  await pSpk.keyboard.press('Alt+Comma');
+  await pScr.waitForFunction((n) => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && DeckSync.state().sentence === n, y22Len - 1, { timeout: 10000 });
+  await pSpk.waitForFunction((n) => Deck.state().slide === 'usine' && Deck.state().view === 'y22' && DeckSync.state().sentence === n && Presenter.state().id === 'usine/y22', y22Len - 1, { timeout: 10000 });
+  const altBackSent = await pScr.evaluate(() => DeckSync.state().sentence);
+  // Playing mode: ⏭ on last sentence advances to next chapter while staying playing
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  await pSpk.waitForTimeout(250);
+  await pSpk.click('#sync-next-s');
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y25' && Presenter.state().playing === true, null, { timeout: 10000 });
+  const playAdvOk = await pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view === 'usine/y25' && Presenter.state().playing === true);
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 5000 });
+  ok(atLast === y22Len - 1 && afterNextS.spk === 'usine/y25' && afterNextS.scr === 'usine/y25' && afterNextS.sent === 0 && afterPrevS.spk === 'usine/y22' && afterPrevS.scr === 'usine/y22' && afterPrevS.spkSent === y22Len - 1 && afterPrevS.scrSent === y22Len - 1 && altBackSent === y22Len - 1 && playAdvOk, 'sync: ⏭ on last sentence advances chapter (manual, playing, Alt+.) and ⏮ on first returns to previous last sentence (' + JSON.stringify({ y22Len, atLast, afterNextS, afterPrevS, altBackSent, playAdvOk }) + ')');
+
+  // Pitch autoscale on longest script sentence (decision/count s4, FR & EN) across 390x844, 360x780, 844x390 (remote) and 1440x900 (speaker)
+  await pSpk.evaluate(() => DeckSync.go('decision/count'));
+  await pSpk.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'count' && !Deck.state().transition && Presenter.state().id === 'decision/count', null, { timeout: 15000 });
+  await pRem.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'count' && !Deck.state().transition, null, { timeout: 15000 });
+  for (let i = 0; i < 4; i++) { await pSpk.click('#sync-next-s'); await pSpk.waitForTimeout(120); }
+  await pRem.waitForFunction(() => DeckSync.state().sentence === 4, null, { timeout: 10000 });
+  const fitResults = [];
+  for (const lang of ['fr', 'en']) {
+    if ((await pSpk.evaluate(() => DeckSync.state().lang)) !== lang) {
+      await pSpk.click('#sync-lang-btn');
+      await pRem.waitForFunction((l) => DeckSync.state().lang === l, lang, { timeout: 5000 });
+    }
+    for (const [w, h, land] of [[390, 844, false], [360, 780, false], [844, 390, true]]) {
+      await pRem.setViewportSize({ width: w, height: h });
+      await pRem.waitForTimeout(300);
+      const m = await pRem.evaluate((isLand) => {
+        const box = isLand ? document.getElementById('sync-land-bar') : document.querySelector('.sync-pitch');
+        const sc = parseFloat(box.style.getPropertyValue(isLand ? '--sy-land-scale' : '--sy-scale') || '1');
+        return { sh: box.scrollHeight, ch: box.clientHeight, sw: box.scrollWidth, cw: box.clientWidth, sc };
+      }, land);
+      fitResults.push({ role: 'remote', lang, vp: w + 'x' + h, ...m });
+    }
+    const sm = await pSpk.evaluate(() => {
+      const box = document.querySelector('.sync-pitch');
+      const sc = parseFloat(box.style.getPropertyValue('--sy-scale') || '1');
+      return { sh: box.scrollHeight, ch: box.clientHeight, sw: box.scrollWidth, cw: box.clientWidth, sc };
+    });
+    fitResults.push({ role: 'speaker', lang, vp: '1440x900', ...sm });
+  }
+  if ((await pSpk.evaluate(() => DeckSync.state().lang)) !== 'fr') await pSpk.click('#sync-lang-btn');
+  const fitOk = fitResults.every((r) => r.sh <= r.ch + 2 && r.sw <= r.cw + 1 && r.sc >= 0.6 && r.sc <= 1);
+  ok(fitOk, 'sync: pitch autoscale fits longest FR/EN sentence without overflow across 390x844, 360x780, 844x390 & speaker (' + JSON.stringify(fitResults) + ')');
+
   await ctx.close();
 }
 if (live) {
@@ -281,11 +427,12 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   if (process.env.CHECK_ONLY === 'sync') { const e = []; await sync(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=sync: multi-screen sync alone
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !(REMOTE && r.url().startsWith(REMOTE + '/')) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
-  await p.goto(url + '#auto=0'); await p.waitForTimeout(4000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
+  await p.goto(url); await p.waitForTimeout(3000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
+  if (await p.evaluate(() => !!window.Presenter)) ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'walk starts in manual mode by default');
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
   // The state is sampled every 100 ms, so a chapter shown between two clicks on a slow machine still counts as seen.
   const look = async () => { const s = await st(); const k = s.slide + '/' + s.view; if (seen.at(-1) !== k) seen.push(k); return s; };
-  for (let i = 0; i < order.length + 8; i++) { let s = await look();
+  for (let i = 0; i < order.length + 12; i++) { let s = await look();
     // A slide may open on a transitional image that is not a chapter and leave it by itself: wait for a chapter before clicking.
     for (const end = Date.now() + 5000; !order.includes(s.slide + '/' + s.view) && Date.now() < end;) { await p.waitForTimeout(50); s = await look(); }
     if (seen.at(-1) === order.at(-1)) break; await p.click('#next', { force: true }); for (const end = Date.now() + (s.slide === 'bio' ? 1500 : 2200); Date.now() < end;) { await p.waitForTimeout(100); await look(); } }

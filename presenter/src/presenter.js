@@ -1,7 +1,8 @@
-// Presenter: autopilot, subtitles, avatar and timer on top of the deck player, without changing it.
-// The presentation runs by itself from the first chapter (not with reduced motion, not on a phone, not with #auto=0).
-// Subtitles, avatar and the framed layout exist only while it plays: paused or stopped, the slide is at full size.
-// Any navigation is followed: while playing the narration goes on from the new chapter, while paused it stays paused.
+// Presenter: manual-by-default step player with optional autopilot, subtitles, avatar and timer on top of the deck player.
+// By default (Mode 3) nothing starts on its own: every click / arrow / clicker advances one step, and internal animations
+// finish before waiting for the next click. Play button or Space starts autoplay (Mode 1/2); pause returns to manual.
+// Passing #auto=1 forces autoplay on load. Subtitles, avatar and the framed layout exist only while it plays.
+// Any navigation is followed: while playing the narration goes on from the new chapter, while paused it stays manual.
 // Reads the deck through what it already exposes: window.Deck.state() / .items(), window.DECK, window.DECK_CATALOG,
 // the #next button and the slide iframes of #stage. Needs window.PRESENTER_SCRIPT (dist/script-data.js),
 // PZTiming (timing.js) and PZAvatar (avatar.js). Works from file:// (classic scripts, no fetch, no module).
@@ -22,7 +23,7 @@
   var O = {
     voice: urlVoice || ui() || saved.voice || def.voice || 'fr',               // narration language (follows deck lang unless #voice= is set)
     sound: (q('sound', '0|1') || (saved.sound != null ? saved.sound : def.sound === false ? '0' : '1')) !== '0',
-    subs: q('subs', 'fr|en|off') || saved.subs || def.subs || 'en',
+    subs: q('subs', 'fr|en|off') || saved.subs || 'fr',   // French subtitles by default (owner, 25/11)
     speed: +(q('speed', '[0-9.]+') || saved.speed || 1) || 1,
     avatar: (q('avatar', '0|1') || (saved.avatar != null ? saved.avatar : def.avatar === false ? '0' : '1')) !== '0',
     size: q('size', 's|m|l') || saved.size || def.size || 'm',
@@ -36,7 +37,7 @@
   var kept = {}, STORE = ['voice', 'sound', 'subs', 'speed', 'avatar', 'size', 'layout']; STORE.forEach(function (k) { if (saved[k] != null) kept[k] = 1; });
   function keep() { var o = {}; STORE.forEach(function (k) { if (kept[k]) o[k] = k === 'sound' || k === 'avatar' ? (O[k] ? '1' : '0') : O[k]; }); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* private mode: not kept */ } }
   var mq = function (s) { try { return window.matchMedia(s).matches; } catch (e) { return false; } };
-  var REDUCED = mq('(prefers-reduced-motion: reduce)'), PHONE = mq('(max-width: 760px)') || mq('(pointer: coarse) and (hover: none)'), AUTO = q('auto', '0|1');
+  var REDUCED = mq('(prefers-reduced-motion: reduce)'), PHONE = mq('(max-width: 760px)') || mq('(pointer: coarse) and (hover: none)'), AUTO = q('auto', '0|1') || (q('mode', 'auto|manual') === 'auto' ? '1' : null); // ?mode=auto (or the old #auto=1) starts playing; default: manual
   var autoStart = AUTO === '1';
   var L = {
     fr: { play: 'Lecture automatique', pause: 'Pause', hold: 'Reprendre ici', resume: 'Reprendre', start: 'Lancer la présentation', explore: 'En pause : à vous.', prevS: 'Phrase précédente', nextS: 'Phrase suivante', slower: 'Plus lent', faster: 'Plus vite', voice: 'Voix', sound: 'Son', subs: 'Sous-titres', off: 'non', avatar: 'Avatar', size: 'Taille', timer: 'Chrono', layout: 'Cadre', win: 'Fenêtre', left: 'reste', elapsed: 'écoulé', total: 'script', budget: 'créneau', margin: 'marge', over: 'dépassement', manual: 'Navigation manuelle : la narration attend.', done: 'Fin du fil.', nosound: 'Son bloqué par le navigateur : cliquez sur lecture.', stuck: 'Le slide n’avance pas : à vous.', draft: 'brouillon', none: 'pas de texte', now: 'En cours', next: 'Ensuite',
@@ -58,6 +59,7 @@
   // ---------- state ----------
   var S = { mode: 'stopped', key: null, ch: null, tl: null, t: 0, fired: {}, expect: null, waitFrom: 0, tries: 0, held: null, frozen: null, hosted: null, breathLeft: 0, breathSlide: null, breathSound: true, clipSub: null, offSince: 0, started: 0, msg: '', audio: null, audioKey: '', cueI: -1,
     slide: {}, trans: 0, adj: 0, planAt: 0, planNext: null, syncAt: 0, was: '', ran: false, log: [] };
+  var pendingSent = null;
   function note_(type, x) { var o = { type: type, at: performance.now(), id: S.key, t: S.t }, k; for (k in x || {}) o[k] = x[k]; S.log.push(o); if (S.log.length > 4000) S.log.shift(); }
   var listeners = [], pipes = [];
   function emit(m) { m.source = 'presenter'; listeners.forEach(function (f) { try { f(m); } catch (e) { /* listener error */ } }); pipes.forEach(function (w) { try { w.postMessage(m, '*'); } catch (e) { /* closed */ } });
@@ -109,10 +111,17 @@
     if (ch.advance === 'slide' && ch.hold == null) S.adj = 0;
   }
   function startChapter(key, forward) {
-    endBreath(true); unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = ''; note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
+    endBreath(true); unfreeze(); plan(key, forward); S.key = key; S.ch = chapter(key); S.tl = timeline(S.ch); S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1; S.msg = '';
+    if (pendingSent && pendingSent.key === key && S.tl.segs.length) {
+      var pi = Math.max(0, Math.min(S.tl.segs.length - 1, pendingSent.index));
+      S.t = S.tl.segs[pi].s;
+      (S.ch.cues || []).forEach(function (c, k) { S.fired[k] = cueTime(c, S.tl) < S.t ? 1 : 0; });
+    }
+    if (pendingSent && performance.now() > pendingSent.until) pendingSent = null;
+    note_('chapter', { planned: S.planAt, sync: S.syncAt, adj: S.adj });
     stopAudio(); notifyHost(S.mode === 'playing'); if (S.mode === 'playing') { loadAudio(); playAudio(); }
     if (av) { av.gaze('slide'); av.gesture('point', 'slide', 1.6); setTimeout(function () { if (av && S.key === key) av.gaze('audience'); }, 1800); }
-    emit({ type: 'speak', track: track(), t: 0 }); paint();
+    emit({ type: 'speak', track: track(), t: S.t }); paint();
   }
   function nextKey() { var o = order(), i = o.indexOf(S.key); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; }
   function advance() {
@@ -200,22 +209,47 @@
     if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'resume', sound: S.breathSound !== false, hosted: true, subs: O.subs });
     else playAudio();
     emit({ type: 'speak', track: track(), t: S.t }); paint();
+    if (window.Deck && Deck.param) Deck.param('mode', 'auto');
   }
   function pause() {
-    if (S.mode !== 'playing') return; S.mode = 'paused'; S.expect = null; note_('pause'); if (S.audio) S.audio.pause();
+    if (S.mode !== 'playing') return; S.mode = 'paused'; if (window.Deck && Deck.param) Deck.param('mode', null); S.expect = null; pendingSent = null; note_('pause'); if (S.audio) S.audio.pause();
     if (S.breathLeft > 0 && S.breathSlide) sendSlide(S.breathSlide, { type: 'clip', action: 'pause' });
-    if (S.ch && S.ch.advance === 'slide' && !S.held) { var sl = S.key.split('/')[0]; if (sendSlide(sl, { type: 'pause' })) S.frozen = sl; }
-    notifyHost(false);
+    notifyHost(false); unfreeze();
     emit({ type: 'clock', id: S.key.replace('/', '.'), t: S.t, playing: false, rate: O.speed }); paint();
   }
   function toggle() { if (S.mode === 'playing') pause(); else play(); }
   function seekSentence(d) {
-    if (!S.tl || !S.tl.segs.length) return;
+    if (!S.key) return;
     endBreath(true);
-    var i = -1; S.tl.segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) i = k; });
-    var n = d > 0 ? i + 1 : (S.t - (S.tl.segs[i] || { s: 0 }).s > 1.2 ? i : i - 1);
-    S.planNext = null; S.adj = 0;
-    if (n >= S.tl.segs.length) { S.t = S.tl.dur; return; } n = Math.max(0, n); S.t = S.tl.segs[n].s;
+    var segs = S.tl ? S.tl.segs : [];
+    var i = -1; segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) i = k; });
+    var cur = i < 0 ? 0 : i;
+    var n = d > 0 ? cur + 1 : (S.mode === 'playing' && i >= 0 && S.t - segs[i].s > 1.2 ? i : cur - 1);
+    S.planNext = null; S.adj = 0; pendingSent = null;
+    if (d > 0 && (!segs.length || n >= segs.length)) {
+      if (nextKey()) {
+        if (S.mode === 'playing') advance();
+        else { unfreeze(); if (Deck.next) Deck.next(); else $('next').click(); }
+      } else if (segs.length) { S.t = S.tl.dur; }
+      return;
+    }
+    if (d < 0 && (!segs.length || n < 0)) {
+      var o = order(), ci = o.indexOf(S.key);
+      if (ci > 0) {
+        var pk = o[ci - 1], ps = T.sentences(chapter(pk), O.voice);
+        pendingSent = { key: pk, index: Math.max(0, ps.length - 1), until: performance.now() + 2500 };
+        unfreeze();
+        var parts = pk.split('/');
+        if (Deck.go) Deck.go(parts[0], parts.slice(1).join('/'));
+        else if (Deck.prev) Deck.prev(); else $('prev').click();
+      } else if (segs.length) {
+        S.t = segs[0].s;
+        if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
+        emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
+      }
+      return;
+    }
+    n = Math.max(0, Math.min(segs.length - 1, n)); S.t = segs[n].s;
     (S.ch.cues || []).forEach(function (c, k) { S.fired[k] = cueTime(c, S.tl) < S.t ? 1 : 0; });
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
@@ -224,6 +258,7 @@
     O[k] = v; kept[k] = 1; keep(); if (k === 'speed' || k === 'voice' || k === 'sound') S.planNext = null;
     if (k === 'speed') { O.speed = Math.max(0.6, Math.min(1.6, Math.round(v * 20) / 20)); if (S.audio) S.audio.playbackRate = O.speed; keep(); }
     if (k === 'subs' && S.mode === 'playing') notifyHost(true);
+    if (k === 'subs' && window.Deck && Deck.param) Deck.param('subs', v);
     if (k === 'sound' && S.ch) {
       if (!O.sound) stopAudio();
       else if (S.mode === 'playing') { loadAudio(); if (!(S.breathLeft > 0)) playAudio(); }
@@ -364,6 +399,10 @@
 
   // Alt+key, on the page and (same origin only) inside the slides, so that slide keys are never shadowed.
   function onKey(e) {
+    if (window.DeckSync) {
+      if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'k' || e.key === 'K') && window.DeckSync.role !== '3d') return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Comma' || e.code === 'Period') && (window.DeckSync.role === 'speaker' || window.DeckSync.role === 'remote')) return;
+    }
     if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'k' || e.key === 'K') && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && !e.repeat) { toggle(); e.preventDefault(); e.stopPropagation(); return; }
     if (!e.altKey || e.ctrlKey || e.metaKey) return; var k = e.key.toLowerCase(), c = e.code;
     if (k === 'p' || c === 'KeyP') toggle(); else if (c === 'KeyS') B.subs.click(); else if (c === 'KeyV') B.voice.click(); else if (c === 'KeyT') B.timer.click(); else if (c === 'KeyA') B.avatar.click();
@@ -396,7 +435,7 @@
     if (!ev) return;
     if (ev.type === 'pointer') explore();
     else if (ev.type === 'transition') { S.trans = ev.phase === 'start' ? 1 : 0; note_('transition', { phase: ev.phase, from: ev.from, to: ev.to, ms: ev.ms }); }
-    else if (ev.type === 'nav') note_('nav', { slide: ev.slide, view: ev.view, by: ev.by });
+    else if (ev.type === 'nav') { if (ev.by === 'user') pendingSent = null; note_('nav', { slide: ev.slide, view: ev.view, by: ev.by }); }
     else if (ev.type === 'lang' && (ev.lang === 'fr' || ev.lang === 'en') && !urlVoice && O.voice !== ev.lang) {
       O.voice = ev.lang; S.planNext = null;
       if (S.ch) {
