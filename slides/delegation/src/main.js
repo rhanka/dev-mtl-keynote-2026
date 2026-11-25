@@ -265,10 +265,13 @@
     ];
     farLabels.forEach(function (l, i) { l.node = el('div', 'dg-lab' + (l.acc ? ' dg-lab--dev' : '')); l.node.dataset.n = l.acc ? '' : String(i + 1); far.appendChild(l.node); });
     var GA = ['tokens', 'compute', 'network'], gaugeEls = {};
+    var MEASURED = [{ id: 'cicd', level: 0.727 }, { id: 'chain', level: 0.58 }];
     var LEVELS = { manage: [0.86, 0.8, 0.9], org: [0.58, 0.64, 0.7] }, DRYL = [[0.86, 0.8, 0.9], [0.06, 0.1, 0.14]];
     function buildFar() {
       farLabels.forEach(function (l) { l.node.innerHTML = (l.acc ? '' : '<b>' + l.node.dataset.n + '</b>') + esc(T('m.' + l.id)); });
-      gauges.innerHTML = '<div class="dg-count"><span class="dg-count__n"></span> ' + esc(T('ga.agents')) + '</div>' + GA.map(function (g) { return '<div class="dg-gauge" data-g="' + g + '"><span class="dg-gauge__l">' + esc(T('ga.' + g)) + '</span><span class="dg-gauge__bar"><i></i><em></em></span><span class="dg-gauge__s">' + esc(T('ga.short')) + '</span></div>'; }).join('') + '<div class="dg-gauges__note">' + esc(T('ga.note')) + '</div>';
+      var illHtml = GA.map(function (g) { return '<div class="dg-gauge" data-g="' + g + '"><span class="dg-gauge__l">' + esc(T('ga.' + g)) + '</span><span class="dg-gauge__bar"><i></i><em></em></span><span class="dg-gauge__s">' + esc(T('ga.short')) + '</span></div>'; }).join('');
+      var measHtml = MEASURED.map(function (m) { return '<div class="dg-gauge dg-gauge--meas" data-m="' + m.id + '"><span class="dg-gauge__l">' + esc(T('ga.' + m.id)) + '</span><span class="dg-gauge__bar"><i style="width:' + (m.level * 100).toFixed(1) + '%"></i></span><span class="dg-gauge__sub">' + esc(T('ga.' + m.id + '.sub')) + '</span></div>'; }).join('');
+      gauges.innerHTML = '<div class="dg-count"><span class="dg-count__n"></span> ' + esc(T('ga.agents')) + '</div>' + illHtml + measHtml + '<div class="dg-gauges__note">' + esc(T('ga.note')) + '</div>';
       GA.forEach(function (g) { gaugeEls[g] = gauges.querySelector('[data-g="' + g + '"]'); });
       orgBox.innerHTML = '<div class="dg-org__row">' + ['o.b1', 'o.b2', 'o.b3'].map(function (k) { return '<span class="dg-pill">' + esc(T(k)) + '</span>'; }).join('') + '</div><div class="dg-org__first">' + esc(T('o.first')) + '</div><button class="dg-org__gain">' + esc(T('o.gain')) + '</button><button type="button" class="dg-org__src">' + esc(T('o.src')) + '</button>';
       orgBox.querySelector('.dg-org__gain').addEventListener('click', function () { openPanel({ type: 'view' }); });
@@ -377,7 +380,7 @@
     // ---------- panel ----------
     function srcList(ids) {
       if (!ids || !ids.length) return '';
-      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="dg-src">' + ids.map(function (id) { var s = D.sources[id]; return '<li><span class="dg-st dg-st--' + s.status + '">' + esc(T('st.' + s.status)) + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + (s.url ? '<br><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '') + (s.note ? '<br><small>' + esc(s.note) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+      return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="dg-src">' + ids.map(function (id) { var s = D.sources[id]; return '<li><span class="dg-st dg-st--' + s.status + '">' + esc(T('st.' + s.status)) + '</span> ' + esc(tr(s.label)) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + (s.url ? '<br><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '') + (s.note ? '<br><small>' + esc(tr(s.note)) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
     }
     function relLines(test) {
       var out = rels.filter(test).map(function (r) { return '<li><b>' + esc(tr(r.a.label)) + '</b> <i>' + esc(tr(r.type.label)) + '</i> <b>' + esc(tr(r.b.label)) + '</b> <span class="dg-st dg-st--' + r.status + '">' + esc(T('st.' + r.status)) + '</span></li>'; });
