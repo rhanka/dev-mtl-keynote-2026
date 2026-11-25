@@ -742,7 +742,7 @@ async function sync(url, errs) {
   await waitUsineView(pRem, 'y22');
   await waitUsineView(pScr, 'y22');
   const swThumbPrev = await scrAt();
-  // Double-tap thumbnail -> toggles play then pause (foreground tab + deterministic 50 ms tap spacing so CI IPC jitter never exceeds the 360 ms window)
+  // Double-tap thumbnail -> toggles play then pause (focus remote tab + wait sync ready + 120 ms spacing < 360 ms window + at most 2 retries if unchanged after 1 s)
   const dblTapThumb = async () => pRem.evaluate(() => new Promise((resolve) => {
     const el = document.getElementById('sync-stage-slot'), r = el.getBoundingClientRect();
     const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
@@ -751,16 +751,46 @@ async function sync(url, errs) {
       el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] }));
       el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] }));
     };
-    tap(2);
-    setTimeout(() => { tap(3); resolve(); }, 50);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      let tap1Seen = false;
+      el.addEventListener('touchend', () => { tap1Seen = true; }, { once: true });
+      tap(2);
+      const t1 = performance.now();
+      const sendSecond = () => {
+        if (!tap1Seen) return requestAnimationFrame(sendSecond);
+        const wait = Math.max(0, 120 - (performance.now() - t1));
+        setTimeout(() => { tap(3); resolve({ gap: Math.round(performance.now() - t1), playing: Presenter.state().playing }); }, wait);
+      };
+      requestAnimationFrame(sendSecond);
+    }));
   }));
-  await dblTapThumb();
-  await pRem.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 8000 });
-  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 8000 });
+  const toggleThumbPlay = async (wantPlaying) => {
+    await pRem.bringToFront();
+    await pRem.evaluate(() => { window.focus(); });
+    await pRem.waitForFunction((want) => {
+      const ui = document.getElementById('sync-ui'), slot = document.getElementById('sync-stage-slot');
+      if (!ui || !slot || DeckSync.landscape() || getComputedStyle(ui).display === 'none') return false;
+      const r = slot.getBoundingClientRect();
+      return document.visibilityState === 'visible' && r.width > 50 && r.height > 20 && getComputedStyle(slot).visibility !== 'hidden'
+        && !Deck.state().transition && Presenter.state().id === DeckSync.state().chapter
+        && Presenter.state().playing !== want && DeckSync.state().playing !== want;
+    }, wantPlaying, { timeout: 10000 });
+    await pScr.waitForFunction((want) => !Deck.state().transition && Presenter.state().playing !== want && DeckSync.state().playing !== want, wantPlaying, { timeout: 8000 });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) {
+        await pRem.bringToFront();
+        await pRem.evaluate(() => { window.focus(); });
+      }
+      await dblTapThumb();
+      const changed = await pRem.waitForFunction((want) => Presenter.state().playing === want && DeckSync.state().playing === want, wantPlaying, { timeout: 1000 }).then(() => true, () => false);
+      if (changed) break;
+    }
+    await pRem.waitForFunction((want) => Presenter.state().playing === want, wantPlaying, { timeout: 8000 });
+    await pScr.waitForFunction((want) => Presenter.state().playing === want, wantPlaying, { timeout: 8000 });
+  };
+  await toggleThumbPlay(true);
   const thumbPlayOn = await pScr.evaluate(() => Presenter.state().playing);
-  await dblTapThumb();
-  await pRem.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 8000 });
-  await pScr.waitForFunction(() => Presenter.state().playing === false, null, { timeout: 8000 });
+  await toggleThumbPlay(false);
   const thumbPlayOff = await pScr.evaluate(() => Presenter.state().playing);
   // Ensure back on usine/y22 sentence 0 cleanly before landscape checks (in case brief playback advanced sentence)
   await pRem.evaluate(() => DeckSync.go('usine/y22'));
