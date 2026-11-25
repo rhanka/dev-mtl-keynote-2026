@@ -171,6 +171,7 @@ function makeFocus(host, reduced) {
   // Places the panel beside the anchor (a world point, already projected by the caller: x, y in px, vis: on screen).
   F.draw = function (W, H, x, y, vis, arrived) {
     if (F.cur < 0) return; if (arrived) F.arrived = true;
+    const st = F.stops[F.cur]; if (st && st.panel === false) { if (F.open) fold(); return; }
     if (!F.open && vis && (reduced || (F.since > 0.55 && (F.arrived || F.since > 1.5)))) unfold(F.cur, x < W * 0.56 ? 1 : -1);
     if (!F.open) return; if (!vis) { fold(); F.since = 0.3; return; }
     if (arrived && !F.sided) { F.sided = true; const sd = x < W * 0.56 ? 1 : -1; if (sd !== F.side) { F.side = sd; el.classList.toggle('is-left', sd < 0); } }   // unfolded while the camera was still on its way: the side is chosen again where the stop ends up
