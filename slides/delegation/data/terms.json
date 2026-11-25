@@ -219,6 +219,22 @@
       "en": "Network",
       "fr": "Réseau"
     },
+    "ga.cicd": {
+      "en": "CI/CD",
+      "fr": "CI/CD"
+    },
+    "ga.cicd.sub": {
+      "en": "72.7% green · ~$3,680/mo equiv.",
+      "fr": "72,7 % vert · ~3 680 $/mois équiv."
+    },
+    "ga.chain": {
+      "en": "Pipeline time",
+      "fr": "Temps de chaîne"
+    },
+    "ga.chain.sub": {
+      "en": "12–35 min · 110,000 tests",
+      "fr": "12–35 min · 110 000 tests"
+    },
     "ga.agents": {
       "en": "agents",
       "fr": "agents"
@@ -228,8 +244,8 @@
       "fr": "pénurie"
     },
     "ga.note": {
-      "en": "illustration, not a measurement",
-      "fr": "illustration, pas une mesure"
+      "en": "Tokens, compute, network: illustration · CI/CD and pipeline: measured on my pipelines, Nov 2026",
+      "fr": "Tokens, calcul, réseau : illustration · CI/CD et chaîne : mesuré sur mes pipelines, nov. 2026"
     },
     "st.view": {
       "en": "Speaker's view",
@@ -318,21 +334,26 @@
     },
     "manage": {
       "kind": "view",
-      "en": "Seen from far, the graph is one board in the factory. The developer structures knowledge, co-designs with a model, decides the orientations, then delegates to a conductor that runs the plan and relaunches the agents.",
-      "fr": "Vu de loin, le graphe est un tableau dans l'usine. Le développeur structure sa connaissance, co-conçoit avec un modèle, décide les orientations, puis délègue à un chef d'orchestre qui exécute le plan et relance les agents.",
-      "sources": []
+      "en": "Seen from far, the graph is one board in the factory. The developer structures knowledge, co-designs with a model, decides the orientations, then delegates to a conductor that runs the plan and relaunches the agents. Tokens, compute and network are illustrative; CI/CD availability (72.7% green, ~$3,680/mo equiv.) and pipeline time (12–35 min median, 110,948 tests) are measured on the speaker's pipelines.",
+      "fr": "Vu de loin, le graphe est un tableau dans l'usine. Le développeur structure sa connaissance, co-conçoit avec un modèle, décide les orientations, puis délègue à un chef d'orchestre qui exécute le plan et relance les agents. Tokens, calcul et réseau sont illustratifs ; la disponibilité du CI/CD (72,7 % vert, ~3 680 $/mois équiv.) et le temps de chaîne (12–35 min en médiane, 110 948 tests) sont mesurés sur les pipelines de l'orateur.",
+      "sources": [
+        "cicd"
+      ]
     },
     "dry": {
       "kind": "view",
-      "en": "With dozens of agents, the developer manages resources: tokens, compute, network. They run dry. The gauges are an illustration, not a measurement.",
-      "fr": "Avec des dizaines d'agents, le développeur gère des ressources : tokens, calcul, réseau. Elles s'épuisent. Les jauges sont une illustration, pas une mesure.",
-      "sources": []
+      "en": "With dozens of agents, the developer manages resources: tokens, compute, network, CI/CD availability and pipeline time. They run dry. Tokens, compute and network are illustrative; CI/CD (72.7% green, ~$3,680/mo equiv.) and pipeline time (12–35 min, 110,948 tests) are measured on the speaker's pipelines.",
+      "fr": "Avec des dizaines d'agents, le développeur gère des ressources : tokens, calcul, réseau, disponibilité du CI/CD et temps de chaîne. Elles s'épuisent. Tokens, calcul et réseau sont illustratifs ; CI/CD (72,7 % vert, ~3 680 $/mois équiv.) et temps de chaîne (12–35 min, 110 948 tests) sont mesurés sur les pipelines de l'orateur.",
+      "sources": [
+        "cicd"
+      ]
     },
     "org": {
       "kind": "view",
       "en": "The developer is the first to manage these limits in an organized way: budgets, queues, priorities. The slide quotes the Stack Overflow 2026 Developer Survey: with AI, every developer becomes almost a manager of agents; the same survey measures how teams already manage AI resources (38% set usage limits, 28% review spending, 27% route work across models). Published figures on the same subject are listed below with their exact wording; they are not the speaker's own measurement. The commit counts of the bio slide include commits written by agents and are not a productivity measure.",
       "fr": "Le développeur est le premier à gérer ces limites de façon organisée : budgets, files d'attente, priorités. La slide cite l'enquête Stack Overflow 2026 : avec l'IA, chaque développeur devient presque un manager d'agents ; la même enquête mesure comment les équipes gèrent déjà les ressources de l'IA (38 % plafonnent l'usage, 28 % suivent la dépense, 27 % répartissent le travail entre modèles). Des chiffres publiés sur le même sujet sont listés ci-dessous avec leur formulation exacte ; ce ne sont pas des mesures de l'orateur. Les nombres de commits de la slide bio incluent des commits écrits par des agents et ne mesurent pas la productivité.",
       "sources": [
+        "cicd",
         "stackoverflow2026",
         "dora",
         "bain",
@@ -416,6 +437,18 @@
       "label": "Stack Overflow, 2026 Developer Survey (n = 30,903), 2026-10-06; quote by CEO Prashanth Chandrasekar featured in the report; Tokenomics section: 38% set limits on usage, 28% reviewed spending data, 27% use different models for different work, 25% set limits on who gets to use AI; pages read 2026-11-25",
       "quote": "With AI, every individual becomes almost a manager of agents. That's a sea change from just an individual that's writing code.",
       "url": "https://survey.stackoverflow.co/2026"
+    },
+    "cicd": {
+      "status": "verified",
+      "label": {
+        "fr": "Mesure des pipelines GitHub Actions de l'orateur via l'API GitHub (gh CLI, lecture seule), 30 jours du 26 oct. au 25 nov. 2026 : 42 dépôts actifs sur 257 accessibles (compte personnel + 5 organisations ; 9 129 runs publics + 400 runs privés agrégés anonymement)",
+        "en": "Speaker's GitHub Actions pipelines measured via GitHub API (gh CLI, read-only), 30 days from 26 Oct to 25 Nov 2026: 42 active repositories out of 257 accessible (personal account + 5 organizations; 9,129 public runs + 400 private runs aggregated anonymously)"
+      },
+      "url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
+      "note": {
+        "fr": "9 529 runs (72,7 % verts, 19,6 % échecs, 7,6 % annulés) · 608 287 minutes facturables (~3 683 $/mois équivalent au tarif public GitHub Actions effectif au 1er janv. 2026, arrondi à la minute sup./job : Linux 2 cœurs 0,006 $/min, Windows 2 cœurs 0,010 $/min, macOS 0,062 $/min, Linux ARM 0,005 $/min) · 110 948 tests sur 1 cycle (6 dépôts publics) · chaîne push → dernier job vert sur les 3 dépôts les plus actifs : médiane 12–35 min (p90 : 51–90 min).",
+        "en": "9,529 runs (72.7% green, 19.6% failed, 7.6% cancelled) · 608,287 billable minutes (~$3,683/mo equivalent at GitHub Actions public runner rates effective 1 Jan 2026, rounded up per job minute: Linux 2-core $0.006/min, Windows 2-core $0.010/min, macOS $0.062/min, Linux ARM $0.005/min) · 110,948 tests per cycle (6 public repos) · push → last green job on top 3 repos: 12–35 min median (p90: 51–90 min)."
+      }
     }
   },
   "classes": [

@@ -68,6 +68,12 @@ export function extractDelegation() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, '../data/delegation.json'), 'utf8')), data = JSON.parse(fs.readFileSync(path.join(src, 'data/terms.json'), 'utf8'));
   const arr = (file, re) => { const m = re.exec(fs.readFileSync(path.join(src, file), 'utf8')); if (!m) throw new Error('delegation: ' + re + ' not found in ' + file); return JSON.parse(m[1]); };
   const counts = arr('src/factory.js', /var DRY = (\[[\d,\s]+\])/), levels = arr('src/main.js', /DRYL = (\[\[[\d.,\s]+\],\s*\[[\d.,\s]+\]\])/), orgLevels = arr('src/main.js', /org:\s*(\[[\d.,\s]+\])/), orgCount = arr('src/factory.js', /org:\s*(\d+)/), count = counts[counts.length - 1];
+  const measuredLevels = {};
+  {
+    const ms = fs.readFileSync(path.join(src, 'src/main.js'), 'utf8');
+    const mm = /var MEASURED = \[([^\]]+)\]/.exec(ms);
+    if (mm) for (const m of mm[1].matchAll(/id:\s*'(\w+)'\s*,\s*level:\s*([\d.]+)/g)) measuredLevels[m[1]] = +m[2];
+  }
   const sentences = (s) => s.split(/(?<=[.!?])\s+/);
   // one scene, with the texts of its own slide (data: its terms, and the "about" text of its views under `about` or `views`)
   function scene(c, data) {
@@ -90,7 +96,9 @@ export function extractDelegation() {
   (cfg.scenes || []).forEach(function (c) { scenes[c.view] = scene(c, c.terms ? JSON.parse(fs.readFileSync(path.join(root, c.terms), 'utf8')) : data).layout; });
   const board = {
     title: term(cfg.board.title), title0: term(cfg.board.title0), titleOrg: term('o.title'),
-    agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term), short: term(cfg.board.short), note: term(cfg.board.note),
+    agents: term(cfg.board.agents), gauges: cfg.board.gauges.map(term),
+    measured: (cfg.board.measured || []).map((m) => ({ id: m.id, label: term(m.label), sub: term(m.sub), level: measuredLevels[m.id] ?? 0.5 })),
+    short: term(cfg.board.short), note: term(cfg.board.note),
     pills: ['o.b1', 'o.b2', 'o.b3'].map(term), first: term('o.first'), gain: term('o.gain'), src: term('o.src')
   };
   const twoKeys = ['two.kicker', 'two.l.title', 'two.l.eq', 'two.l.src', 'two.r.title', 'two.r.eq', 'two.r.src', 'two.r.cite', 'two.f1', 'two.f1s', 'two.f2', 'two.f2s', 'two.f3', 'two.f3s', 'two.f4', 'two.f4s', 'two.lib', 'two.focus', 'g.title', 'g.sub'];
