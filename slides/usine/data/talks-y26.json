@@ -14,7 +14,7 @@
     { "id": "finops", "label": { "fr": "FinOps", "en": "FinOps" }, "talks": [["imad-eddine-charchar"]] },
     { "id": "cicd", "label": { "fr": "Déploiement · CI/CD", "en": "Deployment · CI/CD" }, "talks": [["mathieu-benoit", "ayrat-khayretdinov"]], "narration": "mention the explosion of tests (agents write far more tests; CI load explodes)", "new": "station card (exists in the drawing, had no card)" },
     { "id": "prod", "label": { "fr": "En production", "en": "In production" }, "talks": [["reza-madabadi"], ["glodie-juvenal-pengele"]], "narration": "mention the explosion of vulnerabilities: more than two a week for systems in production (owner statement; find a public source and cite it, else mark as the speaker's own figure)", "new": "new station after the CI/CD ramp, quay side, supervision screens" },
-    { "id": "cyber", "label": { "fr": "Cyber", "en": "Cyber" }, "talks": [["dwayne-mcdaniel"]], "new": "new station: guard post at the factory entrance, near inputs/specs" }
+    { "id": "cyber", "label": { "fr": "Cyber · livraison", "en": "Cyber · shipping" }, "talks": [["dwayne-mcdaniel"]], "new": "station moved to the CI/CD exit ramp: cyber checks everything that ships (SAST, dependencies/SBOM, secrets, signing); EBIOS risk framing noted in narration" }
   ],
   "uncovered": ["hugues-lamy", "arnaud-oltra", "margaret-gu", "david-guida", "nurul-islam"]
 }

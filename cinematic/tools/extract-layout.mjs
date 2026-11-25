@@ -161,8 +161,8 @@ export function extractLayout() {
     });
     if (OWN) for (const f of focus) f.talks = (f.st && owner[f.st]) || [];
     if (id === 'y26' && OWN) {
-      // the walk ends on the way out and the way in: the ramp, production past it, the inputs, the guard post beside them
-      const rank = (f) => ['l.deploy', 'l.prod', 'l.inputs', 'l.cyber'].indexOf(f.id); focus.sort((x, y) => rank(x) - rank(y));   // stable: the slide's order, then these four
+      // the walk ends on the way out and the way in: the ramp, cyber gate on it, production past it, and the inputs
+      const rank = (f) => ['l.deploy', 'l.cyber', 'l.prod', 'l.inputs'].indexOf(f.id); focus.sort((x, y) => rank(x) - rank(y));   // stable: the slide's order, then these four
       // a station without a card in the slide gets its line from stations.json
       for (const f of focus) { const card = f.st && ST.cards[f.st];
         if (card) { if (!f.kw && card.def) f.def = card.def; if (card.at) f.at = card.at; if (card.names) f.names = { fr: f.names.fr.concat(card.names.fr), en: f.names.en.concat(card.names.en) }; } }
