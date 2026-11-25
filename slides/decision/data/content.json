@@ -79,8 +79,8 @@
       "fr": "Spec et plan"
     },
     "build": {
-      "en": "Agents build for weeks",
-      "fr": "Les agents construisent pendant des semaines"
+      "en": "Agents build for days",
+      "fr": "Les agents construisent pendant des jours"
     }
   },
   "terms": {
@@ -145,8 +145,8 @@
       "fr": "Un humain valide chaque étape."
     },
     "t.build": {
-      "en": "Agents build for weeks",
-      "fr": "Des agents construisent pendant des semaines"
+      "en": "Agents build for days",
+      "fr": "Des agents construisent pendant des jours"
     },
     "s.build": {
       "en": "A conductor runs the plan and relaunches.",
@@ -367,6 +367,58 @@
     "l.nadella.cite": {
       "en": "Satya Nadella, The Pragmatic Engineer, 16 Nov 2026",
       "fr": "Satya Nadella, The Pragmatic Engineer, 16 nov. 2026"
+    },
+    "r.rev.k": {
+      "en": "① Reversible",
+      "fr": "① Réversible"
+    },
+    "r.rev.tag": {
+      "en": "two-way door",
+      "fr": "porte à double sens"
+    },
+    "r.rev.t": {
+      "en": "The agent settles, logs, and continues",
+      "fr": "L'agent tranche, trace et continue"
+    },
+    "r.rev.s": {
+      "en": "Config, feature switch, revertible PR → confirmed at end of line",
+      "fr": "Config, feature switch, PR réversible → confirmé en fin de chaîne"
+    },
+    "r.irr.k": {
+      "en": "② Irreversible",
+      "fr": "② Irréversible"
+    },
+    "r.irr.tag": {
+      "en": "one-way door",
+      "fr": "porte à sens unique"
+    },
+    "r.irr.t": {
+      "en": "Brought in a batch at the human gate",
+      "fr": "Posé par lot au portique humain"
+    },
+    "r.irr.s": {
+      "en": "Contract, schema, fixed ergonomics → grouped human stop",
+      "fr": "Contrat, schéma, ergonomie figée → arrêt humain groupé"
+    },
+    "r.doc.k": {
+      "en": "Field reference · 2026",
+      "fr": "Référence terrain · 2026"
+    },
+    "r.doc.brand": {
+      "en": "Doctolib",
+      "fr": "Doctolib"
+    },
+    "r.doc.q": {
+      "en": "“Takes on reversible decisions, […] informs instead of asking permission.”",
+      "fr": "« Assume des décisions réversibles, […] informe au lieu de demander la permission. »"
+    },
+    "r.doc.split": {
+      "en": "Product Builder (dev): reversible · PM: irreversible",
+      "fr": "Product Builder (dev) : réversible · PM : irréversible"
+    },
+    "r.doc.cite": {
+      "en": "J. Bideau, EM Doctolib · Le Ticket #156, 6 Sept 2026",
+      "fr": "J. Bideau, EM Doctolib · Le Ticket n°156, 6 sept. 2026"
     },
     "l.software": {
       "en": "Software",
@@ -638,10 +690,14 @@
       "sources": [
         "h2arepo",
         "practitioners",
-        "nadella"
+        "nadella",
+        "doctolib",
+        "doctolibTpc",
+        "doctolibTalk",
+        "bezos"
       ],
-      "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human decision point lights up only in two cases: in a batch when irreversible decisions must be taken, and at the end of the line to confirm in one go the reversible decisions taken and logged by the agents. The number of agents and the duration are an illustration, not a measurement.",
-      "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. Le point de décision humain ne s'allume que dans deux cas : par lot quand il y a des décisions irréversibles à prendre, et en fin de chaîne pour confirmer d'un coup les décisions réversibles que les agents ont prises et tracées. Le nombre d'agents et la durée sont une illustration, pas une mesure."
+      "en": "Agents appear on the line and work lot after lot. A conductor (a program, not a person) executes the plan, notices an agent that has stalled and relaunches it. The human decision point follows a two-way routing rule (reversible vs irreversible): agents settle and log reversible decisions on their own, confirmed in one go at the end of the line, while irreversible decisions are brought in a batch at the human gate. Field reference: at Doctolib (2026), Product Builders (developers assisted by agents) take on reversible decisions and inform instead of asking permission, while PMs keep irreversible ones; transposing this split between agent and human is the speaker's extension. The number of agents and the duration are an illustration, not a measurement.",
+      "fr": "Des agents apparaissent sur la ligne et travaillent lot après lot. Un conductor (un programme, pas une personne) exécute le plan, repère un agent bloqué et le relance. Le point de décision humain suit un aiguillage à deux voies (réversible / irréversible) : l'agent tranche et trace seul les décisions réversibles, confirmées d'un coup en fin de chaîne, et pose par lot les décisions irréversibles au portique humain. Référence terrain : chez Doctolib (2026), les Product Builders (développeurs aidés d'agents) assument les décisions réversibles et informent au lieu de demander la permission, tandis que le PM garde l'irréversible ; transposer ce partage entre l'agent et l'humain est le prolongement de l'orateur. Le nombre d'agents et la durée sont une illustration, pas une mesure."
     }
   },
   "panels": {
@@ -680,10 +736,26 @@
       "sources": [
         "h2arepo",
         "practitioners",
-        "nadella"
+        "nadella",
+        "doctolib",
+        "doctolibTpc",
+        "doctolibTalk",
+        "bezos"
       ],
-      "en": "On the line, the human gate stays off while boxes pass through: agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in. As Satya Nadella put it on The Pragmatic Engineer (16 Nov 2026), when code generation becomes cheap, what becomes hard is verification.",
-      "fr": "Sur la ligne, le portique humain reste éteint pendant que les lots passent : les agents tranchent et tracent eux-mêmes les décisions réversibles. Il ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne. Comme le résume Satya Nadella dans The Pragmatic Engineer (16 nov. 2026), quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification."
+      "en": "On the line, the human gate follows the reversible / irreversible split (Jeff Bezos's two-way vs one-way doors): while ordinary boxes pass through, agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in. As Satya Nadella put it on The Pragmatic Engineer (16 Nov 2026), when code generation becomes cheap, what becomes hard is verification.",
+      "fr": "Sur la ligne, le portique humain applique le partage réversible / irréversible (portes à double sens vs sens unique de Jeff Bezos) : pendant que les lots passent, les agents tranchent et tracent eux-mêmes les décisions réversibles. Le portique ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne. Comme le résume Satya Nadella dans The Pragmatic Engineer (16 nov. 2026), quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification."
+    },
+    "doctolib": {
+      "term": "r.doc.brand",
+      "status": "view",
+      "sources": [
+        "doctolib",
+        "doctolibTpc",
+        "doctolibTalk",
+        "bezos"
+      ],
+      "en": "At Doctolib (2026), the publicly documented boundary is between Product Builders (developers assisted by AI agents, who take on reversible decisions — e.g. revertible PR, error message, edge-case scope — and inform instead of asking permission) and PMs (who keep irreversible decisions: legal wording, personas, cross-project priorities). Transposing this same boundary between the agent (reversible, settled and logged) and the human (irreversible, brought in batches) is the speaker's direct extension on his own line.",
+      "fr": "Chez Doctolib (2026), la frontière publiquement documentée sépare les Product Builders (des développeurs aidés d'agents IA, qui assument les décisions réversibles — ex. revert de PR, message d'erreur, périmètre d'un cas limite — et informent au lieu de demander la permission) et les PM (qui gardent les décisions irréversibles : wording légal, personas, priorités entre projets). Transposer cette même frontière entre l'agent (réversible, tranché et tracé) et l'humain (irréversible, posé par lot) est le prolongement direct de l'orateur sur sa propre ligne."
     },
     "abstract": {
       "term": "ui.abstract",
@@ -771,6 +843,30 @@
       "label": "Satya Nadella, \"Software engineering after code becomes cheap with Satya Nadella\", The Pragmatic Engineer (Gergely Orosz), 16 Nov 2026, 11:50 (official episode page and caption track checked 2026-11-24).",
       "quote": "In a world where code generation has become cheap, what has become hard is verification.",
       "url": "https://newsletter.pragmaticengineer.com/p/software-engineering-after-code-becomes"
+    },
+    "doctolib": {
+      "status": "verified",
+      "label": "Kevin Deniau, \"Que font les Product Builders chez Doctolib ?\", Le Ticket n°156, 6 Sept 2026 (quoting Julien Bideau, Engineering Manager, Doctolib, June 2026; public intro and summary checked 2026-11-24).",
+      "quote": "assume des décisions réversibles, mène les discussions Design en autonomie, informe au lieu de demander la permission",
+      "url": "https://www.le-ticket.fr/que-font-les-product-builders-chez-doctolib-ces-dev-qui-prennent-des-decisions-produit/"
+    },
+    "doctolibTpc": {
+      "status": "verified",
+      "label": "Observatoire TPC (The Product Crew), \"Doctolib : ±1 000 builders en agentic-first\", Aug 2026 (documented third-party synthesis with direct input from Doctolib; page checked 2026-11-24).",
+      "quote": "La règle : réversible = revert de PR. Pas besoin d'attendre une validation",
+      "url": "https://organisation-in-the-age-of-ai.vercel.app/entreprises/doctolib"
+    },
+    "doctolibTalk": {
+      "status": "verified",
+      "label": "Céline Forestier (Senior PM, Doctolib) & Julien Bideau (EM, Doctolib), \"Product Builder : quand les devs font du produit\", TPC talk, 15 Oct 2026 (YouTube description checked 2026-11-24).",
+      "quote": "Des devs qui portent l'ambiguïté, des PM recentrés sur la discovery",
+      "url": "https://www.youtube.com/watch?v=yOxVJt8EGgs"
+    },
+    "bezos": {
+      "status": "verified",
+      "label": "Jeff Bezos, 2015 Letter to Shareholders (Amazon.com, Inc., Apr 2016): Type 1 (irreversible, one-way doors) and Type 2 (reversible, two-way doors) decisions.",
+      "quote": "Some decisions are consequential and irreversible or nearly irreversible – one-way doors [...] But most decisions aren't like that – they are changeable, reversible – they're two-way doors.",
+      "url": "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF"
     },
     "abstract": {
       "status": "verified",

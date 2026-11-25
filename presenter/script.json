@@ -1553,6 +1553,7 @@
   },
   {
    "id": "decision/build",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -1561,11 +1562,12 @@
    },
    "status": "draft",
    "fr": [
-    "Ensuite, les agents construisent. Pendant des semaines.",
+    "Ensuite, les agents construisent. Pendant des jours.",
     "Un conductor exécute le plan : c'est un programme, pas une personne.",
     "Il lance les agents lot après lot, il repère celui qui se bloque, il le relance.",
-    "L'humain n'est sollicité que pour les décisions irréversibles, par lot.",
-    "Et en fin de chaîne, il confirme d'un coup les décisions réversibles que les agents ont prises et tracées.",
+    "Le portique humain suit une règle simple : réversible ou irréversible.",
+    "Chez Doctolib, leurs Product Builders tranchent seuls le réversible — ils informent au lieu de demander la permission — et laissent l'irréversible au PM.",
+    "Sur ma ligne, c'est le même partage entre l'agent et moi : le réversible est tranché, tracé, puis confirmé d'un coup en fin de chaîne ; l'irréversible m'est posé par lot.",
     "Quand ça dérape, on revient à la décision, pas au code.",
     "Le nombre d'agents et la durée, ici, sont une illustration.",
     "Un repère, dans une enquête auprès d'équipes en production : soixante-huit pour cent des agents exécutent au plus dix étapes avant qu'un humain intervienne.",
@@ -1573,18 +1575,19 @@
     "Reprenons maintenant cette architecture, celle du tableau."
    ],
    "en": [
-    "Then the agents build. For weeks.",
+    "Then the agents build. For days.",
     "A conductor runs the plan: it is a program, not a person.",
     "It launches the agents lot after lot, spots the one that stalls, relaunches it.",
-    "The human is only called in for irreversible decisions, in a batch.",
-    "And at the end of the line, the human confirms in one go the reversible decisions that the agents took and logged.",
+    "The human gate follows one simple rule: reversible or irreversible.",
+    "At Doctolib, their Product Builders settle reversible decisions on their own — informing instead of asking permission — and leave irreversible ones to the PM.",
+    "On my line, it is the same split between the agent and me: what is reversible is settled, logged, and confirmed in one go at the end of the line; what is irreversible comes to me in batches.",
     "When it goes wrong, we go back to the decision, not to the code.",
     "The number of agents and the duration, here, are an illustration.",
     "One marker, from a survey of teams in production: sixty-eight percent of agents execute at most ten steps before a human steps in.",
     "The factory runs. But we watch it run.",
     "Now let us take that architecture again, the one on the board."
    ],
-   "check": "Updated on 24 Nov 2026 from his request (retake: true): the human decision point is only raised for irreversible decisions in a batch, and at the end of the line to confirm in one go the reversible decisions taken and logged by the agents. Survey: Pan et al., \"Measuring Agents in Production\", arXiv 2512.04123 (\"68% execute at most 10 steps before human intervention\"), quoted in the slide panel."
+   "check": "Updated on 24 Nov 2026 (retake: true): duration changed from weeks to days; two-way reversible/irreversible routing and Doctolib field reference moved here from delegation/two (J. Bideau, EM Doctolib, Le Ticket #156, 6 Sept 2026, verified; TPC Aug 2026 & 15 Oct 2026; Bezos 2015). Survey: Pan et al., \"Measuring Agents in Production\", arXiv 2512.04123 (\"68% execute at most 10 steps before human intervention\"), and Satya Nadella (The Pragmatic Engineer, 16 Nov 2026), all cited in the slide panel."
   },
   {
    "id": "delegation/graph",
@@ -1631,10 +1634,7 @@
     "L'écriture contrôlée, c'est l'ASD-STE100 : l'anglais simplifié de l'aéronautique, né dans les années quatre-vingt.",
     "Le manuel d'assemblage, encore lui.",
     "Pour ça aussi, je publie une librairie : Focus.",
-    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs.",
-    "Et une distinction simple : réversible ou irréversible.",
-    "Ce qui est réversible, l'agent le tranche et le trace ; ce qui est irréversible, il me le pose par lot.",
-    "Doctolib, par exemple, en fait un principe."
+    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs."
    ],
    "en": [
     "Two contributions, this year, from Andrej Karpathy. Putting them together is my reading, not his.",
@@ -1647,12 +1647,9 @@
     "Controlled writing is ASD-STE100: the simplified English of aerospace, born in the nineteen-eighties.",
     "The assembly manual, once again.",
     "For that too, I publish a library: Focus.",
-    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams.",
-    "And one simple distinction: reversible or irreversible.",
-    "What is reversible, the agent settles and logs; what is irreversible, it brings to me in batches.",
-    "Doctolib, for example, makes a principle of it."
+    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams."
    ],
-   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide. Reversible / irreversible (Type 2 two-way doors vs Type 1 one-way doors): Jeff Bezos, 2015 Letter to Shareholders (Amazon, Apr 2016), cited in the slide's sources panel; Doctolib is the speaker's example (speaker's reading, no public publication found)."
+   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide. The reversible/irreversible pattern and Doctolib reference moved to decision/build."
   },
   {
    "id": "delegation/manage",

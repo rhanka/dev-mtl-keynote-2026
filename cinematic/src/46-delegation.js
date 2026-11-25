@@ -269,27 +269,75 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         return;
       }
       const L = lang(), org = ST.isOrg;
-      if (mode === 'quote') {
-        const dt = (DG.decision && DG.decision.terms) || {}, qObj = dt['l.nadella'], cObj = dt['l.nadella.cite'];
-        const qTxt = qObj ? (qObj[L] || qObj.fr) : '', cTxt = cObj ? (cObj[L] || cObj.fr) : '';
+      if (mode === 'build' || mode === 'quote') {
+        const dt = (DG.decision && DG.decision.terms) || {};
+        const trD = (k) => (dt[k] ? (dt[k][L] || dt[k].fr || '') : '');
         const lit = ST.gateLit > 0.25;
-        x.fillStyle = '#0c101d'; x.fillRect(0, 0, w, h);
-        x.strokeStyle = lit ? 'rgba(232,116,50,.55)' : 'rgba(159,230,255,.26)'; x.lineWidth = 3;
-        x.strokeRect(22, 22, w - 44, h - 44);
-        x.textAlign = 'left'; x.textBaseline = 'top';
-        x.font = '560 48px ' + FONT;
-        const lines = wrapLines(x, qTxt, w - 210, 4), lh = 64, citeGap = 24, blockH = lines.length * lh + citeGap + 38;
-        const yStart = Math.max(64, Math.round((496 - blockH) / 2) + 18);
-        x.fillStyle = lit ? '#ff9d5c' : '#e87432';
-        x.fillRect(84, yStart + 6, 7, blockH - 10);
-        x.fillStyle = '#f4f7ff';
-        lines.forEach((ln, j) => x.fillText(ln, 116, yStart + j * lh));
-        if (cTxt) {
-          const sig = '— ' + cTxt;
-          x.fillStyle = lit ? '#ffd9c2' : '#ffb98a';
-          FIT(x, sig, 32, 620, w - 210);
-          x.fillText(sig, 116, yStart + lines.length * lh + citeGap);
+        x.fillStyle = '#0b1020'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = lit ? 'rgba(232,116,50,.55)' : 'rgba(159,230,255,.28)'; x.lineWidth = 3;
+        x.strokeRect(16, 16, w - 32, h - 32);
+        // Header: new title ("Des agents construisent pendant des jours") + Illustration badge
+        x.textAlign = 'left'; x.textBaseline = 'middle';
+        x.fillStyle = '#ffffff'; FIT(x, trD('t.build'), 38, 800, w - 310); x.fillText(trD('t.build'), 34, 54);
+        const chip = trD('st.illustration').toUpperCase();
+        if (chip) {
+          x.font = '750 18px ' + FONT; const cw = x.measureText(chip).width + 28;
+          x.save(); x.setLineDash([7, 5]); x.strokeStyle = '#e87432'; x.lineWidth = 2.4;
+          x.beginPath(); x.roundRect(w - cw - 34, 36, cw, 34, 17); x.stroke(); x.restore();
+          x.fillStyle = '#ff9d5c'; x.textAlign = 'center'; x.fillText(chip, w - cw / 2 - 34, 54);
         }
+        x.fillStyle = 'rgba(159,230,255,.22)'; x.fillRect(34, 86, w - 68, 2);
+        // Middle row (y=98..388, safely above dggate): left = 2-way routing rule, right = Doctolib orange card
+        x.textAlign = 'left'; x.textBaseline = 'top';
+        const rowY = 98, rowH = 290;
+        function drawWay(wx, ww, isIrr) {
+          const hot = isIrr ? lit : !lit;
+          x.fillStyle = isIrr ? (hot ? 'rgba(232,116,50,.22)' : 'rgba(232,116,50,.10)') : (hot ? 'rgba(127,227,255,.12)' : 'rgba(255,255,255,.04)');
+          x.strokeStyle = isIrr ? (hot ? '#ff9d5c' : 'rgba(232,116,50,.55)') : (hot ? '#7fe3ff' : 'rgba(159,230,255,.35)');
+          x.lineWidth = hot ? 3.5 : 2.2;
+          x.beginPath(); x.roundRect(wx, rowY, ww, rowH, 12); x.fill(); x.stroke();
+          x.fillStyle = isIrr ? '#e87432' : '#7fe3ff'; x.fillRect(wx, rowY, 9, rowH);
+          const pre = isIrr ? 'r.irr.' : 'r.rev.';
+          const kTxt = trD(pre + 'k').toUpperCase(), tagTxt = trD(pre + 'tag');
+          x.fillStyle = isIrr ? '#ff9d5c' : '#7fe3ff'; x.font = '800 21px ' + FONT; x.fillText(kTxt, wx + 22, rowY + 18);
+          if (tagTxt) {
+            x.font = '700 16px ' + FONT; const tw = x.measureText(tagTxt).width + 20;
+            x.fillStyle = 'rgba(11,16,32,.65)'; x.strokeStyle = isIrr ? 'rgba(255,157,92,.7)' : 'rgba(127,227,255,.65)'; x.lineWidth = 1.8;
+            x.beginPath(); x.roundRect(wx + ww - tw - 16, rowY + 14, tw, 28, 14); x.fill(); x.stroke();
+            x.fillStyle = isIrr ? '#ffd9c2' : '#cfe8ff'; x.fillText(tagTxt, wx + ww - tw - 6, rowY + 19);
+          }
+          x.fillStyle = '#ffffff'; x.font = '800 28px ' + FONT;
+          let ty = rowY + 58;
+          wrapLines(x, trD(pre + 't'), ww - 40, 3).forEach((ln) => { x.fillText(ln, wx + 22, ty); ty += 36; });
+          x.fillStyle = isIrr ? '#ffe2cc' : '#d5e8ff'; x.font = '520 20.5px ' + FONT;
+          let sy = Math.max(ty + 14, rowY + 146);
+          wrapLines(x, trD(pre + 's'), ww - 40, 4).forEach((ln) => { x.fillText(ln, wx + 22, sy); sy += 27; });
+        }
+        drawWay(34, 396, false);
+        drawWay(446, 396, true);
+        // Right card: Doctolib orange spotlight
+        const dx = 860, dw = w - dx - 34;
+        x.fillStyle = 'rgba(232,116,50,.18)'; x.strokeStyle = '#e87432'; x.lineWidth = 3.5;
+        x.beginPath(); x.roundRect(dx, rowY, dw, rowH, 12); x.fill(); x.stroke();
+        x.fillStyle = '#e87432'; x.fillRect(dx, rowY, 10, rowH);
+        x.fillStyle = '#ff9d5c'; x.font = '800 18px ' + FONT; x.fillText(trD('r.doc.k').toUpperCase(), dx + 24, rowY + 20);
+        x.fillStyle = '#ffffff'; x.font = '850 36px ' + FONT; x.textAlign = 'right'; x.fillText(trD('r.doc.brand'), dx + dw - 22, rowY + 10);
+        x.textAlign = 'left';
+        x.fillStyle = '#ffffff'; x.font = '720 24px ' + FONT;
+        let qy = rowY + 62;
+        wrapLines(x, trD('r.doc.q'), dw - 46, 4).forEach((ln) => { x.fillText(ln, dx + 24, qy); qy += 31; });
+        const splitY = Math.max(qy + 12, rowY + 196);
+        x.fillStyle = '#ffd9c2'; x.font = '720 19.5px ' + FONT;
+        wrapLines(x, trD('r.doc.split'), dw - 46, 2).forEach((ln, j) => x.fillText(ln, dx + 24, splitY + j * 24));
+        x.fillStyle = '#ffb98a'; FIT(x, trD('r.doc.cite'), 17.5, 600, dw - 46); x.fillText(trD('r.doc.cite'), dx + 24, rowY + rowH - 32);
+        // Bottom strip above gate (y=402..512): Satya Nadella verification quote
+        const ny = 402, nh = 110;
+        x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = lit ? 'rgba(232,116,50,.5)' : 'rgba(159,230,255,.22)'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(34, ny, w - 68, nh, 10); x.fill(); x.stroke();
+        x.fillStyle = lit ? '#ff9d5c' : '#e87432'; x.fillRect(34, ny, 7, nh);
+        x.fillStyle = '#f4f7ff'; FIT(x, trD('l.nadella'), 26, 620, w - 120); x.fillText(trD('l.nadella'), 58, ny + 22);
+        const sig = '— ' + trD('l.nadella.cite');
+        x.fillStyle = lit ? '#ffd9c2' : '#ffb98a'; FIT(x, sig, 21, 620, w - 120); x.fillText(sig, 58, ny + 66);
         return;
       }
       x.fillStyle = '#0c0f1c'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.textAlign = 'left';
@@ -329,7 +377,7 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
       dim = reduced ? dimTo : damp(dim, dimTo, 4.5, ST.dt);
       mat.emissiveIntensity = lerp(1.22, 0.02, dim); trim.visible = dim < 0.7;
       const off = dimTo >= 0.9 ? '1' : '0';
-      const key = off + mode + (off === '1' ? '' : lang() + (mode === 'quote' ? (ST.gateLit > 0.25 ? '1' : '0') : ST.isDry + ST.isOrg + ST.count + ST.lev.map((l) => Math.round(l * 260)).join()));
+      const key = off + mode + (off === '1' ? '' : lang() + ((mode === 'build' || mode === 'quote') ? (ST.gateLit > 0.25 ? '1' : '0') : ST.isDry + ST.isOrg + ST.count + ST.lev.map((l) => Math.round(l * 260)).join()));
       if (key !== last) { last = key; mat.userData.t.set(); }
     });
     return g;
@@ -1085,16 +1133,16 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
         x.beginPath(); x.roundRect(44, 170, 868, 620, 12); x.stroke();
         x.fillStyle = 'rgba(214,228,248,.82)'; FIT(x, t2('two.l.src'), 22, 500, 868); x.fillText(t2('two.l.src'), 44, 814);
         libCard(44, 858, 560, 134, '@sentropic/engram', 'github.com/rhanka/engram', null, false);
-        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Karpathy Sequoia quote + orange stamp + Focus & Artifacts
+        // RIGHT COLUMN: Decisions = ASD-STE100 + 4 formats + Karpathy Sequoia quote + Focus & Artifacts
         const rx = midX + 38, rw = w - rx - 40;
         colHead(rx, 'two.r.title', 'two.r.eq');
         const fKeys = ['f1', 'f2', 'f3', 'f4'];
         fKeys.forEach(function (fk, i) {
-          const fy = 158 + i * 96, fh = 88;
+          const fy = 166 + i * 108, fh = 96;
           x.fillStyle = 'rgba(255,255,255,.045)'; x.strokeStyle = 'rgba(159,230,255,.26)'; x.lineWidth = 2;
           x.beginPath(); x.roundRect(rx, fy, rw, fh, 12); x.fill(); x.stroke();
           // icon badge
-          const ix = rx + 14, iy = fy + 10, iw = 68, ih = 68;
+          const ix = rx + 14, iy = fy + 14, iw = 68, ih = 68;
           x.fillStyle = '#121d38'; x.strokeStyle = i === 0 ? '#e87432' : '#7fe3ff'; x.lineWidth = 2.5;
           x.beginPath(); x.roundRect(ix, iy, iw, ih, 10); x.fill(); x.stroke();
           x.save(); x.translate(ix, iy); x.scale(iw / 86, ih / 86);
@@ -1116,43 +1164,20 @@ function makeDelegation(K, B, M) {   // K: the factory kit, B: its builders, M: 
           }
           x.restore();
           const tx = rx + 100;
-          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 27, 740, rw - 116); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 11);
-          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 19.5px ' + FONT;
-          wrapLines(x, t2('two.' + fk + 's'), rw - 116, 2).forEach((l, j) => x.fillText(l, tx, fy + 44 + j * 21));
+          x.fillStyle = '#ffffff'; FIT(x, (i + 1) + '. ' + t2('two.' + fk), 28, 740, rw - 116); x.fillText((i + 1) + '. ' + t2('two.' + fk), tx, fy + 13);
+          x.fillStyle = 'rgba(214,228,248,.86)'; x.font = '500 20px ' + FONT;
+          wrapLines(x, t2('two.' + fk + 's'), rw - 116, 2).forEach((l, j) => x.fillText(l, tx, fy + 48 + j * 22));
         });
-        const qy = 548;
-        x.font = '520 19.5px ' + FONT;
-        const qLines = wrapLines(x, t2('two.r.src'), rw - 20, 4);
-        const qCiteY = qy + qLines.length * 24.5 + 4;
-        x.fillStyle = '#7fe3ff'; x.fillRect(rx, qy + 3, 4, (qCiteY - qy) + 20);
+        const qy = 626;
+        x.font = '520 22.5px ' + FONT;
+        const qLines = wrapLines(x, t2('two.r.src'), rw - 24, 4);
+        const qCiteY = qy + qLines.length * 29 + 8;
+        x.fillStyle = '#7fe3ff'; x.fillRect(rx, qy + 3, 5, (qCiteY - qy) + 24);
         x.fillStyle = '#eef4ff';
-        qLines.forEach((l, j) => x.fillText(l, rx + 18, qy + j * 24.5));
+        qLines.forEach((l, j) => x.fillText(l, rx + 20, qy + j * 29));
         if (DG.two && DG.two['two.r.cite']) {
           const citeTxt = '— ' + t2('two.r.cite');
-          x.fillStyle = '#9fe6ff'; FIT(x, citeTxt, 18, 620, rw - 20); x.fillText(citeTxt, rx + 18, qCiteY);
-        }
-        if (DG.two && DG.two['two.rev']) {
-          const sw = rw - 8, sh = 108, sx = rx + rw / 2, sy = Math.max(756, Math.min(768, qCiteY + 34 + sh / 2));
-          x.save(); x.translate(sx, sy); x.rotate(-0.025);
-          x.fillStyle = 'rgba(232,116,50,.15)'; x.beginPath(); x.roundRect(-sw / 2, -sh / 2, sw, sh, 12); x.fill();
-          x.strokeStyle = '#ff8c47'; x.lineWidth = 3.6; x.lineCap = 'round'; x.lineJoin = 'round';
-          x.beginPath();
-          x.moveTo(-sw / 2 + 12, -sh / 2 + 1.5); x.lineTo(sw / 2 - 12, -sh / 2 + 0.5);
-          x.quadraticCurveTo(sw / 2 - 1, -sh / 2 + 1, sw / 2 - 1.5, -sh / 2 + 12);
-          x.lineTo(sw / 2 - 0.5, sh / 2 - 12); x.quadraticCurveTo(sw / 2 - 1, sh / 2 - 1, sw / 2 - 12, sh / 2 - 0.5);
-          x.lineTo(180, sh / 2 + 0.5); x.moveTo(154, sh / 2 - 0.5);
-          x.lineTo(-sw / 2 + 12, sh / 2 + 0.5); x.quadraticCurveTo(-sw / 2 + 1, sh / 2 - 1, -sw / 2 + 1.5, sh / 2 - 12);
-          x.lineTo(-sw / 2 + 0.5, -sh / 2 + 12); x.quadraticCurveTo(-sw / 2 + 1, -sh / 2 + 1, -sw / 2 + 12, -sh / 2 + 1.5);
-          x.stroke();
-          x.strokeStyle = 'rgba(255,157,92,.52)'; x.lineWidth = 1.6;
-          x.beginPath(); x.roundRect(-sw / 2 + 7, -sh / 2 + 7, sw - 14, sh - 14, 8); x.stroke();
-          const ex = t2('two.revex'); x.font = '720 18px ' + FONT; const exw = x.measureText(ex).width + 24;
-          x.fillStyle = 'rgba(232,116,50,.22)'; x.strokeStyle = '#e87432'; x.lineWidth = 2;
-          x.beginPath(); x.roundRect(sw / 2 - exw - 22, -sh / 2 + 17, exw, 30, 15); x.fill(); x.stroke();
-          x.fillStyle = '#ffd2b3'; x.fillText(ex, sw / 2 - exw - 10, -sh / 2 + 22);
-          x.fillStyle = '#ff9d5c'; FIT(x, t2('two.rev'), 30, 780, sw - exw - 64); x.fillText(t2('two.rev'), -sw / 2 + 22, -sh / 2 + 16);
-          x.fillStyle = '#ffe6d4'; FIT(x, t2('two.revs'), 20.5, 620, sw - 44); x.fillText(t2('two.revs'), -sw / 2 + 22, -sh / 2 + 62);
-          x.restore();
+          x.fillStyle = '#9fe6ff'; FIT(x, citeTxt, 20, 620, rw - 24); x.fillText(citeTxt, rx + 20, qCiteY);
         }
         libCard(rx, 858, 476, 142, '@sentropic/focus', 'npmjs.com/package/@sentropic/focus', t2('two.focus'), true);
         libCard(rx + 494, 858, rw - 494, 142, '@sentropic/artifacts', 'npmjs.com/package/@sentropic/artifacts', null, false);

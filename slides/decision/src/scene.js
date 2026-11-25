@@ -300,7 +300,7 @@
     arch: { t: [BD[0] + SC.DG[0], SC.DG[1], BD[2]], az: 0, el: 0, span: 1080 / SC.K, fov: 8 },
     count: { t: CT, az: 0, el: 0, span: 30, fov: 12 },
     spec: { t: [34.6, 11.2, -8], az: 4, el: 7, span: 49, fov: 13 },
-    build: { t: [95.2, 6.4, -2], az: 11, el: 17, span: 48.5, fov: 14 }
+    build: { t: [95.2, 2.9, -2], az: 11, el: 17, span: 52.5, fov: 14 }
   };
   // phases: how many agents are on the floor at each tick of the view's own timeline
   var PHASES = { build: [2, 4, 6, 8, 10, 12] };
