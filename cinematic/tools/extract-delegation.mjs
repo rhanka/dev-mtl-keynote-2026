@@ -23,7 +23,7 @@ const DEC_TERMS = [
   'z.decision', 'z.spec', 'z.plan', 'l.validated', 'sp.src.t', 'sp.src.cites', 't.build', 'st.illustration', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
   'r.rev.k', 'r.rev.tag', 'r.rev.t', 'r.rev.s', 'r.irr.k', 'r.irr.tag', 'r.irr.t', 'r.irr.s', 'r.doc.k', 'r.doc.brand', 'r.doc.q', 'r.doc.split', 'r.doc.cite',
   't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops', 'n.ops.cite',
-  'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
+  'n.simple', 'n.dossier', 'n.dossiers', 'n.key', 'n.half', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];
 
 function extractDecisionData() {
@@ -41,8 +41,9 @@ function extractDecisionData() {
   if (fs.existsSync(decFile)) {
     const d = JSON.parse(fs.readFileSync(decFile, 'utf8')), t = d.totals || {}, kn = {};
     for (const [k, v] of Object.entries(d.kindNature || {})) { if (v && typeof v === 'object') for (const [n, x] of Object.entries(v)) kn[k + '/' + n] = +x; else kn[k] = +v; }
-    const sp = d.operationalSplit && d.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = d.countsByKindNatureNoUnclassified;
-    const te = d.timeEstimateV2 || d.timeEstimate;
+    const fo = d.focusOnly;
+    const sp = d.operationalSplit && d.operationalSplit.byKind, g = (k) => kn[k] || 0, nu = (fo && fo.countsByKindNature) || d.countsByKindNatureNoUnclassified;
+    const te = fo || d.timeEstimateV2 || d.timeEstimate;
     const natures = nu && nu.simple && nu.dossier ? ['design', 'build', 'run'] : sp ? ['design', 'build', 'run'] : ['design', 'operational'];
     const cols = ['simple', 'dossier'].map((k) => {
       const v = nu && nu[k] ? { design: +nu[k].design, build: +nu[k].build, run: +nu[k].run }
@@ -59,7 +60,14 @@ function extractDecisionData() {
     const periodLabel = first && d.period && d.period.to ? Object.fromEntries(['en', 'fr'].map((l) => [l, day(first.month + '-01', l, { month: 'long' }) + ' → ' + day(d.period.to, l, { month: 'long', year: 'numeric' })])) : null;
     const l3 = d.last3Months;
     const recent = l3 && l3.from && Number.isFinite(+l3.perWorkedDay) ? { perWorkingDay: +l3.perWorkedDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(l3.from, l, { month: 'long' })])) } : null;
-    count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: te ? +te.totalHours : null, mosaic: { natures, cols } };
+    const dossiers = fo && fo.dossiers ? { count: +fo.dossiers.count, questions: +fo.dossiers.questions, perDossier: Math.round(+fo.dossiers.questions / +fo.dossiers.count) } : null;
+    const timeMeta = fo ? {
+      shareDecisions: +fo.shareDossierDecisions,
+      shareTime: +fo.shareDossierTime,
+      simpleSec: Math.round(+((fo.simpleQuestions || {}).secondsPerQuestion || {}).mean || 0) || null,
+      dossierMin: Math.round(+((fo.dossiers || {}).minutesPerDossier || {}).mean || 0) || null
+    } : null;
+    count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: te ? +te.totalHours : null, dossiers, time: timeMeta, mosaic: { natures, cols } };
   }
   return { terms, tick: c.tick || 'd', clip, subs, count };
 }
