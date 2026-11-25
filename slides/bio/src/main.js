@@ -19,7 +19,7 @@
     var params = new URLSearchParams(location.search), hp = new URLSearchParams(location.hash.replace(/^#/, ''));
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || params.get('motion') === 'reduce';
     var SEG = D.story.segments, ANIMS = D.story.anims.map(function (a) { return a.id; });
-    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIMS.indexOf(hp.get('anim')) >= 0 ? hp.get('anim') : D.story.default, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', sound: false, papers: false, hidden: false, seg: 0 };
+    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIMS.indexOf(hp.get('anim')) >= 0 ? hp.get('anim') : D.story.default, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', presenter: null, sound: false, papers: false, hidden: false, seg: 0 };
     function T(key, vars) { var t = D.terms[key]; if (!t) return key; var s = t[S.lang] != null ? t[S.lang] : t.en; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); return s; }
 
     // ---------- DOM (same skeleton and class names as the journee shell) ----------
@@ -156,8 +156,9 @@
       else if (S.playing) {
         var before = S.t; S.t += dt;
         var i0 = scenes.locate(S.anim, before);
-        if (!isDefault()) { var se = segEnd(i0); if (before < se && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !S.hold) seek(nx, true); else setPlaying(false); } }
-        else if (S.hold) { var hp2 = holdPoint(i0); if (before < hp2 && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
+        var hold = S.hold || S.presenter === false;
+        if (!isDefault()) { var se = segEnd(i0); if (before < se && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !hold) seek(nx, true); else setPlaying(false); } }
+        else if (hold) { var hp2 = holdPoint(i0); if (before < hp2 && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
         if (S.t >= a.total) { S.t = a.total; setPlaying(false); }
         if (S.playing) audioTick(before, S.t);
       }
@@ -261,6 +262,7 @@
       else if (ty === 'sequence') setSequence(m.views);
       else if (ty === 'play') setPlaying(true);
       else if (ty === 'pause') pause(); else if (ty === 'resume') resume();
+      else if (ty === 'presenter') { S.presenter = !!m.playing; }
       else if (ty === 'state') post(stateMsg());
     }
     window.addEventListener('message', onMsg);
@@ -288,7 +290,7 @@
     window.BioSlide = {
       next: next, prev: prev, seek: seek, scrubTo: scrubTo, play: function () { setPlaying(true); }, pause: function () { setPlaying(false); }, toggle: toggle,
       setAnim: setAnim, setSequence: setSequence, setLang: setLang, setSound: setSound, setPapers: setPapers, setHold: setHold, dispose: dispose,
-      state: function () { return { anim: S.anim, t: S.t, seg: SEG[S.seg], playing: S.playing, scrubbing: !!S.scrub, total: AN().total, lang: S.lang, hold: S.hold, sound: S.sound }; },
+      state: function () { return { anim: S.anim, t: S.t, seg: SEG[S.seg], playing: S.playing, scrubbing: !!S.scrub, total: AN().total, lang: S.lang, hold: S.hold, presenter: S.presenter, sound: S.sound }; },
       stats: function () { var st = g.stats(); st.frames = frames; st.fps = fpsAvg; st.worst = worst; st.webgl = g.webgl; return st; },
       resetStats: function () { worst = 0; frames = 0; },
     };
