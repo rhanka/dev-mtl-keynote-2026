@@ -3,121 +3,122 @@ WEBVTT
 NOTE decision/count
 
 1
-00:00:00.200 --> 00:00:04.550 line:88% align:center
+00:00:00.000 --> 00:00:03.120 line:88% align:center
 Alors j'ai compté, dans mes
 propres sessions de 2026.
 
 2
-00:00:04.800 --> 00:00:08.750 line:88% align:center
+00:00:03.200 --> 00:00:07.320 line:88% align:center
 Cinq mille soixante décisions
 que mes agents m'ont demandées.
 
 3
-00:00:09.300 --> 00:00:13.750 line:88% align:center
+00:00:07.400 --> 00:00:10.820 line:88% align:center
 En moyenne sur l'année : près
 de dix-neuf par jour travaillé.
 
 4
-00:00:14.300 --> 00:00:18.220 line:88% align:center
+00:00:10.900 --> 00:00:14.320 line:88% align:center
 Et sur les trois derniers mois : environ
 quarante-cinq par jour travaillé.
 
 5
-00:00:18.300 --> 00:00:21.749 line:88% align:center
+00:00:14.400 --> 00:00:17.578 line:88% align:center
 Cette hausse vient de davantage
 de systèmes en production,
 
 6
-00:00:21.749 --> 00:00:25.852 line:88% align:center
+00:00:17.578 --> 00:00:21.360 line:88% align:center
 et d'IA plus vigilantes depuis
 quelques mois, qui posent davantage de
 
 7
-00:00:25.852 --> 00:00:27.220 line:88% align:center
+00:00:21.360 --> 00:00:22.620 line:88% align:center
 questions en mode auto.
 
 8
-00:00:27.300 --> 00:00:29.715 line:88% align:center
-Quatre sur cinq sont
-des questions simples :
+00:00:22.700 --> 00:00:25.396 line:88% align:center
+Près de neuf sur dix sont
+des questions simples
 
 9
-00:00:29.715 --> 00:00:32.020 line:88% align:center
-quelques options, une réponse dans le fil.
+00:00:25.396 --> 00:00:27.920 line:88% align:center
+: quelques options, une
+réponse dans le fil.
 
 10
-00:00:32.100 --> 00:00:35.068 line:88% align:center
+00:00:28.000 --> 00:00:30.866 line:88% align:center
 Et ces questions simples,
 c'est surtout du build et
 
 11
-00:00:35.068 --> 00:00:37.920 line:88% align:center
+00:00:30.866 --> 00:00:33.620 line:88% align:center
 du run : fabriquer le
 logiciel, puis l'exploiter.
 
 12
-00:00:38.000 --> 00:00:41.171 line:88% align:center
+00:00:33.700 --> 00:00:36.465 line:88% align:center
 Les autres passent par
-un dossier de décision
+quatre-vingt-un dossiers de
 
 13
-00:00:41.171 --> 00:00:43.920 line:88% align:center
-: un document à lire avant de trancher.
+00:00:36.465 --> 00:00:39.120 line:88% align:center
+décision : un document à
+lire avant de trancher.
 
 14
-00:00:44.000 --> 00:00:47.037 line:88% align:center
+00:00:39.200 --> 00:00:42.399 line:88% align:center
 Là, c'est l'inverse :
-trois sur quatre sont des
+quatre sur cinq sont des
 
 15
-00:00:47.037 --> 00:00:49.750 line:88% align:center
+00:00:42.399 --> 00:00:45.320 line:88% align:center
 décisions de design, produit ou technique.
 
 16
-00:00:49.900 --> 00:00:52.287 line:88% align:center
+00:00:45.400 --> 00:00:47.711 line:88% align:center
 En surface, j'ai mis le temps estimé :
 
 17
-00:00:52.287 --> 00:00:56.120 line:88% align:center
-environ cent soixante-seize
+00:00:47.711 --> 00:00:51.420 line:88% align:center
+environ cent cinquante-neuf
 heures de lecture et de décision.
 
 18
-00:00:56.200 --> 00:00:58.409 line:88% align:center
-Environ six minutes par
-question de dossier,
+00:00:51.500 --> 00:00:55.931 line:88% align:center
+Un dossier de décision, c'est en moyenne
+sept questions et environ quarante-quatre
 
 19
-00:00:58.409 --> 00:01:01.020 line:88% align:center
-contre soixante-quinze
+00:00:55.931 --> 00:00:59.120 line:88% align:center
+minutes, contre quatre-vingts
 secondes par question simple.
 
 20
-00:01:01.100 --> 00:01:03.513 line:88% align:center
-Les dossiers ne font que
-dix-sept pour cent des
+00:00:59.200 --> 00:01:02.174 line:88% align:center
+Les dossiers ne font que douze
+pour cent des décisions,
 
 21
-00:01:03.513 --> 00:01:05.720 line:88% align:center
-décisions, mais près
-de la moitié du temps.
+00:01:02.174 --> 00:01:04.120 line:88% align:center
+mais trente-sept pour cent du temps.
 
 22
-00:01:05.800 --> 00:01:08.384 line:88% align:center
+00:01:04.200 --> 00:01:06.615 line:88% align:center
 Et quand l'agent me
 recommandait une option,
 
 23
-00:01:08.384 --> 00:01:10.850 line:88% align:center
+00:01:06.615 --> 00:01:08.920 line:88% align:center
 je ne l'ai suivie que deux fois sur trois.
 
 24
-00:01:11.300 --> 00:01:15.550 line:88% align:center
+00:01:09.000 --> 00:01:13.020 line:88% align:center
 C'est un comptage local, par
 heuristiques : un ordre de grandeur.
 
 25
-00:01:15.800 --> 00:01:20.950 line:88% align:center
+00:01:13.100 --> 00:01:17.350 line:88% align:center
 Mais il dit une chose : décider est
 devenu une part réelle de mon travail.
 
