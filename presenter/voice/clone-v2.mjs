@@ -8,7 +8,7 @@
 // Output: <dir>/<file>.syn.t0.wav (levelled to -18 LUFS, <= 3 dB across chapter boundaries), <dir>/cand/ (all candidates + transcripts), <dir>/report.json
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { speak, calls } from './voxtral.mjs'; import { transcribe } from './stt.mjs'; import { hesitations, norm } from './hesit.mjs';
-import { measure, dist } from './measure.mjs'; import { level, applySet } from './level.mjs'; import { speakFor, numberFor } from './speak-text.mjs';
+import { measure, dist } from './measure.mjs'; import { level, applySet } from './level.mjs'; import { speakFor, numberFor } from './speak-text.mjs'; import { continuity } from './continuity.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), A = process.argv.slice(2);
 const arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : (A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true); };
 const out = path.resolve(arg('out')), ref = arg('ref'), voiceId = arg('voice-id'), mode = arg('mode', 'chapter'), tag = arg('tag', ''), tries = +arg('tries', 3), jobs = +arg('jobs', 3);
@@ -36,23 +36,31 @@ async function candidate(t, k) {
   if (!fs.existsSync(wav)) await synth(t, wav);
   const stt = fs.existsSync(js) ? JSON.parse(fs.readFileSync(js, 'utf8')) : await transcribe(wav, { language: lang }); fs.writeFileSync(js, JSON.stringify(stt), { mode: 0o600 });
   const h = hesitations(wav, stt), m = measure(wav), w = wer(words(speakText(t.sentences[lang].join(' '))), words(stt.text));
-  return { k, wav, filled: h.filled, longpause: h.longpause, stretched: h.stretched, repeat: h.repeat, hes: h.total, steady: h.steady, wer: +w.toFixed(3), sec: m.sec, f0Median: m.f0Median, pitchRangeSt: m.pitchRangeSt, pitchSdSt: m.pitchSdSt, energySdDb: m.energySdDb, lra: m.lra, mfcc: m.mfcc, text: stt.text, score: h.total * 10 + h.steady * 3 + w * 100 };
+  const ct = t.sentences[lang].length > 1 ? continuity(wav, { id: t.id, lang, sents: t.sentences[lang], stt }) : { maxLufs: 0, p90Lufs: 0, maxSt: 0, p90St: 0, score: 0 };
+  return { k, wav, filled: h.filled, longpause: h.longpause, stretched: h.stretched, repeat: h.repeat, hes: h.total, steady: h.steady, wer: +w.toFixed(3), sec: m.sec, f0Median: m.f0Median, pitchRangeSt: m.pitchRangeSt, pitchSdSt: m.pitchSdSt, energySdDb: m.energySdDb, lra: m.lra, maxLufsJump: ct.maxLufs, p90LufsJump: ct.p90Lufs, maxStJump: ct.maxSt, p90StJump: ct.p90St, cont: ct.score, mfcc: m.mfcc, text: stt.text, score: +(h.total * 10 + h.steady * 3 + w * 100 + ct.score * 4).toFixed(2) };
+}
+function backfillContinuity(t, c) {
+  if (c.cont != null || !c.wav || !fs.existsSync(c.wav)) return;
+  const ct = t.sentences[lang].length > 1 ? continuity(c.wav, { id: t.id, lang, sents: t.sentences[lang] }) : { maxLufs: 0, p90Lufs: 0, maxSt: 0, p90St: 0, score: 0 };
+  Object.assign(c, { maxLufsJump: ct.maxLufs, p90LufsJump: ct.p90Lufs, maxStJump: ct.maxSt, p90StJump: ct.p90St, cont: ct.score, score: +(c.hes * 10 + c.steady * 3 + c.wer * 100 + ct.score * 4).toFixed(2) });
 }
 function install(t, c) { // slow EBU R128 levelling to -18 LUFS (preserves intra-chapter expression and exact sample count)
-  level(c.wav, path.join(out, t.file[lang] + '.syn.t0.wav'));
+  const opts = c.maxLufsJump > 5 ? { midRatio: 0.75, maxDownSlope: 1.8 } : {};
+  level(c.wav, path.join(out, t.file[lang] + '.syn.t0.wav'), { opts });
 }
 // A request sometimes stops before its last words: the candidate must end (and start) on the script's words.
 const edges = (t, c) => { const a = words(speakText(t.sentences[lang].join(' '))), b = words(c.text || ''); return a.slice(-2).join(' ') === b.slice(-2).join(' ') && a[1] === b[1]; };
-const rank = (t, c) => c.score + (edges(t, c) ? 0 : 100);
+const rank = (t, c) => c.score + (edges(t, c) ? 0 : 100) + ((c.maxStJump > 3.5) ? 40 : 0);
 const save = () => fs.writeFileSync(repFile, JSON.stringify(report, null, 1), { mode: 0o600 });
 async function chapter(t) {
   const r = report.chapters[t.id] = report.chapters[t.id] || { cands: [] };
+  for (const c of r.cands) backfillContinuity(t, c);
   for (let k = r.cands.length, end = redo ? k + tries : tries, n0 = k; k < end; k++) {
-    if (r.cands.slice(redo ? n0 : 0).some((c) => c.hes === 0 && c.steady === 0 && c.wer <= 0.08 && edges(t, c))) break;
+    if (!arg('all-tries') && r.cands.slice(redo ? n0 : 0).some((c) => c.hes === 0 && c.steady === 0 && c.wer <= 0.08 && (c.cont ?? 0) <= 5 && edges(t, c))) break;
     try { r.cands.push(await candidate(t, k)); } catch (e) { console.error(t.id, 'candidate', k, e.message); if (/^(401|403)/.test(e.message)) process.exit(1); break; }
   }
   if (!r.cands.length) return; const best = [...r.cands].sort((a, b) => rank(t, a) - rank(t, b))[0]; r.pick = best.k; r.edgesOk = edges(t, best); install(t, best); save();
-  console.log(t.id.padEnd(22), 'cands', r.cands.length, 'pick c' + best.k, 'hes', best.hes, '(filled ' + best.filled + ')', 'steady', best.steady, 'wer', best.wer, best.sec + 's', r.edgesOk ? '' : 'EDGE MISMATCH');
+  console.log(t.id.padEnd(22), 'cands', r.cands.length, 'pick c' + best.k, 'hes', best.hes, '(filled ' + best.filled + ')', 'steady', best.steady, 'wer', best.wer, 'cont', best.cont, '(dLU ' + best.maxLufsJump + ', dSt ' + best.maxStJump + ')', best.sec + 's', r.edgesOk ? '' : 'EDGE MISMATCH');
 }
 const pool = async (items, fn) => { const q = [...items]; await Promise.all(Array.from({ length: jobs }, async () => { while (q.length) await fn(q.shift()); })); };
 await pool(takes, chapter);
