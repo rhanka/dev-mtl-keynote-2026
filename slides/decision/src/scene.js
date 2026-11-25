@@ -11,7 +11,7 @@
   var BD = [16, 0, -9];               // decision board
   var ST = [78, 85, 92, 99, 106, 117];   // stations along the belt (x); the gate stands at 111.5
   var BZ = -4, BX0 = 73, BX1 = 122, GATE = 111.5;
-  var SC = { mode: 'blind', clip: false, sub: 0, beat: null,
+  var SC = { mode: 'blind', clip: false, sub: 0, beat: null, storyT0: 0,
     // the diagram of the board, defined in the stage px of the exit frame and mapped onto the board:
     // K px per world unit around DG (board-local)
     K: 92.9, DG: [8.95, 14.3], optY: [10.1, 8.25, 6.4], optX: -1.5, split: -2.6, tick: 1, reduced: false,
@@ -62,7 +62,7 @@
   function story(t) {   // seconds into the story
     var b = SC.beat, r = b && BEAT[b.k];
     if (SC.reduced) return 8.65;
-    if (!r) return t % TP;
+    if (!r) return Math.max(0, t - (SC.storyT0 || 0)) % TP;
     return Math.min(r[1], r[0] + Math.max(0, t - b.t0));
   }
   function blind(t) {   // what the drawing needs at clock t
@@ -270,6 +270,7 @@
   }
 
   // ---------- views ----------
+  var CAM_BLIND_SOLO = { t: [15.4, 4.9, 2.0], az: 2, el: 7, span: 22, fov: 13 };
   var CAMS = {
     blind: { t: [2.2, 6.6, 0], az: 3, el: 7, span: 31.5, fov: 14 },
     decide: { t: [16, 13.6, -9], az: 0, el: 4, span: 30, fov: 12 },
@@ -287,23 +288,25 @@
     var ph = PHASES[id], n = ph ? ph[Math.min(ph.length - 1, phase == null ? ph.length - 1 : phase)] : 0;
 
     if (id === 'blind') {
-      put('pad', 1.5, 0, 1.5);
-      if (!SC.clip) put('ganchor', GX, 0, 2);
-      put('dev', 5.1, 0, 2.2, { s: 1.15 });
-      put('dstand', 0, 0, 1.85);
-      put('sha', 9.75, 6.22, 1.85, { s: 1.04 }); put('shb', 13.45, 6.22, 1.85, { s: 1.04 });
-      put('dsel', 10.78, 7.6, 2.05, { a: 1 });
-      put('claude', 17.2, 0, 2.0, { r: -0.65, s: 1.18 });
-      put('dpad', 21.12, 0, 2.15);
-      STACK.forEach(function (S, i) {
-        st['dres' + i] = { pf: function (t) {
-          var q = blind(t), m = q.made[i], e = q.gone[i];
-          var sx = lerp(FROM[0], S[0], m), sy = lerp(FROM[1], S[1], m) + Math.sin(m * PI) * 1.4, sz = lerp(FROM[2], S[2], m);
-          return [lerp(sx, BIN[0], e), lerp(sy, BIN[1], e) + Math.sin(e * PI) * 3.9, lerp(sz, BIN[2], e)];
-        } };
-      });
-      put('dbin', 25.7, 0, 2.0);
-      put('dtrash', 25.7, 2.55, 2.0);
+      if (!SC.clip || SC.sub > 0) {
+        if (SC.clip) put('pad', 15.4, 0, 1.9, { s: [0.52, 1, 1] });
+        else { put('pad', 1.5, 0, 1.5); put('ganchor', GX, 0, 2); }
+        put('dev', 5.1, 0, 2.2, { s: 1.15 });
+        put('dstand', 0, 0, 1.85);
+        put('sha', 9.75, 6.22, 1.85, { s: 1.04 }); put('shb', 13.45, 6.22, 1.85, { s: 1.04 });
+        put('dsel', 10.78, 7.6, 2.05, { a: 1 });
+        put('claude', 17.2, 0, 2.0, { r: -0.65, s: 1.18 });
+        put('dpad', 21.12, 0, 2.15);
+        STACK.forEach(function (S, i) {
+          st['dres' + i] = { pf: function (t) {
+            var q = blind(t), m = q.made[i], e = q.gone[i];
+            var sx = lerp(FROM[0], S[0], m), sy = lerp(FROM[1], S[1], m) + Math.sin(m * PI) * 1.4, sz = lerp(FROM[2], S[2], m);
+            return [lerp(sx, BIN[0], e), lerp(sy, BIN[1], e) + Math.sin(e * PI) * 3.9, lerp(sz, BIN[2], e)];
+          } };
+        });
+        put('dbin', 25.7, 0, 2.0);
+        put('dtrash', 25.7, 2.55, 2.0);
+      }
     } else if (id === 'count') {
       put('cbar', CT[0], CT[1], CT[2]); put('cacc', CT[0], CT[1], CT[2], { a: 1 });
     } else if (id === 'arch') {
@@ -339,7 +342,7 @@
       st.flag = { pf: function (t) { var q = slot(stall(t).k); return [q.x, 8.4, q.z]; }, a: 1, s: 1.05 };
       put('hg', GATE, 0, BZ + 6.6, { s: 1.4 });
     }
-    return { parts: st, cam: CAMS[id] };
+    return { parts: st, cam: id === 'blind' && SC.clip ? CAM_BLIND_SOLO : CAMS[id] };
   }
 
   window.DecisionScene = { build: build, states: states, PHASES: PHASES, SC: SC, gcyc: gcyc, gagPhase: gagPhase, blind: blind, BEAT: BEAT, countLayout: countLayout, CT: CT, stall: stall, GX: GX, BD: BD, CAMS: CAMS };
