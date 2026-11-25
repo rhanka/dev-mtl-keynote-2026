@@ -126,6 +126,9 @@ export const UI = {
       goToRoomBtn: 'Voir les résultats de la salle',
       newPhoneBtn: 'Simuler un autre participant',
       sideCardTitle: 'Engagement sur les données',
+      dataCommitmentSummary:
+        'Réponses anonymes : seul votre secteur est utilisé en statistique (perso séparé), aucun nom d’entreprise n’est affiché ni transmis, brouillon conservé 30 min et cases < 5 masquées.',
+      closeModalBtn: 'Fermer',
       sideCardItems: [
         'Seul votre secteur est utilisé dans l’analyse statistique ; les réponses perso restent dans une colonne dédiée.',
         'Le nom d’entreprise (facultatif) est stocké à part, jamais affiché, jamais lié au graphe ni envoyé au modèle.',
@@ -414,6 +417,9 @@ export const UI = {
       goToRoomBtn: 'View live room results',
       newPhoneBtn: 'Simulate another participant',
       sideCardTitle: 'Data commitment',
+      dataCommitmentSummary:
+        'Anonymous responses: only your sector is used for statistics (personal stays separate), no company name is shown or sent, 30-minute draft, and cells < 5 are masked.',
+      closeModalBtn: 'Close',
       sideCardItems: [
         'Only your sector is used for statistical analysis; personal answers stay in their own column.',
         'Optional company name is stored separately, never shown, linked to the graph or sent to the model.',

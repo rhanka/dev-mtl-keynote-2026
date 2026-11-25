@@ -46,11 +46,6 @@ export async function build() {
 
   // CSS de mise en page strictement minimal (aucun style de composant maison)
   const layoutCss = `
-/* TEMPORARY workaround for the DS Stepper horizontal alignment bug (fix in progress upstream,
-   branch fix/stepper-horizontal-alignment); remove once the fixed design-system-svelte is used. */
-.st-stepper.st-stepper--horizontal .st-stepper__connector { margin-top: 0 !important; }
-.st-stepper.st-stepper--horizontal .st-stepper__indicator { justify-content: flex-start !important; }
-.st-stepper.st-stepper--horizontal .st-stepper__step:last-child { flex: 0 0 auto !important; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -68,12 +63,44 @@ html, body {
   min-width: 0;
 }
 .poll-phone-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: var(--st-spacing-6, 1.5rem);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
-.poll-phone-col, .poll-side-col { min-width: 0; }
+.poll-phone-frame {
+  width: 100%;
+  max-width: 460px;
+  min-width: 0;
+  padding: 12px 12px 14px;
+  border-radius: 28px;
+  border: 1.5px solid var(--st-semantic-border-subtle, #d6d9ea);
+  background: var(--st-semantic-surface-default, #ffffff);
+  box-shadow: var(--st-shadow-subtle, 0 4px 12px rgb(11 13 50 / 0.08));
+}
+.poll-phone-notch {
+  width: 64px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--st-semantic-border-subtle, #d6d9ea);
+  margin: 2px auto 12px;
+}
+.poll-phone-frame .poll-phone-card {
+  border: none;
+  box-shadow: none;
+  border-radius: 18px;
+  padding: var(--st-spacing-3, 0.75rem);
+  background: transparent;
+}
+.poll-phone-frame .st-tileGroup__items {
+  grid-template-columns: minmax(0, 1fr);
+}
+.poll-phone-footer {
+  margin-top: var(--st-spacing-1, 0.25rem);
+  padding-top: var(--st-spacing-3, 0.75rem);
+  border-top: 1px solid var(--st-semantic-border-subtle, #d6d9ea);
+  text-align: center;
+}
 .poll-graph-wrap, .poll-chart-wrap {
   width: 100%;
   max-width: 100%;
@@ -257,7 +284,8 @@ html, body {
 .poll-dual-table th.is-center,
 .poll-dual-table td.is-center {
   text-align: center;
-  width: 72px;
+  width: 60px;
+  padding-inline: var(--st-spacing-1, 0.25rem);
 }
 .poll-dual-cell {
   display: inline-flex;
@@ -282,10 +310,33 @@ html, body {
     display: block;
   }
 }
-@media (max-width: 820px) {
-  .poll-phone-layout {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 559px) {
+  .poll-shell {
+    padding-block: var(--st-spacing-2, 0.5rem) var(--st-spacing-6, 1.5rem);
   }
+  .poll-shell > .st-container--padded {
+    padding-inline: var(--st-spacing-2, 0.5rem);
+  }
+  .poll-phone-frame {
+    max-width: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .poll-phone-notch {
+    display: none;
+  }
+  .poll-phone-frame .poll-phone-card {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: var(--st-spacing-2, 0.5rem) var(--st-spacing-1, 0.25rem);
+    background: transparent;
+  }
+}
+@media (max-width: 820px) {
   .poll-sankey-wrap,
   .poll-force-wrap {
     padding-right: 140px;

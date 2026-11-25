@@ -9,6 +9,7 @@
   import Divider from 'ds/Divider.svelte';
   import Inline from 'ds/Inline.svelte';
   import Input from 'ds/Input.svelte';
+  import Link from 'ds/Link.svelte';
   import Modal from 'ds/Modal.svelte';
   import ProgressBar from 'ds/ProgressBar.svelte';
   import Radio from 'ds/Radio.svelte';
@@ -85,6 +86,7 @@
   let restoredBanner = $state(false);
   let returnedSession = $state(false);
   let partialModalOpen = $state(false);
+  let privacyModalOpen = $state(false);
   let submitError = $state('');
   let submittedInfo = $state(null);
   let passkeySaved = $state(false);
@@ -111,6 +113,7 @@
       restoredBanner = false;
       returnedSession = false;
       partialModalOpen = false;
+      privacyModalOpen = false;
       submitError = '';
       submittedInfo = null;
       passkeySaved = hasPasskey(email);
@@ -653,7 +656,8 @@
 </script>
 
 <div class="poll-phone-layout">
-  <div class="poll-phone-col">
+  <div class="poll-phone-frame">
+    <div class="poll-phone-notch" aria-hidden="true"></div>
     <Card class="poll-phone-card">
       <Stack gap={4}>
         <Inline justify="between" align="center" wrap={true} gap={2}>
@@ -756,7 +760,8 @@
 
             <Alert
               tone="info"
-              title={Q.entry.scope.privacyNotice[lang] || Q.entry.scope.privacyNotice.fr}
+              title={t.phone.sideCardTitle}
+              message={t.phone.dataCommitmentSummary}
             />
 
             {#if scopeError}
@@ -1229,15 +1234,21 @@
             </Inline>
           </Stack>
         {/if}
-      </Stack>
-    </Card>
-  </div>
 
-  <div class="poll-side-col">
-    <Card>
-      <Stack gap={3}>
-        <Typography variant="h5" as="h3">{t.phone.sideCardTitle}</Typography>
-        <UnorderedList items={t.phone.sideCardItems} />
+        <footer class="poll-phone-footer">
+          <Typography variant="caption" tone="secondary">
+            <Link
+              href="#engagement-donnees"
+              variant="muted"
+              onclick={(e) => {
+                e.preventDefault();
+                privacyModalOpen = true;
+              }}
+            >
+              {t.phone.sideCardTitle}
+            </Link>
+          </Typography>
+        </footer>
       </Stack>
     </Card>
   </div>
@@ -1247,6 +1258,7 @@
   open={partialModalOpen}
   title={t.phone.partialModalTitle}
   description={t.phone.partialModalDesc(answeredCount, questions.length)}
+  closeLabel={t.phone.closeModalBtn}
   onclose={() => (partialModalOpen = false)}
 >
   {#snippet footer()}
@@ -1256,6 +1268,22 @@
       </Button>
       <Button variant="primary" type="button" onclick={() => doSubmit('partial')}>
         {t.phone.partialModalConfirm}
+      </Button>
+    </Inline>
+  {/snippet}
+</Modal>
+
+<Modal
+  open={privacyModalOpen}
+  title={t.phone.sideCardTitle}
+  closeLabel={t.phone.closeModalBtn}
+  onclose={() => (privacyModalOpen = false)}
+>
+  <UnorderedList items={t.phone.sideCardItems} />
+  {#snippet footer()}
+    <Inline justify="end">
+      <Button variant="primary" type="button" onclick={() => (privacyModalOpen = false)}>
+        {t.phone.closeModalBtn}
       </Button>
     </Inline>
   {/snippet}
