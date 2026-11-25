@@ -14,7 +14,6 @@ import type { PollAnalysisDossier } from '../../../polls/server/src/analysis.ts'
 import {
   FORMAT_IDS,
   QUESTIONNAIRES,
-  buildEngramGraph,
   buildLiveGraph,
   buildResults,
   getFormat,
@@ -28,9 +27,11 @@ import {
   validateAnswers,
   validateSelectedThemes,
 } from '../../../polls/server/src/analytics.ts';
-import type { DepthMode, EngramGraph, FormatId, LiveGraphPayload, PollResults, ScopeMode } from '../../../polls/server/src/analytics.ts';
+import type { DepthMode, FormatId, LiveGraphPayload, PollResults, ScopeMode } from '../../../polls/server/src/analytics.ts';
 import { DEFAULT_LLM_TIMEOUT_MS } from '../../../polls/server/src/llm-adapter.ts';
 import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
+import { buildRemoteEngramGraph } from './engram.ts';
+import type { RemoteEngramGraph } from './engram.ts';
 import { hmacSha256 } from './oidc.ts';
 import type { SharedSqlitePollStore } from './polls-store.ts';
 
@@ -91,9 +92,11 @@ export function createPollsRouter(
   let resultsVersion = -1;
   let graphVersion = -1;
   let engramVersion = -1;
+  let engramFullVersion = -1;
   let cachedResults: PollResults | null = null;
   let cachedGraph: LiveGraphPayload | null = null;
-  let cachedEngram: EngramGraph | null = null;
+  let cachedEngram: RemoteEngramGraph | null = null;
+  let cachedEngramFull: RemoteEngramGraph | null = null;
 
   const getResults = (): PollResults => {
     const v = store.getDataVersion();
@@ -120,25 +123,37 @@ export function createPollsRouter(
     return cachedGraph;
   };
 
-  const getEngramGraph = (opts: { persist?: boolean; isFinal?: boolean } = {}): EngramGraph => {
-    const persist = opts.persist !== false;
+  const getEngramGraph = (opts: { persist?: boolean; isFinal?: boolean; full?: boolean } = {}): RemoteEngramGraph => {
+    const full = opts.full === true;
+    const persist = !full && opts.persist !== false;
     const v = store.getDataVersion();
     const formatId = store.getFormat();
     const isFinal = opts.isFinal ?? store.getStatus() === 'closed';
+
+    if (full) {
+      if (v === engramFullVersion && cachedEngramFull) {
+        return cachedEngramFull;
+      }
+      const submissions = store.listSubmissions(formatId);
+      const graph = buildRemoteEngramGraph(formatId, submissions, { full: true, nowMs: now() });
+      cachedEngramFull = graph;
+      engramFullVersion = v;
+      return graph;
+    }
 
     if (v === engramVersion && cachedEngram && !opts.isFinal) {
       return cachedEngram;
     }
 
     const stored = store.getEngramSnapshot(formatId, v);
-    if (stored && (!opts.isFinal || stored.isFinal)) {
+    if (stored && stored.graph.graph?.export_mode === 'filtered' && (!opts.isFinal || stored.isFinal)) {
       cachedEngram = stored.graph;
       engramVersion = v;
       return stored.graph;
     }
 
     const submissions = store.listSubmissions(formatId);
-    const graph = buildEngramGraph(formatId, submissions, now());
+    const graph = buildRemoteEngramGraph(formatId, submissions, { full: false, nowMs: now() });
     if (persist) {
       store.saveEngramSnapshot(formatId, v, graph, { isFinal, nowMs: now() });
     }
@@ -627,7 +642,9 @@ export function createPollsRouter(
 
   router.get('/graph', (c) => {
     if (c.req.query('format') === 'engram') {
-      return c.json(getEngramGraph({ persist: true }));
+      const fullParam = (c.req.query('full') || '').trim().toLowerCase();
+      const full = fullParam === '1' || fullParam === 'true';
+      return c.json(getEngramGraph({ persist: !full, full }));
     }
     return c.json(getLiveGraph());
   });
@@ -832,9 +849,11 @@ export function createPollsRouter(
     resultsVersion = -1;
     graphVersion = -1;
     engramVersion = -1;
+    engramFullVersion = -1;
     cachedResults = null;
     cachedGraph = null;
     cachedEngram = null;
+    cachedEngramFull = null;
     lastValidLlm = null;
     lastAnalyzedRev = -1;
     lastPeriodicAt = 0;
