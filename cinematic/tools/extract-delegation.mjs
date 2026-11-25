@@ -17,12 +17,12 @@ const DEC_TERMS = [
   't.decide', 's.decide', 't.decide.old', 't.decide.new', 's.decide.end',
   'b.prop.k', 'b.hid.k', 'b.hid.ctx', 'b.ai.k', 'b.ai.when', 'b.ai.text', 'b.hid.what', 'b.hid.miss',
   'b.ok.k', 'b.q', 'q.phone', 'q.remote', 'q.session', 'q.2fa', 'q.8h',
-  'b.oa', 'b.oa.s', 'b.oa.tag', 'b.oa.rev', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.cmt', 'b.sec',
+  'b.oa', 'b.oa.s', 'b.oa.tag', 'b.ob', 'b.ob.s', 'b.oc', 'b.oc.s', 'b.od', 'b.od.s', 'b.sec',
   'b.time.k', 'b.time', 'b.focus.k', 'b.focus', 'b.posture.k', 'b.posture',
   'c.step', 'c.step.s', 'c.shadow', 'c.shadow.s', 'c.graph', 'c.graph.s', 'c.prompt', 'c.prompt.s', 'c.session', 'c.session.s',
-  'z.decision', 'z.spec', 'z.plan', 'l.validated', 't.build', 'st.illustration', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
+  'z.decision', 'z.spec', 'z.plan', 'l.validated', 'sp.src.t', 'sp.src.cites', 't.build', 'st.illustration', 'l.gate', 'l.gate.s', 'l.gate.irr', 'l.gate.end', 'l.nadella', 'l.nadella.cite',
   'r.rev.k', 'r.rev.tag', 'r.rev.t', 'r.rev.s', 'r.irr.k', 'r.irr.tag', 'r.irr.t', 'r.irr.s', 'r.doc.k', 'r.doc.brand', 'r.doc.q', 'r.doc.split', 'r.doc.cite',
-  't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops',
+  't.count', 's.count', 'n.all', 'n.period', 'n.perday', 'n.recent', 'n.time', 'n.ops', 'n.ops.cite',
   'n.simple', 'n.dossier', 'n.design', 'n.build', 'n.run', 'n.dec', 'n.note'
 ];
 
@@ -61,7 +61,7 @@ function extractDecisionData() {
     const recent = l3 && l3.from && Number.isFinite(+l3.perWorkedDay) ? { perWorkingDay: +l3.perWorkedDay, from: Object.fromEntries(['en', 'fr'].map((l) => [l, day(l3.from, l, { month: 'long' })])) } : null;
     count = { all: +t.all, perWorkingDay: +d.perWorkingDay, recent, periodLabel, hours: te ? +te.totalHours : null, mosaic: { natures, cols } };
   }
-  return { terms, tick: c.tick || 'b', clip, subs, count };
+  return { terms, tick: c.tick || 'd', clip, subs, count };
 }
 
 export function extractDelegation() {

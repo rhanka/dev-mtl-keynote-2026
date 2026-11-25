@@ -14,9 +14,9 @@
   var SC = { mode: 'blind', clip: false, sub: 0, beat: null, refs: 0, storyT0: 0,
     // the diagram of the board, defined in the stage px of the exit frame and mapped onto the board:
     // K px per world unit around DG (board-local)
-    K: 92.9, DG: [8.95, 14.3], optY: [10.2, 8.35, 6.05], optX: -1.5, split: -2.6, tick: 1, reduced: false,
+    K: 92.9, DG: [8.95, 14.3], optY: [11.4, 9.5, 7.45, 5.7], optX: -1.5, split: -2.6, tick: 3, reduced: false,
     // the diagram of the question (Decide): three cards [cx, cy, w, h] in board-local units
-    Q: { cards: [[0.9, 14.7, 5.6, 2.6], [8.15, 14.7, 5.6, 2.6], [15.4, 14.7, 5.6, 2.6]], loopY: 12.25 },
+    Q: { cards: [[0.9, 15.5, 5.6, 2.4], [8.15, 15.5, 5.6, 2.4], [15.4, 15.5, 5.6, 2.4]], loopY: 13.15 },
     // Exit frame towards slides/delegation, in stage px: cards [cx, cy, w, h], arrows as polylines.
     FRAME: {
       cards: [[330, 381, 440, 170], [330, 699, 440, 170], [960, 540, 591, 261], [1590, 381, 440, 170], [1590, 699, 440, 170]],
@@ -210,7 +210,7 @@
     E.part('bba', function (p) { // layout strokes: divider, bottom band with three cells, option squares
       var z = 0.15; p.width(0.6); p.seg([SC.split, 5.2, z], [SC.split, 21, z]); p.seg([-18.2, 4.6, z], [18.2, 4.6, z]);
       p.seg([-7.2, 1.8, z], [-7.2, 4, z]); p.seg([4.2, 1.8, z], [4.2, 4, z]);
-      p.width(0.7); SC.optY.forEach(function (y) { rect(p, SC.optX, y, 1.05, 1.05, z); });
+      p.width(0.7); SC.optY.forEach(function (y) { rect(p, SC.optX, y, 0.92, 0.92, z); });
     }, { w: 1 });
     E.part('barch', function (p) { // the diagram (r7 style: cards with a thick left edge, elbow arrows)
       var z = 0.15;
@@ -225,7 +225,7 @@
       arrow(p, [[c[1][0] + c[1][2] / 2, c[1][1], z], [c[2][0] - c[2][2] / 2, c[2][1], z]], 0.36);
       arrow(p, [[c[1][0], c[1][1] - c[1][3] / 2, z], [c[1][0], ly, z], [c[0][0], ly, z], [c[0][0], c[0][1] - c[0][3] / 2, z]], 0.36);   // back to the phone: enrol again
     }, { w: 1 });
-    E.part('btick', function (p) { var y = SC.optY[SC.tick], x = SC.optX; p.width(1.6); p.line([[x - 0.45, y, 0.2], [x - 0.05, y - 0.48, 0.2], [x + 0.85, y + 0.78, 0.2]]); }, { w: 1 }); // the human's tick (accent)
+    E.part('btick', function (p) { var y = SC.optY[SC.tick], x = SC.optX; p.width(1.6); p.line([[x - 0.42, y, 0.2], [x - 0.04, y - 0.42, 0.2], [x + 0.78, y + 0.72, 0.2]]); }, { w: 1 }); // the human's tick (accent)
     E.part('blines', function (p) { // stand-in strokes for the texts, when the board is seen from far
       var z = 0.15, i; p.width(0.4);
       for (i = 0; i < 18; i++) p.seg([-17.8, 19.9 - i * 0.8, z], [SC.split - 1 - ((i * 7) % 5) * 0.6, 19.9 - i * 0.8, z]);   // the dense question
@@ -306,7 +306,7 @@
     decide: { t: [16, 13.6, -9], az: 0, el: 4, span: 30, fov: 12 },
     arch: { t: [BD[0] + SC.DG[0], SC.DG[1], BD[2]], az: 0, el: 0, span: 1080 / SC.K, fov: 8 },
     count: { t: CT, az: 0, el: 0, span: 30, fov: 12 },
-    spec: { t: [34.6, 11.2, -8], az: 4, el: 7, span: 49, fov: 13 },
+    spec: { t: [34.6, 8.6, -8], az: 4, el: 7, span: 49, fov: 13 },
     build: { t: [95.2, 2.9, -2], az: 11, el: 17, span: 52.5, fov: 14 }
   };
   // phases: how many agents are on the floor at each tick of the view's own timeline

@@ -27,6 +27,7 @@
     var svg = sv('svg', { 'class': 'us-leaders', viewBox: '0 0 ' + W + ' ' + H });
     var labels = el('div', 'us-labels');
     var routing = el('div', 'dc-routing');
+    var specSrc = el('div', 'dc-specsrc');
     var title = el('button', 'us-title');
     var header = el('header', 'ss-header');
     var logo = el('button', 'ss-logo', DATA.logo); logo.setAttribute('aria-label', 'First step');
@@ -59,13 +60,13 @@
       frame.appendChild(sv('polyline', { points: a.map(function (q) { return q.join(','); }).join(' '), 'stroke-width': 3 }));
       frame.appendChild(sv('polyline', { points: [[e[0] - dx * 24 - dy * 14, e[1] - dy * 24 + dx * 14], e, [e[0] - dx * 24 + dy * 14, e[1] - dy * 24 - dx * 14]].map(function (q) { return q.join(','); }).join(' '), 'stroke-width': 3 }));
     });
-    [surface, frame, clipBox, svg, labels, routing, bubble, title, intro, header, panel, steps, hint, fpsBox].forEach(function (n) { stage.appendChild(n); });
+    [surface, frame, clipBox, svg, labels, routing, specSrc, bubble, title, intro, header, panel, steps, hint, fpsBox].forEach(function (n) { stage.appendChild(n); });
     root.appendChild(stage);
 
     // ---------- engine ----------
     var E = window.UsineEngine.create({ canvas: canvas, reduced: reduced, force2d: params.get('renderer') === '2d', onFrame: onFrame, lineWidth: 3.4 });
     E.idleSoftware = true;
-    var TICK = /^[abc]$/.test(C.tick || '') ? C.tick : 'b'; SC.tick = 'abc'.indexOf(TICK); SC.reduced = reduced;   // the option the developer ticks in Decide
+    var TICK = /^[abcd]$/.test(C.tick || '') ? C.tick : 'd'; SC.tick = 'abcd'.indexOf(TICK); SC.reduced = reduced;   // the option the developer ticks in Decide
     SCN.build(E);
     var PG = window.DecisionPeople.create(pcanvas), bossPt = null;
     if (!E.webgl) hint.classList.add('is-fallback');
@@ -98,6 +99,20 @@
       routing.querySelector('.dc-r7--rule').addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: 'gate' }); });
       routing.querySelector('.dc-docto').addEventListener('click', function (ev) { ev.stopPropagation(); openPanel({ type: 'kw', id: 'doctolib' }); });
     }
+    function buildSpecSrc() {
+      var refs = [
+        ['speckit', 'sp.src.speckit'],
+        ['kiro', 'sp.src.kiro'],
+        ['openspec', 'sp.src.openspec'],
+        ['twradar33', 'sp.src.tw'],
+        ['superpowers', 'sp.src.superpowers']
+      ];
+      var links = refs.map(function (r) {
+        var s = C.sources && C.sources[r[0]], u = s && s.url;
+        return u ? '<a class="dc-srclink" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(T(r[1])) + '</a>' : '<span>' + esc(T(r[1])) + '</span>';
+      }).join(' · ');
+      specSrc.innerHTML = '<span class="dc-specsrc__t">' + esc(T('sp.src.t')) + '</span> <span class="dc-specsrc__c">· ' + links + '</span>';
+    }
     function buildNav() {
       nav.innerHTML = '';
       CHAPTERS.forEach(function (c, i) {
@@ -109,6 +124,7 @@
       langBtn.title = S.lang === 'en' ? 'Passer en français (L)' : 'Switch to English (L)';
       sndBtn.title = T('ui.sound'); sndBtn.setAttribute('aria-label', T('ui.sound'));
       buildRouting();
+      buildSpecSrc();
     }
     function mark() {
       var v = VIEWS[S.view], ch = chapterOf(S.view), reframed = S.view === 'decide' && S.sub >= 4;
@@ -146,7 +162,12 @@
       // a cell of the mosaic: its area is time, so the hours come first and the number of decisions is the small print
       if (l.html === 'seg') return l.m != null ? '<b>' + hrs(l.m) + '</b><span>' + esc(T(l.k)) + '</span><i>' + num(l.n) + ' ' + esc(T('n.dec')) + '</i>'
         : '<b>' + num(l.n) + '</b><span>' + esc(T(l.k)) + '</span><i>' + (DEC.placeholder ? '…' : pct(l.pct)) + '</i>';
-      if (l.html === 'ops') return esc(T('n.ops'));
+      if (l.html === 'ops') {
+        var bUrl = C.sources && C.sources.bcg2026 && C.sources.bcg2026.url;
+        var oTxt = esc(T('n.ops')).replace(/\b(47(?:\u00a0| )?%|41(?:\u00a0| )?%)/g, '<b>$1</b>');
+        var oCite = esc(T('n.ops.cite'));
+        return oTxt + ' · ' + (bUrl ? '<a class="dc-srclink" href="' + esc(bUrl) + '" target="_blank" rel="noopener">' + oCite + '</a>' : '<span class="dc-srclink">' + oCite + '</span>');
+      }
       if (l.html === 'note') return esc(T('n.note')) + ' <u>' + esc(T('p.count')) + '</u>';
       if (l.html === 'split') {
         var hm = l.m != null ? ' <b>' + hrs(l.m) + '</b>' : ' <b>' + num(l.n) + '</b>';
@@ -154,8 +175,8 @@
         return esc(T(l.k)) + hm + (ds ? '<small class="dc-split__s">' + esc(ds) + '</small>' : '');
       }
       if (l.html === 'ok') return '<i class="dc-kick">' + esc(T('b.ok.k')) + '</i><b class="dc-q">' + esc(T('b.q')) + '</b>';
-      if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + (TERMS['b.o' + l.o + '.rev'] ? ' <i class="dc-arev">· ' + esc(T('b.o' + l.o + '.rev')) + '</i>' : '') + '</small>' +
-        (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small><small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
+      if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + '</small>' +
+        (l.o === 'b' && TERMS['b.sec'] ? '<small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
       if (l.html === 'cell') return '<i class="dc-kick">' + esc(T('b.' + l.c + '.k')) + '</i><b>' + esc(T('b.' + l.c)) + '</b>';
       if (l.html === 'quote') return '<span class="dc-quote__t">' + esc(T(l.k)) + '</span><span class="dc-quote__c">— ' + esc(T(l.sub)) + '</span>';
       if (l.html === 'bref') return '<span class="dc-bref__t">' + esc(T(l.k)).replace(/\b(93(?:\u00a0| )?%|86(?:\u00a0| )?%)/g, '<b>$1</b>') + '</span><span class="dc-bref__c">— ' + esc(T(l.sub)) + '</span>';
@@ -587,7 +608,7 @@
       var STATUS = STATUS_L[S.lang];
       return '<h4>' + esc(T('ui.sources')) + '</h4><ul class="us-src">' + ids.map(function (id) {
         var s = C.sources[id];
-        return '<li><span class="us-st us-st--' + s.status + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '') + '</li>';
+        return '<li><span class="us-st us-st--' + s.status + '">' + STATUS[s.status] + '</span> ' + esc(s.label) + (s.quote ? ' <q>' + esc(s.quote) + '</q>' : '') + [s.url].concat(s.more || []).filter(Boolean).map(function (u) { return ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>'; }).join('') + '</li>';
       }).join('') + '</ul>';
     }
     function openPanel(what) {
@@ -618,7 +639,7 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var k = ev.key, inPanel = panel.contains(document.activeElement);
       if (inPanel && (k === ' ' || k === 'Enter' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp')) return;
-      if ((k === ' ' || k === 'Enter') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+      if ((k === ' ' || k === 'Enter') && document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A')) return;
       if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown') { next(); ev.preventDefault(); }
       else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') { prev(); ev.preventDefault(); }
       else if (k === 'Home') { go(SEQ[0]); ev.preventDefault(); }
