@@ -184,7 +184,7 @@ function createCinematic(opts) {
       else { const zAlt = zAisle + 8; if (pathClear(av.x, av.z, av.x, zAlt) && pathClear(av.x, zAlt, tx, zAlt) && pathClear(tx, zAlt, tx, tz)) pts = [[av.x, zAlt], [tx, zAlt], [tx, tz]]; }
     }
     let len = 0, px = av.x, pz = av.z; pts.forEach((q) => { len += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; });
-    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 26) };
+    avWalk = { pts: pts, i: 0, yawEnd: yawEnd, speed: clamp(len / 1.9, 10, 48) };
   }
   function glidePreset() {
     const p = preset();

@@ -32,6 +32,7 @@
     "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
     "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
     "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+    "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
     "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
     "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
     "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
@@ -113,6 +114,7 @@
         "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
         "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
@@ -191,6 +193,7 @@
         "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "know", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
         "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
@@ -217,6 +220,114 @@
           "def": { "term": "o.gain" },
           "words": { "fr": ["gain est réel", "productivité"], "en": ["real gain", "productivity"] },
           "cam": { "p": [34, 15, 35], "t": [82, 7.5, -9], "fov": 44 }
+        }
+      ]
+    },
+    {
+      "slide": "delegation",
+      "view": "graph",
+      "shell": "S:dev",
+      "persist": true,
+      "dive": true,
+      "stand": {
+        "avatar": [-22.5, -2.0],
+        "yaw": 0.55,
+        "aperture": 0.16,
+        "heading": 176,
+        "pitch": 2,
+        "dist": 33,
+        "shoulder": 18.5,
+        "lift": 11.4,
+        "fov": 45,
+        "day": "blue",
+        "wide": true
+      },
+      "cam": { "t": [-4, 11.5, -13.2], "az": 0, "el": 0, "span": 23.5, "fov": 12 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "graph-bg", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "full" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0.7, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0.7, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "bg6" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
+      },
+      "labels": [],
+      "stops": [
+        {
+          "id": "entities", "part": "devGraph3D", "at": [-6, 12, 2], "label": ["g.title"],
+          "panel": false,
+          "def": { "about": "graph", "sentence": 1 },
+          "words": { "fr": ["graphe", "entités", "librairies", "dépôts"], "en": ["graph", "entities", "libraries", "repositories"] },
+          "cam": { "p": [-6.5, 11.6, 27.5], "t": [-5.0, 11.4, -13], "fov": 44 }
+        },
+        {
+          "id": "relations", "part": "devGraph3D", "at": [4, 10, 2], "label": ["g.sub"],
+          "panel": false,
+          "def": { "about": "graph", "sentence": 2 },
+          "words": { "fr": ["relations typées", "précise", "implémente", "publics", "npm", "GitHub"], "en": ["typed relations", "refines", "implements", "public", "npm", "GitHub"] },
+          "cam": { "p": [-0.5, 11.4, 27.5], "t": [-2.0, 11.2, -13], "fov": 44 }
+        }
+      ]
+    },
+    {
+      "slide": "delegation",
+      "view": "two",
+      "shell": "S:dev",
+      "persist": true,
+      "dive": true,
+      "stand": {
+        "avatar": [-23.5, -2.0],
+        "yaw": 0.62,
+        "aperture": 0.16,
+        "heading": 178,
+        "pitch": 2,
+        "dist": 32.5,
+        "shoulder": 19.5,
+        "lift": 11.4,
+        "fov": 44,
+        "day": "blue",
+        "wide": true
+      },
+      "cam": { "t": [-4, 11.5, -14.0], "az": 0, "el": 0, "span": 23.5, "fov": 12 },
+      "parts": {
+        "floor": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0 },
+        "cineScreen": { "p": [-74, 0, -4], "r": 0, "s": 1, "a": 0, "dim": 1 },
+        "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
+        "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
+        "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "two", "dim": 0 },
+        "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "folded" },
+        "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0.7, "arrows": false },
+        "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0.7, "arrows": false },
+        "dgcond": { "p": [44, 0, -6], "r": 1.5708, "s": 1, "a": 0, "active": true },
+        "devBelt": { "p": [0, 0, 0], "r": 0, "s": 1, "a": 0, "beltMode": "bg6" },
+        "dggate": { "p": [86, 0, -6], "r": 0, "s": 1, "a": 1 },
+        "dgdesk": { "p": [36, 0, 13], "r": -0.93, "s": 1, "a": 1, "dim": 1 },
+        "dgboard": { "p": [86, 0, -22], "r": -0.22, "s": 1, "a": 0, "dim": 1 }
+      },
+      "labels": [],
+      "stops": [
+        {
+          "id": "wiki", "part": "mainBoard", "at": [-9.5, 11.5, 0.4], "label": ["two.l.title", "two.l.eq"], "join": " = ",
+          "panel": false,
+          "def": { "about": "two", "sentence": 1 },
+          "words": { "fr": ["LLM Wiki", "ontologie", "engram"], "en": ["LLM Wiki", "ontology", "engram"] },
+          "cam": { "p": [-7.5, 11.4, 26.5], "t": [-6.5, 11.3, -15], "fov": 44 }
+        },
+        {
+          "id": "formats", "part": "mainBoard", "at": [9.0, 11.5, 0.4], "label": ["two.r.title", "two.r.eq"], "join": " = ",
+          "panel": false,
+          "def": { "about": "two", "sentence": 2 },
+          "words": { "fr": ["quatre formats", "ASD-STE100", "Focus", "deux minutes"], "en": ["four formats", "ASD-STE100", "Focus", "two minutes"] },
+          "cam": { "p": [-0.5, 11.4, 26.5], "t": [-1.5, 11.3, -15], "fov": 44 }
         }
       ]
     },
@@ -261,6 +372,7 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1 },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "standby", "dim": 1 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
         "dgcond": { "p": [44, 0, -6], "r": -0.35, "s": 1, "a": 0, "active": false },
@@ -332,6 +444,7 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decide", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "dcagent": { "p": [18.0, 0, -11.0], "r": -0.5, "s": 1, "a": 0, "mode": "idle" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
@@ -395,6 +508,7 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "count", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 1 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "dcagent": { "p": [20.5, 0, -12.5], "r": -0.6, "s": 1, "a": 0, "mode": "idle" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 1, "arrows": false },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 1, "arrows": false },
@@ -456,6 +570,7 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decision-done", "dim": 0 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "dcagent": { "p": [23.5, 0, -5.5], "r": -0.35, "s": 1, "a": 0, "mode": "idle" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0, "arrows": true },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": true },
@@ -516,6 +631,7 @@
         "dcblind": { "p": [-56, 0, 0], "r": 0, "s": 1, "a": 1, "parked": true },
         "mainBoard": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 1, "surface": "decision-done", "dim": 0.6 },
         "mosaicBlocks": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "morph": 0 },
+        "devGraph3D": { "p": [-4, 0, -15], "r": 0, "s": 1, "a": 0, "graphMode": "hidden" },
         "dcagent": { "p": [20, 0, 14.5], "r": 2.4, "s": 1, "a": 0, "mode": "idle" },
         "specBoard": { "p": [23.5, 0, -15], "r": 0, "s": 1, "a": 0, "dim": 0.6, "arrows": false },
         "planBoard": { "p": [35.5, 0, -15], "r": 0, "s": 1, "a": 1, "dim": 0, "arrows": false },
