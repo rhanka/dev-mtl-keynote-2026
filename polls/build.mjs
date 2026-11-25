@@ -20,7 +20,7 @@ function resolveNodeModules() {
   );
 }
 
-export async function build() {
+export async function build(opts = {}) {
   const nm = resolveNodeModules();
   const { default: esbuild } = await import(pathToFileURL(path.join(nm, 'esbuild/lib/main.js')).href);
   const { default: sveltePlugin } = await import(
@@ -37,8 +37,14 @@ export async function build() {
 
   const devmtlPath = process.env.DEVMTL_THEME_CSS || path.join(here, 'src/themes/devmtl.css');
   const devmtlCss = fs.existsSync(devmtlPath) ? fs.readFileSync(devmtlPath, 'utf8') : '';
-  const defaultTheme = process.env.POLL_THEME || 'sent-tech';
-  const defaultApi = process.env.POLL_API !== undefined ? process.env.POLL_API : 'https://feedbacks.sent-tech.ca';
+  const defaultTheme = opts.theme || process.env.POLL_THEME || 'sent-tech';
+  const defaultApi =
+    opts.api !== undefined
+      ? opts.api
+      : process.env.POLL_API !== undefined
+        ? process.env.POLL_API
+        : 'https://feedbacks.sent-tech.ca';
+  const defaultSurface = opts.surface || process.env.POLL_SURFACE || 'demo';
 
   // Si un thème devmtl vide/minimal est activé, on duplique les tokens sent-tech sur [data-st-theme="devmtl"]
   // comme base pour que la page reste 100 % stylée avant livraison du fichier devmtl final.
@@ -58,6 +64,20 @@ html, body {
 .poll-shell {
   padding-block: var(--st-spacing-4, 1rem) var(--st-spacing-12, 3rem);
   min-height: 100vh;
+}
+.poll-shell--participant {
+  padding-block: var(--st-spacing-4, 1rem) var(--st-spacing-8, 2rem);
+}
+.poll-participant-header {
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.poll-shell--room {
+  padding-block: var(--st-spacing-4, 1rem) var(--st-spacing-8, 2rem);
+}
+.poll-shell--room > .st-container {
+  max-width: 1760px;
 }
 .st-tabs, .st-tabs__panel, .st-card, .st-stack, .st-grid {
   min-width: 0;
@@ -363,6 +383,7 @@ html, body {
     define: {
       __POLL_DEFAULT_THEME__: JSON.stringify(defaultTheme),
       __POLL_DEFAULT_API__: JSON.stringify(defaultApi),
+      __POLL_DEFAULT_SURFACE__: JSON.stringify(defaultSurface),
     },
     plugins: [
       sveltePlugin({
@@ -401,33 +422,65 @@ html, body {
     await esbuild.transform(rawCss, { loader: 'css', minify: true, legalComments: 'none' })
   ).code;
 
-  const html = `<!doctype html>
+  const makeHtml = ({ title, surface }) => {
+    const surfaceScript = surface ? `<script>window.__POLL_SURFACE__=${JSON.stringify(surface)};</script>` : '';
+    const doc = `<!doctype html>
 <html lang="fr" data-st-theme="${defaultTheme}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Sondage /dev/mtl 2026 — Questionnaire et simulation</title>
+<title>${title}</title>
 <link rel="icon" href="data:,">
 <style>${minCss}</style>
 </head>
 <body>
 <div id="app" data-st-theme="${defaultTheme}"></div>
-<script>${safeJs}</script>
+${surfaceScript}<script>${safeJs}</script>
 </body>
 </html>
 `;
+    const forbiddenMatch = doc.match(/honn[êe]t|honest|\ba220\b|\bairbus\b|\bbombardier\b|\bdoctolib\b/i);
+    if (forbiddenMatch) {
+      throw new Error(`Mot interdit détecté dans le bundle généré : ${forbiddenMatch[0]}`);
+    }
+    return doc;
+  };
 
-  // Contrôle des termes interdits dans le bundle généré
-  const forbiddenMatch = html.match(/honn[êe]t|honest|\ba220\b|\bairbus\b|\bbombardier\b|\bdoctolib\b/i);
-  if (forbiddenMatch) {
-    throw new Error(`Mot interdit détecté dans le bundle généré : ${forbiddenMatch[0]}`);
+  if (opts.liveOutDir) {
+    const participantPath = path.join(opts.liveOutDir, 'index.html');
+    const roomDir = path.join(opts.liveOutDir, 'salle');
+    const roomPath = path.join(roomDir, 'index.html');
+    const participantHtml = makeHtml({ title: 'Sondage /dev/mtl 2026', surface: 'participant' });
+    const roomHtml = makeHtml({ title: 'Résultats en direct — Sondage /dev/mtl 2026', surface: 'room' });
+    fs.mkdirSync(roomDir, { recursive: true });
+    fs.writeFileSync(participantPath, participantHtml, 'utf8');
+    fs.writeFileSync(roomPath, roomHtml, 'utf8');
+    return {
+      participantPath,
+      roomPath,
+      bytes: Buffer.byteLength(participantHtml, 'utf8'),
+    };
   }
 
+  const html = makeHtml({
+    title: 'Sondage /dev/mtl 2026 — Questionnaire et simulation',
+    surface: defaultSurface,
+  });
+
   fs.mkdirSync(path.join(here, 'dist'), { recursive: true });
-  const outPath = path.join(here, 'dist/sondage.html');
+  const outPath = opts.outPath || path.join(here, 'dist/sondage.html');
   fs.writeFileSync(outPath, html, 'utf8');
   return { outPath, bytes: Buffer.byteLength(html, 'utf8') };
+}
+
+export async function buildLiveSite(outDir, opts = {}) {
+  return build({
+    theme: opts.theme || 'devmtl',
+    api: opts.api || 'https://feedbacks.sent-tech.ca',
+    surface: 'participant',
+    liveOutDir: outDir,
+  });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.join(here, 'build.mjs')) {

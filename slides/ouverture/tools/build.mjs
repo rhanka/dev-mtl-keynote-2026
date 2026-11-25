@@ -2,6 +2,7 @@
 // Usage: node tools/build.mjs      (Node >= 18, no dependency)
 import fs from 'node:fs';
 import path from 'node:path';
+import { generateQrSvg } from './qr-svg.mjs';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const b64 = (p) => fs.readFileSync(path.join(root, p)).toString('base64');
@@ -27,10 +28,18 @@ const speakers = all.map((s) => {
   return { id: slug(s), name: s.name, t: mins(s.time), track: s.track, talk: s.title, keynote: s === key, face: 'data:image/jpeg;base64,' + b64(f) };
 }).sort((a, b) => a.t - b.t || a.track - b.track);
 const sessions = new Set(all.map((s) => s.time + '|' + s.track));
+const pollUrl = 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage';
+const pollQr = generateQrSvg(pollUrl, { margin: 4, darkColor: '#000000', lightColor: '#ffffff' });
 const data = {
   views: cfg.views, terms: cfg.terms,
   logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''),
   cover: 'data:image/jpeg;base64,' + b64('assets/haykin-1994-cover.jpg'),
+  poll: {
+    url: pollUrl,
+    host: 'dev-mtl-keynote-2026.sent-tech.ca',
+    path: '/sondage',
+    qrSvg: pollQr.svg,
+  },
   speakers,
   slots: [...new Set(speakers.map((s) => s.t))],
   counts: { talks: sessions.size, speakers: all.length, tracks: new Set(all.map((s) => s.track)).size },
