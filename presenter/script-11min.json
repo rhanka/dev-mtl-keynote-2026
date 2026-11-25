@@ -921,6 +921,7 @@
   },
   {
    "id": "decision/count",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -931,14 +932,14 @@
    "fr": [
     "J'ai compté, dans mes sessions de 2026 : cinq mille soixante décisions demandées par mes agents, près de dix-neuf par jour travaillé en moyenne, environ quarante-cinq sur les trois derniers mois.",
     "Cette hausse vient de davantage de systèmes en production et d'IA plus vigilantes depuis quelques mois, qui posent davantage de questions en mode auto.",
-    "En surface, cent soixante-seize heures estimées : les questions simples, c'est surtout du build et du run ; les dossiers, surtout du design.",
-    "À six minutes par question de dossier contre soixante-quinze secondes par question simple, les dossiers font dix-sept pour cent des décisions, mais près de la moitié du temps."
+    "En surface, cent cinquante-neuf heures estimées : les questions simples, c'est surtout du build et du run ; les quatre-vingt-un dossiers, surtout du design.",
+    "Un dossier de décision, c'est en moyenne sept questions et environ quarante-quatre minutes, contre quatre-vingts secondes par question simple : douze pour cent des décisions, mais trente-sept pour cent du temps."
    ],
    "en": [
     "I counted, in my sessions of 2026: five thousand and sixty decisions asked by my agents, almost nineteen per working day on average, about forty-five over the last three months.",
     "That rise comes from more systems in production and more vigilant AIs over recent months, asking more questions in auto mode.",
-    "By area, one hundred and seventy-six estimated hours: simple questions are mostly build and run; dossiers, mostly design.",
-    "At six minutes per dossier question against seventy-five seconds per simple question, dossiers are seventeen percent of the decisions, yet nearly half the time."
+    "By area, one hundred and fifty-nine estimated hours: simple questions are mostly build and run; the eighty-one dossiers, mostly design.",
+    "A decision dossier is on average seven questions and about forty-four minutes, against eighty seconds per simple question: twelve percent of the decisions, yet thirty-seven percent of the time."
    ]
   },
   {

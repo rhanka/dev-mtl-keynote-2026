@@ -1482,6 +1482,7 @@
   },
   {
    "id": "decision/count",
+   "retake": true,
    "subs": {
     "pos": "bottom"
    },
@@ -1495,13 +1496,13 @@
     "En moyenne sur l'année : près de dix-neuf par jour travaillé.",
     "Et sur les trois derniers mois : environ quarante-cinq par jour travaillé.",
     "Cette hausse vient de davantage de systèmes en production, et d'IA plus vigilantes depuis quelques mois, qui posent davantage de questions en mode auto.",
-    "Quatre sur cinq sont des questions simples : quelques options, une réponse dans le fil.",
+    "Près de neuf sur dix sont des questions simples : quelques options, une réponse dans le fil.",
     "Et ces questions simples, c'est surtout du build et du run : fabriquer le logiciel, puis l'exploiter.",
-    "Les autres passent par un dossier de décision : un document à lire avant de trancher.",
-    "Là, c'est l'inverse : trois sur quatre sont des décisions de design, produit ou technique.",
-    "En surface, j'ai mis le temps estimé : environ cent soixante-seize heures de lecture et de décision.",
-    "Environ six minutes par question de dossier, contre soixante-quinze secondes par question simple.",
-    "Les dossiers ne font que dix-sept pour cent des décisions, mais près de la moitié du temps.",
+    "Les autres passent par quatre-vingt-un dossiers de décision : un document à lire avant de trancher.",
+    "Là, c'est l'inverse : quatre sur cinq sont des décisions de design, produit ou technique.",
+    "En surface, j'ai mis le temps estimé : environ cent cinquante-neuf heures de lecture et de décision.",
+    "Un dossier de décision, c'est en moyenne sept questions et environ quarante-quatre minutes, contre quatre-vingts secondes par question simple.",
+    "Les dossiers ne font que douze pour cent des décisions, mais trente-sept pour cent du temps.",
     "Et quand l'agent me recommandait une option, je ne l'ai suivie que deux fois sur trois.",
     "C'est un comptage local, par heuristiques : un ordre de grandeur.",
     "Mais il dit une chose : décider est devenu une part réelle de mon travail."
@@ -1512,18 +1513,18 @@
     "On average over the year: almost nineteen per working day.",
     "And over the last three months: about forty-five per working day.",
     "That rise comes from more systems in production, and from AIs that have been more vigilant for a few months, asking more questions in auto mode.",
-    "Four out of five are simple questions: a few options, an answer in the flow.",
+    "Nearly nine out of ten are simple questions: a few options, an answer in the flow.",
     "And those simple questions are mostly build and run: making the software, then operating it.",
-    "The others go through a decision dossier: a document to read before deciding.",
-    "There, it is the reverse: three out of four are design decisions, product or technical.",
-    "By area, I put the estimated time: about one hundred and seventy-six hours of reading and deciding.",
-    "About six minutes per dossier question, against seventy-five seconds per simple question.",
-    "Dossiers are only seventeen percent of the decisions, yet nearly half the time.",
+    "The others go through eighty-one decision dossiers: a document to read before deciding.",
+    "There, it is the reverse: four out of five are design decisions, product or technical.",
+    "By area, I put the estimated time: about one hundred and fifty-nine hours of reading and deciding.",
+    "A decision dossier is on average seven questions and about forty-four minutes, against eighty seconds per simple question.",
+    "Dossiers are only twelve percent of the decisions, yet thirty-seven percent of the time.",
     "And when the agent recommended an option, I followed it only two times out of three.",
     "It is a local count, by heuristics: an order of magnitude.",
     "But it says one thing: deciding has become a real part of my work."
    ],
-   "check": "Updated on 24 Nov 2026 (V2 dossier-first time model, unclassified removed via pro-rata reallocation, retake: true): 5,060 decisions, ~19 per working day on average (18.7), ~45 per working day over the last three months (44.5 across 84 worked days), ~176 h estimated reading and deciding time (91.4 h simple vs 84.8 h dossier, range 128 to 247 h), ~6 min per dossier question (5.87 min mean) vs ~75 s per simple question (68 s median, 79 s mean), dossiers 17% of decisions and 48% (nearly half) of the time. Recommendation followed: 67% (1176 of 1758 unique decisions)."
+   "check": "Updated on 24 Nov 2026 (focusOnly reclassification: only true Focus decision dossiers in dossier column, logged-only decisions moved to simple questions; retake: true): 5,060 decisions (4,479 simple + 581 across 81 dossiers), ~19 per working day on average (18.7), ~45 per working day over the last three months (44.5 across 84 worked days), ~159 h estimated reading and deciding time (158.7 h: 99.7 h simple vs 59.0 h dossier, range 119 to 219 h), ~7 questions (7.17) and ~44 min (43.7 min mean, 39.4 min median) per dossier vs ~80 s per simple question (80 s mean, 67 s median), dossiers 12% of decisions (11.5%) and 37% (37.2%) of the time; design is 466/581 (80%, four out of five) in dossiers. Recommendation followed: 67% (1176 of 1758 unique decisions)."
   },
   {
    "id": "decision/spec",

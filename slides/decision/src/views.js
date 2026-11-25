@@ -19,12 +19,12 @@
   CNT.push({ html: 'big', cls: 'block big fix', part: 'cbar', at: [-23.3, 6.7, 0], d: [0, 0], ax: 0, ay: 0, w: 590, lead: false, kw: 'count' });
   CL.cols.forEach(function (c, i) {
     var narrow = c.x1 - c.x0 < 11;
-    CNT.push({ html: 'split', k: 'n.' + c.kind, n: c.n, m: c.m, right: i > 0, cls: 'split fix', part: 'cbar', at: [i ? c.x1 : c.x0, CL.top + 1.05, 0], d: [0, 0], ax: i ? 1 : 0, lead: false });
+    CNT.push({ html: 'split', k: 'n.' + c.kind, kind: c.kind, n: c.n, m: c.m, right: i > 0, cls: 'split fix' + (i ? ' split-r' : ''), part: 'cbar', at: [i ? c.x1 : c.x0, CL.top + 0.35, 0], d: [0, 0], ax: i ? 1 : 0, ay: 1, lead: false });
     c.segs.forEach(function (g) {
       var h = g.y1 - g.y0;
       // a cell too thin for its number: the label goes outside, under the column
       if (h < 0.75) { CNT.push({ html: 'seg', k: 'n.' + g.nat, n: g.n, m: g.m, pct: g.pct, cls: 'seg small out fix', part: 'cbar', at: [c.x1, CL.base - 0.62, 0.1], d: [0, 0], ax: 1, lead: false }); return; }
-      CNT.push({ html: 'seg', k: 'n.' + g.nat, n: g.n, m: g.m, pct: g.pct, cls: 'seg fix' + (narrow ? (h < 3.2 ? ' compact' : ' narrow') : h < 2.3 ? ' small' : ''), part: 'cbar', at: [(c.x0 + c.x1) / 2, (g.y0 + g.y1) / 2, 0.2], d: [0, 0], lead: false });
+      CNT.push({ html: 'seg', k: 'n.' + g.nat, n: g.n, m: g.m, pct: g.pct, cls: 'seg fix' + (h < 1.25 ? ' tiny' : narrow ? (h < 3.2 ? ' compact' : ' narrow') : h < 2.3 ? ' small' : ''), part: 'cbar', at: [(c.x0 + c.x1) / 2, (g.y0 + g.y1) / 2, 0.2], d: [0, 0], lead: false });
     });
   });
   CNT.push({ html: 'ops', cls: 'ops fix', part: 'cbar', at: [-23.3, -9.8, 0], d: [0, 0], ax: 0, ay: 0.5, lead: false });

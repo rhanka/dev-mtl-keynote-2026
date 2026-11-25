@@ -111,6 +111,7 @@
         (DEC.time ? '<span class="dc-big__d dc-big__d--time"><b>' + hrs(DEC.time.hours * 60) + '</b> ' + esc(T('n.time')) + '</span>' +
           (DEC.time.shareDecisions != null ? '<span class="dc-big__k">' + esc(T('n.key'))
             .replace('{sd}', '<b>' + pct(DEC.time.shareDecisions) + '</b>')
+            .replace('{st}', '<b>' + pct(DEC.time.shareTime) + '</b>')
             .replace('{half}', '<b>' + esc(T('n.half')) + '</b>')
             .replace('{dm}', '≈\u00a0' + num(DEC.time.dossierMin) + '\u00a0min')
             .replace('{ss}', '≈\u00a0' + num(DEC.time.simpleSec) + '\u00a0s') + '</span>' : '') : '');
@@ -119,7 +120,11 @@
         : '<b>' + num(l.n) + '</b><span>' + esc(T(l.k)) + '</span><i>' + (DEC.placeholder ? '…' : pct(l.pct)) + '</i>';
       if (l.html === 'ops') return esc(T('n.ops'));
       if (l.html === 'note') return esc(T('n.note')) + ' <u>' + esc(T('p.count')) + '</u>';
-      if (l.html === 'split') { var hm = l.m != null ? ' <b>' + hrs(l.m) + '</b>' : ' <b>' + num(l.n) + '</b>'; return esc(T(l.k)) + hm; }
+      if (l.html === 'split') {
+        var hm = l.m != null ? ' <b>' + hrs(l.m) + '</b>' : ' <b>' + num(l.n) + '</b>';
+        var ds = l.kind === 'dossier' && DEC.dossiers ? T('n.dossiers').replace('{d}', num(DEC.dossiers.count)).replace('{q}', num(DEC.dossiers.questions)).replace('{pq}', num(DEC.dossiers.perDossier)) : l.m != null ? num(l.n) + ' ' + T('n.dec') : '';
+        return esc(T(l.k)) + hm + (ds ? '<small class="dc-split__s">' + esc(ds) + '</small>' : '');
+      }
       if (l.html === 'ok') return '<i class="dc-kick">' + esc(T('b.ok.k')) + '</i><b class="dc-q">' + esc(T('b.q')) + '</b>';
       if (l.html === 'opt') return '<span><b>' + l.o.toUpperCase() + '</b> · ' + esc(T('b.o' + l.o)) + (TERMS['b.o' + l.o + '.tag'] ? '<em>' + esc(T('b.o' + l.o + '.tag')) + '</em>' : '') + '</span><small class="dc-os">' + esc(T('b.o' + l.o + '.s')) + (TERMS['b.o' + l.o + '.rev'] ? ' <i class="dc-arev">· ' + esc(T('b.o' + l.o + '.rev')) + '</i>' : '') + '</small>' +
         (l.o === TICK ? '<small class="dc-cmt">' + esc(T('b.cmt')) + '</small><small class="dc-sec">' + esc(T('b.sec')) + '</small>' : '');
