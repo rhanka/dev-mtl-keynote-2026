@@ -484,7 +484,7 @@ function createCinematic(opts) {
   C.toast = toast;
   C.enter = function () {
     if (C.dead || C.lost) return false; clearTimeout(disposeT);
-    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; C.sub = ch.sub || 0; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; avWalk = null; camGoal = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
+    if (C.tx === 0) { const ch = opts.chapter ? opts.chapter() : null; if (ch) { C.slide = ch.slide; C.view = ch.view; C.sub = ch.sub || 0; } if (opts.getLang) C.lang = opts.getLang(); labels.setLang(C.lang); focus.setLang(C.lang); C.mode = null; C.shell = null; C.pkey = null; avWalk = null; camGoal = null; root.style.display = 'block'; resize(); focus.reset(); focus.off = false; applyChapter(true); try { const ps = window.Presenter && window.Presenter.state && window.Presenter.state(); if (ps && ps.track) { if (ps.playing) { avatar.speak(ps.track, ps.t || 0); avatar.external = true; } else { avatar.track = ps.track; avatar.trackT = ps.t || 0; avatar.playing = false; avatar.external = true; } } } catch (e) { /* optional */ } userCam(0, time); U.pos.set(0, 0, 0); userCam(1, time); hudText(); showHelp(); try { if (window.Presenter && window.Presenter.avatar) window.Presenter.avatar(false); } catch (e) { /* optional */ } }
     C.active = true; C.dir = 1; try { root.focus({ preventScroll: true }); } catch (e) { root.focus(); } kick(); if (opts.onChange) opts.onChange(true); return true;
   };
   C.exit = function () { if (!C.active && C.dir <= 0) return; C.active = false; C.dir = -1; for (const k in keys) keys[k] = false; if (cam.mode !== 'follow') { cam.mode = 'follow'; } focus.reset(); kick(); if (opts.onChange) opts.onChange(false); };
@@ -535,7 +535,11 @@ function createCinematic(opts) {
   C.presenter = function (m) {
     if (!m) return;
     heard = performance.now();
-    if (m.type === 'speak' && m.track) { avatar.speak(m.track, m.t || 0); avatar.external = true; }
+    if (m.type === 'speak' && m.track) {
+      const paused = !!(window.Presenter && window.Presenter.state && !window.Presenter.state().playing);
+      if (paused) { avatar.track = m.track; avatar.trackT = m.t || 0; avatar.playing = false; avatar.external = true; }
+      else { avatar.speak(m.track, m.t || 0); avatar.external = true; }
+    }
     else if (m.type === 'clock') avatar.clock(m.t || 0, m.playing);
     else if (m.type === 'stop') avatar.stop();
     else if (m.type === 'clip' || m.type === 'beat' || m.type === 'clip-sub' || m.type === 'clip-end') { if (kit.onCue) kit.onCue(m, C.active && C.mode === 'factory' && C.view === 'blind'); }
