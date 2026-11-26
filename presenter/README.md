@@ -184,9 +184,13 @@ node presenter/tools/scenarios.mjs publish full-track fast-track
   and chapter ids (`"usine/y22"`); with `?scenario=<name>` they are off in the running order, so next / prev, keys, swipe,
   the header, the presenter (autoplay, chrono) and the sync roles skip them. The list travels in `presenter/scenario.js`
   (rewritten by every site build), so it works online for a published scenario. full-track hides nothing: fork it first.
-- **Locally** (`npm run local`): the deck header has a scenario selector, a "Dupliquer ce scénario" button (fork under a
-  new name typed in the page) and "Renommer / masquer ▾": rename, "Masquer ce slide dans ce scénario" / "Afficher" for the
-  slide on screen, the list of hidden slides, delete (routes `__review/api/scenarios`, `review/scenario-routes.mjs`, writes with `EDIT=1` only). Every scenario
+- **Choosing** a scenario is a reading option: one icon in the deck header (shown when there is more than one scenario;
+  online, the published ones) opens the list, the current one marked.
+- **Locally** (`npm run local`), forking, renaming and hiding are in the bar of the script editor ("Éditable"): a fork icon,
+  the scenario name renamed in place, an eye ("Masquer ce slide dans ce scénario") and the list of hidden slides. The
+  editor never writes full-track: the first change of its text forks it into `new-scenario`. One save icon; it keeps the
+  recorded voice playing (the new text is saved as the subtitle shown, `subs-alt.mjs` lists the voices to record again)
+  (routes `__review/api/scenarios`, `review/scenario-routes.mjs`, writes with `EDIT=1` only). Every scenario
   plays locally with `?scenario=<name>`; the script editor edits the scenario of the URL (`review/script-store.mjs`).
 - **Voice**: a chapter whose text is the same as in full-track plays the full-track take. A chapter whose text changed
   needs its own take in `presenter/private/voice/scenarios/<name>/<lang>/` (same file names as the full-track takes);
