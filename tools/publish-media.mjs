@@ -3,7 +3,8 @@
 //   node tools/publish-media.mjs [--voice] [--avatar]      (both when neither is given)
 //   --voice   presenter/published/: the presenter built with the chosen narration (presenter/voice/selected.json, read
 //             from presenter/private/voice/<lang>-<set>), audio encoded to AAC 96 kb/s; the recording-studio file is left out.
-//             The site build hosts it with PRESENTER=voice.
+//             The site build hosts it with PRESENTER=voice. The scenarios of presenter/scenarios/published.json go with it
+//             (presenter/published/scenarios/<name>/: texts, and the takes of their changed chapters only).
 //   --avatar  cinematic/dist/avatar.js: presenter/private/avatar/web/avatar-<name>.js (default real-v3), with its private
 //             header replaced by the credits and the consent marker of the embedded glTF set to the given consent.
 //             The site build loads it in the cinematic mode whenever the file exists.
@@ -19,10 +20,12 @@ if (both || has('voice')) {
   const out = path.join(root, 'presenter/published'), cat = path.join(root, 'site/deck-catalog.js');
   if (!fs.existsSync(cat)) { console.error('site/deck-catalog.js missing: run `npm run build` first (the presenter follows the deck order)'); process.exit(1); }
   fs.rmSync(out, { recursive: true, force: true });
-  const r = spawnSync(process.execPath, [path.join(root, 'presenter/tools/build.mjs'), '--out', out, '--catalog', cat, '--audio', 'private', '--publish-voice'], { stdio: 'inherit' });
+  const r = spawnSync(process.execPath, [path.join(root, 'presenter/tools/build.mjs'), '--out', out, '--catalog', cat, '--audio', 'private', '--publish-voice', '--scenarios', 'published'], { stdio: 'inherit' }); // + the published scenarios (presenter/scenarios/published.json) in published/scenarios/<name>/
   if (r.status !== 0) process.exit(r.status || 1);
   fs.rmSync(path.join(out, 'narration-takes.json'), { force: true });
   ensurePublishedLevel(path.join(out, 'audio'));
+  // a scenario ships only the takes made for its changed chapters; the others are the full-track files above
+  if (fs.existsSync(path.join(out, 'scenarios'))) for (const s of fs.readdirSync(path.join(out, 'scenarios'))) { const d = path.join(out, 'scenarios', s, 'audio'); if (fs.existsSync(d)) { ensurePublishedLevel(d); console.log('voice: scenario', s, fs.readdirSync(d).length, 'own audio file(s)'); } else console.log('voice: scenario', s, 'reuses the full-track takes (no own take)'); }
   const n = fs.readdirSync(path.join(out, 'audio')).length, mb = fs.readdirSync(path.join(out, 'audio')).reduce((s, f) => s + fs.statSync(path.join(out, 'audio', f)).size, 0) / 1e6;
   console.log('voice: presenter/published/ with', n, 'audio files,', mb.toFixed(1), 'MB');
 }
