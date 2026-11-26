@@ -3,7 +3,6 @@
 // (comment mode alone, for people signed in at auth.sent-tech.ca; tools/build-site.mjs).
 import { mount } from 'svelte';
 import App from './App.svelte';
-import { mountHeaderPicker } from './scenario-picker.js';
 
 function start() {
   const cfg = window.DECK_REVIEW; if (!cfg || !window.Deck || document.getElementById('rv-root')) return;
@@ -13,7 +12,5 @@ function start() {
   // Keys typed in the review UI are not deck shortcuts (O, L, K, Space, arrows).
   root.addEventListener('keydown', (e) => e.stopPropagation());
   mount(App, { target: root });
-  // Local server with EDIT=1 only: the scenario selector (and "Cloner ce scénario…") in the deck header.
-  if (cfg.edit && !cfg.remote) mountHeaderPicker(cfg);
 }
 if (window.Deck) start(); else window.addEventListener('load', start);

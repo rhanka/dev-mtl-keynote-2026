@@ -366,7 +366,7 @@
   function openMenu(k, list, b, keys) {
     if (!menu.hidden && menu._for === b) return closeMenu();
     closeMenu(); menu.textContent = '';
-    list.forEach(function (it) { var i = el('button', 'mi', it.label); i.setAttribute('role', 'menuitem'); i.title = it.title || it.label; i.addEventListener('click', function (e) { closeMenu(); show(it.k == null ? k : it.k, 'start', it.v); if (byMouse(e)) focusSlide(); }); menu.appendChild(i); });
+    list.forEach(function (it) { var i = el('button', 'mi' + (it.cls ? ' ' + it.cls : ''), it.label); i.setAttribute('role', 'menuitem'); i.title = it.title || it.label; if (it.on) i.setAttribute('aria-current', 'true'); i.addEventListener('click', function (e) { closeMenu(); if (it.go) return it.go(); show(it.k == null ? k : it.k, 'start', it.v); if (byMouse(e)) focusSlide(); }); menu.appendChild(i); });
     menu.hidden = false; menu._for = b; b.setAttribute('aria-expanded', 'true');
     var r = b.getBoundingClientRect(), h = hd.getBoundingClientRect(), sc = h.width / hd.offsetWidth || 1;
     menu.style.left = Math.max(8, Math.min((r.left - h.left) / sc - 14, hd.offsetWidth - menu.offsetWidth - 8)) + 'px';
@@ -661,6 +661,19 @@
   // progress line under the header (time of the narration when the presenter gives it, else chapters).
   if ($('thome')) $('thome').addEventListener('click', function (e) { requestHome(); if (byMouse(e)) focusSlide(); });
   if ($('thelp')) $('thelp').addEventListener('click', function (e) { toggleHelp(); if (byMouse(e) && helpModal && helpModal.hidden) focusSlide(); });
+  // Scenario (presenter/scenario.js): a reading option. One icon next to the help, shown when there is more than one scenario to
+  // pick (online: the published ones); it opens the list, the current one marked. A choice loads the page on ?scenario=<name>.
+  var scnBtn = null;
+  function scnList() { var sc = window.PRESENTER_SCENARIO; return sc && sc.list && sc.list.length > 1 ? sc.list : []; }
+  function scnGo(name) { var sc = window.PRESENTER_SCENARIO, r = RUNS[cur], s = setParam(location.search, 'scenario', name === sc.base ? null : name); if (r) s = setParam(s, 'at', r.s + '/' + view); location.assign(location.pathname + (s ? '?' + s : '')); }
+  function drawScn() { if (!scnBtn) return; var fr = lang !== 'en', sc = window.PRESENTER_SCENARIO; scnBtn.hidden = !scnList().length; scnBtn.title = (fr ? 'Scénario : ' : 'Scenario: ') + (sc ? sc.name : ''); scnBtn.setAttribute('aria-label', scnBtn.title); scnBtn.classList.toggle('on', !!sc && sc.name !== sc.base); }
+  if ($('thelp') && window.PRESENTER_SCENARIO) {
+    scnBtn = el('button', 'tl tp-scn'); scnBtn.id = 'tscn'; scnBtn.type = 'button'; scnBtn.setAttribute('aria-haspopup', 'menu'); scnBtn.setAttribute('aria-expanded', 'false');
+    scnBtn.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/></svg>';
+    $('thelp').parentNode.insertBefore(scnBtn, $('thelp').nextSibling);
+    scnBtn.addEventListener('click', function (e) { var sc = window.PRESENTER_SCENARIO; openMenu(null, scnList().map(function (n) { return { label: (n === sc.name ? '✓ ' : '') + n, cls: 'mi-scn', on: n === sc.name, title: n === sc.base ? (lang !== 'en' ? 'Scénario de base' : 'Base scenario') : n, go: function () { if (n !== sc.name) scnGo(n); } }; }), scnBtn, !byMouse(e)); });
+    drawScn();
+  }
   $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
   $('tplay').addEventListener('click', function (e) { togglePlay(); if (byMouse(e)) focusSlide(); });
   if ($('tsound')) $('tsound').addEventListener('click', function (e) { var P = window.Presenter; if (P && P.set && P.state) { P.set('sound', !P.state().sound); drawPlay(); } if (byMouse(e)) focusSlide(); });
@@ -693,6 +706,7 @@
     $('tprev').title = fr ? 'Étape précédente (←)' : 'Previous step (←)'; $('tnext').title = fr ? 'Étape suivante (→)' : 'Next step (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
     if ($('thome')) { $('thome').title = fr ? 'Revenir au début (Origine)' : 'Return to start (Home)'; $('thome').setAttribute('aria-label', $('thome').title); }
     if ($('thelp')) { $('thelp').title = fr ? 'Aide et raccourcis (?)' : 'Help & shortcuts (?)'; $('thelp').setAttribute('aria-label', $('thelp').title); }
+    drawScn();
     var sb = $('tsound'), ps = pstate();
     if (sb) {
       var showS = !!(ps && playable());
@@ -793,6 +807,7 @@
     transitionMs: function (a, b) { var A = D.slides[a] || {}, B = D.slides[b] || {}; if (a === b) return 0; if (still.matches) return 0; return A.exit && A.exit === B.entry ? (A.exitMs || 0) + (B.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD; },
     state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '', paused: playable() ? pstate().mode !== 'playing' : paused, playing: playing(), section: secs[openAt] && secs[openAt].s }; },
     encode: function () { return encode(items); }, items: function () { return items; },
+    scenarios: function () { drawScn(); return scnList(); }, // the list changed (local editor: a fork, a rename): the icon follows
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
     requestHome: requestHome, goHome: goHome, toggleHelp: toggleHelp,
