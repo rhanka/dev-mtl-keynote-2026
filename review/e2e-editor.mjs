@@ -23,7 +23,7 @@ let failed = 0; const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-editor-')), file = path.join(tmp, 'script.json'), logFile = path.join(tmp, 'subs-alt.log.jsonl');
 fs.copyFileSync(path.join(root, 'presenter/script.json'), file);
 const disk = () => JSON.parse(fs.readFileSync(file, 'utf8')), chapter = (id) => disk().chapters.find((c) => c.id === id), ORIGINAL = disk();
-const api = new Hono(); registerScriptRoutes(api, { store: { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' }, logFile });
+const api = new Hono(); registerScriptRoutes(api, { store: { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' }, logFile, original: () => ORIGINAL });
 const realBefore = fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8');
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }); const errors = [];
@@ -51,6 +51,10 @@ const status = (p, re) => p.waitForFunction((re) => new RegExp(re).test([...docu
 const caretAt = (p, lang, id, needle, at = 0) => p.evaluate(([lang, id, needle, at]) => { const f = document.querySelector('#ed-body iframe[data-lang="' + lang + '"]'), d = f.contentDocument; f.contentWindow.focus(); d.body.focus({ preventScroll: true });
   for (let n = d.querySelector('.s[data-id="' + id + '"]').nextSibling; n && !(n.nodeType === 1 && n.classList.contains('s')); n = n.nextSibling) if (n.nodeType === 3 && n.data.includes(needle)) { const r = d.createRange(); r.setStart(n, n.data.indexOf(needle) + at); r.collapse(true); const sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r); return true; } return false; }, [lang, id, needle, at]);
 const edState = (p) => p.evaluate(() => { const s = Presenter.state(), ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === s.id); return { cur: window.DeckEditor.state().cur, id: s.id, t: s.t, segs: ch ? PZTiming.chapter(ch, s.voice).segs : [], transition: Deck.state().transition }; });
+const SUBS = 'Sous-titres seulement (voix inchangée)', SCRIPT = 'Remplacer la narration (voix à refaire)';
+// A save: the button, then the question asked in the page.
+const save = async (p, label) => { await press(p, button(label)); await p.waitForSelector('#ed-msg.ask:not([hidden])'); await p.click('#ed-msg button.yes'); };
+const paras = async (p, lang, id) => ((await sectText(p, lang, id)) || '').split('¶').length - 1;
 const button = (label) => '#ed-tools button.b:has-text("' + label + '")';
 
 try {
@@ -108,14 +112,14 @@ try {
   const ID = 'ouverture/titre', OLD = ORIGINAL.chapters.find((c) => c.id === ID).fr[1], ALT = 'Gardez bien ce point d’interrogation.';
   const tlBefore = await p.evaluate((id) => { const ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === id); return JSON.stringify({ segs: PZTiming.chapter(ch, 'fr').segs, audio: ch.audio ? ch.audio.fr.src : null }); }, ID);
   ok(await retype(p, 'fr', ID, OLD, ALT), 'the second sentence of ' + ID + ' is retyped');
-  await press(p, button('Enregistrer : sous-titres seulement')); await status(p, 'enregistré');
+  await save(p, SUBS); await status(p, 'enregistré');
   let c = chapter(ID);
   ok(c.subsAlt && c.subsAlt.fr.lines[1] === ALT && JSON.stringify(c.fr) === JSON.stringify(ORIGINAL.chapters.find((x) => x.id === ID).fr) && !c.retake, 'saved as subsAlt.fr; fr[] and the retake flag are untouched');
   const log1 = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   ok(log1.length === 1 && log1[0].kind === 'subs' && log1[0].chapter === ID && log1[0].before.script[1] === OLD && log1[0].after.subs[1] === ALT, 'one journal line with the text before and after');
   // ---- 5. reload: the alternative subtitle is shown, the voice and its timings are the same
   await p.close(); const q = await open(); await edit(q);
-  ok((await sectText(q, 'fr', ID)).includes(ALT) && await q.evaluate((id) => /texte alternatif/.test(document.querySelector('#ed-body iframe').contentDocument.querySelector('.s[data-id="' + id + '"]').textContent), ID), 'after a reload the editor shows the alternative text, marked « texte alternatif »');
+  ok((await sectText(q, 'fr', ID)).includes(ALT) && await q.evaluate((id) => /sous-titre alternatif/.test(document.querySelector('#ed-body iframe').contentDocument.querySelector('.s[data-id="' + id + '"]').textContent), ID), 'after a reload the editor shows the alternative text, marked « sous-titre alternatif »');
   await q.click('#ed-switch button:nth-child(1)'); await q.waitForFunction(() => !document.body.classList.contains('ed-on'));
   await q.evaluate(() => { Presenter.set('sound', false); Deck.go('ouverture', 'titre'); }); await q.waitForFunction((id) => Presenter.state().id === id && !Deck.state().transition, ID, { timeout: 15000 }); await q.waitForTimeout(500);
   const tlAfter = await q.evaluate((id) => { const ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === id); return JSON.stringify({ segs: PZTiming.chapter(ch, 'fr').segs, audio: ch.audio ? ch.audio.fr.src : null }); }, ID);
@@ -127,27 +131,49 @@ try {
   await q.evaluate(() => Presenter.pause());
   // ---- 6. back to the original
   await edit(q); await q.frameLocator('#ed-body iframe').locator('.s[data-id="' + ID + '"]').click(); await q.waitForTimeout(600);
-  await press(q, button('Revenir à l’original')); await status(q, 'original rétabli');
-  ok(!chapter(ID).subsAlt && (await sectText(q, 'fr', ID)).includes(OLD), 'back to the original: no subsAlt left, the text shows the script sentence again');
-  // ---- 7. "Appliquer au script": the text becomes the script, the chapter is flagged for a new voice take
+  const OTHER = 'bio/2002', O0 = ORIGINAL.chapters.find((x) => x.id === OTHER).fr[0].split(' ').slice(0, 2).join(' '); await retype(q, 'fr', OTHER, O0, O0 + ' zz'); await q.waitForTimeout(300); // an unsaved change elsewhere
+  const backToOriginal = async () => { await q.frameLocator('#ed-body iframe').locator('.s[data-id="' + ID + '"]').click(); await q.waitForTimeout(600); await press(q, button('Revenir à l’original')); await q.waitForSelector('#ed-msg.ask:not([hidden])'); await q.click('#ed-msg button.yes'); await status(q, 'original rétabli'); await q.waitForTimeout(300); };
+  await backToOriginal();
+  ok(!chapter(ID).subsAlt && (await sectText(q, 'fr', ID)).includes(OLD), 'back to the original (alternative subtitles): asked in the page, no subsAlt left, the text shows the script sentence again');
+  ok((await sectText(q, 'fr', OTHER)).includes(O0 + ' zz') && (await q.evaluate(() => window.DeckEditor.state().dirty.join())) === 'fr', 'the unsaved change of another slide is still there');
+  await retype(q, 'fr', OTHER, O0 + ' zz', O0); await q.waitForTimeout(300);
+  await retype(q, 'fr', ID, OLD, 'Texte tapé, pas enregistré.'); await q.waitForTimeout(300); await backToOriginal();
+  ok((await sectText(q, 'fr', ID)).includes(OLD) && (await q.evaluate(() => window.DeckEditor.state().dirty.length)) === 0, 'back to the original also drops the unsaved text of that slide');
+  // ---- 7. "Remplacer la narration": the text becomes the script, the chapter is flagged for a new voice take
   const NEW = 'Gardez le point d’interrogation en tête, on y reviendra.';
-  await retype(q, 'fr', ID, OLD, NEW); await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  await retype(q, 'fr', ID, OLD, NEW); await save(q, SCRIPT); await status(q, 'enregistré');
   c = chapter(ID);
   ok(c.fr[1] === NEW && c.retake === true && c.en.length === c.fr.length, 'the sentence is in fr[], the chapter carries retake: true');
-  ok(await q.evaluate((id) => /voix à régénérer : 1/.test(document.querySelector('#ed-tools .rk').textContent) && !PRESENTER_SCRIPT.chapters.find((c) => c.id === id).audio, ID), 'the toolbar lists 1 voice to regenerate; the page no longer plays the old take on that chapter');
-  // one more sentence in French only: refused, the other language must be aligned
-  await retype(q, 'fr', ID, NEW, NEW + ' ¶ Une phrase de plus.'); await press(q, button('Appliquer au script')); await q.waitForSelector('#ed-msg:not([hidden])');
-  ok(/alignez l’autre langue/.test(await q.textContent('#ed-msg')) && chapter(ID).fr.length === 2, 'one more sentence in French only is refused with a clear message, nothing is written');
-  await q.click('#ed-msg button'); await q.click(button('Côte à côte')); await q.waitForFunction(() => document.querySelectorAll('#ed-body iframe').length === 2); await q.waitForTimeout(500);
+  ok(await q.evaluate((id) => /voix à refaire : 1/.test(document.querySelector('#ed-tools .rk').textContent) && !PRESENTER_SCRIPT.chapters.find((c) => c.id === id).audio, ID), 'the toolbar lists 1 voice to regenerate; the page no longer plays the old take on that chapter');
+  await q.click(button('Côte à côte')); await q.waitForFunction(() => document.querySelectorAll('#ed-body iframe').length === 2); await q.waitForTimeout(500);
   await retype(q, 'fr', ID, NEW, NEW + ' ¶ Une phrase de plus.'); await retype(q, 'en', ID, 'Keep the question mark in mind.', 'Keep the question mark in mind. ¶ One more sentence.');
-  await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  await save(q, SCRIPT); await status(q, 'enregistré');
   c = chapter(ID); ok(c.fr.length === 3 && c.en.length === 3 && c.en[2] === 'One more sentence.', 'side by side, both languages are saved together with the same number of sentences');
   await q.click(button('Côte à côte')); await q.waitForFunction(() => document.querySelectorAll('#ed-body iframe').length === 1); await q.waitForTimeout(400);
+  // ---- 7a. ¶ are added and removed freely; the other language follows
+  ok(await q.evaluate(() => { const b = [...document.querySelectorAll('#ed-tools button.b')]; return b.some((x) => /^Sous-titres seulement \(voix inchangée\)$/.test(x.textContent) && /voix enregistrée continue/.test(x.title)) && b.some((x) => /^Remplacer la narration \(voix à refaire\)$/.test(x.textContent) && /SANS sa voix enregistrée/.test(x.title)); }), 'the two saves say what they do: « Sous-titres seulement (voix inchangée) » and « Remplacer la narration (voix à refaire) », with a tooltip about the voice');
+  const n0 = await paras(q, 'fr', ID), txt0 = await sectText(q, 'fr', ID);
+  await caretAt(q, 'fr', ID, 'phrase de plus.', 0); await q.keyboard.press('Enter'); await q.waitForTimeout(300); const n1 = await paras(q, 'fr', ID);
+  await q.keyboard.press('Backspace'); await q.waitForTimeout(300);
+  ok(n0 === 3 && n1 === 4 && await paras(q, 'fr', ID) === 3 && await sectText(q, 'fr', ID) === txt0 && (await q.evaluate(() => window.DeckEditor.state().dirty.length)) === 0, 'Enter adds a ¶ at the caret (3 → 4), Backspace right after it removes it in one key (back to the same text)');
+  await caretAt(q, 'fr', ID, 'Une phrase de plus.', 0); await q.keyboard.press('Backspace'); await q.waitForTimeout(300);
+  ok(await paras(q, 'fr', ID) === 2, 'Backspace at the start of a passage removes the ¶ before it: two passages become one');
+  await save(q, SCRIPT); await status(q, 'enregistré'); c = chapter(ID);
+  ok(c.fr.length === 2 && c.en.length === 2 && c.fr[1] === NEW + ' Une phrase de plus.' && c.en[1] === 'Keep the question mark in mind. One more sentence.', 'saved as the narration with one ¶ less in French only: the same two English sentences are joined');
+  await caretAt(q, 'fr', ID, 'Une phrase de plus.', 0); await q.click(button('+ ¶')); await q.waitForTimeout(300); const n2 = await paras(q, 'fr', ID);
+  await save(q, SCRIPT); await status(q, 'enregistré'); c = chapter(ID);
+  ok(n2 === 3 && c.fr.length === 3 && c.fr[2] === 'Une phrase de plus.' && c.en.length === 3 && c.en.slice(1).join(' ') === 'Keep the question mark in mind. One more sentence.', 'the « + ¶ » button cuts at the caret; saved in French only, English is cut in three as well (« ' + c.en[1] + ' » | « ' + c.en[2] + ' »)');
+  await caretAt(q, 'fr', ID, NEW.slice(0, 10), 3); await q.click(button('− ¶')); await q.waitForTimeout(300);
+  ok(await paras(q, 'fr', ID) === 2, 'the « − ¶ » button joins the passage of the caret with the next one'); await q.click(button('+ ¶')); await q.waitForTimeout(200);
+  // ---- 7b. back to the original after the script was replaced: committed text in both languages, no retake, the take is back
+  await backToOriginal(); c = chapter(ID); const c0 = ORIGINAL.chapters.find((x) => x.id === ID);
+  ok(JSON.stringify(c) === JSON.stringify(c0) && !c.retake, 'back to the original after a replaced narration: fr[], en[], cues as committed, no retake flag');
+  ok(await q.evaluate(([id, had]) => { const m = PRESENTER_SCRIPT.chapters.find((x) => x.id === id); return document.querySelector('#ed-tools .rk').textContent === '' && !m.retake && !!m.audio === had; }, [ID, JSON.parse(tlBefore).audio != null]) && (await sectText(q, 'fr', ID)).includes(OLD) && tlBefore === await q.evaluate((id) => { const ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === id); return JSON.stringify({ segs: PZTiming.chapter(ch, 'fr').segs, audio: ch.audio ? ch.audio.fr.src : null }); }, ID), 'the page plays the recorded take of that chapter again, with the same timings; no voice left to regenerate');
   // ---- 8. moving a ◆ like a character: its cue follows (sentence and word)
   const SID = 'usine/startup26', cref = SID + '#1';
   const fq = q.frameLocator('#ed-body iframe'); await fq.locator('.c[data-ref="' + cref + '"]').scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await fq.locator('.c[data-ref="' + cref + '"]').click();
   await q.keyboard.press('Alt+ArrowRight'); await q.keyboard.press('Alt+ArrowRight'); await q.waitForTimeout(400);
-  await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  await save(q, SCRIPT); await status(q, 'enregistré');
   const cue = chapter(SID).cues[1], was = ORIGINAL.chapters.find((x) => x.id === SID);
   ok(cue.at === 's1' && cue.word && cue.word.fr && was.fr[1].includes(cue.word.fr) && cue.word.en && JSON.stringify(cue.send) === JSON.stringify(was.cues[1].send) && !chapter(SID).retake, 'the ◆ moved two words to the right now fires on « ' + (cue.word && cue.word.fr) + ' » (same action, text and voice untouched)');
   const kinds = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l).kind);
