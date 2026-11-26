@@ -11,8 +11,9 @@ on:
       - "cinematic/loader.js"
       - "cinematic/dist/**"
       - "presenter/published/**"
-      - "presenter/src/sync*"
-      - "presenter/src/remote-manifest.json"
+      - "presenter/src/**"
+      - "review/build.mjs"
+      - "review/src/**"
       - "polls/build.mjs"
       - "polls/src/**"
       - "polls/data/**"
@@ -25,9 +26,16 @@ on:
       - "package-lock.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Vérification complète (les 55 chapitres et tous les groupes)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 # A run in progress always finishes and deploys; of the runs waiting behind it only the newest is kept, so the latest
 # commit always ends deployed and frequent pushes cannot starve the deployment.
@@ -50,11 +58,60 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "npm"
+
+      - name: Compute changed files since last successful Pages deploy
+        id: changed
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.full == true) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          BASE=""
+          SRC=""
+          # 1. Last successful Pages run on main via GitHub API
+          if LAST=$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${REPO}/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=1" \
+            | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); const r = (d.workflow_runs || [])[0]; process.stdout.write(r && r.head_sha ? r.head_sha : '');" 2>/dev/null); then
+            if [ -n "$LAST" ] && git cat-file -e "${LAST}^{commit}" 2>/dev/null; then
+              BASE="$LAST"
+              SRC="dernier déploiement Pages réussi"
+            fi
+          fi
+          # 2. Fallback to github.event.before (push)
+          if [ -z "$BASE" ] && [ -n "$EVENT_BEFORE" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${EVENT_BEFORE}^{commit}" 2>/dev/null; then
+            BASE="$EVENT_BEFORE"
+            SRC="github.event.before"
+          fi
+          # 3. Fallback to HEAD~1
+          if [ -z "$BASE" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            BASE=$(git rev-parse HEAD~1)
+            SRC="HEAD~1"
+          fi
+          echo "base=${BASE}" >> "$GITHUB_OUTPUT"
+          if [ -n "$BASE" ]; then
+            echo "Diff base : ${BASE} (${SRC}) -> $(git rev-parse HEAD)"
+            FILES=$(git diff --name-only "${BASE}..HEAD" || true)
+          else
+            echo "Diff base : introuvable (repli sur échantillon)"
+            FILES="tools/check-deck.mjs"
+          fi
+          {
+            echo "files<<EOF_CHANGED"
+            printf '%s\n' "$FILES"
+            echo "EOF_CHANGED"
+          } >> "$GITHUB_OUTPUT"
+          echo "Fichiers modifiés :"
+          if [ -n "$FILES" ]; then printf '%s\n' "$FILES"; else echo "(aucun)"; fi
 
       - name: Install dependencies (lockfile, no install scripts)
         run: npm ci --ignore-scripts
@@ -67,10 +124,13 @@ jobs:
         env:
           PRESENTER: 'voice' # narration with the speaker's voice, validated by him on 2026-11-23 (presenter/published/)
 
-      - name: Check the deck (http; file:// is checked locally)
+      - name: Check the deck (conditional by diff, or full on workflow_dispatch full=true)
         run: npm run check
         env:
           CHECK_HTTP_ONLY: '1'
+          CHECK_FULL: ${{ (github.event_name == 'workflow_dispatch' && inputs.full == true) && '1' || '' }}
+          CHECK_BASE: ${{ steps.changed.outputs.base }}
+          CHECK_CHANGED: ${{ steps.changed.outputs.files }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
