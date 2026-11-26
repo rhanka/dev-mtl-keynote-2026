@@ -283,3 +283,47 @@ Both transports share monotonic `rev` deduplication, so a smartphone (`?role=rem
     `apple-mobile-web-app-capable`, `viewport-fit=cover` and a minimal manifest (`presenter/remote-manifest.json`,
     `display: "fullscreen"`). Without `role=`, none of these tags or files are loaded.
 
+
+## Live voice (local)
+
+Reads edited text aloud in the speaker's cloned voice, sentence by sentence, from the local server only
+(`npm run local`, `EDIT=1`). Nothing of it is published: `src/live-voice.js` is appended to `presenter.js` only by a build
+into `presenter/private/` (the local server's presenter), never into `presenter/dist`, `presenter/published` or `site/`.
+
+Server (`review/live-voice.mjs`, hooked in `review/server.mjs` by one import and one line):
+
+- `POST __review/api/voice/live` with `{ text, lang: 'fr'|'en' }` and the header `x-review: 1` → `200 audio/mp4` (AAC mono,
+  levelled to -18 LUFS by `voice/level.mjs`), or JSON `{ error, code }`: `400` (`empty`, `too_long` over 700 characters,
+  `bad_request`), `502` (`synthesis_failed`, message redacted), `503` (`voice_unavailable`: key, reference or ffmpeg missing).
+- `GET __review/api/voice/live/status` → `{ available, reason, cached }`.
+- Same chain as `voice/clone-v2.mjs`: `speak-text` formatting, Voxtral TTS with the reference
+  `private/voice/work/ref-fr-v3g.wav` (French and English), levelling. The marks `◆ ¶ §` are never spoken.
+- Cache: `presenter/private/voice/live-cache/<hash>.m4a` (git-ignored), keyed by model, reference, language and spoken text.
+  A sentence already heard costs nothing; delete the folder to start over.
+- Key: read on the server only (`MISTRAL_API_KEY`, else `MISTRAL_ENV_FILE`, else `presenter/private/.env`, else the `.env`
+  of a sibling `../sentropic` checkout). Never sent to the browser, never logged.
+
+Client (`window.LiveVoice`, for the ▶ button of the editor):
+
+```js
+LiveVoice.speak(segments, { lang, onSegment, onCue, onState, fallback })   // -> Promise<{ played, stopped, silent }>
+LiveVoice.stop()                                                           // the pending speak() resolves { stopped: true }
+LiveVoice.status()                                                         // -> Promise<{ available, reason, cached }>
+```
+
+- `segments`: `[{ text, cues: [...] }, ...]` (or plain strings), one sentence or one `¶` block each, played in order. The
+  next segment is synthesised while the current one plays.
+- Cues: a `◆` inside `text` fires `onCue(cues[k], i)` for the k-th `◆` of segment `i`, when the voice reaches it (word
+  position scaled to the audio duration: approximate, about a word). Without `◆` in the text, a cue may carry `{ at: 0..1 }`
+  or `{ word: n }`; otherwise it fires when its segment starts.
+- `onSegment(i, segment)` when a segment starts; `onState('synth' | 'play' | 'silent' | 'idle', i)`: show a discreet
+  "synthèse…" on `synth`.
+- API unavailable: `speak()` rejects with an `Error` (French `message` to show, `code`). With `fallback: 'text'` it goes on
+  without sound instead, same callbacks at reading pace (subtitles only), and resolves `{ silent: true }`.
+
+Test: `node review/live-voice.test.mjs` (route, cache, errors, no key in any response or log; stand-in synthesiser, no
+cost). `PLAYWRIGHT_CORE=<path>` adds the client in headless Chrome; `LIVE=1` adds one real sentence in the cloned voice.
+Try it: restart the local server, open the deck, then in the console
+`LiveVoice.speak(['Bonjour Montréal.', 'Voici la ◆ voix en direct.'], { onCue: console.log, onState: console.log })`.
+Limits: about 2 s of wait for a new sentence (none once cached), one take per sentence with no hesitation check (the
+recorded sets keep the best of several), intonation not carried across sentences, each new sentence is one paid TTS request.
