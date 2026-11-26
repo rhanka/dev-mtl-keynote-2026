@@ -38,7 +38,10 @@ export function nameError(v, names, self) {
 }
 
 export function scenarioPicker(options = {}) {
-  const api = options.api || '__review/api', onSelect = options.onSelect || gotoScenario; let current = options.current || currentScenario(), edit = !!options.edit, list = [{ name: FULL, base: true, published: true, dropped: [], hidden: [], voiceToRedo: [] }];
+  const api = options.api || '__review/api', onSelect = options.onSelect || gotoScenario; let current = options.current || currentScenario(), edit = !!options.edit, loaded = false;
+  // Until the list comes from the server: full-track and the scenario the page plays. (Never fall back to full-track before that:
+  // the actions would then rename, fork or delete another scenario than the one on screen.)
+  let list = [{ name: FULL, base: true, published: true, dropped: [], hidden: [], voiceToRedo: [] }]; if (current !== FULL) list.push({ name: current, base: false, published: false, dropped: [], hidden: (window.PRESENTER_SCENARIO && window.PRESENTER_SCENARIO.hidden) || [], voiceToRedo: [] });
   const h = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
   const show = (e, on) => { e.style.display = on ? '' : 'none'; }; // not the hidden attribute: the header resets buttons (all: unset)
   const BTN = 'font:inherit;line-height:1.3;padding:4px 10px;border:1px solid #c8cbd6;border-radius:6px;background:#fff;color:#1a1c3a;cursor:pointer;white-space:nowrap;box-sizing:border-box';
@@ -138,14 +141,14 @@ export function scenarioPicker(options = {}) {
     drawPanel(); panel.style.display = 'block'; bMore.setAttribute('aria-expanded', 'true'); place();
     const f = focus === 'fork' ? fork.inp : focus === 'rename' ? ren.inp : null; if (f) { f.focus(); f.select(); }
   }
-  const bFork = btn('Dupliquer ce scénario', 'Copier ce scénario sous un nouveau nom, puis ouvrir la copie', () => openPanel(true, 'fork')); bFork.setAttribute('data-scenario-fork-open', '');
-  const bMore = btn('Renommer / masquer ▾', 'Renommer ce scénario, masquer ou afficher des slides, supprimer', () => openPanel(!open, null)); bMore.setAttribute('data-scenario-more', ''); bMore.setAttribute('aria-expanded', 'false');
+  const bFork = btn('Dupliquer ce scénario', 'Copier ce scénario sous un nouveau nom, puis ouvrir la copie', () => openPanel(true, 'fork')); bFork.setAttribute('data-scenario-fork-open', ''); bFork.disabled = true; // until the list is loaded
+  const bMore = btn('Renommer / masquer ▾', 'Renommer ce scénario, masquer ou afficher des slides, supprimer', () => openPanel(!open, null)); bMore.disabled = true; bMore.setAttribute('data-scenario-more', ''); bMore.setAttribute('aria-expanded', 'false');
   const msg = h('small', 'display:none'); msg.setAttribute('role', 'status');
 
   function draw() {
-    sel.textContent = ''; if (!names().includes(current)) current = FULL;
+    sel.textContent = ''; if (loaded && !names().includes(current)) current = FULL; // a scenario deleted since the page was loaded
     for (const s of list) { const o = document.createElement('option'), n = (s.hidden || []).length; o.value = s.name; o.textContent = s.name + (s.base ? ' (base)' : '') + (s.published && !s.base ? ' · publié' : '') + (n ? ' · ' + n + ' masqué' + (n > 1 ? 's' : '') : ''); o.title = s.base ? 'presenter/script.json' : s.dropped.length + ' chapitre(s) retiré(s), ' + n + ' masqué(s), ' + s.voiceToRedo.length + ' voix à régénérer'; o.selected = s.name === current; sel.appendChild(o); }
-    show(bFork, edit); show(bMore, edit); if (open) drawPanel();
+    show(bFork, edit); show(bMore, edit); bFork.disabled = bMore.disabled = !loaded; if (open) drawPanel();
   }
   sel.addEventListener('change', () => onSelect(sel.value, atNow()));
   el.append(sel, bFork, bMore, msg); draw();
@@ -153,7 +156,7 @@ export function scenarioPicker(options = {}) {
   window.addEventListener('resize', () => { if (open) place(); });
   el.panel = panel; el.open = openPanel;
   el.refresh = () => fetch(api + '/scenarios').then((r) => (r.ok ? r.json() : null)).then((j) => {
-    if (j && Array.isArray(j.scenarios)) { edit = edit && j.edit !== false; list = j.scenarios; draw(); let was = false; try { was = sessionStorage.getItem(OPEN_KEY) === '1'; } catch { was = false; } if (was && edit && !open) openPanel(true, null); }
+    if (j && Array.isArray(j.scenarios)) { edit = edit && j.edit !== false; list = j.scenarios; loaded = true; draw(); let was = false; try { was = sessionStorage.getItem(OPEN_KEY) === '1'; } catch { was = false; } if (was && edit && !open) openPanel(true, null); }
     return j;
   }).catch(() => null);
   el.refresh(); return el;
