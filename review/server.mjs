@@ -31,6 +31,7 @@ import { build as buildBundle } from './build.mjs';
 import { registerScriptRoutes, presenterRebuilder } from './script-edit.mjs';
 import { registerScenarioRoutes, scenarioRefresher } from './scenario-routes.mjs';
 import { liveVoice } from './live-voice.mjs';
+import { registerTranslateRoutes } from './translate.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..'), site = path.join(root, 'site');
 const EDIT = process.env.EDIT === '1', HOST = '127.0.0.1';
@@ -156,6 +157,7 @@ if (EDIT) {
 // Scenarios (named sets of texts, presenter/tools/scenarios.mjs): the list for everyone, clone / rename / delete / publish with EDIT=1.
 registerScenarioRoutes(api, { edit: EDIT, onChanged: presenter ? scenarioRefresher({ out: pzOut, catalog: path.join(site, 'deck-catalog.js'), audio: () => (['fr', 'en'].map(voiceDir).some((d) => fs.existsSync(d)) ? 'private' : 'none') }) : null });
 if (EDIT) liveVoice(api); // live voice of the editor: POST voice/live (review/live-voice.mjs)
+if (EDIT) registerTranslateRoutes(api); // automatic translation of the editor: POST translate (review/translate.mjs -> llm-mesh gateway, server side only)
 const app = new Hono().route('/__review/api', api);
 
 // ---------- http ----------
