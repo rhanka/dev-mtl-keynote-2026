@@ -3,6 +3,8 @@
 //   presenter/scenarios/<name>.json = any other scenario: a FULL copy of the script (same layout, readable and editable by
 //                                    hand), cloned from another one. It may change fr / en sentences and cues, and drop whole
 //                                    chapters: list their ids in "drop" (the text stays in the file), or delete them.
+//                                    It may also HIDE slides: "hidden" lists slide ids ("usine") or chapter ids ("usine/y22");
+//                                    the deck skips them with ?scenario=<name> (text and voice stay in the file).
 //   presenter/scenarios/published.json = the scenarios shipped online, two at most (default ["full-track"]).
 // Voice: a chapter whose text is the same as in full-track plays the full-track take. A changed chapter needs its own
 // take in presenter/private/voice/scenarios/<name>/<lang>/ (same file names as the full-track takes); until then it
@@ -13,6 +15,7 @@
 //   node presenter/tools/scenarios.mjs clone <from> <to>
 //   node presenter/tools/scenarios.mjs rename <from> <to>
 //   node presenter/tools/scenarios.mjs delete <name>
+//   node presenter/tools/scenarios.mjs hide <name> <slide | slide/chapter>     show <name> <slide | slide/chapter>
 //   node presenter/tools/scenarios.mjs publish <name> [<name>]     (writes published.json; then tools/publish-media.mjs --voice, npm run build)
 //   node presenter/tools/scenarios.mjs build <presenter dir> [all|published|<a,b>] [--audio none|private]
 // Online and locally the deck picks one with ?scenario=<name>; unknown or unpublished = full-track.
@@ -64,6 +67,19 @@ export function setPublished(names) {
   if (!l.length) l.push(FULL); if (l.length > MAX_PUBLISHED) throw new Error('at most ' + MAX_PUBLISHED + ' published scenarios');
   fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(PUBLISHED, JSON.stringify(l) + '\n'); return l;
 }
+// ---------- hidden slides ----------
+/** A slide id ("usine") or a chapter id ("usine/y22"). */
+export const validHide = (id) => typeof id === 'string' && /^[\w.-]{1,60}(\/[\w.-]{1,60})?$/.test(id);
+/** The hidden list of a script: slide ids and chapter ids, as written in its "hidden" field. */
+export const hiddenOf = (sc) => (Array.isArray(sc && sc.hidden) ? sc.hidden.filter((x, i, a) => validHide(x) && a.indexOf(x) === i) : []);
+/** True when that list hides the chapter (itself, or its whole slide). */
+export const hides = (list, chapterId) => list.includes(chapterId) || list.includes(String(chapterId).split('/')[0]);
+/** Hides (on = true) or shows again a slide or a chapter in a scenario; returns its new list. full-track hides nothing: fork it first. */
+export function setHidden(name, id, on = true) {
+  if (name === FULL) throw new Error(FULL + ' is the base: nothing is hidden in it (duplicate it, then hide slides in the copy)');
+  if (!validHide(id)) throw new Error('slide or chapter id expected, like "usine" or "usine/y22" (got ' + JSON.stringify(id) + ')');
+  const d = read(name), l = hiddenOf(d).filter((x) => x !== id); if (on) l.push(id); d.hidden = l; write(name, d); return l;
+}
 const sents = (c, l) => (Array.isArray(c[l]) ? c[l] : c[l] ? [c[l]] : []), same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 /** Ids of full-track chapters this scenario leaves out: its "drop" list, plus the chapters deleted from its file. */
 export function dropped(sc, base) {
@@ -91,9 +107,9 @@ export function findTake(dir, id, lang) {
 }
 /** Voice of a scenario: takes reused from full-track, own takes found, and the takes to make ("voix à régénérer"). */
 export function voiceStatus(name) {
-  const sc = read(name), base = read(FULL), d = diff(name, sc, base), out = { reused: 0, own: [], redo: [] }; if (name === FULL) { out.reused = base.chapters.length * 2; return out; }
+  const sc = read(name), base = read(FULL), d = diff(name, sc, base), hid = hiddenOf(sc), out = { reused: 0, own: [], redo: [] }; if (name === FULL) { out.reused = base.chapters.length * 2; return out; }
   for (const c of sc.chapters || []) {
-    if (d.dropped.includes(c.id)) continue;
+    if (d.dropped.includes(c.id) || hides(hid, c.id)) continue; // a hidden chapter is not played: no take to make
     for (const l of ['fr', 'en']) {
       if (!sents(c, l).length) continue; const changed = d.text[l].includes(c.id) || d.added.includes(c.id), own = findTake(voiceDir(name, l), c.id, l);
       if (own) out.own.push({ id: c.id, lang: l, file: path.relative(path.join(P, '..'), own.file) });
@@ -107,19 +123,20 @@ export function voiceStatus(name) {
 export function summary(name) {
   const sc = read(name), d = diff(name, sc), pub = published(), v = voiceStatus(name);
   return { name, file: path.relative(path.join(P, '..'), fileOf(name)), base: name === FULL, clonedFrom: sc.clonedFrom || null, published: name === FULL || pub.includes(name),
-    chapters: (sc.chapters || []).length - (name === FULL ? 0 : d.dropped.filter((id) => (sc.chapters || []).some((c) => c.id === id)).length), dropped: d.dropped, changed: { fr: d.text.fr, en: d.text.en, cues: d.cues }, voiceToRedo: v.redo.map((r) => r.id + ' ' + r.lang) };
+    chapters: (sc.chapters || []).length - (name === FULL ? 0 : d.dropped.filter((id) => (sc.chapters || []).some((c) => c.id === id)).length), dropped: d.dropped, hidden: hiddenOf(sc), changed: { fr: d.text.fr, en: d.text.en, cues: d.cues }, voiceToRedo: v.redo.map((r) => r.id + ' ' + r.lang) };
 }
 
 // ---------- the scenario switch of the deck page ----------
 /** presenter/scenario.js: loaded BEFORE deck.js. It reads ?scenario=, tells the deck which chapters to leave out, and
  *  (PRESENTER_SCENARIO.load(), called right after script-data.js) loads the scenario's own script over the full-track one. */
-export function scenarioJs(entries) {
-  const L = Object.fromEntries(entries.map((e) => [e.name, { v: e.v, drop: e.drop }]));
+export function scenarioJs(entries, baseHidden = []) {
+  const L = Object.fromEntries(entries.map((e) => [e.name, { v: e.v, drop: e.drop || [], hidden: e.hidden || [] }]));
   return '// Generated by presenter/tools/scenarios.mjs. Do not edit. ?scenario=<name> picks a narration scenario; unknown = full-track.\n'
-    + '(function () {\n  var L = ' + JSON.stringify(L) + ';\n'
+    + '(function () {\n  var L = ' + JSON.stringify(L) + ', H = ' + JSON.stringify(baseHidden) + ';\n'
     + '  var m = /[?&]scenario=([a-z0-9-]+)(?:&|$)/.exec(location.search), asked = m ? m[1] : null, name = asked && Object.prototype.hasOwnProperty.call(L, asked) ? asked : "' + FULL + '";\n'
     + '  var base = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");\n'
     + '  window.PRESENTER_SCENARIO = { name: name, asked: asked, base: "' + FULL + '", list: ["' + FULL + '"].concat(Object.keys(L)), drop: name === "' + FULL + '" ? [] : L[name].drop,\n'
+    + '    hidden: name === "' + FULL + '" ? H : L[name].hidden || [], // slide ids and chapter ids the deck skips (deck/deck.js)\n'
     + '    load: function () { if (name !== "' + FULL + '") document.write(\'<script src="\' + base + "scenarios/" + name + "/script-data.js?v=" + L[name].v + \'"><\\/script>\'); } };\n'
     + '})();\n';
 }
@@ -135,11 +152,21 @@ export function refresh(outDir, which = 'all', opt = {}) {
     if (r.status !== 0) { failed.push(n); fs.rmSync(dir, { recursive: true, force: true }); console.log('FAIL scenario ' + n + ': ' + String(r.stdout || '').split('\n').filter((l) => /^FAIL/.test(l)).join(' · ') + String(r.stderr || '').trim().slice(-300)); continue; }
     if (opt.keepTakes === false) fs.rmSync(path.join(dir, 'narration-takes.json'), { force: true });
     const redo = String(r.stdout || '').split('\n').filter((l) => /^REDO /.test(l)).map((l) => l.slice(5));
-    built.push(n); entries.push({ name: n, v: crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'script-data.js'))).digest('hex').slice(0, 10), drop: dropped(read(n), base) });
-    console.log('scenario ' + n + ': ' + entries.at(-1).drop.length + ' chapter(s) left out' + (redo.length ? ', voice to make for ' + redo.join(', ') : ''));
+    built.push(n); entries.push({ name: n, v: crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'script-data.js'))).digest('hex').slice(0, 10), drop: dropped(read(n), base), hidden: hiddenOf(read(n)) });
+    console.log('scenario ' + n + ': ' + entries.at(-1).drop.length + ' chapter(s) left out' + (entries.at(-1).hidden.length ? ', ' + entries.at(-1).hidden.length + ' hidden' : '') + (redo.length ? ', voice to make for ' + redo.join(', ') : ''));
   }
-  fs.writeFileSync(path.join(outDir, 'scenario.js'), scenarioJs(entries));
+  fs.writeFileSync(path.join(outDir, 'scenario.js'), scenarioJs(entries, hiddenOf(base)));
   return { built, failed };
+}
+/** Rewrites <presenter dir>/scenario.js alone, from the scenarios already built there and the scenario files as they are now:
+ *  enough after a change of a "hidden" list (no text changed, nothing to rebuild). Returns the names it lists. */
+export function writeSwitch(outDir) {
+  const dir = path.join(outDir, 'scenarios'), base = read(FULL), entries = [];
+  for (const n of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+    const data = path.join(dir, n, 'script-data.js'); if (n === FULL || !exists(n) || !fs.existsSync(data)) continue; const sc = read(n);
+    entries.push({ name: n, v: crypto.createHash('sha256').update(fs.readFileSync(data)).update(JSON.stringify(hiddenOf(sc))).digest('hex').slice(0, 10), drop: dropped(sc, base), hidden: hiddenOf(sc) });
+  }
+  fs.writeFileSync(path.join(outDir, 'scenario.js'), scenarioJs(entries, hiddenOf(base))); return entries.map((e) => e.name);
 }
 
 // ---------- command line ----------
@@ -147,12 +174,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [cmd, a, b] = process.argv.slice(2), opt = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
   try {
     if (cmd === 'list' || !cmd) {
-      for (const n of list()) { const s = summary(n); console.log((s.published ? '● ' : '○ ') + n.padEnd(22) + String(s.chapters).padStart(3) + ' chapitres' + (s.base ? '   base (presenter/script.json)' : '   ' + s.dropped.length + ' retiré(s) · texte modifié fr ' + s.changed.fr.length + ', en ' + s.changed.en.length + ' · voix à régénérer ' + s.voiceToRedo.length + '   ' + s.file)); }
+      for (const n of list()) { const s = summary(n); console.log((s.published ? '● ' : '○ ') + n.padEnd(22) + String(s.chapters).padStart(3) + ' chapitres' + (s.base ? '   base (presenter/script.json)' : '   ' + s.dropped.length + ' retiré(s) · ' + s.hidden.length + ' masqué(s) · texte modifié fr ' + s.changed.fr.length + ', en ' + s.changed.en.length + ' · voix à régénérer ' + s.voiceToRedo.length + '   ' + s.file)); }
       console.log('● = publié en ligne (' + path.relative(path.join(P, '..'), PUBLISHED) + ' : ' + JSON.stringify(published()) + ') · ?scenario=<nom>');
     } else if (cmd === 'status') {
       const n = a || FULL, s = summary(n), v = voiceStatus(n);
       console.log('scénario ' + n + (s.base ? ' (base)' : ' · cloné de ' + (s.clonedFrom || '?')) + ' · ' + s.file + ' · ' + (s.published ? 'publié' : 'non publié'));
       console.log('chapitres : ' + s.chapters + (s.dropped.length ? ' · retirés (' + s.dropped.length + ') : ' + s.dropped.join(' ') : ''));
+      console.log('slides masqués (' + s.hidden.length + ') : ' + (s.hidden.join(' ') || '—'));
       console.log('texte modifié  fr (' + s.changed.fr.length + ') : ' + (s.changed.fr.join(' ') || '—')); console.log('               en (' + s.changed.en.length + ') : ' + (s.changed.en.join(' ') || '—'));
       console.log('cues modifiés (' + s.changed.cues.length + ') : ' + (s.changed.cues.join(' ') || '—') + '   (la prise de voix est gardée)');
       console.log('voix reprises de full-track : ' + v.reused + ' prise(s) · prises propres au scénario : ' + v.own.length);
@@ -160,8 +188,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else if (cmd === 'clone') { clone(a, b); console.log('créé : ' + path.relative(path.join(P, '..'), fileOf(b)) + ' (copie de ' + a + ')'); }
     else if (cmd === 'rename') { rename(a, b); console.log('renommé : ' + a + ' → ' + b); }
     else if (cmd === 'delete') { remove(a); console.log('supprimé : ' + a); }
+    else if (cmd === 'hide' || cmd === 'show') { console.log('masqués dans ' + a + ' : ' + (setHidden(a, b, cmd === 'hide').join(' ') || '—')); }
     else if (cmd === 'publish') { console.log('publiés : ' + JSON.stringify(setPublished(process.argv.slice(3).filter((x) => !x.startsWith('--')))) + ' · ensuite : node tools/publish-media.mjs --voice (voix), puis npm run build'); }
     else if (cmd === 'build') { const r = refresh(path.resolve(a), b && !b.startsWith('--') ? b : 'all', { audio: opt('audio', 'none'), catalog: opt('catalog', path.join(P, '../site/deck-catalog.js')) }); console.log('built: ' + (r.built.join(', ') || 'none')); if (r.failed.length) process.exit(1); }
-    else { console.error('usage: scenarios.mjs list | status <name> | clone <from> <to> | rename <from> <to> | delete <name> | publish <name> [<name>] | build <presenter dir> [all|published|a,b]'); process.exit(2); }
+    else { console.error('usage: scenarios.mjs list | status <name> | clone <from> <to> | rename <from> <to> | delete <name> | hide <name> <slide[/chapter]> | show <name> <slide[/chapter]> | publish <name> [<name>] | build <presenter dir> [all|published|a,b]'); process.exit(2); }
   } catch (e) { console.error(String(e.message || e)); process.exit(1); }
 }

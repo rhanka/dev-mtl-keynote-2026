@@ -89,6 +89,8 @@ if (process.env.PRESENTER === 'voice') {
   for (const f of ['narration-takes.json', 'audio', 'private']) fs.rmSync(path.join(pz, f), { recursive: true, force: true });
   if (fs.existsSync(path.join(pz, 'scenarios'))) for (const n of fs.readdirSync(path.join(pz, 'scenarios'))) fs.rmSync(path.join(pz, 'scenarios', n, 'narration-takes.json'), { force: true }); // recording-studio files and sound stay out of the site
 }
+// The scenario switch always carries the scenario files as they are now (their hidden slides included), whatever prepared the folder.
+if (has() && fs.existsSync(path.join(pz, 'scenario.js'))) (await import('../presenter/tools/scenarios.mjs')).writeSwitch(pz);
 const idx = path.join(out, 'index.html'), on = has(), onScn = on && fs.existsSync(path.join(pz, 'scenario.js')); // scenario.js: ?scenario=<name> picks a published narration scenario
 // Multi-screen sync (presenter/src/sync{,-remote}.js, sync.css): shipped alongside the presenter, loaded lazily ONLY if role= is in the URL.
 let syncPre = '', syncLoad = '';
