@@ -1,0 +1,140 @@
+// End-to-end check of the local script editor ("Éditable" mode) in a headless Chromium, against the running local server.
+//   PLAYWRIGHT_CORE=<path to playwright-core> node review/e2e-editor.mjs [--base <url>] [--shot <png>]
+// The page is the real local deck; the editor's routes (/__review/api/script...) are answered in this process by the same
+// route module (review/script-edit.mjs) over a COPY of presenter/script.json in a temp folder: the real script, the journal
+// and the local presenter build are never written. Works whether or not the running server already has the routes.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { Hono } from 'hono';
+import { registerScriptRoutes } from './script-edit.mjs';
+
+const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..');
+let running = 'http://127.0.0.1:8790/'; try { running = JSON.parse(fs.readFileSync(path.join(here, '.server.json'), 'utf8')).url || running; } catch (e) { /* default */ }
+const arg = (n, d) => (process.argv.indexOf('--' + n) > 0 ? process.argv[process.argv.indexOf('--' + n) + 1] : d);
+const base = arg('base', running).replace(/\/?$/, '/'), shot = arg('shot', '');
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || path.join(root, 'node_modules/playwright-core'));
+const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
+let failed = 0; const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) failed++; };
+
+// ---- the routes, over a copy of the script
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-editor-')), file = path.join(tmp, 'script.json'), logFile = path.join(tmp, 'subs-alt.log.jsonl');
+fs.copyFileSync(path.join(root, 'presenter/script.json'), file);
+const disk = () => JSON.parse(fs.readFileSync(file, 'utf8')), chapter = (id) => disk().chapters.find((c) => c.id === id), ORIGINAL = disk();
+const api = new Hono(); registerScriptRoutes(api, { store: { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' }, logFile });
+const realBefore = fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8');
+
+const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }); const errors = [];
+async function open() {
+  const p = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  p.on('pageerror', (e) => errors.push(String(e))); p.on('dialog', (d) => d.accept());
+  await p.route(/\/__review\/api\/script(\/|\?|$)/, async (route) => {
+    const rq = route.request(), u = new URL(rq.url()), r = await api.fetch(new Request('http://local' + u.pathname.replace('/__review/api', '') + u.search, { method: rq.method(), headers: { 'content-type': 'application/json' }, body: rq.method() === 'GET' ? undefined : rq.postData() }));
+    await route.fulfill({ status: r.status, contentType: 'application/json', body: await r.text() });
+  });
+  // the presenter of the page is the current source (presenter/src), whatever the age of the local build
+  await p.route(/\/presenter\/presenter\.js(\?|$)/, (route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(root, 'presenter/src', f), 'utf8')).join('\n') }));
+  await p.goto(base + '?auto=0'); await p.waitForFunction(() => window.Deck && window.Presenter && document.querySelector('#view iframe.on')); await p.waitForTimeout(1500);
+  if (!(await p.evaluate(() => !!document.getElementById('ed-switch')))) await p.addScriptTag({ path: path.join(here, 'dist/editor.js') }); // a server started before the editor existed
+  await p.waitForSelector('#ed-switch'); return p;
+}
+const edit = async (p) => { await p.click('#ed-switch button:nth-child(2)'); await p.waitForFunction(() => document.body.classList.contains('ed-on') && window.DeckEditor.state().rev && document.querySelector('#ed-body iframe') && document.querySelector('#ed-body iframe').contentDocument.querySelectorAll('.s').length > 5); await p.waitForTimeout(400); };
+// In the text frame of `lang`: replaces `from` by `to` in the section of chapter `id`, as typing would.
+const retype = (p, lang, id, from, to) => p.evaluate(([lang, id, from, to]) => { const d = document.querySelector('#ed-body iframe[data-lang="' + lang + '"]').contentDocument; let n = d.querySelector('.s[data-id="' + id + '"]').nextSibling;
+  for (; n && !(n.nodeType === 1 && n.classList.contains('s')); n = n.nextSibling) if (n.nodeType === 3 && n.data.includes(from)) { n.data = n.data.replace(from, to); d.body.dispatchEvent(new InputEvent('input', { bubbles: true })); return true; } return false; }, [lang, id, from, to]);
+const sectText = (p, lang, id) => p.evaluate(([lang, id]) => { const s = window.DeckEditor.read(lang).find((x) => x.id === id); return s ? s.text.replace(/\s+/g, ' ').trim() : null; }, [lang, id]);
+const press = (p, sel) => p.locator(sel).click(); // the click waits until the button is enabled
+const status = (p, re) => p.waitForFunction((re) => new RegExp(re).test([...document.querySelectorAll('#ed-tools .st')].map((e) => e.textContent).join(' ')), re, { timeout: 15000 });
+const button = (label) => '#ed-tools button.b:has-text("' + label + '")';
+
+try {
+  const p = await open();
+  // ---- 1. the two modes
+  ok(await p.evaluate(() => !document.body.classList.contains('ed-on') && document.querySelector('#ed-switch button.on').textContent === 'Sous-titres'), 'the deck opens in "Sous-titres" mode, with the switch');
+  await edit(p);
+  const first = await p.evaluate(() => { const d = document.querySelector('#ed-body iframe').contentDocument, t = d.body.textContent; return { frames: document.querySelectorAll('#ed-body iframe').length, sects: d.querySelectorAll('.s').length, cues: d.querySelectorAll('.c').length, paras: t.split('¶').length - 1, order: Presenter.order().length, stage: document.getElementById('stage').getBoundingClientRect().height, panel: document.getElementById('ed-panel').getBoundingClientRect().top, editable: d.body.isContentEditable }; });
+  ok(first.frames === 1 && first.editable && first.sects === first.order, '"Éditable": ONE text block for the whole presentation, a § per chapter of the running order (' + first.sects + ')');
+  const nCues = ORIGINAL.chapters.reduce((n, c) => n + (c.cues || []).length, 0), nSent = ORIGINAL.chapters.reduce((n, c) => n + c.fr.length, 0);
+  ok(first.cues === nCues && first.paras === nSent, 'every action is a ◆ (' + first.cues + '/' + nCues + ') and every sentence ends with a ¶ (' + first.paras + '/' + nSent + ')');
+  ok(Math.abs(first.stage - first.panel) < 2 && first.panel > 300, 'the slide preview sits above the text (' + Math.round(first.panel) + ' px)');
+  // ---- 2. scrolling the text moves between the slides, and back
+  // scrolls as a reader does, with the wheel over the text
+  const wheel = async (dy) => { const b = await p.locator('#ed-body iframe').boundingBox(); await p.mouse.move(b.x + 300, b.y + b.height / 2); await p.mouse.wheel(0, dy); };
+  const scrollTo = async (id) => { for (let k = 0; k < 4; k++) { const dy = await p.evaluate((id) => { const f = document.querySelector('#ed-body iframe'), s = f.contentDocument.querySelector('.s[data-id="' + id + '"]'); return Math.round(s.offsetTop - 10 - f.contentWindow.scrollY); }, id); if (Math.abs(dy) < 3) return; await wheel(dy); await p.waitForTimeout(500); } };
+  await scrollTo('usine/y26'); await p.waitForFunction(() => Deck.state().slide === 'usine' && Deck.state().view === 'y26' && Presenter.state().id === 'usine/y26', null, { timeout: 15000 }).catch(() => {});
+  ok(await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view) === 'usine/y26', 'scrolling the text until « § usine/y26 » passes the reading line shows that slide');
+  await p.waitForTimeout(1200);
+  await wheel(150); await p.waitForTimeout(900);
+  const sc = await p.evaluate(() => ({ cur: window.DeckEditor.state().cur, t: Presenter.state().t, id: Presenter.state().id }));
+  ok(sc.id === 'usine/y26' && sc.cur.type !== 'sect' && sc.t > 0, 'scrolling further crosses a ' + (sc.cur.type === 'cue' ? '◆' : '¶') + ' of the same slide: the preview moves to that instant (t = ' + sc.t.toFixed(1) + ' s)');
+  await p.evaluate(() => Deck.go('bio', '2002')); await p.waitForTimeout(2500);
+  const back = await p.evaluate(() => { const f = document.querySelector('#ed-body iframe'), s = f.contentDocument.querySelector('.s[data-id="bio/2002"]'); return { top: s.getBoundingClientRect().top, cap: document.getElementById('ed-cap').textContent }; });
+  ok(back.top > -5 && back.top < 80 && /bio\/2002/.test(back.cap), 'changing slide in the deck scrolls the text to its § (top ' + Math.round(back.top) + ' px)');
+  // ---- 3. a click on a ◆ places the preview at that instant
+  await scrollTo('usine/y26'); await p.waitForFunction(() => Presenter.state().id === 'usine/y26' && !Deck.state().transition, null, { timeout: 15000 }); await p.waitForTimeout(1500);
+  const ref = 'usine/y26#' + ORIGINAL.chapters.find((c) => c.id === 'usine/y26').cues.findIndex((q) => q.send && q.send.id === 'harness');
+  const f1 = p.frameLocator('#ed-body iframe'); await f1.locator('.c[data-ref="' + ref + '"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(900); await f1.locator('.c[data-ref="' + ref + '"]').click(); await p.waitForTimeout(900);
+  const cl = await p.evaluate(() => { const s = Presenter.state(), ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === 'usine/y26'), tl = PZTiming.chapter(ch, s.voice); return { cur: window.DeckEditor.state().cur, t: s.t, id: s.id, playing: s.playing, seg: tl.segs[4], cap: document.getElementById('ed-cap').textContent, side: document.getElementById('ed-side').textContent }; });
+  ok(cl.cur.ref === ref && cl.id === 'usine/y26' && !cl.playing && cl.t >= cl.seg.s && cl.t <= cl.seg.e + 0.1, 'a click on the ◆ of the harness station stops the preview inside its sentence (t = ' + cl.t.toFixed(2) + ' s, sentence 5 = ' + cl.seg.s + '–' + cl.seg.e + ')');
+  ok(/◆ station harness/.test(cl.cap) && /harnais|harness/i.test(cl.cap) && /station harness/.test(cl.side), 'the caption names the action and shows the sentence of that instant; the side list names the actions of the slide');
+  if (shot) { await p.waitForTimeout(1200); await p.screenshot({ path: shot }); console.log('shot ' + shot); }
+  // ---- 4. "Sous-titres seulement": alternative text, script and voice untouched
+  const ID = 'ouverture/titre', OLD = ORIGINAL.chapters.find((c) => c.id === ID).fr[1], ALT = 'Gardez bien ce point d’interrogation.';
+  const tlBefore = await p.evaluate((id) => { const ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === id); return JSON.stringify({ segs: PZTiming.chapter(ch, 'fr').segs, audio: ch.audio ? ch.audio.fr.src : null }); }, ID);
+  ok(await retype(p, 'fr', ID, OLD, ALT), 'the second sentence of ' + ID + ' is retyped');
+  await press(p, button('Enregistrer : sous-titres seulement')); await status(p, 'enregistré');
+  let c = chapter(ID);
+  ok(c.subsAlt && c.subsAlt.fr.lines[1] === ALT && JSON.stringify(c.fr) === JSON.stringify(ORIGINAL.chapters.find((x) => x.id === ID).fr) && !c.retake, 'saved as subsAlt.fr; fr[] and the retake flag are untouched');
+  const log1 = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  ok(log1.length === 1 && log1[0].kind === 'subs' && log1[0].chapter === ID && log1[0].before.script[1] === OLD && log1[0].after.subs[1] === ALT, 'one journal line with the text before and after');
+  // ---- 5. reload: the alternative subtitle is shown, the voice and its timings are the same
+  await p.close(); const q = await open(); await edit(q);
+  ok((await sectText(q, 'fr', ID)).includes(ALT) && await q.evaluate((id) => /texte alternatif/.test(document.querySelector('#ed-body iframe').contentDocument.querySelector('.s[data-id="' + id + '"]').textContent), ID), 'after a reload the editor shows the alternative text, marked « texte alternatif »');
+  await q.click('#ed-switch button:nth-child(1)'); await q.waitForFunction(() => !document.body.classList.contains('ed-on'));
+  await q.evaluate(() => { Presenter.set('sound', false); Deck.go('ouverture', 'titre'); }); await q.waitForFunction((id) => Presenter.state().id === id && !Deck.state().transition, ID, { timeout: 15000 }); await q.waitForTimeout(500);
+  const tlAfter = await q.evaluate((id) => { const ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === id); return JSON.stringify({ segs: PZTiming.chapter(ch, 'fr').segs, audio: ch.audio ? ch.audio.fr.src : null }); }, ID);
+  ok(tlAfter === tlBefore, 'the voice file and the sentence timings of the chapter are unchanged');
+  await q.evaluate(() => { Presenter.goSentence(1); Presenter.play(); });
+  const seen = await q.waitForFunction((alt) => Presenter.state().subtitle === alt, ALT, { timeout: 15000 }).then(() => true, () => false);
+  ok(seen, 'while it plays, the subtitle of that sentence is the alternative text');
+  ok(await q.waitForFunction(() => document.getElementById('pz-subs').classList.contains('ed-alt'), null, { timeout: 3000 }).then(() => true, () => false), 'the subtitle carries the discreet "alternative text" mark');
+  await q.evaluate(() => Presenter.pause());
+  // ---- 6. back to the original
+  await edit(q); await q.frameLocator('#ed-body iframe').locator('.s[data-id="' + ID + '"]').click(); await q.waitForTimeout(600);
+  await press(q, button('Revenir à l’original')); await status(q, 'original rétabli');
+  ok(!chapter(ID).subsAlt && (await sectText(q, 'fr', ID)).includes(OLD), 'back to the original: no subsAlt left, the text shows the script sentence again');
+  // ---- 7. "Appliquer au script": the text becomes the script, the chapter is flagged for a new voice take
+  const NEW = 'Gardez le point d’interrogation en tête, on y reviendra.';
+  await retype(q, 'fr', ID, OLD, NEW); await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  c = chapter(ID);
+  ok(c.fr[1] === NEW && c.retake === true && c.en.length === c.fr.length, 'the sentence is in fr[], the chapter carries retake: true');
+  ok(await q.evaluate((id) => /voix à régénérer : 1/.test(document.querySelector('#ed-tools .rk').textContent) && !PRESENTER_SCRIPT.chapters.find((c) => c.id === id).audio, ID), 'the toolbar lists 1 voice to regenerate; the page no longer plays the old take on that chapter');
+  // one more sentence in French only: refused, the other language must be aligned
+  await retype(q, 'fr', ID, NEW, NEW + ' ¶ Une phrase de plus.'); await press(q, button('Appliquer au script')); await q.waitForSelector('#ed-msg:not([hidden])');
+  ok(/alignez l’autre langue/.test(await q.textContent('#ed-msg')) && chapter(ID).fr.length === 2, 'one more sentence in French only is refused with a clear message, nothing is written');
+  await q.click('#ed-msg button'); await q.click(button('Côte à côte')); await q.waitForFunction(() => document.querySelectorAll('#ed-body iframe').length === 2); await q.waitForTimeout(500);
+  await retype(q, 'fr', ID, NEW, NEW + ' ¶ Une phrase de plus.'); await retype(q, 'en', ID, 'Keep the question mark in mind.', 'Keep the question mark in mind. ¶ One more sentence.');
+  await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  c = chapter(ID); ok(c.fr.length === 3 && c.en.length === 3 && c.en[2] === 'One more sentence.', 'side by side, both languages are saved together with the same number of sentences');
+  await q.click(button('Côte à côte')); await q.waitForFunction(() => document.querySelectorAll('#ed-body iframe').length === 1); await q.waitForTimeout(400);
+  // ---- 8. moving a ◆ like a character: its cue follows (sentence and word)
+  const SID = 'usine/startup26', cref = SID + '#1';
+  const fq = q.frameLocator('#ed-body iframe'); await fq.locator('.c[data-ref="' + cref + '"]').scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await fq.locator('.c[data-ref="' + cref + '"]').click();
+  await q.keyboard.press('Alt+ArrowRight'); await q.keyboard.press('Alt+ArrowRight'); await q.waitForTimeout(400);
+  await press(q, button('Appliquer au script')); await status(q, 'enregistré');
+  const cue = chapter(SID).cues[1], was = ORIGINAL.chapters.find((x) => x.id === SID);
+  ok(cue.at === 's1' && cue.word && cue.word.fr && was.fr[1].includes(cue.word.fr) && cue.word.en && JSON.stringify(cue.send) === JSON.stringify(was.cues[1].send) && !chapter(SID).retake, 'the ◆ moved two words to the right now fires on « ' + (cue.word && cue.word.fr) + ' » (same action, text and voice untouched)');
+  const kinds = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l).kind);
+  ok(kinds.includes('revert') && kinds.includes('script') && kinds.includes('cues'), 'the journal holds the subtitle, script and cue changes (' + kinds.join(', ') + ')');
+  await q.close();
+  // ---- 9. nothing was written for real, nothing of the editor is in the site
+  ok(fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8') === realBefore, 'the real presenter/script.json was not touched by this test');
+  const site = path.join(root, 'site'), hits = [];
+  if (fs.existsSync(site)) for (const f of fs.readdirSync(site, { recursive: true })) { const a = path.join(site, String(f)); if (/editor/.test(path.basename(a)) && !/slides\//.test(a)) hits.push(String(f)); if (/\.(js|html)$/.test(a) && fs.statSync(a).isFile() && fs.statSync(a).size < 3e6 && /ed-switch|DeckEditor|script\/save|__review\/editor/.test(fs.readFileSync(a, 'utf8'))) hits.push(String(f)); }
+  ok(hits.length === 0, 'site/ holds no byte of the editor' + (hits.length ? ': ' + hits.join(', ') : ''));
+  ok(errors.length === 0, 'no page error' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+} catch (e) { console.log('FAIL exception: ' + (e && e.stack || e)); failed++; }
+finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+console.log(failed ? failed + ' check(s) failed' : 'editor e2e: all checks passed'); process.exit(failed ? 1 : 0);
