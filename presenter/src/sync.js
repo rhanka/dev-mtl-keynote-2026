@@ -1560,6 +1560,53 @@
     }
   }
 
+  var chronoConfirmModal = null, chronoConfirmOpenedAt = 0;
+  function closeChronoConfirm() {
+    if (chronoConfirmModal) chronoConfirmModal.hidden = true;
+  }
+  function openChronoResetConfirm() {
+    if (!chronoHasStarted()) return;
+    if (!chronoConfirmModal) {
+      chronoConfirmModal = el('div', 'dk-modal');
+      chronoConfirmModal.id = 'sync-chrono-confirm';
+      chronoConfirmModal.setAttribute('role', 'dialog');
+      chronoConfirmModal.setAttribute('aria-modal', 'true');
+      chronoConfirmModal.addEventListener('click', function (e) {
+        if (e.target === chronoConfirmModal && performance.now() - chronoConfirmOpenedAt > 250) closeChronoConfirm();
+      });
+      document.body.appendChild(chronoConfirmModal);
+    }
+    var fr = uiLang() !== 'en';
+    chronoConfirmModal.innerHTML = '';
+    var card = el('div', 'dk-card');
+    var head = el('div', 'dk-card-head');
+    head.appendChild(el('h2', '', fr ? 'Remettre le chrono à zéro ?' : 'Reset stopwatch to zero?'));
+    var xBtn = el('button', 'dk-card-close', '✕');
+    xBtn.type = 'button';
+    xBtn.setAttribute('aria-label', fr ? 'Fermer' : 'Close');
+    xBtn.addEventListener('click', closeChronoConfirm);
+    head.appendChild(xBtn);
+    card.appendChild(head);
+    var acts = el('div', 'dk-actions');
+    var cBtn = el('button', '', fr ? 'Annuler' : 'Cancel');
+    cBtn.type = 'button';
+    cBtn.id = 'sync-chrono-confirm-cancel';
+    cBtn.addEventListener('click', closeChronoConfirm);
+    var oBtn = el('button', 'dk-pri', fr ? '↺ Remettre à zéro' : '↺ Reset');
+    oBtn.type = 'button';
+    oBtn.id = 'sync-chrono-confirm-ok';
+    oBtn.addEventListener('click', function () {
+      closeChronoConfirm();
+      doChronoReset();
+    });
+    acts.append(cBtn, oBtn);
+    card.appendChild(acts);
+    chronoConfirmModal.appendChild(card);
+    chronoConfirmOpenedAt = performance.now();
+    chronoConfirmModal.hidden = false;
+    try { oBtn.focus(); } catch (e) { /* ignore */ }
+  }
+
   function bindChronoButton(btn) {
     var holdTimer = 0, longFired = false;
     function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } }
@@ -1571,8 +1618,7 @@
       holdTimer = setTimeout(function () {
         holdTimer = 0;
         longFired = true;
-        if (state.chronoRunning) doChronoPause();
-        else if ((state.chronoBaseMs || 0) > 0) doChronoReset();
+        if (chronoHasStarted()) openChronoResetConfirm();
       }, 600);
     });
     btn.addEventListener('pointerup', clearHold);
@@ -1583,7 +1629,7 @@
       e.stopPropagation();
       clearHold();
       if (longFired) { longFired = false; btn.blur(); return; }
-      if (!state.chronoRunning) doChronoStart();
+      doChronoToggle();
       btn.blur();
     });
   }
@@ -1598,7 +1644,7 @@
     var chronoBtn = el('button', 'sync-chrono-btn', '⏱ 0:00 écoulé');
     chronoBtn.type = 'button';
     chronoBtn.id = 'sync-chrono-btn';
-    chronoBtn.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+    chronoBtn.title = 'Chrono · Toucher : démarrer / pause / reprise · Appui long : zéro';
     chronoBtn.setAttribute('aria-label', 'Chronomètre réel');
     bindChronoButton(chronoBtn);
 
@@ -1792,7 +1838,7 @@
       landChrono = el('button', 'sync-land-chrono', '⏱ 0:00 écoulé');
       landChrono.type = 'button';
       landChrono.id = 'sync-land-chrono';
-      landChrono.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+      landChrono.title = 'Chrono · Toucher : démarrer / pause / reprise · Appui long : zéro';
       bindChronoButton(landChrono);
       landRemain = el('span', 'sync-land-remain', 'reste 0:00 à pitcher');
       landDelta = el('span', 'sync-delta sync-land-delta', '');
@@ -2231,9 +2277,9 @@
       ui.chronoBtn.classList.toggle('is-running', chronoOn);
       ui.chronoBtn.classList.toggle('is-paused', !chronoOn && chronoStarted);
       ui.chronoBtn.title = chronoOn
-        ? 'Chrono en cours · Appui long : pause'
+        ? 'Chrono en cours · Toucher : pause · Appui long : zéro'
         : chronoStarted
-          ? 'Chrono en pause · Cliquer : reprendre · Appui long : zéro'
+          ? 'Chrono en pause · Toucher : reprendre · Appui long : zéro'
           : 'Démarrer le chrono · Démarre aussi au 1er play / Suivant';
     }
     if (ui.chronoReset) {
