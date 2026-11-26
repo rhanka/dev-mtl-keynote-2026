@@ -1,12 +1,122 @@
 // End-to-end check of the deck player on the built site, over http and file://.
 // With `--base https://host/` (or DECK_URL) it checks the published site instead: certificate, every file of the local
 // site/ served 200 with the right content type and the same bytes, robots/noindex, then the same deck walk over that URL.
-import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'site');
+// Conditional mode (CI): CHECK_CHANGED=<paths> or CHECK_SINCE=<git ref> selects only the affected test groups
+// (always socle; slides/<id>/** -> those slides 2D; cinematic/** -> 3D; presenter/** or deck/** -> viewer;
+// polls/** or review/** -> /sondage & comments; tools/check-deck.mjs or .github/** -> socle + sample of each family).
+// Full mode (all 55 chapters): CHECK_FULL=1, --full, --base, or default when neither CHECK_CHANGED nor CHECK_SINCE is set.
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
+const tStart = Date.now();
+const repoRoot = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.join(repoRoot, 'site');
 const require = createRequire(import.meta.url); const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const arg = process.argv.indexOf('--base'); let live = arg > 0 ? process.argv[arg + 1] : process.env.DECK_URL; if (live && !live.endsWith('/')) live += '/';
+
+function readKnownSlides() {
+  try {
+    const src = fs.readFileSync(path.join(root, 'deck-data.js'), 'utf8');
+    const win = {}; new Function('window', src)(win);
+    if (win.DECK && Array.isArray(win.DECK.order)) return win.DECK.order;
+  } catch {}
+  return ['ouverture', 'bio', 'usine', 'connaissance', 'decision', 'delegation', 'journee'];
+}
+
+function resolvePlan() {
+  const only = process.env.CHECK_ONLY || '';
+  if (only === 'pause' || only === 'sync') {
+    return { mode: 'only', only, groups: [only], reasons: [{ group: only, why: 'CHECK_ONLY=' + only }] };
+  }
+  const wantFull = Boolean(live) || process.env.CHECK_FULL === '1' || process.argv.includes('--full')
+    || (process.env.CHECK_CHANGED === undefined && !process.env.CHECK_SINCE);
+  if (wantFull) {
+    const why = live ? '--base ' + live : (process.env.CHECK_FULL === '1' || process.argv.includes('--full')) ? 'CHECK_FULL=1 / --full (vérification complète demandée)' : 'mode complet par défaut (ni CHECK_CHANGED ni CHECK_SINCE)';
+    return {
+      mode: 'full',
+      groups: ['socle', 'full-walk (55 chapitres)', 'viewer', 'cinematic', 'polls-review'],
+      reasons: [{ group: 'complet', why }]
+    };
+  }
+  let files = [], baseLabel = process.env.CHECK_BASE || '', gitFallback = false;
+  if (process.env.CHECK_CHANGED !== undefined) {
+    files = process.env.CHECK_CHANGED.split(/[\r\n,]+/).map((s) => s.trim().replace(/^\.\//, '')).filter(Boolean);
+    if (!baseLabel) baseLabel = 'CHECK_CHANGED';
+  } else if (process.env.CHECK_SINCE) {
+    baseLabel = process.env.CHECK_SINCE;
+    try {
+      const out = execFileSync('git', ['diff', '--name-only', process.env.CHECK_SINCE + '..HEAD'], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      files = out.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    } catch (e) {
+      gitFallback = true;
+    }
+  }
+  const knownSlides = new Set(readKnownSlides());
+  const slideFiles = new Map(); // slideId -> [files]
+  const cineTargets = new Set(), cineFiles = [];
+  const viewerFiles = [], deckFiles = [], pollsFiles = [], metaFiles = [];
+  for (const f of files) {
+    const ms = /^slides\/([^/]+)\//.exec(f);
+    if (ms && knownSlides.has(ms[1])) {
+      if (!slideFiles.has(ms[1])) slideFiles.set(ms[1], []);
+      slideFiles.get(ms[1]).push(f);
+    }
+    if (f.startsWith('cinematic/')) {
+      cineFiles.push(f);
+      if (/cinematic\/src\/(40-factory|42-robots|50-avatar)\.js$|cinematic\/dist\/avatar\.js$/.test(f)) cineTargets.add('usine/y26');
+      else if (/cinematic\/(src\/45-connaissance\.js|tools\/extract-connaissance\.mjs)$/.test(f)) cineTargets.add('connaissance/inf');
+      else if (/cinematic\/(src\/46-delegation\.js|tools\/extract-delegation\.mjs)$/.test(f)) cineTargets.add('delegation/graph');
+      else if (/cinematic\/src\/60-stage\.js$/.test(f)) cineTargets.add('bio/1994');
+      else cineTargets.add('usine/y26'); // transition témoin par défaut
+    }
+    if (f.startsWith('presenter/') || f.startsWith('deck/')) {
+      viewerFiles.push(f);
+      if (f.startsWith('deck/')) deckFiles.push(f);
+    }
+    if (f.startsWith('polls/') || f.startsWith('review/')) pollsFiles.push(f);
+    if (f === 'tools/check-deck.mjs' || f.startsWith('.github/') || /^tools\/(build-site|harden-site|publish-media)\.mjs$/.test(f) || /^package(-lock)?\.json$/.test(f)) {
+      metaFiles.push(f);
+    }
+  }
+  const isSample = gitFallback || metaFiles.length > 0;
+  const slides = [...slideFiles.keys()];
+  const cinematic = [...cineTargets];
+  const viewer = viewerFiles.length > 0;
+  let viewerSample = false;
+  let pollsReview = pollsFiles.length > 0;
+  const reasons = [
+    { group: 'socle', why: 'toujours actif (chargement, en-tête, suivant/précédent, 0 erreur console / requête externe)' }
+  ];
+  const summarize = (xs) => xs.length <= 3 ? xs.join(', ') : xs.slice(0, 3).join(', ') + ' (+' + (xs.length - 3) + ')';
+  for (const id of slides) reasons.push({ group: 'slides[' + id + ']', why: summarize(slideFiles.get(id)) });
+  if (cineFiles.length) reasons.push({ group: 'cinematic[' + cinematic.join(',') + ']', why: summarize(cineFiles) });
+  if (viewer) reasons.push({ group: 'viewer', why: summarize(viewerFiles) + (deckFiles.length ? ' (+ organiseur)' : '') });
+  if (pollsFiles.length) reasons.push({ group: 'polls-review', why: summarize(pollsFiles) });
+  if (isSample) {
+    const why = gitFallback ? 'CHECK_SINCE introuvable -> repli sur un échantillon de chaque famille' : summarize(metaFiles) + ' -> échantillon de chaque famille';
+    reasons.push({ group: 'sample', why });
+    if (!slides.length) slides.push('ouverture');
+    if (!cinematic.length) cinematic.push('usine/y26');
+    if (!viewer) viewerSample = true;
+    pollsReview = true;
+  }
+  const groups = ['socle'];
+  if (slides.length) groups.push('slides[' + slides.join(',') + ']');
+  if (cinematic.length) groups.push('cinematic[' + cinematic.join(',') + ']');
+  if (viewer) groups.push('viewer' + (deckFiles.length ? '+organiser' : ''));
+  else if (viewerSample) groups.push('viewer-sample');
+  if (pollsReview) groups.push('polls-review');
+  return { mode: 'conditional', baseLabel, files, slides, cinematic, viewer, viewerSample, deckChanged: deckFiles.length > 0, pollsReview, isSample, groups, reasons };
+}
+
+const plan = resolvePlan();
+console.log('=== check-deck (mode: ' + (plan.mode === 'full' ? 'complet — 55 chapitres' : plan.mode === 'only' ? 'only:' + plan.only : 'conditionnel') + ') ===');
+if (plan.mode === 'conditional') console.log('base     : ' + plan.baseLabel + ' (' + plan.files.length + ' fichier(s) modifié(s))');
+console.log('groupes  : ' + plan.groups.join(', '));
+console.log('raisons  :');
+for (const r of plan.reasons) console.log('  - ' + r.group + ' : ' + r.why);
+console.log('=======================================');
+
 let mockAuthCode = 0; const mockSseRes = new Set();
 const srv = http.createServer((q, r) => {
   const u = q.url.split('?')[0];
@@ -22,22 +132,44 @@ const srv = http.createServer((q, r) => {
     q.on('close', () => mockSseRes.delete(r));
     return;
   }
-  const p = path.join(root, u === '/' ? 'index.html' : path.normalize(u)); if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+  let p = path.join(root, u === '/' ? 'index.html' : path.normalize(u));
+  if (p.startsWith(root) && fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+  if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
 }).listen(0, '127.0.0.1');
 await new Promise((r) => srv.on('listening', r)); const base = live || 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader'] }); let bad = 0;
-// REVIEW_REMOTE (online comments, review/REMOTE.md) and SYNC_REMOTE (multi-screen sync, review/remote/SYNC.md):
+// REVIEW_REMOTE (online comments, review/REMOTE.md), POLL_API (/sondage), and SYNC_REMOTE (multi-screen sync):
 // the check answers locally itself so it never depends on live remote services during npm run check.
-const REMOTE = (process.env.REVIEW_REMOTE || '').replace(/\/$/, '');
+let detectedReviewRemote = '';
+try {
+  const cfgPath = path.join(root, 'review/config.js');
+  if (fs.existsSync(cfgPath)) { const w = {}; new Function('window', fs.readFileSync(cfgPath, 'utf8'))(w); detectedReviewRemote = (w.DECK_REVIEW && w.DECK_REVIEW.remote) || ''; }
+} catch {}
+const REMOTE = (process.env.REVIEW_REMOTE || detectedReviewRemote || '').replace(/\/$/, '');
+const POLL_REM = (process.env.POLL_API !== undefined ? process.env.POLL_API : 'https://feedbacks.sent-tech.ca').replace(/\/$/, '');
 const SYNC_REM = (process.env.SYNC_REMOTE || '').replace(/\/$/, '');
-if (REMOTE || SYNC_REM) {
+if (REMOTE || POLL_REM || SYNC_REM) {
   const open = b.newContext.bind(b);
   b.newContext = async (o) => {
     const ctx = await open(o);
-    if (REMOTE) await ctx.route(REMOTE + '/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' }, body: '{"user":null}' }));
+    const cors = { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' };
+    const handleFeedbacks = (r) => {
+      const u = new URL(r.request().url());
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE', 'access-control-allow-headers': 'content-type, x-review' } });
+      if (u.pathname === '/api/polls/stream') return r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', headers: cors, body: 'event: snapshot\ndata: {"status":"open","total":0}\n\n' });
+      if (u.pathname === '/api/polls/config') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"status":"open","version":"v2","live":true}' });
+      if (u.pathname === '/api/polls/me') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"user":null,"authenticated":false}' });
+      if (u.pathname === '/api/polls/results') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"status":"open","total":0,"counts":{},"questions":{}}' });
+      if (u.pathname === '/api/polls/analysis') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"status":"empty","summary":null}' });
+      if (u.pathname === '/api/polls/graph') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"nodes":[],"edges":[]}' });
+      if (u.pathname.startsWith('/api/deck/threads') || u.pathname.includes('/comments')) return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"items":[]}' });
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"user":null}' });
+    };
+    const fbOrigins = [...new Set([REMOTE, POLL_REM].filter(Boolean))];
+    for (const orig of fbOrigins) await ctx.route(orig + '/**', handleFeedbacks);
     if (SYNC_REM) await ctx.route(SYNC_REM + '/**', (r) => {
       const u = new URL(r.request().url());
-      const cors = { 'access-control-allow-origin': new URL(base).origin, 'access-control-allow-credentials': 'true' };
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, x-review' } });
       if (u.pathname === '/api/sync/stream') return r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', headers: cors, body: 'event: state\ndata: {"rev":0,"chapter":"","sub":0,"sentence":-1,"playing":false,"mode":"manual","subs":"fr","lang":"fr","sound":false}\n\n' });
       return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"rev":0,"chapter":"","sub":0,"sentence":-1,"playing":false,"mode":"manual","subs":"fr","lang":"fr","sound":false}' });
@@ -1032,12 +1164,301 @@ if (live) {
   const rb = await fetch(live + 'robots.txt').then((r) => r.text()).catch(() => ''); ok(/Disallow: \/\s*$/m.test(rb), 'robots.txt disallows everything');
   const plain = await fetch(live.replace('https://', 'http://'), { redirect: 'manual' }).catch(() => null); ok(plain && plain.status >= 301 && plain.status <= 308 && (plain.headers.get('location') || '').startsWith('https://'), 'http redirects to https (' + (plain ? plain.status : 'no answer') + ')');
 }
+// ---- modular groups for conditional CI (socle, slides, cinematic, viewer-sample, organiser, polls-review) ----
+const hookPage = (p, errs, ext, extraOrigins = []) => {
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  p.on('request', (r) => {
+    const u = r.url();
+    if (u.startsWith(base) || /^(file|data|blob|about):/.test(u)) return;
+    if (REMOTE && u.startsWith(REMOTE + '/')) return;
+    if (extraOrigins.some((o) => o && u.startsWith(o + '/'))) return;
+    ext.push(u);
+  });
+};
+
+// Always-on fast baseline (< 1 min): page loads, header geometry & order, one next/prev, 0 console error, 0 external request.
+async function runSocle(url, errs, ext) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url);
+  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  await p.waitForTimeout(400);
+  const st = () => p.evaluate(() => Deck.state());
+  const s0 = await st();
+  ok(Boolean(s0.slide && s0.view), 'socle: page chargée (' + s0.slide + '/' + s0.view + ')');
+  if (await p.evaluate(() => !!window.Presenter)) {
+    ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'socle: mode manuel par défaut');
+  }
+  const hdCheck = await p.evaluate(() => {
+    const hd = document.getElementById('hd'), stg = document.getElementById('stage'), nav = document.getElementById('nav');
+    const r = hd.getBoundingClientRect(), k = Math.min(stg.clientWidth / 1920, stg.clientHeight / 1080);
+    const secSeq = [];
+    Deck.items().forEach((x) => { if (!x.on) return; const d = DECK.slides[x.s], id = (d.sections && d.sections[x.v]) || d.section || x.s; if (!secSeq.length || secSeq.at(-1) !== id) secSeq.push(id); });
+    const h = Deck.header();
+    const btns = ['tplay', 'tprev', 'tnext'].every((id) => { const e = document.getElementById(id); return e && !e.hidden && e.getBoundingClientRect().width > 0; });
+    return {
+      orderOk: h.sections.map((x) => x.slide).join('>') === secSeq.join('>'),
+      sections: h.sections.length,
+      h: r.height, want: 100 * k, top: r.top, y: (stg.clientHeight - 1080 * k) / 2,
+      over: nav.scrollWidth - nav.clientWidth,
+      rows: new Set([...nav.querySelectorAll('.sec.open .hi, .sec-b')].filter((el) => el.offsetWidth).map((el) => Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2))).size,
+      btns
+    };
+  });
+  ok(hdCheck.orderOk && hdCheck.btns && Math.abs(hdCheck.h - hdCheck.want) < 0.6 && Math.abs(hdCheck.top - hdCheck.y) < 0.6 && hdCheck.over <= 0 && hdCheck.rows === 1,
+    'socle: en-tête conforme (' + hdCheck.sections + ' sections, ' + hdCheck.h.toFixed(1) + ' px, 1 ligne)');
+  const at0 = s0.slide + '/' + s0.view;
+  await p.click('#tnext');
+  await p.waitForFunction((a) => !Deck.state().transition && (Deck.state().slide + '/' + Deck.state().view) !== a, at0, { timeout: 15000 });
+  const s1 = await st(), at1 = s1.slide + '/' + s1.view;
+  await p.click('#tprev');
+  await p.waitForFunction((a) => !Deck.state().transition && (Deck.state().slide + '/' + Deck.state().view) === a, at0, { timeout: 15000 });
+  const s2 = await st(), at2 = s2.slide + '/' + s2.view;
+  ok(at1 !== at0 && at2 === at0, 'socle: suivant/précédent (' + at0 + ' → ' + at1 + ' → ' + at2 + ')');
+  await ctx.close();
+}
+
+// Targeted 2D slide verification: walks ONLY the enabled chapters of the changed slide(s) and checks their header section.
+async function runSlides(url, slideIds, errs, ext) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url);
+  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  const st = () => p.evaluate(() => Deck.state());
+  for (const sid of slideIds) {
+    const wanted = await p.evaluate((id) => Deck.items().filter((x) => x.on && x.s === id).map((x) => x.s + '/' + x.v), sid);
+    if (!wanted.length) { console.log('     slide ' + sid + ': aucun chapitre actif'); continue; }
+    const [s0, v0] = wanted[0].split('/');
+    await p.evaluate(([s, v]) => Deck.go(s, v), [s0, v0]);
+    await p.waitForFunction((id) => Deck.state().slide === id && !Deck.state().transition, sid, { timeout: 20000 });
+    await p.waitForTimeout(400);
+    const file = await p.evaluate((id) => DECK.slides[id].file, sid);
+    const fr = p.frames().find((f) => f.url().includes(file));
+    const own = fr ? await fr.evaluate(() => { const e = document.querySelector('.ss-header') || document.querySelector('body header'); return e ? getComputedStyle(e).visibility : 'none'; }) : 'no frame';
+    ok(own === 'hidden', 'slide ' + sid + ': iframe chargée et en-tête interne masqué (' + own + ')');
+    if (sid === 'bio') {
+      const tools = await p.evaluate(() => Deck.header().tools);
+      ok(tools >= 4, 'slide bio: contrôles présents dans l\'en-tête (' + tools + ')');
+    }
+    const seen = [];
+    const look = async () => { const s = await st(); const k = s.slide + '/' + s.view; if (s.slide === sid && seen.at(-1) !== k) seen.push(k); return s; };
+    for (let i = 0; i < wanted.length + 6; i++) {
+      let s = await look();
+      for (const end = Date.now() + 5000; s.slide === sid && !wanted.includes(s.slide + '/' + s.view) && Date.now() < end;) { await p.waitForTimeout(50); s = await look(); }
+      if (seen.at(-1) === wanted.at(-1) || s.slide !== sid) break;
+      await p.click('#next', { force: true });
+      for (const end = Date.now() + (sid === 'bio' ? 1500 : 2200); Date.now() < end;) {
+        await p.waitForTimeout(100);
+        const cur = await look();
+        if (cur.slide !== sid) break;
+      }
+    }
+    const miss = wanted.filter((x) => !seen.includes(x));
+    ok(miss.length === 0, 'slide ' + sid + ': tous les chapitres 2D atteints (' + seen.length + '/' + wanted.length + ')' + (miss.length ? ' manquants ' + JSON.stringify(miss) : ''));
+  }
+  await ctx.close();
+}
+
+// 3D cinematic check (targeted chapters or witness transition) using SwiftShader (?cine-force=1).
+async function runCinematic(url, targets, errs, ext) {
+  if (!/^https?:/.test(url)) return;
+  if (!fs.existsSync(path.join(root, 'cinematic/dist/cinematic.js'))) {
+    console.log('     cinematic: module absent de site/ — ignoré');
+    return;
+  }
+  const list = [...new Set(targets)].slice(0, 2);
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url + '?cine-force=1&at=' + encodeURIComponent(list[0]));
+  await p.waitForFunction(() => window.Deck && window.Cinematic && !Deck.state().transition, null, { timeout: 20000 });
+  ok(await p.evaluate(() => !!window.Cinematic && !window.__CinematicModule), 'cinematic: loader présent, module 3D chargé à la demande uniquement');
+  for (const target of list) {
+    const [sl, vw] = target.split('/');
+    await p.evaluate(([s, v]) => Deck.go(s, v), [sl, vw]);
+    await p.waitForFunction(([s, v]) => Deck.state().slide === s && Deck.state().view === v && !Deck.state().transition, [sl, vw], { timeout: 15000 });
+    const entered = await p.evaluate(() => Cinematic.enter());
+    await p.waitForFunction(() => { const s = Cinematic.stats(); return s && s.active && s.tx > 0 && s.frames > 0; }, null, { timeout: 25000 }).catch(() => {});
+    const s1 = await p.evaluate(() => ({ ...Cinematic.stats(), failed: Cinematic.failed }));
+    ok(entered && s1.active && !s1.failed && s1.tx > 0 && s1.frames > 0, 'cinematic (' + target + '): entrée 3D OK (tx=' + (s1.tx && s1.tx.toFixed ? s1.tx.toFixed(2) : s1.tx) + ', frames=' + s1.frames + ', quality=' + s1.quality + ')');
+    // Witness transition inside 3D
+    const before = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+    await p.click('#next', { force: true });
+    await p.waitForTimeout(1500);
+    const sMid = await p.evaluate(() => ({ at: Deck.state().slide + '/' + Deck.state().view, active: Cinematic.stats().active, failed: Cinematic.failed }));
+    ok(sMid.active && !sMid.failed && sMid.at !== before, 'cinematic (' + target + '): transition témoin en 3D (' + before + ' → ' + sMid.at + ')');
+    await p.evaluate(() => Cinematic.exit());
+    await p.waitForFunction(() => { const s = Cinematic.stats(); return s && !s.active && s.tx === 0; }, null, { timeout: 20000 }).catch(() => {});
+    const s2 = await p.evaluate(() => ({ active: Cinematic.stats().active, tx: Cinematic.stats().tx, failed: Cinematic.failed }));
+    ok(!s2.active && s2.tx === 0 && !s2.failed, 'cinematic (' + target + '): sortie 3D propre');
+  }
+  await ctx.close();
+}
+
+// Fast viewer sample for meta/CI changes (presenter manual/play/pause, keyboard, basic speaker -> screen sync).
+async function runViewerSample(url, errs, ext) {
+  if (!/^https?:/.test(url)) return;
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url);
+  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  if (await p.evaluate(() => !!window.Presenter)) {
+    const m0 = await p.evaluate(() => Presenter.state().mode);
+    await p.click('#tplay');
+    await p.waitForFunction(() => Presenter.state().mode === 'playing', null, { timeout: 6000 }).catch(() => {});
+    const m1 = await p.evaluate(() => Presenter.state().mode);
+    await p.keyboard.press('Space');
+    await p.waitForFunction(() => Presenter.state().mode === 'paused', null, { timeout: 6000 }).catch(() => {});
+    const m2 = await p.evaluate(() => Presenter.state().mode);
+    ok(m0 !== 'playing' && m1 === 'playing' && m2 === 'paused', 'viewer-sample: présentateur manuel → lecture → pause (' + [m0, m1, m2].join(' → ') + ')');
+    const a0 = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction((a) => !Deck.state().transition && (Deck.state().slide + '/' + Deck.state().view) !== a, a0, { timeout: 10000 });
+    const a1 = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForFunction((a) => !Deck.state().transition && (Deck.state().slide + '/' + Deck.state().view) === a, a0, { timeout: 10000 });
+    ok(a1 !== a0, 'viewer-sample: navigation clavier →/← (' + a0 + ' → ' + a1 + ' → ' + a0 + ')');
+    // Quick speaker -> screen sync check
+    const pScr = await ctx.newPage(), pSpk = await ctx.newPage();
+    hookPage(pScr, errs, ext); hookPage(pSpk, errs, ext);
+    await pScr.goto(url + '?role=screen&sound=0');
+    await pSpk.goto(url + '?role=speaker');
+    await pScr.waitForFunction(() => window.DeckSync && !Deck.state().transition, null, { timeout: 20000 });
+    await pSpk.waitForFunction(() => window.DeckSync && !Deck.state().transition, null, { timeout: 20000 });
+    const c0 = await pSpk.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+    await pSpk.click('#sync-next');
+    await pScr.waitForFunction((c) => Deck.state().slide + '/' + Deck.state().view !== c, c0, { timeout: 10000 });
+    const c1 = await pScr.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+    ok(c1 !== c0, 'viewer-sample: synchro speaker → screen (' + c0 + ' → ' + c1 + ')');
+    await pScr.close(); await pSpk.close();
+  }
+  await ctx.close();
+}
+
+// Deck organiser & header language/Tab checks (used by deck/** changes and full mode).
+async function runOrganiser(url, errs, ext, saveShot = false) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url);
+  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  const hd = () => p.evaluate(() => Deck.header());
+  const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v));
+  const fr0 = (await hd()).sections.map((x) => x.label).join('|');
+  await p.click('#lang'); await p.waitForTimeout(500);
+  const en = (await hd()).sections.map((x) => x.label).join('|'), l2 = await p.evaluate(() => document.documentElement.lang);
+  ok(en !== fr0 && l2 === 'en', 'organiser: bascule de langue renomme l\'en-tête (' + l2 + ')');
+  await p.click('#lang'); await p.waitForTimeout(300);
+  await p.locator('#nav .sec.open .sec-b').focus(); await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement.classList.contains('hi')), 'organiser: entrées d\'en-tête accessibles au clavier (Tab)');
+  await p.evaluate(() => document.activeElement.blur());
+  await p.click('#org', { force: true }); await p.waitForSelector('.run'); await p.waitForTimeout(300);
+  if (saveShot && url === base && !live) await p.screenshot({ path: path.join(root, '..', 'deck', 'organiser.png') });
+  await p.locator('.run .h button[title="Monter le slide"]').last().click();
+  const first = await p.evaluate(() => [...new Set(Deck.items().map((x) => x.s))].join('>'));
+  ok(first !== [...new Set(order.map((x) => x.split('/')[0]))].join('>'), 'organiser: slide déplacé (' + first + ')');
+  await p.locator('#panel .it').nth(2).dragTo(p.locator('#panel .it').nth(0), { targetPosition: { x: 60, y: 3 } });
+  const enc = await p.evaluate(() => Deck.encode());
+  await p.locator('#panel .it input').nth(1).uncheck(); await p.waitForTimeout(300);
+  const enc2 = await p.evaluate(() => Deck.encode()); ok(enc2 !== enc, 'organiser: chapitre désactivé');
+  const secs = () => p.evaluate(() => Deck.header().sections.map((x) => x.slide).join('>'));
+  const n0 = (await secs()).split('>').length;
+  await p.locator('.run .h button', { hasText: 'Masquer' }).last().click(); await p.waitForTimeout(300);
+  ok((await secs()).split('>').length === n0 - 1, 'organiser: slide masqué quitte l\'en-tête');
+  await p.locator('.run .h button', { hasText: 'Afficher' }).last().click(); await p.waitForTimeout(300);
+  ok((await secs()).split('>').length === n0, 'organiser: slide réaffiché revient dans l\'en-tête');
+  const enc3 = await p.evaluate(() => Deck.encode());
+  await p.reload(); await p.waitForTimeout(2000);
+  ok((await p.evaluate(() => Deck.encode())) === enc3, 'organiser: ordre conservé après rechargement');
+  const ctx2 = await b.newContext(), p2 = await ctx2.newPage();
+  await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2000);
+  ok((await p2.evaluate(() => Deck.encode())) === enc3, 'organiser: ordre transmis par lien');
+  await ctx2.close();
+  await ctx.close();
+}
+
+// Live polls (/sondage, /sondage/salle) & online comments (review/review.js when built with REVIEW_REMOTE).
+async function runPollsReview(url, errs, ext) {
+  if (!/^https?:/.test(url)) return;
+  const pollUrl = new URL('sondage/', url).toString();
+  const roomUrl = new URL('sondage/salle/', url).toString();
+  if (fs.existsSync(path.join(root, 'sondage/index.html'))) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
+    hookPage(p, errs, ext, [POLL_REM]);
+    const resp = await p.goto(pollUrl, { waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('.poll-shell', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const info = await p.evaluate(() => ({
+      theme: document.documentElement.getAttribute('data-st-theme') || '',
+      hasShell: !!document.querySelector('.poll-shell'),
+      textLen: (document.body.textContent || '').trim().length,
+      controls: document.querySelectorAll('button, input, [role="radio"], [role="button"]').length
+    }));
+    ok(resp && resp.status() === 200 && info.hasShell && info.textLen > 40 && info.controls > 0,
+      'polls (/sondage/): page participant chargée (theme=' + info.theme + ', controls=' + info.controls + ')');
+    await ctx.close();
+  } else {
+    console.log('     polls: site/sondage/index.html absent — ignoré');
+  }
+  if (fs.existsSync(path.join(root, 'sondage/salle/index.html'))) {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
+    hookPage(p, errs, ext, [POLL_REM]);
+    const resp = await p.goto(roomUrl, { waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('.poll-shell', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const info = await p.evaluate(() => ({
+      hasShell: !!document.querySelector('.poll-shell'),
+      textLen: (document.body.textContent || '').trim().length
+    }));
+    ok(resp && resp.status() === 200 && info.hasShell && info.textLen > 20, 'polls (/sondage/salle/): vue salle chargée');
+    await ctx.close();
+  }
+  if (fs.existsSync(path.join(root, 'review/review.js'))) {
+    const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
+    hookPage(p, errs, ext);
+    await p.goto(url);
+    await p.waitForFunction(() => window.Deck && window.DECK_REVIEW && document.getElementById('rv-root'), null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(400);
+    const rv = await p.evaluate(() => {
+      const rootEl = document.getElementById('rv-root');
+      return { cfg: !!window.DECK_REVIEW, mounted: !!rootEl, children: rootEl ? rootEl.childElementCount : 0 };
+    });
+    ok(rv.cfg && rv.mounted && rv.children > 0, 'review: module commentaires monté (#rv-root, ' + rv.children + ' élément(s))');
+    await ctx.close();
+  } else {
+    console.log('     review: module commentaires absent de site/ (build sans REVIEW_REMOTE) — ignoré');
+  }
+}
+
 // CHECK_HTTP_ONLY=1 (CI): the site is served over https, the file:// pass stays a local check.
 for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 'file://' + path.join(root, 'index.html')]) {
-  if (process.env.CHECK_ONLY === 'pause') { const e = []; await pause(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=pause: that part alone
-  if (process.env.CHECK_ONLY === 'sync') { const e = []; await sync(url, e); ok(!e.length, 'no console error ' + e.join(' | ')); continue; } // CHECK_ONLY=sync: multi-screen sync alone
+  if (plan.mode === 'only') {
+    const e = [];
+    if (plan.only === 'pause') await pause(url, e);
+    if (plan.only === 'sync') await sync(url, e);
+    ok(!e.length, 'no console error ' + e.join(' | '));
+    continue;
+  }
+  if (plan.mode === 'conditional') {
+    const errs = [], ext = [];
+    await runSocle(url, errs, ext);
+    if (plan.slides.length) await runSlides(url, plan.slides, errs, ext);
+    if (plan.cinematic.length) await runCinematic(url, plan.cinematic, errs, ext);
+    if (plan.viewer) {
+      await pause(url, errs);
+      await play(url, errs);
+      await sync(url, errs);
+      if (plan.deckChanged) await runOrganiser(url, errs, ext, false);
+    } else if (plan.viewerSample) {
+      await runViewerSample(url, errs, ext);
+    }
+    if (plan.pollsReview) await runPollsReview(url, errs, ext);
+    ok(errs.length === 0, 'no console error ' + errs.join(' | '));
+    ok(ext.length === 0, 'no external request ' + ext.join(' '));
+    continue;
+  }
+  // ---- full mode (all 55 chapters + full header + organiser + pause/play/sync + cinematic + polls/review) ----
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
-  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('request', (r) => { if (!r.url().startsWith(base) && !(REMOTE && r.url().startsWith(REMOTE + '/')) && !/^(file|data|blob|about):/.test(r.url())) ext.push(r.url()); });
+  hookPage(p, errs, ext);
   await p.goto(url); await p.waitForTimeout(3000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
   if (await p.evaluate(() => !!window.Presenter)) ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'walk starts in manual mode by default');
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
@@ -1097,10 +1518,14 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
     await p.locator('.run .h button', { hasText: 'Afficher' }).last().click(); await p.waitForTimeout(300); ok((await secs()).split('>').length === n0, 'and comes back'); }
   const enc3 = await p.evaluate(() => Deck.encode());
   await p.reload(); await p.waitForTimeout(2500); ok((await p.evaluate(() => Deck.encode())) === enc3, 'order kept after reload');
-  const p2 = await (await b.newContext()).newPage(); await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link');
+  const ctx2 = await b.newContext(), p2 = await ctx2.newPage(); await p2.goto(url + '#auto=0&deck=' + encodeURIComponent(enc3)); await p2.waitForTimeout(2500); ok((await p2.evaluate(() => Deck.encode())) === enc3, 'order carried by a link'); await ctx2.close();
   await pause(url, errs);
   await play(url, errs);
   await sync(url, errs);
+  await runCinematic(url, ['usine/y26'], errs, ext);
+  await runPollsReview(url, errs, ext);
   ok(errs.length === 0, 'no console error ' + errs.join(' | ')); ok(ext.length === 0, 'no external request ' + ext.join(' ')); await ctx.close();
 }
-await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+await b.close(); srv.close();
+console.log('=== check-deck terminé en ' + ((Date.now() - tStart) / 1000).toFixed(1) + 's (' + bad + ' échec' + (bad > 1 ? 's' : '') + ') ===');
+process.exit(bad ? 1 : 0);
