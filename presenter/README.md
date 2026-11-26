@@ -110,6 +110,44 @@ synthèse d'essai" / "… sans voix"). It is not part of the toolbar and does no
 `build.mjs` prints the totals and writes `dist/timing.json` (full and short version, per slide, cut list, and
 `shortDeckHash`: a `#deck=…` link fragment that disables the cut chapters in the organiser).
 
+## Scenarios (several sets of texts)
+
+A scenario is a named set of narration texts for the same deck, e.g. a fast track next to the full one.
+
+| What | Where |
+|---|---|
+| `full-track`, the base | `presenter/script.json` (committed; never renamed, never deleted) |
+| any other scenario | `presenter/scenarios/<name>.json`: a full, readable copy of the script, edited on its own |
+| scenarios shipped online | `presenter/scenarios/published.json`, two at most, default `["full-track"]` |
+
+A scenario may change the fr / en sentences and the cues of a chapter, and leave chapters out: list their ids in `"drop"`
+(the text stays in the file) or delete them. Names: lower-case letters, digits and `-`.
+
+```
+node presenter/tools/scenarios.mjs list                      # every scenario, ● = published
+node presenter/tools/scenarios.mjs status fast-track         # chapters left out, changed texts, "voix à régénérer"
+node presenter/tools/scenarios.mjs clone full-track fast-track
+node presenter/tools/scenarios.mjs rename fast-track short-track
+node presenter/tools/scenarios.mjs delete short-track
+node presenter/tools/scenarios.mjs publish full-track fast-track
+```
+
+- **Locally** (`npm run local`): the deck header has a scenario selector with "Cloner ce scénario…", "Renommer…" and
+  "Supprimer" (routes `__review/api/scenarios`, `review/scenario-routes.mjs`, writes with `EDIT=1` only). Every scenario
+  plays locally with `?scenario=<name>`; the script editor edits the scenario of the URL (`review/script-store.mjs`).
+- **Voice**: a chapter whose text is the same as in full-track plays the full-track take. A chapter whose text changed
+  needs its own take in `presenter/private/voice/scenarios/<name>/<lang>/` (same file names as the full-track takes);
+  until then it plays without sound, on the clock, and `status` lists it under "voix à régénérer". Changed cues alone keep the take.
+- **Online**: `publish` writes `published.json`; then `node tools/publish-media.mjs --voice` prepares
+  `presenter/published/scenarios/<name>/` (texts, subtitles and the scenario's own takes only) and `npm run build` ships it.
+  The page picks a scenario with the query string: `…/?scenario=fast-track`. Unknown or unpublished name = full-track.
+  Without the parameter the deck is the same as before.
+- **Sync**: the scenario of the pilot (`role=speaker` or `role=remote`) is carried by the sync state; a screen that has
+  that scenario reloads on it and keeps its own parameters.
+
+Tests: `node --test review/scenarios.test.mjs` (storage, routes, command line, on a copy), and
+`CHECK_ONLY=scenarios npm run check` (the page: default, selection, fallback, sync).
+
 ## Recordings
 
 Layout and naming: `kit-enregistrement.md`. Build with the voice into a private folder, never into `dist/`:

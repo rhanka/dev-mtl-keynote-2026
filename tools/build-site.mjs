@@ -71,6 +71,12 @@ if (process.env.PRESENTER === 'voice') {
   const pub = path.join(root, 'presenter/published');
   if (!fs.existsSync(path.join(pub, 'script-data.js'))) { console.error('PRESENTER=voice: presenter/published/ missing (node tools/publish-media.mjs --voice)'); process.exit(1); }
   fs.cpSync(pub, pz, { recursive: true }); fs.rmSync(path.join(pz, 'narration-takes.json'), { force: true });
+  // Scenarios (presenter/tools/scenarios.mjs): the published ones as prepared by publish-media --voice; one that was published since
+  // is built here from its text, reusing the published takes of its unchanged chapters (its changed chapters play without sound).
+  { const SCN = await import('../presenter/tools/scenarios.mjs'), want = SCN.published().filter((n) => n !== SCN.FULL), have = fs.existsSync(path.join(pz, 'scenarios')) ? fs.readdirSync(path.join(pz, 'scenarios')).sort() : [];
+    if (want.slice().sort().join() !== have.join() || !fs.existsSync(path.join(pz, 'scenario.js'))) {
+      const r = SCN.refresh(pz, 'published', { audio: 'none', catalog: path.join(out, 'deck-catalog.js'), keepTakes: false }); if (r.failed.length) { console.error('scenario build failed: ' + r.failed.join(', ')); process.exit(1); }
+      if (want.length) console.log('scenarios: built here from the published takes (' + want.join(', ') + '); run `node tools/publish-media.mjs --voice` to ship their own takes'); } }
   const pSrc = path.join(root, 'presenter/src');
   if (['timing.js', 'avatar.js', 'presenter.js'].every((f) => fs.existsSync(path.join(pSrc, f)))) {
     fs.writeFileSync(path.join(pz, 'presenter.js'), ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(pSrc, f), 'utf8')).join('\n'));
@@ -78,11 +84,12 @@ if (process.env.PRESENTER === 'voice') {
   if (fs.existsSync(path.join(pSrc, 'presenter.css'))) fs.copyFileSync(path.join(pSrc, 'presenter.css'), path.join(pz, 'presenter.css'));
 } else if (process.env.PRESENTER !== '0') {
   const tool = path.join(root, 'presenter/tools/build.mjs');
-  if (fs.existsSync(tool)) { const r = spawnSync(process.execPath, [tool, '--out', pz, '--catalog', path.join(out, 'deck-catalog.js'), '--audio', 'none'], { stdio: ['ignore', 'ignore', 'inherit'] }); if (r.status !== 0) { console.log('presenter build failed (' + r.status + '): falling back to presenter/dist'); fs.rmSync(pz, { recursive: true, force: true }); } }
+  if (fs.existsSync(tool)) { const r = spawnSync(process.execPath, [tool, '--out', pz, '--catalog', path.join(out, 'deck-catalog.js'), '--audio', 'none', '--scenarios', 'published'], { stdio: ['ignore', 'ignore', 'inherit'] }); if (r.status !== 0) { console.log('presenter build failed (' + r.status + '): falling back to presenter/dist'); fs.rmSync(pz, { recursive: true, force: true }); } }
   if (!has() && fs.existsSync(path.join(root, 'presenter/dist/presenter.js'))) fs.cpSync(path.join(root, 'presenter/dist'), pz, { recursive: true, filter: (f) => !/(^|\/)(private|audio)(\/|$)/.test(path.relative(path.join(root, 'presenter/dist'), f)) });
-  for (const f of ['narration-takes.json', 'audio', 'private']) fs.rmSync(path.join(pz, f), { recursive: true, force: true }); // recording-studio files and sound stay out of the site
+  for (const f of ['narration-takes.json', 'audio', 'private']) fs.rmSync(path.join(pz, f), { recursive: true, force: true });
+  if (fs.existsSync(path.join(pz, 'scenarios'))) for (const n of fs.readdirSync(path.join(pz, 'scenarios'))) fs.rmSync(path.join(pz, 'scenarios', n, 'narration-takes.json'), { force: true }); // recording-studio files and sound stay out of the site
 }
-const idx = path.join(out, 'index.html'), on = has();
+const idx = path.join(out, 'index.html'), on = has(), onScn = on && fs.existsSync(path.join(pz, 'scenario.js')); // scenario.js: ?scenario=<name> picks a published narration scenario
 // Multi-screen sync (presenter/src/sync{,-remote}.js, sync.css): shipped alongside the presenter, loaded lazily ONLY if role= is in the URL.
 let syncPre = '', syncLoad = '';
 if (on && fs.existsSync(path.join(root, 'presenter/src/sync.js')) && fs.existsSync(path.join(root, 'presenter/src/sync.css'))) {
@@ -100,7 +107,7 @@ if (on && fs.existsSync(path.join(root, 'presenter/src/sync.js')) && fs.existsSy
   syncPre = '<script>(function(){var m=/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.exec(location.search+"&"+location.hash);if(!m)return;' + pwaInject + 'if(m[1]!=="screen"||/[?#&]sound=0(?:&|$)/.test(location.search+"&"+location.hash)){window.__KD_SYNC_MUTE=1;window.Audio=function(){return{play:function(){return Promise.resolve()},pause:function(){},load:function(){},addEventListener:function(){},removeEventListener:function(){},muted:true,defaultMuted:true,volume:0,paused:true,ended:false,currentTime:0,duration:0,readyState:0,playbackRate:1,preservesPitch:true}};}})();</script>';
   syncLoad = '<script>(function(){if(!/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.search+"&"+location.hash))return;var d=document,l=d.createElement("link");l.rel="stylesheet";l.href="presenter/sync.css?v=' + vCss + '";d.head.appendChild(l);var go=function(){var s=d.createElement("script");s.src="presenter/sync.js?v=' + vJs + '";d.body.appendChild(s);};' + (hasRem ? 'var r=d.createElement("script");r.src="presenter/sync-remote.js?v=' + vRem + '";r.onload=r.onerror=go;d.body.appendChild(r);' : 'go();') + '})();</script>';
 }
-fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script src="cinematic/loader.js"', cineAvatar ? '<script src="cinematic/loader.js" data-avatar="cinematic/dist/avatar.js"' : '<script src="cinematic/loader.js"').replace('<!--presenter-css-->', on ? '<link rel="stylesheet" href="presenter/presenter.css">' : '').replace('<!--presenter-->', on ? syncPre + '<script src="presenter/script-data.js"></script><script src="presenter/presenter.js"></script>' + syncLoad : ''));
+fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script src="cinematic/loader.js"', cineAvatar ? '<script src="cinematic/loader.js" data-avatar="cinematic/dist/avatar.js"' : '<script src="cinematic/loader.js"').replace('<!--presenter-css-->', on ? '<link rel="stylesheet" href="presenter/presenter.css">' : '').replace('<script src="deck.js"></script>', (all) => (onScn ? '<script src="presenter/scenario.js"></script>' : '') + all).replace('<!--presenter-->', on ? syncPre + '<script src="presenter/script-data.js"></script>' + (onScn ? '<script>window.PRESENTER_SCENARIO&&PRESENTER_SCENARIO.load()</script>' : '') + '<script src="presenter/presenter.js"></script>' + syncLoad : ''));
 console.log('presenter:', on ? 'hosted (' + fs.readdirSync(pz).join(', ') + ')' : 'not included');
 // Online comments (review/REMOTE.md), only with REVIEW_REMOTE=<https origin of the remote comments service>; without the
 // flag the site holds no byte of the review module. With it: site/review/review.js (the review UI, comment mode only)

@@ -7,17 +7,28 @@
 //   --audio private  the speaker's recordings from presenter/private/voice/<lang>/ (see kit-enregistrement.md).
 //                    Refused into presenter/dist unless --publish-voice is given: dist/ is what gets published.
 //   --voice-dir dir  with --audio private: read the takes from this folder instead (e.g. presenter/private/voice/fr-v2; {lang} is replaced by fr or en)
+//   --scenario name  build another scenario (tools/scenarios.mjs) into --out: script-data.js, vtt/, tracks/ and its own takes only;
+//                    unchanged chapters reuse the audio of the full-track build given by --base-data <its script-data.js>
+//   --scenarios x    after the build, also build these scenarios into <out>/scenarios/<name>/ and write <out>/scenario.js:
+//                    all | published | none | a,b   (default: all into presenter/private/, none elsewhere)
 //   --align-report f write the alignment measures (per chapter and language: source, sentence starts before / after) to this JSON file
 // Sentence windows and cue words of a recording come from the word times of its transcript when there is one (tools/align.mjs);
 // otherwise from the pauses of the audio. The build prints which chapters fell back.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
 const T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
-import * as AL from './align.mjs';
+import * as AL from './align.mjs'; import * as SCN from './scenarios.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true; };
 const out = path.resolve(arg('out', path.join(P, 'dist'))), audioMode = arg('audio', 'none'), testChapters = String(arg('test-chapters', 'bio/1994,bio/2002,usine/y22')).split(',');
 if (audioMode === 'private' && out === path.join(P, 'dist') && !arg('publish-voice', false)) { console.error('Refused: --audio private into presenter/dist would publish the voice. Use --out presenter/private/build (or another private folder), or add --publish-voice once the speaker has validated the files.'); process.exit(2); }
-const SC = JSON.parse(fs.readFileSync(path.resolve(arg('script', path.join(P, 'script.json'))), 'utf8')); let bad = 0; /* --script presenter/script-11min.json builds the short narration */ const warn = (m) => { console.log('WARN', m); }; const fail = (m) => { console.log('FAIL', m); bad++; };
+const scenario = arg('scenario', false) && arg('scenario') !== SCN.FULL ? String(arg('scenario')) : null;
+const SC = scenario ? SCN.read(scenario) : JSON.parse(fs.readFileSync(path.resolve(arg('script', path.join(P, 'script.json'))), 'utf8')); let bad = 0; /* --script presenter/script-11min.json builds the short narration */ const warn = (m) => { console.log('WARN', m); }; const fail = (m) => { console.log('FAIL', m); bad++; };
+
+// ---------- scenario: chapters left out, and the full-track build whose takes are reused ----------
+const BASE = scenario ? SCN.read(SCN.FULL) : null, DROP = scenario ? SCN.dropped(SC, BASE) : [], baseById = BASE ? Object.fromEntries(BASE.chapters.map((c) => [c.id, c])) : {}, REDO = [];
+if (scenario) SC.chapters = SC.chapters.filter((c) => !DROP.includes(c.id));
+let baseAudio = {}; if (scenario) { const bf = path.resolve(String(arg('base-data', path.join(out, '../../script-data.js')))); try { const w = {}; new Function('window', fs.readFileSync(bf, 'utf8'))(w); baseAudio = Object.fromEntries(w.PRESENTER_SCRIPT.chapters.map((c) => [c.id, c.audio || {}])); } catch (e) { console.log('WARN no full-track build at ' + bf + ': no take is reused'); } }
+const sameAs = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
 
 // ---------- checks ----------
 const seen = new Set(), BANNED = new RegExp(String.fromCharCode(104, 111, 110, 110) + "[\\u00eae]te", "i"); // owner rule: one French word family is not used anywhere
@@ -37,6 +48,7 @@ let orderAll = SC.chapters.map((c) => c.id), views = null;
 if (D && CAT) {
   orderAll = []; views = [];
   for (const s of D.order) { if (!CAT[s]) continue; const seq = CAT[s].sequence, rest = CAT[s].views.filter((v) => !seq.includes(v)); seq.forEach((v) => { orderAll.push(s + '/' + v); views.push({ s, v, on: true }); }); rest.forEach((v) => views.push({ s, v, on: false })); }
+  if (DROP.length) { orderAll = orderAll.filter((k) => !DROP.includes(k)); views.forEach((it) => { if (DROP.includes(it.s + '/' + it.v)) it.on = false; }); }
   for (const k of orderAll) if (!seen.has(k)) warn('chapter without narration: ' + k);
   for (const c of SC.chapters) if (!orderAll.includes(c.id)) warn('narration for a chapter that is not in the default order: ' + c.id);
 }
@@ -81,8 +93,8 @@ function selectedVoiceDir(lang) { // presenter/voice/selected.json names the cho
   let set = null; try { set = JSON.parse(fs.readFileSync(path.join(P, 'voice/selected.json'), 'utf8'))[lang]; } catch { set = null; }
   const d = set ? path.join(P, 'private/voice', lang + '-' + set) : null; return d && fs.existsSync(d) ? d : path.join(P, 'private/voice', lang);
 }
-function findPrivate(id, lang) { // highest take wins: <slide>-<view>.<lang>[.syn].t<N>.<ext>
-  const dir = arg('voice-dir', false) ? path.resolve(String(arg('voice-dir')).replace('{lang}', lang)) : selectedVoiceDir(lang); if (!fs.existsSync(dir)) return null; const base = id.replace('/', '-') + '.' + lang;
+function findPrivate(id, lang, own) { // highest take wins: <slide>-<view>.<lang>[.syn].t<N>.<ext>
+  const dir = own ? own : arg('voice-dir', false) ? path.resolve(String(arg('voice-dir')).replace('{lang}', lang)) : selectedVoiceDir(lang); if (!fs.existsSync(dir)) return null; const base = id.replace('/', '-') + '.' + lang;
   const c = fs.readdirSync(dir).filter((f) => f.startsWith(base + '.') && /\.(wav|flac|m4a|mp3|ogg|opus)$/i.test(f)).map((f) => ({ f, t: +(/\.t(\d+)\./.exec(f) || [0, 0])[1] })).sort((x, y) => y.t - x.t)[0];
   return c ? { file: path.join(dir, c.f), kind: /\.syn\./.test(c.f) ? 'synthetic' : 'recorded' } : null;
 }
@@ -93,15 +105,23 @@ function testVoice(id, lang, sents) { // stock flite voice reading the text; Fre
   return { file: wav, kind: 'test', temp: true };
 }
 let nAudio = 0; const ALIGN = {};
-if (audioMode !== 'none') for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
+if (audioMode !== 'none' || scenario) for (const c of SC.chapters) for (const lang of ['fr', 'en']) { // a scenario reuses the takes of the full-track build whatever the mode
   const sents = T.sentences(c, lang); if (!sents.length) continue;
   if (c.retake) { if (lang === 'fr') warn(c.id + ': retake flag, the voice take is left out (text changed after the take)'); continue; }
-  const src = audioMode === 'private' ? findPrivate(c.id, lang) : testChapters.includes(c.id) ? testVoice(c.id, lang, sents) : null; if (!src) continue;
+  let src = null;
+  if (scenario) { // its own take if there is one; else the full-track take when the text is the same; else no sound (voice to make)
+    src = audioMode === 'private' ? findPrivate(c.id, lang, SCN.voiceDir(scenario, lang)) : null;
+    if (!src) { const b = baseById[c.id], au = (baseAudio[c.id] || {})[lang];
+      if (!b || !sameAs(sents, T.sentences(b, lang))) { REDO.push(c.id + ' ' + lang); console.log('REDO ' + c.id + ' ' + lang); }
+      else if (au) { const cp = { ...au }; if (!sameAs(c.cues, b.cues)) delete cp.cueAt; (c.audio = c.audio || {})[lang] = cp; nAudio++; }
+      continue; }
+  } else src = audioMode === 'private' ? findPrivate(c.id, lang) : testChapters.includes(c.id) ? testVoice(c.id, lang, sents) : null;
+  if (!src) continue;
   const a = analyse(src.file, sents, lang, c.id), name = 'audio/' + c.id.replace('/', '-') + '.' + lang + (src.kind === 'recorded' ? '' : '.' + src.kind) + '.m4a';
   fs.mkdirSync(path.join(out, 'audio'), { recursive: true });
   const r = run('ffmpeg', ['-v', 'error', '-y', '-i', src.file, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', '-map_metadata', '-1', path.join(out, name)]); if (r.status !== 0) { fail('cannot encode ' + src.file); continue; }
   if (src.temp) fs.rmSync(src.file);
-  (c.audio = c.audio || {})[lang] = { src: name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind, marks: a.align.source }; nAudio++; (ALIGN[c.id] = ALIGN[c.id] || {})[lang] = a.align;
+  (c.audio = c.audio || {})[lang] = { src: (scenario ? 'scenarios/' + scenario + '/' : '') + name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind, marks: a.align.source }; nAudio++; (ALIGN[c.id] = ALIGN[c.id] || {})[lang] = a.align;
   // cue words: the time of the word in this take (the player subtracts the station lead); null = not found, the player estimates it
   if (a.wordTime && (c.cues || []).some((q) => q.word != null)) { c.audio[lang].cueAt = c.cues.map((q) => { if (q.word == null) return null; const t = a.wordTime(cueSent(q), cueWord(q, lang)); if (t == null) warn(c.id + ' ' + lang + ': cue word "' + cueWord(q, lang) + '" not found in the transcript: estimated inside its sentence'); return t == null ? null : +t.toFixed(2); }); }
   console.log('audio', c.id, lang, src.kind, a.dur + ' s', a.align.source === 'transcript' ? 'word times (' + Math.round(a.align.ratio * 100) + ' % of the letters), sentence starts: pause method was off by up to ' + a.align.maxBefore.toFixed(2) + ' s, now ' + a.align.maxAfter.toFixed(2) + ' s' : 'PAUSE METHOD (' + a.align.why + '), ' + a.snapped + '/' + a.cuts + ' sentence boundaries on a real pause', a.peak > 0.98 ? 'CLIPPING' : '');
@@ -112,16 +132,19 @@ if (audioMode !== 'none') for (const c of SC.chapters) for (const lang of ['fr',
 // ---------- outputs ----------
 const strip = (c) => { const o = { ...c }; delete o.check; return o; };
 const data = { version: SC.version, status: SC.status, budget: SC.budget, defaults: SC.defaults, built: new Date().toISOString().slice(0, 10), chapters: SC.chapters.map(strip) };
-fs.writeFileSync(path.join(out, 'script-data.js'), '// Generated by presenter/tools/build.mjs from presenter/script.json. Do not edit.\nwindow.PRESENTER_SCRIPT = ' + JSON.stringify(data) + ';\n');
+if (scenario) { data.scenario = scenario; data.drop = DROP; }
+fs.writeFileSync(path.join(out, 'script-data.js'), '// Generated by presenter/tools/build.mjs from presenter/' + (scenario ? 'scenarios/' + scenario + '.json' : 'script.json') + '. Do not edit.\nwindow.PRESENTER_SCRIPT = ' + JSON.stringify(data) + ';\n');
+if (!scenario) { // a scenario folder holds its texts only: the player is the one of the full-track build
 fs.writeFileSync(path.join(out, 'presenter.js'), ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(P, 'src', f), 'utf8')).join('\n'));
 if (path.resolve(out).startsWith(path.join(P, 'private') + path.sep)) fs.appendFileSync(path.join(out, 'presenter.js'), '\n' + fs.readFileSync(path.join(P, 'src/live-voice.js'), 'utf8')); // live voice: private (local) builds only, never presenter/dist nor site/
 fs.copyFileSync(path.join(P, 'src/presenter.css'), path.join(out, 'presenter.css'));
 for (const sf of ['sync.js', 'sync-remote.js', 'sync.css', 'remote-manifest.json']) if (fs.existsSync(path.join(P, 'src', sf))) fs.copyFileSync(path.join(P, 'src', sf), path.join(out, sf));
+}
 const list = (short) => orderAll.map(chap).filter((c) => !short || c.short !== false);
 for (const v of ['fr', 'en']) for (const s of ['fr', 'en']) fs.writeFileSync(path.join(out, 'vtt', 'deck.voice-' + v + '.subs-' + s + '.vtt'), T.vtt(list(false), v, s) + '\n');
 for (const c of SC.chapters) for (const lang of ['fr', 'en']) {
   const tl = T.chapter(c, lang), au = c.audio && c.audio[lang];
-  const track = { version: 1, id: c.id.replace('/', '.'), lang, audio: au ? '../' + au.src : null, voice: au ? au.kind : null, duration: +tl.dur.toFixed(2), text: T.sentences(c, lang).join(' '),
+  const track = { version: 1, id: c.id.replace('/', '.'), lang, audio: au ? (scenario ? '../../../' : '../') + au.src : null, voice: au ? au.kind : null, duration: +tl.dur.toFixed(2), text: T.sentences(c, lang).join(' '),
     sentences: tl.segs.map((g, i) => ({ t: +g.s.toFixed(2), d: +(g.e - g.s).toFixed(2), text: T.sentences(c, lang)[i], i })), visemes: T.visemes(c, lang, tl), visemeSource: au ? 'text+marks' : 'text', mouth: au ? au.lip : null,
     cues: (c.cues || []).filter((q) => q.gesture || q.gaze || q.emotion).map((q) => { const t = T.cueTime(q, tl); return q.gesture ? { t: +t.toFixed(2), type: 'gesture', name: q.gesture, target: q.target } : q.gaze ? { t: +t.toFixed(2), type: 'gaze', target: q.gaze } : { t: +t.toFixed(2), type: 'emotion', name: q.emotion }; }) };
   fs.writeFileSync(path.join(out, 'tracks', track.id + '.' + lang + '.json'), JSON.stringify(track));
@@ -161,4 +184,8 @@ console.log('full   fr ' + mmss(rep.full.fr.sec) + ' (' + rep.full.fr.words + ' 
 console.log('pace   fr at 130 wpm ' + mmss(rep.pace.fr130) + '   at 140 wpm ' + mmss(rep.pace.fr140) + '   (pauses and slide transitions included)');
 console.log('short  fr ' + mmss(rep.short.fr.sec) + '   en ' + mmss(rep.short.en.sec) + '   cut: ' + rep.cut.join(' '));
 for (const s in rep.perSlide) console.log('  ' + s.padEnd(13) + String(rep.perSlide[s].chapters).padStart(2) + ' ch   fr ' + mmss(rep.perSlide[s].fr) + '   en ' + mmss(rep.perSlide[s].en));
+if (!scenario) { // the other scenarios, next to this build, and the switch the deck page loads (scenario.js)
+  const r = SCN.refresh(out, String(arg('scenarios', out.startsWith(path.join(P, 'private') + path.sep) ? 'all' : 'none')), { audio: audioMode === 'test' ? 'none' : audioMode, catalog: catFile, keepTakes: !arg('publish-voice', false) });
+  bad += r.failed.length;
+} else if (REDO.length) console.log('voice to make for this scenario (text changed, no take in presenter/private/voice/scenarios/' + scenario + '/<lang>/): ' + REDO.join(', '));
 console.log('out: ' + out); if (bad) { console.error(bad + ' error(s)'); process.exit(1); }

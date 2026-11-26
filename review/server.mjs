@@ -26,6 +26,7 @@ import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono'
 import { FileCommentStore } from './file-store.mjs';
 import { indexSlide, lookup, plan } from './text-index.mjs';
 import { build as buildBundle } from './build.mjs';
+import { registerScenarioRoutes, scenarioRefresher } from './scenario-routes.mjs';
 import { liveVoice } from './live-voice.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..'), site = path.join(root, 'site');
@@ -67,7 +68,7 @@ const voiceDir = (lang) => { let set = null; try { set = JSON.parse(fs.readFileS
 function ensurePresenter() {
   const tool = path.join(PZ, 'tools/build.mjs'); if (process.env.LOCAL_PRESENTER === '0' || !fs.existsSync(tool)) return false;
   const voices = ['fr', 'en'].map(voiceDir).filter((d) => fs.existsSync(d)), inputs = [tool, path.join(PZ, 'script.json'), path.join(PZ, 'voice/selected.json'), path.join(site, 'deck-catalog.js'), path.join(root, 'deck/deck-data.js')];
-  for (const d of [path.join(PZ, 'src'), ...voices]) for (const f of fs.readdirSync(d)) inputs.push(path.join(d, f));
+  for (const d of [path.join(PZ, 'src'), path.join(PZ, 'scenarios'), ...voices]) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) inputs.push(path.join(d, f)); // scenarios: built into <out>/scenarios/<name>/, picked by ?scenario=
   const stamp = voices.join(',') + '|' + Math.max(...inputs.filter((f) => fs.existsSync(f)).map((f) => fs.statSync(f).mtimeMs));
   if (fs.existsSync(path.join(pzOut, 'presenter.js')) && fs.existsSync(pzStamp) && fs.readFileSync(pzStamp, 'utf8') === stamp) return true;
   console.log('building the presenter (' + (voices.length ? 'private narration: ' + voices.map((d) => path.basename(d)).join(', ') : 'no recording found: silent') + ') ...');
@@ -147,6 +148,8 @@ if (EDIT) {
     return c.json({ ok: true, file: p.file, line: p.line, stat: git('diff', '--stat', '--', 'slides/' + b.slide), diff: git('diff', '--unified=0', '--', p.file).slice(0, 4000) });
   });
 }
+// Scenarios (named sets of texts, presenter/tools/scenarios.mjs): the list for everyone, clone / rename / delete / publish with EDIT=1.
+registerScenarioRoutes(api, { edit: EDIT, onChanged: presenter ? scenarioRefresher({ out: pzOut, catalog: path.join(site, 'deck-catalog.js'), audio: () => (['fr', 'en'].map(voiceDir).some((d) => fs.existsSync(d)) ? 'private' : 'none') }) : null });
 if (EDIT) liveVoice(api); // live voice of the editor: POST voice/live (review/live-voice.mjs)
 const app = new Hono().route('/__review/api', api);
 

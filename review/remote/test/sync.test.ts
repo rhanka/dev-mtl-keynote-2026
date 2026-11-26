@@ -103,6 +103,7 @@ test('sync: monotonic rev, state validation, and guards (origin, x-review, rate 
   assert.equal((await o.call('POST', '/api/sync/cmd', { body: { mode: 'invalid' } })).status, 400);
   assert.equal((await o.call('POST', '/api/sync/cmd', { body: { sub: -1 } })).status, 400);
   assert.equal((await o.call('POST', '/api/sync/cmd', { body: { chapter: '../bad' } })).status, 400);
+  assert.equal((await o.call('POST', '/api/sync/cmd', { body: { scenario: 'Bad Name' } })).status, 400);
   assert.equal((await (await o.call('GET', '/api/sync/state')).json()).rev, 0);
 
   // Origin & x-review guards.
@@ -112,8 +113,8 @@ test('sync: monotonic rev, state validation, and guards (origin, x-review, rate 
   // Valid commands bump rev monotonically.
   const s1 = await (await o.call('POST', '/api/sync/cmd', { body: { chapter: 'usine/y26', sub: 1, sentence: 2, playing: true, mode: 'voice', subs: 'fr', lang: 'en', sound: true } })).json();
   assert.deepEqual(s1, { rev: 1, chapter: 'usine/y26', sub: 1, sentence: 2, playing: true, mode: 'voice', subs: 'fr', lang: 'en', sound: true });
-  const s2 = await (await o.call('POST', '/api/sync/cmd', { body: { playing: false } })).json();
-  assert.equal(s2.rev, 2); assert.equal(s2.playing, false); assert.equal(s2.chapter, 'usine/y26');
+  const s2 = await (await o.call('POST', '/api/sync/cmd', { body: { playing: false, scenario: 'fast-track' } })).json();
+  assert.equal(s2.rev, 2); assert.equal(s2.playing, false); assert.equal(s2.chapter, 'usine/y26'); assert.equal(s2.scenario, 'fast-track'); // the pilot's narration scenario is kept and broadcast
   const s3 = await (await o.call('POST', '/api/sync/cmd', { body: { sentence: 3 } })).json();
   assert.equal(s3.rev, 3);
 
