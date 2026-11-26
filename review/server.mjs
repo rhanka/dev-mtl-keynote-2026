@@ -26,6 +26,7 @@ import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono'
 import { FileCommentStore } from './file-store.mjs';
 import { indexSlide, lookup, plan } from './text-index.mjs';
 import { build as buildBundle } from './build.mjs';
+import { liveVoice } from './live-voice.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..'), site = path.join(root, 'site');
 const EDIT = process.env.EDIT === '1', HOST = '127.0.0.1';
@@ -146,6 +147,7 @@ if (EDIT) {
     return c.json({ ok: true, file: p.file, line: p.line, stat: git('diff', '--stat', '--', 'slides/' + b.slide), diff: git('diff', '--unified=0', '--', p.file).slice(0, 4000) });
   });
 }
+if (EDIT) liveVoice(api); // live voice of the editor: POST voice/live (review/live-voice.mjs)
 const app = new Hono().route('/__review/api', api);
 
 // ---------- http ----------
