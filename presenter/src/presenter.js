@@ -273,6 +273,21 @@
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
   }
+  // Places the chapter on screen at time t without playing (local script editor: "what does the slide show at this point").
+  // opt.fired = indexes of the cues counted as done; opt.send = those whose message is sent to the slide now, in order;
+  // opt.reset = the slide goes back to the start of its view first.
+  function seek(t, opt) {
+    if (!S.key || !S.tl) return false; opt = opt || {}; endBreath(true); unfreeze();
+    var sl = S.key.split('/')[0], cues = S.ch.cues || [];
+    S.t = Math.max(0, Math.min(S.tl.dur, +t || 0)); S.planNext = null; S.adj = 0; pendingSent = null;
+    if (opt.reset) sendSlide(sl, { type: 'goto', view: S.key.split('/').slice(1).join('/') });
+    (opt.send || []).forEach(function (k) { var c = cues[k]; if (!c || !c.send) return; var msg = JSON.parse(JSON.stringify(c.send)); if (msg.type === 'clip') { msg.hosted = true; msg.subs = O.subs; } sendSlide(sl, msg); });
+    cues.forEach(function (c, k) { S.fired[k] = opt.fired ? (opt.fired.indexOf(k) >= 0 ? 1 : 0) : (cueTime(c, S.tl) < S.t ? 1 : 0); });
+    if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
+    emit({ type: 'speak', track: track(), t: S.t }); paintLive(true); return true;
+  }
+  // The script of the chapter on screen changed in place (local script editor): its timeline is computed again.
+  function refresh() { if (!S.key) return; S.ch = chapter(S.key); S.tl = timeline(S.ch); if (S.audio && !(S.ch.audio && S.ch.audio[O.voice])) stopAudio(); S.t = Math.min(S.t, S.tl.dur); lastSub = null; paint(); }
   function reset() {
     endBreath(true); unfreeze(); stopAudio(); notifyHost(false); pendingSent = null;
     S.mode = 'stopped'; S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1;
@@ -488,7 +503,7 @@
   // Never auto-start on load: playback only starts on an explicit gesture (play button or Space).
 
   window.Presenter = {
-    play: play, pause: pause, toggle: toggle, reset: reset, set: set, sentence: seekSentence, goSentence: goSentence, timerWindow: popup,
+    play: play, pause: pause, toggle: toggle, reset: reset, set: set, sentence: seekSentence, goSentence: goSentence, seek: seek, refresh: refresh, timerWindow: popup,
     avatar: function (on) { set('avatar', !!on); },
     on: function (fn) { listeners.push(fn); }, pipe: function (w) { pipes.push(w); },
     order: order, totals: totals, log: function () { return S.log; },

@@ -12,7 +12,9 @@
 //   - comments: the artifact router of @sentropic/comments (createArtifactCommentsRouter) under /__review/api, over a
 //     FileCommentStore (review/file-store.mjs) writing review/comments/<slide>.json, the only comment store. Step 2
 //     swaps the store and the two ports (tenant, authz) and nothing else;
-//   - text editing, only with EDIT=1: look a text up in the slide's sources, preview, write, rebuild the slide.
+//   - text editing, only with EDIT=1: look a text up in the slide's sources, preview, write, rebuild the slide;
+//   - the script editor, only with EDIT=1 ("Éditable" mode, review/src/editor.js): the narration as one text, saved through
+//     review/script-edit.mjs into the scenario's script (review/script-store.mjs).
 // Single instance: review/.server.json holds the pid and the URL; a second launch prints that URL and exits.
 // Loopback only. Env: PORT (8790), EDIT=1, REVIEW_USER / REVIEW_USER_ID (default: git config user.name / user.email),
 // REVIEW_BUILD=1 (run `npm run build` first; done anyway when site/ is missing), LOCAL_PRESENTER=0 (no presenter).
@@ -26,6 +28,7 @@ import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono'
 import { FileCommentStore } from './file-store.mjs';
 import { indexSlide, lookup, plan } from './text-index.mjs';
 import { build as buildBundle } from './build.mjs';
+import { registerScriptRoutes, presenterRebuilder } from './script-edit.mjs';
 import { registerScenarioRoutes, scenarioRefresher } from './scenario-routes.mjs';
 import { liveVoice } from './live-voice.mjs';
 
@@ -130,6 +133,8 @@ function rebuild(slide) {
 }
 const known = (slide) => D.order.includes(slide) && fs.existsSync(path.join(root, 'slides', slide, 'tools/build.mjs'));
 if (EDIT) {
+  // The script editor ("Éditable" mode): routes in review/script-edit.mjs; a save rebuilds the local presenter aside.
+  registerScriptRoutes(api, { onSaved: presenter ? presenterRebuilder({ out: pzOut, catalog: path.join(site, 'deck-catalog.js'), audio: () => (['fr', 'en'].map(voiceDir).some((d) => fs.existsSync(d)) ? 'private' : 'none') }) : null });
   api.post('/edit/lookup', async (c) => {
     const b = await c.req.json().catch(() => null); if (!b || !known(b.slide)) return c.json({ error: 'unknown slide' }, 400);
     return c.json({ items: lookup(slideIndex(b.slide), Array.isArray(b.texts) ? b.texts.slice(0, 8) : [], b.lang === 'en' ? 'en' : 'fr', typeof b.query === 'string' ? b.query : '') });
@@ -178,7 +183,7 @@ function page(url) {
   if (av) h = h.replace(/<script src="cinematic\/loader\.js[^"]*"/, (all) => all + ' data-avatar="__local/avatar/' + av + '.js"');
   const cfg = { api: '__review/api', edit: EDIT, user: USER, tenant: TENANT.workspaceId, hub: 'local/', avatar: av, set: pz.startsWith('voix/') ? set : '' };
   const k = h.lastIndexOf('</body>');
-  return h.slice(0, k) + '<script>window.DECK_REVIEW=' + JSON.stringify(cfg).replace(/</g, '\\u003c') + ';</script><script src="__review/review.js" defer></script>' + h.slice(k);
+  return h.slice(0, k) + '<script>window.DECK_REVIEW=' + JSON.stringify(cfg).replace(/</g, '\\u003c') + ';</script><script src="__review/review.js" defer></script>' + (EDIT ? '<script src="__review/editor.js" defer></script>' : '') + h.slice(k);
 }
 // /local/: every switch of this server on one page.
 function hub() {
@@ -210,6 +215,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed');
     if (p === '/__review/review.js') return file(req, res, path.join(here, 'dist'), 'review.js');
+    if (p === '/__review/editor.js' && EDIT) return file(req, res, path.join(here, 'dist'), 'editor.js');
     if (p === '/' || p === '/index.html') return send(res, 200, page(url), TYPES['.html']);
     if (p === '/local' || p === '/voix' || p === '/voices') { res.writeHead(302, { location: p + '/' }); return res.end(); }
     if (p === '/local/') return send(res, 200, hub(), TYPES['.html']);
