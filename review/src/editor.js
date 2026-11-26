@@ -3,8 +3,10 @@
 // scrollable text). Three special characters live in that text:
 //   §  a slide chapter starts (followed by its id)     ¶  end of a sentence / subtitle     ◆  an action of the slide fires here
 // Scrolling the text moves the preview: a § that passes the reading line shows its slide, a ¶ or a ◆ the step it stands for;
-// a click on one of them does the same. Two saves: "Sous-titres seulement" (alternative subtitles, voice untouched) and
-// "Appliquer au script" (the text becomes the script, the chapter is flagged for a new voice take).
+// the caret does the same wherever it goes (slide, sentence, actions passed), and a click on a § or a ◆ selects it. ¶ are added
+// and removed freely (Enter, Backspace, "+ ¶" / "− ¶"). Two saves: "Sous-titres seulement (voix inchangée)" (alternative
+// subtitles, voice untouched) and "Remplacer la narration (voix à refaire)" (the text becomes the script, the chapter is flagged
+// for a new voice take and plays without its recorded voice until then). "Revenir à l’original" restores the committed chapter.
 // The text is edited in a same-origin iframe so that typing never reaches the deck's keyboard shortcuts.
 import * as ST from './script-text.js';
 
@@ -29,7 +31,7 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 #ed-side li.off{color:#a04a00}#ed-side li button{font:inherit;font-size:12px;margin-left:auto;cursor:pointer}
 #ed-side p{margin:0 0 8px;color:#556;font-size:12px}
 #ed-msg{position:absolute;left:10px;right:270px;bottom:10px;max-height:60%;overflow:auto;padding:10px 12px;border-radius:9px;background:#fff;box-shadow:0 4px 18px #0004;border-left:4px solid #c22;white-space:pre-wrap;z-index:2}
-#ed-msg[hidden]{display:none}#ed-msg button{float:right;font:inherit;cursor:pointer}
+#ed-msg[hidden]{display:none}#ed-msg button{float:right;font:inherit;cursor:pointer;margin-left:6px}#ed-msg.ask{border-left-color:#01055e}#ed-msg button.yes{background:#01055e;color:#fff;border:1px solid #01055e;border-radius:6px;padding:3px 9px}
 #pz-subs.ed-alt span::after{content:" ✎";font-size:.5em;opacity:.65;vertical-align:super}
 `;
 const FRAME_CSS = `
@@ -67,30 +69,44 @@ export function startEditor(cfg) {
   const B = {
     lang: el('span', { class: 'st' }), side: btn('Côte à côte', 'Afficher aussi l’autre langue, pour garder le même nombre de phrases', () => { S.pair = !S.pair; build(); }),
     left: btn('◀', 'Déplacer le § ou le ◆ sélectionné vers le début (Alt+←)', () => move(-1)), right: btn('▶', 'Déplacer le § ou le ◆ sélectionné vers la fin (Alt+→)', () => move(1)),
+    para: btn('+ ¶', 'Couper ici : ajoute un ¶ (fin de passage, donc de sous-titre) à la place du curseur — touche Entrée', () => addPara()),
+    unpara: btn('− ¶', 'Retirer le ¶ voisin du curseur : les deux passages n’en font plus qu’un — Retour arrière juste après un ¶, Suppr juste avant', () => removePara()),
     reload: btn('↻', 'Recharger le texte enregistré (abandonne les changements non enregistrés)', () => load()),
-    revert: btn('Revenir à l’original', 'Retirer le texte alternatif du slide en cours (langue affichée)', () => revert()),
+    revert: btn('Revenir à l’original', 'Le slide en cours retrouve son texte d’origine (celui du dépôt, français et anglais) : sous-titres alternatifs, changements non enregistrés de ce slide et marque « voix à refaire » sont retirés', () => revert()),
     voice: btn('▶ Écouter ce passage', 'Lire avec la voix clonée le passage où se trouve le curseur : du ¶ précédent au ¶ suivant, pas tout le slide (Alt+L)', () => listen()),
-    subs: btn('Enregistrer : sous-titres seulement', 'Texte alternatif affiché en sous-titre ; la voix enregistrée ne change pas', () => save('subs')),
-    script: btn('Appliquer au script', 'Le texte devient le script : phrases aux ¶, actions aux ◆, voix à régénérer', () => save('script'), 'pri'),
+    subs: btn('Sous-titres seulement (voix inchangée)', 'Enregistre ce texte comme SOUS-TITRE affiché à l’écran. La narration ne change pas : la voix enregistrée continue de dire l’ancien texte. À utiliser pour corriger ou raccourcir ce qui s’affiche sans refaire la voix.', () => save('subs')),
+    script: btn('Remplacer la narration (voix à refaire)', 'Ce texte devient la narration elle-même : phrases aux ¶, actions aux ◆, sous-titres compris. La voix enregistrée ne correspond plus : le slide est marqué « voix à refaire » et, tant que la voix n’est pas réenregistrée, il se joue SANS sa voix enregistrée (sous-titres seuls).', () => save('script'), 'pri'),
     retake: el('span', { class: 'rk' }), status: el('span', { class: 'st' })
   };
-  tools.append(B.lang, B.side, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.status, B.retake, B.revert, B.subs, B.script);
+  [B.para, B.unpara].forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault())); // the caret stays in the text
+  tools.append(B.lang, B.side, B.para, B.unpara, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.status, B.retake, B.revert, B.subs, B.script);
   panel.append(tools, cap, body, msg); document.body.appendChild(panel);
   const say = (t) => { B.status.textContent = t || ''; B.status.title = t || ''; };
-  const alertBox = (title, lines) => { msg.textContent = ''; const x = el('button', { type: 'button' }, 'Fermer'); x.addEventListener('click', () => { msg.hidden = true; }); msg.append(x, el('b', null, title + '\n'), document.createTextNode(lines.join('\n'))); msg.hidden = false; };
+  // A question asked in the page (no blocking dialog): resolves true on the action button, false on "Annuler".
+  const ask = (title, lines, yes) => new Promise((done) => { msg.textContent = ''; msg.classList.add('ask'); const end = (v) => { msg.hidden = true; msg.classList.remove('ask'); done(v); }, y = el('button', { type: 'button', class: 'yes' }, yes), n = el('button', { type: 'button', class: 'no' }, 'Annuler'); y.addEventListener('click', () => end(true)); n.addEventListener('click', () => end(false)); msg.append(y, n, el('b', null, title + '\n'), document.createTextNode(lines.join('\n'))); msg.hidden = false; y.focus(); });
+  const alertBox = (title, lines) => { msg.textContent = ''; msg.classList.remove('ask'); const x = el('button', { type: 'button' }, 'Fermer'); x.addEventListener('click', () => { msg.hidden = true; }); msg.append(x, el('b', null, title + '\n'), document.createTextNode(lines.join('\n'))); msg.hidden = false; };
 
   // ---------- state ----------
   const S = { on: false, script: null, rev: '', order: [], pair: false, frames: {}, base: {}, tokens: {}, sel: null, cur: null, last: null, quiet: 0, pending: null, active: null, speaking: false, caretMute: 0, keep: 0 };
   const langs = () => (S.pair ? [uiLang(), other(uiLang())] : [uiLang()]);
 
   // The text shown for one language, as flat children of the frame's body: § and ◆ are small read-only elements, the rest is text.
-  const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; e.textContent = ST.SECT + ' ' + s.id; const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'texte alternatif' : '', s.retake ? 'voix à régénérer' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
+  const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; e.textContent = ST.SECT + ' ' + s.id; const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'sous-titre alternatif' : '', s.retake ? 'voix à refaire' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
   const cueOf = (ref) => { const k = String(ref || '').lastIndexOf('#'), c = S.script && S.script.chapters.find((x) => x.id === ref.slice(0, k)); return c && c.cues ? c.cues[+ref.slice(k + 1)] : null; };
   const cueEl = (d, ref) => { const e = d.createElement('span'); e.className = 'c'; e.contentEditable = 'false'; e.dataset.ref = ref; e.textContent = ST.CUE; const q = cueOf(ref); e.title = ST.CUE + ' ' + (q ? ST.cueLabel(q) : ref); return e; };
+  const sectNodes = (d, s) => { const out = [sectEl(d, s)]; let n = 0; s.text.split(ST.CUE).forEach((part, j) => { if (j) out.push(cueEl(d, s.refs[n++])); if (part) out.push(d.createTextNode(part)); }); out.push(d.createTextNode(' ')); return out; };
   function fill(lang) {
     const f = S.frames[lang], d = f.contentDocument, doc = ST.renderDoc(T, S.script, S.order, lang); d.body.textContent = '';
-    doc.forEach((s) => { d.body.appendChild(sectEl(d, s)); let n = 0; s.text.split(ST.CUE).forEach((part, j) => { if (j) d.body.appendChild(cueEl(d, s.refs[n++])); if (part) d.body.appendChild(d.createTextNode(part)); }); d.body.appendChild(d.createTextNode(' ')); });
+    doc.forEach((s) => d.body.append(...sectNodes(d, s)));
     scan(lang); S.base[lang] = JSON.stringify(read(lang));
+  }
+  // One section drawn again from the script; the rest of the text, with its unsaved changes, is left alone. → false when its § is not in the text
+  function refill(lang, id) {
+    const d = S.frames[lang].contentDocument, old = [...d.querySelectorAll('.s')].find((e) => e.dataset.id === id), s = ST.renderDoc(T, S.script, [id], lang)[0]; if (!old || !s) return false;
+    while (old.nextSibling && !(old.nextSibling.nodeType === 1 && old.nextSibling.classList.contains('s'))) old.nextSibling.remove();
+    old.replaceWith(...sectNodes(d, s));
+    const now = read(lang).find((x) => x.id === id), base = JSON.parse(S.base[lang]), k = base.findIndex((x) => x.id === id); if (k >= 0 && now) { base[k] = now; S.base[lang] = JSON.stringify(base); }
+    return true;
   }
   // What the frame holds now: sections for the server, and the tokens (§ ¶ ◆) in order with what each means for the preview.
   function scan(lang) {
@@ -202,8 +218,8 @@ export function startEditor(cfg) {
       else { const b = el('button', { type: 'button', title: 'Remettre cette action à la place du curseur' }, 'remettre'); b.addEventListener('click', (e) => { e.stopPropagation(); insertAtCaret(lang, (d) => cueEl(d, ref)); }); li.append(b); }
       ul.append(li); });
     if (!ul.children.length) side.append(el('p', null, 'Aucune action sur ce slide.')); else side.append(ul);
-    side.append(el('p', null, '§ slide · ¶ fin de phrase ou de sous-titre · ◆ action. Entrée insère un ¶. Un clic sur §, ¶ ou ◆ place l’aperçu à cet instant ; Alt+← / Alt+→ déplace le § ou le ◆ sélectionné.'));
-    const c = ch && ch.subsAlt && ch.subsAlt[lang]; B.revert.disabled = !c;
+    side.append(el('p', null, '§ slide · ¶ fin de passage (un sous-titre, un morceau de voix) · ◆ action. L’aperçu suit le curseur. Les ¶ se placent librement : Entrée ou « + ¶ » en ajoute un, Retour arrière juste après (ou « − ¶ ») le retire. Un clic sur § ou ◆ le sélectionne ; Alt+← / Alt+→ le déplace.'));
+    B.revert.disabled = !id;
   }
 
   // ---------- editing ----------
@@ -212,6 +228,31 @@ export function startEditor(cfg) {
     const f = S.frames[lang], d = f.contentDocument, sel = d.getSelection(); let r = sel.rangeCount ? sel.getRangeAt(0) : null;
     if (!r || !d.body.contains(r.startContainer) || r.startContainer.parentElement.closest('.s,.c')) { const s = S.cur && S.cur.sect && S.cur.sect.el; r = d.createRange(); if (s && s.isConnected) r.setStartAfter(s); else r.selectNodeContents(d.body); r.collapse(true); }
     r.deleteContents(); const n = make(d); r.insertNode(n); r.setStartAfter(n); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); changed(lang);
+  }
+  // ¶ are plain characters of the text: one more cuts a passage in two, one less joins two passages.
+  // Removes the ¶ of `node` between a and b (the ¶ and the spaces around it), keeping one space between two words.
+  function cutPara(d, node, a, b) {
+    const t = node.data, need = a > 0 && /\S/.test(t[a - 1]) && b < t.length && /\S/.test(t[b]), r = d.createRange(), sel = d.getSelection();
+    r.setStart(node, a); r.setEnd(node, b); sel.removeAllRanges(); sel.addRange(r);
+    if (need) d.execCommand('insertText', false, ' '); else d.execCommand('delete');
+  }
+  // Backspace just after a ¶ (dir -1) or Delete just before one (dir 1): the ¶ goes in one key, with its spaces. → true when it did
+  function keyPara(d, dir) {
+    const sel = d.getSelection(); if (!sel.rangeCount || !sel.isCollapsed || !sel.focusNode || sel.focusNode.nodeType !== 3) return false;
+    const n = sel.focusNode, o = sel.focusOffset, m = dir < 0 ? /\s?¶\s?$/.exec(n.data.slice(0, o)) : /^\s?¶\s?/.exec(n.data.slice(o)); if (!m) return false;
+    if (dir < 0) cutPara(d, n, m.index, o); else cutPara(d, n, o, o + m[0].length); return true;
+  }
+  const textFrame = () => { const lang = S.active && S.frames[S.active] ? S.active : uiLang(), f = S.frames[lang]; if (!f) return null; const d = f.contentDocument, sel = d.getSelection(); if (!sel.rangeCount || !sel.focusNode || !d.body.contains(sel.focusNode) || (sel.focusNode.parentElement && sel.focusNode.parentElement.closest('.s,.c'))) { say('Placez d’abord le curseur dans le texte.'); return null; } return { lang, f, d, sel }; };
+  function addPara() { const x = textFrame(); if (!x) return; x.f.contentWindow.focus(); x.d.execCommand('insertText', false, ' ' + ST.PARA + ' '); say('¶ ajouté'); }
+  // The ¶ just before the caret; else the next one of the slide (the passage of the caret joins the following one); else the previous one.
+  function removePara() {
+    const x = textFrame(); if (!x) return; const c = caretTok(x.lang); if (!c) return; const list = S.tokens[x.lang].tokens.filter((t) => t.type === 'para' && t.sect === c.sect), r = x.d.createRange();
+    const before = list.filter((t) => { r.setStart(t.node, t.offset + 1); r.collapse(true); return r.comparePoint(x.sel.focusNode, x.sel.focusOffset) >= 0; }), after = list.slice(before.length), last = before[before.length - 1];
+    let hit = null; if (last) { r.setStart(last.node, last.offset + 1); r.setEnd(x.sel.focusNode, x.sel.focusOffset); if (!r.toString().trim()) hit = last; }
+    if (!hit) { const nx = after[0]; if (nx && (after.length > 1 || c.sect.n > nx.i + 1 || c.sect.chars > 0)) hit = nx; else hit = last || null; } // the closing ¶ of a slide joins nothing
+    if (!hit) return say('Pas de ¶ à retirer ici.');
+    const t = hit.node.data; let a = hit.offset, b = hit.offset + 1; if (/\s/.test(t[a - 1] || '')) a--; if (/\s/.test(t[b] || '')) b++;
+    x.f.contentWindow.focus(); cutPara(x.d, hit.node, a, b); say('¶ retiré : deux passages réunis');
   }
   // Moves the selected ◆ by one word, or the selected § by one sentence, in the flat list of nodes of the text.
   function move(dir) {
@@ -234,7 +275,7 @@ export function startEditor(cfg) {
   function paint() {
     const d = langs().filter(dirty); B.subs.disabled = B.script.disabled = !d.length;
     B.lang.textContent = 'Texte ' + langs().map((l) => l.toUpperCase() + (dirty(l) ? ' •' : '')).join(' | '); B.side.classList.toggle('on', S.pair);
-    const rk = S.script ? S.script.chapters.filter((c) => c.retake).map((c) => c.id) : []; B.retake.textContent = rk.length ? 'voix à régénérer : ' + rk.length : ''; B.retake.title = rk.join(', ');
+    const rk = S.script ? S.script.chapters.filter((c) => c.retake).map((c) => c.id) : []; B.retake.textContent = rk.length ? 'voix à refaire : ' + rk.length : ''; B.retake.title = rk.length ? 'Narration remplacée, voix pas encore réenregistrée — ces slides se jouent sans voix enregistrée : ' + rk.join(', ') : '';
     B.voice.hidden = !window.LiveVoice; B.voice.textContent = S.speaking ? '■ Arrêter' : '▶ Écouter ce passage';
     if (d.length) say('modifié, à enregistrer');
   }
@@ -260,6 +301,7 @@ export function startEditor(cfg) {
     });
     d.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); d.execCommand('insertText', false, ' ' + ST.PARA + ' '); return; }
+      if ((e.key === 'Backspace' || e.key === 'Delete') && !e.altKey && !e.ctrlKey && !e.metaKey && keyPara(d, e.key === 'Backspace' ? -1 : 1)) { e.preventDefault(); return; }
       if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.sel) { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); return; }
       if (e.altKey && e.code === 'KeyE') { e.preventDefault(); toggle(false); return; }
       if (e.altKey && e.code === 'KeyL' && window.LiveVoice) { e.preventDefault(); listen(); return; }
@@ -287,8 +329,12 @@ export function startEditor(cfg) {
     scrollToKey(keep || P.state().id || S.order[0]);
   }
   // The presenter of the page plays the script as the server has it now, without a rebuild or a reload.
+  const takes = {}; // chapter id -> the recorded take the page had, with the text and cues it goes with (a revert brings it back)
   function patch(chapters) {
     chapters.forEach((c) => { const m = mem(c.id); if (!m) return; const text = JSON.stringify([m.fr, m.en]) !== JSON.stringify([c.fr, c.en]), cues = JSON.stringify(m.cues || []) !== JSON.stringify(c.cues || []);
+      if (m.audio && !takes[c.id]) takes[c.id] = { key: JSON.stringify([m.fr, m.en, m.cues || []]), audio: JSON.parse(JSON.stringify(m.audio)) };
+      const back = takes[c.id] && !c.retake && takes[c.id].key === JSON.stringify([c.fr, c.en, c.cues || []]);
+      if (back) { m.fr = c.fr; m.en = c.en; if (c.cues.length) m.cues = c.cues; else delete m.cues; if (c.subsAlt) m.subsAlt = c.subsAlt; else delete m.subsAlt; delete m.retake; m.audio = JSON.parse(JSON.stringify(takes[c.id].audio)); return; }
       m.fr = c.fr; m.en = c.en; if (c.cues.length) m.cues = c.cues; else delete m.cues; if (c.subsAlt) m.subsAlt = c.subsAlt; else delete m.subsAlt; if (c.retake) m.retake = true; else delete m.retake;
       if (text) delete m.audio; else if (cues && m.audio) for (const l in m.audio) delete m.audio[l].cueAt; });
     if (P.refresh) P.refresh();
@@ -308,9 +354,9 @@ export function startEditor(cfg) {
       if (dry.errors && dry.errors.length) { say('refusé'); return alertBox('Enregistrement refusé', dry.errors); }
       if (!dry.changes.length) return say('aucun changement');
       const what = [...new Set(dry.changes.map((c) => c.chapter + (c.lang ? ' ' + c.lang : '') + (c.kind === 'cues' ? ' (actions)' : '')))];
-      const text = (mode === 'subs' ? 'Sous-titres seulement — la voix ne change pas.' : 'Appliquer au script — ces slides seront marqués « voix à régénérer ».') + '\n\n' + what.join('\n')
-        + (dry.warnings.length ? '\n\nÀ noter :\n' + dry.warnings.join('\n') : '') + (dry.confirm.length ? '\n\nÀ CONFIRMER :\n' + dry.confirm.join('\n') : '') + '\n\nEnregistrer ?';
-      if (!window.confirm(text)) return say('annulé');
+      const lines = [mode === 'subs' ? 'Le texte affiché en sous-titre change ; la voix enregistrée reste la même (elle dit l’ancien texte).' : 'Ce texte devient la narration. Ces slides sont marqués « voix à refaire » : tant que leur voix n’est pas réenregistrée, ils se jouent sans voix enregistrée.', '', ...what]
+        .concat(dry.warnings.length ? ['', 'À noter :', ...dry.warnings] : [], dry.confirm.length ? ['', 'À CONFIRMER :', ...dry.confirm] : []);
+      if (!(await ask(mode === 'subs' ? 'Sous-titres seulement (voix inchangée)' : 'Remplacer la narration (voix à refaire)', lines, 'Enregistrer'))) return say('annulé');
       const r = await call('/script/save', { ...body0, confirmed: true }); if (r.error) throw new Error(r.error);
       if (!r.ok) { say('refusé'); return alertBox('Enregistrement refusé', r.errors && r.errors.length ? r.errors : ['Le serveur n’a rien enregistré.']); }
       S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters); const tops = {}; for (const l in S.frames) tops[l] = S.frames[l].contentWindow.scrollY;
@@ -319,11 +365,19 @@ export function startEditor(cfg) {
       say('enregistré · ' + what.length + ' changement(s)');
     } catch (e) { say('erreur'); alertBox('Erreur', [String(e.message || e)]); }
   }
+  // The slide in view goes back to its committed original (both languages): alternative subtitles, script changes, retake flag
+  // and the unsaved changes of that section are dropped; the other sections keep theirs.
   async function revert() {
-    const tok = S.cur; if (!tok) return; const lang = tok.lang || uiLang();
-    if (langs().some(dirty) && !window.confirm('Des changements ne sont pas enregistrés : ils seront perdus. Revenir quand même au texte original de ' + tok.id + ' ?')) return;
-    try { const r = await call('/script/revert', { scenario, rev: S.rev, chapter: tok.id, lang }); if (r.error) throw new Error(r.error); S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters); build(); say('texte original rétabli · ' + tok.id); }
-    catch (e) { alertBox('Erreur', [String(e.message || e)]); }
+    const tok = S.cur; if (!tok) return; const id = tok.id, lang = tok.lang || uiLang();
+    const touched = langs().some((l) => { const now = read(l).find((x) => x.id === id), was = JSON.parse(S.base[l]).find((x) => x.id === id); return JSON.stringify(now || null) !== JSON.stringify(was || null); });
+    if (!(await ask('Revenir à l’original : § ' + id, ['Ce slide retrouve le texte du dépôt, en français et en anglais.', 'Sont retirés : ses sous-titres alternatifs, ses changements de narration (la voix enregistrée est de nouveau utilisée)' + (touched ? ', et ses changements non enregistrés' : '') + '.', 'Les autres slides ne changent pas.'], 'Revenir à l’original'))) return say('annulé');
+    try {
+      const r = await call('/script/revert', { scenario, chapter: id }); if (r.error) throw new Error(r.error);
+      S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters);
+      if (!Object.keys(S.frames).every((l) => refill(l, id))) build(); // its § is no longer in the text: everything is drawn again
+      else { for (const l in S.frames) scan(l); select(null); paint(); const t = S.tokens[lang].tokens.find((x) => x.type === 'sect' && x.id === id); if (t) { t.lang = lang; S.last = null; S.cur = null; S.caretMute = performance.now() + 400; preview(t, 'revert'); } }
+      say(r.changes.length || touched ? 'texte original rétabli · ' + id : 'déjà le texte original · ' + id);
+    } catch (e) { alertBox('Erreur', [String(e.message || e)]); }
   }
   // ▶ the cloned voice (window.LiveVoice, when the page has it) reads ONE chunk: the text between the ¶ before the caret and the ¶ after it.
   function listen() {
