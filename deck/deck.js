@@ -457,13 +457,18 @@
     if (cur > 0) show(cur - 1, 'start', null, { api: who_ === 'api' });
     else if (RUNS[0] && view !== RUNS[0].items[0].v) show(0, 'start', null, { api: who_ === 'api' });
   }
-  function goHome(resetChrono) {
+  function goHome() {
     closeModals();
     var DS = window.DeckSync;
-    if (DS && DS.goHome) { DS.goHome(!!resetChrono); return; }
+    if (DS && DS.goHome) { DS.goHome(); return; }
     show(0, 'start');
     var P = window.Presenter;
-    if (P && P.goSentence) P.goSentence(0);
+    if (P && P.reset) P.reset();
+    else {
+      if (P && P.pause) P.pause();
+      if (P && P.goSentence) P.goSentence(0);
+    }
+    drawPlay(); progress();
   }
   function closeModals() {
     if (homeModal) homeModal.hidden = true;
@@ -472,7 +477,7 @@
   }
   function requestHome() {
     if (!RUNS.length) return;
-    if (cur < 3) { goHome(false); return; }
+    if (cur < 3) { goHome(); return; }
     if (!homeModal) {
       homeModal = el('div', 'dk-modal');
       homeModal.id = 'dk-home-confirm';
@@ -482,8 +487,6 @@
       document.body.appendChild(homeModal);
     }
     var fr = lang !== 'en';
-    var DS = window.DeckSync;
-    var showChrono = !!(DS && (DS.role === 'speaker' || DS.role === 'remote'));
     var slideTitle = RUNS[cur] && D.slides[RUNS[cur].s] ? D.slides[RUNS[cur].s].title : '';
     homeModal.innerHTML = '';
     var card = el('div', 'dk-card');
@@ -495,23 +498,15 @@
     head.appendChild(xBtn);
     card.appendChild(head);
     card.appendChild(el('p', '', fr
-      ? ('Vous êtes au slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '.')
-      : ('You are on slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '.')));
-    var chk = null;
-    if (showChrono) {
-      var lbl = el('label', 'dk-check');
-      chk = document.createElement('input');
-      chk.type = 'checkbox'; chk.id = 'dk-home-reset-chrono'; chk.checked = false;
-      lbl.append(chk, el('span', '', fr ? 'Remettre aussi le chrono réel à zéro' : 'Also reset the real stopwatch to zero'));
-      card.appendChild(lbl);
-    }
+      ? ('Vous êtes au slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '. Tout repartira à zéro.')
+      : ('You are on slide ' + (cur + 1) + ' / ' + RUNS.length + (slideTitle ? ' (' + slideTitle + ')' : '') + '. Everything will reset to zero.')));
     var acts = el('div', 'dk-actions');
     var cBtn = el('button', '', fr ? 'Annuler' : 'Cancel');
     cBtn.type = 'button'; cBtn.id = 'dk-home-cancel';
     cBtn.addEventListener('click', closeModals);
     var oBtn = el('button', 'dk-pri', fr ? '⏮ Début' : '⏮ Start');
     oBtn.type = 'button'; oBtn.id = 'dk-home-ok';
-    oBtn.addEventListener('click', function () { goHome(!!(chk && chk.checked)); });
+    oBtn.addEventListener('click', function () { goHome(); });
     acts.append(cBtn, oBtn);
     card.appendChild(acts);
     homeModal.appendChild(card);

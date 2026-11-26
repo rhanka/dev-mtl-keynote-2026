@@ -411,13 +411,24 @@
     if (s.rev <= 0) return; // fresh server initial state: keep local state
     if (s.rev <= remoteRev) return; // rev deduplication
     remoteRev = s.rev;
-    if (sameSyncFields(s, state)) {
+    var first = Presenter.order()[0] || '';
+    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
+    var isHomeReset = !isInitial && !!first &&
+      s.chapter === first &&
+      (s.sub || 0) === 0 &&
+      (s.sentence || 0) === 0 &&
+      !s.playing &&
+      s.mode === 'manual' &&
+      s.chronoRunning === false &&
+      (s.chronoBaseMs || 0) === 0 &&
+      (s.chronoStartAt || 0) === 0 &&
+      (chapterChanged || state.playing || chronoHasStarted() || (state.sub || 0) > 0 || state.sentence === 0);
+    if (sameSyncFields(s, state) && !isHomeReset) {
       if (s.rev > state.rev) state.rev = s.rev;
       return;
     }
     var nextRev = Math.max(state.rev + 1, s.rev);
-    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
-    var why = isInitial ? 'hello' : ((!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote'));
+    var why = isInitial ? 'hello' : (isHomeReset ? 'reset' : ((!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote')));
     var msg = {
       rev: nextRev,
       why: why,
@@ -575,6 +586,7 @@
 
   function applyRemote(m, isInitial) {
     var initial = !!(isInitial || m.why === 'hello');
+    var isReset = m.why === 'reset';
     var prev = {
       chapter: state.chapter,
       sub: state.sub,
@@ -596,7 +608,7 @@
     if (typeof m.sub === 'number') state.sub = m.sub;
     if (typeof m.sentence === 'number') state.sentence = m.sentence;
     // Never auto-start playback on initial load from a previous session / tab snapshot: start in Manuel mode.
-    if (initial) {
+    if (initial || isReset) {
       state.playing = false;
       state.mode = 'manual';
     } else {
@@ -611,6 +623,20 @@
     if (typeof m.chronoStartAt === 'number' && isFinite(m.chronoStartAt) && m.chronoStartAt >= 0) state.chronoStartAt = Math.round(m.chronoStartAt);
     if ('clip' in m) state.clip = !!m.clip;
     else if (m.chapter && m.chapter !== prev.chapter) state.clip = false;
+    if (isReset) {
+      state.sub = 0;
+      state.sentence = 0;
+      state.playing = false;
+      state.mode = 'manual';
+      state.sound = false;
+      state.clip = false;
+      state.chronoRunning = false;
+      state.chronoBaseMs = 0;
+      state.chronoStartAt = 0;
+      sentActive = false;
+      slideSub = {};
+      if (prev.clip || prev.chapter === 'decision/blind') applyManualClip('decision/blind', false, 0);
+    }
 
     // 1. Language
     if (state.lang !== uiLang()) setDeckLang(state.lang);
@@ -625,7 +651,10 @@
     // 4. Navigation to chapter
     var curCh = deckChapter();
     var chapterChanged = state.chapter && state.chapter !== curCh;
-    if (chapterChanged) {
+    if (isReset && state.chapter) {
+      var rParts = state.chapter.split('/');
+      if (rParts.length >= 2) Deck.go(rParts[0], null);
+    } else if (chapterChanged) {
       var parts = state.chapter.split('/');
       if (parts.length >= 2) {
         var ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(state.chapter);
@@ -634,31 +663,40 @@
       }
     }
 
-    // 5. Play / Pause transport
+    // 5. Play / Pause / Reset transport
     var ps = Presenter.state();
-    if (state.playing && !ps.playing) {
+    if (isReset) {
+      if (Presenter.reset) Presenter.reset();
+      else {
+        if (ps.playing) Presenter.pause();
+        if (Presenter.goSentence) Presenter.goSentence(0);
+      }
+      pendingApply = null;
+    } else if (state.playing && !ps.playing) {
       Presenter.play();
     } else if (!state.playing && ps.playing) {
       Presenter.pause();
     }
 
     // 6. Sub-step, sentence, and manual clip (apply immediately if already on target chapter, else defer until arrival)
-    if (m.why === 'sentence') sentActive = true;
-    else if (chapterChanged || m.why === 'nav') sentActive = false;
-    var wantSent = (m.why === 'sentence' || m.why === 'hello' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
-    if (!chapterChanged && Presenter.state().id === state.chapter) {
-      applySubStep(state.chapter, state.sub);
-      if (wantSent != null && wantSent >= 0) seekToSentence(wantSent);
-      if (!state.playing && state.clip !== prev.clip) applyManualClip(state.chapter, state.clip, state.sub);
-      pendingApply = null;
-    } else {
-      pendingApply = {
-        chapter: state.chapter,
-        sub: state.sub,
-        sentence: wantSent,
-        clip: !state.playing ? state.clip : false,
-        until: performance.now() + 6000
-      };
+    if (!isReset) {
+      if (m.why === 'sentence') sentActive = true;
+      else if (chapterChanged || m.why === 'nav') sentActive = false;
+      var wantSent = (m.why === 'sentence' || m.why === 'hello' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
+      if (!chapterChanged && Presenter.state().id === state.chapter) {
+        applySubStep(state.chapter, state.sub);
+        if (wantSent != null && wantSent >= 0) seekToSentence(wantSent);
+        if (!state.playing && state.clip !== prev.clip) applyManualClip(state.chapter, state.clip, state.sub);
+        pendingApply = null;
+      } else {
+        pendingApply = {
+          chapter: state.chapter,
+          sub: state.sub,
+          sentence: wantSent,
+          clip: !state.playing ? state.clip : false,
+          until: performance.now() + 6000
+        };
+      }
     }
 
     if (MUTED_ROLE) silenceClips();
@@ -840,26 +878,37 @@
   function doNextSlide() { doSlideJump(1); }
   function doPrevSlide() { doSlideJump(-1); }
 
-  function doGoHome(resetChrono) {
+  function doGoHome() {
     var ord = Presenter.order();
     var first = ord[0];
     if (!first) return;
+    var prevCh = state.chapter;
+    var wasClip = !!state.clip;
     claimPilot();
     state.chapter = first;
     state.sub = 0;
     state.sentence = 0;
+    state.playing = false;
+    state.mode = 'manual';
+    state.sound = false;
     state.clip = false;
-    if (resetChrono) {
-      state.chronoRunning = false;
-      state.chronoBaseMs = 0;
-      state.chronoStartAt = 0;
-    }
+    state.chronoRunning = false;
+    state.chronoBaseMs = 0;
+    state.chronoStartAt = 0;
+    sentActive = false;
+    slideSub = {};
     navGuard = { chapter: first, sentence: 0, until: performance.now() + 10000 };
+    if (wasClip || prevCh === 'decision/blind') applyManualClip('decision/blind', false, 0);
+    applyLocalAudioPolicy();
     var parts = first.split('/');
-    if (parts.length >= 2) Deck.go(parts[0], parts.slice(1).join('/'));
-    if (Presenter.goSentence) Presenter.goSentence(0);
+    if (parts.length >= 2) Deck.go(parts[0], null);
+    if (Presenter.reset) Presenter.reset();
+    else {
+      if (Presenter.state().playing) Presenter.pause();
+      if (Presenter.goSentence) Presenter.goSentence(0);
+    }
     if (MUTED_ROLE) silenceClips();
-    broadcast('nav');
+    broadcast('reset');
   }
 
   function doCycleMode() {
@@ -1654,7 +1703,7 @@
       row.setAttribute('aria-label', 'Options');
       var idOf = function (base) { return prefix ? (prefix + '-' + base) : ('sync-' + base); };
       var iHome = makeIconBtn(idOf('home-btn'), 'sync-opt-icon', SVG_HOME, 'Revenir au début (Origine)', function () {
-        if (Deck.requestHome) Deck.requestHome(); else doGoHome(false);
+        if (Deck.requestHome) Deck.requestHome(); else doGoHome();
       });
       var iMode = makeIconBtn(idOf('mode-btn'), 'sync-opt-icon sync-mode-icon', SVG_MODE_MANUAL, 'Mode : Manuel (toucher pour changer)', doCycleMode);
       iMode.dataset.mode = state.mode;
