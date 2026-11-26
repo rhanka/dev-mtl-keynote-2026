@@ -1,0 +1,332 @@
+// Local script editor of the deck page: the "Éditable" mode (local server with EDIT=1 only, never in the published site).
+// Two modes, one switch: "Sous-titres" (the deck as it is) and "Éditable" (the slide on top, the whole narration below as ONE
+// scrollable text). Three special characters live in that text:
+//   §  a slide chapter starts (followed by its id)     ¶  end of a sentence / subtitle     ◆  an action of the slide fires here
+// Scrolling the text moves the preview: a § that passes the reading line shows its slide, a ¶ or a ◆ the step it stands for;
+// a click on one of them does the same. Two saves: "Sous-titres seulement" (alternative subtitles, voice untouched) and
+// "Appliquer au script" (the text becomes the script, the chapter is flagged for a new voice take).
+// The text is edited in a same-origin iframe so that typing never reaches the deck's keyboard shortcuts.
+import * as ST from './script-text.js';
+
+const CSS = `
+#ed-switch{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;display:flex;border-radius:9px;background:#fffffff2;box-shadow:0 2px 10px #0003;font:13px/1.2 Inter,system-ui,sans-serif;overflow:hidden;opacity:0;transition:opacity .2s}
+#ed-switch:hover,#ed-switch:focus-within,body.hint #ed-switch,body.pz-paused #ed-switch,body.ed-on #ed-switch{opacity:1}
+#ed-switch button{all:unset;cursor:pointer;padding:6px 12px;color:#14141a}#ed-switch button.on{background:#01055e;color:#fff}
+body.ed-on #ed-switch{position:static;transform:none;box-shadow:none;border:1px solid #c9cbe0;flex:none}
+#ed-panel{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:29;display:none;flex-direction:column;background:#f6f6fb;border-top:2px solid #01055e;font:13px/1.35 Inter,system-ui,sans-serif;color:#14141a}
+body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,body.ed-on #pz-bar{bottom:calc(46vh + 12px)}
+#ed-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid #dcdcec;background:#fff}
+#ed-tools button.b{font:inherit;padding:4px 9px;border:1px solid #c9cbe0;border-radius:7px;background:#fff;cursor:pointer;color:#14141a}
+#ed-tools button.b:disabled{opacity:.4;cursor:default}#ed-tools button.b.pri{background:#01055e;border-color:#01055e;color:#fff}#ed-tools button.b.on{background:#eef0fb}
+#ed-tools .sp{flex:1}#ed-tools .st{color:#556;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ed-tools .rk{color:#a04a00;cursor:help}
+#ed-cap{padding:5px 12px;background:#0b0d32;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+#ed-cap b{color:#ffb27a;font-weight:600;margin-right:8px}
+#ed-body{flex:1;display:flex;min-height:0}
+#ed-body iframe{flex:1;min-width:0;border:0;background:#fff}#ed-body iframe + iframe{border-left:2px solid #dcdcec}
+#ed-side{flex:none;width:250px;overflow:auto;border-left:1px solid #dcdcec;padding:8px 10px;background:#fbfbfe}
+#ed-side h4{margin:0 0 6px;font-size:12px;color:#556;font-weight:600}#ed-side ul{margin:0 0 10px;padding:0;list-style:none}
+#ed-side li{padding:3px 0;display:flex;gap:6px;align-items:baseline;cursor:pointer}#ed-side li i{font-style:normal;color:#ff6a00}
+#ed-side li.off{color:#a04a00}#ed-side li button{font:inherit;font-size:12px;margin-left:auto;cursor:pointer}
+#ed-side p{margin:0 0 8px;color:#556;font-size:12px}
+#ed-msg{position:absolute;left:10px;right:270px;bottom:10px;max-height:60%;overflow:auto;padding:10px 12px;border-radius:9px;background:#fff;box-shadow:0 4px 18px #0004;border-left:4px solid #c22;white-space:pre-wrap;z-index:2}
+#ed-msg[hidden]{display:none}#ed-msg button{float:right;font:inherit;cursor:pointer}
+#pz-subs.ed-alt span::after{content:" ✎";font-size:.5em;opacity:.65;vertical-align:super}
+`;
+const FRAME_CSS = `
+html{scroll-padding-top:34px}body{margin:0;padding:34px 22px 60vh;font:17px/1.75 Inter,system-ui,sans-serif;color:#14141a;white-space:pre-wrap;outline:none;caret-color:#ff6a00}
+.s{display:block;margin:22px 0 4px;padding:2px 8px;border-top:1px solid #c9cbe0;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#01055e;cursor:pointer;user-select:all;letter-spacing:.02em}
+.s:first-child{margin-top:0}.s i{font:400 12px Inter,system-ui,sans-serif;color:#667;margin-left:8px}.s em{font:400 11px Inter,system-ui,sans-serif;color:#a04a00;margin-left:8px}
+.c{color:#ff6a00;cursor:pointer;padding:0 1px;user-select:all}.sel{outline:2px solid #ff6a00;border-radius:3px;background:#fff1e6}.now{background:#eef0fb}
+#line{position:fixed;left:0;right:0;top:30px;height:0;border-top:1px dashed #ff6a0088;pointer-events:none}
+#line::before{content:"lecture";position:absolute;right:6px;top:-15px;font:10px Inter,system-ui,sans-serif;color:#ff6a00aa}
+`;
+const LINE = 34; // the reading line, px from the top of the text area
+
+export function startEditor(cfg) {
+  if (!cfg || !cfg.edit || !window.Deck || !window.Presenter || !window.PZTiming || !window.PRESENTER_SCRIPT) return;
+  if (/[?#&]role=(speaker|remote|3d)(?:&|$)/.test(location.search + '&' + location.hash) || document.getElementById('ed-switch')) return;
+  const T = window.PZTiming, Deck = window.Deck, P = window.Presenter, CAT = window.DECK_CATALOG || {};
+  const scenario = (/[?&#]scenario=([a-z0-9][a-z0-9-]*)/.exec(location.search + '&' + location.hash) || [])[1] || 'full-track';
+  const el = (tag, attrs, text) => { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const st = el('style', { 'data-editor': '' }, CSS); document.head.appendChild(st);
+  const uiLang = () => (document.documentElement.lang === 'en' ? 'en' : 'fr'), other = (l) => (l === 'fr' ? 'en' : 'fr');
+  const mem = (id) => window.PRESENTER_SCRIPT.chapters.find((c) => c.id === id);
+  const label = (id) => { const p = id.split('/'), l = ((CAT[p[0]] || {}).labels || {})[p[1]]; return l ? (typeof l === 'string' ? l : l[uiLang()] || l.fr || l.en || '') : ''; };
+  const call = async (pathname, body) => {
+    const r = await fetch(cfg.api + pathname, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-review': '1' }, body: JSON.stringify(body) } : {});
+    let j = null; try { j = await r.json(); } catch (e) { j = null; }
+    if (!j) throw new Error(r.status === 404 ? 'Le serveur local ne connaît pas encore l’éditeur : relancez-le (npm run local).' : 'Réponse illisible du serveur local (' + r.status + ')');
+    return j;
+  };
+
+  // ---------- chrome ----------
+  const sw = el('div', { id: 'ed-switch', role: 'group', 'aria-label': 'Mode' }), bSubs = el('button', { type: 'button', title: 'Affichage normal du deck (Alt+E)' }, 'Sous-titres'), bEdit = el('button', { type: 'button', title: 'Tout le texte, éditable, sous le slide (Alt+E)' }, 'Éditable');
+  sw.append(bSubs, bEdit); document.body.appendChild(sw);
+  const panel = el('div', { id: 'ed-panel' }), tools = el('div', { id: 'ed-tools' }), cap = el('div', { id: 'ed-cap' }), body = el('div', { id: 'ed-body' }), side = el('div', { id: 'ed-side' }), msg = el('div', { id: 'ed-msg', hidden: '' });
+  const btn = (text, title, fn, cls) => { const b = el('button', { type: 'button', class: 'b' + (cls ? ' ' + cls : ''), title }, text); b.addEventListener('click', fn); return b; };
+  const B = {
+    lang: el('span', { class: 'st' }), side: btn('Côte à côte', 'Afficher aussi l’autre langue, pour garder le même nombre de phrases', () => { S.pair = !S.pair; build(); }),
+    left: btn('◀', 'Déplacer le § ou le ◆ sélectionné vers le début (Alt+←)', () => move(-1)), right: btn('▶', 'Déplacer le § ou le ◆ sélectionné vers la fin (Alt+→)', () => move(1)),
+    reload: btn('↻', 'Recharger le texte enregistré (abandonne les changements non enregistrés)', () => load()),
+    revert: btn('Revenir à l’original', 'Retirer le texte alternatif du slide en cours (langue affichée)', () => revert()),
+    voice: btn('▶ Écouter avec ma voix', 'Lire le texte édité à partir du curseur, avec la voix clonée (Alt+L)', () => listen()),
+    subs: btn('Enregistrer : sous-titres seulement', 'Texte alternatif affiché en sous-titre ; la voix enregistrée ne change pas', () => save('subs')),
+    script: btn('Appliquer au script', 'Le texte devient le script : phrases aux ¶, actions aux ◆, voix à régénérer', () => save('script'), 'pri'),
+    retake: el('span', { class: 'rk' }), status: el('span', { class: 'st' })
+  };
+  tools.append(B.lang, B.side, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.status, B.retake, B.revert, B.subs, B.script);
+  panel.append(tools, cap, body, msg); document.body.appendChild(panel);
+  const say = (t) => { B.status.textContent = t || ''; B.status.title = t || ''; };
+  const alertBox = (title, lines) => { msg.textContent = ''; const x = el('button', { type: 'button' }, 'Fermer'); x.addEventListener('click', () => { msg.hidden = true; }); msg.append(x, el('b', null, title + '\n'), document.createTextNode(lines.join('\n'))); msg.hidden = false; };
+
+  // ---------- state ----------
+  const S = { on: false, script: null, rev: '', order: [], pair: false, frames: {}, base: {}, tokens: {}, sel: null, cur: null, last: null, quiet: 0, pending: null, active: null, speaking: false };
+  const langs = () => (S.pair ? [uiLang(), other(uiLang())] : [uiLang()]);
+
+  // The text shown for one language, as flat children of the frame's body: § and ◆ are small read-only elements, the rest is text.
+  const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; e.textContent = ST.SECT + ' ' + s.id; const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'texte alternatif' : '', s.retake ? 'voix à régénérer' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
+  const cueOf = (ref) => { const k = String(ref || '').lastIndexOf('#'), c = S.script && S.script.chapters.find((x) => x.id === ref.slice(0, k)); return c && c.cues ? c.cues[+ref.slice(k + 1)] : null; };
+  const cueEl = (d, ref) => { const e = d.createElement('span'); e.className = 'c'; e.contentEditable = 'false'; e.dataset.ref = ref; e.textContent = ST.CUE; const q = cueOf(ref); e.title = ST.CUE + ' ' + (q ? ST.cueLabel(q) : ref); return e; };
+  function fill(lang) {
+    const f = S.frames[lang], d = f.contentDocument, doc = ST.renderDoc(T, S.script, S.order, lang); d.body.textContent = '';
+    doc.forEach((s) => { d.body.appendChild(sectEl(d, s)); let n = 0; s.text.split(ST.CUE).forEach((part, j) => { if (j) d.body.appendChild(cueEl(d, s.refs[n++])); if (part) d.body.appendChild(d.createTextNode(part)); }); d.body.appendChild(d.createTextNode(' ')); });
+    scan(lang); S.base[lang] = JSON.stringify(read(lang));
+  }
+  // What the frame holds now: sections for the server, and the tokens (§ ¶ ◆) in order with what each means for the preview.
+  function scan(lang) {
+    const d = S.frames[lang].contentDocument, sects = [], tokens = []; let cur = null, loose = '';
+    const walk = (n) => {
+      if (n.nodeType === 3) { const t = n.data; if (!cur) { loose += t; return; }
+        for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === ST.PARA) { tokens.push({ type: 'para', node: n, offset: i, id: cur.id, i: cur.n, chars: cur.chars, sect: cur }); cur.lens.push(cur.chars); cur.n++; cur.chars = 0; } else if (ch === ST.CUE) { cur.refs.push(null); tokens.push({ type: 'cue', node: n, offset: i, ref: null, id: cur.id, i: cur.n, chars: cur.chars, sect: cur }); } else if (ch.trim()) cur.chars++; }
+        cur.text += t; return; }
+      if (n.nodeType !== 1) return;
+      if (n.dataset && n.dataset.id) { cur = { id: n.dataset.id, text: '', refs: [], n: 0, chars: 0, lens: [], el: n }; sects.push(cur); tokens.push({ type: 'sect', el: n, id: cur.id, i: 0, chars: 0, sect: cur }); return; }
+      if (n.dataset && n.dataset.ref) { if (cur) { cur.text += ST.CUE; cur.refs.push(n.dataset.ref); tokens.push({ type: 'cue', el: n, ref: n.dataset.ref, id: cur.id, i: cur.n, chars: cur.chars, sect: cur }); } return; }
+      if (n.tagName === 'BR' && cur) cur.text += ' ';
+      n.childNodes.forEach(walk);
+    };
+    d.body.childNodes.forEach(walk);
+    sects.forEach((s) => { if (s.chars) s.lens.push(s.chars); });
+    S.tokens[lang] = { sects, tokens, loose: loose.trim() }; return S.tokens[lang];
+  }
+  const read = (lang) => scan(lang).sects.map((s) => ({ id: s.id, text: s.text, refs: s.refs }));
+  const dirty = (lang) => !!S.frames[lang] && JSON.stringify(read(lang)) !== S.base[lang];
+
+  // ---------- preview ----------
+  // The instant a token stands for, in the chapter as the presenter knows it: time on the voice, and the actions already done.
+  function instant(tok) {
+    const ch = mem(tok.id) || { id: tok.id, fr: [], en: [] }, tl = T.chapter(ch, P.state().voice), seg = tl.segs[tok.i], fired = [];
+    const list = S.tokens[tok.lang].tokens, at = list.indexOf(tok);
+    for (let k = 0; k <= at; k++) { const x = list[k]; if (x.sect === tok.sect && x.type === 'cue' && x.ref && x.ref.startsWith(tok.id + '#')) fired.push(+x.ref.slice(tok.id.length + 1)); }
+    let t = 0;
+    if (tok.type !== 'sect') { if (!seg) t = tl.narr; else if (tok.type === 'para') t = seg.e; else { const len = tok.sect.lens[tok.i] || 1; t = seg.s + Math.min(1, tok.chars / len) * (seg.e - seg.s) + 0.02; } }
+    return { t, fired: fired.filter((k) => (ch.cues || [])[k]) };
+  }
+  function caption(tok) {
+    const s = tok.sect, sents = ST.linesOf(s.text), i = Math.min(tok.i, Math.max(0, sents.length - 1)), q = tok.type === 'cue' && tok.ref ? cueOf(tok.ref) : null;
+    cap.textContent = ''; cap.append(el('b', null, ST.SECT + ' ' + tok.id + (sents.length ? ' · phrase ' + (i + 1) + '/' + sents.length : '') + (tok.type === 'cue' ? ' · ' + ST.CUE + ' ' + (q ? ST.cueLabel(q) : 'sans action') : '')), document.createTextNode(sents[i] || '(pas de texte)'));
+  }
+  function preview(tok, why) {
+    if (!tok) return; S.cur = tok; caption(tok); mark(tok); drawSide();
+    const key = tok.id, p = key.split('/'), my = S.pending = {};
+    const apply = (fresh) => {
+      if (S.pending !== my) return; const x = instant(tok), last = fresh ? null : S.last;
+      const grow = last && last.key === key && last.fired.every((k) => x.fired.includes(k));
+      if (P.state().playing && !S.speaking) P.pause();
+      P.seek(x.t, { fired: x.fired, send: grow ? x.fired.filter((k) => !last.fired.includes(k)) : x.fired, reset: !grow && !fresh });
+      S.last = { key, fired: x.fired };
+    };
+    if (P.state().id === key && !Deck.state().transition) return apply(false);
+    S.quiet = performance.now() + 900; // the deck is about to move because of us: do not scroll the text back
+    if (P.state().playing) P.pause();
+    if (!Deck.go(p[0], p.slice(1).join('/'), null, { settle: true })) return;
+    let n = 0; const wait = () => { if (S.pending !== my) return; if (P.state().id === key && !Deck.state().transition) return setTimeout(() => apply(true), 250); if (n++ < 80) setTimeout(wait, 100); }; wait();
+  }
+  function mark(tok) {
+    for (const l in S.frames) S.frames[l].contentDocument.querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
+    if (tok.sect && tok.sect.el) tok.sect.el.classList.add('now');
+  }
+  const topOf = (lang, tok) => { if (tok.el) return tok.el.getBoundingClientRect().top; const r = S.frames[lang].contentDocument.createRange(); r.setStart(tok.node, tok.offset); r.setEnd(tok.node, tok.offset + 1); return r.getBoundingClientRect().top; };
+  // The last token above the reading line (tokens are in reading order, so their tops only grow).
+  function atLine(lang) {
+    const list = S.tokens[lang].tokens; let a = 0, b = list.length - 1, hit = -1;
+    while (a <= b) { const m = (a + b) >> 1; if (topOf(lang, list[m]) <= LINE) { hit = m; a = m + 1; } else b = m - 1; }
+    return hit < 0 ? list[0] : list[hit];
+  }
+  let scrollT = 0;
+  function onScroll(lang) {
+    if (!S.on || performance.now() < S.quiet) return; S.active = lang;
+    clearTimeout(scrollT); scrollT = setTimeout(() => { if (performance.now() < S.quiet) return; const tok = atLine(lang); if (!tok) return; tok.lang = lang; if (S.cur && S.cur.type === tok.type && S.cur.id === tok.id && S.cur.i === tok.i && S.cur.chars === tok.chars && S.cur.ref === tok.ref) return; preview(tok, 'scroll'); follow(lang, tok); }, 90);
+  }
+  // The other column follows the same §.
+  function follow(lang, tok) { const o = other(lang), f = S.frames[o]; if (!f || !S.pair) return; const s = S.tokens[o].sects.find((x) => x.id === tok.id); if (s) { S.quietPair = performance.now() + 500; f.contentWindow.scrollTo({ top: s.el.offsetTop - LINE + 6 }); } }
+  function scrollToKey(key) {
+    for (const lang in S.frames) { const s = (S.tokens[lang] || { sects: [] }).sects.find((x) => x.id === key); if (!s) continue; S.quiet = performance.now() + 700; S.frames[lang].contentWindow.scrollTo({ top: s.el.offsetTop - LINE + 6 });
+      if (lang === (S.active || uiLang())) { const tok = S.tokens[lang].tokens.find((x) => x.type === 'sect' && x.id === key); tok.lang = lang; S.cur = tok; caption(tok); mark(tok); drawSide(); S.last = null; } }
+  }
+  Deck.on((ev) => { if (!S.on || !ev || ev.type !== 'nav') return; const key = ev.slide + '/' + ev.view; if (S.cur && S.cur.id === key) return; if (S.order.indexOf(key) >= 0) scrollToKey(key); });
+
+  // ---------- the list of actions of the slide in view ----------
+  function drawSide() {
+    side.textContent = ''; const tok = S.cur, id = tok && tok.id, ch = id && S.script.chapters.find((c) => c.id === id), lang = (tok && tok.lang) || uiLang();
+    side.append(el('h4', null, id ? ST.SECT + ' ' + id : 'Actions'));
+    const ul = el('ul'), inText = new Set(S.tokens[lang] ? S.tokens[lang].tokens.filter((x) => x.type === 'cue' && x.ref).map((x) => x.ref) : []);
+    ((ch && ch.cues) || []).forEach((q, k) => { const ref = id + '#' + k, li = el('li', { class: inText.has(ref) ? '' : 'off' }); li.append(el('i', null, ST.CUE), document.createTextNode(ST.cueLabel(q) + (inText.has(ref) ? '' : ' — retirée')));
+      if (inText.has(ref)) li.addEventListener('click', () => { const t = S.tokens[lang].tokens.find((x) => x.ref === ref); if (t) { t.lang = lang; select(t.el); t.el.scrollIntoView({ block: 'center' }); S.quiet = performance.now() + 500; preview(t, 'list'); } });
+      else { const b = el('button', { type: 'button', title: 'Remettre cette action à la place du curseur' }, 'remettre'); b.addEventListener('click', (e) => { e.stopPropagation(); insertAtCaret(lang, (d) => cueEl(d, ref)); }); li.append(b); }
+      ul.append(li); });
+    if (!ul.children.length) side.append(el('p', null, 'Aucune action sur ce slide.')); else side.append(ul);
+    side.append(el('p', null, '§ slide · ¶ fin de phrase ou de sous-titre · ◆ action. Entrée insère un ¶. Un clic sur §, ¶ ou ◆ place l’aperçu à cet instant ; Alt+← / Alt+→ déplace le § ou le ◆ sélectionné.'));
+    const c = ch && ch.subsAlt && ch.subsAlt[lang]; B.revert.disabled = !c;
+  }
+
+  // ---------- editing ----------
+  function select(e) { for (const l in S.frames) S.frames[l].contentDocument.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel')); S.sel = e || null; if (e) e.classList.add('sel'); B.left.disabled = B.right.disabled = !e; }
+  function insertAtCaret(lang, make) {
+    const f = S.frames[lang], d = f.contentDocument, sel = d.getSelection(); let r = sel.rangeCount ? sel.getRangeAt(0) : null;
+    if (!r || !d.body.contains(r.startContainer) || r.startContainer.parentElement.closest('.s,.c')) { const s = S.cur && S.cur.sect && S.cur.sect.el; r = d.createRange(); if (s && s.isConnected) r.setStartAfter(s); else r.selectNodeContents(d.body); r.collapse(true); }
+    r.deleteContents(); const n = make(d); r.insertNode(n); r.setStartAfter(n); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); changed(lang);
+  }
+  // Moves the selected ◆ by one word, or the selected § by one sentence, in the flat list of nodes of the text.
+  function move(dir) {
+    const e = S.sel; if (!e || !e.isConnected) return; const d = e.ownerDocument, lang = Object.keys(S.frames).find((l) => S.frames[l].contentDocument === d), root = d.body;
+    const skipEmpty = (n, back) => { while (n && n.nodeType === 3 && !n.data) { const x = back ? n.previousSibling : n.nextSibling; n.remove(); n = x; } return n; };
+    if (e.classList.contains('c')) {
+      if (dir > 0) { const n = skipEmpty(e.nextSibling, false); if (!n) return; if (n.nodeType !== 3) n.after(e); else { const m = /^\s*\S+\s?/.exec(n.data); if (!m || m[0].length >= n.data.length) n.after(e); else root.insertBefore(e, n.splitText(m[0].length)); } }
+      else { const p = skipEmpty(e.previousSibling, true); if (!p) return; if (p.nodeType !== 3) { if (p === root.firstChild) return; p.before(e); } else { const m = /\S+\s*$/.exec(p.data); if (!m || m.index === 0) p.before(e); else root.insertBefore(e, p.splitText(m.index)); } }
+    } else {
+      // the ¶ between the previous § and the next one, as (node, offset)
+      const marks = (from, back) => { const out = []; for (let n = from; n; n = back ? n.previousSibling : n.nextSibling) { if (n.nodeType === 1 && n.classList.contains('s')) break; if (n.nodeType === 3) { const idx = []; for (let i = 0; i < n.data.length; i++) if (n.data[i] === ST.PARA) idx.push({ node: n, offset: i }); out.push(...(back ? idx.reverse() : idx)); } } return out; };
+      const put = (m) => { const tail = m.node.splitText(m.offset + 1); root.insertBefore(e, tail); };
+      if (dir > 0) { const m = marks(e.nextSibling, false)[0]; if (!m) return say('Pas de ¶ plus loin dans ce slide.'); put(m); }
+      else { const list = marks(e.previousSibling, true); if (!list.length) return say('Pas de ¶ avant ce §.'); const r = d.createRange(); r.setStart(list[0].node, list[0].offset + 1); r.setEndBefore(e); const m = r.toString().trim() ? list[0] : list[1]; if (!m) return say('Ce § est déjà après la première phrase du slide précédent.'); put(m); }
+    }
+    e.scrollIntoView({ block: 'nearest' }); changed(lang); const tok = S.tokens[lang].tokens.find((x) => x.el === e); if (tok) { tok.lang = lang; S.quiet = performance.now() + 500; preview(tok, 'move'); }
+  }
+  let changeT = 0;
+  function changed(lang) { clearTimeout(changeT); changeT = setTimeout(() => { scan(lang); paint(); drawSide(); }, 120); }
+  function paint() {
+    const d = langs().filter(dirty); B.subs.disabled = B.script.disabled = !d.length;
+    B.lang.textContent = 'Texte ' + langs().map((l) => l.toUpperCase() + (dirty(l) ? ' •' : '')).join(' | '); B.side.classList.toggle('on', S.pair);
+    const rk = S.script ? S.script.chapters.filter((c) => c.retake).map((c) => c.id) : []; B.retake.textContent = rk.length ? 'voix à régénérer : ' + rk.length : ''; B.retake.title = rk.join(', ');
+    B.voice.hidden = !window.LiveVoice; B.voice.textContent = S.speaking ? '■ Arrêter' : '▶ Écouter avec ma voix';
+    if (d.length) say('modifié, à enregistrer');
+  }
+  function wire(lang) {
+    const f = S.frames[lang], d = f.contentDocument, w = f.contentWindow;
+    w.addEventListener('scroll', () => { if (performance.now() < (S.quietPair || 0) && lang !== S.active) return; onScroll(lang); }, { passive: true });
+    // A scroll the reader makes (wheel, touch, scrollbar, keys) is never one of ours: it always moves the preview, even just after
+    // the text was placed by the editor (opening, slide change, save).
+    const mine = () => { S.quiet = 0; S.quietPair = 0; S.active = lang; };
+    w.addEventListener('wheel', mine, { passive: true }); w.addEventListener('touchmove', mine, { passive: true }); d.documentElement.addEventListener('mousedown', (e) => { if (e.target === d.documentElement) mine(); });
+    d.addEventListener('keydown', (e) => { if (/^(Page(Up|Down)|Home|End|Arrow(Up|Down))$/.test(e.key)) mine(); });
+    d.addEventListener('focusin', () => { S.active = lang; });
+    d.addEventListener('click', (e) => {
+      S.active = lang; const t = e.target.closest ? e.target.closest('.s,.c') : null, list = scan(lang).tokens; let tok = null;
+      if (t) { select(t); tok = list.find((x) => x.el === t); if (!d.hasFocus()) { w.focus(); d.body.focus({ preventScroll: true }); } } // a click on a § or a ◆ does not take the keyboard by itself
+      else { select(null); const s = d.getSelection(), n = s.anchorNode, o = s.anchorOffset; if (n && n.nodeType === 3 && s.isCollapsed) tok = list.find((x) => x.node === n && (x.offset === o || x.offset === o - 1)); }
+      if (tok) { tok.lang = lang; preview(tok, 'click'); }
+    });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); d.execCommand('insertText', false, ' ' + ST.PARA + ' '); return; }
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.sel) { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); return; }
+      if (e.altKey && e.code === 'KeyE') { e.preventDefault(); toggle(false); return; }
+      if (e.altKey && e.code === 'KeyL' && window.LiveVoice) { e.preventDefault(); listen(); return; }
+      if (e.key === 'Escape') select(null);
+    });
+    // Removing a § takes its slide out of the run: never without a yes.
+    d.addEventListener('beforeinput', (e) => {
+      if (!/^delete/.test(e.inputType || '')) return; const hit = [];
+      (e.getTargetRanges ? e.getTargetRanges() : []).forEach((r) => { const range = d.createRange(); range.setStart(r.startContainer, r.startOffset); range.setEnd(r.endContainer, r.endOffset); d.querySelectorAll('.s').forEach((s) => { if (range.intersectsNode(s)) hit.push(s.dataset.id); }); });
+      if (hit.length && !w.confirm('Supprimer le § de ' + hit.join(', ') + ' ?\nSon texte rejoint le slide précédent : cela revient à retirer ce slide du fil.')) e.preventDefault();
+    });
+    d.addEventListener('input', () => changed(lang));
+    d.addEventListener('paste', (e) => {
+      e.preventDefault(); const html = e.clipboardData.getData('text/html'), frag = d.createDocumentFragment();
+      if (/data-(ref|id)=/.test(html)) { const src = new DOMParser().parseFromString(html, 'text/html'); const walk = (n) => { if (n.nodeType === 3) frag.appendChild(d.createTextNode(n.data.replace(/\n/g, ' '))); else if (n.nodeType === 1) { if (n.dataset.id && S.order.includes(n.dataset.id)) frag.appendChild(sectEl(d, { id: n.dataset.id })); else if (n.dataset.ref) frag.appendChild(cueEl(d, n.dataset.ref)); else n.childNodes.forEach(walk); } }; src.body.childNodes.forEach(walk); }
+      else frag.appendChild(d.createTextNode(e.clipboardData.getData('text/plain').replace(/\s*\n+\s*/g, ' ')));
+      const s = d.getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); r.deleteContents(); const last = frag.lastChild; r.insertNode(frag); if (last) { r.setStartAfter(last); r.collapse(true); s.removeAllRanges(); s.addRange(r); } changed(lang);
+    });
+    d.addEventListener('drop', (e) => e.preventDefault());
+  }
+  function build() {
+    const keep = S.cur && S.cur.id; body.textContent = ''; S.frames = {}; S.tokens = {}; S.base = {}; select(null);
+    langs().forEach((lang) => { const f = el('iframe', { title: 'Texte ' + lang.toUpperCase(), 'data-lang': lang }); body.appendChild(f); S.frames[lang] = f; const d = f.contentDocument; d.open(); d.write('<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><style>' + FRAME_CSS + '</style><body contenteditable="true" spellcheck="true"></body></html>'); d.close(); const ln = d.createElement('div'); ln.id = 'line'; d.documentElement.appendChild(ln); fill(lang); wire(lang); });
+    body.appendChild(side); S.active = uiLang(); S.cur = null; S.last = null; paint(); drawSide();
+    scrollToKey(keep || P.state().id || S.order[0]);
+  }
+  // The presenter of the page plays the script as the server has it now, without a rebuild or a reload.
+  function patch(chapters) {
+    chapters.forEach((c) => { const m = mem(c.id); if (!m) return; const text = JSON.stringify([m.fr, m.en]) !== JSON.stringify([c.fr, c.en]), cues = JSON.stringify(m.cues || []) !== JSON.stringify(c.cues || []);
+      m.fr = c.fr; m.en = c.en; if (c.cues.length) m.cues = c.cues; else delete m.cues; if (c.subsAlt) m.subsAlt = c.subsAlt; else delete m.subsAlt; if (c.retake) m.retake = true; else delete m.retake;
+      if (text) delete m.audio; else if (cues && m.audio) for (const l in m.audio) delete m.audio[l].cueAt; });
+    if (P.refresh) P.refresh();
+  }
+  async function load() {
+    say('chargement…');
+    try { const j = await call('/script?scenario=' + scenario); if (j.error) throw new Error(j.error); S.script = { chapters: j.chapters }; S.rev = j.rev; S.order = P.order(); patch(j.chapters); build(); say(scenario); }
+    catch (e) { say(''); alertBox('Éditeur indisponible', [String(e.message || e)]); }
+  }
+  async function save(mode) {
+    const which = langs().filter(dirty); if (!which.length) return; const docs = {}, loose = [];
+    which.forEach((l) => { docs[l] = read(l); if (S.tokens[l].loose) loose.push(l.toUpperCase()); });
+    if (loose.length) return alertBox('Texte avant le premier §', ['Du texte se trouve avant le premier § (' + loose.join(', ') + ') : placez-le après un §.']);
+    const body0 = { scenario, rev: S.rev, mode, docs, shown: S.order }; msg.hidden = true; say('vérification…');
+    try {
+      const dry = await call('/script/save', { ...body0, dryRun: true }); if (dry.error) throw new Error(dry.error);
+      if (dry.errors && dry.errors.length) { say('refusé'); return alertBox('Enregistrement refusé', dry.errors); }
+      if (!dry.changes.length) return say('aucun changement');
+      const what = [...new Set(dry.changes.map((c) => c.chapter + (c.lang ? ' ' + c.lang : '') + (c.kind === 'cues' ? ' (actions)' : '')))];
+      const text = (mode === 'subs' ? 'Sous-titres seulement — la voix ne change pas.' : 'Appliquer au script — ces slides seront marqués « voix à régénérer ».') + '\n\n' + what.join('\n')
+        + (dry.warnings.length ? '\n\nÀ noter :\n' + dry.warnings.join('\n') : '') + (dry.confirm.length ? '\n\nÀ CONFIRMER :\n' + dry.confirm.join('\n') : '') + '\n\nEnregistrer ?';
+      if (!window.confirm(text)) return say('annulé');
+      const r = await call('/script/save', { ...body0, confirmed: true }); if (r.error) throw new Error(r.error);
+      if (!r.ok) { say('refusé'); return alertBox('Enregistrement refusé', r.errors && r.errors.length ? r.errors : ['Le serveur n’a rien enregistré.']); }
+      S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters); const tops = {}; for (const l in S.frames) tops[l] = S.frames[l].contentWindow.scrollY;
+      const keep = S.cur && S.cur.id; build(); S.quiet = performance.now() + 700; for (const l in S.frames) if (tops[l] != null) S.frames[l].contentWindow.scrollTo({ top: tops[l] });
+      if (keep) { const tok = S.tokens[uiLang()].tokens.find((x) => x.type === 'sect' && x.id === keep); if (tok) { tok.lang = uiLang(); S.cur = tok; caption(tok); mark(tok); drawSide(); } }
+      say('enregistré · ' + what.length + ' changement(s)');
+    } catch (e) { say('erreur'); alertBox('Erreur', [String(e.message || e)]); }
+  }
+  async function revert() {
+    const tok = S.cur; if (!tok) return; const lang = tok.lang || uiLang();
+    if (langs().some(dirty) && !window.confirm('Des changements ne sont pas enregistrés : ils seront perdus. Revenir quand même au texte original de ' + tok.id + ' ?')) return;
+    try { const r = await call('/script/revert', { scenario, rev: S.rev, chapter: tok.id, lang }); if (r.error) throw new Error(r.error); S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters); build(); say('texte original rétabli · ' + tok.id); }
+    catch (e) { alertBox('Erreur', [String(e.message || e)]); }
+  }
+  // ▶ the edited text read with the cloned voice (window.LiveVoice, when the page has it), from the caret or the selected token.
+  function listen() {
+    const LV = window.LiveVoice; if (!LV) return; if (S.speaking) { LV.stop(); return; }
+    const lang = S.active || uiLang(), all = scan(lang), d = S.frames[lang].contentDocument, sel = d.getSelection(); let from = S.cur && S.cur.lang === lang ? all.tokens.indexOf(all.tokens.find((x) => x.type === S.cur.type && x.id === S.cur.id && x.i === S.cur.i && x.chars === S.cur.chars)) : -1;
+    if (sel.rangeCount && d.body.contains(sel.anchorNode) && sel.anchorNode.nodeType === 3) { const r = d.createRange(); for (let k = 0; k < all.tokens.length; k++) { const x = all.tokens[k]; if (x.el) r.selectNode(x.el); else { r.setStart(x.node, x.offset); r.collapse(true); } if (r.comparePoint(sel.anchorNode, sel.anchorOffset) < 0) break; from = k; } }
+    const start = all.tokens[Math.max(0, from)]; if (!start) return;
+    // one segment per sentence, from the sentence of the starting point to the end of the text
+    const segs = [], meta = []; let on = false;
+    all.sects.forEach((s) => { const p = ST.parseSection(s.text, s.refs), raw = s.text.split(ST.PARA).filter((x) => x.split(ST.CUE).join('').trim()); p.sents.forEach((t, i) => { if (s === start.sect && i === Math.min(start.i, p.sents.length - 1)) on = true; if (!on) return; const cues = p.marks.filter((m) => m.i === i).map((m) => ({ ref: m.ref, id: s.id, i })); segs.push({ text: cues.length ? (raw[i] || t) : t, cues }); meta.push({ id: s.id, i, sect: s }); }); });
+    if (!segs.length) return; S.speaking = true; paint(); say('synthèse…');
+    const tokOf = (pred) => { const t = S.tokens[lang].tokens.find(pred); if (t) t.lang = lang; return t; };
+    LV.speak(segs, { lang, fallback: 'text',
+      onState: (st) => say(st === 'synth' ? 'synthèse…' : st === 'play' ? 'lecture' : ''),
+      onSegment: (i) => { const g = meta[i]; if (!g) return; const t = g.i ? tokOf((x) => x.type === 'para' && x.sect === g.sect && x.i === g.i - 1) : tokOf((x) => x.type === 'sect' && x.sect === g.sect); if (t) { S.quiet = performance.now() + 600; (t.el || t.node.parentElement).scrollIntoView({ block: 'center', behavior: 'smooth' }); preview(t, 'voice'); cap.lastChild.textContent = ST.linesOf(g.sect.text)[g.i] || ''; } },
+      onCue: (c) => { const t = c && c.ref ? tokOf((x) => x.type === 'cue' && x.ref === c.ref) : null; if (t) preview(t, 'voice'); }
+    }).then((r) => { say(r && r.silent ? 'voix indisponible : texte seul' : ''); }, (e) => { alertBox('Voix indisponible', [String((e && e.message) || e)]); }).then(() => { S.speaking = false; paint(); });
+  }
+
+  // ---------- the switch ----------
+  function toggle(on) {
+    on = on == null ? !S.on : on; if (on === S.on) return; S.on = on; document.body.classList.toggle('ed-on', on); bSubs.classList.toggle('on', !on); bEdit.classList.toggle('on', on);
+    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; }
+    window.dispatchEvent(new Event('resize'));
+  }
+  bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
+    else if (S.on && S.sel && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -1 : 1); }
+  }, true);
+  window.addEventListener('beforeunload', (e) => { if (S.on && langs().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
+  // A subtitle that is an alternative text carries a small mark (local only).
+  const subs = document.getElementById('pz-subs');
+  if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }
+  window.DeckEditor = { toggle, state: () => ({ on: S.on, rev: S.rev, dirty: langs().filter(dirty), cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, ref: S.cur.ref || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
+}

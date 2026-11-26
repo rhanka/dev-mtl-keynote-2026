@@ -110,6 +110,52 @@ synthèse d'essai" / "… sans voix"). It is not part of the toolbar and does no
 `build.mjs` prints the totals and writes `dist/timing.json` (full and short version, per slide, cut list, and
 `shortDeckHash`: a `#deck=…` link fragment that disables the cut chapters in the organiser).
 
+## Local script editor ("Éditable" mode)
+
+Local only: `npm run local` (`EDIT=1`), http://127.0.0.1:8790/. Nothing of it is in the published site (its bundle,
+`review/dist/editor.js`, is injected by the local server only; the routes are in `review/script-edit.mjs`).
+
+A switch at the bottom of the deck page (or Alt+E) offers two modes: **Sous-titres** (the deck as it is) and **Éditable**:
+the slide on top, and below it the whole narration as ONE scrollable text, in the running order, with three special characters:
+
+| Character | Meaning |
+|---|---|
+| `§` | a slide chapter starts here (followed by its id, read-only) |
+| `¶` | end of a sentence, which is also one subtitle (Enter types it) |
+| `◆` | an action of the slide (a cue: station, step, clip, animation…) fires when the voice gets here; its name is in the list on the right and in its tooltip |
+
+- Scrolling the text moves the preview: when a `§` passes the dashed reading line the deck shows that slide; a `¶` or a `◆`
+  places it at that instant (actions before it applied). A click on a `§`, `¶` or `◆` does the same. Changing slide in the
+  deck scrolls the text to its `§`.
+- The text between the characters is free. `¶` is typed, deleted, moved like any character. A `◆` or a `§` is selected with a
+  click, then moved with Alt+← / Alt+→ (a `◆` by one word, a `§` by one sentence) or cut and pasted; a removed action can be
+  put back from the list ("remettre"). Deleting a `§` asks for a confirmation (its text joins the previous slide).
+- **Côte à côte** shows the other language next to it: French and English must keep the same number of sentences per chapter.
+- Two saves, each with a summary to confirm:
+  - **Enregistrer : sous-titres seulement** stores the text as alternative subtitles (`subsAlt.<lang>` of the chapter:
+    `lines`, the typed `text`, `at`). `fr[]` / `en[]`, the cues, the recorded voice and its timings are untouched; the player
+    and the generated VTT show the alternative lines (one per sentence window when the count is the same, otherwise spread
+    over the span of the voice). They are published with the next `tools/publish-media.mjs --voice`. "Revenir à l'original"
+    removes them for the chapter in view.
+  - **Appliquer au script** makes the text the script: `fr[]` / `en[]` cut at the `¶`, cues recomputed from the `◆` (`at` on
+    the sentence, `word` on the word that follows), sentences moved to another chapter when a `§` moved. A chapter whose
+    text changed gets `"retake": true`: its voice take is left out by the build until it is regenerated, and the toolbar
+    counts the "voix à régénérer".
+- With `window.LiveVoice` on the page, "▶ Écouter avec ma voix" (Alt+L) reads the edited text from the caret (see Live voice).
+
+Reading the owner's texts back, without the interface (they are in the script file, versioned):
+
+```
+node presenter/tools/subs-alt.mjs            # alternative subtitles in force + chapters waiting for a voice take (Markdown)
+node presenter/tools/subs-alt.mjs --log      # + every save: presenter/subs-alt.log.jsonl (before / after: subtitles, script, cues)
+node presenter/tools/subs-alt.mjs --json [--scenario <name>]
+```
+
+The editor reads and writes a script through `review/script-store.mjs` only (`readScript(scenario)` / `writeScript`); it
+edits the scenario named by `?scenario=` (default `full-track` = `presenter/script.json`). After a save the page plays the
+new text at once and the local presenter is rebuilt aside. Tests: `node --test review/script-edit.test.mjs` (text model
+and routes) and `node review/e2e-editor.mjs` (headless, against the running local server, on a copy of the script).
+
 ## Scenarios (several sets of texts)
 
 A scenario is a named set of narration texts for the same deck, e.g. a fast track next to the full one.

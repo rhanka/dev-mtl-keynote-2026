@@ -77,6 +77,18 @@
   //   → [{ s, e, text, i }]   (i = sentence index)
   T.cues = function (ch, voice, subs, opt) {
     var tl = (opt && opt.timeline) || T.chapter(ch, voice, opt), words = T.sentences(ch, subs), out = [];
+    // Alternative subtitles (ch.subsAlt[lang].lines, written by the local editor): shown instead of the sentences, the voice and its
+    // timings unchanged. As many lines as sentences: one per sentence window; otherwise the lines share the span of the voice by length.
+    var alt = ch.subsAlt && ch.subsAlt[subs] && ch.subsAlt[subs].lines;
+    if (alt && alt.length && tl.segs.length) {
+      if (alt.length === tl.segs.length) words = alt;
+      else {
+        var a0 = tl.segs[0].s, a1 = Math.max(tl.segs[tl.segs.length - 1].e + 0.35, a0 + 1.2), sum = 0, at = a0, bs = [];
+        alt.forEach(function (line) { T.blocks(line).forEach(function (b) { bs.push(b); sum += b.length; }); });
+        bs.forEach(function (b, k) { var e = k === bs.length - 1 ? a1 : at + (a1 - a0) * b.length / sum, si = 0; tl.segs.forEach(function (g, q) { if (at >= g.s - 1e-6) si = q; }); out.push({ s: at, e: e, text: b, i: si }); at = e; });
+        return out;
+      }
+    }
     tl.segs.forEach(function (g, i) {
       if (!words[i]) return;
       var bl = T.blocks(words[i]), total = bl.reduce(function (a, b) { return a + b.length; }, 0), nextS = tl.segs[i + 1] ? tl.segs[i + 1].s : Math.max(g.e + 0.6, tl.dur - 0.2);
