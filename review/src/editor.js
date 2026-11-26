@@ -69,7 +69,7 @@ export function startEditor(cfg) {
     left: btn('◀', 'Déplacer le § ou le ◆ sélectionné vers le début (Alt+←)', () => move(-1)), right: btn('▶', 'Déplacer le § ou le ◆ sélectionné vers la fin (Alt+→)', () => move(1)),
     reload: btn('↻', 'Recharger le texte enregistré (abandonne les changements non enregistrés)', () => load()),
     revert: btn('Revenir à l’original', 'Retirer le texte alternatif du slide en cours (langue affichée)', () => revert()),
-    voice: btn('▶ Écouter avec ma voix', 'Lire le texte édité à partir du curseur, avec la voix clonée (Alt+L)', () => listen()),
+    voice: btn('▶ Écouter ce passage', 'Lire avec la voix clonée le passage où se trouve le curseur : du ¶ précédent au ¶ suivant, pas tout le slide (Alt+L)', () => listen()),
     subs: btn('Enregistrer : sous-titres seulement', 'Texte alternatif affiché en sous-titre ; la voix enregistrée ne change pas', () => save('subs')),
     script: btn('Appliquer au script', 'Le texte devient le script : phrases aux ¶, actions aux ◆, voix à régénérer', () => save('script'), 'pri'),
     retake: el('span', { class: 'rk' }), status: el('span', { class: 'st' })
@@ -80,7 +80,7 @@ export function startEditor(cfg) {
   const alertBox = (title, lines) => { msg.textContent = ''; const x = el('button', { type: 'button' }, 'Fermer'); x.addEventListener('click', () => { msg.hidden = true; }); msg.append(x, el('b', null, title + '\n'), document.createTextNode(lines.join('\n'))); msg.hidden = false; };
 
   // ---------- state ----------
-  const S = { on: false, script: null, rev: '', order: [], pair: false, frames: {}, base: {}, tokens: {}, sel: null, cur: null, last: null, quiet: 0, pending: null, active: null, speaking: false };
+  const S = { on: false, script: null, rev: '', order: [], pair: false, frames: {}, base: {}, tokens: {}, sel: null, cur: null, last: null, quiet: 0, pending: null, active: null, speaking: false, caretMute: 0, keep: 0 };
   const langs = () => (S.pair ? [uiLang(), other(uiLang())] : [uiLang()]);
 
   // The text shown for one language, as flat children of the frame's body: § and ◆ are small read-only elements, the rest is text.
@@ -116,10 +116,11 @@ export function startEditor(cfg) {
   // The instant a token stands for, in the chapter as the presenter knows it: time on the voice, and the actions already done.
   function instant(tok) {
     const ch = mem(tok.id) || { id: tok.id, fr: [], en: [] }, tl = T.chapter(ch, P.state().voice), seg = tl.segs[tok.i], fired = [];
-    const list = S.tokens[tok.lang].tokens, at = list.indexOf(tok);
+    const list = S.tokens[tok.lang].tokens, at = tok.type === 'caret' ? -1 : list.indexOf(tok);
+    if (tok.type === 'caret') tok.fired.forEach((k) => fired.push(k));
     for (let k = 0; k <= at; k++) { const x = list[k]; if (x.sect === tok.sect && x.type === 'cue' && x.ref && x.ref.startsWith(tok.id + '#')) fired.push(+x.ref.slice(tok.id.length + 1)); }
     let t = 0;
-    if (tok.type !== 'sect') { if (!seg) t = tl.narr; else if (tok.type === 'para') t = seg.e; else { const len = tok.sect.lens[tok.i] || 1; t = seg.s + Math.min(1, tok.chars / len) * (seg.e - seg.s) + 0.02; } }
+    if (tok.type !== 'sect') { if (!seg) t = tl.narr; else if (tok.type === 'para') t = seg.e; else { const len = tok.sect.lens[tok.i] || 1; t = seg.s + Math.min(1, tok.chars / len) * (seg.e - seg.s) + (tok.type === 'caret' && !tok.chars ? 0 : 0.02); } }
     return { t, fired: fired.filter((k) => (ch.cues || [])[k]) };
   }
   function caption(tok) {
@@ -139,8 +140,12 @@ export function startEditor(cfg) {
     if (P.state().id === key && !Deck.state().transition) return apply(false);
     S.quiet = performance.now() + 900; // the deck is about to move because of us: do not scroll the text back
     if (P.state().playing) P.pause();
+    // A neighbour slide plays its transition; a far one, or a new move while a transition still runs, cuts it short.
+    const tf = tok.lang && S.frames[tok.lang]; if (tf && tf.contentDocument.hasFocus()) S.keep = performance.now() + 3000; // the deck focuses the slide it shows: the text keeps the keyboard
+    const a = S.order.indexOf(P.state().id), b = S.order.indexOf(key), far = why !== 'voice' && (!!Deck.state().transition || a < 0 || b < 0 || Math.abs(a - b) > 1);
     if (!Deck.go(p[0], p.slice(1).join('/'), null, { settle: true })) return;
-    let n = 0; const wait = () => { if (S.pending !== my) return; if (P.state().id === key && !Deck.state().transition) return setTimeout(() => apply(true), 250); if (n++ < 80) setTimeout(wait, 100); }; wait();
+    const cut = () => { const ph = Deck.state().transition; if (far && ph && ph !== 'wait') Deck.next(); }; cut(); // "next" while a transition runs skips what is left of it (deck.js)
+    let n = 0; const wait = () => { if (S.pending !== my) return; cut(); if (P.state().id === key && !Deck.state().transition) return setTimeout(() => apply(true), far ? 60 : 250); if (n++ < 160) setTimeout(wait, 50); }; wait();
   }
   function mark(tok) {
     for (const l in S.frames) S.frames[l].contentDocument.querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
@@ -153,10 +158,31 @@ export function startEditor(cfg) {
     while (a <= b) { const m = (a + b) >> 1; if (topOf(lang, list[m]) <= LINE) { hit = m; a = m + 1; } else b = m - 1; }
     return hit < 0 ? list[0] : list[hit];
   }
+  // Where the caret is: its slide (the § before it), the sentence (the ¶ before it in that slide), the place in that sentence and
+  // the ◆ already passed. A token of its own kind ('caret'), previewed like the others.
+  function caretTok(lang) {
+    const f = S.frames[lang]; if (!f) return null; const d = f.contentDocument, sel = d.getSelection(); if (!sel || !sel.rangeCount || !sel.focusNode || !d.body.contains(sel.focusNode)) return null;
+    const n = sel.focusNode, o = sel.focusOffset, list = scan(lang).tokens, r = d.createRange(); let a = 0, b = list.length - 1, k = -1;
+    const end = (x) => { if (x.el) r.setStartAfter(x.el); else r.setStart(x.node, x.offset + 1); r.collapse(true); return r; };
+    while (a <= b) { const m = (a + b) >> 1; if (end(list[m]).comparePoint(n, o) >= 0) { k = m; a = m + 1; } else b = m - 1; }
+    if (k < 0) return null; const sect = list[k].sect, fired = []; let j = k;
+    while (list[j].type === 'cue') j--; // the ¶ or the § the sentence starts after
+    for (let x = k; x >= 0 && list[x].sect === sect; x--) if (list[x].type === 'cue' && list[x].ref && list[x].ref.startsWith(sect.id + '#')) fired.unshift(+list[x].ref.slice(sect.id.length + 1));
+    end(list[j]); r.setEnd(n, o);
+    return { type: 'caret', id: sect.id, i: list[j].type === 'para' ? list[j].i + 1 : 0, chars: r.toString().split(ST.CUE).join('').replace(/\s/g, '').length, sect, lang, fired, ref: null };
+  }
+  const sameTok = (x, y) => !!x && !!y && x.type === y.type && x.id === y.id && x.i === y.i && x.chars === y.chars && (x.ref || null) === (y.ref || null) && (x.lang || '') === (y.lang || '');
+  // The caret moved (keys, click, typing): the preview goes to that state at once.
+  let caretT = 0;
+  function onCaret(lang, now) {
+    if (!S.on || S.speaking || performance.now() < S.caretMute) return; clearTimeout(caretT);
+    const run = () => { if (!S.on || S.speaking || performance.now() < S.caretMute || !S.frames[lang] || !S.frames[lang].contentDocument.hasFocus()) return; const tok = caretTok(lang); if (!tok || sameTok(tok, S.cur)) return; S.active = lang; S.quiet = performance.now() + 500; preview(tok, 'caret'); follow(lang, tok); };
+    if (now) run(); else caretT = setTimeout(run, 90);
+  }
   let scrollT = 0;
   function onScroll(lang) {
     if (!S.on || performance.now() < S.quiet) return; S.active = lang;
-    clearTimeout(scrollT); scrollT = setTimeout(() => { if (performance.now() < S.quiet) return; const tok = atLine(lang); if (!tok) return; tok.lang = lang; if (S.cur && S.cur.type === tok.type && S.cur.id === tok.id && S.cur.i === tok.i && S.cur.chars === tok.chars && S.cur.ref === tok.ref) return; preview(tok, 'scroll'); follow(lang, tok); }, 90);
+    clearTimeout(scrollT); scrollT = setTimeout(() => { if (performance.now() < S.quiet) return; const tok = atLine(lang); if (!tok) return; tok.lang = lang; if (sameTok(tok, S.cur)) return; preview(tok, 'scroll'); follow(lang, tok); }, 90);
   }
   // The other column follows the same §.
   function follow(lang, tok) { const o = other(lang), f = S.frames[o]; if (!f || !S.pair) return; const s = S.tokens[o].sects.find((x) => x.id === tok.id); if (s) { S.quietPair = performance.now() + 500; f.contentWindow.scrollTo({ top: s.el.offsetTop - LINE + 6 }); } }
@@ -209,7 +235,7 @@ export function startEditor(cfg) {
     const d = langs().filter(dirty); B.subs.disabled = B.script.disabled = !d.length;
     B.lang.textContent = 'Texte ' + langs().map((l) => l.toUpperCase() + (dirty(l) ? ' •' : '')).join(' | '); B.side.classList.toggle('on', S.pair);
     const rk = S.script ? S.script.chapters.filter((c) => c.retake).map((c) => c.id) : []; B.retake.textContent = rk.length ? 'voix à régénérer : ' + rk.length : ''; B.retake.title = rk.join(', ');
-    B.voice.hidden = !window.LiveVoice; B.voice.textContent = S.speaking ? '■ Arrêter' : '▶ Écouter avec ma voix';
+    B.voice.hidden = !window.LiveVoice; B.voice.textContent = S.speaking ? '■ Arrêter' : '▶ Écouter ce passage';
     if (d.length) say('modifié, à enregistrer');
   }
   function wire(lang) {
@@ -219,12 +245,17 @@ export function startEditor(cfg) {
     // the text was placed by the editor (opening, slide change, save).
     const mine = () => { S.quiet = 0; S.quietPair = 0; S.active = lang; };
     w.addEventListener('wheel', mine, { passive: true }); w.addEventListener('touchmove', mine, { passive: true }); d.documentElement.addEventListener('mousedown', (e) => { if (e.target === d.documentElement) mine(); });
-    d.addEventListener('keydown', (e) => { if (/^(Page(Up|Down)|Home|End|Arrow(Up|Down))$/.test(e.key)) mine(); });
+    // The keys that move the caret: the caret drives the preview, not the scroll they cause.
+    d.addEventListener('keydown', (e) => { if (/^(Page(Up|Down)|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.key)) { S.active = lang; S.quiet = performance.now() + 700; } });
+    d.addEventListener('selectionchange', () => onCaret(lang));
+    d.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.s,.c')) S.caretMute = performance.now() + 450; }); // a click on a § or a ◆ previews that token, not the caret next to it
     d.addEventListener('focusin', () => { S.active = lang; });
+    // The slide change we asked for must not take the keyboard away from the text (the caret would stop in the middle of a move).
+    w.addEventListener('blur', () => { if (performance.now() > S.keep) return; setTimeout(() => { const a = document.activeElement; if (S.on && f.isConnected && (!a || a === document.body || !panel.contains(a))) { w.focus(); d.body.focus({ preventScroll: true }); } }, 0); });
     d.addEventListener('click', (e) => {
       S.active = lang; const t = e.target.closest ? e.target.closest('.s,.c') : null, list = scan(lang).tokens; let tok = null;
       if (t) { select(t); tok = list.find((x) => x.el === t); if (!d.hasFocus()) { w.focus(); d.body.focus({ preventScroll: true }); } } // a click on a § or a ◆ does not take the keyboard by itself
-      else { select(null); const s = d.getSelection(), n = s.anchorNode, o = s.anchorOffset; if (n && n.nodeType === 3 && s.isCollapsed) tok = list.find((x) => x.node === n && (x.offset === o || x.offset === o - 1)); }
+      else { select(null); S.caretMute = 0; onCaret(lang, true); }
       if (tok) { tok.lang = lang; preview(tok, 'click'); }
     });
     d.addEventListener('keydown', (e) => {
@@ -294,21 +325,22 @@ export function startEditor(cfg) {
     try { const r = await call('/script/revert', { scenario, rev: S.rev, chapter: tok.id, lang }); if (r.error) throw new Error(r.error); S.script = { chapters: r.chapters }; S.rev = r.rev; patch(r.chapters); build(); say('texte original rétabli · ' + tok.id); }
     catch (e) { alertBox('Erreur', [String(e.message || e)]); }
   }
-  // ▶ the edited text read with the cloned voice (window.LiveVoice, when the page has it), from the caret or the selected token.
+  // ▶ the cloned voice (window.LiveVoice, when the page has it) reads ONE chunk: the text between the ¶ before the caret and the ¶ after it.
   function listen() {
     const LV = window.LiveVoice; if (!LV) return; if (S.speaking) { LV.stop(); return; }
-    const lang = S.active || uiLang(), all = scan(lang), d = S.frames[lang].contentDocument, sel = d.getSelection(); let from = S.cur && S.cur.lang === lang ? all.tokens.indexOf(all.tokens.find((x) => x.type === S.cur.type && x.id === S.cur.id && x.i === S.cur.i && x.chars === S.cur.chars)) : -1;
-    if (sel.rangeCount && d.body.contains(sel.anchorNode) && sel.anchorNode.nodeType === 3) { const r = d.createRange(); for (let k = 0; k < all.tokens.length; k++) { const x = all.tokens[k]; if (x.el) r.selectNode(x.el); else { r.setStart(x.node, x.offset); r.collapse(true); } if (r.comparePoint(sel.anchorNode, sel.anchorOffset) < 0) break; from = k; } }
-    const start = all.tokens[Math.max(0, from)]; if (!start) return;
-    // one segment per sentence, from the sentence of the starting point to the end of the text
-    const segs = [], meta = []; let on = false;
-    all.sects.forEach((s) => { const p = ST.parseSection(s.text, s.refs), raw = s.text.split(ST.PARA).filter((x) => x.split(ST.CUE).join('').trim()); p.sents.forEach((t, i) => { if (s === start.sect && i === Math.min(start.i, p.sents.length - 1)) on = true; if (!on) return; const cues = p.marks.filter((m) => m.i === i).map((m) => ({ ref: m.ref, id: s.id, i })); segs.push({ text: cues.length ? (raw[i] || t) : t, cues }); meta.push({ id: s.id, i, sect: s }); }); });
-    if (!segs.length) return; S.speaking = true; paint(); say('synthèse…');
+    const lang = S.active && S.frames[S.active] ? S.active : uiLang(), all = scan(lang), c = caretTok(lang);
+    let sect = c ? c.sect : null, i = c ? c.i : 0;
+    if (!sect && S.cur) { sect = all.sects.find((x) => x.id === S.cur.id) || null; i = S.cur.type === 'para' ? S.cur.i + 1 : S.cur.i; } // no caret in the text: the instant on screen
+    if (!sect) return;
+    const p = ST.parseSection(sect.text, sect.refs), raw = sect.text.split(ST.PARA).filter((x) => x.split(ST.CUE).join('').trim()); if (!p.sents.length) return say('rien à lire ici');
+    i = Math.max(0, Math.min(i, p.sents.length - 1));
+    const cues = p.marks.filter((m) => m.i === i).map((m) => ({ ref: m.ref, id: sect.id, i })), segs = [{ text: cues.length ? (raw[i] || p.sents[i]) : p.sents[i], cues }];
+    S.speaking = true; paint(); say('synthèse…');
     const tokOf = (pred) => { const t = S.tokens[lang].tokens.find(pred); if (t) t.lang = lang; return t; };
     LV.speak(segs, { lang, fallback: 'text',
-      onState: (st) => say(st === 'synth' ? 'synthèse…' : st === 'play' ? 'lecture' : ''),
-      onSegment: (i) => { const g = meta[i]; if (!g) return; const t = g.i ? tokOf((x) => x.type === 'para' && x.sect === g.sect && x.i === g.i - 1) : tokOf((x) => x.type === 'sect' && x.sect === g.sect); if (t) { S.quiet = performance.now() + 600; (t.el || t.node.parentElement).scrollIntoView({ block: 'center', behavior: 'smooth' }); preview(t, 'voice'); cap.lastChild.textContent = ST.linesOf(g.sect.text)[g.i] || ''; } },
-      onCue: (c) => { const t = c && c.ref ? tokOf((x) => x.type === 'cue' && x.ref === c.ref) : null; if (t) preview(t, 'voice'); }
+      onState: (st) => say(st === 'synth' ? 'synthèse…' : st === 'play' ? 'lecture · passage ' + (i + 1) + '/' + p.sents.length : ''),
+      onSegment: () => { const t = i ? tokOf((x) => x.type === 'para' && x.sect.id === sect.id && x.i === i - 1) : tokOf((x) => x.type === 'sect' && x.id === sect.id); if (t) { S.quiet = performance.now() + 600; preview(t, 'voice'); cap.lastChild.textContent = p.sents[i] || ''; } },
+      onCue: (q) => { const t = q && q.ref ? tokOf((x) => x.type === 'cue' && x.ref === q.ref) : null; if (t) preview(t, 'voice'); }
     }).then((r) => { say(r && r.silent ? 'voix indisponible : texte seul' : ''); }, (e) => { alertBox('Voix indisponible', [String((e && e.message) || e)]); }).then(() => { S.speaking = false; paint(); });
   }
 
@@ -328,5 +360,5 @@ export function startEditor(cfg) {
   // A subtitle that is an alternative text carries a small mark (local only).
   const subs = document.getElementById('pz-subs');
   if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }
-  window.DeckEditor = { toggle, state: () => ({ on: S.on, rev: S.rev, dirty: langs().filter(dirty), cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, ref: S.cur.ref || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
+  window.DeckEditor = { toggle, state: () => ({ on: S.on, rev: S.rev, dirty: langs().filter(dirty), cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
 }

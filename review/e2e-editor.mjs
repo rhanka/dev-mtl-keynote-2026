@@ -47,6 +47,10 @@ const retype = (p, lang, id, from, to) => p.evaluate(([lang, id, from, to]) => {
 const sectText = (p, lang, id) => p.evaluate(([lang, id]) => { const s = window.DeckEditor.read(lang).find((x) => x.id === id); return s ? s.text.replace(/\s+/g, ' ').trim() : null; }, [lang, id]);
 const press = (p, sel) => p.locator(sel).click(); // the click waits until the button is enabled
 const status = (p, re) => p.waitForFunction((re) => new RegExp(re).test([...document.querySelectorAll('#ed-tools .st')].map((e) => e.textContent).join(' ')), re, { timeout: 15000 });
+// Puts the caret in the text frame, `at` characters after the start of `needle` in the section of chapter `id` (as a click there would).
+const caretAt = (p, lang, id, needle, at = 0) => p.evaluate(([lang, id, needle, at]) => { const f = document.querySelector('#ed-body iframe[data-lang="' + lang + '"]'), d = f.contentDocument; f.contentWindow.focus(); d.body.focus({ preventScroll: true });
+  for (let n = d.querySelector('.s[data-id="' + id + '"]').nextSibling; n && !(n.nodeType === 1 && n.classList.contains('s')); n = n.nextSibling) if (n.nodeType === 3 && n.data.includes(needle)) { const r = d.createRange(); r.setStart(n, n.data.indexOf(needle) + at); r.collapse(true); const sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r); return true; } return false; }, [lang, id, needle, at]);
+const edState = (p) => p.evaluate(() => { const s = Presenter.state(), ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === s.id); return { cur: window.DeckEditor.state().cur, id: s.id, t: s.t, segs: ch ? PZTiming.chapter(ch, s.voice).segs : [], transition: Deck.state().transition }; });
 const button = (label) => '#ed-tools button.b:has-text("' + label + '")';
 
 try {
@@ -79,6 +83,26 @@ try {
   const cl = await p.evaluate(() => { const s = Presenter.state(), ch = PRESENTER_SCRIPT.chapters.find((c) => c.id === 'usine/y26'), tl = PZTiming.chapter(ch, s.voice); return { cur: window.DeckEditor.state().cur, t: s.t, id: s.id, playing: s.playing, seg: tl.segs[4], cap: document.getElementById('ed-cap').textContent, side: document.getElementById('ed-side').textContent }; });
   ok(cl.cur.ref === ref && cl.id === 'usine/y26' && !cl.playing && cl.t >= cl.seg.s && cl.t <= cl.seg.e + 0.1, 'a click on the ◆ of the harness station stops the preview inside its sentence (t = ' + cl.t.toFixed(2) + ' s, sentence 5 = ' + cl.seg.s + '–' + cl.seg.e + ')');
   ok(/◆ station harness/.test(cl.cap) && /harnais|harness/i.test(cl.cap) && /station harness/.test(cl.side), 'the caption names the action and shows the sentence of that instant; the side list names the actions of the slide');
+  // ---- 3b. the caret drives the preview: slide, sentence, place in the sentence, actions already passed
+  const Y = ORIGINAL.chapters.find((c) => c.id === 'usine/y26'), word = (t) => t.replace(/^[^\p{L}]+/u, '').split(/\s/).slice(0, 2).join(' ');
+  ok(await caretAt(p, 'fr', 'usine/y26', word(Y.fr[2]), 3), 'the caret is put in the third sentence of usine/y26'); await p.waitForTimeout(500);
+  let cs = await edState(p);
+  ok(cs.cur.type === 'caret' && cs.cur.id === 'usine/y26' && cs.cur.i === 2 && cs.cur.chars > 0 && cs.t >= cs.segs[2].s && cs.t <= cs.segs[2].e, 'caret in sentence 3: the preview is inside that sentence (t = ' + cs.t.toFixed(2) + ' s, sentence 3 = ' + cs.segs[2].s + '–' + cs.segs[2].e + ')');
+  await p.keyboard.press('End'); for (let k = 0; k < 40 && (await edState(p)).cur.i < 3; k++) { await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(160); }
+  cs = await edState(p); ok(cs.cur.type === 'caret' && cs.cur.i === 3 && cs.t >= cs.segs[3].s - 0.01 && cs.t <= cs.segs[3].e, 'arrow keys past the next ¶: the preview moves to sentence 4 (t = ' + cs.t.toFixed(2) + ' s)');
+  const hk = +ref.split('#')[1], after = await p.evaluate((ref) => { const f = document.querySelector('#ed-body iframe'), d = f.contentDocument, c = d.querySelector('.c[data-ref="' + ref + '"]'), r = d.createRange(); f.contentWindow.focus(); d.body.focus({ preventScroll: true }); r.setStartAfter(c); r.collapse(true); const sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r); return true; }, ref);
+  await p.waitForTimeout(500); cs = await edState(p);
+  ok(after && cs.cur.type === 'caret' && cs.cur.fired.includes(hk) && !cs.cur.fired.some((k) => k > hk), 'caret just after the ◆ of the harness station: that action and the ones before it are applied, not the later ones (' + cs.cur.fired.join(',') + ')');
+  const B2 = ORIGINAL.chapters.find((c) => c.id === 'bio/2002'), t0 = Date.now();
+  await caretAt(p, 'fr', 'bio/2002', word(B2.fr[0]), 1); const far = await p.waitForFunction(() => Presenter.state().id === 'bio/2002' && !Deck.state().transition && window.DeckEditor.state().cur.id === 'bio/2002', null, { timeout: 8000 }).then(() => Date.now() - t0, () => -1);
+  ok(far >= 0 && far < 900, 'caret moved to a far slide (bio/2002): the preview is there in ' + far + ' ms, the transition is cut short');
+  // ---- 3c. ▶ reads the chunk between the two ¶ around the caret, not the whole slide
+  await p.evaluate(() => { window.__spoken = []; window.LiveVoice = { speak: (segs) => { window.__spoken.push(segs); return Promise.resolve({ played: segs.length }); }, stop: () => {}, status: () => Promise.resolve({ available: true }) }; });
+  await caretAt(p, 'fr', 'usine/y26', word(Y.fr[2]), 3); await p.waitForTimeout(400); await p.keyboard.press('Alt+KeyL'); await p.waitForTimeout(400);
+  const spoken = await p.evaluate(() => window.__spoken);
+  ok(spoken.length === 1 && spoken[0].length === 1 && spoken[0][0].text.split('◆').join('').replace(/\s+/g, ' ').trim() === Y.fr[2], 'Alt+L reads one chunk only, the sentence of the caret: « ' + (spoken[0] && spoken[0][0] ? spoken[0][0].text.slice(0, 50) : '') + '… »');
+  await p.evaluate(() => { delete window.LiveVoice; });
+  await f1.locator('.c[data-ref="' + ref + '"]').click(); await p.waitForTimeout(900);
   if (shot) { await p.waitForTimeout(1200); await p.screenshot({ path: shot }); console.log('shot ' + shot); }
   // ---- 4. "Sous-titres seulement": alternative text, script and voice untouched
   const ID = 'ouverture/titre', OLD = ORIGINAL.chapters.find((c) => c.id === ID).fr[1], ALT = 'Gardez bien ce point d’interrogation.';
