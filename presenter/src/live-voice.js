@@ -10,7 +10,8 @@
 //     fallback: 'text'        when the voice is unavailable: same callbacks, no sound, at reading pace, instead of rejecting
 //   LiveVoice.stop()          stops at once; the pending speak() resolves with { stopped: true }
 //   LiveVoice.status()        -> Promise<{ available, reason, cached }>
-// The next segment is synthesised while the current one plays. The server caches every sentence.
+// The next two segments are synthesised while the current one plays. The server keeps, for each piece, the first take
+// without hesitation among several (review/live-voice.mjs) and caches the result.
 (function () {
   'use strict';
   var WPM = { fr: 150, en: 160 }, run = 0, audio = null, active = null;
@@ -74,12 +75,13 @@
       if (my !== run) return { played: played, stopped: true, silent: silent };
       if (i >= list.length) { state('idle', -1); return { played: played, stopped: false, silent: silent }; }
       state('synth', i);
-      return job(i).catch(function (e) {
+      var mine = job(i); job(i + 1); // the second segment is asked for at once: no blank after a short first one
+      return mine.catch(function (e) {
         if (o.fallback !== 'text' || my !== run) throw e;
         silent = true; console.warn(e.message + ' Lecture du texte seul.'); state('silent', i); return null;
       }).then(function (blob) {
         if (my !== run) return { played: played, stopped: true, silent: silent };
-        job(i + 1); // pre-synthesis of the next segment while this one plays
+        job(i + 1); job(i + 2); // pre-synthesis of the next two segments while this one plays (a checked take needs about 4 s)
         state('play', i); if (o.onSegment) try { o.onSegment(i, segments[i]); } catch (e) { console.error(e); }
         var ms = Math.max(600, list[i].words / WPM[lang] * 60000);
         return play(my, blob, list[i], blob ? 0 : (silent ? ms : 0), o.onCue, i).then(function () { if (my === run) played++; return step(i + 1); });
