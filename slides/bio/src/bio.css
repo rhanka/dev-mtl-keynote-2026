@@ -44,10 +44,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
 .bio-btn svg { width: 24px; height: 24px; display: block; }
 .bio-btn:hover, .bio-btn.is-on { opacity: 1; }
 .bio-btn.is-on { background: #eef0fb; color: var(--orange-dark); }
-.bio-switch { display: flex; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: 6px; }
-.bio-switch__b { all: unset; cursor: pointer; padding: 5px 11px; font-size: 15px; font-weight: 600; color: var(--muted); }
-.bio-switch__b.is-on { background: var(--navy); color: #fff; }
-.bio-btn:focus-visible, .bio-switch__b:focus-visible, .bio-bar:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+.bio-btn:focus-visible, .bio-bar:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
 .bio-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; cursor: pointer; z-index: 4; touch-action: none; }
 .bio-bar__ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #eef0fb; }
 .bio-bar__tick { position: absolute; top: 0; bottom: 0; border-left: 2px solid #fff; box-sizing: border-box; }
