@@ -1189,7 +1189,7 @@ if (live) {
   const rb = await fetch(live + 'robots.txt').then((r) => r.text()).catch(() => ''); ok(/Disallow: \/\s*$/m.test(rb), 'robots.txt disallows everything');
   const plain = await fetch(live.replace('https://', 'http://'), { redirect: 'manual' }).catch(() => null); ok(plain && plain.status >= 301 && plain.status <= 308 && (plain.headers.get('location') || '').startsWith('https://'), 'http redirects to https (' + (plain ? plain.status : 'no answer') + ')');
 }
-// ---- narration scenarios (?scenario=<name>, presenter/tools/scenarios.mjs): default, selection, fallback, sync propagation ----
+// ---- narration scenarios (?scenario=<name>, presenter/tools/scenarios.mjs): default, selection, fallback, hidden slides, sync propagation ----
 // The site ships the published scenarios only; the check serves a scenario of its own ("test-track": one sentence changed,
 // one chapter left out) through the same two files a published one uses (presenter/scenario.js, scenarios/<name>/script-data.js).
 async function scenarios(url, errs) {
@@ -1199,7 +1199,11 @@ async function scenarios(url, errs) {
   const seqIds = Object.keys(cw.DECK_CATALOG).flatMap((s) => cw.DECK_CATALOG[s].sequence.map((v) => s + '/' + v)), drop = full.chapters.map((c) => c.id).filter((id) => seqIds.includes(id))[3], first = full.chapters[0].id, TEXT = 'Scénario de test, première phrase.';
   const alt = { ...full, scenario: 'test-track', drop: [drop], chapters: full.chapters.filter((c) => c.id !== drop).map((c) => (c.id === first ? { ...c, fr: [TEXT, ...c.fr.slice(1)] } : c)) };
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const hook = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); };
-  await ctx.route(/\/presenter\/scenario\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: SCN.scenarioJs([{ name: 'test-track', v: 't1', drop: [drop] }]) }));
+  // "hide-track": the full-track texts, one whole slide hidden and one chapter of another slide hidden (the "hidden" list of a scenario).
+  const slideIds = seqIds.map((k) => k.split('/')[0]).filter((s, i, a) => a.indexOf(s) === i), hidS = slideIds[2], hidBefore = slideIds[1], hidAfter = slideIds[3], hidN = seqIds.filter((k) => k.startsWith(hidS + '/')).length;
+  const hidC = (seqIds.filter((k) => k.startsWith(hidAfter + '/'))[1]) || seqIds.filter((k) => k.startsWith(slideIds[4] + '/'))[1] || null, HID = [hidS, ...(hidC ? [hidC] : [])];
+  await ctx.route(/\/presenter\/scenario\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: SCN.scenarioJs([{ name: 'test-track', v: 't1', drop: [drop] }, { name: 'hide-track', v: 't1', drop: [], hidden: HID }]) }));
+  await ctx.route(/\/presenter\/scenarios\/hide-track\/script-data\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.PRESENTER_SCRIPT = ' + JSON.stringify({ ...full, scenario: 'hide-track' }) + ';\n' }));
   await ctx.route(/\/presenter\/scenarios\/test-track\/script-data\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.PRESENTER_SCRIPT = ' + JSON.stringify(alt) + ';\n' }));
   const read = (p) => p.evaluate(() => ({ name: (window.PRESENTER_SCENARIO || {}).name, asked: (window.PRESENTER_SCENARIO || {}).asked, list: (window.PRESENTER_SCENARIO || {}).list, data: window.PRESENTER_SCRIPT.scenario || null, first: window.PRESENTER_SCRIPT.chapters[0].fr[0], order: Presenter.order(), on: Deck.items().filter((x) => x.on).length, search: location.search }));
   const ready = (p) => p.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 });
@@ -1210,7 +1214,18 @@ async function scenarios(url, errs) {
   ok(s1.name === 'test-track' && s1.data === 'test-track' && s1.first === TEXT && !s1.order.includes(drop) && s1.order.length === s0.order.length - 1 && s1.on === s0.on - 1 && /[?&]scenario=test-track/.test(s1.search), 'scenario: ?scenario=test-track loads its texts and leaves its dropped chapter out of the order (' + drop + ')');
   const p2 = await open('?scenario=ghost-track#auto=0'), s2 = await read(p2);
   ok(s2.name === 'full-track' && s2.asked === 'ghost-track' && s2.data === null && s2.first === s0.first && s2.order.length === s0.order.length, 'scenario: an unknown or unpublished scenario falls back to full-track');
-  await p0.close(); await p1.close(); await p2.close();
+  // hidden slides: off in the running order, so next / prev, the keys, the header and the presenter (order, chrono) skip them
+  const p3 = await open('?scenario=hide-track#auto=0'), s3 = await read(p3), hd3 = await p3.evaluate(() => Deck.header().sections.map((x) => x.slide));
+  ok(s3.name === 'hide-track' && !s3.order.some((k) => k.startsWith(hidS + '/')) && (!hidC || !s3.order.includes(hidC)) && s3.order.length === s0.order.length - s0.order.filter((k) => k.startsWith(hidS + '/') || k === hidC).length && s3.on === s0.on - hidN - (hidC ? 1 : 0) && !hd3.includes(hidS) && hd3.includes(hidAfter),
+    'scenario: ?scenario=hide-track skips its hidden slide (' + hidS + ', ' + hidN + ' chapter(s)) and its hidden chapter (' + hidC + ') in the order, the presenter and the header');
+  const at3 = () => p3.evaluate(() => Deck.state().slide), settle3 = async () => { await p3.waitForTimeout(900); await p3.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await p3.waitForTimeout(300); };
+  await p3.evaluate((s) => Deck.go(s), hidBefore); await settle3(); await p3.evaluate(() => Deck.nextSlide()); await settle3(); const fwd3 = await at3();
+  await p3.evaluate(() => Deck.prevSlide()); await settle3(); const back3 = await at3();
+  await p3.evaluate(() => document.getElementById('stage').focus()); let key3 = back3; for (let i = 0; i < 40 && key3 === hidBefore; i++) { await p3.keyboard.press('ArrowRight'); await p3.waitForTimeout(350); await p3.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); key3 = await at3(); }
+  ok(fwd3 === hidAfter && back3 === hidBefore && key3 === hidAfter && (await p3.evaluate((s) => Deck.go(s), hidS)) === false, 'scenario: next slide from ' + hidBefore + ' lands on ' + hidAfter + ', previous comes back, the arrow keys walk past the hidden slide too (got ' + fwd3 + ', ' + back3 + ', ' + key3 + ')');
+  const tot = (p) => p.evaluate(() => { const t = Presenter.totals(); return { count: t.count, all: t.all }; }), t0 = await tot(p0), t3 = await tot(p3);
+  ok(t3.count === s3.order.length && t3.count < t0.count && t3.all < t0.all, 'scenario: the presenter totals (chrono budget) are those of the shortened order (' + t3.count + '/' + t0.count + ' chapters, ' + Math.round(t3.all) + ' s of ' + Math.round(t0.all) + ' s)');
+  await p0.close(); await p1.close(); await p2.close(); await p3.close();
   // sync: the pilot's scenario reaches the screen (which reloads on it); another pilot follows on a live action only
   const pScr = await open('?role=screen&sound=0&sync=0'), pRem = await open('?role=remote&sync=0');
   ok((await read(pScr)).name === 'full-track' && (await read(pRem)).name === 'full-track', 'scenario sync: screen and remote start on full-track');

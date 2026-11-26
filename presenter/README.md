@@ -175,11 +175,18 @@ node presenter/tools/scenarios.mjs status fast-track         # chapters left out
 node presenter/tools/scenarios.mjs clone full-track fast-track
 node presenter/tools/scenarios.mjs rename fast-track short-track
 node presenter/tools/scenarios.mjs delete short-track
+node presenter/tools/scenarios.mjs hide fast-track usine      # hide a whole slide in that scenario (or one chapter: usine/y22)
+node presenter/tools/scenarios.mjs show fast-track usine      # show it again
 node presenter/tools/scenarios.mjs publish full-track fast-track
 ```
 
-- **Locally** (`npm run local`): the deck header has a scenario selector with "Cloner ce scénario…", "Renommer…" and
-  "Supprimer" (routes `__review/api/scenarios`, `review/scenario-routes.mjs`, writes with `EDIT=1` only). Every scenario
+- **Hidden slides**: a scenario may hide slides without touching its texts. Its `"hidden"` list holds slide ids (`"usine"`)
+  and chapter ids (`"usine/y22"`); with `?scenario=<name>` they are off in the running order, so next / prev, keys, swipe,
+  the header, the presenter (autoplay, chrono) and the sync roles skip them. The list travels in `presenter/scenario.js`
+  (rewritten by every site build), so it works online for a published scenario. full-track hides nothing: fork it first.
+- **Locally** (`npm run local`): the deck header has a scenario selector, a "Dupliquer ce scénario" button (fork under a
+  new name typed in the page) and "Renommer / masquer ▾": rename, "Masquer ce slide dans ce scénario" / "Afficher" for the
+  slide on screen, the list of hidden slides, delete (routes `__review/api/scenarios`, `review/scenario-routes.mjs`, writes with `EDIT=1` only). Every scenario
   plays locally with `?scenario=<name>`; the script editor edits the scenario of the URL (`review/script-store.mjs`).
 - **Voice**: a chapter whose text is the same as in full-track plays the full-track take. A chapter whose text changed
   needs its own take in `presenter/private/voice/scenarios/<name>/<lang>/` (same file names as the full-track takes);
