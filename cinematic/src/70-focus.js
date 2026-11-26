@@ -149,17 +149,30 @@ function makeFocus(host, reduced) {
   F.interrupt = function () { F.hands = FOCUS_HANDS; F.forced = false; };               // the visitor took the camera
   F.toggleTour = function () { if (F.src === 'tour') { F.forced = false; F.off = true; } else { F.off = false; F.forced = true; F.hands = 0; F.tourT = 0; if (F.tourI < 0) F.tourI = 0; } };
   // Which stop the camera should be on now (-1: none). ok: a factory view is settled under the third-person camera.
-  // track, t, playing: the narration clock (the presenter's, or the mode's own). Without narration: the tour.
+  // track, t, playing: the narration clock (the presenter's, or the mode's own). In manual mode (not playing),
+  // follows the current sentence of `track` without auto-touring; the tour only runs when explicitly requested (KeyT).
   F.step = function (dt, ok, track, t, playing) {
     let want = -1, src = null; if (F.hands > 0) F.hands -= dt;
     if (ok && F.stops.length) {
-      if (track && playing) {
+      const sameView = track && String(track.id || '').split('.')[1] === F.view;
+      if (sameView && (playing || t > 0.05)) {
         F.quiet = 0; F.tourI = -1; F.forced = false;
-        if (F.planFor !== track || F.planView !== F.view) { F.planFor = track; F.planView = F.view; F.plan = String(track.id || '').split('.')[1] === F.view ? focusPlan(track, F.stops, LAYOUT.kw) : []; }
-        if (F.hands <= 0) for (let k = 0; k < F.plan.length; k++) { const p = F.plan[k]; if (t >= p.t0 && t < p.t1) { want = p.i; src = 'narration'; break; } }
+        if (F.planFor !== track || F.planView !== F.view) { F.planFor = track; F.planView = F.view; F.plan = focusPlan(track, F.stops, LAYOUT.kw); }
+        if (F.hands <= 0) {
+          if (playing) {
+            for (let k = 0; k < F.plan.length; k++) { const p = F.plan[k]; if (t >= p.t0 && t < p.t1) { want = p.i; src = 'narration'; break; } }
+          } else {
+            const sents = track.sentences || [];
+            let si = -1; for (let i = 0; i < sents.length; i++) if (t >= sents[i].t - 0.05) si = i;
+            if (si > 0) {
+              for (let k = 0; k < F.plan.length; k++) { const p = F.plan[k]; if (p.s === si) { want = p.i; src = 'narration'; break; } }
+              if (want < 0) for (let k = 0; k < F.plan.length; k++) { const p = F.plan[k]; if (t >= p.t0 && t < p.t1) { want = p.i; src = 'narration'; break; } }
+            }
+          }
+        }
       } else {
         F.quiet += dt;
-        if (F.forced || (!reduced && !F.off && F.hands <= 0 && F.quiet > FOCUS_QUIET)) {
+        if (F.forced) {
           if (F.tourI < 0) { F.tourI = 0; F.tourT = 0; } F.tourT += dt; if (F.tourT > FOCUS_TOUR) { F.tourT = 0; F.tourI = (F.tourI + 1) % F.stops.length; }
           want = F.tourI; src = 'tour';
         }
