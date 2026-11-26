@@ -41,8 +41,13 @@
   function encode(list) { return runs(list, true).map(function (r) { return r.s + ':' + r.items.map(function (it) { return (it.on ? '' : '-') + it.v; }).join(','); }).join(';'); }
   function decode(txt) { var out = []; txt.split(';').forEach(function (p) { var i = p.indexOf(':'), s = p.slice(0, i); p.slice(i + 1).split(',').forEach(function (v) { out.push({ s: s, v: v.replace(/^-/, ''), on: v[0] !== '-' }); }); }); return clean(out); }
   function runs(list, all) { var out = []; list.forEach(function (it, i) { if (!all && !it.on) return; var r = out[out.length - 1]; if (!r || r.s !== it.s) { r = { s: it.s, items: [], at: [] }; out.push(r); } r.items.push(it); r.at.push(i); }); return out; }
-  // ?scenario=<name> (presenter/scenario.js, loaded before this file): the published order without the chapters that scenario leaves out.
-  function scenarioItems() { var sc = window.PRESENTER_SCENARIO, drop = sc && sc.drop; if (!drop || !drop.length) return null; return defaults().map(function (x) { return { s: x.s, v: x.v, on: x.on && drop.indexOf(x.s + '/' + x.v) < 0 }; }); }
+  // ?scenario=<name> (presenter/scenario.js, loaded before this file): the published order without the chapters that scenario leaves
+  // out (drop) and without the slides it hides (hidden: slide ids like "usine", or chapter ids like "usine/y22"). They are off in the
+  // running order, so everything that follows it skips them: next / prev, keys, swipe, header, presenter, autoplay, sync roles, chrono.
+  function scenarioItems() {
+    var sc = window.PRESENTER_SCENARIO, drop = (sc && sc.drop) || [], hid = (sc && sc.hidden) || []; if (!drop.length && !hid.length) return null;
+    return defaults().map(function (x) { var k = x.s + '/' + x.v; return { s: x.s, v: x.v, on: x.on && drop.indexOf(k) < 0 && hid.indexOf(k) < 0 && hid.indexOf(x.s) < 0 }; });
+  }
   var items = fromHash() || scenarioItems() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
   var RUNS = runs(items), cur = 0, view = null;
   // Default language is always French unless ?lang= is explicitly in the URL (never browser locale or previous session localStorage).
