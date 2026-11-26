@@ -149,6 +149,7 @@
     function setAnim(id) {
       if (ANIMS.indexOf(id) < 0 || id === S.anim) return;
       var i = curSeg(), a0 = AN(), f = (S.t - a0.start[i]) / a0.dur[i]; S.anim = id; S.scrub = null; S.t = AN().start[i] + clamp(f, 0, 1) * AN().dur[i];
+      if ((S.hold || S.presenter === false) && i < SEG.length - 1) S.t = Math.min(S.t, holdPoint(i));
       audioStop(); buildBar(); refresh(); setHash(); warm(); dirty = true; kick(); post(stateMsg());
     }
     function setLang(l) { if (l !== 'en' && l !== 'fr' || l === S.lang) return; S.lang = l; document.documentElement.lang = l; buildNav(); setHash(); warm(); dirty = true; kick(); }
@@ -160,15 +161,15 @@
 
     function frame(now) {
       raf = 0; if (S.hidden) return;
-      var dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; wall += dt;
+      var dt = clamp((now - last) / 1000 || 0, 0, 0.1); last = now; wall += dt;
       var a = AN();
       if (S.scrub) { var k = (now - S.scrub.t0) / S.scrub.dur; if (k >= 1) { S.t = S.scrub.to; S.scrub = null; lastSched = S.t; post(stateMsg()); } else S.t = S.scrub.from + (S.scrub.to - S.scrub.from) * ease(clamp(k, 0, 1)); }
       else if (S.playing) {
         var before = S.t; S.t += dt;
         var i0 = scenes.locate(S.anim, before);
-        var hold = S.hold || S.presenter === false;
-        if (!isDefault()) { var se = segEnd(i0); if (before < se && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !hold) seek(nx, true); else setPlaying(false); } }
-        else if (hold) { var hp2 = holdPoint(i0); if (before < hp2 && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
+        var manual = S.presenter === false, hold = S.hold || manual;
+        if (!isDefault()) { var se = segEnd(i0); if ((manual || before < se) && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !hold) seek(nx, true); else setPlaying(false); } }
+        else if (hold) { var hp2 = holdPoint(i0); if ((manual || before < hp2) && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
         if (S.t >= a.total) { S.t = a.total; setPlaying(false); }
         if (S.playing) audioTick(before, S.t);
       }
@@ -272,7 +273,7 @@
       else if (ty === 'sequence') setSequence(m.views);
       else if (ty === 'play') setPlaying(true);
       else if (ty === 'pause') pause(); else if (ty === 'resume') resume();
-      else if (ty === 'presenter') { S.presenter = !!m.playing; }
+      else if (ty === 'presenter') { S.presenter = !!m.playing; if (!S.presenter && S.playing) { var hi = holdPoint(curSeg()); if (hi < AN().total && S.t >= hi) { S.t = hi; setPlaying(false); } } }
       else if (ty === 'state') post(stateMsg());
     }
     window.addEventListener('message', onMsg);
