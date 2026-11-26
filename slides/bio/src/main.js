@@ -18,8 +18,8 @@
   function start(root) {
     var params = new URLSearchParams(location.search), hp = new URLSearchParams(location.hash.replace(/^#/, ''));
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || params.get('motion') === 'reduce';
-    var SEG = D.story.segments, ANIMS = D.story.anims.map(function (a) { return a.id; });
-    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIMS.indexOf(hp.get('anim')) >= 0 ? hp.get('anim') : D.story.default, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', presenter: null, sound: false, papers: false, hidden: false, seg: 0 };
+    var SEG = D.story.segments, ANIM = D.story.anims[0].id; // one staging only: the tower (a stale #anim= in the URL is ignored)
+    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIM, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', presenter: null, sound: false, papers: false, hidden: false, seg: 0 };
     function T(key, vars) { var t = D.terms[key]; if (!t) return key; var s = t[S.lang] != null ? t[S.lang] : t.en; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); return s; }
 
     // ---------- DOM (same skeleton and class names as the journee shell) ----------
@@ -45,11 +45,11 @@
     if (!g.webgl) note.classList.add('is-on');
     if (D.face) { var fim = new Image(); fim.onload = function () { g.setFace(fim); dirty = true; kick(); }; fim.src = D.face; }
     if (D.cover) { var im = new Image(); im.onload = function () { g.setImage(im); warm(); dirty = true; kick(); }; im.src = D.cover; }
-    var holdLead = { tower: 0.5, walk: 1.4, ledger: 0.45 };
+    var HOLD_LEAD = 0.5; // a held period stops this long before the next one starts
     // The walk: which periods are played, in which order (the host can replace it with a 'sequence' message).
     var SEQ = SEG.map(function (_, i) { return i; });
     function isDefault() { return SEQ.length === SEG.length && SEQ.every(function (v, i) { return v === i; }); }
-    function segEnd(i) { return i >= SEG.length - 1 ? AN().total : AN().start[i + 1] - holdLead[S.anim]; }
+    function segEnd(i) { return i >= SEG.length - 1 ? AN().total : AN().start[i + 1] - HOLD_LEAD; }
     function walkEnd() { return isDefault() ? AN().total : segEnd(SEQ[SEQ.length - 1]); }
     function walkStart() { return AN().start[SEQ[0]]; }
     function nextInSeq(i) { var p = SEQ.indexOf(i), k; if (p >= 0) return p < SEQ.length - 1 ? SEQ[p + 1] : -1; for (k = 0; k < SEQ.length; k++) if (SEQ[k] > i) return SEQ[k]; return -1; }
@@ -62,21 +62,18 @@
       if (same) { refresh(); return; }
       S.scrub = null; S.playing = false; S.t = walkStart(); S.seg = scenes.locate(S.anim, S.t); audioStop(); refresh(); dirty = true; kick(); post(stateMsg());
     }
-    function holdPoint(i) { var a = AN(); return i >= SEG.length - 1 ? a.total : a.start[i + 1] - holdLead[S.anim]; }
+    function holdPoint(i) { var a = AN(); return i >= SEG.length - 1 ? a.total : a.start[i + 1] - HOLD_LEAD; }
 
     // ---------- header ----------
-    var navBtns = [], playBtn, soundBtn, papersBtn, animBtns = [];
+    var navBtns = [], playBtn, soundBtn, papersBtn;
     function buildNav() {
       nav.innerHTML = ''; navBtns = [];
       var aux = el('button', 'ss-nav__item ss-nav__item--aux'); aux.textContent = T('nav.bio'); aux.addEventListener('click', function () { seek(0, false); }); nav.appendChild(aux);
       SEG.forEach(function (y, i) { var b = el('button', 'ss-nav__item'); b.textContent = y; b.title = y + ' (' + (i + 1) + ')'; b.addEventListener('click', function () { seek(i, true); }); navBtns.push(b); nav.appendChild(b); });
-      tools.innerHTML = ''; animBtns = [];
+      tools.innerHTML = '';
       playBtn = el('button', 'bio-btn'); playBtn.addEventListener('click', toggle); tools.appendChild(playBtn);
       soundBtn = el('button', 'bio-btn'); soundBtn.addEventListener('click', function () { setSound(!S.sound); }); tools.appendChild(soundBtn);
       if (D.cfg.papers) { papersBtn = el('button', 'bio-btn', ICON.papers); papersBtn.addEventListener('click', function () { setPapers(!S.papers); }); tools.appendChild(papersBtn); }
-      var sw = el('div', 'bio-switch'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', T('ui.anim'));
-      ANIMS.forEach(function (id, i) { var b = el('button', 'bio-switch__b'); b.textContent = String(i + 1); b.title = T('ui.anim') + ' ' + (i + 1) + ': ' + T('anim.' + id) + ' (V)'; b.addEventListener('click', function () { setAnim(id); }); animBtns.push(b); sw.appendChild(b); });
-      tools.appendChild(sw);
       langBtn.innerHTML = '<span class="' + (S.lang === 'en' ? 'on' : '') + '">EN</span><span class="' + (S.lang === 'fr' ? 'on' : '') + '">FR</span>';
       langBtn.title = S.lang === 'en' ? 'Passer en français (L)' : 'Switch to English (L)';
       note.textContent = T('ui.fallback');
@@ -88,7 +85,6 @@
     }
     function refresh() {
       navBtns.forEach(function (b, i) { b.classList.toggle('is-active', i === S.seg); b.classList.toggle('is-off', SEQ.indexOf(i) < 0); });
-      animBtns.forEach(function (b, i) { b.classList.toggle('is-on', ANIMS[i] === S.anim); });
       playBtn.innerHTML = S.playing ? ICON.pause : ICON.play; playBtn.title = T('ui.play'); playBtn.classList.toggle('is-on', S.playing);
       soundBtn.innerHTML = S.sound ? ICON.sound : ICON.mute; soundBtn.title = T('ui.sound'); soundBtn.classList.toggle('is-on', S.sound);
       if (papersBtn) { papersBtn.title = T('ui.papers'); papersBtn.classList.toggle('is-on', S.papers); }
@@ -146,12 +142,6 @@
       jumpTo(segEnd(p), false);
     }
     function edge(dir) { bar.classList.remove('is-edge'); void bar.offsetWidth; bar.classList.add('is-edge'); post({ type: 'edge', direction: dir }); }
-    function setAnim(id) {
-      if (ANIMS.indexOf(id) < 0 || id === S.anim) return;
-      var i = curSeg(), a0 = AN(), f = (S.t - a0.start[i]) / a0.dur[i]; S.anim = id; S.scrub = null; S.t = AN().start[i] + clamp(f, 0, 1) * AN().dur[i];
-      if ((S.hold || S.presenter === false) && i < SEG.length - 1) S.t = Math.min(S.t, holdPoint(i));
-      audioStop(); buildBar(); refresh(); setHash(); warm(); dirty = true; kick(); post(stateMsg());
-    }
     function setLang(l) { if (l !== 'en' && l !== 'fr' || l === S.lang) return; S.lang = l; document.documentElement.lang = l; buildNav(); setHash(); warm(); dirty = true; kick(); }
     function setHold(h) { S.hold = h; refresh(); setHash(); }
 
@@ -238,7 +228,6 @@
       else if (k === 'm' || k === 'M') setSound(!S.sound);
       else if (k === 'k' || k === 'K') setPapers(!S.papers);
       else if (k === 'h' || k === 'H') setHold(!S.hold);
-      else if (k === 'v' || k === 'V') setAnim(ANIMS[(ANIMS.indexOf(S.anim) + 1) % ANIMS.length]);
       else if (k === 'p' || k === 'P') fpsBox.classList.toggle('is-on');
       else if (k === 'Escape') setPapers(false);
       else done = false;
@@ -269,7 +258,6 @@
       else if (ty === 'goto') { var i = m.view != null ? SEG.indexOf(String(m.view)) : m.step; if (i >= 0 && i < SEG.length) { resume(); jumpTo(m.settle ? segEnd(i) : AN().start[i], !m.settle); } }
       else if (ty === 'enter') { var fromEnd = m.from === 'end'; resume(); jumpTo(fromEnd ? walkEnd() : walkStart(), !fromEnd && !S.hold && !m.paused); }
       else if (ty === 'lang') setLang(m.lang);
-      else if (ty === 'anim') setAnim(m.anim);
       else if (ty === 'sequence') setSequence(m.views);
       else if (ty === 'play') setPlaying(true);
       else if (ty === 'pause') pause(); else if (ty === 'resume') resume();
@@ -277,7 +265,7 @@
       else if (ty === 'state') post(stateMsg());
     }
     window.addEventListener('message', onMsg);
-    function setHash() { var h = '#anim=' + S.anim + '&seg=' + SEG[S.seg] + (S.lang !== 'en' ? '&lang=' + S.lang : '') + (S.hold ? '&hold=1' : ''); try { history.replaceState(null, '', h); } catch (e) { /* file:// in some hosts */ } }
+    function setHash() { var h = '#seg=' + SEG[S.seg] + (S.lang !== 'en' ? '&lang=' + S.lang : '') + (S.hold ? '&hold=1' : ''); try { history.replaceState(null, '', h); } catch (e) { /* file:// in some hosts */ } }
 
     // ---------- pause when hidden ----------
     function pause() { S.hidden = true; audioStop(); if (tag) tag.pause(); if (AC && AC.state === 'running') AC.suspend(); }
@@ -295,12 +283,12 @@
     S.seg = scenes.locate(S.anim, S.t); refresh(); buildPapers();
     if (params.get('fps') === '1') fpsBox.classList.add('is-on');
     var go = function () { warm(); last = performance.now(); kick(); var labels = {}; SEG.forEach(function (id) { var t = D.terms['t.' + id]; labels[id] = { en: id + ' · ' + t.en, fr: id + ' · ' + t.fr }; });
-      post({ type: 'ready', labels: labels, views: SEG, sequence: SEG, view: SEG[S.seg], step: S.seg, steps: SEG.length, anims: ANIMS, anim: S.anim, renderer: g.name }); post(stateMsg()); };
+      post({ type: 'ready', labels: labels, views: SEG, sequence: SEG, view: SEG[S.seg], step: S.seg, steps: SEG.length, anim: S.anim, renderer: g.name }); post(stateMsg()); };
     if (document.fonts && document.fonts.load) Promise.all([400, 500, 600, 700, 800].map(function (w) { return document.fonts.load(w + ' 40px "Inter Variable"'); })).then(go, go); else go();
 
     window.BioSlide = {
       next: next, prev: prev, seek: seek, scrubTo: scrubTo, play: function () { setPlaying(true); }, pause: function () { setPlaying(false); }, toggle: toggle,
-      setAnim: setAnim, setSequence: setSequence, setLang: setLang, setSound: setSound, setPapers: setPapers, setHold: setHold, dispose: dispose,
+      setSequence: setSequence, setLang: setLang, setSound: setSound, setPapers: setPapers, setHold: setHold, dispose: dispose,
       state: function () { return { anim: S.anim, t: S.t, seg: SEG[S.seg], playing: S.playing, scrubbing: !!S.scrub, total: AN().total, lang: S.lang, hold: S.hold, presenter: S.presenter, sound: S.sound }; },
       stats: function () { var st = g.stats(); st.frames = frames; st.fps = fpsAvg; st.worst = worst; st.webgl = g.webgl; return st; },
       resetStats: function () { worst = 0; frames = 0; },

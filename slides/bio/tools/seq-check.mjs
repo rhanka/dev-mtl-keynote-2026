@@ -1,4 +1,4 @@
-// Checks the 'sequence' message, the 'anim' message before 'enter', and Space pressed during a jump.
+// Checks the 'sequence' message, a stale 'anim' message before 'enter' (ignored: one staging only), and Space pressed during a jump.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -20,7 +20,7 @@ await clear(); await send({ type: 'prev' }); await p.waitForTimeout(300); consol
 await clear(); await send({ type: 'next' }); await p.waitForTimeout(7500); console.log('played 2016, then cut ->', await st(), '|', await msgs());
 await clear(); await send({ type: 'next' }); await p.waitForTimeout(1500); console.log('next (skip to 3rd) ->', await st());
 await send({ type: 'enter', from: 'end' }); await p.waitForTimeout(500); await clear(); await send({ type: 'next' }); await p.waitForTimeout(300); console.log('next at walk end ->', await st(), '|', await msgs());
-await send({ type: 'sequence', views: [] }); await send({ type: 'anim', anim: 'tower' }); await send({ type: 'enter', from: 'start' }); await p.waitForTimeout(600); console.log('default again:', await st());
+await send({ type: 'sequence', views: [] }); await send({ type: 'enter', from: 'start' }); await p.waitForTimeout(600); console.log('default again:', await st());
 // Space during a jump: must finish the jump, then toggle
 await f.evaluate(() => window.BioSlide.seek(6, false)); await p.waitForTimeout(400); await f.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))); await p.waitForTimeout(700);
 console.log('7 then Space after 400 ms ->', await st());

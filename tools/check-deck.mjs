@@ -205,7 +205,7 @@ async function pause(url, errs) {
     for (const end = Date.now() + 25000; Date.now() < end;) { const now = await fr.evaluate(() => window.BioSlide.state().playing); if (now) ran = true; else if (ran) break; await p.waitForTimeout(200); }
     await p.waitForTimeout(1500); const bs = await fr.evaluate(() => { const s = window.BioSlide.state(); return { playing: s.playing, hold: s.hold, seg: s.seg, t: Math.round(s.t) }; }), b1 = await st();
     ok(ran && !bs.playing && bs.hold && bs.t > 0 && bs.t < 20 && b1.paused, 'paused bio: next plays one period and stops (' + JSON.stringify(bs) + ')');
-    ok((await p.locator('#tools button').count()) === 5 && (await p.evaluate(() => Deck.header().tools)) === 5, 'the bio keeps its controls, its play button is the deck\'s (one play button)');
+    ok((await p.locator('#tools button').count()) === 2 && (await p.evaluate(() => Deck.header().tools)) === 2, 'the bio keeps its controls, its play button is the deck\'s (one play button)');
     await p.evaluate(() => document.getElementById('stage').focus()); await p.keyboard.press('Space'); await p.waitForTimeout(1200); const b2 = await st(), bp = await fr.evaluate(() => { const s = window.BioSlide.state(); return { playing: s.playing, hold: s.hold }; });
     ok(!b2.paused && bp.playing && !bp.hold && (await p.getAttribute('#tplay', 'aria-pressed')) === 'true', 'Space plays again: the bio runs, step mode off');
     await p.keyboard.press('Space'); await p.waitForTimeout(800); const b3 = await st(), bq = await fr.evaluate(() => window.BioSlide.state().playing); ok(b3.paused && !bq, 'Space pauses the bio where it is');
@@ -1298,7 +1298,7 @@ async function runSlides(url, slideIds, errs, ext) {
     ok(own === 'hidden', 'slide ' + sid + ': iframe chargée et en-tête interne masqué (' + own + ')');
     if (sid === 'bio') {
       const tools = await p.evaluate(() => Deck.header().tools);
-      ok(tools >= 4, 'slide bio: contrôles présents dans l\'en-tête (' + tools + ')');
+      ok(tools >= 2, 'slide bio: contrôles présents dans l\'en-tête (' + tools + ')'); // sound, papers (play is the deck's)
     }
     const seen = [];
     const look = async () => { const s = await st(); const k = s.slide + '/' + s.view; if (s.slide === sid && seen.at(-1) !== k) seen.push(k); return s; };
@@ -1562,7 +1562,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
     ok(badSec.length === 0, 'every section opens on one line with its entries, each entry reachable by a click, slide header hidden ' + badSec.join(' | '));
     ok(Math.abs(geo0.h - geo0.want) < 0.6 && Math.abs(geo0.top - geo0.y) < 0.6 && moved === 0, 'header is 100/1080 of the stage and never moves (' + geo0.h.toFixed(1) + ' px)');
     await p.evaluate(() => Deck.go('bio')); await idle(600); h = await hd();
-    if (secOrder.includes('bio')) { ok(h.tools >= 4, 'bio controls are in the deck header (' + h.tools + ')'); const b = p.locator('#tools .tg button').nth(1); if (await b.count()) { await b.click(); for (const end = Date.now() + 5000; Date.now() < end && (await b.getAttribute('aria-pressed')) !== 'true';) await p.waitForTimeout(100); ok((await b.getAttribute('aria-pressed')) === 'true', 'a bio control answers from the deck header'); await p.locator('#tools .tg button').first().click(); } }
+    if (secOrder.includes('bio')) { ok(h.tools >= 2, 'bio controls are in the deck header (' + h.tools + ')'); const b = p.locator('#tools button').nth(1); /* papers */ if (await b.count()) { await b.click(); for (const end = Date.now() + 5000; Date.now() < end && (await b.getAttribute('aria-pressed')) !== 'true';) await p.waitForTimeout(100); ok((await b.getAttribute('aria-pressed')) === 'true', 'a bio control answers from the deck header'); await b.click(); } }
     const fr0 = h.sections.map((x) => x.label).join('|'); await p.click('#lang'); await p.waitForTimeout(500); const en = (await hd()).sections.map((x) => x.label).join('|'), l2 = await p.evaluate(() => document.documentElement.lang);
     ok(en !== fr0 && l2 === 'en', 'language switch renames the header: ' + en); await p.click('#lang'); await p.waitForTimeout(300);
     await p.locator('#nav .sec.open .sec-b').focus(); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.classList.contains('hi')), 'header entries are reachable with Tab');
