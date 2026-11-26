@@ -776,18 +776,43 @@ async function sync(url, errs) {
   await pRem.waitForTimeout(200);
   await pRem.click('#sync-chrono-btn');
   await pSpk.waitForFunction(() => DeckSync.chrono().running === true, null, { timeout: 5000 });
+  await pRem.waitForTimeout(1100);
+  // Tap on #sync-chrono-btn pauses chrono and syncs pause to speaker; time stays frozen for 5s; second tap resumes
+  await pRem.click('#sync-chrono-btn');
+  await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs > 0, null, { timeout: 3000 });
+  await pSpk.waitForFunction(() => DeckSync.chrono().running === false && DeckSync.chrono().baseMs > 0, null, { timeout: 5000 });
+  const pausedRem0 = await pRem.evaluate(() => ({ ...DeckSync.chrono(), txt: document.getElementById('sync-chrono-btn')?.textContent || '' }));
+  const pausedSpk0 = await pSpk.evaluate(() => ({ ...DeckSync.chrono(), resetVis: !document.getElementById('sync-chrono-reset').hidden }));
+  await pRem.waitForTimeout(5000);
+  const pausedRem5 = await pRem.evaluate(() => ({ ...DeckSync.chrono(), txt: document.getElementById('sync-chrono-btn')?.textContent || '' }));
+  const pausedSpk5 = await pSpk.evaluate(() => DeckSync.chrono());
+  const chronoFroze5s = !pausedRem5.running && !pausedSpk5.running &&
+    pausedRem5.baseMs === pausedRem0.baseMs && pausedRem5.elapsedSec === pausedRem0.elapsedSec &&
+    pausedSpk5.baseMs === pausedSpk0.baseMs && pausedSpk5.elapsedSec === pausedSpk0.elapsedSec &&
+    pausedRem5.txt === pausedRem0.txt && /^⏸ /.test(pausedRem5.txt);
+  // Second tap resumes chrono on both remote and speaker
+  await pRem.click('#sync-chrono-btn');
+  await pRem.waitForFunction(() => DeckSync.chrono().running === true, null, { timeout: 3000 });
+  await pSpk.waitForFunction(() => DeckSync.chrono().running === true, null, { timeout: 5000 });
   await pRem.waitForTimeout(300);
-  // Long press (>= 600 ms) on #sync-chrono-btn pauses chrono and syncs pause to speaker
+  const resumedRem = await pRem.evaluate(() => DeckSync.chrono());
+  const chronoResumed = resumedRem.running && resumedRem.elapsedSec > pausedRem0.elapsedSec;
+  // Long press (>= 600 ms) on #sync-chrono-btn opens lightweight reset confirmation; cancel keeps running, confirm resets to 0
   const cbBox = await pRem.locator('#sync-chrono-btn').boundingBox();
   await pRem.mouse.move(cbBox.x + cbBox.width / 2, cbBox.y + cbBox.height / 2);
   await pRem.mouse.down();
-  await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs > 0, null, { timeout: 3000 });
+  await pRem.waitForFunction(() => !(document.getElementById('sync-chrono-confirm')?.hidden ?? true), null, { timeout: 3000 });
   await pRem.mouse.up();
-  await pSpk.waitForFunction(() => DeckSync.chrono().running === false && DeckSync.chrono().baseMs > 0, null, { timeout: 5000 });
-  const chronoSyncRes = await pSpk.evaluate(() => ({ run: DeckSync.chrono().running, base: DeckSync.chrono().baseMs, resetVis: !document.getElementById('sync-chrono-reset').hidden }));
-  await pSpk.click('#sync-chrono-reset');
+  await pRem.click('#sync-chrono-confirm-cancel');
+  const stillRunningAfterCancel = await pRem.evaluate(() => DeckSync.chrono().running && !!(document.getElementById('sync-chrono-confirm')?.hidden));
+  await pRem.mouse.move(cbBox.x + cbBox.width / 2, cbBox.y + cbBox.height / 2);
+  await pRem.mouse.down();
+  await pRem.waitForFunction(() => !(document.getElementById('sync-chrono-confirm')?.hidden ?? true), null, { timeout: 3000 });
+  await pRem.mouse.up();
+  await pRem.click('#sync-chrono-confirm-ok');
   await pRem.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
-  ok(remTopClean.noNoise && remTopClean.hasAuth && remTopClean.chrono && remTopClean.remain && remTopClean.budget && remTopClean.optRows === 1 && remTopClean.optMinDim >= 44 && remTopClean.optFits390 && opt360.rows === 1 && opt360.minDim >= 44 && opt360.minL >= 0 && opt360.maxR <= 360 && !chronoSyncRes.run && chronoSyncRes.base > 0 && chronoSyncRes.resetVis, 'sync: P0/P0bis clean top bar, single-line >=44px icon dock at 360px/390px + shared chrono start/long-press-pause/reset (' + JSON.stringify({ remTopClean, opt360, chronoSyncRes }) + ')');
+  await pSpk.waitForFunction(() => !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0, null, { timeout: 5000 });
+  ok(remTopClean.noNoise && remTopClean.hasAuth && remTopClean.chrono && remTopClean.remain && remTopClean.budget && remTopClean.optRows === 1 && remTopClean.optMinDim >= 44 && remTopClean.optFits390 && opt360.rows === 1 && opt360.minDim >= 44 && opt360.minL >= 0 && opt360.maxR <= 360 && pausedSpk0.resetVis && chronoFroze5s && chronoResumed && stillRunningAfterCancel, 'sync: P0/P0bis clean top bar, single-line >=44px icon dock at 360px/390px + shared chrono tap-pause(5s)-resume & long-press-reset-confirm (' + JSON.stringify({ remTopClean, opt360, pausedRem0, pausedRem5, resumedRem, stillRunningAfterCancel }) + ')');
 
   // N15 sync keyboard (ArrowDown/Up = sentence, ArrowRight/Left = step, Shift+Arrow = slide) + Home button with optional chrono reset
   await pSpk.evaluate(() => DeckSync.go('usine/y22'));
@@ -1164,31 +1189,6 @@ if (live) {
   const rb = await fetch(live + 'robots.txt').then((r) => r.text()).catch(() => ''); ok(/Disallow: \/\s*$/m.test(rb), 'robots.txt disallows everything');
   const plain = await fetch(live.replace('https://', 'http://'), { redirect: 'manual' }).catch(() => null); ok(plain && plain.status >= 301 && plain.status <= 308 && (plain.headers.get('location') || '').startsWith('https://'), 'http redirects to https (' + (plain ? plain.status : 'no answer') + ')');
 }
-// ---- modular groups for conditional CI (socle, slides, cinematic, viewer-sample, organiser, polls-review) ----
-const hookPage = (p, errs, ext, extraOrigins = []) => {
-  p.on('pageerror', (e) => errs.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  p.on('request', (r) => {
-    const u = r.url();
-    if (u.startsWith(base) || /^(file|data|blob|about):/.test(u)) return;
-    if (REMOTE && u.startsWith(REMOTE + '/')) return;
-    if (extraOrigins.some((o) => o && u.startsWith(o + '/'))) return;
-    ext.push(u);
-  });
-};
-
-// Always-on fast baseline (< 1 min): page loads, header geometry & order, one next/prev, 0 console error, 0 external request.
-async function runSocle(url, errs, ext) {
-  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
-  hookPage(p, errs, ext);
-  await p.goto(url);
-  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
-  await p.waitForTimeout(400);
-  const st = () => p.evaluate(() => Deck.state());
-  const s0 = await st();
-  ok(Boolean(s0.slide && s0.view), 'socle: page chargée (' + s0.slide + '/' + s0.view + ')');
-  if (await p.evaluate(() => !!window.Presenter)) {
-    ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'socle: mode manuel par défaut');
 // ---- narration scenarios (?scenario=<name>, presenter/tools/scenarios.mjs): default, selection, fallback, sync propagation ----
 // The site ships the published scenarios only; the check serves a scenario of its own ("test-track": one sentence changed,
 // one chapter left out) through the same two files a published one uses (presenter/scenario.js, scenarios/<name>/script-data.js).
@@ -1223,6 +1223,31 @@ async function scenarios(url, errs) {
   ok(remBefore === 'full-track' && remFollowed && (await read(pSpk)).name === 'test-track', 'scenario sync: a second pilot keeps its scenario on connection and follows on the speaker\'s next action (' + remBefore + ' -> ' + (remFollowed ? 'test-track' : 'no reload') + ')');
   await ctx.close();
 }
+// ---- modular groups for conditional CI (socle, slides, cinematic, viewer-sample, organiser, polls-review) ----
+const hookPage = (p, errs, ext, extraOrigins = []) => {
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  p.on('request', (r) => {
+    const u = r.url();
+    if (u.startsWith(base) || /^(file|data|blob|about):/.test(u)) return;
+    if (REMOTE && u.startsWith(REMOTE + '/')) return;
+    if (extraOrigins.some((o) => o && u.startsWith(o + '/'))) return;
+    ext.push(u);
+  });
+};
+
+// Always-on fast baseline (< 1 min): page loads, header geometry & order, one next/prev, 0 console error, 0 external request.
+async function runSocle(url, errs, ext) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage();
+  hookPage(p, errs, ext);
+  await p.goto(url);
+  await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
+  await p.waitForTimeout(400);
+  const st = () => p.evaluate(() => Deck.state());
+  const s0 = await st();
+  ok(Boolean(s0.slide && s0.view), 'socle: page chargée (' + s0.slide + '/' + s0.view + ')');
+  if (await p.evaluate(() => !!window.Presenter)) {
+    ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'socle: mode manuel par défaut');
   }
   const hdCheck = await p.evaluate(() => {
     const hd = document.getElementById('hd'), stg = document.getElementById('stage'), nav = document.getElementById('nav');
@@ -1469,6 +1494,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
     const e = [];
     if (plan.only === 'pause') await pause(url, e);
     if (plan.only === 'sync') await sync(url, e);
+    if (plan.only === 'scenarios') await scenarios(url, e); // CHECK_ONLY=scenarios: ?scenario= alone
     ok(!e.length, 'no console error ' + e.join(' | '));
     continue;
   }
@@ -1481,6 +1507,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
       await pause(url, errs);
       await play(url, errs);
       await sync(url, errs);
+      await scenarios(url, errs);
       if (plan.deckChanged) await runOrganiser(url, errs, ext, false);
     } else if (plan.viewerSample) {
       await runViewerSample(url, errs, ext);
@@ -1494,7 +1521,6 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   hookPage(p, errs, ext);
   await p.goto(url); await p.waitForTimeout(3000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
-    if (plan.only === 'scenarios') await scenarios(url, e); // CHECK_ONLY=scenarios: ?scenario= alone
   if (await p.evaluate(() => !!window.Presenter)) ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'walk starts in manual mode by default');
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
   // The state is sampled every 100 ms, so a chapter shown between two clicks on a slow machine still counts as seen.
@@ -1507,7 +1533,6 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   // ---- the deck header: one section per run in running order, the open one unfolded, every entry one click away ----
   {
     const idle = async (ms = 250) => { await p.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await p.waitForTimeout(ms); };
-      await scenarios(url, errs);
     const hd = () => p.evaluate(() => Deck.header()), secSeq = await p.evaluate(() => { const o = []; Deck.items().forEach((x) => { if (!x.on) return; const d = DECK.slides[x.s], id = (d.sections && d.sections[x.v]) || d.section || x.s; if (!o.length || o.at(-1).id !== id) o.push({ id, slide: x.s }); }); return o; }), secOrder = secSeq.map((x) => x.id); // menu sections: consecutive chapters of one section (deck-data.js: section / sections), across slides
     await p.evaluate(() => Deck.go(Deck.items().find((x) => x.on).s)); await idle();
     let h = await hd(); ok(h.sections.map((x) => x.slide).join('>') === secOrder.join('>'), 'header lists the sections in running order: ' + h.sections.map((x) => x.label).join(' · '));
@@ -1558,6 +1583,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   await pause(url, errs);
   await play(url, errs);
   await sync(url, errs);
+  await scenarios(url, errs);
   await runCinematic(url, ['usine/y26'], errs, ext);
   await runPollsReview(url, errs, ext);
   ok(errs.length === 0, 'no console error ' + errs.join(' | ')); ok(ext.length === 0, 'no external request ' + ext.join(' ')); await ctx.close();
@@ -1565,4 +1591,3 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
 await b.close(); srv.close();
 console.log('=== check-deck terminé en ' + ((Date.now() - tStart) / 1000).toFixed(1) + 's (' + bad + ' échec' + (bad > 1 ? 's' : '') + ') ===');
 process.exit(bad ? 1 : 0);
-  await scenarios(url, errs);
