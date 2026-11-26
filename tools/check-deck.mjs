@@ -25,7 +25,7 @@ function readKnownSlides() {
 
 function resolvePlan() {
   const only = process.env.CHECK_ONLY || '';
-  if (only === 'pause' || only === 'sync') {
+  if (only === 'pause' || only === 'sync' || only === 'scenarios') {
     return { mode: 'only', only, groups: [only], reasons: [{ group: only, why: 'CHECK_ONLY=' + only }] };
   }
   const wantFull = Boolean(live) || process.env.CHECK_FULL === '1' || process.argv.includes('--full')
@@ -1189,6 +1189,40 @@ async function runSocle(url, errs, ext) {
   ok(Boolean(s0.slide && s0.view), 'socle: page chargée (' + s0.slide + '/' + s0.view + ')');
   if (await p.evaluate(() => !!window.Presenter)) {
     ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'socle: mode manuel par défaut');
+// ---- narration scenarios (?scenario=<name>, presenter/tools/scenarios.mjs): default, selection, fallback, sync propagation ----
+// The site ships the published scenarios only; the check serves a scenario of its own ("test-track": one sentence changed,
+// one chapter left out) through the same two files a published one uses (presenter/scenario.js, scenarios/<name>/script-data.js).
+async function scenarios(url, errs) {
+  if (!/^https?:/.test(url) || !fs.existsSync(path.join(root, 'presenter/scenario.js'))) return;
+  const SCN = await import('../presenter/tools/scenarios.mjs'), w = {}; new Function('window', fs.readFileSync(path.join(root, 'presenter/script-data.js'), 'utf8'))(w);
+  const full = w.PRESENTER_SCRIPT, cw = {}; new Function('window', fs.readFileSync(path.join(root, 'deck-catalog.js'), 'utf8'))(cw);
+  const seqIds = Object.keys(cw.DECK_CATALOG).flatMap((s) => cw.DECK_CATALOG[s].sequence.map((v) => s + '/' + v)), drop = full.chapters.map((c) => c.id).filter((id) => seqIds.includes(id))[3], first = full.chapters[0].id, TEXT = 'Scénario de test, première phrase.';
+  const alt = { ...full, scenario: 'test-track', drop: [drop], chapters: full.chapters.filter((c) => c.id !== drop).map((c) => (c.id === first ? { ...c, fr: [TEXT, ...c.fr.slice(1)] } : c)) };
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const hook = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); };
+  await ctx.route(/\/presenter\/scenario\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: SCN.scenarioJs([{ name: 'test-track', v: 't1', drop: [drop] }]) }));
+  await ctx.route(/\/presenter\/scenarios\/test-track\/script-data\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.PRESENTER_SCRIPT = ' + JSON.stringify(alt) + ';\n' }));
+  const read = (p) => p.evaluate(() => ({ name: (window.PRESENTER_SCENARIO || {}).name, asked: (window.PRESENTER_SCENARIO || {}).asked, list: (window.PRESENTER_SCENARIO || {}).list, data: window.PRESENTER_SCRIPT.scenario || null, first: window.PRESENTER_SCRIPT.chapters[0].fr[0], order: Presenter.order(), on: Deck.items().filter((x) => x.on).length, search: location.search }));
+  const ready = (p) => p.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 });
+  const open = async (q) => { const p = await ctx.newPage(); hook(p); await p.goto(url + q); await ready(p); return p; };
+  const p0 = await open('#auto=0'), s0 = await read(p0); if (s0.name == null) { console.log('     scenario switch not hosted: scenario checks skipped'); return ctx.close(); }
+  ok(s0.name === 'full-track' && s0.asked === null && s0.data === null && s0.first === full.chapters[0].fr[0] && s0.order.includes(drop) && !/scenario=/.test(s0.search), 'scenario: without ?scenario= the deck plays full-track, every chapter, and no scenario parameter is written (' + (s0.search || 'no query') + ')');
+  const p1 = await open('?scenario=test-track#auto=0'), s1 = await read(p1);
+  ok(s1.name === 'test-track' && s1.data === 'test-track' && s1.first === TEXT && !s1.order.includes(drop) && s1.order.length === s0.order.length - 1 && s1.on === s0.on - 1 && /[?&]scenario=test-track/.test(s1.search), 'scenario: ?scenario=test-track loads its texts and leaves its dropped chapter out of the order (' + drop + ')');
+  const p2 = await open('?scenario=ghost-track#auto=0'), s2 = await read(p2);
+  ok(s2.name === 'full-track' && s2.asked === 'ghost-track' && s2.data === null && s2.first === s0.first && s2.order.length === s0.order.length, 'scenario: an unknown or unpublished scenario falls back to full-track');
+  await p0.close(); await p1.close(); await p2.close();
+  // sync: the pilot's scenario reaches the screen (which reloads on it); another pilot follows on a live action only
+  const pScr = await open('?role=screen&sound=0&sync=0'), pRem = await open('?role=remote&sync=0');
+  ok((await read(pScr)).name === 'full-track' && (await read(pRem)).name === 'full-track', 'scenario sync: screen and remote start on full-track');
+  const pSpk = await open('?scenario=test-track&role=speaker&sync=0');
+  const followed = await pScr.waitForFunction(() => window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === 'test-track' && window.DeckSync && window.Presenter, null, { timeout: 15000 }).then(() => true, () => false);
+  const sScr = followed ? await read(pScr) : {}; await pRem.waitForTimeout(800); const remBefore = (await read(pRem)).name;
+  ok(followed && sScr.first === TEXT && /[?&]scenario=test-track/.test(sScr.search) && /[?&]role=screen/.test(sScr.search) && /[?&]sound=0/.test(sScr.search), 'scenario sync: the screen follows the speaker\'s scenario and keeps its own parameters (' + (sScr.search || 'no reload') + ')');
+  await pSpk.bringToFront(); await pSpk.click('#sync-next');
+  const remFollowed = await pRem.waitForFunction(() => window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === 'test-track' && window.Presenter, null, { timeout: 15000 }).then(() => true, () => false);
+  ok(remBefore === 'full-track' && remFollowed && (await read(pSpk)).name === 'test-track', 'scenario sync: a second pilot keeps its scenario on connection and follows on the speaker\'s next action (' + remBefore + ' -> ' + (remFollowed ? 'test-track' : 'no reload') + ')');
+  await ctx.close();
+}
   }
   const hdCheck = await p.evaluate(() => {
     const hd = document.getElementById('hd'), stg = document.getElementById('stage'), nav = document.getElementById('nav');
@@ -1456,10 +1490,11 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
     ok(ext.length === 0, 'no external request ' + ext.join(' '));
     continue;
   }
-  // ---- full mode (all 55 chapters + full header + organiser + pause/play/sync + cinematic + polls/review) ----
+  // ---- full mode (all 55 chapters + full header + organiser + pause/play/sync/scenarios + cinematic + polls/review) ----
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); const errs = [], ext = [];
   hookPage(p, errs, ext);
   await p.goto(url); await p.waitForTimeout(3000); const st = () => p.evaluate(() => Deck.state()); console.log('--', url.slice(0, 5), JSON.stringify(await st()));
+    if (plan.only === 'scenarios') await scenarios(url, e); // CHECK_ONLY=scenarios: ?scenario= alone
   if (await p.evaluate(() => !!window.Presenter)) ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'walk starts in manual mode by default');
   const order = await p.evaluate(() => Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v)); const seen = [];
   // The state is sampled every 100 ms, so a chapter shown between two clicks on a slow machine still counts as seen.
@@ -1472,6 +1507,7 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
   // ---- the deck header: one section per run in running order, the open one unfolded, every entry one click away ----
   {
     const idle = async (ms = 250) => { await p.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await p.waitForTimeout(ms); };
+      await scenarios(url, errs);
     const hd = () => p.evaluate(() => Deck.header()), secSeq = await p.evaluate(() => { const o = []; Deck.items().forEach((x) => { if (!x.on) return; const d = DECK.slides[x.s], id = (d.sections && d.sections[x.v]) || d.section || x.s; if (!o.length || o.at(-1).id !== id) o.push({ id, slide: x.s }); }); return o; }), secOrder = secSeq.map((x) => x.id); // menu sections: consecutive chapters of one section (deck-data.js: section / sections), across slides
     await p.evaluate(() => Deck.go(Deck.items().find((x) => x.on).s)); await idle();
     let h = await hd(); ok(h.sections.map((x) => x.slide).join('>') === secOrder.join('>'), 'header lists the sections in running order: ' + h.sections.map((x) => x.label).join(' · '));
@@ -1529,3 +1565,4 @@ for (const url of live || process.env.CHECK_HTTP_ONLY === '1' ? [base] : [base, 
 await b.close(); srv.close();
 console.log('=== check-deck terminé en ' + ((Date.now() - tStart) / 1000).toFixed(1) + 's (' + bad + ' échec' + (bad > 1 ? 's' : '') + ') ===');
 process.exit(bad ? 1 : 0);
+  await scenarios(url, errs);

@@ -42,6 +42,29 @@
   var CHANNEL_NAME = 'kd-sync-v1';
   var PRESENTER_KEY = 'kd-presenter-v1';
 
+  // ---------- scenario (?scenario=<name>, presenter/scenario.js) ----------
+  // Every state carries the scenario of its sender. The scenario of a pilot (speaker, remote) is followed: a page that has
+  // that scenario reloads on it. A screen follows at once, also on the state it finds when connecting (toward a named
+  // scenario only); a pilot follows another pilot only on a live action, and the last action wins. A scenario this page
+  // does not have (not published) is ignored.
+  var SCN = window.PRESENTER_SCENARIO || { name: 'full-track', list: ['full-track'] };
+  var SCENARIO = SCN.name || 'full-track', scenarioLeaving = false;
+  function followScenario(name, fromPilot, initial) {
+    if (typeof name !== 'string' || !name || name === SCENARIO || !fromPilot) return false;
+    if ((SCN.list || []).indexOf(name) < 0) return false;
+    if (initial) { // the state found when connecting: screens only, toward a named scenario only, and never twice in a row (two pilots that disagree)
+      if (ROLE === 'speaker' || ROLE === 'remote' || name === 'full-track') return false;
+      var last = 0; try { last = +sessionStorage.getItem('kd-scenario-follow') || 0; } catch (e) { last = 0; }
+      if (Date.now() - last < 10000) return false;
+    }
+    if (scenarioLeaving) return true;
+    scenarioLeaving = true;
+    try { sessionStorage.setItem('kd-scenario-follow', String(Date.now())); } catch (e) { /* private mode */ }
+    try { Deck.param('scenario', name === 'full-track' ? null : name); } catch (e) { /* URL not writable */ }
+    setTimeout(function () { location.reload(); }, 0);
+    return true;
+  }
+
   // ---------- chapters lookup ----------
   var byId = {};
   (SC.chapters || []).forEach(function (c) { byId[c.id] = c; });
@@ -265,6 +288,7 @@
   var bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
   function postMsg(msg) {
     if (!bc) return;
+    if (msg && !msg.scenario) msg.scenario = SCENARIO;
     try { bc.postMessage(msg); } catch (e) { /* channel closed */ }
   }
   function snapshot(why) {
@@ -273,6 +297,7 @@
       from: TAB_ID,
       role: ROLE,
       why: why || 'update',
+      scenario: SCENARIO,
       rev: state.rev,
       chapter: state.chapter,
       sub: state.sub,
@@ -366,6 +391,7 @@
       chronoBaseMs: Math.max(0, Math.min(86400000, Math.round(state.chronoBaseMs || 0))),
       chronoStartAt: Math.max(0, Math.round(state.chronoStartAt || 0))
     };
+    if (isPilot) payload.scenario = SCENARIO; // followed by the other screens (review/remote/src/sync.ts keeps it)
     return payload;
   }
 
@@ -411,6 +437,7 @@
     if (s.rev <= 0) return; // fresh server initial state: keep local state
     if (s.rev <= remoteRev) return; // rev deduplication
     remoteRev = s.rev;
+    if (followScenario(s.scenario, true, !!isInitial)) return;
     var first = Presenter.order()[0] || '';
     var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
     var isHomeReset = !isInitial && !!first &&
@@ -730,6 +757,7 @@
     bc.onmessage = function (ev) {
       var m = ev.data;
       if (!m || typeof m !== 'object' || m.from === TAB_ID) return;
+      if ((m.type === 'hello' || m.type === 'pong') && followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', true)) return;
       if (m.type === 'hello') {
         peers[m.from] = { role: m.role, armed: !!m.armed, at: Date.now() };
         postMsg({ type: 'pong', from: TAB_ID, role: ROLE, armed: armed });
@@ -765,6 +793,7 @@
       if (m.type === 'state') {
         peers[m.from] = { role: m.role, armed: peers[m.from] && peers[m.from].armed, at: Date.now() };
         if (typeof m.remoteRev === 'number' && m.remoteRev > remoteRev) remoteRev = m.remoteRev;
+        if (followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', m.why === 'hello')) return;
         if (m.rev < state.rev) return;
         if (m.rev === state.rev && m.why !== 'hello') return;
         applyRemote(m, m.why === 'hello');

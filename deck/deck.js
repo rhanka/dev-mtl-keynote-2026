@@ -41,7 +41,9 @@
   function encode(list) { return runs(list, true).map(function (r) { return r.s + ':' + r.items.map(function (it) { return (it.on ? '' : '-') + it.v; }).join(','); }).join(';'); }
   function decode(txt) { var out = []; txt.split(';').forEach(function (p) { var i = p.indexOf(':'), s = p.slice(0, i); p.slice(i + 1).split(',').forEach(function (v) { out.push({ s: s, v: v.replace(/^-/, ''), on: v[0] !== '-' }); }); }); return clean(out); }
   function runs(list, all) { var out = []; list.forEach(function (it, i) { if (!all && !it.on) return; var r = out[out.length - 1]; if (!r || r.s !== it.s) { r = { s: it.s, items: [], at: [] }; out.push(r); } r.items.push(it); r.at.push(i); }); return out; }
-  var items = fromHash() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
+  // ?scenario=<name> (presenter/scenario.js, loaded before this file): the published order without the chapters that scenario leaves out.
+  function scenarioItems() { var sc = window.PRESENTER_SCENARIO, drop = sc && sc.drop; if (!drop || !drop.length) return null; return defaults().map(function (x) { return { s: x.s, v: x.v, on: x.on && drop.indexOf(x.s + '/' + x.v) < 0 }; }); }
+  var items = fromHash() || scenarioItems() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
   var RUNS = runs(items), cur = 0, view = null;
   // Default language is always French unless ?lang= is explicitly in the URL (never browser locale or previous session localStorage).
   var lang = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1] || D.lang || 'fr';

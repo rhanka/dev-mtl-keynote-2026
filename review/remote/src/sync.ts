@@ -29,6 +29,7 @@ export type SyncState = {
   chronoRunning?: boolean;
   chronoBaseMs?: number;
   chronoStartAt?: number;
+  scenario?: string;        // narration scenario of the pilot (?scenario=<name>): the other screens follow it
 };
 
 export type SyncAppConfig = {
@@ -48,6 +49,7 @@ type Subscriber = { send: (chunk: Uint8Array) => void; close: () => void };
 
 const TX_TTL = 600;
 const CHAPTER_RE = /^[\w./:-]{0,128}$/;
+const SCENARIO_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MODES = new Set<SyncMode>(['voice', 'silent', 'manual']);
 const SUBS = new Set<SyncSubs>(['en', 'fr', 'off']);
 const LANGS = new Set<SyncLang>(['fr', 'en']);
@@ -119,6 +121,10 @@ function parseCommand(raw: unknown): { ok: true; patch: Partial<Omit<SyncState, 
   if ('chronoStartAt' in obj) {
     if (typeof obj.chronoStartAt !== 'number' || !Number.isInteger(obj.chronoStartAt) || obj.chronoStartAt < 0 || obj.chronoStartAt > 9007199254740991) return { ok: false, error: 'Invalid chronoStartAt' };
     patch.chronoStartAt = obj.chronoStartAt; count++;
+  }
+  if ('scenario' in obj) {
+    if (typeof obj.scenario !== 'string' || !SCENARIO_RE.test(obj.scenario)) return { ok: false, error: 'Invalid scenario' };
+    patch.scenario = obj.scenario; count++;
   }
   if (count === 0) return { ok: false, error: 'Empty command' };
   return { ok: true, patch };
