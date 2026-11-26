@@ -273,6 +273,17 @@
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
   }
+  function reset() {
+    endBreath(true); unfreeze(); stopAudio(); notifyHost(false); pendingSent = null;
+    S.mode = 'stopped'; S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1;
+    S.offSince = 0; S.started = 0; S.msg = ''; S.adj = 0; S.planAt = 0; S.planNext = null; S.syncAt = 0; S.ran = false; S.transFrom = 0; S.slide = {};
+    var o = order(), first = o[0] || deckKey();
+    if (first) { S.key = first; S.ch = chapter(first); S.tl = timeline(S.ch); }
+    mouth(false); note_('reset');
+    emit({ type: 'stop' });
+    if (S.ch) emit({ type: 'speak', track: track(), t: 0 });
+    paint();
+  }
   function set(k, v) {
     O[k] = v; kept[k] = 1; keep(); if (k === 'speed' || k === 'voice' || k === 'sound') S.planNext = null;
     if (k === 'speed') { O.speed = Math.max(0.6, Math.min(1.6, Math.round(v * 20) / 20)); if (S.audio) S.audio.playbackRate = O.speed; keep(); }
@@ -359,7 +370,7 @@
   function totals() {
     var o = order(), i = o.indexOf(S.key), all = 0, left = 0, rows = [];
     o.forEach(function (k, n) { var ch = chapter(k), d = (k === S.key && S.tl ? S.tl : timeline(ch)).dur; all += d; if (n > i) left += d; rows.push({ key: k, dur: d, at: all - d, unscripted: !!ch.unscripted, draft: ch.status }); });
-    if (i >= 0 && S.tl) left += Math.max(0, S.tl.dur - S.t);
+    if (i >= 0 && S.tl) left = (i === 0 && S.t <= 0) ? all : left + Math.max(0, S.tl.dur - S.t);
     return { all: all / O.speed, left: (i < 0 ? all : left) / O.speed, rows: rows, index: i, count: o.length, budget: ((SC.budget || {}).talkMin || 30) * 60 };
   }
   function noteText() {
@@ -477,7 +488,7 @@
   // Never auto-start on load: playback only starts on an explicit gesture (play button or Space).
 
   window.Presenter = {
-    play: play, pause: pause, toggle: toggle, set: set, sentence: seekSentence, goSentence: goSentence, timerWindow: popup,
+    play: play, pause: pause, toggle: toggle, reset: reset, set: set, sentence: seekSentence, goSentence: goSentence, timerWindow: popup,
     avatar: function (on) { set('avatar', !!on); },
     on: function (fn) { listeners.push(fn); }, pipe: function (w) { pipes.push(w); },
     order: order, totals: totals, log: function () { return S.log; },

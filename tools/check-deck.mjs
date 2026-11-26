@@ -287,23 +287,28 @@ async function play(url, errs) {
     const helpOpen = await p.locator('#dk-help').isVisible();
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     const helpClosed = !(await p.locator('#dk-help').isVisible());
-    // Home from slide <= 3 (usine, run 2) returns immediately without confirmation modal
+    // Home from slide <= 3 (usine, run 2) returns immediately without confirmation modal and resets presenter to 0
+    await p.evaluate(() => Presenter.play());
+    await p.waitForFunction(() => Presenter.state().playing, null, { timeout: 5000 }).catch(() => {});
     await p.keyboard.press('Home');
     await p.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
-    const homeDirect = await p.evaluate(() => ({ run: Deck.state().run, modal: !!(document.getElementById('dk-home-confirm') && !document.getElementById('dk-home-confirm').hidden) }));
-    // Home from slide > 3 (decision, run 4) opens lightweight confirmation; cancel stays, confirm returns to start
-    await p.evaluate(() => Deck.go('decision', 'count'));
+    await p.waitForTimeout(250);
+    const homeDirect = await p.evaluate(() => ({ run: Deck.state().run, at: Deck.state().slide + '/' + Deck.state().view, playing: Presenter.state().playing, t: Presenter.state().t, elapsed: Presenter.state().elapsed, modal: !!(document.getElementById('dk-home-confirm') && !document.getElementById('dk-home-confirm').hidden) }));
+    // Home from slide > 3 (decision, run 4) opens lightweight confirmation (no chrono checkbox); cancel stays, confirm resets everything to 0
+    await p.evaluate(() => { Deck.go('decision', 'count'); Presenter.play(); });
     await p.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 12000 });
     await p.keyboard.press('Home'); await p.waitForTimeout(150);
     const homeAsk = await p.locator('#dk-home-confirm').isVisible();
+    const homeNoChk = !(await p.locator('#dk-home-reset-chrono').count());
     await p.click('#dk-home-cancel'); await p.waitForTimeout(150);
     const stayedAfterCancel = await p.evaluate(() => Deck.state().slide === 'decision');
     await p.click('#thome'); await p.waitForTimeout(150);
     const btnAsk = await p.locator('#dk-home-confirm').isVisible();
     await p.click('#dk-home-ok');
     await p.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 }).catch(() => {});
-    const afterConfirm = await p.evaluate(() => Deck.state().run === 0);
-    ok(k0.at === 'usine/y22' && kDown.at === 'usine/y22' && kDown.idx === k0.idx + 1 && kUp.at === 'usine/y22' && kUp.idx === k0.idx && kRight.at === 'usine/y25' && kLeft.at === 'usine/y22' && kShiftR.at.startsWith('connaissance/') && kShiftL.at.startsWith('usine/') && helpOpen && helpClosed && homeDirect.run === 0 && !homeDirect.modal && homeAsk && stayedAfterCancel && btnAsk && afterConfirm, 'N15 deck keyboard (focus in iframe): ↓/↑ sentence, →/← step, Shift+→/← slide, ? help, Home/#thome + confirm past slide 3 (' + JSON.stringify({ k0, kDown, kUp, kRight, kLeft, kShiftR, kShiftL, helpOpen, helpClosed, homeDirect, homeAsk, stayedAfterCancel, btnAsk, afterConfirm }) + ')');
+    await p.waitForTimeout(300);
+    const afterConfirm = await p.evaluate(() => ({ run: Deck.state().run, at: Deck.state().slide + '/' + Deck.state().view, mode: Presenter.state().mode, playing: Presenter.state().playing, t: Presenter.state().t, elapsed: Presenter.state().elapsed, leftEqAll: Math.abs(Presenter.totals().left - Presenter.totals().all) < 0.01 }));
+    ok(k0.at === 'usine/y22' && kDown.at === 'usine/y22' && kDown.idx === k0.idx + 1 && kUp.at === 'usine/y22' && kUp.idx === k0.idx && kRight.at === 'usine/y25' && kLeft.at === 'usine/y22' && kShiftR.at.startsWith('connaissance/') && kShiftL.at.startsWith('usine/') && helpOpen && helpClosed && homeDirect.run === 0 && homeDirect.at === 'ouverture/conf' && !homeDirect.playing && homeDirect.t === 0 && homeDirect.elapsed === 0 && !homeDirect.modal && homeAsk && homeNoChk && stayedAfterCancel && btnAsk && afterConfirm.run === 0 && afterConfirm.at === 'ouverture/conf' && !afterConfirm.playing && afterConfirm.t === 0 && afterConfirm.elapsed === 0 && afterConfirm.leftEqAll, 'N15/N24 deck keyboard (focus in iframe): ↓/↑ sentence, →/← step, Shift+→/← slide, ? help, Home/#thome + confirm past slide 3 resets all to 0 (' + JSON.stringify({ k0, kDown, kUp, kRight, kLeft, kShiftR, kShiftL, helpOpen, helpClosed, homeDirect, homeAsk, homeNoChk, stayedAfterCancel, btnAsk, afterConfirm }) + ')');
   }
 
   // 20 s idle check in default manual mode on bio, usine, decision/blind, delegation: none may auto-advance; decision/blind clip starts only on click.
@@ -668,22 +673,58 @@ async function sync(url, errs) {
   await pSpk.keyboard.press('Shift+ArrowLeft');
   await pScr.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 12000 });
   const spkShiftL = await spkAt();
-  // Home button from slide > 3 (decision/count) with running chrono: default keeps chrono, checked resets chrono
+  // N24: Home button (#sync-home-btn) & Home key reset EVERYTHING to 0 on speaker, remote, AND screen (chapter 1, step 0, sentence 0, presenter t=0, manual stopped, chrono 0:00, remain=total, delta hidden)
   await pSpk.evaluate(() => { DeckSync.startChrono(); DeckSync.go('decision/count'); });
-  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'count' && !Deck.state().transition && Presenter.state().id === 'decision/count', null, { timeout: 15000 });
+  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && Deck.state().view === 'count' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.click('#sync-next-s');
+  await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  await pSpk.waitForTimeout(600);
   await pSpk.click('#sync-home-btn'); await pSpk.waitForTimeout(150);
-  const spkHomeModal = await pSpk.evaluate(() => ({ open: !document.getElementById('dk-home-confirm')?.hidden, chkChecked: !!document.getElementById('dk-home-reset-chrono')?.checked }));
+  const spkHomeModal = await pSpk.evaluate(() => ({ open: !document.getElementById('dk-home-confirm')?.hidden, hasChk: !!document.getElementById('dk-home-reset-chrono') }));
   await pSpk.click('#dk-home-ok');
+  await pSpk.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
   await pScr.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
-  const keptChrono = await pSpk.evaluate(() => Deck.state().run === 0 && DeckSync.chrono().running === true);
-  await pSpk.evaluate(() => DeckSync.go('decision/count'));
-  await pScr.waitForFunction(() => Deck.state().slide === 'decision' && !Deck.state().transition, null, { timeout: 15000 });
-  await pSpk.click('#sync-home-btn'); await pSpk.waitForTimeout(150);
-  await pSpk.check('#dk-home-reset-chrono');
-  await pSpk.click('#dk-home-ok');
+  await pRem.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
+  await pSpk.waitForTimeout(400);
+  const readZero = (pg, hasUi) => pg.evaluate((ui) => {
+    const dk = Deck.state(), ds = DeckSync.state(), ch = DeckSync.chrono(), ps = Presenter.state(), tt = Presenter.totals();
+    const ov = [...document.querySelectorAll('#stage iframe')].find((f) => /ouverture/.test(f.src));
+    let step = 0; try { if (ov && ov.contentWindow && ov.contentWindow.OuvertureSlide) step = ov.contentWindow.OuvertureSlide.state().step; } catch {}
+    const out = {
+      at: dk.slide + '/' + dk.view, run: dk.run, step,
+      ch: ds.chapter, sub: ds.sub, sent: ds.sentence, dsPlay: ds.playing, dsMode: ds.mode,
+      pId: ps.id, pPlay: ps.playing, pT: ps.t, pElapsed: ps.elapsed,
+      leftEqAll: Math.abs(tt.left - tt.all) < 0.01,
+      chronoRun: ch.running, chronoBase: ch.baseMs, chronoStart: ch.startAt
+    };
+    if (ui) {
+      out.chronoTxt = document.getElementById('sync-chrono-btn')?.textContent || '';
+      out.remainTxt = document.getElementById('sync-remain')?.textContent || '';
+      out.expectRemain = 'reste ' + PZTiming.clock(tt.all) + ' à pitcher';
+      out.deltaHidden = !!document.getElementById('sync-delta')?.hidden;
+    }
+    return out;
+  }, hasUi);
+  const isZero = (r, ui) => r.at === 'ouverture/conf' && r.run === 0 && r.step === 0 && r.ch === 'ouverture/conf' && r.sub === 0 && r.sent === 0 && !r.dsPlay && r.dsMode === 'manual' && r.pId === 'ouverture/conf' && !r.pPlay && r.pT === 0 && r.pElapsed === 0 && r.leftEqAll && !r.chronoRun && r.chronoBase === 0 && r.chronoStart === 0 && (!ui || (r.chronoTxt === '⏱ 0:00 écoulé' && r.remainTxt === r.expectRemain && r.deltaHidden));
+  const zSpk1 = await readZero(pSpk, true), zScr1 = await readZero(pScr, false), zRem1 = await readZero(pRem, true);
+  // Direct reset from slide <= 3 (usine/y22) via Home key without modal: also resets chrono + playback + presenter to 0
+  await pSpk.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/y22'); });
+  await pSpk.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition && Presenter.state().id === 'usine/y22', null, { timeout: 15000 });
+  await pScr.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
+  await pSpk.click('#sync-next-s');
+  await pSpk.keyboard.press('Space');
+  await pScr.waitForFunction(() => Presenter.state().playing === true, null, { timeout: 5000 });
+  await pSpk.waitForTimeout(400);
+  await pSpk.keyboard.press('Home');
+  await pSpk.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
   await pScr.waitForFunction(() => Deck.state().run === 0 && !Deck.state().transition, null, { timeout: 12000 });
-  const resetChrono = await pSpk.evaluate(() => Deck.state().run === 0 && !DeckSync.chrono().running && DeckSync.chrono().baseMs === 0);
-  ok(spkDown.at === 'usine/y22' && spkDown.s === 1 && spkUp.at === 'usine/y22' && spkUp.s === 0 && spkShiftR.startsWith('connaissance/') && spkShiftL.startsWith('usine/') && spkHomeModal.open && !spkHomeModal.chkChecked && keptChrono && resetChrono, 'N15 sync keyboard (↓/↑ sentence, Shift+→/← slide) + #sync-home-btn confirm & optional chrono reset (' + JSON.stringify({ spkDown, spkUp, spkShiftR, spkShiftL, spkHomeModal, keptChrono, resetChrono }) + ')');
+  await pSpk.waitForTimeout(400);
+  const directNoModal = await pSpk.evaluate(() => !!(document.getElementById('dk-home-confirm')?.hidden ?? true));
+  const zSpk2 = await readZero(pSpk, true), zScr2 = await readZero(pScr, false);
+  ok(spkDown.at === 'usine/y22' && spkDown.s === 1 && spkUp.at === 'usine/y22' && spkUp.s === 0 && spkShiftR.startsWith('connaissance/') && spkShiftL.startsWith('usine/') && spkHomeModal.open && !spkHomeModal.hasChk && isZero(zSpk1, true) && isZero(zScr1, false) && isZero(zRem1, true) && directNoModal && isZero(zSpk2, true) && isZero(zScr2, false), 'N15/N24 sync keyboard + #sync-home-btn / Home full reset to 0 on speaker, remote & screen (' + JSON.stringify({ spkDown, spkUp, spkShiftR, spkShiftL, spkHomeModal, zSpk1, zScr1, zRem1, directNoModal, zSpk2, zScr2 }) + ')');
 
   // N15 smartphone touch swipe (390x844 portrait + 844x390 landscape): thumbnail = slide/step, pitch = sentence, vertical = no action, double-tap thumbnail = play/pause
   await pRem.bringToFront();
