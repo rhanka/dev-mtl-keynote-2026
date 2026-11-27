@@ -50,6 +50,9 @@ async function mockBackend(ctx, o) {
   });
   // the sources of the sync layer, not the copy of the last site build
   for (const f of ['sync.js', 'sync.css']) await ctx.route('**/presenter/' + f + '*', (route) => route.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/css', body: fs.readFileSync(path.join(root, 'presenter/src', f), 'utf8') }));
+  // deck/deck-data.js as it is now; its `qr: false` (no poll QR in the deck, the default) is lifted so the QR feature stays checked,
+  // except with { deckAsIs: true } (the check of the default: no QR anywhere)
+  await ctx.route('**/deck-data.js*', (route) => { const src = fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'); route.fulfill({ status: 200, contentType: 'text/javascript', body: st.deckAsIs ? src : src.replace(/(\n\s*poll: \{[^}\n]*?),\s*qr: false/, '$1') }); });
   // the results slide as built now (slides/sondage/dist), with the deck bridge the site build adds
   await ctx.route('**/slides/sondage.html*', (route) => { const h = fs.readFileSync(path.join(root, 'slides/sondage/dist/sondage.html'), 'utf8'), k = h.lastIndexOf('</body>'), br = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>'; route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: h.slice(0, k) + br + h.slice(k) }); });
   return st;
@@ -87,9 +90,25 @@ try {
     await scr.evaluate(() => { const v = document.createElement('video'); v.id = 'kd-test-clip'; document.querySelector('#stage iframe.on').contentDocument.body.appendChild(v); Object.defineProperty(v, 'paused', { get: () => false }); Object.defineProperty(v, 'readyState', { get: () => 4 }); }); await sleep(1300);
     ok((await qr(scr)).show === '', 'a video playing in the slide: QR hidden');
     await ctx.close(); }
+  // the deck as it is: with `qr: false` in deck/deck-data.js, no poll QR anywhere and no simulated feed
+  if (/\n\s*poll: \{[^}\n]*qr: false/.test(fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8'))) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx, { deckAsIs: true });
+    await ctx.route('**/slides/ouverture.html*', (route) => { const h = fs.readFileSync(path.join(root, 'slides/ouverture/dist/ouverture.html'), 'utf8'), k = h.lastIndexOf('</body>'), br = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>'; route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: h.slice(0, k) + br + h.slice(k) }); });
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=full-track'); await ready(scr);
+    const seen = [];
+    for (const ch of ['ouverture/qui', 'usine/brk', 'usine/seg', 'connaissance/inf']) { await scr.evaluate((c) => { DeckSync.startChrono(); DeckSync.go(c); }, ch); await sleep(2200); seen.push((await qr(scr)).show); }
+    ok(seen.every((x) => x === ''), 'qr: false — no corner QR, no large QR on the screen (' + JSON.stringify(seen) + ')');
+    await scr.evaluate(() => DeckSync.go('ouverture/titre')); await sleep(2500);
+    const tt = await scr.evaluate(() => { const d = document.querySelector('#stage iframe.on').contentDocument; return /sondage|Live poll/i.test(d.body.innerText); }); ok(!tt, 'qr: false — the title slide has no poll block'); await shot(scr, 'poll-noqr-title');
+    await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2000);
+    const rq = await scr.evaluate(() => { const e = document.querySelector('#stage iframe.on').contentDocument.querySelector('.sr-qr'); return getComputedStyle(e).display; }); ok(rq === 'none', 'qr: false — the results slide shows no QR'); await shot(scr, 'poll-noqr-results');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=full-track&poll=' + encodeURIComponent(API)); await ready(rem); await rem.waitForFunction(() => document.getElementById('sync-poll-btn').dataset.pollMode === 'rehearsal', null, { timeout: 15000 });
+    await rem.evaluate(() => { DeckSync.go('usine/brk'); }); await sleep(800); await rem.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
+    ok(st.calls.filter((c) => /^simulate/.test(c)).length === 0, 'qr: false — reaching usine/seg starts no simulated feed');
+    await ctx.close(); }
   // A/B switch (deck/deck-data.js poll.variant): every QR of the deck follows it
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
-    await ctx.route('**/deck-data.js*', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8').replace("poll: { variant: 'a' }", "poll: { variant: 'b' }") }));
+    await ctx.route('**/deck-data.js*', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8').replace(/(\n\s*poll: \{)[^}\n]*\}/, "$1 variant: 'b' }") }));
     await ctx.route('**/slides/ouverture.html*', (route) => { const h = fs.readFileSync(path.join(root, 'slides/ouverture/dist/ouverture.html'), 'utf8'), k = h.lastIndexOf('</body>'), br = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>'; route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: h.slice(0, k) + br + h.slice(k) }); });
     const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=full-track'); await ready(scr);
     const genB = (await import(path.join(root, 'slides/ouverture/tools/qr-svg.mjs'))).generateQrSvg('https://dev-mtl-keynote-2026.sent-tech.ca/sondage/b', { margin: 4 }).svg;
