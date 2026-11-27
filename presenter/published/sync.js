@@ -2602,7 +2602,8 @@
   var POLL_ACTOR = !!POLL_API && (ROLE === 'remote' || (ROLE === 'speaker' && qParam('polladmin', '1') === '1')); // the one tab that purges and simulates
   var POLL_SIM_KEY = 'kd-poll-sim-done';
   var poll = { mode: null, auth: 'unknown', warn: '', busy: false, chapter: null, timer: 0, toastTimer: 0 }; // auth: unknown | ok | unauth | forbidden | missing | offline
-  var pollQrEl = null, pollBtn = null, pollLandBtn = null, pollModal = null, pollModalAt = 0, pollToastEl = null;
+  var pollQrEl = null, pollModal = null, pollModalAt = 0, pollToastEl = null;
+  var pollBtn, pollLandBtn; // made by buildPilotUI, which runs before this section is set up: no initial value here, renderPollMode finishes them
   var SVG_POLL_REHEARSAL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.6 14.5h8.8"/></svg>';
   var SVG_POLL_LIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="#ff3b30"/></svg>';
   function pollQrSvg() {
@@ -2653,8 +2654,8 @@
       return r.json().catch(function () { return null; }).then(function (data) { return { ok: r.ok, status: r.status, data: data }; });
     });
   }
-  function pollToast(text) {
-    poll.warn = text || '';
+  function pollToast(text, warn) {
+    poll.warn = warn ? text || '' : '';
     if (!pollToastEl) { pollToastEl = el('div', 'sync-poll-toast'); pollToastEl.id = 'sync-poll-toast'; pollToastEl.setAttribute('role', 'status'); pollToastEl.hidden = true; document.body.appendChild(pollToastEl); }
     pollToastEl.textContent = text || ''; pollToastEl.hidden = !text;
     if (poll.toastTimer) clearTimeout(poll.toastTimer);
@@ -2672,7 +2673,7 @@
   }
   function pollFail(what, r) {
     var fr = uiLang() !== 'en', why = !r ? (fr ? 'réseau' : 'network') : r.status === 404 ? (fr ? 'route absente (404)' : 'route missing (404)') : r.status === 401 || r.status === 403 ? (fr ? 'non autorisé' : 'not allowed') : 'HTTP ' + r.status;
-    pollToast('⚠ ' + what + ' : ' + why);
+    pollToast('⚠ ' + what + ' : ' + why, true);
   }
   // Rehearsal only, checked again with the backend right before: the answers are backed up then removed by the backend
   // (admin/reset; without { force: true } the backend itself refuses it in a live run).
@@ -2740,7 +2741,7 @@
   }
   function makePollBtn(id, cls) {
     var b = makeIconBtn(id, 'sync-poll-btn ' + (cls || ''), SVG_POLL_REHEARSAL, 'Sondage', onPollBtn, '');
-    b.dataset.pollMode = 'unknown'; b.hidden = !POLL_API;
+    b.dataset.pollMode = ''; b.hidden = true;
     return b;
   }
   function pollModeTip() {
@@ -2755,6 +2756,7 @@
     if (!poll) return;
     [pollBtn, pollLandBtn].forEach(function (b) {
       if (!b) return;
+      b.hidden = !POLL_API;
       var kind = poll.mode || (poll.auth === 'unauth' || poll.auth === 'forbidden' ? 'unauth' : 'unknown');
       if (b.dataset.pollMode !== kind) { b.dataset.pollMode = kind; b._ic.innerHTML = kind === 'live' ? SVG_POLL_LIVE : SVG_POLL_REHEARSAL; }
       var tip = pollModeTip() + (poll.warn ? ' · ' + poll.warn : '');
