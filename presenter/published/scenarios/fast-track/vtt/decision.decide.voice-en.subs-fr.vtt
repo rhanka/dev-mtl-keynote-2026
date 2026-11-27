@@ -1,0 +1,100 @@
+WEBVTT
+
+NOTE decision/decide
+
+1
+00:00:00.000 --> 00:00:03.383 line:88% align:center
+Je vous montre une vraie décision cachée.
+
+2
+00:00:03.383 --> 00:00:09.159 line:88% align:center
+Je développe un remote control pour
+ma propre CLI : c'est mon produit.
+
+3
+00:00:09.159 --> 00:00:14.522 line:88% align:center
+En plein travail, un agent me
+demande de contresigner un contrat.
+
+4
+00:00:14.522 --> 00:00:19.555 line:88% align:center
+Des identifiants, des révisions,
+deux empreintes recalculées.
+
+5
+00:00:19.555 --> 00:00:25.909 line:88% align:center
+Et à la fin : « Acceptez-vous ce couple
+comme contrat WET-2.1 contresigné ? »
+
+6
+00:00:25.909 --> 00:00:30.859 line:88% align:center
+Avec une option recommandée,
+bien sûr : oui, je contresigne.
+
+7
+00:00:30.859 --> 00:00:35.397 line:88% align:center
+Ce que la question ne dit pas
+: cette option active une
+
+8
+00:00:35.397 --> 00:00:39.358 line:88% align:center
+double authentification,
+toutes les huit heures.
+
+9
+00:00:39.358 --> 00:00:43.401 line:88% align:center
+C'est une décision produit,
+et l'ergonomie de mon
+
+10
+00:00:43.401 --> 00:00:46.866 line:88% align:center
+produit n'est nulle part dans la question.
+
+11
+00:00:46.866 --> 00:00:50.414 line:88% align:center
+À droite, la même
+décision, rendue visible.
+
+12
+00:00:50.414 --> 00:00:54.293 line:88% align:center
+Une question simple, un
+schéma, quatre options.
+
+13
+00:00:54.293 --> 00:00:56.025 line:88% align:center
+Là, je peux répondre.
+
+14
+00:00:56.025 --> 00:01:01.141 line:88% align:center
+L'agent aurait même pu éviter de
+m'imposer un mauvais choix en
+
+15
+00:01:01.141 --> 00:01:05.762 line:88% align:center
+prenant seul l'option D :
+configurable, donc réversible.
+
+16
+00:01:05.762 --> 00:01:11.125 line:88% align:center
+Réglable par environnement, pour
+pouvoir revenir en arrière — et,
+
+17
+00:01:11.125 --> 00:01:16.406 line:88% align:center
+côté sécurité sur B, un contrôle
+comportemental des adresses IP.
+
+18
+00:01:16.406 --> 00:01:20.366 line:88% align:center
+C'est cette configurabilité
+qui rend la décision
+
+19
+00:01:20.366 --> 00:01:23.749 line:88% align:center
+réversible, et peut la rendre acceptable.
+
+20
+00:01:23.749 --> 00:01:30.350 line:88% align:center
+On passe d'une décision cachée, imposée,
+à une décision explicite et réversible.
+

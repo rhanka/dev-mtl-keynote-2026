@@ -1,0 +1,188 @@
+WEBVTT
+
+NOTE usine/y26
+
+1
+00:00:00.000 --> 00:00:04.247 line:88% align:center
+Et maintenant, 2026. On va
+passer un peu de temps ici.
+
+2
+00:00:04.247 --> 00:00:10.381 line:88% align:center
+Le principe tient en une phrase : là-haut
+en orange, l'humain fixe l'intention
+
+3
+00:00:10.381 --> 00:00:16.121 line:88% align:center
+et décide là où ça compte ; en bas,
+les agents tiennent la boucle de dev.
+
+4
+00:00:16.121 --> 00:00:21.705 line:88% align:center
+Là, les specs - aujourd'hui on
+co-designe, même les specs - on délègue,
+
+5
+00:00:21.705 --> 00:00:25.873 line:88% align:center
+on révise l'architecture,
+on confirme les ambiguïtés.
+
+6
+00:00:25.873 --> 00:00:28.704 line:88% align:center
+Au centre, la boucle de production :
+
+7
+00:00:28.704 --> 00:00:30.984 line:88% align:center
+des agents écrivent, testent,
+
+8
+00:00:30.984 --> 00:00:32.400 line:88% align:center
+relisent, itèrent.
+
+9
+00:00:32.400 --> 00:00:35.152 line:88% align:center
+Ce qui les tient, c'est le harnais.
+
+10
+00:00:35.152 --> 00:00:41.286 line:88% align:center
+Le harnais, pour moi, c'est le manuel
+d'assemblage de l'usine pour les agents.
+
+11
+00:00:41.286 --> 00:00:44.432 line:88% align:center
+Les outils, ses permissions, ses étapes,
+
+12
+00:00:44.432 --> 00:00:48.049 line:88% align:center
+son budget, et le moment
+où il doit s'arrêter.
+
+13
+00:00:48.049 --> 00:00:52.611 line:88% align:center
+Et autour, tout ce dont on ne
+parlait pas il y a deux ans.
+
+14
+00:00:52.611 --> 00:00:58.194 line:88% align:center
+Une gateway MCP : une porte contrôlée
+entre les agents et leurs outils.
+
+15
+00:00:58.194 --> 00:01:03.856 line:88% align:center
+Des identités non humaines : un badge
+par agent, qu'on peut lui retirer.
+
+16
+00:01:03.856 --> 00:01:09.361 line:88% align:center
+Du GraphRAG : la mémoire de l'usine
+- architecture, décisions projets.
+
+17
+00:01:09.361 --> 00:01:13.843 line:88% align:center
+L'évaluation d'agents : un
+portique de test sur la ligne,
+
+18
+00:01:13.843 --> 00:01:18.483 line:88% align:center
+parce qu'un agent qui a l'air
+de marcher, ça ne suffit pas,
+
+19
+00:01:18.483 --> 00:01:20.528 line:88% align:center
+il faut une feedback loop.
+
+20
+00:01:20.528 --> 00:01:25.404 line:88% align:center
+Le FinOps, parce que le token
+est devenu une matière première.
+
+21
+00:01:25.404 --> 00:01:30.122 line:88% align:center
+À la sortie, la rampe : intégration
+et déploiement continus.
+
+22
+00:01:30.122 --> 00:01:33.032 line:88% align:center
+Là, ce sont les tests qui explosent :
+
+23
+00:01:33.032 --> 00:01:36.335 line:88% align:center
+les agents en écrivent bien plus que nous,
+
+24
+00:01:36.335 --> 00:01:38.222 line:88% align:center
+et font bien plus de PR.
+
+25
+00:01:38.222 --> 00:01:42.075 line:88% align:center
+On n'oublie pas la cyber
+- la gestion des secrets
+
+26
+00:01:42.075 --> 00:01:45.536 line:88% align:center
+et des vulnérabilités,
+on devient rigoureux.
+
+27
+00:01:45.536 --> 00:01:51.198 line:88% align:center
+Et les vulnérabilités en production,
+il y en a plus de deux par semaine.
+
+28
+00:01:51.198 --> 00:01:55.995 line:88% align:center
+Aucun de ces chantiers ne relève
+de la filière IA historique.
+
+29
+00:01:55.995 --> 00:02:00.241 line:88% align:center
+Ils relèvent de ceux qui
+savent concevoir des systèmes
+
+30
+00:02:00.241 --> 00:02:02.365 line:88% align:center
+et raisonner sur le risque.
+
+31
+00:02:02.365 --> 00:02:03.937 line:88% align:center
+Vous, donc, là-haut.
+
+32
+00:02:03.937 --> 00:02:07.712 line:88% align:center
+Selon GitHub, en septembre,
+les agents ouvraient
+
+33
+00:02:07.712 --> 00:02:11.251 line:88% align:center
+plus de quarante pour
+cent des pull requests.
+
+34
+00:02:11.251 --> 00:02:16.127 line:88% align:center
+Et selon Gartner, soixante et
+onze pour cent des organisations
+
+35
+00:02:16.127 --> 00:02:19.587 line:88% align:center
+veulent déployer de
+l'agentique d'ici un an.
+
+36
+00:02:19.587 --> 00:02:23.598 line:88% align:center
+Vingt et un pour cent ont
+une gouvernance en place.
+
+37
+00:02:23.598 --> 00:02:27.058 line:88% align:center
+Cinquante points d'écart.
+C'est notre sujet.
+
+38
+00:02:27.058 --> 00:02:30.911 line:88% align:center
+Maintenant, cette usine
+ne se ressemble pas d'une
+
+39
+00:02:30.911 --> 00:02:34.450 line:88% align:center
+entreprise à l'autre.
+Quatre visites rapides.
+
