@@ -50,6 +50,8 @@ slides/connaissance/brainstorm-produit/model-*
 slides/connaissance/brainstorm-produit/tools/
 slides/bio/decisions-bio.md
 presenter/subs-alt.log.jsonl
+# derived-capture: PDFs of the deck (screen captures)
+pdf/devmtl-2026-keynote-*.pdf
 # derived bundles that inline the files above (base64): rebuilt by the CI (assets-pull --derive)
 slides/journee/dist/journee.html
 slides/ouverture/dist/ouverture.html

@@ -20,7 +20,8 @@
   "third-party-personal-data": "photos and profile data of other people (speakers, organizer): public on dev-mtl.ca or read once by the owner, not redistributed",
   "owner-biometric": "the speaker's synthetic voice and 3D likeness: published on the site with his consent (2026-11-23), not redistributed",
   "internal": "working notes not meant for publication",
-  "derived": "built files that inline the assets above (base64); rebuilt by the CI from the pulled assets"
+  "derived": "built files that inline the assets above (base64); rebuilt by the CI from the pulled assets",
+  "derived-capture": "screen captures of the built deck (they show the material above: speakers' photos, the clip still, the speaker): published on the site, kept out of the repository"
  },
  "ciModes": {
   "s3": "CI: fetched from S3 (tools/assets-pull.mjs)",
@@ -182,6 +183,21 @@
    ],
    "regenerable": "owner only",
    "ci": "archive"
+  },
+  {
+   "id": "deck-pdf",
+   "class": "derived-capture",
+   "include": [
+    "pdf/devmtl-2026-keynote-*.pdf"
+   ],
+   "what": "Downloadable PDFs of the deck (fast-track and full-track, FR and EN): one page per step, capture and narration. tools/build-site.mjs copies pdf/ to site/pdf/ and lists them in window.DECK_PDF.",
+   "source": "captures of the built deck made by an agent session (commit d3e4f05, 2026-11-27)",
+   "regenerate": [
+    "source-gap: the capture script is not in the repository; to version (e.g. tools/make-pdf.mjs) by the session that made the PDFs",
+    "node tools/assets-push.mjs --group deck-pdf"
+   ],
+   "regenerable": "not yet (capture script missing from the repository); the bucket is the reference",
+   "ci": "s3"
   },
   {
    "id": "internal-notes",
@@ -582,6 +598,30 @@
    "group": "avatar"
   },
   {
+   "path": "pdf/devmtl-2026-keynote-fast-track-en.pdf",
+   "sha256": "2bc27e8f9ff410566866b9bb0f64e4de66a7ba372aba68018801a326e35b0c33",
+   "size": 11191963,
+   "group": "deck-pdf"
+  },
+  {
+   "path": "pdf/devmtl-2026-keynote-fast-track-fr.pdf",
+   "sha256": "1c4e532660773034c4a97c5515930c6d6fad7502ddc04006d69bb5e8a27f0209",
+   "size": 11456332,
+   "group": "deck-pdf"
+  },
+  {
+   "path": "pdf/devmtl-2026-keynote-full-track-en.pdf",
+   "sha256": "8bb59db62a998e5a3e93c4f58bbf144a65d13ee0f3c9cd986cb4ed550f082711",
+   "size": 15949150,
+   "group": "deck-pdf"
+  },
+  {
+   "path": "pdf/devmtl-2026-keynote-full-track-fr.pdf",
+   "sha256": "efbe840342672dccab0e7185107a1683314b0706d26a632c0a607126aa4aa611",
+   "size": 16344700,
+   "group": "deck-pdf"
+  },
+  {
    "path": "presenter/private/avatar/web/avatar-real-v3.js",
    "sha256": "0fb73f2198c093ddc84eaad895c65cf9b1c67c17fe80a20fa76d93e4890f6abd",
    "size": 7143369,
@@ -733,8 +773,8 @@
   },
   {
    "path": "presenter/published/audio/connaissance-field.fr.synthetic.m4a",
-   "sha256": "f234cf1dc90e92bd150dce9bc133816fcc3165aebff16c387a172b03254e532e",
-   "size": 166070,
+   "sha256": "9f7d02a0cb4d8d406b367e1d35fafdc2902df8f2e5b73e7b1ab01ee1f1d607d3",
+   "size": 155886,
    "group": "voice-published"
   },
   {
@@ -991,14 +1031,14 @@
   },
   {
    "path": "presenter/published/audio/journee-agenda.en.synthetic.m4a",
-   "sha256": "e6deff93bdcac4b392c173a5259e692eaf6723d46248ae03a01ff59b9aa7c6a4",
-   "size": 203648,
+   "sha256": "358a48129c29469140004cf69c19f92b61888bcdd70c00b1a76e44cfe8999a61",
+   "size": 189880,
    "group": "voice-published"
   },
   {
    "path": "presenter/published/audio/journee-agenda.fr.synthetic.m4a",
-   "sha256": "2bed01cccea17499f7527a73c46335f804d5222bed6597d810b7d69b8150b158",
-   "size": 153475,
+   "sha256": "52ba38689b3c6be6cef23b6080490a1238aab2f38e977763b51b1933428782dc",
+   "size": 153460,
    "group": "voice-published"
   },
   {
@@ -1051,14 +1091,14 @@
   },
   {
    "path": "presenter/published/audio/ouverture-conf.en.synthetic.m4a",
-   "sha256": "27ab2124f64c3c069f55309e55c43720838857d85852a7a3ab7f2f050c9c9211",
-   "size": 68846,
+   "sha256": "368503e3abc7fb4e4ea7589ff0c39bd6b994a7d2cdc73caf8579490d5e76846c",
+   "size": 65979,
    "group": "voice-published"
   },
   {
    "path": "presenter/published/audio/ouverture-conf.fr.synthetic.m4a",
-   "sha256": "9d35d43a58bfd9b05b6d5053330ac68831ddc0f55723ce8ada6c29aac0404e06",
-   "size": 66743,
+   "sha256": "b24508fa9e59f378b54cd0577d925ea674ca01ee89575a04e325f26c6c1813c9",
+   "size": 65481,
    "group": "voice-published"
   },
   {
@@ -1093,8 +1133,8 @@
   },
   {
    "path": "presenter/published/audio/usine-brk.fr.synthetic.m4a",
-   "sha256": "1e2f1ef8de5ccf5e9abfdc6c6a02fb5d1213bd0815450007dabea090ac2137e9",
-   "size": 231347,
+   "sha256": "6c8f95aeec360cb0abc6e773ef191f437464ae5a47285bb2e523d7249579217a",
+   "size": 230778,
    "group": "voice-published"
   },
   {
@@ -1231,14 +1271,14 @@
   },
   {
    "path": "presenter/published/audio/usine-y25.en.synthetic.m4a",
-   "sha256": "160ea6e5b6542c99f8105c97f7f5d29a0ca855a2827748a2c4e9d95c1e7fc647",
-   "size": 272951,
+   "sha256": "1944fc160c582055c159bc1a5772cd02127505b61c718970d31260fec9d7111e",
+   "size": 289879,
    "group": "voice-published"
   },
   {
    "path": "presenter/published/audio/usine-y25.fr.synthetic.m4a",
-   "sha256": "90b10cac0dd940b2ada239f0fe3c0ff3405920345d68e9fcb6640b2357cecfe8",
-   "size": 294666,
+   "sha256": "11865c2d8b9449d7815038af3e6842c4729e2474afb33f604ca362d6d5839953",
+   "size": 248813,
    "group": "voice-published"
   },
   {
@@ -1249,8 +1289,8 @@
   },
   {
    "path": "presenter/published/audio/usine-y26.fr.synthetic.m4a",
-   "sha256": "951f7b24c6a5b5fcdf17e7034bc60093f1591c0549cb31283f30cc550dcb61e5",
-   "size": 1460309,
+   "sha256": "d0e6aa3afe20ba7632e36e2d9315007d27f980cba8222f9950d5bd29b3ae2971",
+   "size": 1430672,
    "group": "voice-published"
   },
   {
@@ -1267,14 +1307,14 @@
   },
   {
    "path": "presenter/published/scenarios/fast-track/audio/bio-2025.en.synthetic.m4a",
-   "sha256": "1116d7f5eca8c7d430012545fdc80648c48f13238ccd8c1b9c24a6daeeceb98f",
-   "size": 708512,
+   "sha256": "d7f42e30f12ba6c97116274a1962691cadbda382c6b5c0df1b8b17687ef5bd49",
+   "size": 735327,
    "group": "voice-published"
   },
   {
    "path": "presenter/published/scenarios/fast-track/audio/bio-2025.fr.synthetic.m4a",
-   "sha256": "1edd745eeef09cec8a931f5b6f31ba455423c35f58a2e553a072690bc5600444",
-   "size": 657537,
+   "sha256": "a99ea2f4fc882486099d71d1a09988af359cc74161523d15f810484925a6a919",
+   "size": 639130,
    "group": "voice-published"
   },
   {
