@@ -305,3 +305,5 @@ body.sync-role-remote.sync-remote-land #stage{left:0!important;top:0!important;r
 .sync-land-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .sync-land-next{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}
 .sync-land-next[hidden],.sync-land-bar.is-hidden .sync-land-text,.sync-land-bar.is-hidden .sync-land-next{display:none}
+/* Eight icons (cube 2D / 3D added): on a narrow phone they touch each other so that the row still fits. */
+@media (max-width:384px){.sync-shell-remote .sync-opt-row{gap:0}}
