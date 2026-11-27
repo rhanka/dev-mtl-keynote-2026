@@ -4,7 +4,7 @@
 //
 //   node slides/decision/tools/clip-fetch.mjs [--download] [--force] [--dry-run]
 //
-//   config   presenter/private/clip-sources.json (git-ignored; template: slides/decision/media/clip-sources.example.json)
+//   config   presenter/private/clip-sources.json (git-ignored; template: slides/decision/tools/clip-sources.example.json)
 //   1. --download  fetch the two raw sources (owner machine only, ONE-OFF): yt-dlp in a throwaway container
 //                  (`docker run --rm jauderho/yt-dlp`). yt-dlp is a Python tool: never in this repository, never in a
 //                  CI or k8s job (owner rule); without --download the raw sources must already be in place.
@@ -22,7 +22,7 @@ import { spawnSync } from 'node:child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
 const has = (f) => process.argv.includes(f), DRY = has('--dry-run'), FORCE = has('--force');
 const cfgPath = path.join(root, 'presenter/private/clip-sources.json');
-if (!fs.existsSync(cfgPath)) { console.error(`missing private config ${path.relative(root, cfgPath)} (template: slides/decision/media/clip-sources.example.json)`); process.exit(2); }
+if (!fs.existsSync(cfgPath)) { console.error(`missing private config ${path.relative(root, cfgPath)} (template: slides/decision/tools/clip-sources.example.json)`); process.exit(2); }
 const C = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
 const rel = (p) => path.join(root, p);
 const srcVideo = rel(`presenter/private/source-video/${C.video.id}.mp4`);

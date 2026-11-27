@@ -102,5 +102,5 @@ The clip files (`five-options.*`, here and in `../dist/media/`) are third-party 
 the repository and its history, stored in the private bucket and restored by the site build
 (`tools/assets-pull.mjs`, entries of group `clip-five-options` in `assets/manifest.json`). The process stays here:
 `node slides/decision/tools/clip-fetch.mjs [--download]` reads the source addresses from the private
-`presenter/private/clip-sources.json` (template: `clip-sources.example.json`), cuts the passage, then runs
+`presenter/private/clip-sources.json` (template: `../tools/clip-sources.example.json`), cuts the passage, then runs
 `tools/vf-audio.mjs`. The `.vtt` subtitles are hand-checked transcripts: the bucket holds the reference copy.

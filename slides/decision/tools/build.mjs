@@ -6,6 +6,23 @@ import path from 'node:path';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const content = JSON.parse(rd('data/content.json'));
+// The addresses of the clip's third-party sources are not in the repository: content.json holds {{clip.<key>}}
+// (full address) and {{clip.<key>.short}} (without scheme and www.), filled here from the private
+// presenter/private/clip-sources.json (CLIP_SOURCES overrides the path; the CI pulls it from the private bucket,
+// assets/manifest.json group clip-credit). The built page shows the same credit as before.
+{
+  const raw = JSON.stringify(content);
+  if (/\{\{clip\./.test(raw)) {
+    const file = process.env.CLIP_SOURCES || path.join(root, '../../presenter/private/clip-sources.json');
+    if (!fs.existsSync(file)) throw new Error('clip credit: private config missing (' + file + '): node tools/assets-pull.mjs --group clip-credit');
+    const C = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const filled = raw.replace(/\{\{clip\.([a-zA-Z]+)(\.short)?\}\}/g, (m, k, short) => {
+      const u = C[k] && C[k].url; if (!u || !/^https:\/\//.test(u)) throw new Error('clip credit: no url for ' + k + ' in ' + file);
+      return short ? u.replace(/^https?:\/\/(www\.)?/, '') : u;
+    });
+    Object.assign(content, JSON.parse(filled));
+  }
+}
 const speakers = JSON.parse(rd('data/speakers-2026.json'));
 const kn = speakers.find((p) => /^Keynote/.test(p.title));
 if (!kn) throw new Error('keynote entry not found in data/speakers-2026.json');
