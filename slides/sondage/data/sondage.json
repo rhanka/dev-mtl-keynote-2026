@@ -81,6 +81,10 @@
     "answers.sim": {
       "fr": "réponses simulées",
       "en": "simulated answers"
+    },
+    "illustrative.note.noqr": {
+      "fr": "Synthèse simulée : les résultats réels seront disponibles ultérieurement.",
+      "en": "Simulated synthesis: the real results will be available later."
     }
   },
   "resultsUrl": "https://dev-mtl-keynote-2026.sent-tech.ca/sondage/resultats/"

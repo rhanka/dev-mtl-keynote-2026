@@ -2614,6 +2614,7 @@
   // poll page, ADMIN_EMAILS); no token is ever held by the page. ?poll=<origin> picks another backend, ?poll=off disables.
   // Variant of the participant page the QR opens: ONE switch, deck/deck-data.js `poll: { variant: 'a' | 'b' }` (polls/README.md, A/B).
   var POLL_B = !!(D && D.poll && D.poll.variant === 'b');
+  var POLL_QR_ON = !(D && D.poll && D.poll.qr === false); // deck/deck-data.js `poll: { qr: false }`: no QR on the screen, no simulated feed
   var POLL_HOST = 'dev-mtl-keynote-2026.sent-tech.ca', POLL_PATH = POLL_B ? '/sondage/b' : '/sondage', POLL_URL = 'https://' + POLL_HOST + POLL_PATH;
   // QR of POLL_URL, the same code as the title slide: rows of slides/ouverture/tools/qr-svg.mjs generateQrMatrix(POLL_URL).grid, base 36.
   var POLL_QR_ROWS = POLL_B ? '3xfycfz 20kup8h 2v9m1ct 2vooc4d 2ve45zx 208bdj5 3xbl6yn gdfr4 2tnx6iz 589h0t qi8xx5 dkx9ey 160bl4q 2m7clxi 2tibql4 3n481z0 2xrxihg 3gb2fo9 1ucsto6 2yw9k0g 135jj7x 2m75q31 1becxn 1fxjixl 2xsfkz4 inymw 3xce72o 20lvnry 2vfda7r 2vl9n3d 2vnekq4 206ylip 3xi4844' : '3x2udmn 208wjsx 2vrd00t 2vj22cd 2vn2bml 20mv77l 3xbl6yn dbnr4 2xn2pa4 2ajztd9 256oic4 6pd7j0 ryn8ai 16bohnv 2rdhkvi y7i2gs 19ojfll 371mjz 2rlf22e 14snmrh s48ce3 2pwr499 2kqfafq 2fmrmsu 2kbo1dc d4zrp 3x58lee 20hnyfy 2vogs1m 2vlbc7z 2vlue0c 2055qu4 3xhxd42';
@@ -2668,7 +2669,7 @@
   // 'full' on the QR chapter, 'corner' on the chapters before POLL_QR_END once the talk has started, '' otherwise.
   function pollQrWanted() {
     var ch = deckChapter() || state.chapter;
-    if (pollClipOn()) return '';
+    if (!POLL_QR_ON || pollClipOn()) return '';
     if (ch === pollQrChapter()) return 'full';
     if (POLL_QR_OWN[ch]) return '';
     return chronoHasStarted() && pollBeforeEnd(ch) ? 'corner' : '';
@@ -2729,7 +2730,7 @@
     pollRefresh().then(function (m) { if (m === 'rehearsal') pollPurge(); });
   }
   function pollOnQrChapter() {
-    if (!POLL_ACTOR || pollSimDone()) return;
+    if (!POLL_QR_ON || !POLL_ACTOR || pollSimDone()) return;
     pollRefresh().then(function (m) {
       if (m !== 'rehearsal' || pollSimDone() || (deckChapter() || state.chapter) !== pollQrChapter()) return;
       pollSimDone(true);
