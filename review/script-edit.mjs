@@ -94,8 +94,19 @@ export function registerScriptRoutes(api, options = {}) {
     const scenario = name(c.req.query('scenario')), script = load(scenario); if (!script) return c.json({ error: 'scénario inconnu : ' + scenario }, 404);
     return c.json({ scenario, rev: revOf(script), chapters: view(script) });
   });
+  // A save that throws answers in JSON with its reason (the editor shows it, the text stays in the page), and leaves the request
+  // and the stack in presenter/private/local/save-error.json (never committed) for the diagnosis.
+  const errFile = options.errFile || path.join(root, 'presenter/private/local/save-error.json');
   api.post('/script/save', async (c) => {
     const b = await c.req.json().catch(() => null); if (!b || !b.docs || (b.mode !== 'subs' && b.mode !== 'script')) return c.json({ error: 'bad request' }, 400);
+    try { return await saveRoute(c, b); }
+    catch (e) {
+      console.error('script save failed:', e);
+      try { fs.mkdirSync(path.dirname(errFile), { recursive: true }); fs.writeFileSync(errFile, JSON.stringify({ at: new Date().toISOString(), error: String(e && e.message || e), stack: String(e && e.stack || ''), request: b }, null, 1) + '\n'); } catch (x) { /* the answer below still says why */ }
+      return c.json({ error: 'erreur du serveur local pendant l’enregistrement : ' + String(e && e.message || e) }, 500);
+    }
+  });
+  const saveRoute = async (c, b) => {
     const scenario = name(b.scenario), script = load(scenario); if (!script) return c.json({ error: 'scénario inconnu : ' + scenario }, 404);
     const docs = {}; for (const l of ['fr', 'en']) if (Array.isArray(b.docs[l])) docs[l] = b.docs[l].map((s) => ({ id: String(s.id), text: String(s.text || ''), refs: Array.isArray(s.refs) ? s.refs.map((r) => (r ? String(r) : null)) : [] }));
     const at = new Date().toISOString(), r = applyFree(T, script, docs, { mode: b.mode, shown: Array.isArray(b.shown) ? b.shown.map(String) : undefined, now: at });
@@ -107,7 +118,7 @@ export function registerScriptRoutes(api, options = {}) {
     console.log('script', scenario, b.mode, r.changes.map((x) => x.kind + ' ' + x.chapter + (x.lang ? ' ' + x.lang : '')).join(', '));
     if (options.onSaved) try { options.onSaved(scenario, r.changes); } catch (e) { console.error(e); }
     return c.json({ ...out, ok: true, rev: revOf(r.script), chapters: view(r.script) });
-  });
+  };
 }
 
 /**
