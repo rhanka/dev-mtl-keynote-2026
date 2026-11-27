@@ -61,7 +61,7 @@ try {
   // ---------- 1. QR on the screen ----------
   console.log('QR overlay (role=screen)');
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
-    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=fast-track'); await ready(scr);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=fast-track'); await ready(scr);
     let q = await qr(scr); ok(q && q.show === '' && q.vis === 'hidden' && q.modules > 100, 'before the chrono starts: QR built, hidden');
     const svg = await scr.evaluate(() => document.querySelector('#sync-poll-qr svg').outerHTML);
     const gen = (await import(path.join(root, 'slides/ouverture/tools/qr-svg.mjs'))).generateQrSvg('https://dev-mtl-keynote-2026.sent-tech.ca/sondage', { margin: 4 }).svg;
@@ -80,14 +80,14 @@ try {
     ok((await qr(scr)).show === '', 'a video playing in the slide: QR hidden');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
-    for (const role of ['speaker', 'remote']) { const p = await ctx.newPage(); await p.goto(base + '?role=' + role + '&sync=off'); await ready(p); await p.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/seg'); }); await sleep(1500); ok((await qr(p)) === null, 'role=' + role + ': no QR overlay'); await p.close(); }
+    for (const role of ['speaker', 'remote']) { const p = await ctx.newPage(); await p.goto(base + '?role=' + role + '&sync=off&poll=' + encodeURIComponent(API)); await ready(p); await p.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/seg'); }); await sleep(1500); ok((await qr(p)) === null, 'role=' + role + ': no QR overlay'); await p.close(); }
     await ctx.close(); }
   // ---------- 2. results chapter ----------
   console.log('Results chapter (sondage/resultats)');
   const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; const sr = d.querySelector('.ss-stage').getBoundingClientRect(); return { fits: sr.left >= -1 && sr.top >= -1 && sr.right <= f.clientWidth + 1 && sr.bottom <= f.clientHeight + 1, on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
   for (const scn of ['fast-track', 'full-track']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
-    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=' + scn); await ready(scr);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=' + scn); await ready(scr);
     const ord = await scr.evaluate(() => Presenter.order()), at = ord.indexOf('sondage/resultats');
     ok(at > 0 && ord[at - 1] === 'delegation/org' && /^journee\//.test(ord[at + 1] || ''), scn + ': sondage/resultats is chapter ' + (at + 1) + ' of ' + ord.length + ', right after delegation/org');
     if (scn === 'fast-track') {
@@ -103,7 +103,7 @@ try {
   }
   for (const [what, o, want] of [['no pre-rendered slide route: public analysis + results', { slide: false }, 'facts'], ['no analysis at all: counts and leading answers only', { slide: false, analysis: false }, 'counts'], ['no answer yet: QR and "poll is open"', { n: 0 }, 'empty']]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx, o);
-    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=fast-track'); await ready(scr);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=fast-track'); await ready(scr);
     await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
     const st = await slideState(scr); ok(st && st.state === want && (want !== 'counts' || st.facts === 2), what + ' -> ' + want + (st ? ' (' + st.n + ' answers, ' + st.facts + ' lines)' : '')); await shot(scr, 'poll-results-' + want + (o.slide === false ? '-public' : ''));
     await ctx.close();
@@ -115,7 +115,7 @@ try {
   const waitMode = (page, m) => page.waitForFunction((w) => { const b = document.getElementById('sync-poll-btn'); return b && b.dataset.pollMode === w; }, m, { timeout: 15000 });
   const count = (st, re) => st.calls.filter((c) => re.test(c)).length;
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const st = await mockBackend(ctx);
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'rehearsal');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
     let m = await mode(rem); ok(m.mode === 'rehearsal' && !m.hidden && /répétition/i.test(m.title), 'mode from the backend: rehearsal icon (' + m.title + ')'); await shot(rem, 'poll-remote-rehearsal');
     const box = await rem.evaluate(() => { const r = document.getElementById('sync-poll-btn').getBoundingClientRect(); return { w: r.width, h: r.height, in: r.left >= 0 && r.right <= innerWidth }; }); ok(box.in && box.w >= 28, 'icon inside the top bar of the phone (' + Math.round(box.w) + ' px)');
     await rem.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(800);
@@ -140,17 +140,17 @@ try {
     ok(count(st, /^mode \{"mode":"rehearsal","force":true\}/) === 1, 'back to rehearsal: confirmed, sent with force');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { simulate: false });
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'rehearsal');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
     await rem.evaluate(() => DeckSync.go('usine/seg')); await rem.waitForSelector('#sync-poll-toast:not([hidden])', { timeout: 10000 });
     const t = await rem.evaluate(() => document.getElementById('sync-poll-toast').textContent); ok(/404/.test(t) && count(st, /^simulate/) === 1, 'simulate route absent (404): small warning "' + t + '"'); await shot(rem, 'poll-remote-warn');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { admin: false });
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'unauth');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'unauth');
     await rem.evaluate(() => { DeckSync.goHome(); DeckSync.go('usine/seg'); }); await sleep(2500);
     ok(st.calls.length === 0, 'not signed in as poll admin: lock badge, no purge, no simulation');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx, { mode: 'live' });
-    const spk = await ctx.newPage(); await spk.goto(base + '?role=speaker&sync=off'); await ready(spk); await waitMode(spk, 'live');
+    const spk = await ctx.newPage(); await spk.goto(base + '?role=speaker&sync=off&poll=' + encodeURIComponent(API)); await ready(spk); await waitMode(spk, 'live');
     await spk.click('#sync-poll-btn'); await sleep(500);
     ok(!(await spk.$('#sync-poll-confirm:not([hidden])')) && st.calls.length === 0, 'speaker view: shows the mode (live), does not change it'); await shot(spk, 'poll-speaker-live');
     await spk.evaluate(() => { DeckSync.goHome(); DeckSync.go('usine/seg'); }); await sleep(2000); ok(st.calls.length === 0, 'speaker view: never purges, never simulates');

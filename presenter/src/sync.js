@@ -2596,7 +2596,8 @@
       try { var u = new URL(raw); if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin; } catch (e) { /* ignore */ }
       return '';
     }
-    return location.protocol === 'file:' ? '' : 'https://feedbacks.sent-tech.ca';
+    // not from a local page: the backend only answers the origins of the site (CORS), a local call would only log an error
+    return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? '' : 'https://feedbacks.sent-tech.ca';
   })();
   var POLL_SIM = (function () { var m = /^(\d{1,4})x(\d{1,4})$/.exec(qParam('pollsim', '[0-9x]+') || ''); return { count: m ? +m[1] : 147, durationSec: m ? +m[2] : 240 }; })();
   var POLL_ACTOR = !!POLL_API && (ROLE === 'remote' || (ROLE === 'speaker' && qParam('polladmin', '1') === '1')); // the one tab that purges and simulates
