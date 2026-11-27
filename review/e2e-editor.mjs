@@ -3,12 +3,17 @@
 // The page is the real local deck; the editor's routes (/__review/api/script...) are answered in this process by the same
 // route module (review/script-edit.mjs) over a COPY of presenter/script.json in a temp folder: the real script, the journal
 // and the local presenter build are never written. Works whether or not the running server already has the routes.
+// The automatic translation (phase 10) talks to a stand-in llm-mesh gateway started here on a free port, given to the route
+// module (review/translate.mjs) through LLM_MESH_URL like the real one; the phases before it run with the translation off.
+// The page loads the editor bundle the server serves from review/dist: run `node review/build.mjs` first when the source changed.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import { Hono } from 'hono';
 import { registerScriptRoutes } from './script-edit.mjs';
+import { registerTranslateRoutes, DOWN } from './translate.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..');
 let running = 'http://127.0.0.1:8790/'; try { running = JSON.parse(fs.readFileSync(path.join(here, '.server.json'), 'utf8')).url || running; } catch (e) { /* default */ }
@@ -23,7 +28,19 @@ let failed = 0; const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-editor-')), file = path.join(tmp, 'script.json'), logFile = path.join(tmp, 'subs-alt.log.jsonl');
 fs.copyFileSync(path.join(root, 'presenter/script.json'), file);
 const disk = () => JSON.parse(fs.readFileSync(file, 'utf8')), chapter = (id) => disk().chapters.find((c) => c.id === id), ORIGINAL = disk();
-const api = new Hono(); registerScriptRoutes(api, { store: { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' }, logFile, original: () => ORIGINAL });
+const store = { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' };
+const api = new Hono(); registerScriptRoutes(api, { store, logFile, original: () => ORIGINAL });
+// ---- the translation route (phase 10), against a stand-in llm-mesh gateway (GET /v1/models, POST /v1/chat/completions)
+const gw = { posts: [], srv: null };
+gw.srv = http.createServer(async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c); const b = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : null, json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (req.url === '/v1/models') return json({ data: [{ id: 'gemini-4-hydrogen-high' }, { id: 'claude-haiku-5-low' }] });
+  const user = b.messages[b.messages.length - 1].content, passage = user.split('\n').pop(), to = /into English/.test(user) ? 'EN' : 'FR'; gw.posts.push({ model: b.model, user, passage });
+  json({ model: b.model, choices: [{ message: { content: '⟦' + to + '⟧ ' + passage } }] }); // the "translation": the passage, tagged (its ◆ kept)
+});
+await new Promise((r) => gw.srv.listen(0, '127.0.0.1', r));
+registerTranslateRoutes(api, { env: { LLM_MESH_URL: 'http://127.0.0.1:' + gw.srv.address().port }, store }); // the stub, through the same env as the real gateway
+let trCalls = 0;
 // ---- the scenario routes, as a stub that only keeps names (the real files are never written): the editor forks full-track on the first change
 const SCN = { list: ['full-track'], calls: [] }, scnState = () => ({ scenarios: SCN.list.map((name) => ({ name, base: name === 'full-track', published: name === 'full-track', dropped: [], hidden: [], voiceToRedo: [] })), published: ['full-track'], edit: true });
 const scnApi = new Hono(); scnApi.get('/scenarios', (c) => c.json(scnState()));
@@ -34,11 +51,13 @@ scnApi.post('/scenarios/:act', async (c) => { const b = await c.req.json(), act 
 const realBefore = fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8');
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }); const errors = [];
-async function open() {
+async function open(autoTranslate = false) {
   const p = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  await p.addInitScript((on) => { try { localStorage.setItem('ed-autotr', on ? '1' : '0'); } catch (e) { /* no storage */ } }, autoTranslate); // the editor's own switch
   p.on('pageerror', (e) => errors.push(String(e))); p.on('dialog', (d) => d.accept());
-  await p.route(/\/__review\/api\/script(\/|\?|$)/, async (route) => {
-    const rq = route.request(), u = new URL(rq.url()), r = await api.fetch(new Request('http://local' + u.pathname.replace('/__review/api', '') + u.search, { method: rq.method(), headers: { 'content-type': 'application/json' }, body: rq.method() === 'GET' ? undefined : rq.postData() }));
+  await p.route(/\/__review\/api\/(script|translate)(\/|\?|$)/, async (route) => {
+    const rq = route.request(), u = new URL(rq.url()); if (/\/translate$/.test(u.pathname)) trCalls++;
+    const r = await api.fetch(new Request('http://local' + u.pathname.replace('/__review/api', '') + u.search, { method: rq.method(), headers: { 'content-type': 'application/json' }, body: rq.method() === 'GET' ? undefined : rq.postData() }));
     await route.fulfill({ status: r.status, contentType: 'application/json', body: await r.text() });
   });
   await p.route(/\/__review\/api\/scenarios(\/|\?|$)/, async (route) => { const rq = route.request(), u = new URL(rq.url()), r = await scnApi.fetch(new Request('http://local' + u.pathname.replace('/__review/api', ''), { method: rq.method(), headers: { 'content-type': 'application/json' }, body: rq.method() === 'GET' ? undefined : rq.postData() })); await route.fulfill({ status: r.status, contentType: 'application/json', body: await r.text() }); });
@@ -189,6 +208,65 @@ try {
   const kinds = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l).kind);
   ok(kinds.includes('subs') && kinds.length >= 4, 'the journal holds every change (' + [...new Set(kinds)].join(', ') + ', ' + kinds.length + ' lines)');
   await q.close();
+  // ---- 10. automatic translation: a changed passage is translated when the caret leaves it
+  { const t = await open(true); await edit(t);
+  // the passages of a section of a language, as the editor holds them
+  const segs = (lang, id) => t.evaluate(([lang, id]) => { const s = window.DeckEditor.read(lang).find((x) => x.id === id); return s ? s.text.split('¶').map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.split('◆').join('')) : null; }, [lang, id]);
+  const trState = (state) => t.waitForFunction((state) => window.DeckEditor.state().tr.state === state, state, { timeout: 15000 }).then(() => true, () => false);
+  const TID = 'ouverture/conf', T0 = ORIGINAL.chapters.find((c) => c.id === TID), plain = (x) => x.split('◆').join('').replace(/\s+/g, ' ').trim();
+  ok(await t.evaluate(() => window.DeckEditor.state().tr.on && document.querySelectorAll('#ed-body iframe').length === 1), 'automatic translation is on by default; one text frame');
+  ok(await caretAt(t, 'fr', TID, T0.fr[1].slice(0, 12), 0), 'the caret is put at the start of the second passage of ' + TID); await t.waitForTimeout(400);
+  await t.keyboard.type('Vraiment. ', { delay: 20 }); await t.waitForTimeout(900);
+  ok(trCalls === 0 && gw.posts.length === 0 && (await segs('fr', TID))[1].startsWith('Vraiment.'), 'typing in a passage sends nothing: no translation per keystroke');
+  await caretAt(t, 'fr', TID, T0.fr[0].slice(0, 8), 2);
+  ok(await trState('done') && trCalls === 1 && gw.posts.length === 1 && gw.posts[0].model === 'claude-haiku-5-low', 'the caret leaves the passage: ONE request, answered by the Haiku of the catalog; the status says « ' + await t.evaluate(() => document.getElementById('ed-tr').textContent) + ' »');
+  let en = await segs('en', TID), fr = await segs('fr', TID);
+  ok(en.length === fr.length && en[1] === '⟦EN⟧ ' + fr[1] && en[0] === T0.en[0], 'the same passage of the English text is the translation; the other passages and the number of ¶ are untouched');
+  ok(/Previous passage[^\n]*/.test(gw.posts[0].user) && gw.posts[0].user.includes(T0.fr[0]) && gw.posts[0].user.includes(T0.en[1]), 'the request carries the previous passage and the current English text as context');
+  ok(await t.evaluate(() => { const f = document.querySelectorAll('#ed-body iframe'); return f.length === 2 && f[1].hidden && window.DeckEditor.state().dirty.sort().join() === 'en,fr' && /\+ EN •/.test([...document.querySelectorAll('#ed-tools .st')].map((e) => e.textContent).join(' ')); }), 'English is not on screen: it lives in a hidden frame, counted as a change to save');
+  await t.click(button('Côte à côte')); await t.waitForFunction(() => [...document.querySelectorAll('#ed-body iframe')].filter((f) => !f.hidden).length === 2); await t.waitForTimeout(400);
+  ok((await segs('fr', TID))[1].startsWith('Vraiment.') && (await segs('en', TID))[1].startsWith('⟦EN⟧'), '« Côte à côte » shows it without losing what was typed');
+  // a translated passage corrected by hand: kept, and not sent back to French
+  await caretAt(t, 'en', TID, '⟦EN⟧', 0); await t.waitForTimeout(300); await t.keyboard.type('By hand: ', { delay: 20 }); await t.waitForTimeout(200);
+  await caretAt(t, 'en', TID, T0.en[0].slice(0, 8), 2); await t.waitForTimeout(1200);
+  ok(trCalls === 1 && (await segs('en', TID))[1].startsWith('By hand: ⟦EN⟧') && (await segs('fr', TID))[1] === fr[1], 'the translation corrected by hand is kept, and French is not translated back from it');
+  // another French passage changes: only that one is translated, the hand-corrected one stays
+  await caretAt(t, 'fr', TID, T0.fr[0].slice(0, 8), 0); await t.waitForTimeout(300); await t.keyboard.type('Oui. ', { delay: 20 });
+  await t.evaluate(() => { document.querySelector('#ed-body iframe[data-lang="fr"]').contentWindow.blur(); document.querySelector(' #ed-tools button.b').focus(); }); // the text loses the focus
+  await t.waitForFunction(() => window.DeckEditor.read('en').find((x) => x.id === 'ouverture/conf').text.includes('⟦EN⟧ Oui.'), null, { timeout: 15000 }).catch(() => {});
+  en = await segs('en', TID);
+  ok(trCalls === 2 && en[0] === '⟦EN⟧ ' + (await segs('fr', TID))[0] && en[1].startsWith('By hand: ⟦EN⟧'), 'the text loses the focus after a change in another passage: that passage is translated, the hand-corrected one is not overwritten');
+  // its source changes again: translated again
+  await caretAt(t, 'fr', TID, 'Vraiment.', 0); await t.waitForTimeout(300); await t.keyboard.type('Et ', { delay: 20 }); await caretAt(t, 'fr', TID, 'Oui.', 1);
+  await t.waitForFunction(() => window.DeckEditor.read('en').find((x) => x.id === 'ouverture/conf').text.includes('⟦EN⟧ Et Vraiment.'), null, { timeout: 15000 }).catch(() => {});
+  en = await segs('en', TID); ok(trCalls === 3 && en[1] === '⟦EN⟧ ' + (await segs('fr', TID))[1], 'the French source of the corrected passage changes again: it is translated again');
+  // a ¶ added in French: English is cut the same way
+  await caretAt(t, 'fr', TID, 'Vraiment.', 10); await t.keyboard.press('Enter'); await t.waitForTimeout(700);
+  ok(trCalls === 3, 'a ¶ added at the caret: nothing is sent while the caret is in one of the two new passages');
+  await caretAt(t, 'fr', TID, 'Oui.', 1); await t.waitForFunction((n) => window.DeckEditor.read('en').find((x) => x.id === 'ouverture/conf').text.split('¶').length - 1 === n, T0.fr.length + 1, { timeout: 15000 }).catch(() => {});
+  fr = await segs('fr', TID); en = await segs('en', TID);
+  ok(fr.length === T0.fr.length + 1 && en.length === fr.length && en[1] === '⟦EN⟧ ' + fr[1] && en[2] === '⟦EN⟧ ' + fr[2] && en[0].startsWith('⟦EN⟧ Oui.'), 'once left, both new passages are translated: French and English have the same ' + fr.length + ' ¶');
+  // ◆: the action of a translated passage stays once in the other text, on its word
+  const YID = 'usine/y26', Y0 = ORIGINAL.chapters.find((c) => c.id === YID), hk = Y0.cues.findIndex((q) => q.send && q.send.id === 'harness'), href = YID + '#' + hk, hs = +/^s(\d+)/.exec(String(Y0.cues[hk].at))[1];
+  const cuesOf = (lang) => t.evaluate(([lang, id]) => { const s = window.DeckEditor.read(lang).find((x) => x.id === id); return s.refs.slice().sort().join(); }, [lang, YID]);
+  const c0 = await cuesOf('en');
+  await caretAt(t, 'fr', YID, Y0.fr[hs].slice(-6), 0); await t.waitForTimeout(900); await t.keyboard.type('zz ', { delay: 20 }); await t.waitForTimeout(200); await caretAt(t, 'fr', YID, Y0.fr[0].slice(0, 6), 1);
+  await t.waitForFunction((id) => window.DeckEditor.read('en').find((x) => x.id === id).text.includes('⟦EN⟧'), YID, { timeout: 15000 }).catch(() => {});
+  const ye = await segs('en', YID), yf = await segs('fr', YID);
+  ok(ye.length === yf.length && ye[hs] === '⟦EN⟧ ' + yf[hs] && ye[hs].includes('◆') && (await cuesOf('en')) === c0 && (await cuesOf('fr')) === c0, 'a passage with ◆ is translated with its ◆: every action of the slide is still once in each language');
+  // saved together
+  await save(t); await status(t, 'enregistré');
+  const sv = chapter(TID), sy = chapter(YID);
+  ok(shown(sv, 'fr').length === shown(sv, 'en').length && shown(sv, 'fr').length === T0.fr.length + 1 && shown(sv, 'en')[1].startsWith('⟦EN⟧ ') && shown(sy, 'en')[hs].startsWith('⟦EN⟧ ') && JSON.stringify(sy.cues.map((q) => q.send)) === JSON.stringify(Y0.cues.map((q) => q.send)), 'one save writes both languages, the same number of sentences, every action kept');
+  // gateway stopped: a clear status, no retry loop, editing goes on
+  await new Promise((r) => gw.srv.close(r)); gw.srv.closeAllConnections && gw.srv.closeAllConnections(); const before = trCalls, posts = gw.posts.length;
+  await caretAt(t, 'fr', TID, 'Oui.', 0); await t.waitForTimeout(400); await t.keyboard.type('Bon. ', { delay: 20 }); await caretAt(t, 'fr', TID, 'Vraiment.', 1);
+  ok(await trState('down') && (await t.evaluate(() => document.getElementById('ed-tr').textContent)) === DOWN, 'gateway stopped: the status says « ' + DOWN + ' »');
+  await t.waitForTimeout(1500); await caretAt(t, 'fr', TID, 'Bon.', 2); await t.waitForTimeout(800);
+  ok(trCalls === before + 1 && gw.posts.length === posts, 'one request, no retry loop: moving the caret again asks nothing');
+  await t.keyboard.type('x', { delay: 20 }); await t.waitForTimeout(300);
+  ok((await segs('fr', TID))[0].startsWith('Box') && (await t.evaluate(() => window.DeckEditor.state().dirty.includes('fr'))), 'editing keeps working without the gateway');
+  await t.close(); }
   // ---- 9. nothing was written for real, nothing of the editor is in the site
   ok(fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8') === realBefore, 'the real presenter/script.json was not touched by this test');
   const site = path.join(root, 'site'), hits = [];
@@ -196,5 +274,5 @@ try {
   ok(hits.length === 0, 'site/ holds no byte of the editor' + (hits.length ? ': ' + hits.join(', ') : ''));
   ok(errors.length === 0, 'no page error' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
 } catch (e) { console.log('FAIL exception: ' + (e && e.stack || e)); failed++; }
-finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); try { gw.srv.close(); } catch (e) { /* already stopped */ } }
 console.log(failed ? failed + ' check(s) failed' : 'editor e2e: all checks passed'); process.exit(failed ? 1 : 0);
