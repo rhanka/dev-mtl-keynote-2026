@@ -32,12 +32,12 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 #ed-tools button.ic{all:unset;box-sizing:border-box;width:30px;height:28px;display:inline-grid;place-items:center;border:1px solid #c9cbe0;border-radius:7px;background:#fff;color:#01055e;cursor:pointer;position:relative;flex:none}
 #ed-tools button.ic svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ed-tools button.ic:hover{background:#eef0fb}#ed-tools button.ic:focus-visible{outline:2px solid #ff6a00}#ed-tools button.ic:disabled{opacity:.35;cursor:default}
-#ed-tools button.ic.pri{background:#01055e;border-color:#01055e;color:#fff}#ed-tools button.ic.danger{background:#c22;border-color:#c22;color:#fff}#ed-tools button.ic.pri:disabled{background:#fff;color:#01055e;border-color:#c9cbe0}
+#ed-tools button.ic.pri{background:#01055e;border-color:#01055e;color:#fff}#ed-tools button.ic.pri:disabled{background:#fff;color:#01055e;border-color:#c9cbe0}
 
 #ed-scn{display:inline-flex;align-items:center;gap:4px;flex:none;padding-left:6px;margin-left:2px;border-left:1px solid #dcdcec}
 #ed-name{font:600 13px/1.2 ui-monospace,Menlo,monospace;color:#01055e;width:15ch;padding:5px 6px;border:1px solid transparent;border-radius:6px;background:transparent;text-overflow:ellipsis}
 #ed-name:hover:not([readonly]){border-color:#c9cbe0;background:#fff;cursor:text}#ed-name:focus{outline:none;border-color:#01055e;background:#fff}#ed-name.bad{border-color:#c22;color:#a3262b}#ed-name[readonly]{color:#556;cursor:help}
-#ed-note{position:absolute;left:10px;top:44px;z-index:4;padding:7px 12px;border-radius:8px;background:#01055e;color:#fff;box-shadow:0 4px 14px #0004;font-size:13px;pointer-events:none}#ed-note[hidden]{display:none}
+#ed-note{position:absolute;left:10px;top:44px;z-index:4;padding:7px 12px;border-radius:8px;background:#01055e;color:#fff;box-shadow:0 4px 14px #0004;font-size:13px}#ed-note button{all:unset;cursor:pointer;margin-left:10px;text-decoration:underline;font-weight:600;color:#ffb27a}#ed-note[hidden]{display:none}
 #ed-panel{position:fixed}
 #ed-tools .tr{max-width:44ch;cursor:default}#ed-tools .tr[data-state=wait]{color:#a04a00}#ed-tools .tr[data-state=done]{color:#1a7f37}#ed-tools .tr[data-state=down],#ed-tools .tr[data-state=error]{color:#c22;cursor:pointer}
 #ed-tools button.ic.on{background:#eef0fb;border-color:#01055e}#ed-tools button.ic.off svg{opacity:.4}
@@ -108,7 +108,7 @@ export function startEditor(cfg) {
     unpara: btn('− ¶', 'Retirer le ¶ voisin du curseur : les deux passages n’en font plus qu’un — Retour arrière juste après un ¶, Suppr juste avant', () => removePara()),
     reload: btn('↻', 'Recharger le texte enregistré (abandonne les changements non enregistrés)', () => load()),
     voice: btn('▶ Écouter ce passage', 'Lire avec la voix clonée le passage où se trouve le curseur : du ¶ précédent au ¶ suivant, pas tout le slide (Alt+L)', () => listen()),
-    fork: icon('fork', 'Forker ce scénario : en faire une copie sous un nouveau nom, et continuer dans la copie', () => fork()),
+    fork: icon('fork', 'Scénarios : en choisir un autre, ou forker celui-ci (copie sous un nouveau nom)', () => Deck.scenarioMenu(B.fork, [{ label: 'Forker « ' + scenario + ' »', title: 'En faire une copie sous un nouveau nom, et continuer dans la copie', go: () => fork() }])),
     name: el('input', { id: 'ed-name', type: 'text', maxlength: '40', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Nom du scénario' }),
     del: icon('trash', 'Supprimer ce scénario', () => removeScenario()),
     save: icon('save', 'Enregistrer', () => save(), 'pri'),
@@ -476,12 +476,13 @@ export function startEditor(cfg) {
   // ---------- the scenario: fork, rename in place ----------
   const names = () => (S.scn.length ? S.scn.map((x) => x.name) : (window.PRESENTER_SCENARIO || { list: [FULL] }).list.slice());
   function drawScn() {
-    const base = scenario === FULL; B.del.disabled = base; if (!armed) { B.del.title = base ? 'Le scénario de base ne se supprime pas' : 'Supprimer ce scénario'; B.del.setAttribute('aria-label', B.del.title); }
+    const base = scenario === FULL; B.del.disabled = base; B.del.title = base ? 'Le scénario de base ne se supprime pas' : 'Supprimer ce scénario (annulable quelques secondes)'; B.del.setAttribute('aria-label', B.del.title);
     if (document.activeElement !== B.name) { B.name.value = scenario; B.name.classList.remove('bad'); }
     B.name.readOnly = base; B.name.title = base ? 'full-track est le scénario de base (presenter/script.json) : il garde son nom et n’est jamais modifié ici. Tapez dans le texte ou cliquez sur l’icône de fork : une copie est créée, à renommer ici.' : 'Nom du scénario — cliquer pour le renommer (Entrée valide, Échap annule ; minuscules, chiffres et tirets)';
   }
   // The page now edits (and plays) that scenario: URL, the deck's own list, and the revision of its file. Nothing is reloaded.
   async function adopt(name, was) {
+    try { if (was !== name && scenario !== name) sessionStorage.setItem('kd-scenario-prev', scenario); } catch (e) { /* private mode */ }
     scenario = name; const sc = window.PRESENTER_SCENARIO;
     if (sc) { sc.list = sc.list.filter((x) => x !== was || x === FULL); if (!sc.list.includes(name)) sc.list.push(name); sc.name = name; sc.asked = name; if (Deck.scenarios) Deck.scenarios(); }
     try { history.replaceState(history.state, '', scenarioUrl(name)); } catch (e) { /* URL not writable */ }
@@ -501,14 +502,20 @@ export function startEditor(cfg) {
       B.name.focus(); B.name.select();
     } catch (e) { if (scenario !== FULL) alertBox('Copie du scénario impossible', [String(e.message || e)]); }
   }
-  // The trash: a second click within a few seconds confirms (the icon turns red meanwhile). The file goes, published.json forgets
-  // it (the route does both), and the page loads on full-track.
-  let armed = 0, leaving = false;
-  const disarm = () => { clearTimeout(armed); armed = 0; B.del.classList.remove('danger'); drawScn(); };
+  // The trash: one click deletes the scenario (the server keeps its content in a trash folder) and the page goes to the scenario
+  // used before, else full-track. There, for a few seconds, a notice offers "Annuler", which puts it back and returns to it.
+  let leaving = false;
+  const go = (name) => { leaving = true; try { sessionStorage.setItem('kd-editor-on', '1'); } catch (e) { /* private mode */ } location.assign(scenarioUrl(name)); };
   async function removeScenario() {
-    if (scenario === FULL) return; if (!armed) { B.del.classList.add('danger'); B.del.title = 'Confirmer la suppression de « ' + scenario + ' »'; B.del.setAttribute('aria-label', B.del.title); say('Cliquer encore pour supprimer « ' + scenario + ' »'); armed = setTimeout(() => { disarm(); say(''); }, 4000); return; }
-    const was = scenario; disarm();
-    try { await SA.remove(was); leaving = true; location.assign(scenarioUrl(FULL)); } catch (e) { alertBox('Suppression impossible', [String(e.message || e)]); }
+    if (scenario === FULL) return; const was = scenario; let prev = FULL; try { prev = sessionStorage.getItem('kd-scenario-prev') || FULL; } catch (e) { prev = FULL; }
+    try { const j = await SA.remove(was), left = (j.scenarios || []).map((x) => x.name); try { sessionStorage.setItem('kd-scenario-undo', JSON.stringify({ name: was, until: Date.now() + 8000 })); sessionStorage.removeItem('kd-scenario-prev'); } catch (e) { /* private mode */ } go(prev !== was && left.includes(prev) ? prev : FULL); }
+    catch (e) { alertBox('Suppression impossible', [String(e.message || e)]); }
+  }
+  function offerUndo() {
+    let u = null; try { u = JSON.parse(sessionStorage.getItem('kd-scenario-undo') || 'null'); sessionStorage.removeItem('kd-scenario-undo'); } catch (e) { u = null; }
+    const ms = u ? u.until - Date.now() : 0; if (!u || ms < 1500) return;
+    const b = el('button', { type: 'button', id: 'ed-undo' }, 'Annuler'); note.textContent = '« ' + u.name + ' » supprimé —'; note.append(b); note.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, Math.min(ms, 6000));
+    b.addEventListener('click', async () => { try { await SA.restore(u.name); go(u.name); } catch (e) { note.hidden = true; alertBox('Restauration impossible', [String(e.message || e), 'Le contenu supprimé est gardé dans presenter/private/scenarios-trash/' + u.name + '.json.']); } });
   }
   // The name, renamed in place.
   let renaming = false;
@@ -643,6 +650,7 @@ export function startEditor(cfg) {
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
+  try { if (sessionStorage.getItem('kd-editor-on') === '1') { sessionStorage.removeItem('kd-editor-on'); setTimeout(() => { toggle(true); offerUndo(); }, 300); } } catch (e) { /* private mode */ } // back from a scenario we left ourselves
   window.addEventListener('keydown', (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
