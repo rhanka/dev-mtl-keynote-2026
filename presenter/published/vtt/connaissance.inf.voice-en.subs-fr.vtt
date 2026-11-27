@@ -3,45 +3,56 @@ WEBVTT
 NOTE connaissance/inf
 
 1
-00:00:00.000 --> 00:00:03.150 line:88% align:center
-Regardez la ligne : elle
-s'ouvre en deux boucles.
+00:00:00.000 --> 00:00:01.291 line:88% align:center
+Le refactoring à l'infini.
 
 2
-00:00:03.400 --> 00:00:05.150 line:88% align:center
-Un infini.
+00:00:01.291 --> 00:00:03.477 line:88% align:center
+C'est ce que nous vivons
+- dans le logiciel,
 
 3
-00:00:05.300 --> 00:00:07.850 line:88% align:center
-Pourquoi parler de connaissance
-devant des développeurs ?
+00:00:03.477 --> 00:00:05.762 line:88% align:center
+on parlait en début
+d'année de SaaSpocalypse ?
 
 4
-00:00:08.000 --> 00:00:11.350 line:88% align:center
-Parce qu'un agent ne sait que
-ce qu'on lui donne à lire.
+00:00:05.762 --> 00:00:08.494 line:88% align:center
+On vit ce schéma accéléré
+avec les skills et les tools.
 
 5
-00:00:11.500 --> 00:00:14.850 line:88% align:center
-Et ce que sait une entreprise
-est rarement écrit quelque part.
+00:00:08.494 --> 00:00:11.623 line:88% align:center
+Les skills sont des connaissances
+qui viennent des pratiques de
 
 6
-00:00:15.100 --> 00:00:19.520 line:88% align:center
-À gauche, la connaissance. À droite, les
-processus qui fabriquent nos produits.
+00:00:11.623 --> 00:00:14.554 line:88% align:center
+développement et complètent
+l'apprentissage simple de l'IA.
 
 7
-00:00:19.600 --> 00:00:22.250 line:88% align:center
-On ne refactore pas l'un sans l'autre.
+00:00:14.554 --> 00:00:17.187 line:88% align:center
+De nouvelles pratiques - et
+de nouvelles capacités de
 
 8
-00:00:22.400 --> 00:00:26.450 line:88% align:center
-Et la boucle ne se ferme jamais :
-j'appelle ça le refactoring infini.
+00:00:17.187 --> 00:00:19.521 line:88% align:center
+l'IA - occasionnent de
+nouvelles optimisations.
 
 9
-00:00:26.700 --> 00:00:30.350 line:88% align:center
+00:00:19.521 --> 00:00:23.445 line:88% align:center
+Le business s'apprête à vivre cela à une
+grande échelle - sa survie fait face à
+
+10
+00:00:23.445 --> 00:00:27.320 line:88% align:center
+la somme des opportunités que l'IA permet
+de créer avec de nouvelles méthodes.
+
+11
+00:00:27.320 --> 00:00:30.350 line:88% align:center
 Au croisement, le point orange
 : les graphes de connaissance.
 

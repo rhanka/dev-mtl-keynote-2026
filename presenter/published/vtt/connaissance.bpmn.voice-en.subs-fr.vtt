@@ -3,32 +3,22 @@ WEBVTT
 NOTE connaissance/bpmn
 
 1
-00:00:00.000 --> 00:00:02.520 line:88% align:center
-En grande entreprise,
-le cycle est différent.
-
-2
-00:00:02.600 --> 00:00:06.750 line:88% align:center
-L'inertie y vient de la désorganisation
-: on tient des positions.
-
-3
-00:00:06.900 --> 00:00:11.050 line:88% align:center
+00:00:00.000 --> 00:00:07.056 line:88% align:center
 Alors à quoi ressemble le refactoring
 infini, chez un grand industriel ?
 
-4
-00:00:11.200 --> 00:00:15.850 line:88% align:center
+2
+00:00:07.056 --> 00:00:12.544 line:88% align:center
 Premier pas : une IA redocumente
 les processus, en BPMN.
 
-5
-00:00:16.000 --> 00:00:19.306 line:88% align:center
+3
+00:00:12.544 --> 00:00:17.738 line:88% align:center
 Celui que vous voyez est
 fictif : le traitement d'une
 
-6
-00:00:19.306 --> 00:00:22.050 line:88% align:center
+4
+00:00:17.738 --> 00:00:22.050 line:88% align:center
 non-conformité, trois
 couloirs, sept tâches.
 

@@ -13,23 +13,19 @@ Un copilote à chaque poste.
 
 3
 00:00:05.200 --> 00:00:07.220 line:88% align:center
-Le code accélère, tout
-le monde est content.
+Le code accélère de 30 % à x3.
 
 4
 00:00:07.300 --> 00:00:09.420 line:88% align:center
-Et puis regardez la revue : elle s'empile.
+Mais majoritairement on revoit encore
+le code, et VS Code est encore ouvert.
 
 5
-00:00:09.500 --> 00:00:11.348 line:88% align:center
-La télémétrie d'un éditeur, Faros,
+00:00:09.500 --> 00:00:14.120 line:88% align:center
+Dans les statistiques, Faros publie
+un temps de revue multiplié par cinq.
 
 6
-00:00:11.348 --> 00:00:14.120 line:88% align:center
-mesure un temps de revue
-médian multiplié par cinq.
-
-7
 00:00:14.200 --> 00:00:17.250 line:88% align:center
 On a produit plus vite. On
 n'a pas décidé plus vite.

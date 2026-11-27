@@ -3,125 +3,98 @@ WEBVTT
 NOTE decision/decide
 
 1
-00:00:00.000 --> 00:00:02.150 line:88% align:center
+00:00:00.000 --> 00:00:03.212 line:88% align:center
 Let me show you a real hidden decision.
 
 2
-00:00:02.300 --> 00:00:06.120 line:88% align:center
+00:00:03.212 --> 00:00:08.483 line:88% align:center
 I am building a remote control
 for my own CLI: it is my product.
 
 3
-00:00:06.200 --> 00:00:09.420 line:88% align:center
+00:00:08.483 --> 00:00:14.248 line:88% align:center
 In the middle of its work, an agent
 asks me to countersign a contract.
 
 4
-00:00:09.500 --> 00:00:12.820 line:88% align:center
+00:00:14.248 --> 00:00:18.036 line:88% align:center
 Identifiers, revisions,
 two recomputed hashes.
 
 5
-00:00:12.900 --> 00:00:18.550 line:88% align:center
+00:00:18.036 --> 00:00:24.625 line:88% align:center
 And at the end: "Do you accept this pair
 as the countersigned WET-2.1 contract?"
 
 6
-00:00:18.700 --> 00:00:22.120 line:88% align:center
+00:00:24.625 --> 00:00:29.319 line:88% align:center
 With a recommended option, of
 course: yes, I countersign.
 
 7
-00:00:22.200 --> 00:00:25.271 line:88% align:center
-What the question does not say:
-that option turns two-factor
+00:00:29.319 --> 00:00:33.355 line:88% align:center
+What the question does not
+say: that option turns
 
 8
-00:00:25.271 --> 00:00:27.420 line:88% align:center
-authentication back on, every eight hours.
+00:00:33.355 --> 00:00:37.308 line:88% align:center
+on two-factor authentication,
+every eight hours.
 
 9
-00:00:27.500 --> 00:00:29.828 line:88% align:center
+00:00:37.308 --> 00:00:40.932 line:88% align:center
 It is a product decision,
 and the ergonomics
 
 10
-00:00:29.828 --> 00:00:32.050 line:88% align:center
+00:00:40.932 --> 00:00:44.391 line:88% align:center
 of my product are nowhere in the question.
 
 11
-00:00:32.200 --> 00:00:34.920 line:88% align:center
+00:00:44.391 --> 00:00:48.179 line:88% align:center
 On the right, the same
 decision, made visible.
 
 12
-00:00:35.000 --> 00:00:37.950 line:88% align:center
+00:00:48.179 --> 00:00:51.968 line:88% align:center
 One plain question, one
 diagram, four options.
 
 13
-00:00:38.100 --> 00:00:39.120 line:88% align:center
+00:00:51.968 --> 00:00:53.368 line:88% align:center
 Now I can answer.
 
 14
-00:00:39.200 --> 00:00:43.050 line:88% align:center
-The agent should have offered option
-D: configurable, hence reversible.
+00:00:53.368 --> 00:00:58.144 line:88% align:center
+The agent could even have spared
+me a bad choice by taking
 
 15
-00:00:43.200 --> 00:00:46.423 line:88% align:center
+00:00:58.144 --> 00:01:02.427 line:88% align:center
+option D on its own:
+configurable, hence reversible.
+
+16
+00:01:02.427 --> 00:01:06.545 line:88% align:center
 Set per environment, so it
 can be rolled back—and,
 
-16
-00:00:46.423 --> 00:00:50.420 line:88% align:center
+17
+00:01:06.545 --> 00:01:11.651 line:88% align:center
 on the security side on B,
 behavioural checks on IP addresses.
 
-17
-00:00:50.500 --> 00:00:54.320 line:88% align:center
-It is that configurability that makes the
-decision reversible, without stopping me.
-
 18
-00:00:54.400 --> 00:00:56.520 line:88% align:center
-And at the bottom, what the human brings.
+00:01:11.651 --> 00:01:15.769 line:88% align:center
+It is that configurability
+that makes the decision
 
 19
-00:00:56.600 --> 00:00:58.820 line:88% align:center
-Time: two minutes, announced.
+00:01:15.769 --> 00:01:18.981 line:88% align:center
+reversible, and can make it acceptable.
 
 20
-00:00:58.900 --> 00:01:00.538 line:88% align:center
-Focus: one question at a time,
-
-21
-00:01:00.538 --> 00:01:03.050 line:88% align:center
-understanding my own
-interest in the decision.
-
-22
-00:01:03.200 --> 00:01:07.750 line:88% align:center
-And a posture: decide,
-postpone, ask, or delegate.
-
-23
-00:01:07.900 --> 00:01:11.225 line:88% align:center
-The agent could have picked
-option A, made it configurable,
-
-24
-00:01:11.225 --> 00:01:14.550 line:88% align:center
-and carried on with its spec
-or its development without me.
-
-25
-00:01:14.700 --> 00:01:19.820 line:88% align:center
-Here, the question came after planning:
-in the wrong place, and poorly presented.
-
-26
-00:01:19.900 --> 00:01:25.240 line:88% align:center
+00:01:18.981 --> 00:01:25.240 line:88% align:center
 We move from a hidden, imposed decision
 to an explicit, reversible decision.
 

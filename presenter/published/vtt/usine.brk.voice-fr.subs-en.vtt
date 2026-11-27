@@ -3,30 +3,22 @@ WEBVTT
 NOTE usine/brk
 
 1
-00:00:00.000 --> 00:00:02.020 line:88% align:center
-And this is where the line breaks.
+00:00:00.000 --> 00:00:05.303 line:88% align:center
+A short pause on the break between IT -
+its legacy - and business self-service.
 
 2
-00:00:02.100 --> 00:00:05.580 line:88% align:center
+00:00:05.303 --> 00:00:09.197 line:88% align:center
 Until now, the user experience
 came out of our development
 
 3
-00:00:05.580 --> 00:00:08.520 line:88% align:center
+00:00:09.197 --> 00:00:12.486 line:88% align:center
 life cycle: we designed
 it, coded it, shipped it.
 
 4
-00:00:08.600 --> 00:00:13.220 line:88% align:center
+00:00:12.486 --> 00:00:16.850 line:88% align:center
 With A2UI and MCP Apps, the agent
 draws the interface, on demand.
-
-5
-00:00:13.300 --> 00:00:14.920 line:88% align:center
-The screen no longer
-goes through our line.
-
-6
-00:00:15.000 --> 00:00:16.850 line:88% align:center
-This is my reading, not a measurement.
 

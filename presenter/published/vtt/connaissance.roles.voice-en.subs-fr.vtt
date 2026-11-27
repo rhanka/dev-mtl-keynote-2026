@@ -3,46 +3,61 @@ WEBVTT
 NOTE connaissance/roles
 
 1
-00:00:00.000 --> 00:00:02.220 line:88% align:center
+00:00:00.000 --> 00:00:01.759 line:88% align:center
 D'où trois nouveaux rôles,
 en grande entreprise.
 
 2
-00:00:02.300 --> 00:00:05.613 line:88% align:center
+00:00:01.759 --> 00:00:04.287 line:88% align:center
 L'architecte d'entreprise pour
 l'ontologie : il conçoit les solutions
 
 3
-00:00:05.613 --> 00:00:08.350 line:88% align:center
+00:00:04.287 --> 00:00:06.375 line:88% align:center
 qui extraient l'ontologie des
 documents et la font vivre.
 
 4
-00:00:08.500 --> 00:00:11.247 line:88% align:center
+00:00:06.375 --> 00:00:08.427 line:88% align:center
 L'architecte d'entreprise pour
 l'IA : il conçoit l'usine
 
 5
-00:00:11.247 --> 00:00:13.650 line:88% align:center
+00:00:08.427 --> 00:00:10.222 line:88% align:center
 agentique qui refactore
 les processus en continu.
 
 6
-00:00:13.800 --> 00:00:16.901 line:88% align:center
+00:00:10.222 --> 00:00:11.834 line:88% align:center
 Entre les deux, côté
 métier, le Lead Transfo
 
 7
-00:00:16.901 --> 00:00:19.650 line:88% align:center
+00:00:11.834 --> 00:00:13.263 line:88% align:center
 IA : il décide quoi déléguer, et à qui.
 
 8
-00:00:19.800 --> 00:00:22.083 line:88% align:center
+00:00:13.263 --> 00:00:14.985 line:88% align:center
 La même démarche arrive
 dans le développement :
 
 9
-00:00:22.083 --> 00:00:24.950 line:88% align:center
+00:00:14.985 --> 00:00:17.146 line:88% align:center
 l'ontologie des processus et
 des logiciels de l'entreprise.
+
+10
+00:00:17.146 --> 00:00:20.004 line:88% align:center
+On voit les mêmes concepts arriver sur
+le logiciel - pour les grands logiciels
+
+11
+00:00:20.004 --> 00:00:22.752 line:88% align:center
+d'entreprise de services : décrire les
+données, décrire les processus qu'il
+
+12
+00:00:22.752 --> 00:00:24.950 line:88% align:center
+traite, décrire les composants
+d'écrans, dans une ontologie.
 
