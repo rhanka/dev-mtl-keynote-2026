@@ -19,6 +19,7 @@ const orgs = json('data/orgs.json');
 const li = json('data/linkedin.json');
 const timeline = json('data/timeline.json');
 const factsEn = json('data/facts-en.json');
+const endLinks = json('data/end-links.json');
 
 // One French word family is banned from every output: elide it visibly in quoted site text.
 const elided = [];
@@ -77,6 +78,8 @@ const data = {
     { time: '16:00', en: 'Break', fr: 'Pause' }, { time: '17:00', en: 'The End', fr: 'Fin' },
   ],
   timeline: { checked: timeline.checked, papers: timeline.papers, series: timeline.series },
+  // Footer band of the Agenda view (data/end-links.json): the GitHub link ships only when showRepoLink is true.
+  endLinks: [endLinks.site].concat(endLinks.showRepoLink === true ? [endLinks.repo] : []),
   elided,
 };
 for (const p of timeline.papers) for (const c of p.concepts) if (!conceptIds.has(c[0])) throw new Error('timeline: unknown concept ' + c[0]);

@@ -35,6 +35,28 @@
   D.people.forEach(function (p) { sprites.push({ id: 'p:' + p.id, shape: 'circle' }); });
 
   var shell;
+  // Footer band of the Agenda view, the last chapter of the talk: the links left on screen (data/end-links.json).
+  var band = null, bandLang = '';
+  function endBand(view) {
+    var links = D.endLinks || [], root = document.getElementById('slide'), stage = root && root.querySelector('.ss-stage');
+    if (!links.length || !stage || !shell) return;
+    var lang = shell.state.lang;
+    if (!band) {
+      band = document.createElement('footer'); band.className = 'jn-end';
+      ['pointerdown', 'click'].forEach(function (ev) { band.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      stage.appendChild(band);
+    }
+    if (bandLang !== lang) {
+      bandLang = lang; band.textContent = '';
+      links.forEach(function (l) {
+        var a = document.createElement('a'), b = document.createElement('b'), u = document.createElement('span');
+        a.className = 'jn-end__link'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+        b.textContent = l[lang] || l.en; u.textContent = l.text;
+        a.appendChild(b); a.appendChild(document.createTextNode(' · ')); a.appendChild(u); band.appendChild(a);
+      });
+    }
+    stage.classList.toggle('jn-has-end', (view || shell.state.view) === 'agenda');
+  }
   var norm = function (id) { return id && id.indexOf('pc:') === 0 ? 'p:' + id.slice(3) : id; };
   function refreshDim() { shell.setDim(ST.selected && shell.state.view === 'graph' ? M.graphNeighbours(ST.selected) : null); }
   function select(id) {
@@ -52,7 +74,7 @@
     skin: M.skin,
     layout: M.layout,
     hint: function (v) { return HINT[v] || DEF; },
-    onView: function () { shell && shell.setDim(null); if (shell && ST.selected) setTimeout(refreshDim, 0); },
+    onView: function (v) { endBand(v); shell && shell.setDim(null); if (shell && ST.selected) setTimeout(refreshDim, 0); },
     onClick: function (raw) {
       var id = norm(raw), k = id.charAt(0), key = id.slice(id.indexOf(':') + 1);
       if (k === 'l' && id !== 'l:tlchart') return;
@@ -80,7 +102,7 @@
       else if (act === 'refs') { if (ST.refsOpen.has(arg)) ST.refsOpen.delete(arg); else ST.refsOpen.add(arg); if (shell.state.view !== 'graph') shell.go('graph'); else shell.relayout(800); select('c:' + arg); }
     },
     onKey: function (k) { if ((k === 'f' || k === 'F') && shell.state.view === 'graph') foldAll(ST.foldedConcepts.size === 0); },
-    onLang: function (l) { if (ST.selected && shell.state.panelOpen) shell.openPanel(M.panel(ST.selected, l)); },
+    onLang: function (l) { endBand(); if (ST.selected && shell.state.panelOpen) shell.openPanel(M.panel(ST.selected, l)); },
     onDrag: function (id, x, y) { if (shell.state.view === 'graph' && ST.pos[id]) { var dy = id.charAt(0) === 'p' ? 12 : 0; ST.pos[id] = { x: x, y: y + dy }; var cap = shell.sprite('pc:' + id.slice(2)); if (id.charAt(0) === 'p' && cap) { cap.cur.x = x; cap.cur.y = y + 50; } } },
   };
 
@@ -88,6 +110,7 @@
     shell = window.SlideShell.create({ id: 'journee', root: document.getElementById('slide'), logoSvg: window.JOURNEE_LOGO, views: VIEWS, sequence: ['timeline', 'concepts', 'graph', 'talks', 'agenda'], slide: slide, panelWidth: 620, background: '#ffffff' });
     shell.setSprites(sprites);
     shell.start();
+    endBand();
     window.JourneeSlide = shell;
   }
   M.preload().then(boot, boot);
