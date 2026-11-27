@@ -9,6 +9,8 @@ import crypto from 'node:crypto';
 import { DEFAULT_FORMAT, isDepthMode, isFormatId, isScopeMode } from '../../../polls/server/src/analytics.ts';
 import type { AnswersMap, DepthMode, FormatId, ScopeMode, StoredSubmission } from '../../../polls/server/src/analytics.ts';
 import type { PollAnalysisDossier } from '../../../polls/server/src/analysis.ts';
+import { DEFAULT_POLL_MODE, isPollMode } from '../../../polls/server/src/ops.ts';
+import type { BackupPayload, PollMode } from '../../../polls/server/src/ops.ts';
 import { bumpDataVersion, ensurePollsSchema, tx } from './db.ts';
 import type { Db } from './db.ts';
 import type { RemoteEngramGraph } from './engram.ts';
@@ -339,6 +341,8 @@ export class SharedSqlitePollStore {
     companyName?: string | null;
     openFeedbackClean?: string | null;
     nowMs: number;
+    /** Synthetic participant (rehearsal simulation or load injector). */
+    simulated?: boolean;
   }): SubmitResult {
     return tx(this.db, () => {
       const prevKey = this.db
@@ -376,8 +380,8 @@ export class SharedSqlitePollStore {
 
       this.db
         .prepare(
-          `INSERT INTO polls_submissions (submission_id, format_id, respondent_type, default_scope, depth_mode, selected_themes_json, answers_json, is_complete, answered_count, returned, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO polls_submissions (submission_id, format_id, respondent_type, default_scope, depth_mode, selected_themes_json, answers_json, is_complete, answered_count, returned, created_at, simulated)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           submissionId,
@@ -390,7 +394,8 @@ export class SharedSqlitePollStore {
           input.isComplete ? 1 : 0,
           input.answeredCount,
           returned,
-          input.nowMs
+          input.nowMs,
+          input.simulated ? 1 : 0
         );
       this.db
         .prepare('INSERT INTO polls_submission_keys (email_hmac, submission_id, created_at) VALUES (?, ?, ?)')
@@ -405,8 +410,8 @@ export class SharedSqlitePollStore {
       // Open feedback is stored WITHOUT email_hmac and WITHOUT submission_id (strict unlinkability)
       if (input.openFeedbackClean) {
         this.db
-          .prepare('INSERT INTO polls_open_feedback (feedback_id, format_id, text_clean, created_at) VALUES (?, ?, ?, ?)')
-          .run(crypto.randomUUID(), input.formatId, input.openFeedbackClean, input.nowMs);
+          .prepare('INSERT INTO polls_open_feedback (feedback_id, format_id, text_clean, created_at, simulated) VALUES (?, ?, ?, ?, ?)')
+          .run(crypto.randomUUID(), input.formatId, input.openFeedbackClean, input.nowMs, input.simulated ? 1 : 0);
       }
 
       this.db.prepare('DELETE FROM polls_drafts WHERE email_hmac = ?').run(input.emailHmac);
@@ -587,6 +592,84 @@ export class SharedSqlitePollStore {
       isFinal: r.is_final === 1,
       createdAt: r.created_at,
     }));
+  }
+
+  // ---------- mode (rehearsal | live), synthetic rows, backups ----------
+
+  getMode(): PollMode {
+    const raw = this.getMeta('mode');
+    return isPollMode(raw) ? raw : DEFAULT_POLL_MODE;
+  }
+
+  getModeInfo(): { mode: PollMode; changedAt: string | null; liveSince: string | null } {
+    return { mode: this.getMode(), changedAt: this.getMeta('mode_changed_at'), liveSince: this.getMeta('live_since') };
+  }
+
+  setMode(mode: PollMode, nowMs: number): void {
+    tx(this.db, () => {
+      const iso = new Date(nowMs).toISOString();
+      this.setMeta('mode', mode);
+      this.setMeta('mode_changed_at', iso);
+      if (mode === 'live') this.setMeta('live_since', iso);
+      else this.db.prepare("DELETE FROM polls_meta WHERE key = 'live_since'").run();
+      this.bumpWrites();
+    });
+  }
+
+  getSimulatedCount(formatId: FormatId = this.getFormat()): number {
+    const row = this.db
+      .prepare('SELECT COUNT(*) AS c FROM polls_submissions WHERE format_id = ? AND simulated = 1')
+      .get(formatId) as { c: number };
+    return row.c || 0;
+  }
+
+  /** Removes the synthetic participants only (their rows, open answers, drafts, enrollments and keys). */
+  purgeSimulated(): { submissions: number; openAnswers: number; enrollments: number } {
+    return tx(this.db, () => {
+      const submissions = Number(this.db.prepare('DELETE FROM polls_submissions WHERE simulated = 1').run().changes || 0);
+      const openAnswers = Number(this.db.prepare('DELETE FROM polls_open_feedback WHERE simulated = 1').run().changes || 0);
+      const enrollments = Number(this.db.prepare("DELETE FROM polls_enrollments WHERE email_hmac LIKE 'sim:%'").run().changes || 0);
+      this.db.prepare("DELETE FROM polls_drafts WHERE email_hmac LIKE 'sim:%'").run();
+      this.db.prepare("DELETE FROM polls_submission_keys WHERE email_hmac LIKE 'sim:%'").run();
+      this.db.prepare('DELETE FROM polls_engram_snapshots').run();
+      this.db.prepare("DELETE FROM polls_meta WHERE key = 'analysis_json'").run();
+      this.bumpWrites();
+      return { submissions, openAnswers, enrollments };
+    });
+  }
+
+  /** Anonymous export for a backup: responses (with the simulated flag), scrubbed open answers, analysis. No HMAC, no company name. */
+  exportBackup(): BackupPayload {
+    const formatId = this.getFormat();
+    const rows = this.db
+      .prepare('SELECT submission_id, simulated FROM polls_submissions WHERE format_id = ?')
+      .all(formatId) as { submission_id: string; simulated: number }[];
+    const simById = new Map(rows.map((r) => [r.submission_id, r.simulated === 1]));
+    const submissions = this.listSubmissions(formatId).map((s) => ({ ...s, simulated: simById.get(s.submissionId) === true }));
+    const openFeedback = (
+      this.db
+        .prepare('SELECT text_clean, simulated FROM polls_open_feedback WHERE format_id = ? ORDER BY feedback_id ASC')
+        .all(formatId) as { text_clean: string; simulated: number }[]
+    ).map((r) => ({ text: r.text_clean, simulated: r.simulated === 1 }));
+    const simulated = submissions.filter((s) => s.simulated).length;
+    const enrollments = (this.db.prepare('SELECT COUNT(*) AS c FROM polls_enrollments').get() as { c: number }).c || 0;
+    return {
+      formatId,
+      status: this.getStatus(),
+      mode: this.getMode(),
+      rev: this.getDataVersion(),
+      submissions,
+      openFeedback,
+      analysis: this.getAnalysis(),
+      counts: {
+        submissions: submissions.length,
+        simulated,
+        real: submissions.length - simulated,
+        openFeedback: openFeedback.length,
+        companyNames: this.getCompanyNameCount(),
+        enrollments,
+      },
+    };
   }
 
   reset(opts: { formatId?: FormatId; nowMs?: number } = {}): void {

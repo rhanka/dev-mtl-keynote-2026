@@ -15,6 +15,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono';
 import type { FormatId } from '../../../polls/server/src/analytics.ts';
 import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
+import type { BackupSink } from '../../../polls/server/src/ops.ts';
 import type { Db } from './db.ts';
 import { SqliteCommentStore } from './store.ts';
 import { SharedSqlitePollStore } from './polls-store.ts';
@@ -43,6 +44,9 @@ export type AppConfig = {
   pollPingMs?: number;
   pollBroadcastDebounceMs?: number;
   pollMaxClients?: number;
+  pollBackupSink?: BackupSink | null; // JSON backups before reset/purge/mode switch (server.ts: DATA_DIR/backups + optional S3)
+  pollSlideRefreshMs?: number;        // in-process LLM pass for the slide, at most once per period (default 60 s)
+  pollSimulationTickMs?: number;      // tick of the rehearsal simulation (default 250 ms)
   now?: () => number;
 };
 type User = { sub: string; email: string | null; email_verified: number; name: string | null };
@@ -92,6 +96,9 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
       pingMs: cfg.pollPingMs,
       broadcastDebounceMs: cfg.pollBroadcastDebounceMs,
       maxClients: cfg.pollMaxClients,
+      backupSink: cfg.pollBackupSink,
+      slideRefreshMs: cfg.pollSlideRefreshMs,
+      simulationTickMs: cfg.pollSimulationTickMs,
       now,
     },
     {
