@@ -3,17 +3,17 @@ WEBVTT
 NOTE connaissance/bpmn
 
 1
-00:00:00.000 --> 00:00:06.317 line:88% align:center
+00:00:00.100 --> 00:00:04.120 line:88% align:center
 So what does infinite refactoring
 look like at a large manufacturer?
 
 2
-00:00:06.317 --> 00:00:11.333 line:88% align:center
+00:00:04.200 --> 00:00:07.920 line:88% align:center
 First step: an AI re-documents
 the processes, in BPMN.
 
 3
-00:00:11.333 --> 00:00:18.950 line:88% align:center
+00:00:08.000 --> 00:00:13.150 line:88% align:center
 The one you see is fictional: handling a
 non-conformity, three lanes, seven tasks.
 
