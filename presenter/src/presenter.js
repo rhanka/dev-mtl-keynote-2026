@@ -101,7 +101,8 @@
   }
   function loadAudio() {
     stopAudio(); var au = O.sound && S.ch.audio && S.ch.audio[O.voice]; if (!au) return;
-    var a = new Audio(BASE + au.src); a.preload = 'auto'; a.playbackRate = O.speed; a.preservesPitch = true; S.audio = a; S.audioKey = S.key;
+    var a = new Audio(BASE + au.src + (au.v ? '?v=' + au.v : '')); // v: a new take under the same name is fetched again, never played from the cache
+    a.preload = 'auto'; a.playbackRate = O.speed; a.preservesPitch = true; S.audio = a; S.audioKey = S.key;
     a.addEventListener('error', function () { if (S.audio === a) { S.audio = null; S.tl = T.chapter(S.ch, O.voice, { noAudio: true }); } });
   }
   function playAudio() {
