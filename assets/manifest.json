@@ -25,7 +25,8 @@
  "ciModes": {
   "s3": "CI: fetched from S3 (tools/assets-pull.mjs)",
   "archive": "CI: not needed; kept in S3 so the owner can restore a full working copy (assets-pull --all)",
-  "regenerated": "CI: rebuilt from the repository sources + pulled assets (tools/assets-pull.mjs --derive)"
+  "regenerated": "CI: rebuilt from the repository sources + pulled assets (tools/assets-pull.mjs --derive)",
+  "derive": "CI: fetched from S3 only when --derive has to rebuild a bundle that inlines it (no-op while the bundle is committed)"
  },
  "groups": [
   {
@@ -57,7 +58,7 @@
     "node tools/assets-push.mjs --group clip-credit"
    ],
    "regenerable": "by hand (owner)",
-   "ci": "s3"
+   "ci": "derive"
   },
   {
    "id": "clip-raw-sources",

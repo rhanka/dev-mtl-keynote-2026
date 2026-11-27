@@ -4,7 +4,8 @@
 //
 //   node tools/assets-pull.mjs [--all] [--group <id>]... [--derive] [--dry-run] [--strict] [--jobs <n>]
 //
-//   (default)  the groups the site build needs (ci: "s3")
+//   (default)  the groups the site build needs (ci: "s3"), plus with --derive the groups (ci: "derive") of the
+//              derived bundles that are missing
 //   --all      every group, archives included (ci: "archive"): an owner restoring a full working copy
 //   --group    only these groups (repeatable)
 //   --derive   then run the "derived" builds whose outputs are missing (CI: after the pull, before `npm run build`)
@@ -28,7 +29,9 @@ const DRY = has('--dry-run'), STRICT = has('--strict'), GHA = !!process.env.GITH
 const m = readManifest();
 const groups = new Map(m.groups.map((g) => [g.id, g]));
 for (const g of groupsArg) if (!groups.has(g)) { console.error(`unknown group: ${g}`); process.exit(1); }
-const wanted = (g) => (groupsArg.length ? groupsArg.includes(g.id) : has('--all') || g.ci === 's3');
+// ci "derive": only needed to rebuild a derived bundle; pulled when --derive finds one of its outputs missing
+const needByDerive = new Set(has('--derive') ? (m.derived || []).filter((d) => d.outputs.some((o) => !fs.existsSync(path.join(root, o)))).flatMap((d) => d.inlines || []) : []);
+const wanted = (g) => (groupsArg.length ? groupsArg.includes(g.id) : has('--all') || g.ci === 's3' || (g.ci === 'derive' && needByDerive.has(g.id)));
 
 const todo = [], mismatched = []; let ok = 0;
 for (const f of m.files) {
