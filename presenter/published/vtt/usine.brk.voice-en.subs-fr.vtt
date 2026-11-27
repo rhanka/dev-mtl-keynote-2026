@@ -3,29 +3,22 @@ WEBVTT
 NOTE usine/brk
 
 1
-00:00:00.000 --> 00:00:01.520 line:88% align:center
-Et c'est là que la ligne se rompt.
+00:00:00.000 --> 00:00:04.782 line:88% align:center
+Un petit temps sur la rupture entre IT -
+son legacy - et self-service Business.
 
 2
-00:00:01.600 --> 00:00:05.424 line:88% align:center
+00:00:04.782 --> 00:00:09.323 line:88% align:center
 Jusqu'ici, l'expérience utilisateur
 sortait de notre cycle de développement
 
 3
-00:00:05.424 --> 00:00:07.820 line:88% align:center
+00:00:09.323 --> 00:00:12.168 line:88% align:center
 : on la concevait, on la
 codait, on la livrait.
 
 4
-00:00:07.900 --> 00:00:12.420 line:88% align:center
+00:00:12.168 --> 00:00:16.950 line:88% align:center
 Avec A2UI et les MCP Apps, c'est l'agent
 qui dessine l'interface, à la demande.
-
-5
-00:00:12.500 --> 00:00:14.520 line:88% align:center
-L'écran ne passe plus par notre chaîne.
-
-6
-00:00:14.600 --> 00:00:16.950 line:88% align:center
-C'est ma lecture, pas une mesure.
 

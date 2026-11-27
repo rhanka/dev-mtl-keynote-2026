@@ -3,48 +3,63 @@ WEBVTT
 NOTE connaissance/roles
 
 1
-00:00:00.100 --> 00:00:02.220 line:88% align:center
+00:00:00.100 --> 00:00:01.601 line:88% align:center
 Hence three new roles, in large companies.
 
 2
-00:00:02.300 --> 00:00:05.385 line:88% align:center
+00:00:01.601 --> 00:00:03.816 line:88% align:center
 The enterprise architect for
 ontology: designing the solutions
 
 3
-00:00:05.385 --> 00:00:08.320 line:88% align:center
+00:00:03.816 --> 00:00:05.924 line:88% align:center
 that extract the ontology from
 documents and keep it alive.
 
 4
-00:00:08.400 --> 00:00:11.612 line:88% align:center
+00:00:05.924 --> 00:00:07.853 line:88% align:center
 The enterprise architect for
 AI: designing the agentic
 
 5
-00:00:11.612 --> 00:00:14.050 line:88% align:center
+00:00:07.853 --> 00:00:09.318 line:88% align:center
 factory that keeps refactoring processes.
 
 6
-00:00:14.300 --> 00:00:16.134 line:88% align:center
+00:00:09.318 --> 00:00:10.676 line:88% align:center
 Between the two, on the business side,
 
 7
-00:00:16.134 --> 00:00:18.258 line:88% align:center
+00:00:10.676 --> 00:00:12.248 line:88% align:center
 the AI Transformation
 Lead: deciding what to
 
 8
-00:00:18.258 --> 00:00:19.320 line:88% align:center
+00:00:12.248 --> 00:00:13.034 line:88% align:center
 delegate, and to whom.
 
 9
-00:00:19.400 --> 00:00:21.710 line:88% align:center
+00:00:13.034 --> 00:00:14.856 line:88% align:center
 The same approach is reaching
 software development:
 
 10
-00:00:21.710 --> 00:00:24.110 line:88% align:center
+00:00:14.856 --> 00:00:16.750 line:88% align:center
 the ontology of the company's
 processes and software.
+
+11
+00:00:16.750 --> 00:00:19.537 line:88% align:center
+We see the same concepts reaching software
+- for the large enterprise software
+
+12
+00:00:19.537 --> 00:00:22.038 line:88% align:center
+of service companies: describing the
+data, describing the processes it
+
+13
+00:00:22.038 --> 00:00:24.110 line:88% align:center
+handles, describing the screen
+components, in an ontology.
 
