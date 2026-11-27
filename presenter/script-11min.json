@@ -82,16 +82,9 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": "s0+9.5",
-   "sync": 11,
+   "hold": "s0+7.4",
+   "sync": 9,
    "cues": [
-    {
-     "at": 0,
-     "send": {
-      "type": "anim",
-      "anim": "walk"
-     }
-    },
     {
      "at": "s0+0.3",
      "send": {
@@ -107,7 +100,7 @@
     "1994, seventeen, an inspiring book: Haykin, Neural Networks.",
     "In it a machine learns to read handwritten digits: the work of Yann LeCun."
    ],
-   "check": "Staging 2 (\"La route\", 75 s). Slide: \"Un livre inspirant à 17 ans\", \"chiffres manuscrits · Yann LeCun, 1989\" (not MNIST)."
+   "check": "Staging 1 (\"La tour\", 60 s). Slide: \"Un livre inspirant à 17 ans\", \"chiffres manuscrits · Yann LeCun, 1989\" (not MNIST)."
   },
   {
    "id": "bio/2002",
@@ -119,8 +112,8 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": 10,
-   "sync": 11.5,
+   "hold": 8,
+   "sync": 9,
    "fr": [
     "2002 : master en IA, ingénieur de l'armement.",
     "Un labo de traitement du langage, où je rencontre Cédric.",
@@ -143,8 +136,8 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": 8.5,
-   "sync": 10,
+   "hold": 7,
+   "sync": 8,
    "fr": [
     "2008 : je bascule dans l'IT, avec une cravate.",
     "La prod, l'architecture, les programmes : la Marine, les pompiers, la police aux frontières."
@@ -165,8 +158,8 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": 11,
-   "sync": 12.5,
+   "hold": 9,
+   "sync": 10,
    "fr": [
     "2016 : la cravate s'envole. Le lab IA de l'Intérieur.",
     "Les transformeurs arrivent : pas assez mûrs pour rédiger nos notes de service.",
@@ -191,8 +184,8 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": 7.5,
-   "sync": 9,
+   "hold": 6,
+   "sync": 7,
    "fr": [
     "2022 : je traverse l'Atlantique, direction Montréal.",
     "Architecture pour la séparation de l'A220, de Bombardier vers Airbus, et je pivote à nouveau vers l'IA."
@@ -213,8 +206,8 @@
     "pos": "tr"
    },
    "advance": "slide",
-   "hold": 6.5,
-   "sync": 8,
+   "hold": 5,
+   "sync": 6,
    "fr": [
     "Mi-2025, freelance.",
     "Archi d'entreprise, IA autour des avions.",
@@ -237,7 +230,7 @@
     "pos": "off"
    },
    "advance": "slide",
-   "sync": 13,
+   "sync": 11,
    "slideWait": 2,
    "fr": [
     "Et puis j'ai changé de méthode.",
