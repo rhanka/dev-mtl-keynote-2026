@@ -8,164 +8,164 @@ And now, 2026. We will
 spend a little time here.
 
 2
-00:00:03.300 --> 00:00:06.686 line:88% align:center
+00:00:03.300 --> 00:00:06.922 line:88% align:center
 The principle fits in one
 sentence: up there in orange,
 
 3
-00:00:06.686 --> 00:00:10.442 line:88% align:center
+00:00:06.922 --> 00:00:10.939 line:88% align:center
 humans set the intent and decide
 where it counts; down below,
 
 4
-00:00:10.442 --> 00:00:11.920 line:88% align:center
+00:00:10.939 --> 00:00:12.520 line:88% align:center
 agents run the dev loop.
 
 5
-00:00:12.000 --> 00:00:15.383 line:88% align:center
+00:00:12.600 --> 00:00:17.697 line:88% align:center
 There, the specs - today we co-design,
 even the specs - we delegate,
 
 6
-00:00:15.383 --> 00:00:18.120 line:88% align:center
+00:00:17.697 --> 00:00:21.820 line:88% align:center
 we review the architecture,
 we confirm the ambiguities.
 
 7
-00:00:18.200 --> 00:00:23.920 line:88% align:center
+00:00:21.900 --> 00:00:27.620 line:88% align:center
 In the centre, the production loop:
 agents write, test, review, iterate.
 
 8
-00:00:24.000 --> 00:00:25.720 line:88% align:center
+00:00:27.700 --> 00:00:29.620 line:88% align:center
 What keeps them on track is the harness.
 
 9
-00:00:25.800 --> 00:00:29.420 line:88% align:center
+00:00:29.700 --> 00:00:34.520 line:88% align:center
 The harness, to me, is the factory's
 assembly manual for agents.
 
 10
-00:00:29.500 --> 00:00:34.520 line:88% align:center
+00:00:34.600 --> 00:00:41.020 line:88% align:center
 Its tools, its permissions, its steps,
 its budget, and the moment it must stop.
 
 11
-00:00:34.600 --> 00:00:36.920 line:88% align:center
+00:00:41.100 --> 00:00:43.420 line:88% align:center
 And around it, everything we did
 not talk about two years ago.
 
 12
-00:00:37.000 --> 00:00:40.720 line:88% align:center
+00:00:43.500 --> 00:00:47.220 line:88% align:center
 An MCP gateway: a controlled door
 between the agents and their tools.
 
 13
-00:00:40.800 --> 00:00:44.720 line:88% align:center
+00:00:47.300 --> 00:00:51.320 line:88% align:center
 Non-human identities: one badge per
 agent, which can be taken away.
 
 14
-00:00:44.800 --> 00:00:51.250 line:88% align:center
+00:00:51.400 --> 00:00:55.820 line:88% align:center
 GraphRAG: the memory of the factory
 - architecture, project decisions.
 
 15
-00:00:51.400 --> 00:00:53.848 line:88% align:center
+00:00:55.900 --> 00:00:58.311 line:88% align:center
 Agent evaluation: a test
 gantry on the line,
 
 16
-00:00:53.848 --> 00:00:56.629 line:88% align:center
+00:00:58.311 --> 00:01:01.050 line:88% align:center
 because an agent that seems
 to work is not enough,
 
 17
-00:00:56.629 --> 00:00:58.020 line:88% align:center
+00:01:01.050 --> 00:01:02.420 line:88% align:center
 you need a feedback loop.
 
 18
-00:00:58.100 --> 00:01:02.520 line:88% align:center
+00:01:02.500 --> 00:01:05.820 line:88% align:center
 FinOps, because the token
 has become a raw material.
 
 19
-00:01:02.600 --> 00:01:05.720 line:88% align:center
+00:01:05.900 --> 00:01:09.020 line:88% align:center
 At the exit, the ramp: continuous
 integration and deployment.
 
 20
-00:01:05.800 --> 00:01:08.896 line:88% align:center
+00:01:09.100 --> 00:01:12.009 line:88% align:center
 There, tests explode:
 agents write far more
 
 21
-00:01:08.896 --> 00:01:11.920 line:88% align:center
+00:01:12.009 --> 00:01:14.850 line:88% align:center
 of them than we do, and open far more PRs.
 
 22
-00:01:12.000 --> 00:01:15.820 line:88% align:center
+00:01:15.000 --> 00:01:18.720 line:88% align:center
 We do not forget cyber - managing secrets
 and vulnerabilities: we get rigorous.
 
 23
-00:01:15.900 --> 00:01:19.320 line:88% align:center
+00:01:18.800 --> 00:01:21.820 line:88% align:center
 And vulnerabilities in production:
 there are more than two a week.
 
 24
-00:01:19.400 --> 00:01:22.120 line:88% align:center
+00:01:21.900 --> 00:01:24.620 line:88% align:center
 None of these undertakings belongs
 to the historical AI track.
 
 25
-00:01:22.200 --> 00:01:24.973 line:88% align:center
+00:01:24.700 --> 00:01:28.483 line:88% align:center
 They belong to those who
 know how to design systems
 
 26
-00:01:24.973 --> 00:01:26.441 line:88% align:center
+00:01:28.483 --> 00:01:30.485 line:88% align:center
 and reason about risk. You,
 
 27
-00:01:26.441 --> 00:01:27.420 line:88% align:center
+00:01:30.485 --> 00:01:31.820 line:88% align:center
 that is, up there.
 
 28
-00:01:27.500 --> 00:01:29.150 line:88% align:center
+00:01:31.900 --> 00:01:33.512 line:88% align:center
 According to GitHub, in September,
 
 29
-00:01:29.150 --> 00:01:31.820 line:88% align:center
+00:01:33.512 --> 00:01:36.120 line:88% align:center
 agents opened more than forty
 percent of pull requests.
 
 30
-00:01:31.900 --> 00:01:34.751 line:88% align:center
+00:01:36.200 --> 00:01:39.456 line:88% align:center
 And according to Gartner,
 seventy-one percent of organizations
 
 31
-00:01:34.751 --> 00:01:36.820 line:88% align:center
+00:01:39.456 --> 00:01:41.820 line:88% align:center
 want to deploy agentic
 systems within a year.
 
 32
-00:01:36.900 --> 00:01:39.350 line:88% align:center
+00:01:41.900 --> 00:01:44.450 line:88% align:center
 Twenty-one percent have
 governance in place.
 
 33
-00:01:39.500 --> 00:01:41.420 line:88% align:center
+00:01:44.600 --> 00:01:46.420 line:88% align:center
 A fifty-point gap. That is our subject.
 
 34
-00:01:41.500 --> 00:01:43.520 line:88% align:center
+00:01:46.500 --> 00:01:48.520 line:88% align:center
 Now, this factory does
 not look the same from
 
 35
-00:01:43.520 --> 00:01:45.450 line:88% align:center
+00:01:48.520 --> 00:01:50.450 line:88% align:center
 one company to the next.
 Four quick visits.
 

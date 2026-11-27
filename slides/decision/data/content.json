@@ -802,8 +802,8 @@
         "doctolibTalk",
         "bezos"
       ],
-      "en": "On the line, the human gate follows the reversible / irreversible split (Jeff Bezos's two-way vs one-way doors): while ordinary boxes pass through, agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. In a 2026 survey of teams running agents in production, most agents still execute only a few steps before a human steps in. As Satya Nadella put it on The Pragmatic Engineer (16 Nov 2026), when code generation becomes cheap, what becomes hard is verification.",
-      "fr": "Sur la ligne, le portique humain applique le partage réversible / irréversible (portes à double sens vs sens unique de Jeff Bezos) : pendant que les lots passent, les agents tranchent et tracent eux-mêmes les décisions réversibles. Le portique ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Dans une enquête de 2026 auprès d'équipes en production, la plupart des agents n'exécutent encore que quelques étapes avant qu'un humain intervienne. Comme le résume Satya Nadella dans The Pragmatic Engineer (16 nov. 2026), quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification."
+      "en": "On the line, the human gate follows the reversible / irreversible split (Jeff Bezos's two-way vs one-way doors): while ordinary boxes pass through, agents settle and log reversible decisions on their own. The gate lights up only for a batch of irreversible decisions to make, and at the end of the line to confirm in one go the logged reversible decisions. A 2026 marker: according to METR, the best agents complete half the time development tasks that take a human 6 to 18 hours. As Satya Nadella put it on The Pragmatic Engineer (16 Nov 2026), when code generation becomes cheap, what becomes hard is verification.",
+      "fr": "Sur la ligne, le portique humain applique le partage réversible / irréversible (portes à double sens vs sens unique de Jeff Bezos) : pendant que les lots passent, les agents tranchent et tracent eux-mêmes les décisions réversibles. Le portique ne s'allume que pour un lot de décisions irréversibles à prendre, puis en fin de chaîne pour confirmer d'un coup les décisions réversibles tracées. Un repère 2026 : selon METR, les meilleurs agents réussissent une fois sur deux des tâches de développement qui prennent de 6 à 18 heures à un humain. Comme le résume Satya Nadella dans The Pragmatic Engineer (16 nov. 2026), quand générer du code ne coûte plus rien, ce qui devient difficile, c'est la vérification."
     },
     "doctolib": {
       "term": "r.doc.brand",
@@ -916,10 +916,13 @@
       "url": "https://github.com/rhanka/h2a"
     },
     "practitioners": {
-      "status": "research",
-      "label": "Pan, Arabzadeh, Cogo et al., \"Measuring Agents in Production\", arXiv 2512.04123 (306 practitioners, 20 case studies).",
-      "quote": "68% execute at most 10 steps before human intervention",
-      "url": "https://arxiv.org/abs/2512.04123"
+      "status": "secondary",
+      "label": "METR, Frontier Risk Report (Feb-Mar 2026), 19 May 2026, and METR time horizons: Claude Opus 4.6 reaches a 50% time horizon of 17.8 h on low-messiness tasks and 6.4 h on high-messiness tasks (figures given by the speaker, 27 Nov 2026).",
+      "quote": "METR 2026 · 6- to 18-hour tasks completed half the time / tâches de 6 à 18 h réussies 1 fois sur 2",
+      "url": "https://metr.org/blog/2026-05-19-frontier-risk-report/",
+      "more": [
+        "https://metr.org/time-horizons/"
+      ]
     },
     "nadella": {
       "status": "verified",

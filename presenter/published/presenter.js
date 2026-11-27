@@ -426,7 +426,18 @@
   }
   function playAudio() {
     var a = S.audio; if (!a) return; try { a.currentTime = Math.min(S.t, (a.duration || 1e9) - 0.05); } catch (e) { /* not seekable yet */ }
-    var p = a.play(); if (p && p.catch) p.catch(function () { if (S.audio === a && S.mode === 'playing') { pause(); S.msg = tr('nosound'); paint(); } });
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (S.audio === a && S.mode === 'playing') { pause(); S.msg = tr('nosound'); paint(); soundHint(); } });
+  }
+  // The browser refused the voice (no gesture on the page yet): the narration waits, armed, and starts on the first click, tap or key.
+  function soundHint() {
+    if ($('pz-sound-hint')) return;
+    var h = el('button', { id: 'pz-sound-hint', type: 'button' }, ui() === 'en' ? '🔊 click to enable sound' : '🔊 cliquer pour activer le son');
+    h.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;border:0;cursor:pointer;background:rgba(11,13,50,.88);color:#fff;font:500 13px/1.3 Inter,system-ui,sans-serif;padding:6px 12px;border-radius:14px';
+    var go = function () { // after the handlers of that gesture: a click on play has already started it
+      window.removeEventListener('click', go, true); window.removeEventListener('keydown', go, true); h.remove();
+      setTimeout(function () { if (O.sound && S.mode !== 'playing') play(); }, 0);
+    };
+    window.addEventListener('click', go, true); window.addEventListener('keydown', go, true); document.body.appendChild(h);
   }
   // Seconds the deck needs between two chapters (a slide change plays a transition); 0 inside a slide.
   function gapTo(from, to) { if (!from || !to) return 0; var a = from.split('/')[0], b = to.split('/')[0]; if (a === b) return 0; if (Deck.transitionMs) return (Deck.transitionMs(a, b) || 0) / 1000 + 0.15; return ((D.slides[a] || {}).exitMs || 0) / 1000 + 1.2; }

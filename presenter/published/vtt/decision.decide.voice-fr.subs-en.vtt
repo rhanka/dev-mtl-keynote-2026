@@ -65,36 +65,36 @@ diagram, four options.
 Now I can answer.
 
 14
-00:00:38.400 --> 00:00:41.363 line:88% align:center
+00:00:38.400 --> 00:00:41.891 line:88% align:center
 The agent could even have spared
 me a bad choice by taking
 
 15
-00:00:41.363 --> 00:00:44.020 line:88% align:center
+00:00:41.891 --> 00:00:45.020 line:88% align:center
 option D on its own:
 configurable, hence reversible.
 
 16
-00:00:44.100 --> 00:00:47.055 line:88% align:center
+00:00:45.100 --> 00:00:48.055 line:88% align:center
 Set per environment, so it
 can be rolled back—and,
 
 17
-00:00:47.055 --> 00:00:50.720 line:88% align:center
+00:00:48.055 --> 00:00:51.720 line:88% align:center
 on the security side on B,
 behavioural checks on IP addresses.
 
 18
-00:00:50.800 --> 00:00:53.115 line:88% align:center
+00:00:51.800 --> 00:00:55.351 line:88% align:center
 It is that configurability
 that makes the decision
 
 19
-00:00:53.115 --> 00:00:54.920 line:88% align:center
+00:00:55.351 --> 00:00:58.120 line:88% align:center
 reversible, and can make it acceptable.
 
 20
-00:00:55.000 --> 00:01:00.350 line:88% align:center
+00:00:58.200 --> 00:01:03.550 line:88% align:center
 We move from a hidden, imposed decision
 to an explicit, reversible decision.
 

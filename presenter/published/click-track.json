@@ -53,7 +53,6 @@
   "delegation/manage",
   "delegation/dry",
   "delegation/org",
-  "sondage/resultats",
   "journee/timeline",
   "journee/concepts",
   "journee/graph",
@@ -63,7 +62,7 @@
  "note": "seconds at speed 1, no recording; types: goto, send, freeze, release, next, slide, end (src/timing.js, T.clicks)",
  "fr": {
   "voice": "fr",
-  "total": 1844.89,
+  "total": 1841.11,
   "chapters": [
    {
     "id": "ouverture/conf",
@@ -1768,8 +1767,8 @@
    {
     "id": "decision/build",
     "start": 1453.28,
-    "dur": 79.17,
-    "narr": 78.37,
+    "dur": 82.63,
+    "narr": 81.83,
     "after": 0,
     "gap": 0,
     "clicks": [
@@ -1782,8 +1781,8 @@
       "by": "next"
      },
      {
-      "t": 1532.44,
-      "rel": 79.17,
+      "t": 1535.9,
+      "rel": 82.63,
       "type": "next",
       "sentence": 11,
       "offset": 4.15,
@@ -1793,14 +1792,14 @@
    },
    {
     "id": "delegation/graph",
-    "start": 1535.14,
+    "start": 1538.6,
     "dur": 26.85,
     "narr": 26.05,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1535.14,
+      "t": 1538.6,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1808,7 +1807,7 @@
       "by": "next"
      },
      {
-      "t": 1561.99,
+      "t": 1565.45,
       "rel": 26.85,
       "type": "next",
       "sentence": 3,
@@ -1819,14 +1818,14 @@
    },
    {
     "id": "delegation/two",
-    "start": 1561.99,
-    "dur": 78.97,
-    "narr": 78.17,
+    "start": 1565.45,
+    "dur": 80.82,
+    "narr": 80.02,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1561.99,
+      "t": 1565.45,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1834,25 +1833,25 @@
       "by": "next"
      },
      {
-      "t": 1640.96,
-      "rel": 78.97,
+      "t": 1646.27,
+      "rel": 80.82,
       "type": "next",
       "sentence": 10,
-      "offset": 10.39,
-      "word": 20
+      "offset": 12.24,
+      "word": 24
      }
     ]
    },
    {
     "id": "delegation/manage",
-    "start": 1640.96,
+    "start": 1646.27,
     "dur": 27.33,
     "narr": 26.53,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1640.96,
+      "t": 1646.27,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1860,7 +1859,7 @@
       "by": "next"
      },
      {
-      "t": 1668.29,
+      "t": 1673.59,
       "rel": 27.33,
       "type": "next",
       "sentence": 7,
@@ -1871,14 +1870,14 @@
    },
    {
     "id": "delegation/dry",
-    "start": 1668.29,
+    "start": 1673.59,
     "dur": 24.83,
     "narr": 24.03,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1668.29,
+      "t": 1673.59,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1886,7 +1885,7 @@
       "by": "next"
      },
      {
-      "t": 1693.12,
+      "t": 1698.42,
       "rel": 24.83,
       "type": "next",
       "sentence": 4,
@@ -1897,14 +1896,14 @@
    },
    {
     "id": "delegation/org",
-    "start": 1693.12,
+    "start": 1698.42,
     "dur": 19.44,
     "narr": 18.64,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1693.12,
+      "t": 1698.42,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -1912,7 +1911,7 @@
       "by": "next"
      },
      {
-      "t": 1712.55,
+      "t": 1717.86,
       "rel": 19.44,
       "type": "next",
       "sentence": 2,
@@ -1922,41 +1921,15 @@
     ]
    },
    {
-    "id": "sondage/resultats",
-    "start": 1715.25,
-    "dur": 7.89,
-    "narr": 7.09,
+    "id": "journee/timeline",
+    "start": 1720.56,
+    "dur": 47.66,
+    "narr": 46.86,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1715.25,
-      "rel": 0,
-      "type": "goto",
-      "slide": "sondage",
-      "view": "resultats",
-      "by": "next"
-     },
-     {
-      "t": 1723.14,
-      "rel": 7.89,
-      "type": "next",
-      "sentence": 1,
-      "offset": 4.61,
-      "word": 8
-     }
-    ]
-   },
-   {
-    "id": "journee/timeline",
-    "start": 1724.34,
-    "dur": 47.66,
-    "narr": 46.86,
-    "after": 0,
-    "gap": 1.2,
-    "clicks": [
-     {
-      "t": 1724.34,
+      "t": 1720.56,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1964,7 +1937,7 @@
       "by": "next"
      },
      {
-      "t": 1772,
+      "t": 1768.22,
       "rel": 47.66,
       "type": "next",
       "sentence": 8,
@@ -1975,14 +1948,14 @@
    },
    {
     "id": "journee/concepts",
-    "start": 1772,
+    "start": 1768.22,
     "dur": 7.65,
     "narr": 6.85,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1772,
+      "t": 1768.22,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -1990,7 +1963,7 @@
       "by": "next"
      },
      {
-      "t": 1779.65,
+      "t": 1775.87,
       "rel": 7.65,
       "type": "next",
       "sentence": 1,
@@ -2001,14 +1974,14 @@
    },
    {
     "id": "journee/graph",
-    "start": 1779.65,
+    "start": 1775.87,
     "dur": 10.78,
     "narr": 9.98,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1779.65,
+      "t": 1775.87,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -2016,7 +1989,7 @@
       "by": "next"
      },
      {
-      "t": 1790.43,
+      "t": 1786.65,
       "rel": 10.78,
       "type": "next",
       "sentence": 1,
@@ -2027,14 +2000,14 @@
    },
    {
     "id": "journee/talks",
-    "start": 1790.43,
+    "start": 1786.65,
     "dur": 31.87,
     "narr": 31.07,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1790.43,
+      "t": 1786.65,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -2042,7 +2015,7 @@
       "by": "next"
      },
      {
-      "t": 1822.3,
+      "t": 1818.52,
       "rel": 31.87,
       "type": "next",
       "sentence": 4,
@@ -2053,14 +2026,14 @@
    },
    {
     "id": "journee/agenda",
-    "start": 1822.3,
+    "start": 1818.52,
     "dur": 22.59,
     "narr": 21.79,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1822.3,
+      "t": 1818.52,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -2068,7 +2041,7 @@
       "by": "next"
      },
      {
-      "t": 1844.89,
+      "t": 1841.11,
       "rel": 22.59,
       "type": "end",
       "sentence": 7,
@@ -2081,7 +2054,7 @@
  },
  "en": {
   "voice": "en",
-  "total": 1700.72,
+  "total": 1696.68,
   "chapters": [
    {
     "id": "ouverture/conf",
@@ -3786,8 +3759,8 @@
    {
     "id": "decision/build",
     "start": 1332.82,
-    "dur": 81.72,
-    "narr": 80.92,
+    "dur": 84.07,
+    "narr": 83.27,
     "after": 0,
     "gap": 0,
     "clicks": [
@@ -3800,8 +3773,8 @@
       "by": "next"
      },
      {
-      "t": 1414.53,
-      "rel": 81.72,
+      "t": 1416.89,
+      "rel": 84.07,
       "type": "next",
       "sentence": 11,
       "offset": 6.06,
@@ -3811,14 +3784,14 @@
    },
    {
     "id": "delegation/graph",
-    "start": 1417.23,
+    "start": 1419.59,
     "dur": 20.82,
     "narr": 20.02,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1417.23,
+      "t": 1419.59,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3826,7 +3799,7 @@
       "by": "next"
      },
      {
-      "t": 1438.06,
+      "t": 1440.42,
       "rel": 20.82,
       "type": "next",
       "sentence": 3,
@@ -3837,14 +3810,14 @@
    },
    {
     "id": "delegation/two",
-    "start": 1438.06,
-    "dur": 71.46,
-    "narr": 70.66,
+    "start": 1440.42,
+    "dur": 73.29,
+    "narr": 72.49,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1438.06,
+      "t": 1440.42,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3852,25 +3825,25 @@
       "by": "next"
      },
      {
-      "t": 1509.52,
-      "rel": 71.46,
+      "t": 1513.71,
+      "rel": 73.29,
       "type": "next",
       "sentence": 10,
-      "offset": 9.73,
-      "word": 20
+      "offset": 11.57,
+      "word": 24
      }
     ]
    },
    {
     "id": "delegation/manage",
-    "start": 1509.52,
+    "start": 1513.71,
     "dur": 27.85,
     "narr": 27.05,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1509.52,
+      "t": 1513.71,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3878,7 +3851,7 @@
       "by": "next"
      },
      {
-      "t": 1537.37,
+      "t": 1541.56,
       "rel": 27.85,
       "type": "next",
       "sentence": 7,
@@ -3889,14 +3862,14 @@
    },
    {
     "id": "delegation/dry",
-    "start": 1537.37,
+    "start": 1541.56,
     "dur": 20.31,
     "narr": 19.51,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1537.37,
+      "t": 1541.56,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3904,7 +3877,7 @@
       "by": "next"
      },
      {
-      "t": 1557.69,
+      "t": 1561.88,
       "rel": 20.31,
       "type": "next",
       "sentence": 4,
@@ -3915,14 +3888,14 @@
    },
    {
     "id": "delegation/org",
-    "start": 1557.69,
+    "start": 1561.88,
     "dur": 17.82,
     "narr": 17.02,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1557.69,
+      "t": 1561.88,
       "rel": 0,
       "type": "goto",
       "slide": "delegation",
@@ -3930,7 +3903,7 @@
       "by": "next"
      },
      {
-      "t": 1575.51,
+      "t": 1579.7,
       "rel": 17.82,
       "type": "next",
       "sentence": 2,
@@ -3940,41 +3913,15 @@
     ]
    },
    {
-    "id": "sondage/resultats",
-    "start": 1578.21,
-    "dur": 7.03,
-    "narr": 6.23,
+    "id": "journee/timeline",
+    "start": 1582.4,
+    "dur": 44.88,
+    "narr": 44.08,
     "after": 0,
     "gap": 2.7,
     "clicks": [
      {
-      "t": 1578.21,
-      "rel": 0,
-      "type": "goto",
-      "slide": "sondage",
-      "view": "resultats",
-      "by": "next"
-     },
-     {
-      "t": 1585.24,
-      "rel": 7.03,
-      "type": "next",
-      "sentence": 1,
-      "offset": 3.92,
-      "word": 7
-     }
-    ]
-   },
-   {
-    "id": "journee/timeline",
-    "start": 1586.44,
-    "dur": 44.88,
-    "narr": 44.08,
-    "after": 0,
-    "gap": 1.2,
-    "clicks": [
-     {
-      "t": 1586.44,
+      "t": 1582.4,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -3982,7 +3929,7 @@
       "by": "next"
      },
      {
-      "t": 1631.32,
+      "t": 1627.28,
       "rel": 44.88,
       "type": "next",
       "sentence": 8,
@@ -3993,14 +3940,14 @@
    },
    {
     "id": "journee/concepts",
-    "start": 1631.32,
+    "start": 1627.28,
     "dur": 7.22,
     "narr": 6.42,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1631.32,
+      "t": 1627.28,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -4008,7 +3955,7 @@
       "by": "next"
      },
      {
-      "t": 1638.54,
+      "t": 1634.5,
       "rel": 7.22,
       "type": "next",
       "sentence": 1,
@@ -4019,14 +3966,14 @@
    },
    {
     "id": "journee/graph",
-    "start": 1638.54,
+    "start": 1634.5,
     "dur": 11.01,
     "narr": 10.21,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1638.54,
+      "t": 1634.5,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -4034,7 +3981,7 @@
       "by": "next"
      },
      {
-      "t": 1649.55,
+      "t": 1645.51,
       "rel": 11.01,
       "type": "next",
       "sentence": 1,
@@ -4045,14 +3992,14 @@
    },
    {
     "id": "journee/talks",
-    "start": 1649.55,
+    "start": 1645.51,
     "dur": 28.58,
     "narr": 27.78,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1649.55,
+      "t": 1645.51,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -4060,7 +4007,7 @@
       "by": "next"
      },
      {
-      "t": 1678.13,
+      "t": 1674.09,
       "rel": 28.58,
       "type": "next",
       "sentence": 4,
@@ -4071,14 +4018,14 @@
    },
    {
     "id": "journee/agenda",
-    "start": 1678.13,
+    "start": 1674.09,
     "dur": 22.59,
     "narr": 21.79,
     "after": 0,
     "gap": 0,
     "clicks": [
      {
-      "t": 1678.13,
+      "t": 1674.09,
       "rel": 0,
       "type": "goto",
       "slide": "journee",
@@ -4086,7 +4033,7 @@
       "by": "next"
      },
      {
-      "t": 1700.72,
+      "t": 1696.68,
       "rel": 22.59,
       "type": "end",
       "sentence": 7,

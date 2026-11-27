@@ -3,79 +3,79 @@ WEBVTT
 NOTE decision/build
 
 1
-00:00:00.000 --> 00:00:02.120 line:88% align:center
+00:00:00.200 --> 00:00:02.420 line:88% align:center
 Then the agents build. For days.
 
 2
-00:00:02.200 --> 00:00:05.250 line:88% align:center
+00:00:02.500 --> 00:00:05.420 line:88% align:center
 A conductor runs the plan: it
 is a program, not a person.
 
 3
-00:00:05.400 --> 00:00:09.550 line:88% align:center
+00:00:05.500 --> 00:00:09.320 line:88% align:center
 It launches the agents lot after lot,
 spots the one that stalls, relaunches it.
 
 4
-00:00:09.700 --> 00:00:13.450 line:88% align:center
+00:00:09.400 --> 00:00:13.120 line:88% align:center
 The human gate follows one simple
 rule: reversible or irreversible.
 
 5
-00:00:13.600 --> 00:00:15.403 line:88% align:center
+00:00:13.200 --> 00:00:14.949 line:88% align:center
 At Doctolib, their Product Builders
 settle reversible decisions
 
 6
-00:00:15.403 --> 00:00:16.920 line:88% align:center
+00:00:14.949 --> 00:00:16.420 line:88% align:center
 on their own, informing
 instead of asking permission.
 
 7
-00:00:17.000 --> 00:00:21.050 line:88% align:center
+00:00:16.500 --> 00:00:20.420 line:88% align:center
 And leave irreversible ones to the PM.
 
 8
-00:00:21.300 --> 00:00:24.030 line:88% align:center
+00:00:20.500 --> 00:00:23.045 line:88% align:center
 On my line, it is the same
 split between the agent and me:
 
 9
-00:00:24.030 --> 00:00:27.090 line:88% align:center
+00:00:23.045 --> 00:00:25.898 line:88% align:center
 what is reversible is settled,
 logged, and confirmed in one go at
 
 10
-00:00:27.090 --> 00:00:30.150 line:88% align:center
+00:00:25.898 --> 00:00:28.750 line:88% align:center
 the end of the line; what is
 irreversible comes to me in batches.
 
 11
-00:00:30.500 --> 00:00:33.320 line:88% align:center
+00:00:28.900 --> 00:00:31.620 line:88% align:center
 When it goes wrong, we go back to
 the decision, not to the code.
 
 12
-00:00:33.400 --> 00:00:36.820 line:88% align:center
+00:00:31.700 --> 00:00:35.220 line:88% align:center
 The number of agents and the
 duration, here, are an illustration.
 
 13
-00:00:36.900 --> 00:00:39.756 line:88% align:center
-One marker, from a survey
-of teams in production:
+00:00:35.300 --> 00:00:40.176 line:88% align:center
+A 2026 marker: according to METR, the
+best agents succeed half the time on
 
 14
-00:00:39.756 --> 00:00:44.420 line:88% align:center
-sixty-eight percent of agents execute at
-most ten steps before a human steps in.
+00:00:40.176 --> 00:00:44.920 line:88% align:center
+development tasks that take a human
+several hours to a full working day.
 
 15
-00:00:44.500 --> 00:00:47.120 line:88% align:center
+00:00:45.000 --> 00:00:47.620 line:88% align:center
 The factory runs. But we watch it run.
 
 16
-00:00:47.200 --> 00:00:50.250 line:88% align:center
+00:00:47.700 --> 00:00:50.650 line:88% align:center
 Now let us take that architecture
 again, the one on the board.
 

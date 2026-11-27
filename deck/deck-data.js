@@ -24,7 +24,7 @@ window.DECK = {
   // results page): 'a' = /sondage/ (current page), 'b' = /sondage/b/ (same app on design system 0.49.0). See polls/README.md, A/B.
   // qr: false = NO poll QR anywhere in the deck (title slide, corner and large QR of the screen, results slide) and no simulated feed.
   poll: { variant: 'a' },
-  order: ['ouverture', 'bio', 'usine', 'connaissance', 'decision', 'delegation', 'sondage', 'journee'],
+  order: ['ouverture', 'bio', 'usine', 'connaissance', 'decision', 'delegation', 'journee'],
   slides: {
     ouverture: { file: 'slides/ouverture.html', title: 'Ouverture', nav: { fr: 'Ouverture', en: 'Opening' }, short: { fr: 'Ouverture', en: 'Opening' }, sections: { qui: 'bio' }, exit: 'book', exitMs: 1050, wip: 'top' },
     bio: { file: 'slides/bio.html', title: 'Ma bio', nav: { fr: 'Qui je suis', en: 'Who I am' }, short: { fr: 'Qui je suis', en: 'Who I am' }, api: 'BioSlide', playTool: 0, entry: 'book', entryOwn: true, exitMs: 0, wip: 'mid' },
