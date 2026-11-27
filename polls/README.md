@@ -58,11 +58,10 @@ npm --prefix polls run analyst        # script laptop de scène (agrégats -> pa
 
 ## Keynote runs: rehearsal / live mode, backups, simulation, pre-rendered slide (2026-11-27)
 
-Shared logic lives in `polls/server/src/ops.ts` (tests: `polls/server/test/ops.test.ts`). The production wiring of
-`review/remote` (the only deployed backend, `keynote-feedbacks`) is delivered as a patch, `polls/server/patches/review-remote-ops.patch`
-(routes in `polls-router.ts`, store methods, idempotent `simulated` column migration, env wiring, tests
-`review/remote/test/polls-ops.test.ts`): apply it with `git apply polls/server/patches/review-remote-ops.patch` once the
-owner of `review/` agrees, then `npm --prefix review run remote:test` and `npm --prefix review run remote:build`.
+Shared logic lives in `polls/server/src/ops.ts` (tests: `polls/server/test/ops.test.ts`), wired into `review/remote`
+(the only deployed backend, `keynote-feedbacks`): routes in `polls-router.ts`, store methods in `polls-store.ts`, idempotent
+`simulated` column migration in `db.ts`, env wiring in `server.ts`, tests `review/remote/test/polls-ops.test.ts`
+(`npm --prefix review run remote:test`, bundle `npm --prefix review run remote:build`).
 
 - **Mode** `GET|POST /api/polls/admin/mode` `{ mode: "rehearsal" | "live", force? }`, persisted in `polls_meta`, default
   `rehearsal`. Switching to `live` writes a backup then purges the results once (the « freeze » before the real run).
@@ -85,7 +84,7 @@ owner of `review/` agrees, then `npm --prefix review run remote:test` and `npm -
 
 ### Deploy note for `stp-apps` (no secret, no e-mail in manifests)
 
-Redeploy `keynote-feedbacks` with the rebuilt `review/remote/dist/server.mjs` (after the patch is applied). No new Secret,
+Redeploy `keynote-feedbacks` with the rebuilt `review/remote/dist/server.mjs`. No new Secret,
 no new PVC, no new bucket. Optional new environment variables:
 
 | Variable | Default | Role |
