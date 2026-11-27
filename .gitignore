@@ -57,6 +57,7 @@ slides/bio/dist/bio.html
 slides/usine/dist/usine-qa.html
 cinematic/dist/cinematic.js
 cinematic/data/usine-layout.json
+slides/decision/dist/decision.html
 
 # avatar capture pipeline of the speaker (likeness): local only
 cinematic/avatar/

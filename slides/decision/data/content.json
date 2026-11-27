@@ -979,8 +979,8 @@
     },
     "clipsrc": {
       "status": "secondary",
-      "label": "Sequence designated by the speaker: from 0:40 of this video (576×240). The picture shown is the same passage from a 1080p upload ((private config), 53.8 s to 72.5 s); the French audio track (FR dub, Dubbing Brothers, 2007) comes from (private config) (41.0 s to 58.9 s, rate-aligned). None is an official channel of the rights holder.",
-      "url": "(designated upload: address in the private presenter/private/clip-sources.json)"
+      "label": "Sequence designated by the speaker: from 0:40 of this video (576×240). The picture shown is the same passage from a 1080p upload ({{clip.video.short}}, 53.8 s to 72.5 s); the French audio track (FR dub, Dubbing Brothers, 2007) comes from {{clip.frAudio.short}} (41.0 s to 58.9 s, rate-aligned). None is an official channel of the rights holder.",
+      "url": "{{clip.designated}}"
     },
     "answer": {
       "status": "owner",

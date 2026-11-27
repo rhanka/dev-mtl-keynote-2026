@@ -45,6 +45,21 @@
    "ci": "s3"
   },
   {
+   "id": "clip-credit",
+   "class": "internal",
+   "include": [
+    "presenter/private/clip-sources.json"
+   ],
+   "what": "Addresses of the third-party uploads the clip comes from (designated sequence, 1080p video, FR dub). The decision slide build injects them into its sources panel ({{clip.<key>}} in slides/decision/data/content.json), so the site shows the full credit while the repository holds none of them.",
+   "source": "written by the owner from the provenance of slides/decision/media/README.md; template slides/decision/tools/clip-sources.example.json",
+   "regenerate": [
+    "owner only: edit presenter/private/clip-sources.json",
+    "node tools/assets-push.mjs --group clip-credit"
+   ],
+   "regenerable": "by hand (owner)",
+   "ci": "s3"
+  },
+  {
    "id": "clip-raw-sources",
    "class": "copyrighted-media",
    "include": [
@@ -264,9 +279,25 @@
     "speaker-faces"
    ],
    "ci": "regenerated"
+  },
+  {
+   "id": "decision",
+   "outputs": [
+    "slides/decision/dist/decision.html"
+   ],
+   "cwd": "slides/decision",
+   "command": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "inlines": [
+    "clip-credit",
+    "clip-five-options"
+   ],
+   "ci": "regenerated"
   }
  ],
- "derivedNote": "Until the history rewrite these bundles are still committed, so --derive finds them present and does nothing. Rebuilds checked byte-identical on 2026-11-27 (bio.html differs only by its build date).",
+ "derivedNote": "Until the history rewrite these bundles are still committed, so --derive finds them present and does nothing. Rebuilds checked byte-identical on 2026-11-27 (bio.html differs only by its build date; decision.html identical with the injected credit).",
  "scrubbed": [
   {
    "path": "slides/bio/tools/productivity.mjs",
@@ -554,6 +585,12 @@
    "sha256": "0fb73f2198c093ddc84eaad895c65cf9b1c67c17fe80a20fa76d93e4890f6abd",
    "size": 7143369,
    "group": "avatar-source"
+  },
+  {
+   "path": "presenter/private/clip-sources.json",
+   "sha256": "a4848de78e0481b7802aa420870dca84d09754f20ef5f3fe28b72573380f90b3",
+   "size": 668,
+   "group": "clip-credit"
   },
   {
    "path": "presenter/private/source-audio/five-options.en.orig.mp4",
