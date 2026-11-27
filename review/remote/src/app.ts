@@ -2,6 +2,7 @@
 //   /auth/login, /auth/oauth/callback, /auth/logout/done   the sign-in at the IdP, as top-level navigations
 //   /api/me, /api/logout, /api/config, /api/deck/threads   the deck comments page's own calls
 //   /api/artifacts/:id/comments ...                        the artifact router of @sentropic/comments over SQLite
+//   /api/comments/pending, /api/comments/:id/approve|reject   moderation, for the verified e-mails of ADMIN_EMAILS
 //   /api/polls/*                                           the live keynote poll (drafts, submit, aggregates, graph/engram, SSE, admin)
 // The page lives on another origin of the same site (sent-tech.ca): the session is a host-only, HttpOnly,
 // SameSite=Lax cookie of THIS host, sent by `fetch(..., { credentials: 'include' })`. Because every sibling
@@ -12,6 +13,7 @@ import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { CommentNotFoundError } from '@sentropic/comments';
 import { createArtifactCommentsRouter } from '@sentropic/comments/artifact-hono';
 import type { FormatId } from '../../../polls/server/src/analytics.ts';
 import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
@@ -31,6 +33,7 @@ export type AppConfig = {
   sessionTtlSec: number;
   adminEmails: string[];    // verified e-mails that may moderate comments and manage polls
   writesPerMinute: number;  // comment writes per user per minute (default 30)
+  moderation?: boolean;     // default true: a comment is 'pending' until an admin approves it (owner decision, 2026-11-27)
   pollFormat?: FormatId;
   emailHmacSecret?: string; // optional override; otherwise derived or persisted in polls_meta
   hmacFallbackSeed?: string;
@@ -55,6 +58,8 @@ type SessionRow = { sub: string; created_at: number; expires_at: number };
 const ARTIFACT = /^[\w-]{1,64}(:[\w.:-]{0,64})?$/;
 const TX_TTL = 600;
 const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] as string));
+const SIGN_IN = 'Connectez-vous avec un e-mail vérifié pour commenter. / Sign in with a verified e-mail to comment.';
+const UNVERIFIED = 'Un e-mail vérifié est requis pour commenter. / A verified e-mail is required to comment.';
 const safeEqual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: SqliteCommentStore; pollStore?: SharedSqlitePollStore }) {
@@ -65,7 +70,8 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
   const admins = new Set(cfg.adminEmails.map((e) => e.toLowerCase()));
   const labelOfUser = (u: User) => u.name || (u.email ? u.email.split('@')[0] : '') || u.sub.slice(0, 8);
   const userBySub = (sub: string) => db.prepare('SELECT sub, email, email_verified, name FROM users WHERE sub = ?').get(sub) as User | undefined;
-  const store = deps.store || new SqliteCommentStore({ db, now: () => new Date(now()), labelOf: (id) => { const u = userBySub(id); return u ? labelOfUser(u) : undefined; } });
+  const store = deps.store || new SqliteCommentStore({ db, now: () => new Date(now()), labelOf: (id) => { const u = userBySub(id); return u ? labelOfUser(u) : undefined; },
+    ...(cfg.moderation === false ? {} : { moderation: { isModerator: (id: string) => isAdmin(userBySub(id)) } }) });
   const pollStore = deps.pollStore || new SharedSqlitePollStore(db, cfg.pollFormat || 'v2');
   const hmac = pollStore.ensureHmacSecret(cfg.emailHmacSecret, cfg.hmacFallbackSeed);
 
@@ -120,6 +126,7 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     }
   );
   /** Removes what has expired; called at start and from time to time by the server. */
+  const tenantOf = (userId: string) => ({ tenantId: cfg.tenantId, workspaceId: cfg.workspaceId, userId });
   const sweep = () => { db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now()); db.prepare('DELETE FROM auth_tx WHERE expires_at <= ?').run(now()); polls.sweep(); };
   // Where the browser goes back to: only a page of an allowed origin.
   const returnTo = (raw: string | undefined) => { try { const u = new URL(raw || ''); if (origins.has(u.origin)) return u.toString(); } catch (e) { /* not a URL */ } return cfg.siteUrl; };
@@ -188,29 +195,50 @@ export function createApp(cfg: AppConfig, deps: { db: Db; oidc: Oidc; store?: Sq
     if (c.req.method === 'GET' || c.req.method === 'HEAD') return next();
     const pathname = new URL(c.req.url).pathname;
     if (pathname.startsWith('/api/polls/')) return next();
-    const u = sessionUser(c); if (!u) return next(); // the routes answer 401 themselves
-    // Owner decision (2026-11-24): writing needs an e-mail the IdP has verified; reading stays open to any signed-in account.
-    if (u.email_verified !== 1 && !pathname.endsWith('/logout')) return c.json({ code: 'email_unverified', error: 'A verified e-mail is required to comment' }, 403);
+    // Owner decisions (2026-11-24, confirmed 2026-11-27): writing needs a session whose e-mail the IdP has verified;
+    // reading stays open to any signed-in account.
+    const u = sessionUser(c), signOut = pathname === '/api/logout';
+    if (!u) return signOut ? next() : c.json({ code: 'unauthenticated', error: SIGN_IN }, 401);
+    if (u.email_verified !== 1 && !signOut) return c.json({ code: 'email_unverified', error: UNVERIFIED }, 403);
     const t = now(), list = (recent.get(u.sub) || []).filter((x) => x > t - 60000);
     if (list.length >= cfg.writesPerMinute) return c.json({ code: 'rate_limited', error: 'Too many writes, try again in a minute' }, 429);
     list.push(t); recent.set(u.sub, list); if (recent.size > 5000) recent.clear();
     await next();
   });
-  api.get('/me', (c) => { const u = sessionUser(c); return c.json({ user: u ? publicUser(u) : null, login: cfg.publicUrl + '/auth/login' }); });
+  // `pending` (the number of comments awaiting approval) is given to the admins only.
+  api.get('/me', (c) => { const u = sessionUser(c); return c.json({ user: u ? publicUser(u) : null, login: cfg.publicUrl + '/auth/login', ...(isAdmin(u) ? { pending: store.pendingCount(tenantOf(u!.sub)) } : {}) }); });
   api.post('/logout', async (c) => {
     const token = readCookie(c, SESSION); if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
     c.header('Set-Cookie', cookie(SESSION, '', 0));
     return c.json({ ok: true, url: await oidc.endSessionUrl(logoutDoneUri) }); // the page then leaves for the IdP's own sign-out
   });
-  const tenantOf = (userId: string) => ({ tenantId: cfg.tenantId, workspaceId: cfg.workspaceId, userId });
   api.get('/config', (c) => { const u = sessionUser(c); if (!u) return c.json({ code: 'unauthenticated', error: 'Authentication required' }, 401); return c.json({ user: publicUser(u), tenant: cfg.workspaceId, edit: false }); });
   api.get('/deck/threads', (c) => {
     const u = sessionUser(c); if (!u) return c.json({ code: 'unauthenticated', error: 'Authentication required' }, 401);
     return c.json({ items: store.deckThreads(tenantOf(u.sub)).map(({ artifactId, ...s }) => ({ ...s, slide: artifactId.split(':')[0], view: artifactId.split(':').slice(1).join(':') })) });
   });
+  // ---------- moderation: the comments awaiting approval, and the two verdicts ----------
+  const moderator = (c: Context): User | Response => {
+    const u = sessionUser(c); if (!u) return c.json({ code: 'unauthenticated', error: SIGN_IN }, 401);
+    return isAdmin(u) ? u : c.json({ code: 'forbidden', error: 'Moderation is reserved to the administrators' }, 403);
+  };
+  const placed = <T extends { target: { id: string } }>(x: T) => ({ ...x, slide: x.target.id.split(':')[0], view: x.target.id.split(':').slice(1).join(':') });
+  api.get('/comments/pending', (c) => {
+    const u = moderator(c); if (u instanceof Response) return u;
+    const items = store.pending(tenantOf(u.sub)).map(placed);
+    return c.json({ items, count: items.length });
+  });
+  const verdict = (status: 'approved' | 'rejected') => (c: Context) => {
+    const u = moderator(c); if (u instanceof Response) return u;
+    try { const t = tenantOf(u.sub); return c.json({ comment: placed(store.moderate(t, c.req.param('id') || '', status)), status, pending: store.pendingCount(t) }); }
+    catch (e) { if (e instanceof CommentNotFoundError) return c.json({ code: 'comment_not_found', error: 'Not found' }, 404); throw e; }
+  };
+  api.post('/comments/:id/approve', verdict('approved'));
+  api.post('/comments/:id/reject', verdict('rejected'));
   api.route('/polls', polls.router);
-  // Policy: any account signed in at the IdP reads; writing needs a verified e-mail; a person edits / deletes only their own comments,
-  // unless listed in ADMIN_EMAILS (with an e-mail the IdP has verified).
+  // Policy: any account signed in at the IdP reads the approved comments (and its own, whatever their status); writing needs a
+  // verified e-mail and gives a 'pending' comment; a person edits / deletes only their own comments, unless listed in
+  // ADMIN_EMAILS (with an e-mail the IdP has verified), who also reads everything and approves or rejects.
   api.route('/', createArtifactCommentsRouter({
     store,
     tenant: { resolve: async (p) => tenantOf(p.userId), memberExists: async ({ userId }) => !!userBySub(userId) },

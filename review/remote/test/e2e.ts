@@ -75,7 +75,7 @@ try {
   const anonCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), anon = await open(anonCtx);
   ok(await anon.evaluate(() => document.querySelectorAll('#hd .hd-rv button').length === 1 && document.querySelector('#hd .hd-rv')!.nextElementSibling === document.getElementById('lang')), 'one icon in the deck header, placed just before the language switch');
   await anon.click('#hd .hd-rv .rv-tg'); await anon.waitForSelector('.rv-menu'); await shot(anon, 'remote-1-signed-out.png');
-  ok(JSON.stringify(await items(anon)) === JSON.stringify(['login:Se connecter pour commenter↗']), 'signed out: the menu offers « Se connecter pour commenter » and nothing else (' + JSON.stringify(await items(anon)) + ')');
+  ok(JSON.stringify(await items(anon)) === JSON.stringify(['login:Se connecter↗']) && (await anon.evaluate(() => (document.querySelector('.rv-menu .rv-note') as HTMLElement).innerText.trim())) === 'Connectez-vous pour commenter', 'signed out: the menu says « Connectez-vous pour commenter » with the sign-in button and nothing else (' + JSON.stringify(await items(anon)) + ')');
   await anon.keyboard.press('Escape'); await anon.keyboard.press('c'); await anon.waitForTimeout(400);
   ok(await anon.evaluate(() => !document.body.classList.contains('rv-on')), 'signed out: C does not enter the comment mode');
   ok(seen.length > 0 && seen.every((s) => s === 'GET /api/me' || s === 'OPTIONS /api/me'), 'signed out: the page only asks who is signed in (' + [...new Set(seen)].join(', ') + ')');

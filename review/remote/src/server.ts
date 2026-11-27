@@ -9,6 +9,7 @@
 //   DATA_DIR                default ./data (single SQLite file: DATA_DIR/comments.db on PVC keynote-feedbacks-data)
 //   SESSION_TTL_HOURS       default 168                        ADMIN_EMAILS         comma-separated, moderates comments & polls
 //   WRITES_PER_MINUTE       default 30 (comments)              POLL_WRITES_PER_MINUTE default 60 (poll drafts/votes)
+//   COMMENTS_MODERATION     default on: a comment is 'pending' until an ADMIN_EMAILS account approves it; "off" publishes at once
 //   POLL_FORMAT             default v2                         POLL_DRAFT_TTL_MINUTES default 30
 //   EMAIL_HMAC_SECRET       optional override (otherwise derived from OIDC_CLIENT_SECRET or auto-generated in polls_meta)
 //   ADMIN_ANALYSIS_TOKEN    optional bearer token for stage laptop POST /api/polls/admin/analysis (else admin OIDC cookie)
@@ -60,6 +61,7 @@ const { app, polls, hmacSource, sweep, close } = createApp({
   publicUrl, siteUrl, siteOrigins: list(env.SITE_ORIGINS).length ? list(env.SITE_ORIGINS) : [new URL(siteUrl).origin],
   tenantId: env.TENANT_ID || 'sent-tech', workspaceId: env.WORKSPACE_ID || 'dev-mtl-keynote-2026',
   sessionTtlSec: (+(env.SESSION_TTL_HOURS || 168) || 168) * 3600, adminEmails: list(env.ADMIN_EMAILS), writesPerMinute: +(env.WRITES_PER_MINUTE || 30) || 30,
+  moderation: !/^(off|0|false|no)$/i.test((env.COMMENTS_MODERATION || '').trim()),
   pollFormat,
   emailHmacSecret: (env.EMAIL_HMAC_SECRET || '').trim() || undefined,
   hmacFallbackSeed: (env.OIDC_CLIENT_SECRET || '').trim() || undefined,

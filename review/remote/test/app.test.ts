@@ -3,6 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { openDb } from '../src/db.ts';
 import { createOidc, pkceChallenge } from '../src/oidc.ts';
 import { createApp } from '../src/app.ts';
@@ -96,8 +100,9 @@ test('anonymous visitors read and write nothing', async () => {
   const { jar } = await setup(), anon = jar();
   for (const [m, p, body] of [['GET', art], ['GET', '/api/deck/threads'], ['GET', '/api/config'], ['POST', art, { content: 'x' }]] as [string, string, unknown?][]) assert.equal((await anon.call(m, p, { body })).status, 401, m + ' ' + p);
 });
+// The comment surface itself, moderation off (COMMENTS_MODERATION=off); the moderated flow is tested further down.
 test('comments: create, reply, list, deck listing, own edits only, moderation by a listed verified e-mail', async () => {
-  const { jar } = await setup(), a = jar(), b = jar(), o = jar();
+  const { jar } = await setup({ moderation: false }), a = jar(), b = jar(), o = jar();
   await a.login(ada); await b.login(bob); await o.login({ sub: 'sub-owner', email: 'Owner@example.org', email_verified: true, name: 'Owner' });
   const c1 = (await (await a.call('POST', art, { body: { content: 'first', section_key: 'k1' } })).json()).comment;
   assert.equal(c1.author.id, 'sub-ada'); assert.equal(c1.author.displayLabel, 'Ada L.'); assert.equal(c1.tenant.workspaceId, 'deck');
@@ -121,7 +126,7 @@ test('an unverified e-mail never moderates', async () => {
   assert.equal((await o.call('DELETE', art + '/' + c.id)).status, 403);
 });
 test('an unverified e-mail reads but does not write, and can still sign out', async () => {
-  const { jar } = await setup(), a = jar(), u = jar();
+  const { jar } = await setup({ moderation: false }), a = jar(), u = jar();
   await a.login(ada); await u.login({ sub: 'sub-unverified', email: 'new@example.org', email_verified: false });
   await a.call('POST', art, { body: { content: 'visible' } });
   assert.deepEqual((await (await u.call('GET', art)).json()).items.map((x: any) => x.body), ['visible']);
@@ -153,4 +158,87 @@ test('sign-out ends the session and points at the IdP end_session; an expired se
   const b = jar(); await b.login(bob); assert.ok((await (await b.call('GET', '/api/me')).json()).user); t += 3601 * 1000;
   assert.equal((await (await b.call('GET', '/api/me')).json()).user, null);
   const done = await b.call('GET', '/auth/logout/done'); assert.equal(done.status, 302); assert.equal(done.headers.get('location'), SITE + '/');
+});
+
+// ---------- owner decisions of 2026-11-27: verified e-mail to write, every comment approved before it is public ----------
+const owner = { sub: 'sub-owner', email: 'Owner@example.org', email_verified: true, name: 'Owner' };
+const bodies = async (j: { call: (m: string, p: string) => Promise<Response> }, p = art) => (await (await j.call('GET', p)).json()).items.map((x: any) => x.body);
+test('writing: an anonymous visitor is refused (401, with what to do), on create, edit, delete and the moderation routes', async () => {
+  const { jar } = await setup(), a = jar(), anon = jar(); await a.login(ada);
+  const mine = (await (await a.call('POST', art, { body: { content: 'mine' } })).json()).comment;
+  for (const [m, p, body] of [['POST', art, { content: 'x' }], ['PATCH', art + '/' + mine.id, { content: 'y' }], ['DELETE', art + '/' + mine.id], ['POST', '/api/comments/' + mine.id + '/approve'], ['GET', '/api/comments/pending']] as [string, string, unknown?][]) {
+    const r = await anon.call(m, p, { body }); assert.equal(r.status, 401, m + ' ' + p);
+    const j = await r.json(); assert.equal(j.code, 'unauthenticated'); if (m !== 'GET') assert.match(j.error, /Connectez-vous.*Sign in/);
+  }
+  assert.deepEqual(await bodies(a), ['mine'], 'nothing was changed');
+});
+test('writing: a session whose e-mail the IdP has not verified is refused (403 email_unverified), on create, edit and delete', async () => {
+  const { jar, db } = await setup(), u = jar(); await u.login({ sub: 'sub-unverified', email: 'new@example.org', email_verified: false });
+  const w = await u.call('POST', art, { body: { content: 'nope' } });
+  assert.equal(w.status, 403); assert.equal((await w.json()).code, 'email_unverified');
+  assert.equal((await u.call('PATCH', art + '/cmt_x', { body: { content: 'nope' } })).status, 403);
+  assert.equal((await u.call('DELETE', art + '/cmt_x')).status, 403);
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM comments').get() as { n: number }).n, 0);
+  // no email_verified claim at all is not a verified e-mail either
+  const n = jar(); await n.login({ sub: 'sub-noclaim', email: 'x@example.org' });
+  assert.equal((await n.call('POST', art, { body: { content: 'nope' } })).status, 403);
+});
+test('moderation: a verified write is stored pending; the public listings leave it out; its author sees it marked', async () => {
+  const { jar, db } = await setup(), a = jar(), b = jar(); await a.login(ada); await b.login(bob);
+  const r = await a.call('POST', art, { body: { content: 'to check', section_key: 'k1' } }); assert.equal(r.status, 201);
+  const c = (await r.json()).comment; assert.equal(c.moderation, 'pending');
+  assert.equal((db.prepare('SELECT status FROM comments WHERE id = ?').get(c.id) as { status: string }).status, 'pending');
+  assert.deepEqual(await bodies(b), [], 'another signed-in person does not read it');
+  assert.deepEqual((await (await b.call('GET', '/api/deck/threads')).json()).items, []);
+  assert.equal((await b.call('GET', art + '/threads/' + c.threadId)).status, 404);
+  assert.equal((await b.call('POST', art, { body: { content: 'reply', thread_id: c.threadId } })).status, 404, 'no reply to a thread one cannot read');
+  assert.equal((await b.call('POST', art + '/threads/' + c.threadId + '/close')).status, 404);
+  const own = (await (await a.call('GET', art)).json()).items;
+  assert.deepEqual(own.map((x: any) => [x.body, x.moderation]), [['to check', 'pending']]);
+  assert.equal((await (await a.call('GET', '/api/deck/threads')).json()).items.length, 1);
+  assert.equal('pending' in (await (await a.call('GET', '/api/me')).json()), false, 'the count is for the admins');
+});
+test('moderation: an admin sees everything, approves, and the comment becomes public; a reject hides it', async () => {
+  const { jar } = await setup(), a = jar(), b = jar(), o = jar(); await a.login(ada); await b.login(bob); await o.login(owner);
+  const c1 = (await (await a.call('POST', art, { body: { content: 'good one' } })).json()).comment;
+  const c2 = (await (await b.call('POST', art, { body: { content: 'spam' } })).json()).comment;
+  assert.equal((await (await o.call('GET', '/api/me')).json()).pending, 2);
+  const pend = await (await o.call('GET', '/api/comments/pending')).json();
+  assert.equal(pend.count, 2); assert.deepEqual(pend.items.map((x: any) => [x.body, x.slide, x.view, x.moderation]), [['good one', 'intro', '0', 'pending'], ['spam', 'intro', '0', 'pending']]);
+  assert.deepEqual(await bodies(o), ['good one', 'spam'], 'the admin reads the pending comments in place');
+  const ok = await o.call('POST', '/api/comments/' + c1.id + '/approve'); assert.equal(ok.status, 200);
+  const okJson = await ok.json(); assert.equal(okJson.status, 'approved'); assert.equal(okJson.pending, 1); assert.equal(okJson.comment.moderation, undefined);
+  assert.deepEqual(await bodies(b), ['good one', 'spam'], 'bob: the approved one, and his own');
+  const no = await o.call('POST', '/api/comments/' + c2.id + '/reject'); assert.equal(no.status, 200); assert.equal((await no.json()).comment.moderation, 'rejected');
+  assert.deepEqual(await bodies(a), ['good one']);
+  assert.deepEqual((await (await b.call('GET', art)).json()).items.map((x: any) => [x.body, x.moderation]), [['good one', undefined], ['spam', 'rejected']]);
+  assert.equal((await (await o.call('GET', '/api/comments/pending')).json()).count, 0);
+  assert.equal((await o.call('POST', '/api/comments/cmt_unknown/approve')).status, 404);
+  // what an admin writes is public at once; a text changed by its author after the approval is checked again
+  await o.call('POST', art, { body: { content: 'from the owner', thread_id: c1.threadId } });
+  assert.deepEqual(await bodies(b), ['good one', 'spam', 'from the owner']);
+  assert.equal((await (await a.call('PATCH', art + '/' + c1.id, { body: { content: 'good one, rewritten' } })).json()).comment.moderation, 'pending');
+  assert.deepEqual(await bodies(b), ['spam', 'from the owner']);
+});
+test('moderation: nobody but a verified ADMIN_EMAILS account approves, rejects or lists the pending comments', async () => {
+  const { jar } = await setup(), a = jar(), b = jar(), f = jar(); await a.login(ada); await b.login(bob); await f.login({ sub: 'sub-fake', email: 'owner@example.org', email_verified: false });
+  const c = (await (await a.call('POST', art, { body: { content: 'mine' } })).json()).comment;
+  for (const j of [a, b, f]) {
+    assert.equal((await j.call('POST', '/api/comments/' + c.id + '/approve')).status, 403);
+    assert.equal((await j.call('POST', '/api/comments/' + c.id + '/reject')).status, 403);
+    assert.equal((await j.call('GET', '/api/comments/pending')).status, 403);
+  }
+  assert.equal((await a.call('POST', '/api/comments/' + c.id + '/approve', { headers: { 'x-review': '0' } })).status, 403);
+  assert.deepEqual(await bodies(b), [], 'still pending');
+});
+test('startup migration: the comments written before the moderation are approved, and opening twice changes nothing', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-mod-')), file = path.join(dir, 'comments.db');
+  const old = new DatabaseSync(file); // the table as it was before the status column
+  old.exec('CREATE TABLE comments (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT NOT NULL, target_kind TEXT NOT NULL, target_id TEXT NOT NULL, thread_id TEXT NOT NULL, created_at TEXT NOT NULL, json TEXT NOT NULL)');
+  const row = { id: 'cmt_old', tenant: { tenantId: 't', workspaceId: 'deck' }, target: { kind: 'artifact', id: 'intro:0' }, threadId: 'thr_old', author: { id: 'sub-ada', displayLabel: 'Ada L.' }, state: 'open', body: 'already public', createdAt: '2026-11-20T10:00:00.000Z' };
+  old.prepare('INSERT INTO comments VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(row.id, 't', 'deck', 'artifact', 'intro:0', row.threadId, row.createdAt, JSON.stringify(row)); old.close();
+  openDb(file).close(); const db = openDb(file);
+  assert.deepEqual((db.prepare('SELECT id, status FROM comments').all() as any[]).map((r) => [r.id, r.status]), [['cmt_old', 'approved']]);
+  assert.equal((db.prepare('PRAGMA table_info(comments)').all() as { name: string }[]).filter((c) => c.name === 'status').length, 1);
+  db.close(); fs.rmSync(dir, { recursive: true, force: true });
 });
