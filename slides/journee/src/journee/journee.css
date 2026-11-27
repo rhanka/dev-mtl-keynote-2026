@@ -32,3 +32,13 @@
 .jp-pop small { display: block; font-size: 15px; color: var(--muted); margin: 2px 0 12px; }
 .jp-pop .jp-quote { font-size: 15.5px; line-height: 1.42; }
 .jp-pop em { display: block; font-size: 13px; color: var(--muted); font-style: normal; margin-top: 10px; }
+
+/* Footer band of the Agenda view (last chapter of the talk): the links left on screen. It takes the place of the hint. */
+.jn-end { position: absolute; left: 250px; right: 44px; bottom: 8px; height: 46px; display: none; align-items: center; justify-content: center; gap: 72px; padding: 0 28px; background: var(--navy-dark); border-radius: 12px; z-index: 3; white-space: nowrap; }
+.jn-has-end .jn-end { display: flex; }
+.jn-has-end .ss-hint { display: none; }
+.jn-end__link { color: #fff; font-size: 24px; line-height: 1; text-decoration: none; }
+.jn-end__link b { font-weight: 700; }
+.jn-end__link span { color: var(--orange); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.jn-end__link:hover span { color: #fff; }
+.jn-end__link:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 4px; }

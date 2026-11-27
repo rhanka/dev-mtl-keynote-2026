@@ -1,0 +1,6 @@
+{
+ "_readme": "Footer band of the Agenda view, the last chapter of both scenarios (full track and fast track): two links left on screen at the end of the talk. showRepoLink: false hides the GitHub link while the repository is private; set it to true once the repository is public, then rebuild (node tools/build.mjs).",
+ "showRepoLink": false,
+ "site": { "fr": "/dev/mtl", "en": "/dev/mtl", "text": "www.dev-mtl.ca", "url": "https://www.dev-mtl.ca/" },
+ "repo": { "fr": "Le code de cette présentation", "en": "The code of this talk", "text": "github.com/rhanka/dev-mtl-keynote-2026", "url": "https://github.com/rhanka/dev-mtl-keynote-2026" }
+}

@@ -71,6 +71,8 @@ data/           plain JSON, edit and rebuild
   references.json       per concept: founding articles and field studies, with status
   orgs.json             companies / communities and who is tied to them, with the basis
   linkedin.json         LinkedIn layer, one entry per speaker (complete it here)
+  end-links.json        footer band of the Agenda view (last chapter of both scenarios): link to dev-mtl.ca, and the link to the
+                        GitHub repository behind `showRepoLink` (false while the repository is private)
 assets/         faces (360 px JPEG), Inter Variable (latin), dev/mtl logo (SVG), three.module.min.js (r170)
 src/shell/      slide-agnostic shell: stage, header, navigation, camera, renderers, panel, host API
 src/journee/    this slide: skins (canvas drawings), layouts per view, panel content, wiring
