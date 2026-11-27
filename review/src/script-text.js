@@ -184,12 +184,6 @@ export function applyDocs(T, script0, docs, opt) {
   script.chapters.forEach((c) => (c.cues || []).forEach((q) => { delete q._ref; }));
   return { script, changes, warnings: [...new Set(warnings)], confirm, errors: [...new Set(errors)] };
 }
-/** Removes the alternative subtitles of one chapter and language. */
-export function revertSubs(script0, chapter, lang, now) {
-  const script = JSON.parse(JSON.stringify(script0)), c = script.chapters.find((x) => x.id === chapter), changes = [];
-  if (c && c.subsAlt && c.subsAlt[lang]) { changes.push({ kind: 'revert', chapter, lang, before: { subs: c.subsAlt[lang].lines }, after: { subs: null }, at: now }); delete c.subsAlt[lang]; if (!Object.keys(c.subsAlt).length) delete c.subsAlt; }
-  return { script, changes };
-}
 /** The document the editor shows for one language: one section per chapter of `order`, alternative subtitles when there are some. */
 export function renderDoc(T, script, order, lang) {
   const byId = Object.fromEntries(script.chapters.map((c) => [c.id, c]));

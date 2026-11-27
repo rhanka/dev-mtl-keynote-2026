@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Hono } from 'hono';
 import * as ST from './src/script-text.js';
-import { registerScriptRoutes, revertChapter, committedScript, alignOther, applyFree } from './script-edit.mjs';
+import { registerScriptRoutes, alignOther, applyFree } from './script-edit.mjs';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const T = createRequire(import.meta.url)(path.join(root, 'presenter/src/timing.js'));
@@ -45,7 +45,6 @@ test('subtitles only: alternative text stored aside, script, cues and voice unto
   const cues = T.cues(c, 'fr', 'fr'); assert.deepEqual(cues.map((x) => x.text), ['Salut.', 'Voici', 'le harnais.']);
   assert.deepEqual(T.chapter(c, 'fr').segs, T.chapter(s.chapters[0], 'fr').segs);
   assert.ok(T.vtt([c], 'fr', 'fr').includes('le harnais.'));
-  const back = ST.revertSubs(r.script, 'a/one', 'fr', 'NOW'); assert.equal(back.script.chapters[0].subsAlt, undefined); assert.equal(back.changes[0].kind, 'revert');
   // same text as the script again = no alternative text left
   const same = ST.applyDocs(T, r.script, { fr: mDocs(s, 'fr') }, { mode: 'subs', shown: mOrder }); assert.equal(same.script.chapters[0].subsAlt, undefined);
 });
@@ -105,18 +104,6 @@ test('a moved § changes the chapter of the sentences (warning); a removed § is
   assert.match(ST.applyDocs(T, s, { fr: gone }, { mode: 'subs', shown: mOrder }).errors.join('\n'), /§ supprimé \(a\/two\)/);
   const g = ST.applyDocs(T, s, { fr: gone }, { mode: 'script', shown: mOrder }); assert.match(g.confirm.join('\n'), /§ supprimé \(fr\) : a\/two/);
 });
-test('back to the original: one chapter as committed (both languages, cues), no alternative subtitles, no retake; the others untouched', () => {
-  const o = mini(), s = mini(), d = mDocs(s, 'fr'), e = mDocs(s, 'en'); sect(d, 'a/one').text = '◆Salut à ◆tous. ¶ Voici le harnais. ¶'; sect(e, 'a/one').text = '◆Hi ◆all. ¶ Here is the harness. ¶'; sect(d, 'a/two').text = 'Deux, réécrit. ¶ Fin. ¶';
-  const r = ST.applyDocs(T, s, { fr: d, en: e }, { mode: 'script', shown: mOrder }); assert.deepEqual(r.errors, []); assert.equal(r.script.chapters[0].retake, true);
-  const d2 = mDocs(r.script, 'fr'); sect(d2, 'a/one').text = '◆Coucou à ◆tous. ¶ Voici le harnais. ¶';
-  const alt = ST.applyDocs(T, r.script, { fr: d2 }, { mode: 'subs', shown: mOrder }).script; assert.ok(alt.chapters[0].subsAlt.fr);
-  const back = revertChapter(alt, o, 'a/one', 'NOW');
-  assert.deepEqual(back.script.chapters[0], o.chapters[0]); assert.deepEqual(back.script.chapters[1], alt.chapters[1]); // a/two keeps its own change
-  assert.deepEqual(back.changes.map((c) => Object.keys(c.before)[0] + (c.lang ? ' ' + c.lang : '')), ['subs fr', 'script fr', 'script en', 'cues', 'retake']);
-  assert.deepEqual(revertChapter(back.script, o, 'a/one', 'NOW').changes, []); assert.deepEqual(alt.chapters[0].retake, true); // input left alone
-  assert.equal(revertChapter(alt, null, 'a/one', 'NOW').script.chapters[0].subsAlt, undefined); // no original known: the alternative subtitles go, the script stays
-  const head = committedScript('full-track'); assert.ok(head && head.chapters.length > 10);
-});
 test('routes: dry run writes nothing, a save writes the store and the journal, a stale revision is refused', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-edit-')), file = path.join(dir, 'script.json'), logFile = path.join(dir, 'log.jsonl'); fs.writeFileSync(file, JSON.stringify(mini()));
   const store = { readScript: () => JSON.parse(fs.readFileSync(file, 'utf8')), writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d)), scenarioName: () => 'full-track' };
@@ -128,13 +115,5 @@ test('routes: dry run writes nothing, a save writes the store and the journal, a
   const ok = await post('/script/save', body); assert.equal(ok.ok, true); assert.equal(saved, 1); assert.deepEqual(store.readScript().chapters[1].subsAlt.fr.lines, ['Deuxième slide, plus simple.', 'Fin.']);
   const line = JSON.parse(fs.readFileSync(logFile, 'utf8').trim()); assert.equal(line.chapter, 'a/two'); assert.equal(line.kind, 'subs'); assert.deepEqual(line.before.script, ['Deuxième slide.', 'Fin.']);
   assert.equal((await post('/script/save', body)).status, 409); // the revision of the first load is out of date
-  const rv = await post('/script/revert', { scenario: 'full-track', chapter: 'a/two', lang: 'fr' }); assert.equal(rv.ok, true); assert.deepEqual(store.readScript(), mini());
-  assert.equal(fs.readFileSync(logFile, 'utf8').trim().split('\n').length, 2);
-  // "Revenir à l’original" after the narration was replaced: the chapter is the committed one again
-  const api2 = new Hono(); registerScriptRoutes(api2, { store, logFile, original: () => mini() });
-  const post2 = async (p, b) => { const r = await api2.fetch(new Request('http://x' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })); return { status: r.status, ...(await r.json()) }; };
-  const d5 = mDocs(mini(), 'fr'); d5[1].text = 'Deuxième slide, réécrit. ¶ Fin. ¶';
-  const sv = await post2('/script/save', { scenario: 'full-track', mode: 'script', docs: { fr: d5 }, shown: mOrder }); assert.equal(sv.ok, true); assert.equal(store.readScript().chapters[1].retake, true);
-  const rv2 = await post2('/script/revert', { scenario: 'full-track', chapter: 'a/two' }); assert.equal(rv2.ok, true); assert.deepEqual(store.readScript(), mini()); assert.equal(rv2.chapters[1].retake, false);
   fs.rmSync(dir, { recursive: true, force: true });
 });

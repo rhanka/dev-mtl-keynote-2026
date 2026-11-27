@@ -29,7 +29,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-editor-')), file = path.j
 fs.copyFileSync(path.join(root, 'presenter/script.json'), file);
 const disk = () => JSON.parse(fs.readFileSync(file, 'utf8')), chapter = (id) => disk().chapters.find((c) => c.id === id), ORIGINAL = disk();
 const store = { readScript: disk, writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d, null, 1) + '\n'), scenarioName: () => 'full-track' };
-const api = new Hono(); registerScriptRoutes(api, { store, logFile, original: () => ORIGINAL });
+const api = new Hono(); registerScriptRoutes(api, { store, logFile });
 // ---- the translation route (phase 10), against a stand-in llm-mesh gateway (GET /v1/models, POST /v1/chat/completions)
 const gw = { posts: [], srv: null };
 gw.srv = http.createServer(async (req, res) => {
