@@ -77,6 +77,18 @@
   //   → [{ s, e, text, i }]   (i = sentence index)
   T.cues = function (ch, voice, subs, opt) {
     var tl = (opt && opt.timeline) || T.chapter(ch, voice, opt), words = T.sentences(ch, subs), out = [];
+    // Alternative subtitles (ch.subsAlt[lang].lines, written by the local editor): shown instead of the sentences, the voice and its
+    // timings unchanged. As many lines as sentences: one per sentence window; otherwise the lines share the span of the voice by length.
+    var alt = ch.subsAlt && ch.subsAlt[subs] && ch.subsAlt[subs].lines;
+    if (alt && alt.length && tl.segs.length) {
+      if (alt.length === tl.segs.length) words = alt;
+      else {
+        var a0 = tl.segs[0].s, a1 = Math.max(tl.segs[tl.segs.length - 1].e + 0.35, a0 + 1.2), sum = 0, at = a0, bs = [];
+        alt.forEach(function (line) { T.blocks(line).forEach(function (b) { bs.push(b); sum += b.length; }); });
+        bs.forEach(function (b, k) { var e = k === bs.length - 1 ? a1 : at + (a1 - a0) * b.length / sum, si = 0; tl.segs.forEach(function (g, q) { if (at >= g.s - 1e-6) si = q; }); out.push({ s: at, e: e, text: b, i: si }); at = e; });
+        return out;
+      }
+    }
     tl.segs.forEach(function (g, i) {
       if (!words[i]) return;
       var bl = T.blocks(words[i]), total = bl.reduce(function (a, b) { return a + b.length; }, 0), nextS = tl.segs[i + 1] ? tl.segs[i + 1].s : Math.max(g.e + 0.6, tl.dur - 0.2);
@@ -193,6 +205,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.PZTiming = T;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 // The presenter avatar: the drawn character of the bio slide (look 2025-2026, orange hoodie), bust only, on a
 // transparent Canvas2D. Geometry and colors are copied from slides/bio/src/art.js (function `me`, same repository);
 // the mouth, the gestures and the idle motion are added here. No WebGL, no network, no image of a real face.
@@ -295,6 +308,7 @@
   }
   window.PZAvatar = { create: create, VIEW: VIEW, POSES: Object.keys(POSES) };
 })();
+
 // Presenter: manual-by-default step player with optional autopilot, subtitles, avatar and timer on top of the deck player.
 // By default (Mode 3) nothing starts on its own: every click / arrow / clicker advances one step, and internal animations
 // finish before waiting for the next click. Play button or Space starts autoplay (Mode 1/2); pause returns to manual.
@@ -547,7 +561,7 @@
         pendingSent = { key: pk, index: Math.max(0, ps.length - 1), until: performance.now() + 2500 };
         unfreeze();
         var parts = pk.split('/');
-        if (Deck.go) Deck.go(parts[0], parts.slice(1).join('/'));
+        if (Deck.go) Deck.go(parts[0], parts.slice(1).join('/'), null, S.mode !== 'playing' ? { settle: true } : null);
         else if (Deck.prev) Deck.prev(); else $('prev').click();
       } else if (segs.length) {
         S.t = segs[0].s;
@@ -569,6 +583,37 @@
     (S.ch.cues || []).forEach(function (c, k) { S.fired[k] = cueTime(c, S.tl) < S.t ? 1 : 0; });
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true);
+  }
+  // Places the chapter on screen at time t without playing (local script editor: "what does the slide show at this point").
+  // opt.fired = indexes of the cues counted as done; opt.send = those whose message is sent to the slide now, in order;
+  // opt.reset = the slide goes back to the start of its view first.
+  // A clip the point is already past (a later cue is done too) is never played again: the slide is told to stop it, and the
+  // cues after it give the slide its state. The clip plays only when it is the last cue done (its own ◆, or the text right after).
+  function seek(t, opt) {
+    if (!S.key || !S.tl) return false; opt = opt || {}; endBreath(true); unfreeze();
+    var sl = S.key.split('/')[0], cues = S.ch.cues || [];
+    S.t = Math.max(0, Math.min(S.tl.dur, +t || 0)); S.planNext = null; S.adj = 0; pendingSent = null;
+    if (opt.reset) sendSlide(sl, { type: 'goto', view: S.key.split('/').slice(1).join('/') });
+    cues.forEach(function (c, k) { S.fired[k] = opt.fired ? (opt.fired.indexOf(k) >= 0 ? 1 : 0) : (cueTime(c, S.tl) < S.t ? 1 : 0); });
+    var isClip = function (c) { return !!c && !!c.send && c.send.type === 'clip' && !c.send.action; };
+    var past = function (k) { var tk = cueTime(cues[k], S.tl); return cues.some(function (c, j) { var tj = cueTime(c, S.tl); return j !== k && S.fired[j] && (tj > tk || (tj === tk && j > k)); }); };
+    if (cues.some(function (c, k) { return isClip(c) && S.fired[k] && past(k); })) sendSlide(sl, { type: 'clip', action: 'stop' });
+    (opt.send || []).forEach(function (k) { var c = cues[k]; if (!c || !c.send || (isClip(c) && past(k))) return; var msg = JSON.parse(JSON.stringify(c.send)); if (msg.type === 'clip') { msg.hosted = true; msg.subs = O.subs; } sendSlide(sl, msg); });
+    if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
+    emit({ type: 'speak', track: track(), t: S.t }); paintLive(true); return true;
+  }
+  // The script of the chapter on screen changed in place (local script editor): its timeline is computed again.
+  function refresh() { SC.chapters.forEach(function (c) { byId[c.id] = c; }); /* a scenario switched in place may bring chapters */ if (!S.key) return; S.ch = chapter(S.key); S.tl = timeline(S.ch); if (S.audio && !(S.ch.audio && S.ch.audio[O.voice])) stopAudio(); S.t = Math.min(S.t, S.tl.dur); lastSub = null; paint(); }
+  function reset() {
+    endBreath(true); unfreeze(); stopAudio(); notifyHost(false); pendingSent = null;
+    S.mode = 'stopped'; S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1;
+    S.offSince = 0; S.started = 0; S.msg = ''; S.adj = 0; S.planAt = 0; S.planNext = null; S.syncAt = 0; S.ran = false; S.transFrom = 0; S.slide = {};
+    var o = order(), first = o[0] || deckKey();
+    if (first) { S.key = first; S.ch = chapter(first); S.tl = timeline(S.ch); }
+    mouth(false); note_('reset');
+    emit({ type: 'stop' });
+    if (S.ch) emit({ type: 'speak', track: track(), t: 0 });
+    paint();
   }
   function set(k, v) {
     O[k] = v; kept[k] = 1; keep(); if (k === 'speed' || k === 'voice' || k === 'sound') S.planNext = null;
@@ -656,7 +701,7 @@
   function totals() {
     var o = order(), i = o.indexOf(S.key), all = 0, left = 0, rows = [];
     o.forEach(function (k, n) { var ch = chapter(k), d = (k === S.key && S.tl ? S.tl : timeline(ch)).dur; all += d; if (n > i) left += d; rows.push({ key: k, dur: d, at: all - d, unscripted: !!ch.unscripted, draft: ch.status }); });
-    if (i >= 0 && S.tl) left += Math.max(0, S.tl.dur - S.t);
+    if (i >= 0 && S.tl) left = (i === 0 && S.t <= 0) ? all : left + Math.max(0, S.tl.dur - S.t);
     return { all: all / O.speed, left: (i < 0 ? all : left) / O.speed, rows: rows, index: i, count: o.length, budget: ((SC.budget || {}).talkMin || 30) * 60 };
   }
   function noteText() {
@@ -774,7 +819,7 @@
   // Never auto-start on load: playback only starts on an explicit gesture (play button or Space).
 
   window.Presenter = {
-    play: play, pause: pause, toggle: toggle, set: set, sentence: seekSentence, goSentence: goSentence, timerWindow: popup,
+    play: play, pause: pause, toggle: toggle, reset: reset, set: set, sentence: seekSentence, goSentence: goSentence, seek: seek, refresh: refresh, timerWindow: popup,
     avatar: function (on) { set('avatar', !!on); },
     on: function (fn) { listeners.push(fn); }, pipe: function (w) { pipes.push(w); },
     order: order, totals: totals, log: function () { return S.log; },

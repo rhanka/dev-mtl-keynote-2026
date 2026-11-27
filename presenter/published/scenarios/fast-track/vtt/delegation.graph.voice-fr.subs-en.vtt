@@ -1,0 +1,30 @@
+WEBVTT
+
+NOTE delegation/graph
+
+1
+00:00:00.000 --> 00:00:02.250 line:88% align:center
+This architecture is a graph.
+
+2
+00:00:02.400 --> 00:00:05.284 line:88% align:center
+Entities: libraries, repositories,
+
+3
+00:00:05.284 --> 00:00:08.253 line:88% align:center
+commits, specs, user stories, cloud
+
+4
+00:00:08.253 --> 00:00:09.950 line:88% align:center
+services, decisions.
+
+5
+00:00:10.100 --> 00:00:15.120 line:88% align:center
+And typed relations: specifies,
+implements, depends on, decided by.
+
+6
+00:00:15.200 --> 00:00:21.250 line:88% align:center
+The names you see are public: they are
+my libraries, on npm and on GitHub.
+
