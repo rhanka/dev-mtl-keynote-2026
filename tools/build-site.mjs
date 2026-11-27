@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'slides'), { recursive: true });
-for (const f of ['index.html', 'deck.css', 'deck.js', 'deck-data.js']) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
+for (const f of ['index.html', 'deck.css', 'deck.js', 'deck-data.js', 'favicon.js']) fs.copyFileSync(path.join(root, 'deck', f), path.join(out, f));
 // The header font of the deck: the slides' own Inter, inlined so that file:// needs no font request.
 fs.writeFileSync(path.join(out, 'deck-font.css'), '@font-face{font-family:"Inter Variable";font-style:normal;font-display:block;font-weight:100 900;src:url(data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'slides/journee/assets/fonts/inter-latin-wght-normal.woff2')).toString('base64') + ') format("woff2")}\n');
 // Every published slide carries the deck bridge (deck/bridge.js): it hides the slide's own header when the deck asks,
