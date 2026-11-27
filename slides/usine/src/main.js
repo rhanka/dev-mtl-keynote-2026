@@ -146,7 +146,7 @@
     var tsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tlink = document.createElementNS('http://www.w3.org/2000/svg', 'line'); // the tie between the window and its label
     tsvg.setAttribute('class', 'us-tlink'); tsvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); tsvg.appendChild(tlink); stage.insertBefore(tsvg, tw);
     var Q = { cur: null, mode: 'idle', fix: [], pend: null };
-    function stOf(l) { return STN && l.st && SD[l.st] && SD[l.st].length ? l.st : null; }
+    function stOf(l) { return STN && l.st && SD[l.st] ? l.st : null; } // a station of the data, with or without talks (none: it only lights up)
     function stList() { var have = {}; live.forEach(function (q) { var id = stOf(q.l); if (id) have[id] = 1; }); return STN ? STN.order.filter(function (id) { return have[id]; }) : []; }
     function stParts(id) { var o = STN.partsIn && STN.partsIn[S.view] && STN.partsIn[S.view][id]; return o || STN.parts[id] || []; }
     function rectOf(n) { var a = n.getBoundingClientRect(), b = stage.getBoundingClientRect(), k = S.k || 1; return [(a.left - b.left) / k, (a.top - b.top) / k, (a.right - b.left) / k, (a.bottom - b.top) / k]; }

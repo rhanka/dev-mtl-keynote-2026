@@ -270,9 +270,10 @@
   // Where: the 2026 factory, and a later view only where the same station is named on the drawing. Never 2022 or 2025,
   // never the view of the break (A2UI, ui://). main.js lights them one after the other and shows the window.
   var STN = window.USINE_STATIONS = {
-    order: ['decision', 'context', 'harness', 'graphrag', 'evals', 'finops', 'cicd', 'cyber', 'prod'], // the walk follows the work
-    labels: { 'l.cyber': 'cyber', 'l.intent': 'context', 'k.harness': 'harness', 'k.graphrag': 'graphrag', 'k.evals': 'evals', 'k.finops': 'finops', 'l.govern': 'decision', 'k.decision': 'decision', 'l.deploy': 'cicd', 'l.prod': 'prod' },
-    parts: { cyber: ['cyber'], context: ['table', 'manM', 'r6'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'] },
+    order: ['decision', 'inputs', 'context', 'swarm', 'harness', 'mcp', 'nhi', 'graphrag', 'evals', 'finops', 'cicd', 'cyber', 'prod'], // the walk follows the work
+    labels: { 'l.cyber': 'cyber', 'l.intent': 'context', 'k.harness': 'harness', 'k.graphrag': 'graphrag', 'k.evals': 'evals', 'k.finops': 'finops', 'l.govern': 'decision', 'k.decision': 'decision', 'l.deploy': 'cicd', 'l.prod': 'prod', 'l.loop': 'swarm', 'k.mcp': 'mcp', 'k.nhi': 'nhi', 'l.needs': 'inputs' },
+    parts: { cyber: ['cyber'], context: ['table', 'manM', 'r6'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'], mcp: ['gateway'], nhi: ['nhi'], inputs: ['pipe'],
+      swarm: ['conveyor', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'] }, // the loop: belt, its agents, the work on it
     partsIn: { svc26: { decision: ['h0'] } },
     skip: { brk: 1 }
   };
