@@ -276,13 +276,18 @@
   // Places the chapter on screen at time t without playing (local script editor: "what does the slide show at this point").
   // opt.fired = indexes of the cues counted as done; opt.send = those whose message is sent to the slide now, in order;
   // opt.reset = the slide goes back to the start of its view first.
+  // A clip the point is already past (a later cue is done too) is never played again: the slide is told to stop it, and the
+  // cues after it give the slide its state. The clip plays only when it is the last cue done (its own ◆, or the text right after).
   function seek(t, opt) {
     if (!S.key || !S.tl) return false; opt = opt || {}; endBreath(true); unfreeze();
     var sl = S.key.split('/')[0], cues = S.ch.cues || [];
     S.t = Math.max(0, Math.min(S.tl.dur, +t || 0)); S.planNext = null; S.adj = 0; pendingSent = null;
     if (opt.reset) sendSlide(sl, { type: 'goto', view: S.key.split('/').slice(1).join('/') });
-    (opt.send || []).forEach(function (k) { var c = cues[k]; if (!c || !c.send) return; var msg = JSON.parse(JSON.stringify(c.send)); if (msg.type === 'clip') { msg.hosted = true; msg.subs = O.subs; } sendSlide(sl, msg); });
     cues.forEach(function (c, k) { S.fired[k] = opt.fired ? (opt.fired.indexOf(k) >= 0 ? 1 : 0) : (cueTime(c, S.tl) < S.t ? 1 : 0); });
+    var isClip = function (c) { return !!c && !!c.send && c.send.type === 'clip' && !c.send.action; };
+    var past = function (k) { var tk = cueTime(cues[k], S.tl); return cues.some(function (c, j) { var tj = cueTime(c, S.tl); return j !== k && S.fired[j] && (tj > tk || (tj === tk && j > k)); }); };
+    if (cues.some(function (c, k) { return isClip(c) && S.fired[k] && past(k); })) sendSlide(sl, { type: 'clip', action: 'stop' });
+    (opt.send || []).forEach(function (k) { var c = cues[k]; if (!c || !c.send || (isClip(c) && past(k))) return; var msg = JSON.parse(JSON.stringify(c.send)); if (msg.type === 'clip') { msg.hosted = true; msg.subs = O.subs; } sendSlide(sl, msg); });
     if (S.audio) try { S.audio.currentTime = S.t; } catch (e) { /* ignore */ }
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true); return true;
   }
