@@ -18,6 +18,7 @@ on:
       - "polls/src/**"
       - "polls/data/**"
       - "polls/package.json"
+      - "pdf/**"
       - "assets/manifest.json"
       - "tools/assets-lib.mjs"
       - "tools/assets-pull.mjs"
