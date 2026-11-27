@@ -389,9 +389,10 @@ export function startEditor(cfg) {
     else if (S.frames[o]) { if (dirty(o) || TR.typed[uiLang()]) S.frames[o].hidden = true; else { S.frames[o].remove(); delete S.frames[o]; delete S.tokens[o]; delete S.base[o]; delete TR.snap[o]; delete TR.hl[o]; } if (S.active === o) S.active = uiLang(); if (S.sel && !S.sel.isConnected) select(null); }
     paint(); drawSide();
   }
+  const resetTr = () => { TR.gen++; TR.snap = {}; TR.typed = {}; TR.at = null; TR.chain = {}; TR.hl = {}; clearTimeout(TR.idle); }; // no translation of the text that goes away lands in the new one
   function build() {
     const keep = S.cur && S.cur.id; body.textContent = ''; S.frames = {}; S.tokens = {}; S.base = {}; select(null);
-    TR.gen++; TR.snap = {}; TR.typed = {}; TR.at = null; TR.chain = {}; TR.hl = {}; clearTimeout(TR.idle);
+    resetTr();
     langs().forEach((lang) => frame(lang, false));
     body.appendChild(side); S.active = uiLang(); S.cur = null; S.last = null; paint(); drawSide();
     scrollToKey(keep || P.state().id || S.order[0]);
@@ -511,20 +512,74 @@ export function startEditor(cfg) {
       B.name.focus(); B.name.select();
     } catch (e) { if (scenario !== FULL) alertBox('Copie du scénario impossible', [String(e.message || e)]); }
   }
-  // The trash: one click deletes the scenario (the server keeps its content in a trash folder) and the page goes to the scenario
-  // used before, else full-track. There, for a few seconds, a notice offers "Annuler", which puts it back and returns to it.
-  let leaving = false;
-  const go = (name) => { leaving = true; location.assign(scenarioUrl(name)); };
+  // ---------- another scenario, in place ----------
+  // Picked in the scenario menu (deck/deck.js: Deck.scenarioGo), after a delete or its undo. Nothing is reloaded and the mode stays
+  // as it is. What changes: the script the presenter plays (texts, cues, takes: the scenario's own build), the running order of
+  // the deck (dropped and hidden chapters), the URL and, in "Éditable", the text of the frames already there (each keeps its
+  // place on the current § and its caret).
+  const srcOf = (file) => { const s = [...document.scripts].find((x) => new RegExp('(^|/)' + file + '(\\?|$)').test(x.getAttribute('src') || '')); return s ? s.src.replace(/\?.*$/, '') : ''; };
+  // The build of that scenario, as presenter/scenario.js loads it with the page. → null when it is not there (the texts are then patched alone).
+  async function built(name) {
+    const url = name === FULL ? srcOf('script-data\\.js') : srcOf('scenario\\.js').replace(/[^/]*$/, '') + 'scenarios/' + name + '/script-data.js'; if (!url) return null;
+    try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return null; const t = await r.text(); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) { return null; }
+  }
+  // The caret as "that many characters after this §", to put it back in a text drawn again.
+  function caretAt(lang) {
+    const d = S.frames[lang].contentDocument, sel = d.getSelection(); if (!sel || !sel.rangeCount || !d.body.contains(sel.focusNode)) return null;
+    const r = d.createRange(); let at = null; d.querySelectorAll('.s').forEach((s) => { r.setStartAfter(s); r.collapse(true); if (r.comparePoint(sel.focusNode, sel.focusOffset) >= 0) at = s; }); if (!at) return null;
+    r.setStartAfter(at); r.setEnd(sel.focusNode, sel.focusOffset); return { id: at.dataset.id, n: r.toString().length };
+  }
+  function caretTo(lang, c) {
+    const d = S.frames[lang].contentDocument, s = c && [...d.querySelectorAll('.s')].find((e) => e.dataset.id === c.id); if (!s) return;
+    const r = d.createRange(); r.setStartAfter(s); let left = c.n;
+    for (let n = s.nextSibling; n && !(n.nodeType === 1 && n.classList.contains('s')); n = n.nextSibling) { const len = n.textContent.length; if (n.nodeType === 3 && left <= len) { r.setStart(n, left); break; } left -= len; r.setStartAfter(n); }
+    r.collapse(true); S.caretMute = performance.now() + 450; const sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r); // the caret is put back, it did not move: no preview
+  }
+  // The frames that are there, filled again from S.script: no frame is removed nor made, so nothing blinks.
+  function redraw() {
+    const key = (S.cur && S.cur.id) || P.state().id, seat = {}, sect = (l) => S.tokens[l].sects.find((x) => x.id === key);
+    held().forEach((l) => { const s = sect(l); seat[l] = { top: s ? s.el.getBoundingClientRect().top : null, caret: caretAt(l) }; });
+    select(null); resetTr();
+    held().forEach((l) => { const f = S.frames[l];
+      if (!langs().includes(l)) { f.remove(); delete S.frames[l]; delete S.tokens[l]; delete S.base[l]; return; } // put away: it only held the translation of a text that is gone
+      fill(l); S.quiet = performance.now() + 700; const s = sect(l); if (s && seat[l].top != null) f.contentWindow.scrollBy(0, s.el.getBoundingClientRect().top - seat[l].top);
+      caretTo(l, seat[l].caret); });
+    if (!S.frames[S.active]) S.active = uiLang(); S.cur = null; S.last = null; paint();
+    const tok = S.tokens[S.active].tokens.find((x) => x.type === 'sect' && x.id === key);
+    if (tok) { tok.lang = S.active; S.cur = tok; caption(tok); mark(tok); drawSide(); } else { drawSide(); scrollToKey(P.state().id || S.order[0]); }
+  }
+  let switching = false;
+  // force: without asking about unsaved changes (the scenario they belong to was just deleted).
+  async function switchTo(name, force) {
+    if (switching || name === scenario) return; switching = true;
+    try {
+      if (!force && S.on && held().some(dirty) && !(await ask('Changer de scénario', ['« ' + scenario + ' » a des modifications non enregistrées : elles seront perdues en passant à « ' + name + ' ».'], 'Changer sans enregistrer'))) return;
+      say('chargement…');
+      const [list, j, data] = await Promise.all([SA.list(), call('/script?scenario=' + name), built(name)]); if (j.error) throw new Error(j.error);
+      const row = list.find((x) => x.name === name); if (!row) throw new Error('scénario inconnu : ' + name);
+      // the same chapter objects are filled again: the presenter and the sync keep theirs
+      if (data) data.chapters.forEach((c) => { const m = mem(c.id); if (!m) { window.PRESENTER_SCRIPT.chapters.push(c); return; } for (const k in m) delete m[k]; Object.assign(m, c); });
+      for (const k in takes) delete takes[k];
+      scenario = name; S.scn = list; const sc = window.PRESENTER_SCENARIO;
+      if (sc) { sc.name = sc.asked = name; sc.list = list.map((x) => x.name); sc.drop = row.dropped || []; }
+      if (Deck.hide) Deck.hide(row.hidden || []); if (Deck.scenarios) Deck.scenarios();
+      try { history.replaceState(history.state, '', scenarioUrl(name)); } catch (e) { /* URL not writable */ }
+      S.script = { chapters: j.chapters }; S.rev = j.rev; patch(j.chapters); drawScn();
+      if (S.on) { S.order = orderAll(); redraw(); } say('');
+    } catch (e) { say(''); if (S.on) alertBox('Changement de scénario impossible', [String(e.message || e)]); else location.assign(scenarioUrl(name)); } // "Sous-titres" has no box to say it: the page loads on that scenario
+    finally { switching = false; }
+  }
+  Deck.scenarioGo = (name) => { switchTo(name); };
+  // The trash: one click deletes the scenario (the server keeps its content in a trash folder) and the page goes, in place, to
+  // the scenario used before, else full-track. For a few seconds, a notice offers "Annuler", which puts it back and returns to it.
   async function removeScenario() {
-    if (scenario === FULL) return; const was = scenario; let prev = FULL; try { prev = sessionStorage.getItem('kd-scenario-prev') || FULL; } catch (e) { prev = FULL; }
-    try { const j = await SA.remove(was), left = (j.scenarios || []).map((x) => x.name); try { sessionStorage.setItem('kd-scenario-undo', JSON.stringify({ name: was, until: Date.now() + 8000 })); sessionStorage.removeItem('kd-scenario-prev'); } catch (e) { /* private mode */ } go(prev !== was && left.includes(prev) ? prev : FULL); }
+    if (scenario === FULL) return; const was = scenario; let prev = FULL; try { prev = sessionStorage.getItem('kd-scenario-prev') || FULL; sessionStorage.removeItem('kd-scenario-prev'); } catch (e) { prev = FULL; }
+    try { const j = await SA.remove(was), left = (j.scenarios || []).map((x) => x.name); await switchTo(prev !== was && left.includes(prev) ? prev : FULL, true); offerUndo(was); }
     catch (e) { alertBox('Suppression impossible', [String(e.message || e)]); }
   }
-  function offerUndo() {
-    let u = null; try { u = JSON.parse(sessionStorage.getItem('kd-scenario-undo') || 'null'); sessionStorage.removeItem('kd-scenario-undo'); } catch (e) { u = null; }
-    const ms = u ? u.until - Date.now() : 0; if (!u || ms < 1500) return;
-    const b = el('button', { type: 'button', id: 'ed-undo' }, 'Annuler'); note.textContent = '« ' + u.name + ' » supprimé —'; note.append(b); note.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, Math.min(ms, 6000));
-    b.addEventListener('click', async () => { try { await SA.restore(u.name); go(u.name); } catch (e) { note.hidden = true; alertBox('Restauration impossible', [String(e.message || e), 'Le contenu supprimé est gardé dans presenter/private/scenarios-trash/' + u.name + '.json.']); } });
+  function offerUndo(name) {
+    const b = el('button', { type: 'button', id: 'ed-undo' }, 'Annuler'); note.textContent = '« ' + name + ' » supprimé —'; note.append(b); note.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, 6000);
+    b.addEventListener('click', async () => { note.hidden = true; try { await SA.restore(name); await switchTo(name, true); } catch (e) { alertBox('Restauration impossible', [String(e.message || e), 'Le contenu supprimé est gardé dans presenter/private/scenarios-trash/' + name + '.json.']); } });
   }
   // The name, renamed in place.
   let renaming = false;
@@ -659,15 +714,12 @@ export function startEditor(cfg) {
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
-  // The mode is the reader's: it survives a page load (another scenario picked, a fork, a delete, an undo, a reload).
-  window.addEventListener('pagehide', () => { try { sessionStorage.setItem('kd-editor-on', S.on ? '1' : '0'); } catch (e) { /* private mode */ } });
-  try { if (sessionStorage.getItem('kd-editor-on') === '1') setTimeout(() => { toggle(true); offerUndo(); }, 300); } catch (e) { /* private mode */ }
   window.addEventListener('keydown', (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
     else if (S.on && S.sel && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -1 : 1); }
   }, true);
-  window.addEventListener('beforeunload', (e) => { if (!leaving && S.on && held().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (S.on && held().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
   // A subtitle that is an alternative text carries a small mark (local only).
   const subs = document.getElementById('pz-subs');
   if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }

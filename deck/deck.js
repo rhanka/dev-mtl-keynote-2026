@@ -664,10 +664,11 @@
   if ($('thome')) $('thome').addEventListener('click', function (e) { requestHome(); if (byMouse(e)) focusSlide(); });
   if ($('thelp')) $('thelp').addEventListener('click', function (e) { toggleHelp(); if (byMouse(e) && helpModal && helpModal.hidden) focusSlide(); });
   // Scenario (presenter/scenario.js): a reading option. One icon next to the help, shown when there is more than one scenario to
-  // pick (online: the published ones); it opens the list, the current one marked. A choice loads the page on ?scenario=<name>.
+  // pick (online: the published ones); it opens the list, the current one marked. A choice loads the page on ?scenario=<name>,
+  // unless a module of the page switches in place (Deck.scenarioGo, set by the local editor: nothing is reloaded).
   var scnBtn = null;
   function scnList() { var sc = window.PRESENTER_SCENARIO; return sc && sc.list && sc.list.length > 1 ? sc.list : []; }
-  function scnGo(name) { try { sessionStorage.setItem('kd-scenario-prev', window.PRESENTER_SCENARIO.name); } catch (e) { /* private mode */ } var sc = window.PRESENTER_SCENARIO, r = RUNS[cur], s = setParam(location.search, 'scenario', name === sc.base ? null : name); if (r) s = setParam(s, 'at', r.s + '/' + view); location.assign(location.pathname + (s ? '?' + s : '')); }
+  function scnGo(name) { try { sessionStorage.setItem('kd-scenario-prev', window.PRESENTER_SCENARIO.name); } catch (e) { /* private mode */ } if (window.Deck.scenarioGo) return window.Deck.scenarioGo(name); var sc = window.PRESENTER_SCENARIO, r = RUNS[cur], s = setParam(location.search, 'scenario', name === sc.base ? null : name); if (r) s = setParam(s, 'at', r.s + '/' + view); location.assign(location.pathname + (s ? '?' + s : '')); }
   // The list, under button b; first: entries the caller adds ([{ label, title, go }], the local editor's "fork").
   function scnMenu(b, first, keys) { var sc = window.PRESENTER_SCENARIO; if (!sc) return; var all = sc.list && sc.list.length ? sc.list : [sc.name];
     openMenu(null, (first || []).map(function (x) { return { label: x.label, cls: 'mi-scn mi-act', title: x.title || x.label, go: x.go }; }).concat(all.map(function (n) { return { label: (n === sc.name ? '✓ ' : '') + n, cls: 'mi-scn', on: n === sc.name, title: n === sc.base ? (lang !== 'en' ? 'Scénario de base' : 'Base scenario') : n, go: function () { if (n !== sc.name) scnGo(n); } }; })), b, keys); }
@@ -818,6 +819,7 @@
       var r = RUNS[cur], s = r && r.s, v = view; RUNS = runs(items); var k = RUNS.findIndex(function (x) { return x.s === s && x.items.some(function (it) { return it.v === v; }); });
       if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); } else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
       emit({ type: 'order' }); draw(); },
+    scenarioGo: null, // (name) => …: set by a module that switches the scenario in place; else a choice loads the page
     scenarios: function () { drawScn(); return scnList(); }, scenarioMenu: function (b, first) { scnMenu(b, first, false); }, // the list changed (local editor: a fork, a rename): the icon follows
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
