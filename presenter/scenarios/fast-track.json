@@ -1338,7 +1338,7 @@
    "subsAlt": {
     "fr": {
      "lines": [
-      "Le refactoring à l'infini.",
+      "Le refactoring infini.",
       "C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ?",
       "On vit ce schéma accéléré avec les skills et les tools.",
       "Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA.",
@@ -1346,13 +1346,13 @@
       "Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes.",
       "Au croisement, le point orange : les graphes de connaissance."
      ],
-     "text": "Le refactoring à l'infini. ¶ C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ? ¶ On vit ce schéma accéléré avec les skills et les tools. ¶ Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA. ¶ De nouvelles pratiques - et de nouvelles capacités de l'IA - occasionnent de nouvelles optimisations. ¶ Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes. ¶ Au croisement, le point orange : les graphes de connaissance. ¶",
+     "text": "Le refactoring infini. ¶ C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ? ¶ On vit ce schéma accéléré avec les skills et les tools. ¶ Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA. ¶ De nouvelles pratiques - et de nouvelles capacités de l'IA - occasionnent de nouvelles optimisations. ¶ Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes. ¶ Au croisement, le point orange : les graphes de connaissance. ¶",
      "refs": [],
      "at": "2026-11-27T02:16:39.861Z"
     },
     "en": {
      "lines": [
-      "Refactoring to infinity.",
+      "Infinite refactoring.",
       "This is what we are living through - in software, early this year, weren't we talking about a SaaSpocalypse?",
       "We are living this pattern at high speed with skills and tools.",
       "Skills are knowledge that comes from development practice, and they complement the AI's plain training.",
@@ -1360,7 +1360,7 @@
       "Business is about to live through this on a large scale - its survival is up against all the opportunities that AI makes possible with new methods.",
       "At the crossing, the orange dot: knowledge graphs."
      ],
-     "text": "Refactoring to infinity. ¶ This is what we are living through - in software, early this year, weren't we talking about a SaaSpocalypse? ¶ We are living this pattern at high speed with skills and tools. ¶ Skills are knowledge that comes from development practice, and they complement the AI's plain training. ¶ New practices - and new AI capabilities - bring new optimizations. ¶ Business is about to live through this on a large scale - its survival is up against all the opportunities that AI makes possible with new methods. ¶ At the crossing, the orange dot: knowledge graphs. ¶",
+     "text": "Infinite refactoring. ¶ This is what we are living through - in software, early this year, weren't we talking about a SaaSpocalypse? ¶ We are living this pattern at high speed with skills and tools. ¶ Skills are knowledge that comes from development practice, and they complement the AI's plain training. ¶ New practices - and new AI capabilities - bring new optimizations. ¶ Business is about to live through this on a large scale - its survival is up against all the opportunities that AI makes possible with new methods. ¶ At the crossing, the orange dot: knowledge graphs. ¶",
      "refs": [],
      "at": "2026-11-27T03:18:50.296Z"
     }
