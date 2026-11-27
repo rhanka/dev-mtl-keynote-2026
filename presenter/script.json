@@ -1393,12 +1393,14 @@
     "Sur ce croquis, chaque capacité nouvelle, c'est une marche.",
     "Fin janvier, des plugins d'agent, dont un juridique.",
     "Dans les jours qui suivent, les valeurs du logiciel décrochent, et la presse parle de SaaSpocalypse.",
+    "Et vous, vous en étiez où, en février ?",
+    "En avril, Muse Spark chez Meta, puis DeepSeek V4 : le yoyo des prix continue.",
     "En mai et en juin, des agents qui, d'après leurs éditeurs, « rêvent ».",
     "En septembre, l'agent Muse, qui continue à travailler quand on ferme l'application.",
-    "Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts, puis 3D.",
-    "Et Fable 5.2, grandement co-auteur de cette présentation.",
-    "En termes de mesure, l'intelligence index est passé d'environ 20 à 65 en un an.",
+    "Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts.",
     "Je ne vous dis pas que l'un a causé l'autre. Je vous dis que ça n'arrête pas.",
+    "Les dates sont réelles ; les hauteurs de ce croquis ne mesurent rien.",
+    "Et les organisations ? Elles suivent. Avec inertie.",
     "Certains me disent : ça s'est stabilisé.",
     "Probablement, oui, en startup. Elles sont elles-mêmes dans le cycle."
    ],
@@ -1409,12 +1411,14 @@
     "On this sketch, each new capability is a step.",
     "Late January, agent plugins, one of them legal.",
     "In the days that follow, software stocks drop, and the press talks of a SaaSpocalypse.",
+    "And you, where were you in February?",
+    "In April, Muse Spark at Meta, then DeepSeek V4: the price yo-yo goes on.",
     "In May and June, agents that, in their vendors' word, \"dream\".",
     "In September, the Muse agent, which keeps working after you close the app.",
-    "Late September, Gemini 4. Late October, Kimi, with open weights, then 3D.",
-    "And Fable 5.2, a major co-author of this presentation.",
-    "In terms of measurement, the Intelligence Index went from about 20 to 65 in one year.",
+    "Late September, Gemini 4. Late October, Kimi, with open weights.",
     "I am not telling you one caused the other. I am telling you it does not stop.",
+    "The dates are real; the heights of this sketch measure nothing.",
+    "And organizations? They follow. With inertia.",
     "Some tell me: it has stabilized.",
     "Probably, yes, in a startup. They are themselves inside the cycle."
    ],
@@ -1456,8 +1460,7 @@
      "refs": [],
      "at": "2026-11-27T03:18:50.296Z"
     }
-   },
-   "retake": true
+   }
   },
   {
    "id": "connaissance/bpmn",

@@ -42,6 +42,104 @@
   var CHANNEL_NAME = 'kd-sync-v1';
   var PRESENTER_KEY = 'kd-presenter-v1';
 
+  // ---------- scenario (?scenario=<name>, presenter/scenario.js) ----------
+  // Every state carries the scenario of its sender. The scenario of a pilot (speaker, remote) is followed IN PLACE: texts, cues,
+  // hidden list and deck order change, nothing is reloaded. The remote chooses (control "Fast track / Full track"); without
+  // ?scenario= and without a recent choice of its own it starts on fast-track, and says so when it connects. A screen follows at
+  // once, also on the state it finds when connecting (toward a named scenario only), and so does a speaker opened without
+  // ?scenario=; a pilot follows another pilot on a live action, the last action wins. An unknown scenario is ignored.
+  var SCN = window.PRESENTER_SCENARIO || { name: 'full-track', list: ['full-track'] };
+  var FULL = SCN.base || 'full-track', FAST = 'fast-track', SCN_KEY = 'kd-sync-scenario';
+  var SCENARIO = SCN.name || FULL, SCN_ASKED = SCN.asked || null;
+  var scnWant = null, scnRun = null, scnReplay = null, scnSkip = {};
+  var PZ_BASE = (function () { var l = document.scripts; for (var i = 0; i < l.length; i++) if (/(^|\/)scenario\.js(\?|$)/.test(l[i].getAttribute('src') || '')) return l[i].src.replace(/[^/]*$/, ''); return 'presenter/'; })();
+  function scnFetch(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }
+  // The table of presenter/scenario.js as it is now (the line "var L = {...}, H = [...];" written by presenter/tools/scenarios.mjs).
+  function scnTable() {
+    return scnFetch(PZ_BASE + 'scenario.js').then(function (t) {
+      var m = /^\s*var L = (\{.*\}), H = (\[.*\]);\s*$/m.exec(t); if (!m) throw new Error('scenario.js: table not found');
+      return { L: JSON.parse(m[1]), H: JSON.parse(m[2]) };
+    });
+  }
+  function scnRemember(name) { if (ROLE !== 'remote') return; try { localStorage.setItem(SCN_KEY, JSON.stringify({ n: name, at: Date.now() })); } catch (e) { /* private mode */ } }
+  function scnApply(name, tab, data) {
+    var row = name === FULL ? { drop: [], hidden: tab.H || [] } : tab.L[name], have = {}, k;
+    SC.chapters.forEach(function (c) { have[c.id] = c; });
+    (data.chapters || []).forEach(function (c) { var m = have[c.id], x; if (!m) { SC.chapters.push(c); return; } for (x in m) delete m[x]; for (x in c) m[x] = c[x]; }); // same objects: the presenter keeps them
+    for (k in SC) if (k !== 'chapters' && !(k in data)) delete SC[k];
+    for (k in data) if (k !== 'chapters') SC[k] = data[k];
+    SCN.name = SCN.asked = name; SCN.list = [FULL].concat(Object.keys(tab.L)); SCN.drop = row.drop || [];
+    SCENARIO = name; remoteGuardUntil = performance.now() + 500;
+    SC.chapters.forEach(function (c) { byId[c.id] = c; });
+    if (Presenter.refresh) Presenter.refresh();
+    if (Deck.hide) Deck.hide(row.hidden || []);
+    if (Deck.scenarios) Deck.scenarios();
+  }
+  // → Promise<boolean>: true when the page plays that scenario now.
+  function switchScenario(name) {
+    if (name === SCENARIO) return Promise.resolve(true);
+    var ed = Deck.scenarioGo && Deck.scenarioGo !== doSetScenario ? Deck.scenarioGo : null, p;
+    if (ed) p = Promise.resolve(ed(name)).then(function () { if (SCN.name !== name) return false; SCENARIO = name; SC.chapters.forEach(function (c) { byId[c.id] = c; }); return true; }); // local editor: its own switch
+    else p = scnTable().then(function (tab) {
+      if (name !== FULL && !tab.L[name]) return false;
+      return scnFetch(PZ_BASE + (name === FULL ? 'script-data.js' : 'scenarios/' + name + '/script-data.js?v=' + tab.L[name].v)).then(function (t) {
+        scnApply(name, tab, JSON.parse(t.slice(t.indexOf('{', t.indexOf('PRESENTER_SCRIPT')), t.lastIndexOf('}') + 1))); return true;
+      });
+    });
+    return p.then(function (ok) {
+      if (ok) { scnRemember(name); try { Deck.param('scenario', name === FULL && ROLE !== 'remote' && ROLE !== 'speaker' ? null : name); } catch (e) { /* URL not writable */ } }
+      return ok;
+    }, function () { // not switchable in place (offline file, old build): the page loads on it, once
+      var last = 0; try { last = +sessionStorage.getItem('kd-scenario-follow') || 0; } catch (e) { last = 0; }
+      if ((SCN.list || []).indexOf(name) >= 0 && Date.now() - last > 10000) {
+        try { sessionStorage.setItem('kd-scenario-follow', String(Date.now())); } catch (e) { /* private mode */ }
+        try { Deck.param('scenario', name); } catch (e) { /* URL not writable */ }
+        setTimeout(function () { location.reload(); }, 0);
+      }
+      return false;
+    });
+  }
+  function scnPump() {
+    if (scnRun || !scnWant) return;
+    var name = scnWant;
+    scnRun = switchScenario(name).then(function (ok) {
+      scnRun = null; if (!ok) scnSkip[name] = Date.now();
+      if (scnWant === name) scnWant = null;
+      if (scnWant) return scnPump();
+      var r = scnReplay; scnReplay = null; if (r) r(); render();
+    });
+  }
+  // replay: called once the page is on that scenario (or could not get it), to apply the state that asked for it.
+  function followScenario(name, fromPilot, initial, replay) {
+    if (typeof name !== 'string' || !name || name === SCENARIO || !fromPilot) return false;
+    if (scnSkip[name] && Date.now() - scnSkip[name] < 10000) return false;
+    if (initial && (ROLE === 'remote' || (ROLE === 'speaker' && SCN_ASKED) || name === FULL)) return false;
+    scnWant = name; scnReplay = replay || null; scnPump();
+    return true;
+  }
+  // The pilot's own choice (the control of the remote and of the speaker view).
+  function doSetScenario(name) {
+    if (!name || name === SCENARIO || scnRun) return;
+    claimPilot();
+    scnWant = name;
+    scnReplay = function () {
+      if (SCENARIO !== name) return;
+      claimPilot();
+      var dk = deckChapter();
+      if (dk && dk !== state.chapter) { state.chapter = dk; state.sub = 0; state.sentence = 0; state.clip = false; sentActive = false; navGuard = { chapter: dk, sentence: 0, until: performance.now() + 10000 }; }
+      broadcast('scenario');
+    };
+    scnPump(); render();
+  }
+  // A chapter this scenario hides: the next one that is shown, else the one before it.
+  function visibleChapter(key) {
+    var ord = Presenter.order(); if (!key || ord.indexOf(key) >= 0) return key;
+    var all = Deck.items().map(function (x) { return x.s + '/' + x.v; }), i = all.indexOf(key), j; if (i < 0) return key;
+    for (j = i + 1; j < all.length; j++) if (ord.indexOf(all[j]) >= 0) return all[j];
+    for (j = i - 1; j >= 0; j--) if (ord.indexOf(all[j]) >= 0) return all[j];
+    return key;
+  }
+
   // ---------- chapters lookup ----------
   var byId = {};
   (SC.chapters || []).forEach(function (c) { byId[c.id] = c; });
@@ -265,6 +363,7 @@
   var bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
   function postMsg(msg) {
     if (!bc) return;
+    if (msg && !msg.scenario) msg.scenario = SCENARIO;
     try { bc.postMessage(msg); } catch (e) { /* channel closed */ }
   }
   function snapshot(why) {
@@ -273,6 +372,7 @@
       from: TAB_ID,
       role: ROLE,
       why: why || 'update',
+      scenario: SCENARIO,
       rev: state.rev,
       chapter: state.chapter,
       sub: state.sub,
@@ -366,9 +466,11 @@
       chronoBaseMs: Math.max(0, Math.min(86400000, Math.round(state.chronoBaseMs || 0))),
       chronoStartAt: Math.max(0, Math.round(state.chronoStartAt || 0))
     };
+    if (isPilot) payload.scenario = SCENARIO; // followed by the other screens (review/remote/src/sync.ts keeps it)
     return payload;
   }
 
+  function remotePayloadAs() { var p = remotePayload(); p.scenario = SCENARIO; return p; }
   function sameSyncFields(a, b) {
     var chronoSame = true;
     if ('chronoRunning' in a && typeof a.chronoRunning === 'boolean') {
@@ -406,18 +508,32 @@
     }, delay);
   }
 
-  function handleRemoteState(s, isInitial) {
+  function handleRemoteState(s, isInitial, again) {
     if (!s || typeof s !== 'object' || typeof s.rev !== 'number') return;
-    if (s.rev <= 0) return; // fresh server initial state: keep local state
-    if (s.rev <= remoteRev) return; // rev deduplication
-    remoteRev = s.rev;
-    if (sameSyncFields(s, state)) {
+    if (!again) {
+      if (s.rev <= 0) return; // fresh server initial state: keep local state
+      if (s.rev <= remoteRev) return; // rev deduplication
+      remoteRev = s.rev;
+    }
+    if (followScenario(s.scenario, true, !!isInitial, function () { handleRemoteState(s, isInitial, true); })) return;
+    var first = Presenter.order()[0] || '';
+    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
+    var isHomeReset = !isInitial && !!first &&
+      s.chapter === first &&
+      (s.sub || 0) === 0 &&
+      (s.sentence || 0) === 0 &&
+      !s.playing &&
+      s.mode === 'manual' &&
+      s.chronoRunning === false &&
+      (s.chronoBaseMs || 0) === 0 &&
+      (s.chronoStartAt || 0) === 0 &&
+      (chapterChanged || state.playing || chronoHasStarted() || (state.sub || 0) > 0 || state.sentence === 0);
+    if (sameSyncFields(s, state) && !isHomeReset) {
       if (s.rev > state.rev) state.rev = s.rev;
       return;
     }
     var nextRev = Math.max(state.rev + 1, s.rev);
-    var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
-    var why = isInitial ? 'hello' : ((!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote'));
+    var why = isInitial ? 'hello' : (isHomeReset ? 'reset' : ((!chapterChanged && typeof s.sentence === 'number' && s.sentence !== state.sentence) ? 'sentence' : (chapterChanged ? 'nav' : 'remote')));
     var msg = {
       rev: nextRev,
       why: why,
@@ -501,6 +617,10 @@
       remoteRetryMs = 2000;
       setRemoteStatus('connected');
       if (res.state) handleRemoteState(res.state, true);
+      // the remote commands the scenario: it says its own when the session has another one (that field alone)
+      if (ROLE === 'remote' && (SCN.list || []).length > 1 && res.state && res.state.scenario !== SCENARIO && SR.send) {
+        try { var ann = SR.send(res.state.rev > 0 ? { scenario: SCENARIO } : remotePayloadAs()); if (ann && ann.catch) ann.catch(function () { /* next action carries it */ }); } catch (e) { /* not connected yet */ }
+      }
       openRemoteStream();
     }).catch(function () {
       remoteProbing = false;
@@ -575,6 +695,7 @@
 
   function applyRemote(m, isInitial) {
     var initial = !!(isInitial || m.why === 'hello');
+    var isReset = m.why === 'reset';
     var prev = {
       chapter: state.chapter,
       sub: state.sub,
@@ -592,11 +713,11 @@
     remoteGuardUntil = performance.now() + 500;
 
     state.rev = m.rev;
-    if (m.chapter) state.chapter = m.chapter;
+    if (m.chapter) state.chapter = visibleChapter(m.chapter);
     if (typeof m.sub === 'number') state.sub = m.sub;
     if (typeof m.sentence === 'number') state.sentence = m.sentence;
     // Never auto-start playback on initial load from a previous session / tab snapshot: start in Manuel mode.
-    if (initial) {
+    if (initial || isReset) {
       state.playing = false;
       state.mode = 'manual';
     } else {
@@ -611,6 +732,20 @@
     if (typeof m.chronoStartAt === 'number' && isFinite(m.chronoStartAt) && m.chronoStartAt >= 0) state.chronoStartAt = Math.round(m.chronoStartAt);
     if ('clip' in m) state.clip = !!m.clip;
     else if (m.chapter && m.chapter !== prev.chapter) state.clip = false;
+    if (isReset) {
+      state.sub = 0;
+      state.sentence = 0;
+      state.playing = false;
+      state.mode = 'manual';
+      state.sound = false;
+      state.clip = false;
+      state.chronoRunning = false;
+      state.chronoBaseMs = 0;
+      state.chronoStartAt = 0;
+      sentActive = false;
+      slideSub = {};
+      if (prev.clip || prev.chapter === 'decision/blind') applyManualClip('decision/blind', false, 0);
+    }
 
     // 1. Language
     if (state.lang !== uiLang()) setDeckLang(state.lang);
@@ -625,36 +760,52 @@
     // 4. Navigation to chapter
     var curCh = deckChapter();
     var chapterChanged = state.chapter && state.chapter !== curCh;
-    if (chapterChanged) {
+    if (isReset && state.chapter) {
+      var rParts = state.chapter.split('/');
+      if (rParts.length >= 2) Deck.go(rParts[0], null);
+    } else if (chapterChanged) {
       var parts = state.chapter.split('/');
-      if (parts.length >= 2) Deck.go(parts[0], parts.slice(1).join('/'));
+      if (parts.length >= 2) {
+        var ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(state.chapter);
+        var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+        Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
+      }
     }
 
-    // 5. Play / Pause transport
+    // 5. Play / Pause / Reset transport
     var ps = Presenter.state();
-    if (state.playing && !ps.playing) {
+    if (isReset) {
+      if (Presenter.reset) Presenter.reset();
+      else {
+        if (ps.playing) Presenter.pause();
+        if (Presenter.goSentence) Presenter.goSentence(0);
+      }
+      pendingApply = null;
+    } else if (state.playing && !ps.playing) {
       Presenter.play();
     } else if (!state.playing && ps.playing) {
       Presenter.pause();
     }
 
     // 6. Sub-step, sentence, and manual clip (apply immediately if already on target chapter, else defer until arrival)
-    if (m.why === 'sentence') sentActive = true;
-    else if (chapterChanged || m.why === 'nav') sentActive = false;
-    var wantSent = (m.why === 'sentence' || m.why === 'hello' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
-    if (!chapterChanged && Presenter.state().id === state.chapter) {
-      applySubStep(state.chapter, state.sub);
-      if (wantSent != null && wantSent >= 0) seekToSentence(wantSent);
-      if (!state.playing && state.clip !== prev.clip) applyManualClip(state.chapter, state.clip, state.sub);
-      pendingApply = null;
-    } else {
-      pendingApply = {
-        chapter: state.chapter,
-        sub: state.sub,
-        sentence: wantSent,
-        clip: !state.playing ? state.clip : false,
-        until: performance.now() + 6000
-      };
+    if (!isReset) {
+      if (m.why === 'sentence') sentActive = true;
+      else if (chapterChanged || m.why === 'nav') sentActive = false;
+      var wantSent = (m.why === 'sentence' || m.why === 'hello' || m.why === 'scenario' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
+      if (!chapterChanged && Presenter.state().id === state.chapter) {
+        applySubStep(state.chapter, state.sub);
+        if (wantSent != null && wantSent >= 0) seekToSentence(wantSent);
+        if (!state.playing && state.clip !== prev.clip) applyManualClip(state.chapter, state.clip, state.sub);
+        pendingApply = null;
+      } else {
+        pendingApply = {
+          chapter: state.chapter,
+          sub: state.sub,
+          sentence: wantSent,
+          clip: !state.playing ? state.clip : false,
+          until: performance.now() + 6000
+        };
+      }
     }
 
     if (MUTED_ROLE) silenceClips();
@@ -688,6 +839,7 @@
     bc.onmessage = function (ev) {
       var m = ev.data;
       if (!m || typeof m !== 'object' || m.from === TAB_ID) return;
+      if (m.type === 'hello' || m.type === 'pong') followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', true);
       if (m.type === 'hello') {
         peers[m.from] = { role: m.role, armed: !!m.armed, at: Date.now() };
         postMsg({ type: 'pong', from: TAB_ID, role: ROLE, armed: armed });
@@ -723,9 +875,13 @@
       if (m.type === 'state') {
         peers[m.from] = { role: m.role, armed: peers[m.from] && peers[m.from].armed, at: Date.now() };
         if (typeof m.remoteRev === 'number' && m.remoteRev > remoteRev) remoteRev = m.remoteRev;
-        if (m.rev < state.rev) return;
-        if (m.rev === state.rev && m.why !== 'hello') return;
-        applyRemote(m, m.why === 'hello');
+        var onState = function () {
+          if (m.rev < state.rev) return;
+          if (m.rev === state.rev && m.why !== 'hello') return;
+          applyRemote(m, m.why === 'hello');
+        };
+        if (followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', m.why === 'hello', onState)) return;
+        onState();
       }
     };
     window.addEventListener('beforeunload', function () {
@@ -836,26 +992,37 @@
   function doNextSlide() { doSlideJump(1); }
   function doPrevSlide() { doSlideJump(-1); }
 
-  function doGoHome(resetChrono) {
+  function doGoHome() {
     var ord = Presenter.order();
     var first = ord[0];
     if (!first) return;
+    var prevCh = state.chapter;
+    var wasClip = !!state.clip;
     claimPilot();
     state.chapter = first;
     state.sub = 0;
     state.sentence = 0;
+    state.playing = false;
+    state.mode = 'manual';
+    state.sound = false;
     state.clip = false;
-    if (resetChrono) {
-      state.chronoRunning = false;
-      state.chronoBaseMs = 0;
-      state.chronoStartAt = 0;
-    }
+    state.chronoRunning = false;
+    state.chronoBaseMs = 0;
+    state.chronoStartAt = 0;
+    sentActive = false;
+    slideSub = {};
     navGuard = { chapter: first, sentence: 0, until: performance.now() + 10000 };
+    if (wasClip || prevCh === 'decision/blind') applyManualClip('decision/blind', false, 0);
+    applyLocalAudioPolicy();
     var parts = first.split('/');
-    if (parts.length >= 2) Deck.go(parts[0], parts.slice(1).join('/'));
-    if (Presenter.goSentence) Presenter.goSentence(0);
+    if (parts.length >= 2) Deck.go(parts[0], null);
+    if (Presenter.reset) Presenter.reset();
+    else {
+      if (Presenter.state().playing) Presenter.pause();
+      if (Presenter.goSentence) Presenter.goSentence(0);
+    }
     if (MUTED_ROLE) silenceClips();
-    broadcast('nav');
+    broadcast('reset');
   }
 
   function doCycleMode() {
@@ -873,7 +1040,9 @@
     state.sentence = 0;
     state.clip = false;
     navGuard = { chapter: key, sentence: 0, until: performance.now() + 10000 };
-    Deck.go(parts[0], parts.slice(1).join('/'));
+    var curCh = deckChapter(), ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(key);
+    var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+    Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
     broadcast('nav');
   }
 
@@ -996,7 +1165,9 @@
     state.clip = false;
     pendingPilotSeek = { chapter: key, sentence: state.sentence, until: performance.now() + 6000 };
     navGuard = { chapter: key, sentence: state.sentence, until: performance.now() + 10000 };
-    Deck.go(parts[0], parts.slice(1).join('/'));
+    var curCh = deckChapter(), ord = Presenter.order(), curIdx = ord.indexOf(curCh), nextIdx = ord.indexOf(key);
+    var settle = !state.playing && curIdx >= 0 && nextIdx >= 0 && nextIdx < curIdx;
+    Deck.go(parts[0], parts.slice(1).join('/'), null, settle ? { settle: true } : null);
     if (MUTED_ROLE) silenceClips();
     broadcast('sentence');
   }
@@ -1503,6 +1674,53 @@
     }
   }
 
+  var chronoConfirmModal = null, chronoConfirmOpenedAt = 0;
+  function closeChronoConfirm() {
+    if (chronoConfirmModal) chronoConfirmModal.hidden = true;
+  }
+  function openChronoResetConfirm() {
+    if (!chronoHasStarted()) return;
+    if (!chronoConfirmModal) {
+      chronoConfirmModal = el('div', 'dk-modal');
+      chronoConfirmModal.id = 'sync-chrono-confirm';
+      chronoConfirmModal.setAttribute('role', 'dialog');
+      chronoConfirmModal.setAttribute('aria-modal', 'true');
+      chronoConfirmModal.addEventListener('click', function (e) {
+        if (e.target === chronoConfirmModal && performance.now() - chronoConfirmOpenedAt > 250) closeChronoConfirm();
+      });
+      document.body.appendChild(chronoConfirmModal);
+    }
+    var fr = uiLang() !== 'en';
+    chronoConfirmModal.innerHTML = '';
+    var card = el('div', 'dk-card');
+    var head = el('div', 'dk-card-head');
+    head.appendChild(el('h2', '', fr ? 'Remettre le chrono à zéro ?' : 'Reset stopwatch to zero?'));
+    var xBtn = el('button', 'dk-card-close', '✕');
+    xBtn.type = 'button';
+    xBtn.setAttribute('aria-label', fr ? 'Fermer' : 'Close');
+    xBtn.addEventListener('click', closeChronoConfirm);
+    head.appendChild(xBtn);
+    card.appendChild(head);
+    var acts = el('div', 'dk-actions');
+    var cBtn = el('button', '', fr ? 'Annuler' : 'Cancel');
+    cBtn.type = 'button';
+    cBtn.id = 'sync-chrono-confirm-cancel';
+    cBtn.addEventListener('click', closeChronoConfirm);
+    var oBtn = el('button', 'dk-pri', fr ? '↺ Remettre à zéro' : '↺ Reset');
+    oBtn.type = 'button';
+    oBtn.id = 'sync-chrono-confirm-ok';
+    oBtn.addEventListener('click', function () {
+      closeChronoConfirm();
+      doChronoReset();
+    });
+    acts.append(cBtn, oBtn);
+    card.appendChild(acts);
+    chronoConfirmModal.appendChild(card);
+    chronoConfirmOpenedAt = performance.now();
+    chronoConfirmModal.hidden = false;
+    try { oBtn.focus(); } catch (e) { /* ignore */ }
+  }
+
   function bindChronoButton(btn) {
     var holdTimer = 0, longFired = false;
     function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } }
@@ -1514,8 +1732,7 @@
       holdTimer = setTimeout(function () {
         holdTimer = 0;
         longFired = true;
-        if (state.chronoRunning) doChronoPause();
-        else if ((state.chronoBaseMs || 0) > 0) doChronoReset();
+        if (chronoHasStarted()) openChronoResetConfirm();
       }, 600);
     });
     btn.addEventListener('pointerup', clearHold);
@@ -1526,7 +1743,7 @@
       e.stopPropagation();
       clearHold();
       if (longFired) { longFired = false; btn.blur(); return; }
-      if (!state.chronoRunning) doChronoStart();
+      doChronoToggle();
       btn.blur();
     });
   }
@@ -1541,7 +1758,7 @@
     var chronoBtn = el('button', 'sync-chrono-btn', '⏱ 0:00 écoulé');
     chronoBtn.type = 'button';
     chronoBtn.id = 'sync-chrono-btn';
-    chronoBtn.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+    chronoBtn.title = 'Chrono · Toucher : démarrer / pause / reprise · Appui long : zéro';
     chronoBtn.setAttribute('aria-label', 'Chronomètre réel');
     bindChronoButton(chronoBtn);
 
@@ -1596,8 +1813,13 @@
     clipBtn.type = 'button';
     clipBtn.hidden = true;
     clipBtn.addEventListener('click', function () { doToggleClip(); clipBtn.blur(); });
-    if (ROLE === 'speaker') pitchHead.append(chapIdx, chapTitle, sentMeta, modePill, clipBtn);
-    else pitchHead.append(sentMeta, modePill, clipBtn);
+    var scnBox = el('div', 'sync-scn');
+    scnBox.id = 'sync-scn';
+    scnBox.setAttribute('role', 'group');
+    scnBox.setAttribute('aria-label', 'Scénario');
+    scnBox.addEventListener('click', function (e) { e.stopPropagation(); });
+    if (ROLE === 'speaker') pitchHead.append(chapIdx, chapTitle, sentMeta, modePill, scnBox, clipBtn);
+    else pitchHead.append(sentMeta, modePill, scnBox, clipBtn);
 
     var nowLabel = el('div', 'sync-lbl', 'EN COURS');
     var nowText = el('p', 'sync-now', '—');
@@ -1646,7 +1868,7 @@
       row.setAttribute('aria-label', 'Options');
       var idOf = function (base) { return prefix ? (prefix + '-' + base) : ('sync-' + base); };
       var iHome = makeIconBtn(idOf('home-btn'), 'sync-opt-icon', SVG_HOME, 'Revenir au début (Origine)', function () {
-        if (Deck.requestHome) Deck.requestHome(); else doGoHome(false);
+        if (Deck.requestHome) Deck.requestHome(); else doGoHome();
       });
       var iMode = makeIconBtn(idOf('mode-btn'), 'sync-opt-icon sync-mode-icon', SVG_MODE_MANUAL, 'Mode : Manuel (toucher pour changer)', doCycleMode);
       iMode.dataset.mode = state.mode;
@@ -1735,7 +1957,7 @@
       landChrono = el('button', 'sync-land-chrono', '⏱ 0:00 écoulé');
       landChrono.type = 'button';
       landChrono.id = 'sync-land-chrono';
-      landChrono.title = 'Démarrer le chrono · Appui long : pause / remise à zéro';
+      landChrono.title = 'Chrono · Toucher : démarrer / pause / reprise · Appui long : zéro';
       bindChronoButton(landChrono);
       landRemain = el('span', 'sync-land-remain', 'reste 0:00 à pitcher');
       landDelta = el('span', 'sync-delta sync-land-delta', '');
@@ -1815,7 +2037,7 @@
       root: root, chronoBtn: chronoBtn, chronoReset: chronoReset, authBtn: authBtn,
       chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, delta: delta, budget: budget,
       stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
-      sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
+      sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn, scnBox: scnBox,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, optBar: optBar, landOptBar: landOptBar,
       bHome: optBar.bHome, bMode: optBar.bMode, bSubs: optBar.bSubs, bSound: optBar.bSound, bLang: optBar.bLang, bFs: optBar.bFs, bHelp: optBar.bHelp,
@@ -2174,9 +2396,9 @@
       ui.chronoBtn.classList.toggle('is-running', chronoOn);
       ui.chronoBtn.classList.toggle('is-paused', !chronoOn && chronoStarted);
       ui.chronoBtn.title = chronoOn
-        ? 'Chrono en cours · Appui long : pause'
+        ? 'Chrono en cours · Toucher : pause · Appui long : zéro'
         : chronoStarted
-          ? 'Chrono en pause · Cliquer : reprendre · Appui long : zéro'
+          ? 'Chrono en pause · Toucher : reprendre · Appui long : zéro'
           : 'Démarrer le chrono · Démarre aussi au 1er play / Suivant';
     }
     if (ui.chronoReset) {
@@ -2207,6 +2429,19 @@
     var modeLabel = state.mode === 'voice' ? 'AUTO · VOIX OFF' : state.mode === 'silent' ? 'AUTO · HYBRIDE' : 'MANUEL · LIVE';
     ui.modePill.textContent = modeLabel;
     ui.modePill.dataset.mode = state.mode;
+    if (ui.scnBox) { // Fast track / Full track: the current one is marked; a tap on the other one switches every screen
+      var names = (SCN.list || []).slice().sort(function (x, y) { return (x === FAST ? 0 : x === FULL ? 1 : 2) - (y === FAST ? 0 : y === FULL ? 1 : 2); }), sig = names.join() + '|' + SCENARIO + '|' + (scnRun ? 1 : 0);
+      if (ui.scnBox.dataset.sig !== sig) {
+        ui.scnBox.dataset.sig = sig; ui.scnBox.dataset.scenario = SCENARIO; ui.scnBox.hidden = names.length < 2; ui.scnBox.textContent = '';
+        names.forEach(function (n) {
+          var sb = el('button', 'sync-scn-btn' + (n === SCENARIO ? ' is-on' : ''), n === FAST ? 'Fast track' : n === FULL ? 'Full track' : n);
+          sb.type = 'button'; sb.dataset.scenario = n; sb.setAttribute('aria-pressed', n === SCENARIO ? 'true' : 'false'); sb.disabled = !!scnRun;
+          sb.title = 'Scénario : ' + n + (n === SCENARIO ? ' (en cours)' : ' — toucher pour y passer, écran compris');
+          sb.addEventListener('click', function (e) { e.stopPropagation(); doSetScenario(n); sb.blur(); });
+          ui.scnBox.appendChild(sb);
+        });
+      }
+    }
 
     if (state.chapter === 'decision/blind') {
       ui.clipBtn.hidden = false;
@@ -2329,9 +2564,19 @@
   }, 200);
 
   // Announce presence so any active pilot shares its current state immediately.
-  postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
-  connectRemote();
-  render();
+  // The remote without ?scenario=: its last choice (12 h), else fast-track when the site has it. Then it connects.
+  var bootScn = null;
+  if (ROLE === 'remote' && !SCN_ASKED) {
+    try { var kept = JSON.parse(localStorage.getItem(SCN_KEY) || 'null'); if (kept && Date.now() - kept.at < 43200000 && (SCN.list || []).indexOf(kept.n) >= 0) bootScn = kept.n; } catch (e) { bootScn = null; }
+    if (!bootScn && (SCN.list || []).indexOf(FAST) >= 0) bootScn = FAST;
+  }
+  function bootSync() {
+    if (ROLE === 'remote' || ROLE === 'speaker') { state.chapter = deckChapter() || state.chapter; if (!Deck.scenarioGo) Deck.scenarioGo = doSetScenario; }
+    postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
+    connectRemote();
+    render();
+  }
+  if (bootScn && bootScn !== SCENARIO) switchScenario(bootScn).then(bootSync, bootSync); else bootSync();
 
   window.DeckSync = {
     role: ROLE,
@@ -2355,6 +2600,8 @@
     nextSlide: doNextSlide,
     prevSlide: doPrevSlide,
     goHome: doGoHome,
+    scenario: function () { return SCENARIO; },
+    setScenario: doSetScenario,
     go: doGoto,
     togglePlay: doTogglePlay,
     setMode: doSetMode,
