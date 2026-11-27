@@ -362,14 +362,16 @@
     fit();
   }
   // "Explorer": the entries of the slide that are outside the running order.
-  function closeMenu(refocus) { if (menu.hidden) return; menu.hidden = true; var b = menu._for; menu._for = null; if (b) { b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); } }
+  function closeMenu(refocus) { if (menu.hidden) return; menu.hidden = true; if (menu.classList.contains('hd-menu-out')) { menu.classList.remove('hd-menu-out'); menu.style.top = ''; menu._home.p.insertBefore(menu, menu._home.n); } var b = menu._for; menu._for = null; if (b) { b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); } }
   function openMenu(k, list, b, keys) {
     if (!menu.hidden && menu._for === b) return closeMenu();
     closeMenu(); menu.textContent = '';
     list.forEach(function (it) { var i = el('button', 'mi' + (it.cls ? ' ' + it.cls : ''), it.label); i.setAttribute('role', 'menuitem'); i.title = it.title || it.label; if (it.on) i.setAttribute('aria-current', 'true'); i.addEventListener('click', function (e) { closeMenu(); if (it.go) return it.go(); show(it.k == null ? k : it.k, 'start', it.v); if (byMouse(e)) focusSlide(); }); menu.appendChild(i); });
     menu.hidden = false; menu._for = b; b.setAttribute('aria-expanded', 'true');
     var r = b.getBoundingClientRect(), h = hd.getBoundingClientRect(), sc = h.width / hd.offsetWidth || 1;
-    menu.style.left = Math.max(8, Math.min((r.left - h.left) / sc - 14, hd.offsetWidth - menu.offsetWidth - 8)) + 'px';
+    // A button outside the header (the local editor's bar): the menu leaves the header for the page, and drops under that button.
+    if (!hd.contains(b)) { menu._home = menu._home || { p: menu.parentNode, n: menu.nextSibling }; document.body.appendChild(menu); menu.classList.add('hd-menu-out'); menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px'; menu.style.top = Math.min(r.bottom + 6, innerHeight - menu.offsetHeight - 8) + 'px'; }
+    else menu.style.left = Math.max(8, Math.min((r.left - h.left) / sc - 14, hd.offsetWidth - menu.offsetWidth - 8)) + 'px';
     if (keys) menu.firstChild.focus();
   }
   menu.addEventListener('keydown', function (e) {
@@ -665,13 +667,16 @@
   // pick (online: the published ones); it opens the list, the current one marked. A choice loads the page on ?scenario=<name>.
   var scnBtn = null;
   function scnList() { var sc = window.PRESENTER_SCENARIO; return sc && sc.list && sc.list.length > 1 ? sc.list : []; }
-  function scnGo(name) { var sc = window.PRESENTER_SCENARIO, r = RUNS[cur], s = setParam(location.search, 'scenario', name === sc.base ? null : name); if (r) s = setParam(s, 'at', r.s + '/' + view); location.assign(location.pathname + (s ? '?' + s : '')); }
+  function scnGo(name) { try { sessionStorage.setItem('kd-scenario-prev', window.PRESENTER_SCENARIO.name); } catch (e) { /* private mode */ } var sc = window.PRESENTER_SCENARIO, r = RUNS[cur], s = setParam(location.search, 'scenario', name === sc.base ? null : name); if (r) s = setParam(s, 'at', r.s + '/' + view); location.assign(location.pathname + (s ? '?' + s : '')); }
+  // The list, under button b; first: entries the caller adds ([{ label, title, go }], the local editor's "fork").
+  function scnMenu(b, first, keys) { var sc = window.PRESENTER_SCENARIO; if (!sc) return; var all = sc.list && sc.list.length ? sc.list : [sc.name];
+    openMenu(null, (first || []).map(function (x) { return { label: x.label, cls: 'mi-scn mi-act', title: x.title || x.label, go: x.go }; }).concat(all.map(function (n) { return { label: (n === sc.name ? '✓ ' : '') + n, cls: 'mi-scn', on: n === sc.name, title: n === sc.base ? (lang !== 'en' ? 'Scénario de base' : 'Base scenario') : n, go: function () { if (n !== sc.name) scnGo(n); } }; })), b, keys); }
   function drawScn() { if (!scnBtn) return; var fr = lang !== 'en', sc = window.PRESENTER_SCENARIO; scnBtn.hidden = !scnList().length; scnBtn.title = (fr ? 'Scénario : ' : 'Scenario: ') + (sc ? sc.name : ''); scnBtn.setAttribute('aria-label', scnBtn.title); scnBtn.classList.toggle('on', !!sc && sc.name !== sc.base); }
   if ($('thelp') && window.PRESENTER_SCENARIO) {
     scnBtn = el('button', 'tl tp-scn'); scnBtn.id = 'tscn'; scnBtn.type = 'button'; scnBtn.setAttribute('aria-haspopup', 'menu'); scnBtn.setAttribute('aria-expanded', 'false');
     scnBtn.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/></svg>';
     $('thelp').parentNode.insertBefore(scnBtn, $('thelp').nextSibling);
-    scnBtn.addEventListener('click', function (e) { var sc = window.PRESENTER_SCENARIO; openMenu(null, scnList().map(function (n) { return { label: (n === sc.name ? '✓ ' : '') + n, cls: 'mi-scn', on: n === sc.name, title: n === sc.base ? (lang !== 'en' ? 'Scénario de base' : 'Base scenario') : n, go: function () { if (n !== sc.name) scnGo(n); } }; }), scnBtn, !byMouse(e)); });
+    scnBtn.addEventListener('click', function (e) { scnMenu(scnBtn, null, !byMouse(e)); });
     drawScn();
   }
   $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
@@ -813,7 +818,7 @@
       var r = RUNS[cur], s = r && r.s, v = view; RUNS = runs(items); var k = RUNS.findIndex(function (x) { return x.s === s && x.items.some(function (it) { return it.v === v; }); });
       if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); } else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
       emit({ type: 'order' }); draw(); },
-    scenarios: function () { drawScn(); return scnList(); }, // the list changed (local editor: a fork, a rename): the icon follows
+    scenarios: function () { drawScn(); return scnList(); }, scenarioMenu: function (b, first) { scnMenu(b, first, false); }, // the list changed (local editor: a fork, a rename): the icon follows
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
     requestHome: requestHome, goHome: goHome, toggleHelp: toggleHelp,
