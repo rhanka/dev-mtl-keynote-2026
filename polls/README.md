@@ -55,3 +55,44 @@ npm --prefix polls run analyst        # script laptop de scène (agrégats -> pa
 ```
 
 `polls/server/src/` reste dans le dépôt comme bibliothèque partagée importée par `review/remote/src/` et `polls/analyst/src/cli.ts`. Voir [review/REMOTE.md](../review/REMOTE.md), [polls/server/DEPLOY.md](server/DEPLOY.md) et [polls/analyst/README.md](analyst/README.md).
+
+## Keynote runs: rehearsal / live mode, backups, simulation, pre-rendered slide (2026-11-27)
+
+Shared logic lives in `polls/server/src/ops.ts` (tests: `polls/server/test/ops.test.ts`). The production wiring of
+`review/remote` (the only deployed backend, `keynote-feedbacks`) is delivered as a patch, `polls/server/patches/review-remote-ops.patch`
+(routes in `polls-router.ts`, store methods, idempotent `simulated` column migration, env wiring, tests
+`review/remote/test/polls-ops.test.ts`): apply it with `git apply polls/server/patches/review-remote-ops.patch` once the
+owner of `review/` agrees, then `npm --prefix review run remote:test` and `npm --prefix review run remote:build`.
+
+- **Mode** `GET|POST /api/polls/admin/mode` `{ mode: "rehearsal" | "live", force? }`, persisted in `polls_meta`, default
+  `rehearsal`. Switching to `live` writes a backup then purges the results once (the « freeze » before the real run).
+  In `live`, `reset`, `purge`, `simulate` and `inject` answer `409 live_mode` unless the body carries `"force": true`;
+  leaving `live` also needs `force`.
+- **Backups**: every `reset`, `purge` and switch to `live` first writes `DATA_DIR/backups/<id>.json` (anonymous answers
+  with the `simulated` flag, scrubbed open answers, analysis; no e-mail HMAC, no company name), copied to
+  `s3://$S3_BUCKET/$S3_PREFIX/poll-backups/<id>.json` when the existing `S3_*` variables are set. If the file cannot be
+  written, nothing is purged (`500 backup_failed`). `GET /api/polls/admin/backups`, `GET /api/polls/admin/backups/<id>`.
+- **Simulation** `POST /api/polls/admin/simulate` `{ count = 147, durationSec = 240, seed = 20261127 }` (rehearsal only),
+  `GET /api/polls/admin/simulate`, `POST /api/polls/admin/simulate/stop`; synthetic participants come from the
+  calibrated generator of `polls/src/sim-engine.js`, are validated against the questionnaire, flagged `simulated = 1`
+  and never get an e-mail. `POST /api/polls/admin/reset { "simulatedOnly": true }` removes them only.
+- **Injector** `POST /api/polls/admin/inject` `{ index, seed?, runId?, step?: "arrive" | "submit" }` (one participant per
+  call, the external load tool drives the timing) or with supplied `answers`.
+- **Slide** `GET /api/polls/analysis/slide` (public, cached, `ETag`): 3 to 5 headline facts with numbers, counts,
+  `llm` / `badge` « sans LLM ». The last valid LLM wording (stage analyst push, `polls/analyst/`, or in-process adapter)
+  is re-rendered on the current aggregates; otherwise the deterministic rules of `analysis.ts`. On demand:
+  `POST /api/polls/admin/analysis/slide { llm?: boolean }`.
+
+### Deploy note for `stp-apps` (no secret, no e-mail in manifests)
+
+Redeploy `keynote-feedbacks` with the rebuilt `review/remote/dist/server.mjs` (after the patch is applied). No new Secret,
+no new PVC, no new bucket. Optional new environment variables:
+
+| Variable | Default | Role |
+|---|---|---|
+| `POLL_BACKUP_DIR` | `$DATA_DIR/backups` | JSON backups before reset/purge/live switch (on the existing PVC `keynote-feedbacks-data`) |
+| `POLL_SLIDE_REFRESH_SECONDS` | `60` | Period of the in-process LLM pass for the slide (only when `LLM_MESH_URL` is set) |
+
+`LLM_MESH_URL` stays unset in the cluster while the gateway is down: the stage laptop analyst keeps pushing the LLM
+wording to `POST /api/polls/admin/analysis` and the slide falls back to the rules (« sans LLM ») in between.
+`ADMIN_ANALYSIS_TOKEN` (existing optional Secret) is what the external load injector and the analyst use.
