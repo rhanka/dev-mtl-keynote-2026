@@ -19,6 +19,7 @@
 //
 // Other options: --poll-url <page of the QR> (default https://dev-mtl-keynote-2026.sent-tech.ca/sondage/), --seed <n>,
 //   --show (visible windows instead of Xvfb), --headless (Chrome --headless=new), --chrome <binary>, --playwright <dir>,
+//   --shots <dir> (screenshots: confirmation, or the screen where a participant stopped),
 //   --mail-poll-sec 6, --mail-timeout-sec 150, --share-qr 0.6, --share-seg 0.25, --report <file.json>.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ const flag = (n) => argv.includes('--' + n);
 const opt = (n, d) => { const k = argv.indexOf('--' + n); return k >= 0 && argv[k + 1] !== undefined && !argv[k + 1].startsWith('--') ? argv[k + 1] : d; };
 const num = (n, d) => { const v = Number(opt(n, d)); if (!Number.isFinite(v) || v < 0) die('--' + n + ' must be a number ≥ 0'); return v; };
 function die(msg, code = 1) { console.error('poll-sim: ' + msg); process.exit(code); }
-if (flag('help') || flag('h')) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 22).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
+if (flag('help') || flag('h')) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 23).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 const dry = flag('dry');
 const cfg = {
@@ -49,6 +50,8 @@ if (cfg.real + cfg.inject === 0) die('nothing to do: --real 0 and --inject 0');
 if (cfg.segEndMin <= cfg.segStartMin) die('--seg-end-min must be after --seg-start-min');
 
 let token = (process.env.POLL_ADMIN_TOKEN || '').trim();
+// Fallback: the POLL_ADMIN_TOKEN line of the repository .env (git-ignored); never printed.
+if (!token) { try { const line = fs.readFileSync(path.join(repoRoot, '.env'), 'utf8').split('\n').find((l) => /^POLL_ADMIN_TOKEN=/.test(l)); if (line) token = line.slice('POLL_ADMIN_TOKEN='.length).trim().replace(/^(['"])(.*)\1$/, '$2'); } catch { /* no .env */ } }
 const redact = (m) => { let s = String(m); if (token) s = s.split(token).join('[token]'); return s.replace(/(https?:\/\/[^\s?#"']+)[?#][^\s"']*/g, '$1?[redacted]'); };
 const started = performance.now();
 const log = (m) => console.log('[' + String(Math.round((performance.now() - started) / 100) / 10).padStart(6) + 's] ' + redact(m));
@@ -73,12 +76,20 @@ const api = async (p, init = {}) => {
   const r = await fetch(target + p, { ...init, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), 'x-review': '1', ...(init.headers || {}) }, signal: AbortSignal.timeout(15000) });
   return { status: r.status, json: await r.json().catch(() => ({})) };
 };
+// Without an admin token and with --inject 0 (real browsers only), the mode is read from the PUBLIC slide endpoint.
+const publicMode = !token && cfg.inject === 0;
 async function readMode() {
+  if (publicMode) {
+    const r = await api('/api/polls/analysis/slide').catch((e) => ({ status: 0, json: { error: e.message } }));
+    return { status: r.status, mode: String(r.json.mode ?? '').toLowerCase() };
+  }
   const r = await api('/api/polls/admin/mode').catch((e) => ({ status: 0, json: { error: e.message } }));
   const mode = String(r.json.mode ?? r.json.data?.mode ?? '').toLowerCase();
   return { status: r.status, mode };
 }
 const m = await readMode();
+if (publicMode && m.status !== 200) await abort('GET /api/polls/analysis/slide → HTTP ' + m.status + ' — the mode cannot be read, nothing was sent', 3);
+if (publicMode) log('no admin token: mode read from the public /api/polls/analysis/slide');
 if (m.status === 404) await abort('GET /api/polls/admin/mode → 404: the admin routes (mode / inject) are not deployed on ' + target + ' — nothing was sent', 3);
 if (m.status === 401 || m.status === 403) await abort('GET /api/polls/admin/mode → ' + m.status + ': the admin token is missing or refused', 3);
 if (m.status !== 200) await abort('GET /api/polls/admin/mode → HTTP ' + m.status + ' — nothing was sent', 3);
@@ -127,7 +138,7 @@ if (cfg.real > 0) {
   const profilesDir = path.join(here, 'run', 'profiles', stamp);
   log('real browsers: ' + displayNote + ' — ' + path.basename(chrome) + ', at most ' + Math.min(cfg.concurrency, cfg.real) + ' at once');
   const { runBrowserLane } = await import('./lib/browser.mjs');
-  browserLane = () => runBrowserLane(chromium, realPlan, { chrome, display, headless, show: cfg.show, profilesDir, pollUrl, target, config, speed: cfg.speed, concurrency: cfg.concurrency, mailPollSec: cfg.mailPollSec, mailTimeoutSec: cfg.mailTimeoutSec, participantTimeoutSec: Math.max(240, (900 / cfg.speed) + cfg.mailTimeoutSec + 120), log })
+  browserLane = () => runBrowserLane(chromium, realPlan, { chrome, display, headless, show: cfg.show, profilesDir, pollUrl, target, config, speed: cfg.speed, concurrency: cfg.concurrency, mailPollSec: cfg.mailPollSec, mailTimeoutSec: cfg.mailTimeoutSec, participantTimeoutSec: Math.max(240, (900 / cfg.speed) + cfg.mailTimeoutSec * (cfg.show ? 2 : 1) + 120), shotsDir: opt('shots', ''), log })
     .finally(() => fs.rmSync(profilesDir, { recursive: true, force: true }));
 }
 
