@@ -52,6 +52,9 @@
     main.append(left, right);
     stage.append(header, main); vp.appendChild(stage); root.appendChild(vp);
 
+    // deck/deck-data.js `poll: { qr: false }`: no QR on this slide either
+    var NOQR = false; try { NOQR = !!(window.parent !== window && window.parent.DECK && window.parent.DECK.poll && window.parent.DECK.poll.qr === false); } catch (e) { /* another origin */ }
+    if (NOQR) qr.style.display = 'none';
     // ---------- data ----------
     var model = null, modelAt = 0, timer = 0, inFlight = false, lastSig = '', SYN = null;
     function getJson(path) {
@@ -119,9 +122,9 @@
       facts.innerHTML = '';
       if (state === 'facts') b.facts.forEach(function (t) { facts.appendChild(el('li', 'sr-fact', '<span>' + rich(t) + '</span>')); });
       else if (state === 'counts') m.leaders.forEach(function (l) { facts.appendChild(el('li', 'sr-fact sr-fact--lead', '<span><b>' + l.pct + ' %</b> ' + esc(l[S.lang]) + '<i>' + esc(S.lang === 'fr' ? l.qfr : l.qen) + '</i></span>')); });
-      take.textContent = state === 'facts' ? b.take : state === 'empty' || state === 'wait' ? T('take.empty') : '';
+      take.textContent = state === 'facts' ? b.take : state === 'empty' || state === 'wait' ? (NOQR ? '' : T('take.empty')) : '';
       take.hidden = !take.textContent;
-      var bits = []; if (ill) bits.push(T('illustrative.note')); else if (state === 'facts' && b.notice) bits.push(b.notice); if (m && m.badge && state === 'facts') bits.push(m.badge[S.lang]); if (m && m.lowN && n >= 5) bits.push(T('lowN'));
+      var bits = []; if (ill) bits.push(T(NOQR ? 'illustrative.note.noqr' : 'illustrative.note')); else if (state === 'facts' && b.notice) bits.push(b.notice); if (m && m.badge && state === 'facts') bits.push(m.badge[S.lang]); if (m && m.lowN && n >= 5) bits.push(T('lowN'));
       notice.textContent = bits.join(' · '); notice.hidden = !bits.length;
       countN.textContent = num(n); countL.textContent = ill ? T('answers.sim') : n === 1 ? T('answer') : T('answers');
       countS.textContent = m && n ? num(m.complete) + ' ' + T('complete') + ' · ' + num(m.partial) + ' ' + T('partial') : '';

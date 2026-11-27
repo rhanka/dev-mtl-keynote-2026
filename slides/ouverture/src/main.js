@@ -44,6 +44,7 @@
   function start(root) {
     // The poll page of the QR: variant B when the deck asks for it (deck/deck-data.js `poll: { variant: 'b' }`), else the default one.
     var POLL = window.OUVERTURE_DATA.poll; try { if (window.OUVERTURE_DATA.pollB && window.parent !== window && window.parent.DECK && window.parent.DECK.poll && window.parent.DECK.poll.variant === 'b') POLL = window.OUVERTURE_DATA.pollB; } catch (e) { /* another origin: default */ }
+    try { if (window.parent !== window && window.parent.DECK && window.parent.DECK.poll && window.parent.DECK.poll.qr === false) POLL = null; } catch (e) { /* another origin: default */ } // deck: no poll QR
     var D = window.OUVERTURE_DATA, TERMS = D.terms, VIEWS = {}, DEFAULT_SEQ = D.views.slice(), SEQ = DEFAULT_SEQ.slice();
     D.views.forEach(function (v) { VIEWS[v] = 1; });
     var params = new URLSearchParams(location.search);
