@@ -48,6 +48,8 @@ async function mockBackend(ctx, o) {
   });
   // the sources of the sync layer, not the copy of the last site build
   for (const f of ['sync.js', 'sync.css']) await ctx.route('**/presenter/' + f + '*', (route) => route.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/css', body: fs.readFileSync(path.join(root, 'presenter/src', f), 'utf8') }));
+  // the results slide as built now (slides/sondage/dist), with the deck bridge the site build adds
+  await ctx.route('**/slides/sondage.html*', (route) => { const h = fs.readFileSync(path.join(root, 'slides/sondage/dist/sondage.html'), 'utf8'), k = h.lastIndexOf('</body>'), br = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>'; route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: h.slice(0, k) + br + h.slice(k) }); });
   return st;
 }
 const ready = (page) => page.waitForFunction(() => window.DeckSync && window.Presenter && window.Deck && window.Deck.state().slide, null, { timeout: 30000 });
@@ -82,7 +84,7 @@ try {
     await ctx.close(); }
   // ---------- 2. results chapter ----------
   console.log('Results chapter (sondage/resultats)');
-  const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; return { on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
+  const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; const sr = d.querySelector('.ss-stage').getBoundingClientRect(); return { fits: sr.left >= -1 && sr.top >= -1 && sr.right <= f.clientWidth + 1 && sr.bottom <= f.clientHeight + 1, on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
   for (const scn of ['fast-track', 'full-track']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
     const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=' + scn); await ready(scr);
@@ -92,7 +94,7 @@ try {
       await scr.evaluate(() => DeckSync.go('delegation/org')); await sleep(3500);
       let st = await slideState(scr); ok(st && !st.on && st.model && st.state === 'facts', 'on delegation/org the results slide is already loaded with its data (fetched ahead)');
       await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
-      st = await slideState(scr); ok(st && st.on && st.state === 'facts' && st.facts === 3 && st.n === '142' && /agents/.test(st.title) && /Répétition/i.test(st.tag), 'results: headline, 3 facts, 142 answers, rehearsal tag (' + JSON.stringify(st) + ')'); await shot(scr, 'poll-results-facts');
+      st = await slideState(scr); ok(st && st.on && st.fits && st.state === 'facts' && st.facts === 3 && st.n === '142' && /agents/.test(st.title) && /Répétition/i.test(st.tag), 'results: headline, 3 facts, 142 answers, rehearsal tag (' + JSON.stringify(st) + ')'); await shot(scr, 'poll-results-facts');
       ok((await qr(scr)).show === '', 'results chapter: no QR overlay from the deck (the slide has its own)');
       await scr.evaluate(() => DeckSync.toggleLang && document.querySelector('#stage iframe.on').contentWindow.SondageSlide.setLang('en')); await sleep(400);
       st = await slideState(scr); ok(/room already codes/.test(st.title), 'results in English');
