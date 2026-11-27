@@ -34,7 +34,25 @@
    "avatar": {
     "pos": "br"
    },
-   "check": "Words of the slide: \"Bienvenue à\", three tracks, the faces of the day. No count is said (the slide computes them)."
+   "check": "Words of the slide: \"Bienvenue à\", three tracks, the faces of the day. No count is said (the slide computes them).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Bonjour à toutes et à tous, et bienvenue à /dev/mtl 2026."
+     ],
+     "text": "Bonjour à toutes et à tous, et bienvenue à /dev/mtl 2026. ¶",
+     "refs": [],
+     "at": "2026-11-27T00:54:26.906Z"
+    },
+    "en": {
+     "lines": [
+      "Good morning, everyone, and welcome to /dev/mtl 2026."
+     ],
+     "text": "Good morning, everyone, and welcome to /dev/mtl 2026. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "ouverture/titre",
@@ -52,7 +70,29 @@
    "avatar": {
     "pos": "br"
    },
-   "check": "Title of the keynote as published (speakers-2026.json)."
+   "check": "Title of the keynote as published (speakers-2026.json).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Ce matin : du code à la décision.",
+      "J'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation.",
+      "Un QR code ici pour un sondage - il restera sur les prochains slides."
+     ],
+     "text": "Ce matin : du code à la décision. ¶ J'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation. ¶ Un QR code ici pour un sondage - il restera sur les prochains slides.",
+     "refs": [],
+     "at": "2026-11-27T03:06:17.902Z"
+    },
+    "en": {
+     "lines": [
+      "This morning: from code to decision.",
+      "Here I introduce how practices are being adopted in 2026, and how developers foreshadow the transformation of every line of work through their adoption of knowledge engineering and delegation.",
+      "There is a QR code here for a poll - it will stay up on the next slides."
+     ],
+     "text": "This morning: from code to decision. ¶ Here I introduce how practices are being adopted in 2026, and how developers foreshadow the transformation of every line of work through their adoption of knowledge engineering and delegation. ¶ There is a QR code here for a poll - it will stay up on the next slides. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "ouverture/qui",
@@ -70,7 +110,25 @@
    "avatar": {
     "pos": "br"
    },
-   "check": "The slide ends on the book cover, which is the first picture of the bio."
+   "check": "The slide ends on the book cover, which is the first picture of the bio.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "D'abord, qui je suis."
+     ],
+     "text": "D'abord, qui je suis. ¶",
+     "refs": [],
+     "at": "2026-11-27T00:56:16.838Z"
+    },
+    "en": {
+     "lines": [
+      "First, who I am."
+     ],
+     "text": "First, who I am. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "bio/1994",
@@ -224,7 +282,29 @@
     "Enterprise architecture, AI around aircraft.",
     "My unit of measure: one year of output before AI."
    ],
-   "check": "Sentence 3 changed on 2026-11-23 (owner: \"3 ok\"): the slide no longer gives a commit count; it shows the production index (\"Mon rythme avant l'IA : 1 = une année de production\"), 1 = the yearly mean 2017-2024 of commits and surviving lines, git, all his code outside client work (public and private non-client repositories), slides/bio/data/productivity.json. No figure is said. Sentences 1 and 2: final wording given for the bio (2026-11-22)."
+   "check": "Sentence 3 changed on 2026-11-23 (owner: \"3 ok\"): the slide no longer gives a commit count; it shows the production index (\"Mon rythme avant l'IA : 1 = une année de production\"), 1 = the yearly mean 2017-2024 of commits and surviving lines, git, all his code outside client work (public and private non-client repositories), slides/bio/data/productivity.json. No figure is said. Sentences 1 and 2: final wording given for the bio (2026-11-22).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Mi-2025, j'ai basculé freelance.",
+      "Archi d'entreprise, IA - commençant chez Airbus.",
+      "En parallèle, je développe du logiciel libre. Déjà, en 2025, j'avais augmenté ma production par 5."
+     ],
+     "text": "Mi-2025, j'ai basculé freelance. ¶ Archi d'entreprise, IA - commençant chez Airbus. ¶ En parallèle, je développe du logiciel libre. Déjà, en 2025, j'avais augmenté ma production par 5. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:04:04.846Z"
+    },
+    "en": {
+     "lines": [
+      "Mid-2025, I went freelance.",
+      "Enterprise architecture, AI - starting at Airbus.",
+      "On the side, I build open-source software. Already in 2025, I had multiplied my output by 5."
+     ],
+     "text": "Mid-2025, I went freelance. ¶ Enterprise architecture, AI - starting at Airbus. ¶ On the side, I build open-source software. Already in 2025, I had multiplied my output by 5. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "bio/2026",
@@ -250,7 +330,29 @@
     "In my spare time.",
     "How? That is this morning's subject."
    ],
-   "check": "Sentence 2 changed on 2026-11-24 (owner: the doubling every two months is wrong as a statement; keep the 2025 vs 2026 observation, \"×10\"). Measured on the slide's own data (slides/bio/data/figures.json, collected 2026-11-22/23): commits 3,541 in 2025 and 37,116 in 2026 to 22 Nov = ×10.5; production index (commits and surviving lines, agents included) 4.77 in 2025 and 127.12 in 2026 to 23 Nov = ×26.6. \"Plus de dix\" holds for both measures; the slide's first counter shows the index (5, then 127), which is not said. The earlier wording came from a log-linear fit (doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78): no longer said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here."
+   "check": "Sentence 2 changed on 2026-11-24 (owner: the doubling every two months is wrong as a statement; keep the 2025 vs 2026 observation, \"×10\"). Measured on the slide's own data (slides/bio/data/figures.json, collected 2026-11-22/23): commits 3,541 in 2025 and 37,116 in 2026 to 22 Nov = ×10.5; production index (commits and surviving lines, agents included) 4.77 in 2025 and 127.12 in 2026 to 23 Nov = ×26.6. \"Plus de dix\" holds for both measures; the slide's first counter shows the index (5, then 127), which is not said. The earlier wording came from a log-linear fit (doubling time 1.9 months, 95 % interval 1.3 to 3.2, R² 0.78): no longer said. Airbus is on the slide (\"À temps plein : framework et usine agentique, Airbus\") and is not spoken here.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Et puis j'ai changé de méthode.",
+      "Entre 2025 et 2026, ma production a été multipliée par plus de dix, agents inclus.",
+      "Comment notre métier a-t-il changé cette année ?"
+     ],
+     "text": "Et puis j'ai changé de méthode. ¶ Entre 2025 et 2026, ma production a été multipliée par plus de dix, agents inclus. ¶ Comment notre métier a-t-il changé cette année ?¶",
+     "refs": [],
+     "at": "2026-11-27T01:04:04.846Z"
+    },
+    "en": {
+     "lines": [
+      "And then I changed my method.",
+      "Between 2025 and 2026, my output was multiplied by more than ten, agents included.",
+      "How did our job change this year?"
+     ],
+     "text": "And then I changed my method. ¶ Between 2025 and 2026, my output was multiplied by more than ten, agents included. ¶ How did our job change this year? ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/y22",
@@ -276,7 +378,33 @@
     "Humans at every station: spec, code, review, deployment.",
     "It is slow. But it is readable: we know who did what, and we know what it costs.",
     "And ChatGPT is not out yet: it arrives in late November, almost four years ago to the day."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Ma réponse tient en un mot : une usine. L'humain décide, les agents construisent.",
+      "Je vous propose de la visiter à quatre dates.",
+      "En 2022, avant l'IA : le logiciel est fait main.",
+      "Des humains à chaque poste : la spec, le code, la revue, le déploiement.",
+      "C'est lent. Mais c'est lisible et prédictible : on sait qui a fait quoi, et on sait ce que ça coûte et combien de temps ça prend, enfin à peu près."
+     ],
+     "text": "Ma réponse tient en un mot : une usine. L'humain décide, les agents construisent. ¶ Je vous propose de la visiter à quatre dates. ¶ En 2022, avant l'IA : le logiciel est fait main. ¶ Des humains à chaque poste : la spec, le code, la revue, le déploiement. ¶ C'est lent. Mais c'est lisible et prédictible : on sait qui a fait quoi, et on sait ce que ça coûte et combien de temps ça prend, enfin à peu près. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:04:04.846Z"
+    },
+    "en": {
+     "lines": [
+      "My answer fits in one word: a factory. Humans decide, agents build.",
+      "Let me walk you through it at four dates.",
+      "In 2022, before AI: software is built by hand.",
+      "Humans at every station: spec, code, review, deployment.",
+      "It is slow. But it is readable and predictable: we know who did what, and we know what it costs and how long it takes, well, roughly."
+     ],
+     "text": "My answer fits in one word: a factory. Humans decide, agents build. ¶ Let me walk you through it at four dates. ¶ In 2022, before AI: software is built by hand. ¶ Humans at every station: spec, code, review, deployment. ¶ It is slow. But it is readable and predictable: we know who did what, and we know what it costs and how long it takes, well, roughly. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/y25",
@@ -303,7 +431,35 @@
     "Telemetry from a vendor, Faros, measures a median review time multiplied by five.",
     "We produced faster. We did not decide faster."
    ],
-   "check": "Faros: vendor telemetry, report labelled Q2 2026 (median review time about 5x); tying it to \"late 2025\" is an approximation (brief/film-scenarios.md). The usine slide projects no figure: this one is spoken only. \"La dernière édition de /dev/mtl\" in late 2025: to confirm. No \"goulot\" quotation is attributed to anyone."
+   "check": "Faros: vendor telemetry, report labelled Q2 2026 (median review time about 5x); tying it to \"late 2025\" is an approximation (brief/film-scenarios.md). The usine slide projects no figure: this one is spoken only. \"La dernière édition de /dev/mtl\" in late 2025: to confirm. No \"goulot\" quotation is attributed to anyone.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Fin 2025. C'était la dernière édition de /dev/mtl.",
+      "Un copilote à chaque poste.",
+      "Le code accélère de 30 % à x3.",
+      "Mais majoritairement on revoit encore le code, et VS Code est encore ouvert.",
+      "Dans les statistiques, Faros publie un temps de revue multiplié par cinq.",
+      "On a produit plus vite. On n'a pas décidé plus vite."
+     ],
+     "text": "Fin 2025. C'était la dernière édition de /dev/mtl. ¶ Un copilote à chaque poste. ¶ Le code accélère de 30 % à x3. ¶ Mais majoritairement on revoit encore le code, et VS Code est encore ouvert. ¶ Dans les statistiques, Faros publie un temps de revue multiplié par cinq. ¶ On a produit plus vite. On n'a pas décidé plus vite. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:04:04.846Z"
+    },
+    "en": {
+     "lines": [
+      "Late 2025. That was the last edition of /dev/mtl.",
+      "A copilot at every station.",
+      "Code gets faster, from 30% to 3x.",
+      "But mostly we still review the code, and VS Code is still open.",
+      "In the statistics, Faros reports a review time multiplied by five.",
+      "We produced faster. We did not decide faster."
+     ],
+     "text": "Late 2025. That was the last edition of /dev/mtl. ¶ A copilot at every station. ¶ Code gets faster, from 30% to 3x. ¶ But mostly we still review the code, and VS Code is still open. ¶ In the statistics, Faros reports a review time multiplied by five. ¶ We produced faster. We did not decide faster. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/y26",
@@ -569,7 +725,87 @@
     "A fifty-point gap. That is our subject.",
     "Now, this factory does not look the same from one company to the next. Four quick visits."
    ],
-   "check": "Updated on 24 Nov 2026 (retake: true): (1) Cyber station moved from the entrance to the CI/CD exit ramp (option b: single shipping control gate, while citing EBIOS risk framing upstream). (2) Intent & governance unified on the upper gallery (① Intention & gouvernance: Sébastien Castiel, Carl Lapierre, Dina Kada); specs & design moved onto the shop-floor table with agent r6 (② Specs & conception: Thomas Salmon, Pavel Makhov); forecourt pipe becomes Inputs · needs (plain flow). Sources verified: ANSSI EBIOS Risk Manager v1.5 (cyber.gouv.fr, risk framing & 5 workshops), NIST SP 800-218 SSDF v1.1 (nist.gov, PO/PS/PW/RV secure SDLC & SBOM/provenance), SLSA (slsa.dev, OpenSSF build & artifact provenance levels). His words: \"on va passer un peu de temps\", \"le harnais comme manuel d'assemblage\" (brief/owner-verbatims.json), and the six undertakings of his abstract (\"ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque\"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. \"Le seul accent du dessin\": panel text of the human decision; check against the final drawing. Stations and talks of the day: slides/usine/data/talks-y26.json (owner-validated, 23-24 Nov 2026); each `station` cue lights on the slide the station that the sentence names, with the window of its talks (0.4 s lead). Ramp \"intégration et déploiement continus\" (label CI/CD), cyber control gate on the exit ramp (Dwayne McDaniel, supply chain) and \"la production\" are the three stations added to the drawing. \"Les tests qui explosent, les agents en écrivent bien plus que nous\": the speaker's own statement, no figure, no source. \"Plus de deux [vulnérabilités] par semaine pour un système en production\": the speaker's own figure; no public source gives a count per system in production. Public context for the trend, across all products and not per system: 48,185 CVE records published in 2025, a record, about 132 a day (count by Jerry Gamblin, reported by The Stack, 5 Jan 2026, https://www.thestack.technology/cves-in-2025-analysis/); 245 vulnerabilities added in 2025 to the CISA Known Exploited Vulnerabilities catalogue, about 4.7 a week, against 185 in 2024 (count by Cyble, reported by SecurityWeek, 5 Jan 2026, https://www.securityweek.com/cisa-kev-catalog-expanded-20-in-2025-topping-1480-entries/; the catalogue: https://www.cisa.gov/known-exploited-vulnerabilities-catalog). 2026 volumes: not checked."
+   "check": "Updated on 24 Nov 2026 (retake: true): (1) Cyber station moved from the entrance to the CI/CD exit ramp (option b: single shipping control gate, while citing EBIOS risk framing upstream). (2) Intent & governance unified on the upper gallery (① Intention & gouvernance: Sébastien Castiel, Carl Lapierre, Dina Kada); specs & design moved onto the shop-floor table with agent r6 (② Specs & conception: Thomas Salmon, Pavel Makhov); forecourt pipe becomes Inputs · needs (plain flow). Sources verified: ANSSI EBIOS Risk Manager v1.5 (cyber.gouv.fr, risk framing & 5 workshops), NIST SP 800-218 SSDF v1.1 (nist.gov, PO/PS/PW/RV secure SDLC & SBOM/provenance), SLSA (slsa.dev, OpenSSF build & artifact provenance levels). His words: \"on va passer un peu de temps\", \"le harnais comme manuel d'assemblage\" (brief/owner-verbatims.json), and the six undertakings of his abstract (\"ces chantiers relèvent … de ceux qui savent concevoir des systèmes et raisonner sur le risque\"). Definitions: those of the slide panels (content.js). GitHub Octoverse (>40 % of PRs opened by agents in Sept 2026) and Gartner (71 % / 21 %, press release of 9 Nov 2026): verified in research/A-stats-cabinets.md as platform telemetry and survey; spoken only, the slide projects no figure. \"Le seul accent du dessin\": panel text of the human decision; check against the final drawing. Stations and talks of the day: slides/usine/data/talks-y26.json (owner-validated, 23-24 Nov 2026); each `station` cue lights on the slide the station that the sentence names, with the window of its talks (0.4 s lead). Ramp \"intégration et déploiement continus\" (label CI/CD), cyber control gate on the exit ramp (Dwayne McDaniel, supply chain) and \"la production\" are the three stations added to the drawing. \"Les tests qui explosent, les agents en écrivent bien plus que nous\": the speaker's own statement, no figure, no source. \"Plus de deux [vulnérabilités] par semaine pour un système en production\": the speaker's own figure; no public source gives a count per system in production. Public context for the trend, across all products and not per system: 48,185 CVE records published in 2025, a record, about 132 a day (count by Jerry Gamblin, reported by The Stack, 5 Jan 2026, https://www.thestack.technology/cves-in-2025-analysis/); 245 vulnerabilities added in 2025 to the CISA Known Exploited Vulnerabilities catalogue, about 4.7 a week, against 185 in 2024 (count by Cyble, reported by SecurityWeek, 5 Jan 2026, https://www.securityweek.com/cisa-kev-catalog-expanded-20-in-2025-topping-1480-entries/; the catalogue: https://www.cisa.gov/known-exploited-vulnerabilities-catalog). 2026 volumes: not checked.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Et maintenant, 2026. On va passer un peu de temps ici.",
+      "Le principe tient en une phrase : là-haut en orange, l'humain fixe l'intention et décide là où ça compte ; en bas, les agents tiennent la boucle de dev.",
+      "Là, les specs - aujourd'hui on co-designe, même les specs - on délègue, on révise l'architecture, on confirme les ambiguïtés.",
+      "Au centre, la boucle de production : des agents écrivent, testent, relisent, itèrent.",
+      "Ce qui les tient, c'est le harnais.",
+      "Le harnais, pour moi, c'est le manuel d'assemblage de l'usine pour les agents.",
+      "Les outils, ses permissions, ses étapes, son budget, et le moment où il doit s'arrêter.",
+      "Et autour, tout ce dont on ne parlait pas il y a deux ans.",
+      "Une gateway MCP : une porte contrôlée entre les agents et leurs outils.",
+      "Des identités non humaines : un badge par agent, qu'on peut lui retirer.",
+      "Du GraphRAG : la mémoire de l'usine - architecture, décisions projets.",
+      "L'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas, il faut une feedback loop.",
+      "Le FinOps, parce que le token est devenu une matière première.",
+      "À la sortie, la rampe : intégration et déploiement continus.",
+      "Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous, et font bien plus de PR.",
+      "On n'oublie pas la cyber - la gestion des secrets et des vulnérabilités, on devient rigoureux.",
+      "Et les vulnérabilités en production, il y en a plus de deux par semaine.",
+      "Aucun de ces chantiers ne relève de la filière IA historique.",
+      "Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc, là-haut.",
+      "Selon GitHub, en septembre, les agents ouvraient plus de quarante pour cent des pull requests.",
+      "Et selon Gartner, soixante et onze pour cent des organisations veulent déployer de l'agentique d'ici un an.",
+      "Vingt et un pour cent ont une gouvernance en place.",
+      "Cinquante points d'écart. C'est notre sujet.",
+      "Maintenant, cette usine ne se ressemble pas d'une entreprise à l'autre. Quatre visites rapides."
+     ],
+     "text": "◆Et maintenant, 2026. On va passer un peu de temps ici. ¶ Le principe tient en une phrase : ◆là-haut en orange, l'humain fixe l'intention et décide là où ça compte ; en bas, les agents tiennent la boucle de dev. ¶ ◆ Là, les specs - aujourd'hui on co-designe, même les specs - on délègue, on révise l'architecture, on confirme les ambiguïtés. ¶ ◆Au centre, la boucle de production : des agents écrivent, testent, relisent, itèrent. ¶ ◆ Ce qui les tient, c'est le harnais. ¶ Le harnais, pour moi, c'est le manuel d'assemblage de l'usine pour les agents. ¶ Les outils, ses permissions, ses étapes, son budget, et le moment où il doit s'arrêter. ¶ ◆ Et autour, tout ce dont on ne parlait pas il y a deux ans. ¶ Une gateway MCP : une porte contrôlée entre les agents et leurs outils. ¶ Des identités non humaines : un badge par agent, qu'on peut lui retirer. ¶ ◆ Du GraphRAG : la mémoire de l'usine - architecture, décisions projets. ¶ ◆ L'évaluation d'agents : un portique de test sur la ligne, parce qu'un agent qui a l'air de marcher, ça ne suffit pas, il faut une feedback loop. ¶ ◆ Le FinOps, parce que le token est devenu une matière première. ¶ À la sortie, la ◆rampe : intégration et déploiement continus. ¶ Là, ce sont les tests qui explosent : les agents en écrivent bien plus que nous, et font bien plus de PR. ◆ ¶On n'oublie pas la cyber - la gestion des secrets et des vulnérabilités, on devient rigoureux. ◆ ¶ Et les vulnérabilités en production, il y en a plus de deux par semaine. ¶ ◆Aucun de ces chantiers ne relève de la filière IA historique. ¶ Ils relèvent de ceux qui savent concevoir des systèmes et raisonner sur le risque. Vous, donc◆, là-haut. ¶ Selon GitHub, en septembre, les agents ouvraient plus de quarante pour cent des pull requests. ¶ Et selon Gartner, soixante et onze pour cent des organisations veulent déployer de l'agentique d'ici un an. ¶ Vingt et un pour cent ont une gouvernance en place. ¶ Cinquante points d'écart. C'est notre sujet. ¶ Maintenant, cette usine ne se ressemble pas d'une entreprise à l'autre. Quatre visites rapides. ¶◆",
+     "refs": [
+      "usine/y26#0",
+      "usine/y26#1",
+      "usine/y26#2",
+      "usine/y26#5",
+      "usine/y26#6",
+      "usine/y26#7",
+      "usine/y26#10",
+      "usine/y26#11",
+      "usine/y26#12",
+      "usine/y26#13",
+      "usine/y26#14",
+      "usine/y26#15",
+      "usine/y26#16",
+      "usine/y26#17",
+      "usine/y26#4"
+     ],
+     "at": "2026-11-27T01:17:27.102Z"
+    },
+    "en": {
+     "lines": [
+      "And now, 2026. We will spend a little time here.",
+      "The principle fits in one sentence: up there in orange, humans set the intent and decide where it counts; down below, agents run the dev loop.",
+      "There, the specs - today we co-design, even the specs - we delegate, we review the architecture, we confirm the ambiguities.",
+      "In the centre, the production loop: agents write, test, review, iterate.",
+      "What keeps them on track is the harness.",
+      "The harness, to me, is the factory's assembly manual for agents.",
+      "Its tools, its permissions, its steps, its budget, and the moment it must stop.",
+      "And around it, everything we did not talk about two years ago.",
+      "An MCP gateway: a controlled door between the agents and their tools.",
+      "Non-human identities: one badge per agent, which can be taken away.",
+      "GraphRAG: the memory of the factory - architecture, project decisions.",
+      "Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough, you need a feedback loop.",
+      "FinOps, because the token has become a raw material.",
+      "At the exit, the ramp: continuous integration and deployment.",
+      "There, tests explode: agents write far more of them than we do, and open far more PRs.",
+      "We do not forget cyber - managing secrets and vulnerabilities: we get rigorous.",
+      "And vulnerabilities in production: there are more than two a week.",
+      "None of these undertakings belongs to the historical AI track.",
+      "They belong to those who know how to design systems and reason about risk. You, that is, up there.",
+      "According to GitHub, in September, agents opened more than forty percent of pull requests.",
+      "And according to Gartner, seventy-one percent of organizations want to deploy agentic systems within a year.",
+      "Twenty-one percent have governance in place.",
+      "A fifty-point gap. That is our subject.",
+      "Now, this factory does not look the same from one company to the next. Four quick visits."
+     ],
+     "text": "And now, 2026. We will spend a little time here. ¶ The principle fits in one sentence: up there in orange, humans set the intent and decide where it counts; down below, agents run the dev loop. ¶ There, the specs - today we co-design, even the specs - we delegate, we review the architecture, we confirm the ambiguities. ¶ In the centre, the production loop: agents write, test, review, iterate. ¶ What keeps them on track is the harness. ¶ The harness, to me, is the factory's assembly manual for agents. ¶ Its tools, its permissions, its steps, its budget, and the moment it must stop. ¶ And around it, everything we did not talk about two years ago. ¶ An MCP gateway: a controlled door between the agents and their tools. ¶ Non-human identities: one badge per agent, which can be taken away. ¶ GraphRAG: the memory of the factory - architecture, project decisions. ¶ Agent evaluation: a test gantry on the line, because an agent that seems to work is not enough, you need a feedback loop. ¶ FinOps, because the token has become a raw material. ¶ At the exit, the ramp: continuous integration and deployment. ¶ There, tests explode: agents write far more of them than we do, and open far more PRs. ¶ We do not forget cyber - managing secrets and vulnerabilities: we get rigorous. ¶ And vulnerabilities in production: there are more than two a week. ¶ None of these undertakings belongs to the historical AI track. ¶ They belong to those who know how to design systems and reason about risk. You, that is, up there. ¶ According to GitHub, in September, agents opened more than forty percent of pull requests. ¶ And according to Gartner, seventy-one percent of organizations want to deploy agentic systems within a year. ¶ Twenty-one percent have governance in place. ¶ A fifty-point gap. That is our subject. ¶ Now, this factory does not look the same from one company to the next. Four quick visits. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/small26",
@@ -647,7 +883,29 @@
       "view": "startup26"
      }
     }
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Deuxième visite : les nouvelles startups.",
+      "Un product owner, quelques AI builders, et une usine très autonome.",
+      "Ce sont elles qui vous disent que tout s'est stabilisé."
+     ],
+     "text": "Deuxième visite : les nouvelles startups. ¶ Un product owner, quelques AI builders, et une usine très autonome. ¶ Ce sont elles qui vous disent que tout s'est stabilisé. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    },
+    "en": {
+     "lines": [
+      "Second visit: the new startups.",
+      "A product owner, a few AI builders, and a very autonomous factory.",
+      "They are the ones telling you everything has stabilized."
+     ],
+     "text": "Second visit: the new startups. ¶ A product owner, a few AI builders, and a very autonomous factory. ¶ They are the ones telling you everything has stabilized. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/svc26",
@@ -685,7 +943,32 @@
       "view": "svc26"
      }
     }
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Troisième visite : les entreprises de services.",
+      "Un cœur ancien, et diverses IA dans chaque ligne d'affaires.",
+      "L'IT mesure les usages d'affaires, et de l'autre côté pour les développements, elle, passe au spec-driven : GitHub Spec Kit, etc."
+     ],
+     "text": "◆Troisième visite : les entreprises de services. ¶ Un cœur ancien, et diverses IA dans chaque ligne d'affaires. ¶ ◆L'IT mesure les usages d'affaires, et de l'autre côté pour les développements, elle, passe au spec-driven : GitHub Spec Kit, etc.¶",
+     "refs": [
+      "usine/svc26#0",
+      "usine/svc26#1"
+     ],
+     "at": "2026-11-27T01:23:43.697Z"
+    },
+    "en": {
+     "lines": [
+      "Third visit: service companies.",
+      "A legacy core, and various AIs in every business line.",
+      "IT measures business usage, and on the other side, for development, it goes spec-driven: GitHub Spec Kit, and so on."
+     ],
+     "text": "Third visit: service companies. ¶ A legacy core, and various AIs in every business line. ¶ IT measures business usage, and on the other side, for development, it goes spec-driven: GitHub Spec Kit, and so on. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/svc27",
@@ -705,7 +988,29 @@
     "And if I project to 2027, still with them:",
     "screens and data in one semantic graph.",
     "It is a projection: no published standard links the two yet."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Un cran plus loin, dans certaines, on voit arriver des architectes d'ontologie logicielle :",
+      "les écrans et les données dans un même graphe sémantique.",
+      "Mais à ce stade, aucun standard."
+     ],
+     "text": "Un cran plus loin, dans certaines, on voit arriver des architectes d'ontologie logicielle : ¶ les écrans et les données dans un même graphe sémantique. ¶ Mais à ce stade, aucun standard. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:12:54.442Z"
+    },
+    "en": {
+     "lines": [
+      "One step further, in some of them, we see software ontology architects arriving:",
+      "screens and data in one semantic graph.",
+      "But at this stage, no standard."
+     ],
+     "text": "One step further, in some of them, we see software ontology architects arriving: ¶ screens and data in one semantic graph. ¶ But at this stage, no standard. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/mfg26",
@@ -730,7 +1035,31 @@
     "A cycle that creates more governance needs than it settles.",
     "So IT builds agentic platforms, and the business serves itself."
    ],
-   "check": "Sentences 3 and 4: his abstract, word for word (dev-mtl.ca)."
+   "check": "Sentences 3 and 4: his abstract, word for word (dev-mtl.ca).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Quatrième visite : les manufacturiers.",
+      "Des cœurs anciens dont s'occupe l'IT - monolithes SAP, MES, et du shadow IT tout autour.",
+      "Le business utilise l'IA du quotidien, y compris pour faire du low-code à foison.",
+      "L'IT se focalise sur les plateformes agentiques, l'architecture des données, et le métier se sert."
+     ],
+     "text": "Quatrième visite : les manufacturiers. ¶ Des cœurs anciens dont s'occupe l'IT - monolithes SAP, MES, et du shadow IT tout autour. ¶ Le business utilise l'IA du quotidien, y compris pour faire du low-code à foison. ¶ L'IT se focalise sur les plateformes agentiques, l'architecture des données, et le métier se sert. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:26:54.419Z"
+    },
+    "en": {
+     "lines": [
+      "Fourth visit: manufacturers.",
+      "Legacy cores looked after by IT - SAP monoliths, MES - and shadow IT all around them.",
+      "The business uses everyday AI, including to churn out low-code.",
+      "IT focuses on agentic platforms and data architecture, and the business serves itself."
+     ],
+     "text": "Fourth visit: manufacturers. ¶ Legacy cores looked after by IT - SAP monoliths, MES - and shadow IT all around them. ¶ The business uses everyday AI, including to churn out low-code. ¶ IT focuses on agentic platforms and data architecture, and the business serves itself. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/mfg27",
@@ -813,7 +1142,33 @@
     "A virtual factory that moves closer to hardware.",
     "All of this carries a label: projection, not forecast."
    ],
-   "check": "Kimi 3D Make (30 Oct 2026) then Fable 5.2 (9 Nov 2026): chronology verified in the research files, no causal link sourced; none is said. \"Une usine virtuelle qui se rapproche du matériel\": his words (brief/owner-verbatims.json)."
+   "check": "Kimi 3D Make (30 Oct 2026) then Fable 5.2 (9 Nov 2026): chronology verified in the research files, no causal link sourced; none is said. \"Une usine virtuelle qui se rapproche du matériel\": his words (brief/owner-verbatims.json).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "2027 ou probablement au-delà : l'usine prend un corps.",
+      "La 3D, la réalité augmentée et les robots entrent sur la ligne.",
+      "Les modèles commencent à écrire de la 3D : Kimi 3D Make fin octobre, Fable 5.2 dix jours plus tard.",
+      "Une usine virtuelle qui se rapproche du matériel.",
+      "Tout cela porte une étiquette : projection, pas prévision."
+     ],
+     "text": "2027 ou probablement au-delà : l'usine prend un corps. ¶ La 3D, la réalité augmentée et les robots entrent sur la ligne. ¶ Les modèles commencent à écrire de la 3D : Kimi 3D Make fin octobre, Fable 5.2 dix jours plus tard. ¶ Une usine virtuelle qui se rapproche du matériel. ¶ Tout cela porte une étiquette : projection, pas prévision. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:28:03.898Z"
+    },
+    "en": {
+     "lines": [
+      "2027, or more likely beyond: the factory gets a body.",
+      "3D, augmented reality and robots join the line.",
+      "Models are starting to write 3D: Kimi 3D Make in late October, Fable 5.2 ten days later.",
+      "A virtual factory that moves closer to hardware.",
+      "All of this carries a label: projection, not forecast."
+     ],
+     "text": "2027, or more likely beyond: the factory gets a body. ¶ 3D, augmented reality and robots join the line. ¶ Models are starting to write 3D: Kimi 3D Make in late October, Fable 5.2 ten days later. ¶ A virtual factory that moves closer to hardware. ¶ All of this carries a label: projection, not forecast. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/small27",
@@ -857,7 +1212,29 @@
     "The screen no longer goes through our line.",
     "This is my reading, not a measurement."
    ],
-   "check": "A2UI (Google, 15 Dec 2025) and ui:// / MCP Apps (spec of 26 Jan 2026): verified. That they break the continuity with the SDLC is the speaker's thesis. Pronunciation of \"A2UI\" to settle."
+   "check": "A2UI (Google, 15 Dec 2025) and ui:// / MCP Apps (spec of 26 Jan 2026): verified. That they break the continuity with the SDLC is the speaker's thesis. Pronunciation of \"A2UI\" to settle.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Un petit temps sur la rupture entre IT - son legacy - et self-service Business.",
+      "Jusqu'ici, l'expérience utilisateur sortait de notre cycle de développement : on la concevait, on la codait, on la livrait.",
+      "Avec A2UI et les MCP Apps, c'est l'agent qui dessine l'interface, à la demande."
+     ],
+     "text": "Un petit temps sur la rupture entre IT - son legacy - et self-service Business. ¶ Jusqu'ici, l'expérience utilisateur sortait de notre cycle de développement : on la concevait, on la codait, on la livrait. ¶ Avec A2UI et les MCP Apps, c'est l'agent qui dessine l'interface, à la demande. ¶",
+     "refs": [],
+     "at": "2026-11-27T01:31:22.398Z"
+    },
+    "en": {
+     "lines": [
+      "A short pause on the break between IT - its legacy - and business self-service.",
+      "Until now, the user experience came out of our development life cycle: we designed it, coded it, shipped it.",
+      "With A2UI and MCP Apps, the agent draws the interface, on demand."
+     ],
+     "text": "A short pause on the break between IT - its legacy - and business self-service. ¶ Until now, the user experience came out of our development life cycle: we designed it, coded it, shipped it. ¶ With A2UI and MCP Apps, the agent draws the interface, on demand. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "usine/seg",
@@ -911,7 +1288,31 @@
       "view": "seg"
      }
     }
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Il nous faudra réaligner les deux, car la fracture va venir rapidement.",
+      "Et pour le mener, il faut parler de connaissance - modélisation des données, modélisation des processus."
+     ],
+     "text": "◆ Il nous faudra réaligner les deux, car la fracture va venir rapidement. ¶ Et pour le mener, il faut parler de connaissance - modélisation des données, modélisation des processus. ¶◆◆",
+     "refs": [
+      "usine/seg#0",
+      "usine/seg#1",
+      "usine/seg#2"
+     ],
+     "at": "2026-11-27T01:32:10.471Z"
+    },
+    "en": {
+     "lines": [
+      "We will have to realign the two, because the rift is coming fast.",
+      "And to carry it out, we need to talk about knowledge - data modelling, process modelling."
+     ],
+     "text": "We will have to realign the two, because the rift is coming fast. ¶ And to carry it out, we need to talk about knowledge - data modelling, process modelling. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/inf",
@@ -943,7 +1344,37 @@
     "You do not refactor one without the other.",
     "And the loop never closes: I call it infinite refactoring.",
     "At the crossing, the orange dot: knowledge graphs."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Le refactoring à l'infini.",
+      "C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ?",
+      "On vit ce schéma accéléré avec les skills et les tools.",
+      "Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA.",
+      "De nouvelles pratiques - et de nouvelles capacités de l'IA - occasionnent de nouvelles optimisations.",
+      "Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes.",
+      "Au croisement, le point orange : les graphes de connaissance."
+     ],
+     "text": "Le refactoring à l'infini. ¶ C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ? ¶ On vit ce schéma accéléré avec les skills et les tools. ¶ Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA. ¶ De nouvelles pratiques - et de nouvelles capacités de l'IA - occasionnent de nouvelles optimisations. ¶ Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes. ¶ Au croisement, le point orange : les graphes de connaissance. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:16:39.861Z"
+    },
+    "en": {
+     "lines": [
+      "Refactoring to infinity.",
+      "This is what we are living through - in software, early this year, weren't we talking about a SaaSpocalypse?",
+      "We are living this pattern at high speed with skills and tools.",
+      "Skills are knowledge that comes from development practice, and they complement the AI's plain training.",
+      "New practices - and new AI capabilities - bring new optimizations.",
+      "Business is about to live through this on a large scale - its survival is up against all the opportunities that AI makes possible with new methods.",
+      "At the crossing, the orange dot: knowledge graphs."
+     ],
+     "text": "Refactoring to infinity. ¶ This is what we are living through - in software, early this year, weren't we talking about a SaaSpocalypse? ¶ We are living this pattern at high speed with skills and tools. ¶ Skills are knowledge that comes from development practice, and they complement the AI's plain training. ¶ New practices - and new AI capabilities - bring new optimizations. ¶ Business is about to live through this on a large scale - its survival is up against all the opportunities that AI makes possible with new methods. ¶ At the crossing, the orange dot: knowledge graphs. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/y26",
@@ -962,14 +1393,12 @@
     "Sur ce croquis, chaque capacité nouvelle, c'est une marche.",
     "Fin janvier, des plugins d'agent, dont un juridique.",
     "Dans les jours qui suivent, les valeurs du logiciel décrochent, et la presse parle de SaaSpocalypse.",
-    "Et vous, vous en étiez où, en février ?",
-    "En avril, Muse Spark chez Meta, puis DeepSeek V4 : le yoyo des prix continue.",
     "En mai et en juin, des agents qui, d'après leurs éditeurs, « rêvent ».",
     "En septembre, l'agent Muse, qui continue à travailler quand on ferme l'application.",
-    "Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts.",
+    "Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts, puis 3D.",
+    "Et Fable 5.2, grandement co-auteur de cette présentation.",
+    "En termes de mesure, l'intelligence index est passé d'environ 20 à 65 en un an.",
     "Je ne vous dis pas que l'un a causé l'autre. Je vous dis que ça n'arrête pas.",
-    "Les dates sont réelles ; les hauteurs de ce croquis ne mesurent rien.",
-    "Et les organisations ? Elles suivent. Avec inertie.",
     "Certains me disent : ça s'est stabilisé.",
     "Probablement, oui, en startup. Elles sont elles-mêmes dans le cycle."
    ],
@@ -980,18 +1409,55 @@
     "On this sketch, each new capability is a step.",
     "Late January, agent plugins, one of them legal.",
     "In the days that follow, software stocks drop, and the press talks of a SaaSpocalypse.",
-    "And you, where were you in February?",
-    "In April, Muse Spark at Meta, then DeepSeek V4: the price yo-yo goes on.",
     "In May and June, agents that, in their vendors' word, \"dream\".",
     "In September, the Muse agent, which keeps working after you close the app.",
-    "Late September, Gemini 4. Late October, Kimi, with open weights.",
+    "Late September, Gemini 4. Late October, Kimi, with open weights, then 3D.",
+    "And Fable 5.2, a major co-author of this presentation.",
+    "In terms of measurement, the Intelligence Index went from about 20 to 65 in one year.",
     "I am not telling you one caused the other. I am telling you it does not stop.",
-    "The dates are real; the heights of this sketch measure nothing.",
-    "And organizations? They follow. With inertia.",
     "Some tell me: it has stabilized.",
     "Probably, yes, in a startup. They are themselves inside the cycle."
    ],
-   "check": "Dated events of decisions-connaissance.md §2 (\"after\" is never said as \"because\"; the press attributes the February drop to the plugins). \"Agents dormants\" (his term, on the frieze at 8 Sept): meaning not confirmed by him (three readings in that file); the narration does not use or define the term, it states the two dated facts (\"Dreaming\", 6 May and 4 June; the Muse agent, 8 Sept). \"Yoyo des prix\": word of his abstract. Owner rule: no product name for an AI agent in the narration (\"agent IA\", \"assistant IA\"); the January plugins are said without the product name, which stays on the slide as a dated public fact."
+   "check": "Dated events of decisions-connaissance.md §2 (\"after\" is never said as \"because\"; the press attributes the February drop to the plugins). \"Agents dormants\" (his term, on the frieze at 8 Sept): meaning not confirmed by him (three readings in that file); the narration does not use or define the term, it states the two dated facts (\"Dreaming\", 6 May and 4 June; the Muse agent, 8 Sept). \"Yoyo des prix\": word of his abstract. Owner rule: no product name for an AI agent in the narration (\"agent IA\", \"assistant IA\"); the January plugins are said without the product name, which stays on the slide as a dated public fact.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Revenons sur l'année.",
+      "Nous métamorphosons notre cycle de production à une vitesse vertigineuse.",
+      "Et nous, les développeurs, on en a vécu un épisode accéléré.",
+      "Sur ce croquis, chaque capacité nouvelle, c'est une marche.",
+      "Fin janvier, des plugins d'agent, dont un juridique.",
+      "Dans les jours qui suivent, les valeurs du logiciel décrochent, et la presse parle de SaaSpocalypse.",
+      "En mai et en juin, des agents qui, d'après leurs éditeurs, « rêvent ».",
+      "En septembre, l'agent Muse, qui continue à travailler quand on ferme l'application.",
+      "Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts, puis 3D.",
+      "Et Fable 5.2, grandement co-auteur de cette présentation.",
+      "En termes de mesure, l'intelligence index est passé d'environ 10 à 65 en un an - et si on s'amuse à regarder les tests QI de Mensa, ils sont saturés depuis 6 mois."
+     ],
+     "text": "Revenons sur l'année. ¶ Nous métamorphosons notre cycle de production à une vitesse vertigineuse. ¶ Et nous, les développeurs, on en a vécu un épisode accéléré. ¶ Sur ce croquis, chaque capacité nouvelle, c'est une marche. ¶ Fin janvier, des plugins d'agent, dont un juridique. ¶ Dans les jours qui suivent, les valeurs du logiciel décrochent, et la presse parle de SaaSpocalypse. ¶ En mai et en juin, des agents qui, d'après leurs éditeurs, « rêvent ». ¶ En septembre, l'agent Muse, qui continue à travailler quand on ferme l'application. ¶ Fin septembre, Gemini 4. Fin octobre, Kimi, à poids ouverts, puis 3D. ¶ Et Fable 5.2, grandement co-auteur de cette présentation. ¶ En termes de mesure, l'intelligence index est passé d'environ 10 à 65 en un an - et si on s'amuse à regarder les tests QI de Mensa, ils sont saturés depuis 6 mois. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:37:45.056Z"
+    },
+    "en": {
+     "lines": [
+      "Let us go back over the year.",
+      "We are transforming our production cycle at a dizzying speed.",
+      "And we developers lived through an accelerated episode of it.",
+      "On this sketch, each new capability is a step.",
+      "Late January, agent plugins, one of them legal.",
+      "In the days that follow, software stocks drop, and the press talks of a SaaSpocalypse.",
+      "In May and June, agents that, in their vendors' word, \"dream\".",
+      "In September, the Muse agent, which keeps working after you close the app.",
+      "Late September, Gemini 4. Late October, Kimi, with open weights, then 3D.",
+      "And Fable 5.2, a major co-author of this presentation.",
+      "In terms of measurement, the Intelligence Index went from about 10 to 65 in one year - and if you look at Mensa IQ tests for fun, they have been saturated for 6 months."
+     ],
+     "text": "Let us go back over the year. ¶ We are transforming our production cycle at a dizzying speed. ¶ And we developers lived through an accelerated episode of it. ¶ On this sketch, each new capability is a step. ¶ Late January, agent plugins, one of them legal. ¶ In the days that follow, software stocks drop, and the press talks of a SaaSpocalypse. ¶ In May and June, agents that, in their vendors' word, \"dream\". ¶ In September, the Muse agent, which keeps working after you close the app. ¶ Late September, Gemini 4. Late October, Kimi, with open weights, then 3D. ¶ And Fable 5.2, a major co-author of this presentation. ¶ In terms of measurement, the Intelligence Index went from about 10 to 65 in one year - and if you look at Mensa IQ tests for fun, they have been saturated for 6 months. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   },
+   "retake": true
   },
   {
    "id": "connaissance/bpmn",
@@ -1018,7 +1484,29 @@
     "First step: an AI re-documents the processes, in BPMN.",
     "The one you see is fictional: handling a non-conformity, three lanes, seven tasks."
    ],
-   "check": "The slide keeps the organisation generic (\"un grand industriel\"); so does the narration."
+   "check": "The slide keeps the organisation generic (\"un grand industriel\"); so does the narration.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Alors à quoi ressemble le refactoring infini, chez un grand industriel ?",
+      "Premier pas : une IA redocumente les processus, en BPMN.",
+      "Celui que vous voyez est fictif : le traitement d'une non-conformité, trois couloirs, sept tâches."
+     ],
+     "text": "Alors à quoi ressemble le refactoring infini, chez un grand industriel ? ¶ Premier pas : une IA redocumente les processus, en BPMN. ¶ Celui que vous voyez est fictif : le traitement d'une non-conformité, trois couloirs, sept tâches. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:38:49.349Z"
+    },
+    "en": {
+     "lines": [
+      "So what does infinite refactoring look like at a large manufacturer?",
+      "First step: an AI re-documents the processes, in BPMN.",
+      "The one you see is fictional: handling a non-conformity, three lanes, seven tasks."
+     ],
+     "text": "So what does infinite refactoring look like at a large manufacturer? ¶ First step: an AI re-documents the processes, in BPMN. ¶ The one you see is fictional: handling a non-conformity, three lanes, seven tasks. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/bpmn2",
@@ -1068,7 +1556,31 @@
     "Three thousand processes, analysed and strengthened with AI.",
     "And beside them, a graph that links processes and concepts.",
     "Three thousand is the number of my illustration: it is no company's plan."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Maintenant, on dézoome.",
+      "Trois mille processus, analysés et renforcés avec l'IA.",
+      "Et à côté, un graphe qui relie les processus et les concepts.",
+      "Trois mille, c'est un ordre de grandeur de procédures d'instruction pour un avion."
+     ],
+     "text": "Maintenant, on dézoome. ¶ Trois mille processus, analysés et renforcés avec l'IA. ¶ Et à côté, un graphe qui relie les processus et les concepts. ¶ Trois mille, c'est un ordre de grandeur de procédures d'instruction pour un avion. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:39:44.440Z"
+    },
+    "en": {
+     "lines": [
+      "Now we zoom out.",
+      "Three thousand processes, analysed and strengthened with AI.",
+      "And beside them, a graph that links processes and concepts.",
+      "Three thousand is the order of magnitude of instruction procedures for an aircraft."
+     ],
+     "text": "Now we zoom out. ¶ Three thousand processes, analysed and strengthened with AI. ¶ And beside them, a graph that links processes and concepts. ¶ Three thousand is the order of magnitude of instruction procedures for an aircraft. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/zones",
@@ -1113,7 +1625,31 @@
     "White collars, blue collars.",
     "And the same question for every task: who does it tomorrow?",
     "It is not a technical question. Yet we are the ones being asked."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Sous les processus, il y a les humains.",
+      "Des cols blancs, des cols bleus.",
+      "Et la même question pour chaque tâche : qui la fait demain ?",
+      "Ce n'est pas une question technique. C'est une question de méthode, de priorité, de décision."
+     ],
+     "text": "Sous les processus, il y a les humains. ¶ Des cols blancs, des cols bleus. ¶ Et la même question pour chaque tâche : qui la fait demain ? ¶ Ce n'est pas une question technique. C'est une question de méthode, de priorité, de décision. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:40:34.031Z"
+    },
+    "en": {
+     "lines": [
+      "Under the processes, there are the people.",
+      "White collars, blue collars.",
+      "And the same question for every task: who does it tomorrow?",
+      "It is not a technical question. It is a question of method, of priority, of decision."
+     ],
+     "text": "Under the processes, there are the people. ¶ White collars, blue collars. ¶ And the same question for every task: who does it tomorrow? ¶ It is not a technical question. It is a question of method, of priority, of decision. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/scen",
@@ -1143,7 +1679,35 @@
     "In orange, the people who work with an AI agent. That change has to be managed.",
     "It is an illustration, not a company's plan."
    ],
-   "check": "Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged \"Rarement retenu\"; B is badged \"Généralement favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide."
+   "check": "Owner request of 24 Nov 2026: A is rarely chosen, B (AI for growth) is generally preferred; said as 'rarely / generally', not as the only way. On the drawing (scene.js, view scen): A removes 3 of 10 white-collar positions and no blue-collar one, and is badged \"Rarement retenu\"; B is badged \"Généralement favorisé\" and carries \"à gérer : le changement\"; orange figures with a star = people with an AI agent (about 3 in 4 white collars, no blue collar yet). No percentage is written on the slide.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Étape 1. Même technologie, deux choix.",
+      "À gauche : la même production avec moins de postes, pour la rentabilité.",
+      "Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas.",
+      "Ce scénario-là sera rarement retenu.",
+      "À droite, celui qu'on favorisera généralement : on garde tout le monde, et l'IA sert la croissance.",
+      "En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer."
+     ],
+     "text": "Étape 1. Même technologie, deux choix. ¶ À gauche : la même production avec moins de postes, pour la rentabilité. ¶ Dans ce dessin, trois postes de cols blancs sur dix disparaissent ; les cols bleus ne bougent pas. ¶ Ce scénario-là sera rarement retenu. ¶ À droite, celui qu'on favorisera généralement : on garde tout le monde, et l'IA sert la croissance. ¶ En orange, celles et ceux qui travaillent avec un agent IA. Ce changement-là, il faut le gérer. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:41:06.404Z"
+    },
+    "en": {
+     "lines": [
+      "Step 1. Same technology, two choices.",
+      "On the left: the same output with fewer positions, for profitability.",
+      "In this drawing, three white-collar positions out of ten disappear; the blue collars do not move.",
+      "That scenario will rarely be chosen.",
+      "On the right, the one that will generally be preferred: we keep everyone, and AI serves growth.",
+      "In orange, the people who work with an AI agent. That change has to be managed."
+     ],
+     "text": "Step 1. Same technology, two choices. ¶ On the left: the same output with fewer positions, for profitability. ¶ In this drawing, three white-collar positions out of ten disappear; the blue collars do not move. ¶ That scenario will rarely be chosen. ¶ On the right, the one that will generally be preferred: we keep everyone, and AI serves growth. ¶ In orange, the people who work with an AI agent. That change has to be managed. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/scenb",
@@ -1188,7 +1752,33 @@
     "Even more aircraft, with the robots and everyone.",
     "Not everyone has an agent: about three white collars in four, one blue collar in two."
    ],
-   "check": "Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step."
+   "check": "Owner request of 24 Nov 2026: robotics is shown in scenario B only. On the drawing (scene.js, view robots): B alone at the centre, six robots on the line, three rows of aircraft; orange figures with a star: 8 of 10 white collars and 5 of 10 blue collars. Scenario A is no longer drawn in this step.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Étape 2 : c'est dans ce scénario qu'arrive l'ère robotique.",
+      "En plus des IA, des robots pilotés par des IA rejoignent la ligne.",
+      "Encore plus d'avions, avec les robots et tout le monde.",
+      "Tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux.",
+      "C'est pas pour tout de suite, car un plan de test pour des robots, c'est presque une usine avec une chaîne de montage qu'on sacrifie."
+     ],
+     "text": "Étape 2 : c'est dans ce scénario qu'arrive l'ère robotique. ¶ En plus des IA, des robots pilotés par des IA rejoignent la ligne. ¶ Encore plus d'avions, avec les robots et tout le monde. ¶ Tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux. ¶ C'est pas pour tout de suite, car un plan de test pour des robots, c'est presque une usine avec une chaîne de montage qu'on sacrifie.",
+     "refs": [],
+     "at": "2026-11-27T02:42:17.658Z"
+    },
+    "en": {
+     "lines": [
+      "Step 2: the robotic era arrives in this scenario.",
+      "On top of the AIs, robots piloted by AIs join the line.",
+      "Even more aircraft, with the robots and everyone.",
+      "Not everyone has an agent: about three white collars in four, one blue collar in two.",
+      "It is not for right now, because a test plan for robots is almost a whole factory, with an assembly line you sacrifice."
+     ],
+     "text": "Step 2: the robotic era arrives in this scenario. ¶ On top of the AIs, robots piloted by AIs join the line. ¶ Even more aircraft, with the robots and everyone. ¶ Not everyone has an agent: about three white collars in four, one blue collar in two. ¶ It is not for right now, because a test plan for robots is almost a whole factory, with an assembly line you sacrifice. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/collab",
@@ -1243,7 +1833,29 @@
     "Back to the core: the ontology, the concepts of the business.",
     "The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies.",
     "Shared by people and by agents: the same vocabulary for all."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Revenons au cœur de la connaissance : l'ontologie, les concepts du métier.",
+      "L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles.",
+      "Partagés par les humains et par les agents : le même vocabulaire pour tous."
+     ],
+     "text": "Revenons au cœur de la connaissance : l'ontologie, les concepts du métier. ¶ L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles. ¶ Partagés par les humains et par les agents : le même vocabulaire pour tous. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:43:14.265Z"
+    },
+    "en": {
+     "lines": [
+      "Back to the core of knowledge: the ontology, the concepts of the business.",
+      "The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies.",
+      "Shared by people and by agents: the same vocabulary for all."
+     ],
+     "text": "Back to the core of knowledge: the ontology, the concepts of the business. ¶ The aircraft, the sub-assembly, the part, the work order, the non-conformity, the supplier, who delivers parts and sub-assemblies. ¶ Shared by people and by agents: the same vocabulary for all. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/layers",
@@ -1294,7 +1906,35 @@
     "The enterprise architect for AI: designing the agentic factory that keeps refactoring processes.",
     "Between the two, on the business side, the AI Transformation Lead: deciding what to delegate, and to whom.",
     "The same approach is reaching software development: the ontology of the company's processes and software."
-   ]
+   ],
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "D'où trois nouveaux rôles, en grande entreprise.",
+      "L'architecte d'entreprise pour l'ontologie : il conçoit les solutions qui extraient l'ontologie des documents et la font vivre.",
+      "L'architecte d'entreprise pour l'IA : il conçoit l'usine agentique qui refactore les processus en continu.",
+      "Entre les deux, côté métier, le Lead Transfo IA : il décide quoi déléguer, et à qui.",
+      "La même démarche arrive dans le développement : l'ontologie des processus et des logiciels de l'entreprise.",
+      "On voit les mêmes concepts arriver sur le logiciel - pour les grands logiciels d'entreprise de services : décrire les données, décrire les processus qu'il traite, décrire les composants d'écrans, dans une ontologie."
+     ],
+     "text": "D'où trois nouveaux rôles, en grande entreprise. ¶ L'architecte d'entreprise pour l'ontologie : il conçoit les solutions qui extraient l'ontologie des documents et la font vivre. ¶ L'architecte d'entreprise pour l'IA : il conçoit l'usine agentique qui refactore les processus en continu. ¶ Entre les deux, côté métier, le Lead Transfo IA : il décide quoi déléguer, et à qui. ¶ La même démarche arrive dans le développement : l'ontologie des processus et des logiciels de l'entreprise. ¶ On voit les mêmes concepts arriver sur le logiciel - pour les grands logiciels d'entreprise de services : décrire les données, décrire les processus qu'il traite, décrire les composants d'écrans, dans une ontologie. ¶",
+     "refs": [],
+     "at": "2026-11-27T02:44:47.959Z"
+    },
+    "en": {
+     "lines": [
+      "Hence three new roles, in large companies.",
+      "The enterprise architect for ontology: designing the solutions that extract the ontology from documents and keep it alive.",
+      "The enterprise architect for AI: designing the agentic factory that keeps refactoring processes.",
+      "Between the two, on the business side, the AI Transformation Lead: deciding what to delegate, and to whom.",
+      "The same approach is reaching software development: the ontology of the company's processes and software.",
+      "We see the same concepts reaching software - for the large enterprise software of service companies: describing the data, describing the processes it handles, describing the screen components, in an ontology."
+     ],
+     "text": "Hence three new roles, in large companies. ¶ The enterprise architect for ontology: designing the solutions that extract the ontology from documents and keep it alive. ¶ The enterprise architect for AI: designing the agentic factory that keeps refactoring processes. ¶ Between the two, on the business side, the AI Transformation Lead: deciding what to delegate, and to whom. ¶ The same approach is reaching software development: the ontology of the company's processes and software. ¶ We see the same concepts reaching software - for the large enterprise software of service companies: describing the data, describing the processes it handles, describing the screen components, in an ontology. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "connaissance/fin",
@@ -1415,7 +2055,52 @@
     "Our trade has changed: organize, manage knowledge, weigh risks, decide.",
     "And deciding takes focus time: understanding our own interest in each decision."
    ],
-   "check": "Updated on 24 Nov 2026: intro announces the centred clip ('Regardez cette scène.' / 'Watch this scene.'); the clip then plays with sound at -18 LUFS and feeds its VTT subtitles into the presenter bar, while the narration pauses until `clip-end`; the clip then tucks to the left as the decision drawing enters on the right, and narration resumes directly on 'Et là, on s'est tous pris au jeu.' (paraphrase sentences removed; retake: true)."
+   "check": "Updated on 24 Nov 2026: intro announces the centred clip ('Regardez cette scène.' / 'Watch this scene.'); the clip then plays with sound at -18 LUFS and feeds its VTT subtitles into the presenter bar, while the narration pauses until `clip-end`; the clip then tucks to the left as the decision drawing enters on the right, and narration resumes directly on 'Et là, on s'est tous pris au jeu.' (paraphrase sentences removed; retake: true).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Le frein de tous ces refactorings, c'est de savoir décider.",
+      "Regardez cette scène.",
+      "On s'est tous pris au jeu.",
+      "L'agent propose A ou B. On n'a pas le temps de lire. On choisit A.",
+      "Mais le vrai sujet, ce n'est pas de choisir vite.",
+      "C'est la décision cachée : celle que l'agent a déjà prise, ou cadrée, pour nous, sans montrer l'enjeu.",
+      "Derrière A ou B, il y a souvent une orientation produit, parfois une orientation technique.",
+      "Si on ne la voit pas, on décide à l'aveugle.",
+      "Et parfois, on finit par jeter le développement associé.",
+      "Notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider.",
+      "Et décider demande un temps de focus : comprendre notre intérêt dans chaque décision."
+     ],
+     "text": "◆Le frein de tous ces refactorings, c'est de savoir décider. ¶ Regardez cette scène. ¶ ◆On s'est tous pris au jeu. ¶ L'agent ◆propose A ou B. On n'a pas le temps de lire. On ◆choisit A. ¶ Mais le vrai sujet, ce n'est pas de choisir vite. ¶ C'est la ◆décision cachée : celle que l'agent a déjà prise, ou cadrée, pour nous, sans montrer l'enjeu. ¶ Derrière A ou B, il y a souvent une orientation produit, parfois une orientation technique. ¶ Si on ne la voit pas, on décide à l'aveugle. ¶ Et parfois, on finit par ◆jeter le développement associé. ¶ Notre métier a changé : organiser, gérer la connaissance, évaluer les risques, décider. ¶ Et décider demande un temps de focus : comprendre notre intérêt dans chaque décision. ¶",
+     "refs": [
+      "decision/blind#0",
+      "decision/blind#1",
+      "decision/blind#2",
+      "decision/blind#3",
+      "decision/blind#4",
+      "decision/blind#5"
+     ],
+     "at": "2026-11-27T02:51:26.845Z"
+    },
+    "en": {
+     "lines": [
+      "What slows down all this refactoring is knowing how to decide.",
+      "Watch this scene.",
+      "We have all been caught up in the game.",
+      "The agent proposes A or B. No time to read. We pick A.",
+      "But the real subject is not choosing fast.",
+      "It is the hidden decision: the one the agent has already taken, or framed, for us, without showing what is at stake.",
+      "Behind A or B there is often a product direction, sometimes a technical one.",
+      "If we do not see it, we decide blind.",
+      "And sometimes we end up throwing away the development that came with it.",
+      "Our trade has changed: organize, manage knowledge, weigh risks, decide.",
+      "And deciding takes focus time: understanding our own interest in each decision."
+     ],
+     "text": "What slows down all this refactoring is knowing how to decide. ¶ Watch this scene. ¶ We have all been caught up in the game. ¶ The agent proposes A or B. No time to read. We pick A. ¶ But the real subject is not choosing fast. ¶ It is the hidden decision: the one the agent has already taken, or framed, for us, without showing what is at stake. ¶ Behind A or B there is often a product direction, sometimes a technical one. ¶ If we do not see it, we decide blind. ¶ And sometimes we end up throwing away the development that came with it. ¶ Our trade has changed: organize, manage knowledge, weigh risks, decide. ¶ And deciding takes focus time: understanding our own interest in each decision. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "decision/decide",
@@ -1515,7 +2200,58 @@
     "Here, the question came after planning: in the wrong place, and poorly presented.",
     "We move from a hidden, imposed decision to an explicit, reversible decision."
    ],
-   "check": "Updated on 25 Nov 2026 (owner decision +option D configurable hence reversible, retake: true): 4 options A/B/C/D; sub 3 (at s11 on \"configurable\") ticks D; security counter-measure (behavioural IP checks) stays on B; redundant configurability notes removed from A and B; sub 4 reframes the title to \"Décision explicite et réversible\"."
+   "check": "Updated on 25 Nov 2026 (owner decision +option D configurable hence reversible, retake: true): 4 options A/B/C/D; sub 3 (at s11 on \"configurable\") ticks D; security counter-measure (behavioural IP checks) stays on B; redundant configurability notes removed from A and B; sub 4 reframes the title to \"Décision explicite et réversible\".",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Je vous montre une vraie décision cachée.",
+      "Je développe un remote control pour ma propre CLI : c'est mon produit.",
+      "En plein travail, un agent me demande de contresigner un contrat.",
+      "Des identifiants, des révisions, deux empreintes recalculées.",
+      "Et à la fin : « Acceptez-vous ce couple comme contrat WET-2.1 contresigné ? »",
+      "Avec une option recommandée, bien sûr : oui, je contresigne.",
+      "Ce que la question ne dit pas : cette option active une double authentification, toutes les huit heures.",
+      "C'est une décision produit, et l'ergonomie de mon produit n'est nulle part dans la question.",
+      "À droite, la même décision, rendue visible.",
+      "Une question simple, un schéma, quatre options.",
+      "Là, je peux répondre.",
+      "L'agent aurait même pu éviter de m'imposer un mauvais choix en prenant seul l'option D : configurable, donc réversible.",
+      "Réglable par environnement, pour pouvoir revenir en arrière — et, côté sécurité sur B, un contrôle comportemental des adresses IP.",
+      "C'est cette configurabilité qui rend la décision réversible, et peut la rendre acceptable.",
+      "On passe d'une décision cachée, imposée, à une décision explicite et réversible."
+     ],
+     "text": "Je vous montre une vraie décision cachée. ¶ Je développe un remote control pour ma propre CLI : c'est mon produit. ¶ En plein travail, un agent me demande de contresigner un contrat. ¶ Des identifiants, des révisions, deux empreintes recalculées. ¶ Et à la fin : « Acceptez-vous ce couple comme contrat WET-2.1 contresigné ? » ¶ Avec une option recommandée, bien sûr : oui, je contresigne. ¶ ◆Ce que la question ne dit pas : cette option active une double authentification, toutes les huit heures. ¶ C'est une décision produit, et l'ergonomie de mon produit n'est nulle part dans la question. ¶ ◆À droite, la même décision, rendue visible. ¶ Une question simple, un schéma, quatre options. ¶ Là, je peux répondre. ¶ L'agent aurait même pu éviter de m'imposer un mauvais choix en prenant seul l'option D : ◆configurable, donc réversible. ¶ Réglable par environnement, pour pouvoir revenir en arrière — et, côté sécurité sur B, un contrôle comportemental des adresses IP. ¶ C'est cette configurabilité qui rend la décision réversible, et peut la rendre acceptable. ¶ On passe d'une décision ◆cachée, imposée, à une décision explicite et réversible. ¶",
+     "refs": [
+      "decision/decide#0",
+      "decision/decide#1",
+      "decision/decide#2",
+      "decision/decide#3"
+     ],
+     "at": "2026-11-27T02:53:24.969Z"
+    },
+    "en": {
+     "lines": [
+      "Let me show you a real hidden decision.",
+      "I am building a remote control for my own CLI: it is my product.",
+      "In the middle of its work, an agent asks me to countersign a contract.",
+      "Identifiers, revisions, two recomputed hashes.",
+      "And at the end: \"Do you accept this pair as the countersigned WET-2.1 contract?\"",
+      "With a recommended option, of course: yes, I countersign.",
+      "What the question does not say: that option turns on two-factor authentication, every eight hours.",
+      "It is a product decision, and the ergonomics of my product are nowhere in the question.",
+      "On the right, the same decision, made visible.",
+      "One plain question, one diagram, four options.",
+      "Now I can answer.",
+      "The agent could even have spared me a bad choice by taking option D on its own: configurable, hence reversible.",
+      "Set per environment, so it can be rolled back—and, on the security side on B, behavioural checks on IP addresses.",
+      "It is that configurability that makes the decision reversible, and can make it acceptable.",
+      "We move from a hidden, imposed decision to an explicit, reversible decision."
+     ],
+     "text": "Let me show you a real hidden decision. ¶ I am building a remote control for my own CLI: it is my product. ¶ In the middle of its work, an agent asks me to countersign a contract. ¶ Identifiers, revisions, two recomputed hashes. ¶ And at the end: \"Do you accept this pair as the countersigned WET-2.1 contract?\" ¶ With a recommended option, of course: yes, I countersign. ¶ What the question does not say: that option turns on two-factor authentication, every eight hours. ¶ It is a product decision, and the ergonomics of my product are nowhere in the question. ¶ On the right, the same decision, made visible. ¶ One plain question, one diagram, four options. ¶ Now I can answer. ¶ The agent could even have spared me a bad choice by taking option D on its own: configurable, hence reversible. ¶ Set per environment, so it can be rolled back—and, on the security side on B, behavioural checks on IP addresses. ¶ It is that configurability that makes the decision reversible, and can make it acceptable. ¶ We move from a hidden, imposed decision to an explicit, reversible decision. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "decision/count",
@@ -1765,7 +2501,29 @@
     "And when it is organized, the gain is real: that is my view, not a figure.",
     "So much for my reading. Now, the day."
    ],
-   "check": "\"Le gain est réel\": the speaker's view, no figure on stage. Commit totals include agent-written commits (bio slide small print)."
+   "check": "\"Le gain est réel\": the speaker's view, no figure on stage. Commit totals include agent-written commits (bio slide small print).",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Alors il s'organise : des budgets, des files d'attente, des priorités.",
+      "Le développeur est le premier à affronter cette gestion-là.",
+      "Et quand elle est organisée, le gain est réel : c'est mon point de vue, pas un chiffre."
+     ],
+     "text": "Alors il s'organise : des budgets, des files d'attente, des priorités. ¶ Le développeur est le premier à affronter cette gestion-là. ¶ Et quand elle est organisée, le gain est réel : c'est mon point de vue, pas un chiffre. ¶ ¶",
+     "refs": [],
+     "at": "2026-11-27T02:58:07.916Z"
+    },
+    "en": {
+     "lines": [
+      "So the developer gets organized: budgets, queues, priorities.",
+      "The developer is the first to face that kind of management.",
+      "And when it is organized, the gain is real: that is my view, not a figure."
+     ],
+     "text": "So the developer gets organized: budgets, queues, priorities. ¶ The developer is the first to face that kind of management. ¶ And when it is organized, the gain is real: that is my view, not a figure. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "journee/timeline",
@@ -1798,7 +2556,41 @@
     "The task horizon measured by METR doubles in 218 days, then 150, then 114.",
     "That is the curve that moves our jobs."
    ],
-   "check": "Wording of the slide: \"~110 par an depuis 2023, pas d'accélération\" and \"il double en 218, 150, puis 114 jours\". Model releases do not accelerate; agent autonomy does. The 63-day partial window is not said. No \"5 h → 40 h\" comparison."
+   "check": "Wording of the slide: \"~110 par an depuis 2023, pas d'accélération\" and \"il double en 218, 150, puis 114 jours\". Model releases do not accelerate; agent autonomy does. The 63-day partial window is not said. No \"5 h → 40 h\" comparison.",
+   "subsAlt": {
+    "fr": {
+     "lines": [
+      "Cette ligne, c'est le temps.",
+      "De 1994, mon livre, à novembre 2026 : des textes clés, une sélection.",
+      "En dessous, deux séries mesurées.",
+      "Le nombre de modèles par an, autour de cent dix par an depuis 2023.",
+      "Pas d'accélération.",
+      "Ce qui accélère, c'est leur autonomie : ce qu'un agent sait tenir tout seul.",
+      "L'horizon de tâche mesuré par METR double en 218 jours, puis 150, puis 114.",
+      "C'est cette courbe-là qui déplace nos métiers.",
+      "Et cette mesure même commence à montrer ses limites."
+     ],
+     "text": "Cette ligne, c'est le temps. ¶ De 1994, mon livre, à novembre 2026 : des textes clés, une sélection. ¶ En dessous, deux séries mesurées. ¶ Le nombre de modèles par an, autour de cent dix par an depuis 2023. ¶ Pas d'accélération. ¶ Ce qui accélère, c'est leur autonomie : ce qu'un agent sait tenir tout seul. ¶ L'horizon de tâche mesuré par METR double en 218 jours, puis 150, puis 114. ¶ C'est cette courbe-là qui déplace nos métiers. ¶ Et cette mesure même commence à montrer ses limites.",
+     "refs": [],
+     "at": "2026-11-27T03:02:42.330Z"
+    },
+    "en": {
+     "lines": [
+      "This line is time.",
+      "From 1994, my book, to November 2026: key texts, a selection.",
+      "Below, two measured series.",
+      "The number of models per year: around a hundred and ten a year since 2023.",
+      "No acceleration.",
+      "What accelerates is their autonomy: what an agent can carry through on its own.",
+      "The task horizon measured by METR doubles in 218 days, then 150, then 114.",
+      "That is the curve that moves our jobs.",
+      "And this very measurement is starting to show its limits."
+     ],
+     "text": "This line is time. ¶ From 1994, my book, to November 2026: key texts, a selection. ¶ Below, two measured series. ¶ The number of models per year: around a hundred and ten a year since 2023. ¶ No acceleration. ¶ What accelerates is their autonomy: what an agent can carry through on its own. ¶ The task horizon measured by METR doubles in 218 days, then 150, then 114. ¶ That is the curve that moves our jobs. ¶ And this very measurement is starting to show its limits. ¶",
+     "refs": [],
+     "at": "2026-11-27T03:18:50.296Z"
+    }
+   }
   },
   {
    "id": "journee/concepts",
