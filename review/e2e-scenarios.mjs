@@ -3,8 +3,8 @@
 // The choice is a reading option: ONE icon in the deck header, which opens the list of scenarios (current one marked).
 // Everything else is in the bar of the script editor, without a dialog: typing in full-track forks it into "new-scenario"
 // (no key lost, full-track untouched), the name is renamed in place (file, published.json, ?scenario=), the eye at the left of a §
-// hides that slide at once (greyed in the text, out of the deck order, never shown), a second click shows it again, and the
-// trash deletes the scenario after a second click.
+// hides that slide at once (greyed in the text, out of the deck order, never shown), a second click shows it again; the fork
+// icon opens the same menu as the header icon; the trash deletes the scenario in one click, with an undo notice.
 // It removes what it wrote (the scenarios it created, by the names it got) and puts presenter/scenarios/published.json back.
 // A server started before the /scenarios/hide route existed: the scenario routes are then served from this process
 // (same module, same files: review/scenario-routes.mjs) and the script says so.
@@ -54,7 +54,7 @@ try {
   ok(s0.name === 'full-track' && !(await p.evaluate(() => !!document.querySelector('[data-scenario-picker], [data-scenario-fork-open], [data-scenario-more]'))) && !(await p.evaluate(() => /Dupliquer|Renommer/.test(document.getElementById('hd').textContent))), 'header: no « Dupliquer » nor « Renommer » there any more');
   // ---------- 2. typing in full-track forks it ----------
   await p.click('#ed-switch button:nth-child(2)'); await edOn();
-  ok(await p.evaluate(() => { const n = document.getElementById('ed-name'); return n.value === 'full-track' && n.readOnly && /base/.test(n.title) && !!document.querySelector('#ed-fork svg') && /Forker ce scénario/.test(document.getElementById('ed-fork').title); }), 'editor bar: a fork icon (« Forker ce scénario »), then the scenario name; full-track is not renamable and its tooltip says why');
+  ok(await p.evaluate(() => { const n = document.getElementById('ed-name'); return n.value === 'full-track' && n.readOnly && /base/.test(n.title) && !!document.querySelector('#ed-fork svg') && /forker celui-ci/.test(document.getElementById('ed-fork').title); }), 'editor bar: a fork icon (scenario menu and fork), then the scenario name; full-track is not renamable and its tooltip says why');
   const first = s0.order[0], TYPED = ' Bonjour zz e2e';
   await p.evaluate((id) => { const f = document.querySelector('#ed-body iframe'), d = f.contentDocument; f.contentWindow.focus(); d.body.focus({ preventScroll: true }); let n = d.querySelector('.s[data-id="' + id + '"]').nextSibling; while (n && n.nodeType !== 3) n = n.nextSibling; const r = d.createRange(); r.setStart(n, Math.min(3, n.data.length)); r.collapse(true); const sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r); }, first);
   await p.keyboard.type(TYPED, { delay: 15 }); // real keys, the fork runs meanwhile
@@ -101,9 +101,16 @@ try {
   await p.click('#ed-switch button:nth-child(2)'); await edOn();
   ok(await p.evaluate(() => { const b = document.getElementById('ed-del'); return b.disabled && /base ne se supprime pas/.test(b.title); }), 'trash: greyed on full-track (« Le scénario de base ne se supprime pas »)');
   await p.goto(base + '?auto=0&scenario=' + B); await ready(); await p.click('#ed-switch button:nth-child(2)'); await edOn();
-  await p.click('#ed-del'); const armed = await p.evaluate(() => ({ red: document.getElementById('ed-del').classList.contains('danger'), t: document.getElementById('ed-del').title })), still = SCN.exists(B);
-  await p.click('#ed-del'); await p.waitForFunction(() => !/scenario=/.test(location.search) && window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === 'full-track' && window.Presenter && window.DeckEditor, null, { timeout: 120000 }).catch(() => {}); await ready(); const s6 = await st();
-  ok(armed.red && /Confirmer la suppression/.test(armed.t) && still && !SCN.exists(B) && s6.name === 'full-track' && !s6.list.includes(B) && !SCN.published().includes(B), 'trash: the first click turns it red (« ' + armed.t + ' »), the second deletes the file, drops it from published.json and loads full-track');
+  // the fork icon opens the same menu as the header icon, with « Forker » first
+  await p.click('#ed-fork'); const fm = await p.evaluate(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect(), f = document.getElementById('ed-fork').getBoundingClientRect(); return { items: [...m.querySelectorAll('.mi')].map((x) => x.textContent), under: r.top >= f.bottom && r.top - f.bottom < 20 }; }); await p.keyboard.press('Escape');
+  ok(fm.items[0] === 'Forker « ' + B + ' »' && fm.items.some((x) => x === '✓ ' + B) && fm.items.includes('full-track') && fm.under, 'fork icon: it opens the scenario menu under it, « Forker » first, the current one marked (' + fm.items.join(' | ') + ')');
+  try { await p.evaluate(() => sessionStorage.setItem('kd-scenario-prev', 'full-track')); } catch (e) { /* none */ }
+  await Promise.all([p.waitForEvent('load', { timeout: 120000 }), p.click('#ed-del')]); await ready(); const s6 = await st(), nt = await p.evaluate(() => ({ t: document.getElementById('ed-note').textContent, on: !document.getElementById('ed-note').hidden, undo: !!document.getElementById('ed-undo') }));
+  ok(!SCN.exists(B) && s6.name === 'full-track' && !s6.list.includes(B) && !SCN.published().includes(B) && s6.edOn, 'trash: ONE click deletes the file, drops it from published.json and loads the scenario used before (full-track), editor still open');
+  ok(nt.on && nt.undo && nt.t.includes('« ' + B + ' » supprimé'), 'trash: a notice offers to undo (« ' + nt.t + ' »)');
+  const canRestore = (await fetch(api + '/scenarios/restore', { method: 'POST', headers: { 'content-type': 'application/json', 'x-review': '1' }, body: '{}' }).then((r) => r.status, () => 0)) !== 404;
+  if (!canRestore) console.log('note: this server has no /scenarios/restore route yet (restart it): « Annuler » is not checked here');
+  else { await p.click('#ed-undo'); await p.waitForFunction((b) => window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === b && window.DeckEditor, B, { timeout: 120000, polling: 500 }).catch(() => {}); await ready(); ok(SCN.exists(B) && (await st()).name === B, 'trash: « Annuler » puts « ' + B + ' » back and returns to it'); }
   ok(dialogs.length === 0, 'no prompt() nor confirm() dialog was opened' + (dialogs.length ? ' (' + dialogs.join(' | ') + ')' : ''));
   const noise = errors.filter((e) => !/favicon|net::ERR_|Failed to load resource/.test(e)); ok(noise.length === 0, 'no page error' + (noise.length ? ': ' + noise.slice(0, 3).join(' | ') : ''));
 } catch (e) { ok(false, 'e2e stopped: ' + String(e && e.stack || e).slice(0, 600)); }
