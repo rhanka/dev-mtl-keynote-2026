@@ -1,0 +1,22 @@
+{
+  "api": "https://feedbacks.sent-tech.ca",
+  "pollUrl": "https://dev-mtl-keynote-2026.sent-tech.ca/sondage",
+  "terms": {
+    "view.resultats": { "fr": "Résultats du sondage", "en": "Poll results" },
+    "kicker": { "fr": "Sondage en direct · la salle", "en": "Live poll · the room" },
+    "title.facts": { "fr": "Ce que dit la salle", "en": "What the room says" },
+    "title.counts": { "fr": "Ce que répond la salle", "en": "What the room answers" },
+    "title.empty": { "fr": "Le sondage est ouvert", "en": "The poll is open" },
+    "title.wait": { "fr": "Résultats du sondage", "en": "Poll results" },
+    "take.empty": { "fr": "Deux minutes, anonyme : scannez le code.", "en": "Two minutes, anonymous: scan the code." },
+    "answers": { "fr": "réponses", "en": "answers" },
+    "answer": { "fr": "réponse", "en": "answer" },
+    "complete": { "fr": "complètes", "en": "complete" },
+    "partial": { "fr": "partielles", "en": "partial" },
+    "simulated": { "fr": "simulées", "en": "simulated" },
+    "rehearsal": { "fr": "Répétition", "en": "Rehearsal" },
+    "live": { "fr": "● En direct", "en": "● Live" },
+    "lowN": { "fr": "petit échantillon", "en": "small sample" },
+    "qr.kicker": { "fr": "Répondre", "en": "Answer" }
+  }
+}

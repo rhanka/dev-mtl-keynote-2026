@@ -2529,6 +2529,25 @@
    }
   },
   {
+   "id": "sondage/resultats",
+   "subs": {
+    "pos": "bottom"
+   },
+   "avatar": {
+    "pos": "off"
+   },
+   "status": "draft",
+   "fr": [
+    "Et vous, dans la salle ?",
+    "Voici ce que dit le sondage, en direct."
+   ],
+   "en": [
+    "And you, in the room?",
+    "Here is what the poll says, live."
+   ],
+   "check": "Live figures of the audience poll (feedbacks.sent-tech.ca), headline facts written by the analysis: read them on stage, nothing is fixed in the text."
+  },
+  {
    "id": "journee/timeline",
    "subs": {
     "pos": "top",

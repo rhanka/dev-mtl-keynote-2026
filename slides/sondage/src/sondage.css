@@ -1,0 +1,68 @@
+/* ---- Stage shell and dev/mtl header: same classes and tokens as slides/journee/src/shell/shell.css ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+.ss-viewport {
+  --navy: #01055e; --navy-dark: #0b0d32; --navy-light: #2f338c; --orange: #ff9b62; --orange-dark: #e87432;
+  --ink: #374151; --muted: #6b7280; --line: #e5e7eb; --paper: #ffffff;
+  position: fixed; inset: 0; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: "Inter Variable", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.ss-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; overflow: hidden; background: var(--paper); }
+.ss-header { position: absolute; left: 0; top: 0; width: 100%; height: 100px; display: flex; align-items: center; gap: 40px; padding: 0 56px; background: #fff; color: var(--navy);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); z-index: 5; }
+.ss-logo { all: unset; cursor: pointer; width: 200px; height: 46px; color: var(--navy); flex: none; display: block; }
+.ss-logo svg { width: 100%; height: 100%; display: block; }
+.ss-logo text { font-family: Arial, "Inter Variable", sans-serif; }
+.ss-nav { display: flex; align-items: center; gap: 30px; flex: 1; min-width: 0; white-space: nowrap; }
+.ss-nav__item { all: unset; cursor: pointer; position: relative; font-size: 18px; line-height: 28px; font-weight: 500; text-transform: uppercase; color: var(--navy); padding: 6px 0; }
+.ss-nav__item::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; border-radius: 2px; }
+.ss-nav__item.is-active { color: var(--orange-dark); font-weight: 650; }
+.ss-nav__item.is-active::after { background: var(--orange); }
+.ss-lang { all: unset; cursor: pointer; flex: none; display: flex; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; font-size: 16px; font-weight: 600; }
+.ss-lang span { padding: 6px 12px; color: var(--navy); }
+.ss-lang span.on { background: var(--navy); color: #fff; }
+
+/* ---- Poll results ---- */
+.sr { position: absolute; left: 0; right: 0; top: 100px; bottom: 0; display: grid; grid-template-columns: 1fr 500px; gap: 70px; padding: 54px 80px 150px 96px; }
+.sr-left { min-width: 0; display: flex; flex-direction: column; }
+.sr-kicker { font-size: 24px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-dark); }
+.sr-title { margin: 14px 0 0; font-size: 58px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: var(--navy); text-wrap: balance; max-width: 22ch; }
+.sr-facts { list-style: none; counter-reset: f; margin: 36px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.sr-fact { counter-increment: f; display: flex; align-items: flex-start; gap: 22px; font-size: 33px; line-height: 1.28; font-weight: 500; color: var(--ink); }
+.sr-fact::before { content: counter(f); flex: none; width: 46px; height: 46px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-size: 24px; font-weight: 800; }
+.sr-fact b { color: var(--orange-dark); font-weight: 800; }
+.sr-fact i { display: block; font-style: normal; font-size: 22px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.sr-fact--lead b { font-size: 40px; margin-right: 8px; }
+.sr[data-state="facts"] .sr-facts:has(> :nth-child(5)) .sr-fact { font-size: 29px; }
+.sr-take { margin: 34px 0 0; padding: 18px 26px; border-left: 8px solid var(--orange); background: #f5f6ff; border-radius: 0 14px 14px 0; font-size: 31px; line-height: 1.25; font-weight: 700; color: var(--navy); }
+.sr-notice { margin: 16px 0 0; font-size: 19px; color: var(--muted); font-weight: 500; }
+.sr-right { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.sr-count { display: flex; flex-direction: column; align-items: flex-start; padding: 26px 32px 28px; border-radius: 24px; background: var(--navy); color: #fff; }
+.sr-count-n { font-size: 150px; line-height: .95; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.sr-count-l { font-size: 34px; font-weight: 700; color: var(--orange); margin-top: 6px; }
+.sr-count-s { font-size: 21px; font-weight: 500; color: #c9cdf0; margin-top: 8px; min-height: 26px; }
+.sr-tag { margin-top: 14px; padding: 5px 14px; border-radius: 999px; font-size: 17px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.sr-tag[data-kind="live"] { background: #ff3b30; color: #fff; }
+.sr-tag[data-kind="rehearsal"] { background: #2f338c; color: #cfe3ff; border: 1.5px solid #6fb3ff; }
+.sr-bars { display: flex; flex-direction: column; gap: 14px; }
+.sr-bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: 21px; font-weight: 600; color: var(--ink); }
+.sr-bar-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sr-bar-top b { color: var(--navy); font-weight: 800; flex: none; }
+.sr-bar-track { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 5px; }
+.sr-bar-track i { display: block; height: 100%; border-radius: 6px; background: var(--orange); transition: width .8s cubic-bezier(.3, 0, .2, 1); }
+.sr-qr { display: flex; align-items: center; gap: 20px; }
+.sr-qr-code { flex: none; width: 150px; height: 150px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sr-qr-code svg { display: block; width: 100%; height: 100%; }
+.sr-qr-cap { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.sr-qr-cap b { font-size: 18px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--orange-dark); }
+.sr-qr-cap span { font-size: 16px; color: var(--muted); font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.sr-qr-cap strong { font-size: 32px; font-weight: 800; color: var(--navy); }
+/* No answer yet (or the backend is out of reach): the QR takes the room. */
+.sr[data-state="empty"] .sr-qr, .sr[data-state="wait"] .sr-qr { flex-direction: column; align-items: flex-start; }
+.sr[data-state="empty"] .sr-qr-code, .sr[data-state="wait"] .sr-qr-code { width: 380px; height: 380px; }
+.sr[data-state="empty"] .sr-count-n, .sr[data-state="wait"] .sr-count-n { font-size: 96px; }
+.sr[data-state="wait"] .sr-count { display: none; }
+.is-in .sr-left > *, .is-in .sr-right > * { animation: sr-in .55s cubic-bezier(.3, 0, .2, 1) both; }
+.is-in .sr-facts { animation-delay: .12s; } .is-in .sr-take { animation-delay: .24s; } .is-in .sr-right > :nth-child(2) { animation-delay: .12s; } .is-in .sr-right > :nth-child(3) { animation-delay: .2s; }
+@keyframes sr-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .is-in .sr-left > *, .is-in .sr-right > * { animation: none; } }

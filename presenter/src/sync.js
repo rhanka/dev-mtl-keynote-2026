@@ -2579,9 +2579,10 @@
   // Screen: the poll QR sits in a corner during the first POLL_QR_SEC seconds of the talk (from the start of the chrono) and is
   // shown large on POLL_QR_CHAPTER; never over a video clip, never on the speaker view or the remote.
   // Pilots: one icon gives the poll mode kept by the poll backend (GET /api/polls/admin/mode): rehearsal (flask) or live run (red
-  // dot). The remote toggles it (one-tap confirmation). In rehearsal the remote also purges the answers at every back-to-start
-  // (POST admin/purge, backed up by the backend) and starts the simulated feed on POLL_QR_CHAPTER (POST admin/simulate). In a
-  // live run nothing is purged and nothing is simulated. Auth: the admin session cookie of the poll origin (same sign-in as the
+  // dot). The remote toggles it (one-tap confirmation; POST admin/mode: going live, the backend backs the answers up and purges
+  // them once). In rehearsal the remote also resets the answers at every back-to-start (POST admin/reset, backed up by the
+  // backend, refused by it in a live run) and starts the simulated feed on POLL_QR_CHAPTER (POST admin/simulate). In a live run
+  // nothing is purged and nothing is simulated. Auth: the admin session cookie of the poll origin (same sign-in as the
   // poll page, ADMIN_EMAILS); no token is ever held by the page. ?poll=<origin> picks another backend, ?poll=off disables.
   var POLL_URL = 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage', POLL_HOST = 'dev-mtl-keynote-2026.sent-tech.ca', POLL_PATH = '/sondage';
   // QR of POLL_URL, the same code as the title slide: rows of slides/ouverture/tools/qr-svg.mjs generateQrMatrix(POLL_URL).grid, base 36.
@@ -2673,15 +2674,16 @@
     var fr = uiLang() !== 'en', why = !r ? (fr ? 'réseau' : 'network') : r.status === 404 ? (fr ? 'route absente (404)' : 'route missing (404)') : r.status === 401 || r.status === 403 ? (fr ? 'non autorisé' : 'not allowed') : 'HTTP ' + r.status;
     pollToast('⚠ ' + what + ' : ' + why);
   }
-  // Rehearsal only, checked again with the backend right before: the answers are backed up then purged by the backend.
-  function pollPurge(label) {
-    return pollCall('POST', 'purge', { backup: true, reason: label || 'rehearsal-restart' }).then(function (r) { if (!r.ok) pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', r); return r.ok; }, function () { pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', null); return false; });
+  // Rehearsal only, checked again with the backend right before: the answers are backed up then removed by the backend
+  // (admin/reset; without { force: true } the backend itself refuses it in a live run).
+  function pollPurge() {
+    return pollCall('POST', 'reset', {}).then(function (r) { if (!r.ok) pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', r); return r.ok; }, function () { pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', null); return false; });
   }
   function pollSimDone(v) { try { if (v == null) return sessionStorage.getItem(POLL_SIM_KEY) === '1'; if (v) sessionStorage.setItem(POLL_SIM_KEY, '1'); else sessionStorage.removeItem(POLL_SIM_KEY); } catch (e) { /* storage blocked */ } return !!v; }
   function pollOnReset() {
     if (!POLL_ACTOR) return;
     pollSimDone(false);
-    pollRefresh().then(function (m) { if (m === 'rehearsal') pollPurge('rehearsal-restart'); });
+    pollRefresh().then(function (m) { if (m === 'rehearsal') pollPurge(); });
   }
   function pollOnQrChapter() {
     if (!POLL_ACTOR || pollSimDone()) return;
@@ -2696,13 +2698,14 @@
     poll.busy = true; renderPollMode();
     var done = function () { poll.busy = false; pollRefresh(); }, fr = uiLang() !== 'en';
     var put = function () {
-      return pollCall('POST', 'mode', { mode: next }).then(function (r) {
+      return pollCall('POST', 'mode', next === 'live' ? { mode: next } : { mode: next, force: true }).then(function (r) {
         if (!r.ok) pollFail(fr ? 'Mode du sondage' : 'Poll mode', r);
         else { pollSimDone(next === 'live'); pollToast(next === 'live' ? (fr ? '● Run réel : plus de purge ni de simulation' : '● Live run: no purge, no simulation') : (fr ? 'Répétition : purge à chaque retour au début' : 'Rehearsal: purge at every restart')); }
       }, function () { pollFail(fr ? 'Mode du sondage' : 'Poll mode', null); });
     };
-    // To the live run: the rehearsal answers are backed up and purged once, then the mode changes; a failed purge keeps the rehearsal.
-    (next === 'live' ? pollPurge('go-live').then(function (ok) { return ok ? put() : null; }) : put()).then(done, done);
+    // To the live run: the backend backs the rehearsal answers up and purges them once, in the same call (nothing changes if the
+    // backup fails). Back to rehearsal: the confirmation given here is the { force: true } the backend asks for.
+    put().then(done, done);
   }
   function closePollConfirm() { if (pollModal) pollModal.hidden = true; }
   function openPollConfirm(next) {

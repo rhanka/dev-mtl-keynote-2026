@@ -28,7 +28,9 @@ for (const rel of rels) {
   const f = path.join(site, rel); if (!f.endsWith('.html') || !fs.statSync(f).isFile()) continue;
   let html = fs.readFileSync(f, 'utf8'); if (html.includes(MARK)) continue;
   const m = /<head[^>]*>/i.exec(html); if (!m) throw new Error('no <head> in ' + rel);
-  const isPoll = rel.startsWith('sondage/') || rel.startsWith('sondage' + path.sep);
+  // the poll pages, and the two pages of the deck that read the poll backend: the deck itself (QR, poll mode of the remote:
+  // presenter/src/sync.js) and the results slide (slides/sondage)
+  const isPoll = rel.startsWith('sondage/') || rel.startsWith('sondage' + path.sep) || rel === 'index.html' || rel === path.join('slides', 'sondage.html');
   html = html.slice(0, m.index + m[0].length) + (isPoll ? pollHead : head) + html.slice(m.index + m[0].length);
   if (rel === 'index.html') html = html.replace(/\b(src|href)="([\w./-]+\.(?:js|css))"/g, (all, attr, file) => {
     const p = path.join(site, file); return fs.existsSync(p) ? attr + '="' + file + '?v=' + hash(p) + '"' : all; });

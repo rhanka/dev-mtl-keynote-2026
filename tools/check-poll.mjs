@@ -24,9 +24,13 @@ const RESULTS = (n) => ({ status: 'open', rev: 7, updatedAt: new Date().toISOStr
   stats: n ? [{ id: 'code_tools', tier: 'core', type: 'multi', n, label: { fr: 'Quels outils de code IA utilisez-vous ?', en: 'Which AI coding tools do you use?' }, options: [opt('agent', 'Agent en terminal', 'Terminal agent', Math.round(n * .71), 71), opt('ide', 'Assistant IDE', 'IDE assistant', Math.round(n * .52), 52)] },
     { id: 'memory', tier: 'core', type: 'single', n, label: { fr: 'Vos agents ont-ils une mémoire partagée ?', en: 'Do your agents share a memory?' }, options: [opt('none', 'Aucune', 'None', Math.round(n * .58), 58), opt('team', 'Par équipe', 'Per team', Math.round(n * .3), 30)] }] : [] });
 
+const SLIDE = (st) => ({ schema: 'keynote-poll/slide@1', generatedAt: new Date().toISOString(), rev: 7, currentRev: 7, stale: false, status: 'open', mode: st.mode, llm: st.analysis, badge: st.analysis ? null : { fr: 'sans LLM', en: 'without LLM' }, source: st.n < 5 ? 'empty' : st.analysis ? 'llm' : 'rules-fallback', model: 'mock',
+  counts: { submitted: st.n, complete: Math.round(st.n * .8), partial: st.n - Math.round(st.n * .8), enrolled: st.n + 9, simulated: st.mode === 'rehearsal' ? st.n : 0, real: st.mode === 'rehearsal' ? 0 : st.n, lowN: st.n < 120 },
+  fr: { title: ANALYSIS.fr.title, facts: st.n < 5 ? [] : ANALYSIS.fr.findings.map((f) => ({ text: f.text, sector: f.sector, figures: [] })), takeaway: ANALYSIS.fr.lifecycleTakeaway, notice: ANALYSIS.fr.notice },
+  en: { title: ANALYSIS.en.title, facts: st.n < 5 ? [] : ANALYSIS.en.findings.map((f) => ({ text: f.text, sector: f.sector, figures: [] })), takeaway: ANALYSIS.en.lifecycleTakeaway, notice: ANALYSIS.en.notice } });
 // One mocked poll backend per browser context: mode, purge and simulate calls are recorded.
 async function mockBackend(ctx, o) {
-  const st = Object.assign({ mode: 'rehearsal', admin: true, simulate: true, analysis: true, n: 142, calls: [] }, o || {});
+  const st = Object.assign({ mode: 'rehearsal', admin: true, simulate: true, analysis: true, slide: true, n: 142, calls: [] }, o || {});
   await ctx.route(API + '/**', async (route) => {
     const req = route.request(), u = new URL(req.url()), origin = req.headers().origin || new URL(base).origin;
     const headers = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-review, x-poll', 'access-control-allow-methods': 'GET, POST, PUT', 'content-type': 'application/json' };
@@ -36,8 +40,9 @@ async function mockBackend(ctx, o) {
     if (p === '/api/polls/results') return json(200, RESULTS(st.n));
     if (p === '/api/polls/analysis') return json(200, { analysis: st.analysis && st.n ? ANALYSIS : null, status: 'open', rev: 7, submitted: st.n });
     if (p.startsWith('/api/polls/admin/') && !st.admin) return json(401, { code: 'unauthenticated' });
-    if (p === '/api/polls/admin/mode') { if (req.method() === 'POST') st.mode = JSON.parse(req.postData() || '{}').mode; return json(200, { mode: st.mode }); }
-    if (p === '/api/polls/admin/purge') { st.n = 0; return json(200, { ok: true }); }
+    if (p === '/api/polls/admin/mode') { if (req.method() === 'POST') { const b = JSON.parse(req.postData() || '{}'); if (st.mode === 'live' && b.mode === 'rehearsal' && b.force !== true) return json(409, { code: 'live_mode' }); if (b.mode === 'live' && st.mode !== 'live') st.n = 0; st.mode = b.mode; } return json(200, { mode: st.mode }); }
+    if (p === '/api/polls/admin/reset') { if (st.mode === 'live') return json(409, { code: 'live_mode' }); st.n = 0; return json(200, { ok: true }); }
+    if (p === '/api/polls/analysis/slide') return st.slide ? json(200, SLIDE(st)) : json(404, { code: 'not_found' });
     if (p === '/api/polls/admin/simulate') return st.simulate ? json(200, { ok: true }) : json(404, { code: 'not_found' });
     return json(404, { code: 'not_found' });
   });
@@ -75,8 +80,78 @@ try {
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
     for (const role of ['speaker', 'remote']) { const p = await ctx.newPage(); await p.goto(base + '?role=' + role + '&sync=off'); await ready(p); await p.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/seg'); }); await sleep(1500); ok((await qr(p)) === null, 'role=' + role + ': no QR overlay'); await p.close(); }
     await ctx.close(); }
-  if (process.env.POLL_CHECK !== 'qr') {
-    await (await import('./check-poll-admin.mjs')).run({ browser, base, mockBackend, ready, ok, sleep, shot, API });
+  // ---------- 2. results chapter ----------
+  console.log('Results chapter (sondage/resultats)');
+  const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; return { on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
+  for (const scn of ['fast-track', 'full-track']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=' + scn); await ready(scr);
+    const ord = await scr.evaluate(() => Presenter.order()), at = ord.indexOf('sondage/resultats');
+    ok(at > 0 && ord[at - 1] === 'delegation/org' && /^journee\//.test(ord[at + 1] || ''), scn + ': sondage/resultats is chapter ' + (at + 1) + ' of ' + ord.length + ', right after delegation/org');
+    if (scn === 'fast-track') {
+      await scr.evaluate(() => DeckSync.go('delegation/org')); await sleep(3500);
+      let st = await slideState(scr); ok(st && !st.on && st.model && st.state === 'facts', 'on delegation/org the results slide is already loaded with its data (fetched ahead)');
+      await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
+      st = await slideState(scr); ok(st && st.on && st.state === 'facts' && st.facts === 3 && st.n === '142' && /agents/.test(st.title) && /Répétition/i.test(st.tag), 'results: headline, 3 facts, 142 answers, rehearsal tag (' + JSON.stringify(st) + ')'); await shot(scr, 'poll-results-facts');
+      ok((await qr(scr)).show === '', 'results chapter: no QR overlay from the deck (the slide has its own)');
+      await scr.evaluate(() => DeckSync.toggleLang && document.querySelector('#stage iframe.on').contentWindow.SondageSlide.setLang('en')); await sleep(400);
+      st = await slideState(scr); ok(/room already codes/.test(st.title), 'results in English');
+    }
+    await ctx.close();
   }
+  for (const [what, o, want] of [['no pre-rendered slide route: public analysis + results', { slide: false }, 'facts'], ['no analysis at all: counts and leading answers only', { slide: false, analysis: false }, 'counts'], ['no answer yet: QR and "poll is open"', { n: 0 }, 'empty']]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx, o);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=fast-track'); await ready(scr);
+    await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
+    const st = await slideState(scr); ok(st && st.state === want && (want !== 'counts' || st.facts === 2), what + ' -> ' + want + (st ? ' (' + st.n + ' answers, ' + st.facts + ' lines)' : '')); await shot(scr, 'poll-results-' + want + (o.slide === false ? '-public' : ''));
+    await ctx.close();
+  }
+
+  // ---------- 3. remote: mode icon, toggle, purge at restart, simulated feed ----------
+  console.log('Remote admin (role=remote)');
+  const mode = (page, id) => page.evaluate((i) => { const b = document.getElementById(i || 'sync-poll-btn'); return b ? { mode: b.dataset.pollMode, hidden: b.hidden, title: b.title } : null; }, id);
+  const waitMode = (page, m) => page.waitForFunction((w) => { const b = document.getElementById('sync-poll-btn'); return b && b.dataset.pollMode === w; }, m, { timeout: 15000 });
+  const count = (st, re) => st.calls.filter((c) => re.test(c)).length;
+  { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const st = await mockBackend(ctx);
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'rehearsal');
+    let m = await mode(rem); ok(m.mode === 'rehearsal' && !m.hidden && /répétition/i.test(m.title), 'mode from the backend: rehearsal icon (' + m.title + ')'); await shot(rem, 'poll-remote-rehearsal');
+    const box = await rem.evaluate(() => { const r = document.getElementById('sync-poll-btn').getBoundingClientRect(); return { w: r.width, h: r.height, in: r.left >= 0 && r.right <= innerWidth }; }); ok(box.in && box.w >= 28, 'icon inside the top bar of the phone (' + Math.round(box.w) + ' px)');
+    await rem.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(800);
+    ok(count(st, /^simulate/) === 0 && count(st, /^reset/) === 0, 'before usine/seg: nothing sent');
+    await rem.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
+    ok(count(st, /^simulate \{"count":147,"durationSec":240\}/) === 1, 'rehearsal, reaching usine/seg: simulated feed started once (count 147, 240 s)');
+    await rem.evaluate(() => DeckSync.go('usine/brk')); await sleep(1500); await rem.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
+    ok(count(st, /^simulate/) === 1, 'back on usine/seg in the same run: not started twice');
+    await rem.evaluate(() => DeckSync.goHome()); await sleep(2500);
+    ok(count(st, /^reset/) === 1 && st.n === 0, 'rehearsal, back to start: answers reset by the backend (after its backup)');
+    await rem.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
+    ok(count(st, /^simulate/) === 2, 'next run: simulated feed again on usine/seg');
+    await rem.tap('#sync-poll-btn'); await rem.waitForSelector('#sync-poll-confirm:not([hidden]) #sync-poll-confirm-ok'); await shot(rem, 'poll-remote-confirm');
+    ok(count(st, /^mode/) === 0 && st.mode === 'rehearsal', 'tap on the icon: confirmation first, nothing sent');
+    await rem.tap('#sync-poll-confirm-cancel'); await sleep(300); ok(st.mode === 'rehearsal' && await rem.evaluate(() => document.getElementById('sync-poll-confirm').hidden), 'cancel: still rehearsal');
+    await rem.tap('#sync-poll-btn'); await rem.waitForSelector('#sync-poll-confirm:not([hidden]) #sync-poll-confirm-ok'); await rem.tap('#sync-poll-confirm-ok'); await waitMode(rem, 'live');
+    m = await mode(rem); ok(st.mode === 'live' && count(st, /^mode \{"mode":"live"\}/) === 1 && /run réel/i.test(m.title), 'one tap: live run (backend purges once after its backup), red dot'); await sleep(300); await shot(rem, 'poll-remote-live');
+    const before = st.calls.length;
+    await rem.evaluate(() => DeckSync.goHome()); await sleep(2000); await rem.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
+    ok(st.calls.length === before, 'live run: back to start purges nothing, usine/seg simulates nothing');
+    await rem.tap('#sync-poll-btn'); await rem.waitForSelector('#sync-poll-confirm:not([hidden]) #sync-poll-confirm-ok'); await rem.tap('#sync-poll-confirm-ok'); await waitMode(rem, 'rehearsal');
+    ok(count(st, /^mode \{"mode":"rehearsal","force":true\}/) === 1, 'back to rehearsal: confirmed, sent with force');
+    await ctx.close(); }
+  { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { simulate: false });
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'rehearsal');
+    await rem.evaluate(() => DeckSync.go('usine/seg')); await rem.waitForSelector('#sync-poll-toast:not([hidden])', { timeout: 10000 });
+    const t = await rem.evaluate(() => document.getElementById('sync-poll-toast').textContent); ok(/404/.test(t) && count(st, /^simulate/) === 1, 'simulate route absent (404): small warning "' + t + '"'); await shot(rem, 'poll-remote-warn');
+    await ctx.close(); }
+  { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { admin: false });
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off'); await ready(rem); await waitMode(rem, 'unauth');
+    await rem.evaluate(() => { DeckSync.goHome(); DeckSync.go('usine/seg'); }); await sleep(2500);
+    ok(st.calls.length === 0, 'not signed in as poll admin: lock badge, no purge, no simulation');
+    await ctx.close(); }
+  { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx, { mode: 'live' });
+    const spk = await ctx.newPage(); await spk.goto(base + '?role=speaker&sync=off'); await ready(spk); await waitMode(spk, 'live');
+    await spk.click('#sync-poll-btn'); await sleep(500);
+    ok(!(await spk.$('#sync-poll-confirm:not([hidden])')) && st.calls.length === 0, 'speaker view: shows the mode (live), does not change it'); await shot(spk, 'poll-speaker-live');
+    await spk.evaluate(() => { DeckSync.goHome(); DeckSync.go('usine/seg'); }); await sleep(2000); ok(st.calls.length === 0, 'speaker view: never purges, never simulates');
+    await ctx.close(); }
 } finally { await browser.close(); }
 console.log(fails ? '\n' + fails + ' check(s) failed' : '\nall poll checks passed'); process.exit(fails ? 1 : 0);
