@@ -2,6 +2,12 @@
   "_about": "Texts of the opening slide. Event wording (date, place, venue, address, tagline, track naming) is copied from the dev-mtl.ca bundle read on 2026-11-22 (main-CfcTSZyi.js). The keynote title, name, role and question come from data/speakers-2026.json at build time; counts are computed there too.",
   "source": "https://dev-mtl.ca/",
   "expectTitle": "Du code à la décision : les développeurs, éclaireurs de l'IA ?",
+  "keynoteEn": {
+    "title": "From code to decision: developers, the scouts of AI?",
+    "underline": "to decision",
+    "lead": "This keynote offers a reading of this shift and a question for the day: ",
+    "ask": "what if the next great undertaking of software development were knowledge and delegation engineering?"
+  },
   "views": ["conf", "titre", "qui"],
   "terms": {
     "view.conf": { "fr": "La conférence", "en": "The conference" },
@@ -19,7 +25,7 @@
     "titre.kicker": { "fr": "Keynote", "en": "Keynote" },
     "titre.when": { "fr": "27 novembre 2026 · 8 h 30", "en": "November 27, 2026 · 8:30 AM" },
     "titre.question": { "fr": "Une question pour la journée", "en": "A question for the day" },
-    "titre.source": { "fr": "Résumé publié sur dev-mtl.ca", "en": "Abstract published in French on dev-mtl.ca" },
+    "titre.source": { "fr": "Résumé publié sur dev-mtl.ca", "en": "Translated from the abstract published in French on dev-mtl.ca" },
     "titre.pollKicker": { "fr": "Sondage en direct", "en": "Live poll" },
     "titre.pollHint": { "fr": "~2 min · anonyme", "en": "~2 min · anonymous" },
     "qui.title": { "fr": "Qui je suis", "en": "Who I am" },
