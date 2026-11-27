@@ -1401,6 +1401,50 @@ export function createPollsRouter(
     return c.json(slide);
   });
 
+  // Report by e-mail (results page of the site): explicit opt-in of an address typed by its owner. Public, no session;
+  //   POST /report/subscribe { email, lang?, consent: true }     idempotent per address, global burst limit, capped table
+  //   POST /report/unsubscribe { email }
+  //   GET  /admin/report/subscribers                              admin session only (never the stage token)
+  // The address is stored in clear for that one purpose, never linked to answers, kept out of backups and of reset / purge.
+  const reportHits: number[] = [];
+  const reportBurst = (): boolean => {
+    const t = now();
+    while (reportHits.length && t - reportHits[0] > 10_000) reportHits.shift();
+    if (reportHits.length >= 40) return false;
+    reportHits.push(t);
+    return true;
+  };
+  const reportEmail = (raw: unknown): string | null => {
+    const e = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    return e.length >= 6 && e.length <= 160 && /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,24}$/.test(e) ? e : null;
+  };
+  router.post('/report/subscribe', async (c) => {
+    if (!reportBurst()) return c.json({ code: 'rate_limited', error: 'Too many requests, try again shortly' }, 429);
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const email = reportEmail(parsed.body.email);
+    if (!email) return c.json({ code: 'invalid_email', error: 'A valid e-mail address is required' }, 400);
+    if (parsed.body.consent !== true) return c.json({ code: 'consent_required', error: 'consent must be true' }, 400);
+    const r = store.addReportSubscriber(email, parsed.body.lang === 'en' ? 'en' : 'fr', now());
+    if (r.full) return c.json({ code: 'list_full', error: 'The list is full' }, 503);
+    return c.json({ ok: true, subscribed: true }); // same answer whether the address was already there
+  });
+  router.post('/report/unsubscribe', async (c) => {
+    if (!reportBurst()) return c.json({ code: 'rate_limited', error: 'Too many requests, try again shortly' }, 429);
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const email = reportEmail(parsed.body.email);
+    if (!email) return c.json({ code: 'invalid_email', error: 'A valid e-mail address is required' }, 400);
+    store.removeReportSubscriber(email);
+    return c.json({ ok: true, subscribed: false });
+  });
+  router.get('/admin/report/subscribers', (c) => {
+    const auth = requireAdmin(c);
+    if (!auth.ok) return auth.res;
+    const items = store.listReportSubscribers().map((r) => ({ email: r.email, lang: r.lang, createdAt: new Date(r.createdAt).toISOString() }));
+    return c.json({ count: items.length, items });
+  });
+
   // On-demand regeneration (admin): one LLM pass when the server has an adapter, else the deterministic rules.
   router.post('/admin/analysis/slide', async (c) => {
     const auth = requireAdminOrAnalysisToken(c);

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résultats du sondage — /dev/mtl 2026</title>
+<!-- Results page of the live poll (QR of the results slide of the keynote). Standalone, no dependency; built to site/sondage/resultats/
+     by tools/build-site.mjs, which fills in the origin of the poll backend. Shows the synthesis of the poll when there is one
+     (GET /api/polls/analysis/slide), else "results available soon"; in both cases a sign-up to receive the report by e-mail
+     (POST /api/polls/report/subscribe { email, lang, consent: true }). ?lang=en|fr, ?api=<origin> for a local backend. -->
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#f5f6ff;color:#374151;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header b{font-size:20px;color:#01055e;letter-spacing:-.01em}
+#lang{border:2px solid #01055e;border-radius:8px;background:#fff;color:#01055e;font:600 14px/1 inherit;padding:7px 10px;cursor:pointer}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e87432}
+h1{margin:6px 0 0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#01055e;text-wrap:balance}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 18px 20px;margin-top:16px;box-shadow:0 2px 10px #01055e0f}
+.count{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.count b{font-size:44px;line-height:1;font-weight:800;color:#01055e;font-variant-numeric:tabular-nums}
+.count span{font-size:17px;font-weight:700;color:#e87432}
+.tag{display:inline-block;margin-top:10px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#eef0ff;color:#2f338c;border:1px solid #c9cdf0}
+ol{list-style:none;counter-reset:f;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+ol li{counter-increment:f;display:flex;gap:12px;font-size:18px;line-height:1.3;font-weight:500}
+ol li::before{content:counter(f);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#01055e;color:#fff;font-size:14px;font-weight:800}
+ol li b{color:#e87432;font-weight:800}
+.take{margin:16px 0 0;padding:12px 14px;border-left:6px solid #ff9b62;background:#f5f6ff;border-radius:0 10px 10px 0;font-size:18px;font-weight:700;color:#01055e}
+.note{margin:12px 0 0;font-size:13px;color:#6b7280}
+h2{margin:0 0 4px;font-size:19px;color:#01055e}
+form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+input[type=email]{width:100%;padding:12px 14px;border:1.5px solid #c9cdf0;border-radius:10px;font:inherit;color:#01055e;background:#fff}
+input[type=email]:focus-visible,button:focus-visible{outline:3px solid #ff9b62;outline-offset:2px}
+label.c{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#374151}
+label.c input{margin-top:3px;width:18px;height:18px;flex:none}
+button.go{padding:13px 16px;border:0;border-radius:10px;background:#01055e;color:#fff;font:700 16px/1 inherit;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:default}
+#msg{font-size:15px;font-weight:600;min-height:22px}
+#msg.ok{color:#135c36}#msg.err{color:#8b1e1e}
+a{color:#2f338c}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><b>/dev/mtl 2026 · <span data-t="brand"></span></b><button id="lang" type="button"></button></header>
+<div class="kicker" data-t="kicker"></div>
+<h1 id="title"></h1>
+<section class="card" id="res" hidden>
+  <div class="count"><b id="n">0</b><span data-t="answers"></span></div>
+  <span class="tag" id="tag" hidden></span>
+  <ol id="facts"></ol>
+  <p class="take" id="take" hidden></p>
+  <p class="note" id="notice"></p>
+</section>
+<section class="card" id="wait" hidden>
+  <p style="margin:0;font-size:17px" data-t="wait.text"></p>
+  <p class="note"><a id="poll" href="../" data-t="wait.poll"></a></p>
+</section>
+<section class="card">
+  <h2 data-t="rep.title"></h2>
+  <p style="margin:0" data-t="rep.text"></p>
+  <form id="form" novalidate>
+    <input id="email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="160">
+    <label class="c"><input id="consent" type="checkbox"><span data-t="rep.consent"></span></label>
+    <button class="go" id="go" type="submit" data-t="rep.go"></button>
+    <div id="msg" role="status"></div>
+  </form>
+</section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), API = '__POLL_API__';
+  try { var u = new URL(q.get('api') || ''); if (u.protocol === 'https:' || u.protocol === 'http:') API = u.origin; } catch (e) { /* default */ }
+  var T = {
+    brand: { fr: 'Sondage', en: 'Poll' }, kicker: { fr: 'Du code à la décision · la salle', en: 'From code to decision · the room' },
+    'title.wait': { fr: 'Résultats bientôt disponibles', en: 'Results available soon' }, 'title.res': { fr: 'Ce que dit la salle', en: 'What the room says' },
+    answers: { fr: 'réponses', en: 'answers' }, rehearsal: { fr: 'Répétition · données simulées', en: 'Rehearsal · simulated data' },
+    'wait.text': { fr: 'La synthèse du sondage sera publiée ici dès qu’elle est prête. Laissez votre adresse pour recevoir le rapport.', en: 'The synthesis of the poll will be published here as soon as it is ready. Leave your address to receive the report.' },
+    'wait.poll': { fr: 'Pas encore répondu ? Le sondage prend deux minutes.', en: 'Not answered yet? The poll takes two minutes.' },
+    'rep.title': { fr: 'Recevoir le rapport par courriel', en: 'Get the report by e-mail' },
+    'rep.text': { fr: 'Le rapport complet du sondage vous est envoyé une fois, à cette adresse.', en: 'The full report of the poll is sent to you once, at this address.' },
+    'rep.consent': { fr: 'J’accepte que cette adresse serve uniquement à m’envoyer le rapport. Elle n’est jamais liée à mes réponses.', en: 'I agree that this address is used only to send me the report. It is never linked to my answers.' },
+    'rep.go': { fr: 'M’envoyer le rapport', en: 'Send me the report' }, 'rep.ph': { fr: 'vous@exemple.ca', en: 'you@example.ca' },
+    'rep.ok': { fr: 'C’est noté : vous recevrez le rapport à cette adresse.', en: 'Noted: you will receive the report at this address.' },
+    'rep.bad': { fr: 'Adresse non valide.', en: 'This address is not valid.' }, 'rep.need': { fr: 'Cochez la case pour confirmer.', en: 'Tick the box to confirm.' },
+    'rep.err': { fr: 'Envoi impossible pour l’instant. Réessayez dans un instant.', en: 'Could not send right now. Try again in a moment.' }
+  };
+  var lang = q.get('lang') === 'en' || q.get('lang') === 'fr' ? q.get('lang') : /^en/i.test(navigator.language || '') ? 'en' : 'fr', slide = null, msg = null;
+  function $(id) { return document.getElementById(id); }
+  function t(k) { return T[k][lang]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rich(s) { return esc(s).replace(/(\d+(?:[.,]\d+)?\s?%)/g, '<b>$1</b>'); }
+  function draw() {
+    document.documentElement.lang = lang; document.title = (lang === 'fr' ? 'Résultats du sondage' : 'Poll results') + ' — /dev/mtl 2026';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = t(e.getAttribute('data-t')); });
+    $('lang').textContent = lang === 'fr' ? 'EN' : 'FR'; $('email').placeholder = t('rep.ph');
+    var b = slide && slide.source !== 'empty' ? slide[lang] : null, has = !!(b && b.facts && b.facts.length);
+    $('res').hidden = !has; $('wait').hidden = has;
+    $('title').textContent = has ? (b.title || t('title.res')) : t('title.wait');
+    if (has) {
+      var c = slide.counts || {};
+      $('n').textContent = c.submitted || 0;
+      $('tag').hidden = !(c.simulated > 0); $('tag').textContent = t('rehearsal');
+      $('facts').innerHTML = b.facts.slice(0, 5).map(function (f) { return '<li><span>' + rich(f.text) + '</span></li>'; }).join('');
+      $('take').hidden = !b.takeaway; $('take').textContent = b.takeaway || '';
+      $('notice').textContent = [b.notice, slide.badge ? slide.badge[lang] : ''].filter(Boolean).join(' · ');
+    }
+    if (msg) { $('msg').textContent = t(msg.k); $('msg').className = msg.ok ? 'ok' : 'err'; }
+  }
+  function load() {
+    fetch(API + '/api/polls/analysis/slide', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) { if (p && p.schema === 'keynote-poll/slide@1') { slide = p; draw(); } }, function () { /* keeps the waiting page */ });
+  }
+  $('lang').addEventListener('click', function () { lang = lang === 'fr' ? 'en' : 'fr'; draw(); });
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,24}$/.test(email)) { msg = { k: 'rep.bad' }; draw(); return; }
+    if (!$('consent').checked) { msg = { k: 'rep.need' }; draw(); return; }
+    $('go').disabled = true;
+    fetch(API + '/api/polls/report/subscribe', { method: 'POST', headers: { 'content-type': 'application/json', 'x-poll': '1' }, body: JSON.stringify({ email: email, lang: lang, consent: true }) })
+      .then(function (r) { return r.ok ? { k: 'rep.ok', ok: true } : { k: r.status === 400 ? 'rep.bad' : 'rep.err' }; }, function () { return { k: 'rep.err' }; })
+      .then(function (m) { msg = m; $('go').disabled = !!m.ok; if (m.ok) $('email').readOnly = true; draw(); });
+  });
+  draw(); load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
+})();
+</script>
+</body></html>

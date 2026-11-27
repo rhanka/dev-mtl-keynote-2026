@@ -397,3 +397,30 @@ test('slide: in-process LLM pass on demand, fallback "sans LLM" when the gateway
     ctx.cleanup();
   }
 });
+
+test('report by e-mail: public opt-in with consent, idempotent, admin-session-only listing, untouched by reset', async () => {
+  const ctx = setup();
+  try {
+    let r = await ctx.json('POST', '/api/polls/report/subscribe', { token: null, body: { email: 'not-an-email', consent: true } });
+    assert.equal(r.status, 400);
+    assert.equal(r.body.code, 'invalid_email');
+    r = await ctx.json('POST', '/api/polls/report/subscribe', { token: null, body: { email: 'Ada@Example.org' } });
+    assert.equal(r.body.code, 'consent_required');
+    r = await ctx.json('POST', '/api/polls/report/subscribe', { token: null, body: { email: ' Ada@Example.org ', lang: 'en', consent: true } });
+    assert.deepEqual([r.status, r.body.subscribed], [200, true]);
+    r = await ctx.json('POST', '/api/polls/report/subscribe', { token: null, body: { email: 'ada@example.org', consent: true } });
+    assert.equal(r.status, 200);
+    assert.deepEqual(ctx.polls.store.listReportSubscribers().map((s) => [s.email, s.lang]), [['ada@example.org', 'en']]);
+    // the stage token does not open the list (admin session only), an anonymous caller neither
+    assert.notEqual((await ctx.json('GET', '/api/polls/admin/report/subscribers')).status, 200);
+    assert.equal((await ctx.json('GET', '/api/polls/admin/report/subscribers', { token: null })).status, 401);
+    // a reset of the results (rehearsal) keeps the list, and no backup carries an address
+    await ctx.json('POST', '/api/polls/admin/reset', { body: {} });
+    assert.equal(ctx.polls.store.getReportSubscriberCount(), 1);
+    for (const f of fs.readdirSync(path.join(ctx.dir, 'backups'))) assert.ok(!fs.readFileSync(path.join(ctx.dir, 'backups', f), 'utf8').includes('ada@example.org'));
+    r = await ctx.json('POST', '/api/polls/report/unsubscribe', { token: null, body: { email: 'ada@example.org' } });
+    assert.deepEqual([r.status, ctx.polls.store.getReportSubscriberCount()], [200, 0]);
+  } finally {
+    ctx.cleanup();
+  }
+});

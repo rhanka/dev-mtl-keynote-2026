@@ -111,6 +111,13 @@ CREATE TABLE IF NOT EXISTS polls_engram_snapshots (
   graph_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_polls_engram_snapshots_lookup ON polls_engram_snapshots (format_id, rev, is_final);
+-- People who asked to receive the report by e-mail (results page): the ONLY place an e-mail address is stored in clear,
+-- given by its owner for that purpose; never linked to answers, kept out of backups, untouched by reset / purge.
+CREATE TABLE IF NOT EXISTS polls_report_subscribers (
+  email TEXT PRIMARY KEY,
+  lang TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 `;
 
 /** Idempotent startup migration adding all polls_* tables to an existing comments.db. */

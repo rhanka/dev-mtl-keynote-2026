@@ -1,0 +1,231 @@
+{
+ "seed": 20261127,
+ "count": 147,
+ "slide": {
+  "schema": "keynote-poll/slide@1",
+  "generatedAt": "2026-11-27T14:00:00.000Z",
+  "rev": 1,
+  "currentRev": 1,
+  "stale": false,
+  "status": "open",
+  "mode": "rehearsal",
+  "llm": false,
+  "badge": {
+   "fr": "sans LLM",
+   "en": "without LLM"
+  },
+  "source": "rules-fallback",
+  "model": "rules-v1",
+  "analysisGeneratedAt": "2026-11-27T14:00:00.000Z",
+  "fallbackReason": "no_llm_dossier",
+  "counts": {
+   "submitted": 147,
+   "complete": 137,
+   "partial": 10,
+   "enrolled": 147,
+   "simulated": 147,
+   "real": 0,
+   "lowN": false
+  },
+  "fr": {
+   "title": "Bilan de la salle : outils, décisions et évolution des rôles",
+   "facts": [
+    {
+     "text": "Salle entière : 57 % jugent l’effet de l’IA générative positif sur leur travail cette année.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:ai_impact_pos:room",
+       "kind": "pct",
+       "value": 57,
+       "n": 84,
+       "denom": 147
+      }
+     ]
+    },
+    {
+     "text": "Salle entière : 65 % utilisent un agent d’IDE et 66 % utilisent Claude Code.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "q:code_tools:ide:room",
+       "kind": "pct",
+       "value": 65,
+       "n": 95,
+       "denom": 146
+      },
+      {
+       "metricId": "q:code_tools:claude:room",
+       "kind": "pct",
+       "value": 66,
+       "n": 96,
+       "denom": 146
+      }
+     ]
+    },
+    {
+     "text": "Secteur startup : 75 % ont déjà jeté le travail d’un agent à cause d’une décision cachée.",
+     "sector": "startup",
+     "figures": [
+      {
+       "metricId": "c:hidden_any:startup",
+       "kind": "pct",
+       "value": 75,
+       "n": 21,
+       "denom": 28
+      }
+     ]
+    },
+    {
+     "text": "Salle entière : 60 % ont déjà jeté la sortie d’un agent après une décision cachée.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:hidden_any:room",
+       "kind": "pct",
+       "value": 60,
+       "n": 87,
+       "denom": 145
+      }
+     ]
+    },
+    {
+     "text": "Salle entière : 58 % signalent un élargissement de périmètre, un nouveau rôle ou un passage solo avec l’IA.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:role_changed:room",
+       "kind": "pct",
+       "value": 58,
+       "n": 81,
+       "denom": 140
+      }
+     ]
+    }
+   ],
+   "takeaway": "Versionnez le contexte du dépôt, rendez les choix explicites et accompagnez la montée en rôle avant d’élargir l’autonomie.",
+   "notice": "Analyse pré-écrite par règles à partir des agrégats (sans IA)"
+  },
+  "en": {
+   "title": "Room summary: tools, decisions, and evolving roles",
+   "facts": [
+    {
+     "text": "Whole room: 57% rate generative AI as having a positive effect on their work this year.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:ai_impact_pos:room",
+       "kind": "pct",
+       "value": 57,
+       "n": 84,
+       "denom": 147
+      }
+     ]
+    },
+    {
+     "text": "Whole room: 65% use an IDE agent and 66% use Claude Code.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "q:code_tools:ide:room",
+       "kind": "pct",
+       "value": 65,
+       "n": 95,
+       "denom": 146
+      },
+      {
+       "metricId": "q:code_tools:claude:room",
+       "kind": "pct",
+       "value": 66,
+       "n": 96,
+       "denom": 146
+      }
+     ]
+    },
+    {
+     "text": "Startup sector: 75% have thrown away agent work due to a hidden decision.",
+     "sector": "startup",
+     "figures": [
+      {
+       "metricId": "c:hidden_any:startup",
+       "kind": "pct",
+       "value": 75,
+       "n": 21,
+       "denom": 28
+      }
+     ]
+    },
+    {
+     "text": "Whole room: 60% have thrown away agent output after a hidden decision.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:hidden_any:room",
+       "kind": "pct",
+       "value": 60,
+       "n": 87,
+       "denom": 145
+      }
+     ]
+    },
+    {
+     "text": "Whole room: 58% report an expanded scope, a new role, or solo work with AI.",
+     "sector": "room",
+     "figures": [
+      {
+       "metricId": "c:role_changed:room",
+       "kind": "pct",
+       "value": 58,
+       "n": 81,
+       "denom": 140
+      }
+     ]
+    }
+   ],
+   "takeaway": "Commit repository context, make choices explicit, and support evolving roles before expanding autonomy.",
+   "notice": "Rule-based pre-written analysis from aggregates (without AI)"
+  }
+ },
+ "leaders": [
+  {
+   "fr": "Grande entreprise de services : finance, conseil, télécom ou public",
+   "en": "Large services organisation: finance, consulting, telecom or public",
+   "qfr": "Quel secteur décrit le mieux votre employeur (ou votre activité principale) ?",
+   "qen": "Which sector best describes your employer (or your main activity)?",
+   "pct": 30,
+   "n": 44
+  },
+  {
+   "fr": "+ · Plutôt positif",
+   "en": "+ · Mostly positive",
+   "qfr": "Sur l’année, l’IA générative (assistants, agents) a eu sur votre travail (quel que soit le cadre) un effet :",
+   "qen": "Over the past year, generative AI (assistants, agents) has had an effect on your work (in any setting) that is:",
+   "pct": 32,
+   "n": 47
+  },
+  {
+   "fr": "Claude Code",
+   "en": "Claude Code",
+   "qfr": "Quels agents ou assistants de code avez-vous utilisés ce mois-ci ?",
+   "qen": "Which coding agents or assistants did you use this month?",
+   "pct": 66,
+   "n": 96
+  },
+  {
+   "fr": "Fichiers d’instructions dans le dépôt",
+   "en": "Repository instruction files",
+   "qfr": "Quel est le niveau le plus avancé de mémoire donné à vos agents ?",
+   "qen": "What is the most advanced memory given to your agents?",
+   "pct": 54,
+   "n": 79
+  },
+  {
+   "fr": "Parfois",
+   "en": "Sometimes",
+   "qfr": "Vous est-il arrivé de jeter le travail d’un agent à cause d’une décision cachée ?",
+   "qen": "Have you ever thrown away agent output because of a hidden decision?",
+   "pct": 31,
+   "n": 45
+  }
+ ]
+}

@@ -490,6 +490,30 @@ export class SharedSqlitePollStore {
     };
   }
 
+  /** Report by e-mail (results page): explicit opt-in, one row per address, capped. */
+  addReportSubscriber(email: string, lang: 'fr' | 'en', nowMs: number, max = 5000): { added: boolean; full: boolean } {
+    return tx(this.db, () => {
+      if (this.db.prepare('SELECT 1 FROM polls_report_subscribers WHERE email = ?').get(email)) return { added: false, full: false };
+      if (this.getReportSubscriberCount() >= max) return { added: false, full: true };
+      this.db.prepare('INSERT INTO polls_report_subscribers (email, lang, created_at) VALUES (?, ?, ?)').run(email, lang, nowMs);
+      return { added: true, full: false };
+    });
+  }
+
+  getReportSubscriberCount(): number {
+    const row = this.db.prepare('SELECT COUNT(*) AS c FROM polls_report_subscribers').get() as { c: number };
+    return row.c || 0;
+  }
+
+  listReportSubscribers(): { email: string; lang: string; createdAt: number }[] {
+    const rows = this.db.prepare('SELECT email, lang, created_at FROM polls_report_subscribers ORDER BY created_at ASC, email ASC').all() as { email: string; lang: string; created_at: number }[];
+    return rows.map((r) => ({ email: r.email, lang: r.lang, createdAt: r.created_at }));
+  }
+
+  removeReportSubscriber(email: string): boolean {
+    return Number(this.db.prepare('DELETE FROM polls_report_subscribers WHERE email = ?').run(email).changes || 0) > 0;
+  }
+
   getCompanyNameCount(): number {
     const row = this.db.prepare('SELECT COUNT(*) AS c FROM polls_company_names').get() as { c: number };
     return row.c || 0;

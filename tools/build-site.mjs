@@ -142,6 +142,8 @@ if (fs.existsSync(path.join(root, 'polls/build.mjs'))) {
   }
   const { buildLiveSite } = await import(path.join(pl, 'build.mjs'));
   const res = await buildLiveSite(path.join(out, 'sondage'), { api: pollApi, theme: pollTheme });
+  // Results page (QR of the results slide): the synthesis when there is one, else "results available soon", and the report sign-up.
+  { const src = path.join(pl, 'resultats.html'); if (fs.existsSync(src)) { fs.mkdirSync(path.join(out, 'sondage/resultats'), { recursive: true }); fs.writeFileSync(path.join(out, 'sondage/resultats/index.html'), fs.readFileSync(src, 'utf8').replace('__POLL_API__', () => pollApi)); } }
   console.log('live poll: site/sondage/ and site/sondage/salle/ built (' + (res.bytes / 1024).toFixed(0) + ' kB, theme ' + pollTheme + ', api ' + pollApi + ')');
 }
 // Swap the finished build in (two renames, so site/ is never missing for more than an instant).
