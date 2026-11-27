@@ -686,13 +686,14 @@
   // 2D / 3D view (cinematic/loader.js owns the mode, its titles and the viewer's choice): public deck only, the sync roles keep their header.
   var PUB = !/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.search + '&' + location.hash);
   if ($('t3d') && PUB) { $('t3d').hidden = false; $('t3d').addEventListener('click', function () { if (window.Cinematic) window.Cinematic.toggle(); }); }
-  // The deck as a PDF, in each language, for the scenario on screen: pdf/devmtl-2026-keynote-<scenario>-<fr|en>.pdf, put in the
-  // site by its build. An entry shows only if its file is there; the button only if an entry does. Public deck only.
+  // The deck as a PDF, in each language, for the scenario on screen: pdf/devmtl-2026-keynote-<scenario>-<fr|en>.pdf. The
+  // build lists the files it ships (window.DECK_PDF, tools/build-site.mjs): nothing is requested to find out. An entry shows
+  // only if its file is listed; the button only if an entry does. Public deck only.
   var dlBtn = PUB ? $('tdl') : null, dlHave = {}, dlFor = null;
   function dlProbe() {
-    if (!dlBtn || !window.fetch || location.protocol === 'file:') return; var sc = (window.PRESENTER_SCENARIO || {}).name || 'full-track'; if (dlFor === sc) return;
-    dlFor = sc; dlHave = {}; dlBtn.hidden = true;
-    ['fr', 'en'].forEach(function (l) { var u = 'pdf/devmtl-2026-keynote-' + sc + '-' + l + '.pdf'; fetch(u, { method: 'HEAD' }).then(function (r) { if (dlFor !== sc || !r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return; dlHave[l] = u; dlBtn.hidden = false; fitKey = ''; fit(); }).catch(function () { /* no file: no entry */ }); });
+    if (!dlBtn) return; var sc = (window.PRESENTER_SCENARIO || {}).name || 'full-track', all = window.DECK_PDF || []; if (dlFor === sc) return;
+    dlFor = sc; dlHave = {}; ['fr', 'en'].forEach(function (l) { var n = 'devmtl-2026-keynote-' + sc + '-' + l + '.pdf'; if (all.indexOf(n) >= 0) dlHave[l] = 'pdf/' + n; });
+    dlBtn.hidden = !(dlHave.fr || dlHave.en);
   }
   if (dlBtn) dlBtn.addEventListener('click', function (e) { openMenu(null, ['fr', 'en'].filter(function (l) { return dlHave[l]; }).map(function (l) { return { label: 'PDF ' + l.toUpperCase(), cls: 'mi-scn', go: function () { window.open(dlHave[l], '_blank', 'noopener'); } }; }), dlBtn, !byMouse(e)); });
   // Public deck, 2D and 3D: a discreet clock in the corner of the window, time told / time of the scenario on screen (the
