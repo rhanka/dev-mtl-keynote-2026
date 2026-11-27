@@ -553,7 +553,9 @@ async function sync(url, errs) {
   const ch2 = await spkAt();
   ok(ch2 !== ch1 && (await scrAt()) === ch2, 'sync: speaker PageDown (ring/clicker) propagates to screen (' + ch1 + ' → ' + ch2 + ')');
 
-  // Sentence step propagation
+  // Sentence step propagation, from a chapter that has at least two sentences in the script as it is now (the texts change)
+  const multiCh = await pSpk.evaluate(() => { const o = Presenter.order(), i = o.indexOf(Deck.state().slide + '/' + Deck.state().view), has = (k) => ((window.PRESENTER_SCRIPT.chapters.find((c) => c.id === k) || {}).fr || []).length >= 2; return has(o[i]) ? o[i] : o.slice(0, i).reverse().find(has) || o.slice(i + 1).find(has); });
+  if (multiCh !== ch2) { await pSpk.evaluate((k) => DeckSync.go(k), multiCh); await pScr.waitForFunction((k) => Deck.state().slide + '/' + Deck.state().view === k && !Deck.state().transition, multiCh, { timeout: 15000 }); await pSpk.waitForFunction(() => !Deck.state().transition, null, { timeout: 15000 }); await pSpk.waitForTimeout(600); }
   await pSpk.click('#sync-next-s');
   await pScr.waitForFunction(() => DeckSync.state().sentence === 1, null, { timeout: 5000 });
   ok((await pSpk.evaluate(() => DeckSync.state().sentence)) === 1 && (await pScr.evaluate(() => DeckSync.state().sentence)) === 1, 'sync: speaker sentence step propagates to screen');
@@ -1171,7 +1173,7 @@ async function sync(url, errs) {
   const frScr = await pFrScr.evaluate(() => ({ lang: document.documentElement.lang, voice: Presenter.state().voice, subs: Presenter.state().subs, sLang: DeckSync.state().lang, sSubs: DeckSync.state().subs, playing: Presenter.state().playing }));
   await pFrScr.close();
 
-  ok(mobStart.lang === 'fr' && mobStart.voice === 'fr' && mobStart.subs === 'fr' && frDeck.lang === 'fr' && frDeck.voice === 'fr' && frDeck.subs === 'fr' && !frDeck.playing && frScr.lang === 'fr' && frScr.voice === 'fr' && frScr.subs === 'fr' && frScr.sLang === 'fr' && frScr.sSubs === 'fr' && !frScr.playing, 'default language is FR everywhere (/, ?role=remote, ?role=screen&sound=1) even with en-US locale & polluted localStorage (' + JSON.stringify({ remote: { lang: mobStart.lang, voice: mobStart.voice, subs: mobStart.subs }, deck: frDeck, screen: frScr }) + ')');
+  ok(mobStart.lang === 'fr' && mobStart.voice === 'fr' && mobStart.subs === 'off' && frDeck.lang === 'fr' && frDeck.voice === 'fr' && frDeck.subs === 'fr' && !frDeck.playing && frScr.lang === 'fr' && frScr.voice === 'fr' && frScr.subs === 'off' && frScr.sLang === 'fr' && frScr.sSubs === 'off' && !frScr.playing, 'default language is FR everywhere, subtitles off on the sync roles without ?subs= (/, ?role=remote, ?role=screen&sound=1) even with en-US locale & polluted localStorage (' + JSON.stringify({ remote: { lang: mobStart.lang, voice: mobStart.voice, subs: mobStart.subs }, deck: frDeck, screen: frScr }) + ')');
   await ctxMob.close();
 }
 if (live) {
