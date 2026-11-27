@@ -3,1983 +3,1983 @@ WEBVTT
 NOTE ouverture/conf
 
 1
-00:00:00.120 --> 00:00:05.430 line:88% align:center
+00:00:00.000 --> 00:00:09.850 line:88% align:center
 Bonjour à toutes et à tous,
 et bienvenue à /dev/mtl 2026.
 
 NOTE ouverture/titre
 
 2
-00:00:06.180 --> 00:00:06.940 line:88% align:center
+00:00:10.320 --> 00:00:11.080 line:88% align:center
 Ce matin : du code à la décision.
 
 3
-00:00:06.940 --> 00:00:08.645 line:88% align:center
+00:00:11.080 --> 00:00:12.785 line:88% align:center
 J'introduis ici l'adoption des pratiques
 en 2026 et comment le développeur
 
 4
-00:00:08.645 --> 00:00:10.142 line:88% align:center
+00:00:12.785 --> 00:00:14.282 line:88% align:center
 préfigure la transformation de
 toute activité par son adoption de
 
 5
-00:00:10.142 --> 00:00:11.340 line:88% align:center
+00:00:14.282 --> 00:00:15.480 line:88% align:center
 l'ingénierie de la connaissance
 et de la délégation.
 
 6
-00:00:11.340 --> 00:00:12.930 line:88% align:center
+00:00:15.480 --> 00:00:17.070 line:88% align:center
 Un QR code ici pour un sondage - il
 restera sur les prochains slides.
 
 NOTE ouverture/qui
 
 7
-00:00:13.460 --> 00:00:16.710 line:88% align:center
+00:00:17.600 --> 00:00:20.850 line:88% align:center
 D'abord, qui je suis.
 
 NOTE bio/1994
 
 8
-00:00:17.560 --> 00:00:20.932 line:88% align:center
+00:00:21.700 --> 00:00:25.072 line:88% align:center
 1994. J'ai dix-sept ans,
 et un livre inspirant
 
 9
-00:00:20.932 --> 00:00:24.010 line:88% align:center
+00:00:25.072 --> 00:00:28.150 line:88% align:center
 entre les mains : Haykin, Neural Networks.
 
 10
-00:00:24.460 --> 00:00:27.125 line:88% align:center
+00:00:28.600 --> 00:00:31.265 line:88% align:center
 Dedans, une machine apprend
 à lire des chiffres
 
 11
-00:00:27.125 --> 00:00:29.280 line:88% align:center
+00:00:31.265 --> 00:00:33.420 line:88% align:center
 manuscrits : le travail de Yann LeCun.
 
 12
-00:00:29.360 --> 00:00:32.762 line:88% align:center
+00:00:33.500 --> 00:00:36.902 line:88% align:center
 Un neurone, des poids, une erreur
 qu'on fait redescendre par
 
 13
-00:00:32.762 --> 00:00:35.880 line:88% align:center
+00:00:36.902 --> 00:00:40.020 line:88% align:center
 le gradient : à dix-sept ans,
 ça se comprend très bien.
 
 14
-00:00:35.960 --> 00:00:37.610 line:88% align:center
+00:00:40.100 --> 00:00:41.750 line:88% align:center
 C'est là que ça s'allume.
 
 NOTE bio/2002
 
 15
-00:00:38.100 --> 00:00:44.120 line:88% align:center
+00:00:42.240 --> 00:00:48.260 line:88% align:center
 2002 : un master en IA, et me
 voilà ingénieur de l'armement.
 
 16
-00:00:44.200 --> 00:00:47.220 line:88% align:center
+00:00:48.340 --> 00:00:51.360 line:88% align:center
 Dans un labo de traitement du
 langage, je rencontre Cédric.
 
 17
-00:00:47.300 --> 00:00:50.450 line:88% align:center
+00:00:51.440 --> 00:00:54.590 line:88% align:center
 Vingt-quatre ans plus
 tard, on se retrouve ici.
 
 NOTE bio/2008
 
 18
-00:00:51.000 --> 00:00:55.620 line:88% align:center
+00:00:55.140 --> 00:00:59.760 line:88% align:center
 2008 : je bascule dans
 l'IT. Avec une cravate.
 
 19
-00:00:55.700 --> 00:00:58.553 line:88% align:center
+00:00:59.840 --> 00:01:02.693 line:88% align:center
 La prod, l'architecture, les programmes :
 
 20
-00:00:58.553 --> 00:01:02.450 line:88% align:center
+00:01:02.693 --> 00:01:06.590 line:88% align:center
 pour les marins, les pompiers,
 la police aux frontières.
 
 NOTE bio/2016
 
 21
-00:01:02.980 --> 00:01:07.300 line:88% align:center
+00:01:07.120 --> 00:01:11.440 line:88% align:center
 2016 : la cravate s'envole.
 Le lab IA de l'Intérieur.
 
 22
-00:01:07.380 --> 00:01:11.500 line:88% align:center
+00:01:11.520 --> 00:01:15.640 line:88% align:center
 Les transformeurs arrivent : pas assez
 mûrs pour rédiger nos notes de service.
 
 23
-00:01:11.580 --> 00:01:15.600 line:88% align:center
+00:01:15.720 --> 00:01:19.740 line:88% align:center
 Du code ouvert dès 2017
 : matchID, HistoVec.
 
 24
-00:01:15.680 --> 00:01:19.294 line:88% align:center
+00:01:19.820 --> 00:01:23.434 line:88% align:center
 Puis la Justice : encore du
 NLP, et on libère en open
 
 25
-00:01:19.294 --> 00:01:22.430 line:88% align:center
+00:01:23.434 --> 00:01:26.570 line:88% align:center
 data les décisions de
 justice, avec Judilibre.
 
 NOTE bio/2022
 
 26
-00:01:22.980 --> 00:01:26.400 line:88% align:center
+00:01:27.120 --> 00:01:30.540 line:88% align:center
 2022 : je traverse l'Atlantique,
 direction Montréal.
 
 27
-00:01:26.480 --> 00:01:30.800 line:88% align:center
+00:01:30.620 --> 00:01:34.940 line:88% align:center
 Architecture pour la séparation de
 l'A220, de Bombardier vers Airbus.
 
 28
-00:01:30.880 --> 00:01:32.930 line:88% align:center
+00:01:35.020 --> 00:01:37.070 line:88% align:center
 Et je pivote, à nouveau, vers l'IA.
 
 NOTE bio/2025
 
 29
-00:01:33.380 --> 00:01:35.100 line:88% align:center
+00:01:37.520 --> 00:01:39.240 line:88% align:center
 Mi-2025, j'ai basculé freelance.
 
 30
-00:01:35.180 --> 00:01:38.200 line:88% align:center
+00:01:39.320 --> 00:01:42.340 line:88% align:center
 Archi d'entreprise, IA -
 commençant chez Airbus.
 
 31
-00:01:38.280 --> 00:01:39.834 line:88% align:center
+00:01:42.420 --> 00:01:43.974 line:88% align:center
 En parallèle, je développe
 du logiciel libre.
 
 32
-00:01:39.834 --> 00:01:41.630 line:88% align:center
+00:01:43.974 --> 00:01:45.770 line:88% align:center
 Déjà, en 2025, j'avais
 augmenté ma production par 5.
 
 NOTE bio/2026
 
 33
-00:01:42.340 --> 00:01:44.641 line:88% align:center
+00:01:46.320 --> 00:01:49.006 line:88% align:center
 Et puis j'ai changé de méthode.
 
 34
-00:01:44.641 --> 00:01:50.727 line:88% align:center
+00:01:49.006 --> 00:01:56.111 line:88% align:center
 Entre 2025 et 2026, ma production a été
 multipliée par plus de dix, agents inclus.
 
 35
-00:01:50.727 --> 00:01:54.290 line:88% align:center
+00:01:56.111 --> 00:02:00.270 line:88% align:center
 Comment notre métier a-t-il
 changé cette année ?
 
 NOTE usine/y22
 
 36
-00:01:55.120 --> 00:02:00.392 line:88% align:center
+00:02:00.900 --> 00:02:06.172 line:88% align:center
 Ma réponse tient en un mot : une usine.
 L'humain décide, les agents construisent.
 
 37
-00:02:00.392 --> 00:02:03.321 line:88% align:center
+00:02:06.172 --> 00:02:09.101 line:88% align:center
 Je vous propose de la
 visiter à quatre dates.
 
 38
-00:02:03.321 --> 00:02:06.446 line:88% align:center
+00:02:09.101 --> 00:02:12.226 line:88% align:center
 En 2022, avant l'IA : le
 logiciel est fait main.
 
 39
-00:02:06.446 --> 00:02:11.132 line:88% align:center
+00:02:12.226 --> 00:02:16.912 line:88% align:center
 Des humains à chaque poste : la spec,
 le code, la revue, le déploiement.
 
 40
-00:02:11.132 --> 00:02:15.818 line:88% align:center
+00:02:16.912 --> 00:02:21.598 line:88% align:center
 C'est lent. Mais c'est lisible et
 prédictible : on sait qui a fait quoi,
 
 41
-00:02:15.818 --> 00:02:19.463 line:88% align:center
+00:02:21.598 --> 00:02:25.243 line:88% align:center
 et on sait ce que ça coûte et
 combien de temps ça prend,
 
 42
-00:02:19.463 --> 00:02:20.570 line:88% align:center
+00:02:25.243 --> 00:02:26.350 line:88% align:center
 enfin à peu près.
 
 NOTE usine/y25
 
 43
-00:02:21.020 --> 00:02:24.540 line:88% align:center
+00:02:26.800 --> 00:02:30.320 line:88% align:center
 Fin 2025. C'était la dernière
 édition de /dev/mtl.
 
 44
-00:02:24.620 --> 00:02:26.140 line:88% align:center
+00:02:30.400 --> 00:02:31.920 line:88% align:center
 Un copilote à chaque poste.
 
 45
-00:02:26.220 --> 00:02:28.240 line:88% align:center
+00:02:32.000 --> 00:02:34.020 line:88% align:center
 Le code accélère de 30 % à x3.
 
 46
-00:02:28.320 --> 00:02:30.440 line:88% align:center
+00:02:34.100 --> 00:02:36.220 line:88% align:center
 Mais majoritairement on revoit encore
 le code, et VS Code est encore ouvert.
 
 47
-00:02:30.520 --> 00:02:35.140 line:88% align:center
+00:02:36.300 --> 00:02:40.920 line:88% align:center
 Dans les statistiques, Faros publie
 un temps de revue multiplié par cinq.
 
 48
-00:02:35.220 --> 00:02:38.270 line:88% align:center
+00:02:41.000 --> 00:02:44.050 line:88% align:center
 On a produit plus vite. On
 n'a pas décidé plus vite.
 
 NOTE usine/y26
 
 49
-00:02:38.860 --> 00:02:43.107 line:88% align:center
+00:02:44.640 --> 00:02:48.887 line:88% align:center
 Et maintenant, 2026. On va
 passer un peu de temps ici.
 
 50
-00:02:43.107 --> 00:02:49.241 line:88% align:center
+00:02:48.887 --> 00:02:55.021 line:88% align:center
 Le principe tient en une phrase : là-haut
 en orange, l'humain fixe l'intention
 
 51
-00:02:49.241 --> 00:02:54.981 line:88% align:center
+00:02:55.021 --> 00:03:00.761 line:88% align:center
 et décide là où ça compte ; en bas,
 les agents tiennent la boucle de dev.
 
 52
-00:02:54.981 --> 00:03:00.565 line:88% align:center
+00:03:00.761 --> 00:03:06.345 line:88% align:center
 Là, les specs - aujourd'hui on
 co-designe, même les specs - on délègue,
 
 53
-00:03:00.565 --> 00:03:04.733 line:88% align:center
+00:03:06.345 --> 00:03:10.513 line:88% align:center
 on révise l'architecture,
 on confirme les ambiguïtés.
 
 54
-00:03:04.733 --> 00:03:07.564 line:88% align:center
+00:03:10.513 --> 00:03:13.344 line:88% align:center
 Au centre, la boucle de production :
 
 55
-00:03:07.564 --> 00:03:09.844 line:88% align:center
+00:03:13.344 --> 00:03:15.624 line:88% align:center
 des agents écrivent, testent,
 
 56
-00:03:09.844 --> 00:03:11.260 line:88% align:center
+00:03:15.624 --> 00:03:17.040 line:88% align:center
 relisent, itèrent.
 
 57
-00:03:11.260 --> 00:03:14.012 line:88% align:center
+00:03:17.040 --> 00:03:19.792 line:88% align:center
 Ce qui les tient, c'est le harnais.
 
 58
-00:03:14.012 --> 00:03:20.146 line:88% align:center
+00:03:19.792 --> 00:03:25.926 line:88% align:center
 Le harnais, pour moi, c'est le manuel
 d'assemblage de l'usine pour les agents.
 
 59
-00:03:20.146 --> 00:03:23.292 line:88% align:center
+00:03:25.926 --> 00:03:29.072 line:88% align:center
 Les outils, ses permissions, ses étapes,
 
 60
-00:03:23.292 --> 00:03:26.909 line:88% align:center
+00:03:29.072 --> 00:03:32.689 line:88% align:center
 son budget, et le moment
 où il doit s'arrêter.
 
 61
-00:03:26.909 --> 00:03:31.471 line:88% align:center
+00:03:32.689 --> 00:03:37.251 line:88% align:center
 Et autour, tout ce dont on ne
 parlait pas il y a deux ans.
 
 62
-00:03:31.471 --> 00:03:37.054 line:88% align:center
+00:03:37.251 --> 00:03:42.834 line:88% align:center
 Une gateway MCP : une porte contrôlée
 entre les agents et leurs outils.
 
 63
-00:03:37.054 --> 00:03:42.716 line:88% align:center
+00:03:42.834 --> 00:03:48.496 line:88% align:center
 Des identités non humaines : un badge
 par agent, qu'on peut lui retirer.
 
 64
-00:03:42.716 --> 00:03:48.221 line:88% align:center
+00:03:48.496 --> 00:03:54.001 line:88% align:center
 Du GraphRAG : la mémoire de l'usine
 - architecture, décisions projets.
 
 65
-00:03:48.221 --> 00:03:52.703 line:88% align:center
+00:03:54.001 --> 00:03:58.483 line:88% align:center
 L'évaluation d'agents : un
 portique de test sur la ligne,
 
 66
-00:03:52.703 --> 00:03:57.343 line:88% align:center
+00:03:58.483 --> 00:04:03.123 line:88% align:center
 parce qu'un agent qui a l'air
 de marcher, ça ne suffit pas,
 
 67
-00:03:57.343 --> 00:03:59.388 line:88% align:center
+00:04:03.123 --> 00:04:05.168 line:88% align:center
 il faut une feedback loop.
 
 68
-00:03:59.388 --> 00:04:04.264 line:88% align:center
+00:04:05.168 --> 00:04:10.044 line:88% align:center
 Le FinOps, parce que le token
 est devenu une matière première.
 
 69
-00:04:04.264 --> 00:04:08.982 line:88% align:center
+00:04:10.044 --> 00:04:14.762 line:88% align:center
 À la sortie, la rampe : intégration
 et déploiement continus.
 
 70
-00:04:08.982 --> 00:04:11.892 line:88% align:center
+00:04:14.762 --> 00:04:17.672 line:88% align:center
 Là, ce sont les tests qui explosent :
 
 71
-00:04:11.892 --> 00:04:15.195 line:88% align:center
+00:04:17.672 --> 00:04:20.975 line:88% align:center
 les agents en écrivent bien plus que nous,
 
 72
-00:04:15.195 --> 00:04:17.082 line:88% align:center
+00:04:20.975 --> 00:04:22.862 line:88% align:center
 et font bien plus de PR.
 
 73
-00:04:17.082 --> 00:04:20.935 line:88% align:center
+00:04:22.862 --> 00:04:26.715 line:88% align:center
 On n'oublie pas la cyber
 - la gestion des secrets
 
 74
-00:04:20.935 --> 00:04:24.396 line:88% align:center
+00:04:26.715 --> 00:04:30.176 line:88% align:center
 et des vulnérabilités,
 on devient rigoureux.
 
 75
-00:04:24.396 --> 00:04:30.058 line:88% align:center
+00:04:30.176 --> 00:04:35.838 line:88% align:center
 Et les vulnérabilités en production,
 il y en a plus de deux par semaine.
 
 76
-00:04:30.058 --> 00:04:34.855 line:88% align:center
+00:04:35.838 --> 00:04:40.635 line:88% align:center
 Aucun de ces chantiers ne relève
 de la filière IA historique.
 
 77
-00:04:34.855 --> 00:04:39.101 line:88% align:center
+00:04:40.635 --> 00:04:44.881 line:88% align:center
 Ils relèvent de ceux qui
 savent concevoir des systèmes
 
 78
-00:04:39.101 --> 00:04:41.225 line:88% align:center
+00:04:44.881 --> 00:04:47.005 line:88% align:center
 et raisonner sur le risque.
 
 79
-00:04:41.225 --> 00:04:42.797 line:88% align:center
+00:04:47.005 --> 00:04:48.577 line:88% align:center
 Vous, donc, là-haut.
 
 80
-00:04:42.797 --> 00:04:46.572 line:88% align:center
+00:04:48.577 --> 00:04:52.352 line:88% align:center
 Selon GitHub, en septembre,
 les agents ouvraient
 
 81
-00:04:46.572 --> 00:04:50.111 line:88% align:center
+00:04:52.352 --> 00:04:55.891 line:88% align:center
 plus de quarante pour
 cent des pull requests.
 
 82
-00:04:50.111 --> 00:04:54.987 line:88% align:center
+00:04:55.891 --> 00:05:00.767 line:88% align:center
 Et selon Gartner, soixante et
 onze pour cent des organisations
 
 83
-00:04:54.987 --> 00:04:58.447 line:88% align:center
+00:05:00.767 --> 00:05:04.227 line:88% align:center
 veulent déployer de
 l'agentique d'ici un an.
 
 84
-00:04:58.447 --> 00:05:02.458 line:88% align:center
+00:05:04.227 --> 00:05:08.238 line:88% align:center
 Vingt et un pour cent ont
 une gouvernance en place.
 
 85
-00:05:02.458 --> 00:05:05.918 line:88% align:center
+00:05:08.238 --> 00:05:11.698 line:88% align:center
 Cinquante points d'écart.
 C'est notre sujet.
 
 86
-00:05:05.918 --> 00:05:09.771 line:88% align:center
+00:05:11.698 --> 00:05:15.551 line:88% align:center
 Maintenant, cette usine
 ne se ressemble pas d'une
 
 87
-00:05:09.771 --> 00:05:13.310 line:88% align:center
+00:05:15.551 --> 00:05:19.090 line:88% align:center
 entreprise à l'autre.
 Quatre visites rapides.
 
 NOTE usine/small26
 
 88
-00:05:13.880 --> 00:05:15.800 line:88% align:center
+00:05:19.660 --> 00:05:21.580 line:88% align:center
 Première visite : les petites structures.
 
 89
-00:05:15.880 --> 00:05:17.900 line:88% align:center
+00:05:21.660 --> 00:05:23.680 line:88% align:center
 Un assistant, branché sur tout.
 
 90
-00:05:17.980 --> 00:05:22.930 line:88% align:center
+00:05:23.760 --> 00:05:28.710 line:88% align:center
 C'est simple, et ça marche. Jusqu'au jour
 où l'on se demande qui a donné quel accès.
 
 NOTE usine/startup26
 
 91
-00:05:23.480 --> 00:05:26.234 line:88% align:center
+00:05:29.260 --> 00:05:32.014 line:88% align:center
 Deuxième visite : les nouvelles startups.
 
 92
-00:05:26.234 --> 00:05:30.735 line:88% align:center
+00:05:32.014 --> 00:05:36.515 line:88% align:center
 Un product owner, quelques AI
 builders, et une usine très autonome.
 
 93
-00:05:30.735 --> 00:05:34.430 line:88% align:center
+00:05:36.515 --> 00:05:40.210 line:88% align:center
 Ce sont elles qui vous disent
 que tout s'est stabilisé.
 
 NOTE usine/svc26
 
 94
-00:05:34.920 --> 00:05:37.070 line:88% align:center
+00:05:40.700 --> 00:05:42.850 line:88% align:center
 Troisième visite : les
 entreprises de services.
 
 95
-00:05:37.220 --> 00:05:40.540 line:88% align:center
+00:05:43.000 --> 00:05:46.320 line:88% align:center
 Un cœur ancien, et diverses IA
 dans chaque ligne d'affaires.
 
 96
-00:05:40.620 --> 00:05:44.429 line:88% align:center
+00:05:46.400 --> 00:05:50.209 line:88% align:center
 L'IT mesure les usages d'affaires, et de
 l'autre côté pour les développements,
 
 97
-00:05:44.429 --> 00:05:46.870 line:88% align:center
+00:05:50.209 --> 00:05:52.650 line:88% align:center
 elle, passe au spec-driven
 : GitHub Spec Kit, etc.
 
 NOTE usine/svc27
 
 98
-00:05:47.320 --> 00:05:48.536 line:88% align:center
+00:05:53.100 --> 00:05:54.316 line:88% align:center
 Un cran plus loin, dans certaines,
 
 99
-00:05:48.536 --> 00:05:50.540 line:88% align:center
+00:05:54.316 --> 00:05:56.320 line:88% align:center
 on voit arriver des architectes
 d'ontologie logicielle :
 
 100
-00:05:50.620 --> 00:05:53.540 line:88% align:center
+00:05:56.400 --> 00:05:59.320 line:88% align:center
 les écrans et les données dans
 un même graphe sémantique.
 
 101
-00:05:53.620 --> 00:05:57.470 line:88% align:center
+00:05:59.400 --> 00:06:03.250 line:88% align:center
 Mais à ce stade, aucun standard.
 
 NOTE usine/mfg26
 
 102
-00:05:57.960 --> 00:06:00.337 line:88% align:center
+00:06:03.740 --> 00:06:06.117 line:88% align:center
 Quatrième visite : les manufacturiers.
 
 103
-00:06:00.337 --> 00:06:03.401 line:88% align:center
+00:06:06.117 --> 00:06:09.181 line:88% align:center
 Des cœurs anciens dont
 s'occupe l'IT - monolithes
 
 104
-00:06:03.401 --> 00:06:05.778 line:88% align:center
+00:06:09.181 --> 00:06:11.558 line:88% align:center
 SAP, MES, et du shadow IT tout autour.
 
 105
-00:06:05.778 --> 00:06:10.843 line:88% align:center
+00:06:11.558 --> 00:06:16.623 line:88% align:center
 Le business utilise l'IA du quotidien, y
 compris pour faire du low-code à foison.
 
 106
-00:06:10.843 --> 00:06:13.845 line:88% align:center
+00:06:16.623 --> 00:06:19.625 line:88% align:center
 L'IT se focalise sur les
 plateformes agentiques,
 
 107
-00:06:13.845 --> 00:06:16.910 line:88% align:center
+00:06:19.625 --> 00:06:22.690 line:88% align:center
 l'architecture des données,
 et le métier se sert.
 
 NOTE usine/mfg27
 
 108
-00:06:17.400 --> 00:06:22.650 line:88% align:center
+00:06:23.180 --> 00:06:28.430 line:88% align:center
 Et en 2027 ? Le manuel
 d'assemblage aéronautique, en 3D.
 
 109
-00:06:22.800 --> 00:06:25.820 line:88% align:center
+00:06:28.580 --> 00:06:31.600 line:88% align:center
 La pièce que vous voyez est fictive
 : un panneau de voilure générique.
 
 110
-00:06:25.900 --> 00:06:29.450 line:88% align:center
+00:06:31.680 --> 00:06:35.230 line:88% align:center
 Mais l'idée est là : le manuel
 devient un objet que l'on manipule.
 
 NOTE usine/mfg27b
 
 111
-00:06:30.040 --> 00:06:31.990 line:88% align:center
+00:06:35.820 --> 00:06:37.770 line:88% align:center
 Les mêmes pièces, à plat.
 
 112
-00:06:32.240 --> 00:06:35.790 line:88% align:center
+00:06:38.020 --> 00:06:41.570 line:88% align:center
 C'est la fiche d'assemblage en
 2D, celle que l'atelier connaît.
 
 NOTE usine/mfg27c
 
 113
-00:06:36.360 --> 00:06:39.280 line:88% align:center
+00:06:42.140 --> 00:06:45.060 line:88% align:center
 Et le même manuel guide
 les mains de l'opérateur.
 
 114
-00:06:39.360 --> 00:06:41.190 line:88% align:center
+00:06:45.140 --> 00:06:46.970 line:88% align:center
 Un seul manuel, trois lectures.
 
 NOTE usine/y27
 
 115
-00:06:41.640 --> 00:06:45.890 line:88% align:center
+00:06:47.420 --> 00:06:51.670 line:88% align:center
 2027 ou probablement au-delà
 : l'usine prend un corps.
 
 116
-00:06:46.340 --> 00:06:50.160 line:88% align:center
+00:06:52.120 --> 00:06:55.940 line:88% align:center
 La 3D, la réalité augmentée et
 les robots entrent sur la ligne.
 
 117
-00:06:50.240 --> 00:06:53.377 line:88% align:center
+00:06:56.020 --> 00:06:59.157 line:88% align:center
 Les modèles commencent à écrire de la 3D :
 
 118
-00:06:53.377 --> 00:06:57.560 line:88% align:center
+00:06:59.157 --> 00:07:03.340 line:88% align:center
 Kimi 3D Make fin octobre,
 Fable 5.2 dix jours plus tard.
 
 119
-00:06:57.640 --> 00:07:00.560 line:88% align:center
+00:07:03.420 --> 00:07:06.340 line:88% align:center
 Une usine virtuelle qui
 se rapproche du matériel.
 
 120
-00:07:00.640 --> 00:07:04.290 line:88% align:center
+00:07:06.420 --> 00:07:10.070 line:88% align:center
 Tout cela porte une étiquette
 : projection, pas prévision.
 
 NOTE usine/small27
 
 121
-00:07:04.760 --> 00:07:08.632 line:88% align:center
+00:07:10.540 --> 00:07:14.412 line:88% align:center
 Même les petites structures :
 générer une pièce avec un modèle
 
 122
-00:07:08.632 --> 00:07:11.880 line:88% align:center
+00:07:14.412 --> 00:07:17.660 line:88% align:center
 3D trouvé sur Hugging Face,
 l'imprimer, l'assembler.
 
 123
-00:07:11.960 --> 00:07:15.210 line:88% align:center
+00:07:17.740 --> 00:07:20.990 line:88% align:center
 Les modèles existent.
 L'usage, c'est ma projection.
 
 NOTE usine/brk
 
 124
-00:07:15.800 --> 00:07:20.582 line:88% align:center
+00:07:21.580 --> 00:07:26.362 line:88% align:center
 Un petit temps sur la rupture entre IT -
 son legacy - et self-service Business.
 
 125
-00:07:20.582 --> 00:07:25.122 line:88% align:center
+00:07:26.362 --> 00:07:30.903 line:88% align:center
 Jusqu'ici, l'expérience utilisateur
 sortait de notre cycle de développement
 
 126
-00:07:25.122 --> 00:07:27.968 line:88% align:center
+00:07:30.903 --> 00:07:33.748 line:88% align:center
 : on la concevait, on la
 codait, on la livrait.
 
 127
-00:07:27.968 --> 00:07:32.750 line:88% align:center
+00:07:33.748 --> 00:07:38.530 line:88% align:center
 Avec A2UI et les MCP Apps, c'est l'agent
 qui dessine l'interface, à la demande.
 
 NOTE usine/seg
 
 128
-00:07:33.240 --> 00:07:42.972 line:88% align:center
+00:07:39.020 --> 00:07:48.752 line:88% align:center
 Il nous faudra réaligner les deux,
 car la fracture va venir rapidement.
 
 129
-00:07:42.972 --> 00:07:51.607 line:88% align:center
+00:07:48.752 --> 00:07:57.387 line:88% align:center
 Et pour le mener, il faut parler
 de connaissance - modélisation
 
 130
-00:07:51.607 --> 00:07:57.090 line:88% align:center
+00:07:57.387 --> 00:08:02.870 line:88% align:center
 des données, modélisation des processus.
 
 NOTE connaissance/inf
 
 131
-00:07:57.560 --> 00:07:58.660 line:88% align:center
+00:08:03.340 --> 00:08:04.440 line:88% align:center
 Le refactoring infini.
 
 132
-00:07:58.660 --> 00:08:00.860 line:88% align:center
+00:08:04.440 --> 00:08:06.640 line:88% align:center
 C'est ce que nous vivons
 - dans le logiciel,
 
 133
-00:08:00.860 --> 00:08:03.160 line:88% align:center
+00:08:06.640 --> 00:08:08.940 line:88% align:center
 on parlait en début
 d'année de SaaSpocalypse ?
 
 134
-00:08:03.160 --> 00:08:05.910 line:88% align:center
+00:08:08.940 --> 00:08:11.690 line:88% align:center
 On vit ce schéma accéléré
 avec les skills et les tools.
 
 135
-00:08:05.910 --> 00:08:09.060 line:88% align:center
+00:08:11.690 --> 00:08:14.840 line:88% align:center
 Les skills sont des connaissances
 qui viennent des pratiques de
 
 136
-00:08:09.060 --> 00:08:12.010 line:88% align:center
+00:08:14.840 --> 00:08:17.790 line:88% align:center
 développement et complètent
 l'apprentissage simple de l'IA.
 
 137
-00:08:12.010 --> 00:08:14.660 line:88% align:center
+00:08:17.790 --> 00:08:20.440 line:88% align:center
 De nouvelles pratiques - et
 de nouvelles capacités de
 
 138
-00:08:14.660 --> 00:08:17.010 line:88% align:center
+00:08:20.440 --> 00:08:22.790 line:88% align:center
 l'IA - occasionnent de
 nouvelles optimisations.
 
 139
-00:08:17.010 --> 00:08:20.960 line:88% align:center
+00:08:22.790 --> 00:08:26.740 line:88% align:center
 Le business s'apprête à vivre cela à une
 grande échelle - sa survie fait face à
 
 140
-00:08:20.960 --> 00:08:24.860 line:88% align:center
+00:08:26.740 --> 00:08:30.640 line:88% align:center
 la somme des opportunités que l'IA permet
 de créer avec de nouvelles méthodes.
 
 141
-00:08:24.860 --> 00:08:27.910 line:88% align:center
+00:08:30.640 --> 00:08:33.690 line:88% align:center
 Au croisement, le point orange
 : les graphes de connaissance.
 
 NOTE connaissance/y26
 
 142
-00:08:28.360 --> 00:08:30.393 line:88% align:center
+00:08:34.140 --> 00:08:36.173 line:88% align:center
 Revenons sur l'année.
 
 143
-00:08:30.393 --> 00:08:37.462 line:88% align:center
+00:08:36.173 --> 00:08:43.242 line:88% align:center
 Nous métamorphosons notre cycle de
 production à une vitesse vertigineuse.
 
 144
-00:08:37.462 --> 00:08:43.272 line:88% align:center
+00:08:43.242 --> 00:08:49.052 line:88% align:center
 Et nous, les développeurs, on
 en a vécu un épisode accéléré.
 
 145
-00:08:43.272 --> 00:08:48.985 line:88% align:center
+00:08:49.052 --> 00:08:54.765 line:88% align:center
 Sur ce croquis, chaque capacité
 nouvelle, c'est une marche.
 
 146
-00:08:48.985 --> 00:08:54.021 line:88% align:center
+00:08:54.765 --> 00:08:59.801 line:88% align:center
 Fin janvier, des plugins
 d'agent, dont un juridique.
 
 147
-00:08:54.021 --> 00:08:58.959 line:88% align:center
+00:08:59.801 --> 00:09:04.739 line:88% align:center
 Dans les jours qui suivent,
 les valeurs du logiciel
 
 148
-00:08:58.959 --> 00:09:03.607 line:88% align:center
+00:09:04.739 --> 00:09:09.387 line:88% align:center
 décrochent, et la presse
 parle de SaaSpocalypse.
 
 149
-00:09:03.607 --> 00:09:10.385 line:88% align:center
+00:09:09.387 --> 00:09:16.165 line:88% align:center
 En mai et en juin, des agents qui,
 d'après leurs éditeurs, « rêvent ».
 
 150
-00:09:10.385 --> 00:09:18.422 line:88% align:center
+00:09:16.165 --> 00:09:24.202 line:88% align:center
 En septembre, l'agent Muse, qui continue à
 travailler quand on ferme l'application.
 
 151
-00:09:18.422 --> 00:09:25.104 line:88% align:center
+00:09:24.202 --> 00:09:30.884 line:88% align:center
 Fin septembre, Gemini 4. Fin octobre,
 Kimi, à poids ouverts, puis 3D.
 
 152
-00:09:25.104 --> 00:09:30.623 line:88% align:center
+00:09:30.884 --> 00:09:36.403 line:88% align:center
 Et Fable 5.2, grandement
 co-auteur de cette présentation.
 
 153
-00:09:30.623 --> 00:09:38.660 line:88% align:center
+00:09:36.403 --> 00:09:44.440 line:88% align:center
 En termes de mesure, l'intelligence index
 est passé d'environ 10 à 65 en un an - et
 
 154
-00:09:38.660 --> 00:09:46.310 line:88% align:center
+00:09:44.440 --> 00:09:52.090 line:88% align:center
 si on s'amuse à regarder les tests QI de
 Mensa, ils sont saturés depuis 6 mois.
 
 NOTE connaissance/bpmn
 
 155
-00:09:46.920 --> 00:09:53.976 line:88% align:center
+00:09:52.700 --> 00:09:59.756 line:88% align:center
 Alors à quoi ressemble le refactoring
 infini, chez un grand industriel ?
 
 156
-00:09:53.976 --> 00:09:59.464 line:88% align:center
+00:09:59.756 --> 00:10:05.244 line:88% align:center
 Premier pas : une IA redocumente
 les processus, en BPMN.
 
 157
-00:09:59.464 --> 00:10:04.658 line:88% align:center
+00:10:05.244 --> 00:10:10.438 line:88% align:center
 Celui que vous voyez est
 fictif : le traitement d'une
 
 158
-00:10:04.658 --> 00:10:08.970 line:88% align:center
+00:10:10.438 --> 00:10:14.750 line:88% align:center
 non-conformité, trois
 couloirs, sept tâches.
 
 NOTE connaissance/bpmn2
 
 159
-00:10:09.560 --> 00:10:13.610 line:88% align:center
+00:10:15.340 --> 00:10:19.390 line:88% align:center
 Un cran plus loin : dans ce
 BPMN, on marque chaque tâche.
 
 160
-00:10:13.860 --> 00:10:16.910 line:88% align:center
+00:10:19.640 --> 00:10:22.690 line:88% align:center
 Celle-ci, délégable à un
 agent. Celle-là, non.
 
 161
-00:10:17.260 --> 00:10:20.910 line:88% align:center
+00:10:23.040 --> 00:10:26.690 line:88% align:center
 Ici, cinq tâches sur
 sept passent à un agent.
 
 162
-00:10:21.060 --> 00:10:25.110 line:88% align:center
+00:10:26.840 --> 00:10:30.890 line:88% align:center
 Les deux qui restent ? La retouche,
 à la main, et la décision.
 
 163
-00:10:25.360 --> 00:10:26.560 line:88% align:center
+00:10:31.140 --> 00:10:32.340 line:88% align:center
 Elles restent humaines.
 
 NOTE connaissance/field
 
 164
-00:10:27.080 --> 00:10:28.330 line:88% align:center
+00:10:32.860 --> 00:10:34.110 line:88% align:center
 Maintenant, on dézoome.
 
 165
-00:10:28.980 --> 00:10:33.130 line:88% align:center
+00:10:34.760 --> 00:10:38.910 line:88% align:center
 Trois mille processus, analysés
 et renforcés avec l'IA.
 
 166
-00:10:33.580 --> 00:10:38.130 line:88% align:center
+00:10:39.360 --> 00:10:43.910 line:88% align:center
 Et à côté, un graphe qui relie
 les processus et les concepts.
 
 167
-00:10:38.780 --> 00:10:43.830 line:88% align:center
+00:10:44.560 --> 00:10:49.610 line:88% align:center
 Trois mille, c'est un ordre de grandeur de
 procédures d'instruction pour un avion.
 
 NOTE connaissance/zones
 
 168
-00:10:44.280 --> 00:10:47.023 line:88% align:center
+00:10:50.060 --> 00:10:52.803 line:88% align:center
 Et ce graphe fait apparaître
 des zones de refactoring
 
 169
-00:10:47.023 --> 00:10:49.300 line:88% align:center
+00:10:52.803 --> 00:10:55.080 line:88% align:center
 : là où processus et
 concepts se regroupent.
 
 170
-00:10:49.380 --> 00:10:52.700 line:88% align:center
+00:10:55.160 --> 00:10:58.480 line:88% align:center
 On ne les traite pas toutes à la
 fois : on les prend une à une.
 
 171
-00:10:52.780 --> 00:10:55.730 line:88% align:center
+00:10:58.560 --> 00:11:01.510 line:88% align:center
 C'est le graphe qui dit par où
 commencer, pas l'organigramme.
 
 NOTE connaissance/people
 
 172
-00:10:56.300 --> 00:10:58.520 line:88% align:center
+00:11:02.080 --> 00:11:04.300 line:88% align:center
 Sous les processus, il y a les humains.
 
 173
-00:10:58.600 --> 00:11:00.120 line:88% align:center
+00:11:04.380 --> 00:11:05.900 line:88% align:center
 Des cols blancs, des cols bleus.
 
 174
-00:11:00.200 --> 00:11:03.750 line:88% align:center
+00:11:05.980 --> 00:11:09.530 line:88% align:center
 Et la même question pour chaque
 tâche : qui la fait demain ?
 
 175
-00:11:03.900 --> 00:11:05.542 line:88% align:center
+00:11:09.680 --> 00:11:11.322 line:88% align:center
 Ce n'est pas une question technique.
 
 176
-00:11:05.542 --> 00:11:07.047 line:88% align:center
+00:11:11.322 --> 00:11:12.827 line:88% align:center
 C'est une question de méthode, de
 
 177
-00:11:07.047 --> 00:11:08.050 line:88% align:center
+00:11:12.827 --> 00:11:13.830 line:88% align:center
 priorité, de décision.
 
 NOTE connaissance/scen
 
 178
-00:11:08.620 --> 00:11:11.067 line:88% align:center
+00:11:14.400 --> 00:11:16.847 line:88% align:center
 Étape 1. Même technologie, deux choix.
 
 179
-00:11:11.067 --> 00:11:15.703 line:88% align:center
+00:11:16.847 --> 00:11:21.483 line:88% align:center
 À gauche : la même production avec
 moins de postes, pour la rentabilité.
 
 180
-00:11:15.703 --> 00:11:18.987 line:88% align:center
+00:11:21.483 --> 00:11:24.767 line:88% align:center
 Dans ce dessin, trois postes
 de cols blancs sur dix
 
 181
-00:11:18.987 --> 00:11:21.949 line:88% align:center
+00:11:24.767 --> 00:11:27.729 line:88% align:center
 disparaissent ; les cols
 bleus ne bougent pas.
 
 182
-00:11:21.949 --> 00:11:24.267 line:88% align:center
+00:11:27.729 --> 00:11:30.047 line:88% align:center
 Ce scénario-là sera rarement retenu.
 
 183
-00:11:24.267 --> 00:11:27.293 line:88% align:center
+00:11:30.047 --> 00:11:33.073 line:88% align:center
 À droite, celui qu'on
 favorisera généralement :
 
 184
-00:11:27.293 --> 00:11:30.577 line:88% align:center
+00:11:33.073 --> 00:11:36.357 line:88% align:center
 on garde tout le monde, et
 l'IA sert la croissance.
 
 185
-00:11:30.577 --> 00:11:33.732 line:88% align:center
+00:11:36.357 --> 00:11:39.512 line:88% align:center
 En orange, celles et ceux
 qui travaillent avec un
 
 186
-00:11:33.732 --> 00:11:36.630 line:88% align:center
+00:11:39.512 --> 00:11:42.410 line:88% align:center
 agent IA. Ce changement-là,
 il faut le gérer.
 
 NOTE connaissance/scenb
 
 187
-00:11:37.080 --> 00:11:42.030 line:88% align:center
+00:11:42.860 --> 00:11:47.810 line:88% align:center
 Je me concentre donc sur ce scénario
 : le même effectif, plus d'avions.
 
 188
-00:11:42.180 --> 00:11:45.530 line:88% align:center
+00:11:47.960 --> 00:11:51.310 line:88% align:center
 L'IA au service de la croissance,
 et tout le monde reste.
 
 NOTE connaissance/robots
 
 189
-00:11:46.120 --> 00:11:48.120 line:88% align:center
+00:11:51.900 --> 00:11:53.900 line:88% align:center
 Étape 2 : c'est dans ce scénario
 qu'arrive l'ère robotique.
 
 190
-00:11:48.120 --> 00:11:50.358 line:88% align:center
+00:11:53.900 --> 00:11:56.138 line:88% align:center
 En plus des IA, des robots pilotés
 par des IA rejoignent la ligne.
 
 191
-00:11:50.358 --> 00:11:52.223 line:88% align:center
+00:11:56.138 --> 00:11:58.003 line:88% align:center
 Encore plus d'avions, avec
 les robots et tout le monde.
 
 192
-00:11:52.223 --> 00:11:53.918 line:88% align:center
+00:11:58.003 --> 00:11:59.698 line:88% align:center
 Tout le monde n'a pas
 d'agent : environ trois cols
 
 193
-00:11:53.918 --> 00:11:55.274 line:88% align:center
+00:11:59.698 --> 00:12:01.054 line:88% align:center
 blancs sur quatre, un col bleu sur deux.
 
 194
-00:11:55.274 --> 00:11:57.512 line:88% align:center
+00:12:01.054 --> 00:12:03.292 line:88% align:center
 C'est pas pour tout de suite, car
 un plan de test pour des robots,
 
 195
-00:11:57.512 --> 00:11:59.750 line:88% align:center
+00:12:03.292 --> 00:12:05.530 line:88% align:center
 c'est presque une usine avec une
 chaîne de montage qu'on sacrifie.
 
 NOTE connaissance/collab
 
 196
-00:12:00.200 --> 00:12:04.750 line:88% align:center
+00:12:05.980 --> 00:12:10.530 line:88% align:center
 Je reviens un instant à ce scénario sans
 les robots, du côté des cols blancs.
 
 197
-00:12:04.900 --> 00:12:06.578 line:88% align:center
+00:12:10.680 --> 00:12:12.358 line:88% align:center
 Deux personnes, de deux équipes,
 
 198
-00:12:06.578 --> 00:12:09.620 line:88% align:center
+00:12:12.358 --> 00:12:15.400 line:88% align:center
 dans le même processus : chacune
 travaille avec son agent.
 
 199
-00:12:09.700 --> 00:12:11.995 line:88% align:center
+00:12:15.480 --> 00:12:17.775 line:88% align:center
 Entre agents, les protocoles existent.
 
 200
-00:12:11.995 --> 00:12:14.773 line:88% align:center
+00:12:17.775 --> 00:12:20.553 line:88% align:center
 Entre humains qui utilisent
 chacun leur agent,
 
 201
-00:12:14.773 --> 00:12:15.920 line:88% align:center
+00:12:20.553 --> 00:12:21.700 line:88% align:center
 tout reste à faire.
 
 202
-00:12:16.000 --> 00:12:18.450 line:88% align:center
+00:12:21.780 --> 00:12:24.230 line:88% align:center
 C'est ce qui m'a conduit à créer h2a.
 
 203
-00:12:18.600 --> 00:12:21.510 line:88% align:center
+00:12:24.380 --> 00:12:27.290 line:88% align:center
 Chacun tient un rôle défini,
 et dit quand son agent
 
 204
-00:12:21.510 --> 00:12:24.020 line:88% align:center
+00:12:27.290 --> 00:12:29.800 line:88% align:center
 a travaillé : l'humain
 reste dans la boucle.
 
 205
-00:12:24.100 --> 00:12:26.919 line:88% align:center
+00:12:29.880 --> 00:12:32.699 line:88% align:center
 Et dès que l'agent écrit
 dans une application,
 
 206
-00:12:26.919 --> 00:12:30.350 line:88% align:center
+00:12:32.699 --> 00:12:36.130 line:88% align:center
 ici le MES, il manque encore
 une politique d'entreprise.
 
 207
-00:12:30.500 --> 00:12:35.850 line:88% align:center
+00:12:36.280 --> 00:12:41.630 line:88% align:center
 Quel risque accepte-t-on ? Confiance,
 sécurité et, en aéronautique, conformité.
 
 208
-00:12:36.000 --> 00:12:38.059 line:88% align:center
+00:12:41.780 --> 00:12:43.839 line:88% align:center
 Enfin, chaque décision est tracée,
 
 209
-00:12:38.059 --> 00:12:40.057 line:88% align:center
+00:12:43.839 --> 00:12:45.837 line:88% align:center
 avec le contexte qui l'a fondée :
 
 210
-00:12:40.057 --> 00:12:41.450 line:88% align:center
+00:12:45.837 --> 00:12:47.230 line:88% align:center
 pas de décision cachée.
 
 NOTE connaissance/onto
 
 211
-00:12:42.140 --> 00:12:46.260 line:88% align:center
+00:12:47.920 --> 00:12:52.040 line:88% align:center
 Revenons au cœur de la connaissance :
 l'ontologie, les concepts du métier.
 
 212
-00:12:46.340 --> 00:12:50.349 line:88% align:center
+00:12:52.120 --> 00:12:56.129 line:88% align:center
 L'avion, le sous-ensemble, la
 pièce, l'ordre de fabrication,
 
 213
-00:12:50.349 --> 00:12:55.560 line:88% align:center
+00:12:56.129 --> 00:13:01.340 line:88% align:center
 la non-conformité, le fournisseur, qui
 livre des pièces et des sous-ensembles.
 
 214
-00:12:55.640 --> 00:13:00.190 line:88% align:center
+00:13:01.420 --> 00:13:05.970 line:88% align:center
 Partagés par les humains et par les
 agents : le même vocabulaire pour tous.
 
 NOTE connaissance/layers
 
 215
-00:13:00.680 --> 00:13:02.439 line:88% align:center
+00:13:06.460 --> 00:13:08.219 line:88% align:center
 Et c'est elle qui relie le produit,
 
 216
-00:13:02.439 --> 00:13:04.800 line:88% align:center
+00:13:08.219 --> 00:13:10.580 line:88% align:center
 les processus, les
 applications et les données.
 
 217
-00:13:04.880 --> 00:13:07.452 line:88% align:center
+00:13:10.660 --> 00:13:13.232 line:88% align:center
 Prenez une aile : c'est
 un article dans le PLM,
 
 218
-00:13:07.452 --> 00:13:10.900 line:88% align:center
+00:13:13.232 --> 00:13:16.680 line:88% align:center
 une commande dans l'ERP et un
 ordre de fabrication dans le MES.
 
 219
-00:13:10.980 --> 00:13:14.100 line:88% align:center
+00:13:16.760 --> 00:13:19.880 line:88% align:center
 Quand l'ontologie tient, un
 agent sait de quoi on parle.
 
 220
-00:13:14.180 --> 00:13:16.200 line:88% align:center
+00:13:19.960 --> 00:13:21.980 line:88% align:center
 C'est moins spectaculaire
 qu'un nouveau modèle.
 
 221
-00:13:16.280 --> 00:13:18.230 line:88% align:center
+00:13:22.060 --> 00:13:24.010 line:88% align:center
 C'est ce qui fait qu'il
 sert à quelque chose.
 
 NOTE connaissance/roles
 
 222
-00:13:18.760 --> 00:13:20.519 line:88% align:center
+00:13:24.540 --> 00:13:26.299 line:88% align:center
 D'où trois nouveaux rôles,
 en grande entreprise.
 
 223
-00:13:20.519 --> 00:13:23.047 line:88% align:center
+00:13:26.299 --> 00:13:28.827 line:88% align:center
 L'architecte d'entreprise pour
 l'ontologie : il conçoit les solutions
 
 224
-00:13:23.047 --> 00:13:25.135 line:88% align:center
+00:13:28.827 --> 00:13:30.915 line:88% align:center
 qui extraient l'ontologie des
 documents et la font vivre.
 
 225
-00:13:25.135 --> 00:13:27.187 line:88% align:center
+00:13:30.915 --> 00:13:32.967 line:88% align:center
 L'architecte d'entreprise pour
 l'IA : il conçoit l'usine
 
 226
-00:13:27.187 --> 00:13:28.982 line:88% align:center
+00:13:32.967 --> 00:13:34.762 line:88% align:center
 agentique qui refactore
 les processus en continu.
 
 227
-00:13:28.982 --> 00:13:30.594 line:88% align:center
+00:13:34.762 --> 00:13:36.374 line:88% align:center
 Entre les deux, côté
 métier, le Lead Transfo
 
 228
-00:13:30.594 --> 00:13:32.023 line:88% align:center
+00:13:36.374 --> 00:13:37.803 line:88% align:center
 IA : il décide quoi déléguer, et à qui.
 
 229
-00:13:32.023 --> 00:13:33.745 line:88% align:center
+00:13:37.803 --> 00:13:39.525 line:88% align:center
 La même démarche arrive
 dans le développement :
 
 230
-00:13:33.745 --> 00:13:35.906 line:88% align:center
+00:13:39.525 --> 00:13:41.686 line:88% align:center
 l'ontologie des processus et
 des logiciels de l'entreprise.
 
 231
-00:13:35.906 --> 00:13:38.764 line:88% align:center
+00:13:41.686 --> 00:13:44.544 line:88% align:center
 On voit les mêmes concepts arriver sur
 le logiciel - pour les grands logiciels
 
 232
-00:13:38.764 --> 00:13:41.512 line:88% align:center
+00:13:44.544 --> 00:13:47.292 line:88% align:center
 d'entreprise de services : décrire les
 données, décrire les processus qu'il
 
 233
-00:13:41.512 --> 00:13:43.710 line:88% align:center
+00:13:47.292 --> 00:13:49.490 line:88% align:center
 traite, décrire les composants
 d'écrans, dans une ontologie.
 
 NOTE connaissance/fin
 
 234
-00:13:44.280 --> 00:13:48.330 line:88% align:center
+00:13:50.060 --> 00:13:54.110 line:88% align:center
 On revient à l'infini, et à la question
 que je vous laisse pour la journée.
 
 235
-00:13:48.680 --> 00:13:51.540 line:88% align:center
+00:13:54.460 --> 00:13:57.320 line:88% align:center
 Et si le prochain grand
 chantier du développement,
 
 236
-00:13:51.540 --> 00:13:55.030 line:88% align:center
+00:13:57.320 --> 00:14:00.810 line:88% align:center
 c'était l'ingénierie de la
 connaissance et de la délégation ?
 
 237
-00:13:55.380 --> 00:13:57.630 line:88% align:center
+00:14:01.160 --> 00:14:03.410 line:88% align:center
 La connaissance, on vient d'en parler.
 
 238
-00:13:57.780 --> 00:14:01.730 line:88% align:center
+00:14:03.560 --> 00:14:07.510 line:88% align:center
 La délégation, elle, suppose
 une chose : savoir décider.
 
 NOTE decision/blind
 
 239
-00:14:02.280 --> 00:14:06.730 line:88% align:center
+00:14:08.060 --> 00:14:12.510 line:88% align:center
 Le frein de tous ces refactorings,
 c'est de savoir décider.
 
 240
-00:14:07.180 --> 00:14:08.600 line:88% align:center
+00:14:12.960 --> 00:14:14.380 line:88% align:center
 Regardez cette scène.
 
 241
-00:14:08.680 --> 00:14:10.900 line:88% align:center
+00:14:14.460 --> 00:14:16.680 line:88% align:center
 On s'est tous pris au jeu.
 
 242
-00:14:10.980 --> 00:14:16.530 line:88% align:center
+00:14:16.760 --> 00:14:22.310 line:88% align:center
 L'agent propose A ou B. On n'a pas
 le temps de lire. On choisit A.
 
 243
-00:14:16.680 --> 00:14:19.700 line:88% align:center
+00:14:22.460 --> 00:14:25.480 line:88% align:center
 Mais le vrai sujet, ce
 n'est pas de choisir vite.
 
 244
-00:14:19.780 --> 00:14:23.643 line:88% align:center
+00:14:25.560 --> 00:14:29.423 line:88% align:center
 C'est la décision cachée :
 celle que l'agent a déjà
 
 245
-00:14:23.643 --> 00:14:27.430 line:88% align:center
+00:14:29.423 --> 00:14:33.210 line:88% align:center
 prise, ou cadrée, pour
 nous, sans montrer l'enjeu.
 
 246
-00:14:27.580 --> 00:14:30.254 line:88% align:center
+00:14:33.360 --> 00:14:36.034 line:88% align:center
 Derrière A ou B, il y a
 souvent une orientation
 
 247
-00:14:30.254 --> 00:14:32.700 line:88% align:center
+00:14:36.034 --> 00:14:38.480 line:88% align:center
 produit, parfois une
 orientation technique.
 
 248
-00:14:32.780 --> 00:14:35.500 line:88% align:center
+00:14:38.560 --> 00:14:41.280 line:88% align:center
 Si on ne la voit pas,
 on décide à l'aveugle.
 
 249
-00:14:35.580 --> 00:14:45.100 line:88% align:center
+00:14:41.360 --> 00:14:50.880 line:88% align:center
 Et parfois, on finit par jeter
 le développement associé.
 
 250
-00:14:45.180 --> 00:14:47.228 line:88% align:center
+00:14:50.960 --> 00:14:53.008 line:88% align:center
 Notre métier a changé : organiser,
 
 251
-00:14:47.228 --> 00:14:49.276 line:88% align:center
+00:14:53.008 --> 00:14:55.056 line:88% align:center
 gérer la connaissance, évaluer les
 
 252
-00:14:49.276 --> 00:14:50.300 line:88% align:center
+00:14:55.056 --> 00:14:56.080 line:88% align:center
 risques, décider.
 
 253
-00:14:50.380 --> 00:14:52.800 line:88% align:center
+00:14:56.160 --> 00:14:58.580 line:88% align:center
 Et décider demande un temps de focus :
 
 254
-00:14:52.800 --> 00:14:55.730 line:88% align:center
+00:14:58.580 --> 00:15:01.510 line:88% align:center
 comprendre notre intérêt
 dans chaque décision.
 
 NOTE decision/decide
 
 255
-00:14:56.300 --> 00:14:59.683 line:88% align:center
+00:15:02.080 --> 00:15:05.463 line:88% align:center
 Je vous montre une vraie décision cachée.
 
 256
-00:14:59.683 --> 00:15:05.459 line:88% align:center
+00:15:05.463 --> 00:15:11.239 line:88% align:center
 Je développe un remote control pour
 ma propre CLI : c'est mon produit.
 
 257
-00:15:05.459 --> 00:15:10.822 line:88% align:center
+00:15:11.239 --> 00:15:16.602 line:88% align:center
 En plein travail, un agent me
 demande de contresigner un contrat.
 
 258
-00:15:10.822 --> 00:15:15.855 line:88% align:center
+00:15:16.602 --> 00:15:21.635 line:88% align:center
 Des identifiants, des révisions,
 deux empreintes recalculées.
 
 259
-00:15:15.855 --> 00:15:22.209 line:88% align:center
+00:15:21.635 --> 00:15:27.989 line:88% align:center
 Et à la fin : « Acceptez-vous ce couple
 comme contrat WET-2.1 contresigné ? »
 
 260
-00:15:22.209 --> 00:15:27.159 line:88% align:center
+00:15:27.989 --> 00:15:32.939 line:88% align:center
 Avec une option recommandée,
 bien sûr : oui, je contresigne.
 
 261
-00:15:27.159 --> 00:15:31.697 line:88% align:center
+00:15:32.939 --> 00:15:37.477 line:88% align:center
 Ce que la question ne dit pas
 : cette option active une
 
 262
-00:15:31.697 --> 00:15:35.658 line:88% align:center
+00:15:37.477 --> 00:15:41.438 line:88% align:center
 double authentification,
 toutes les huit heures.
 
 263
-00:15:35.658 --> 00:15:39.701 line:88% align:center
+00:15:41.438 --> 00:15:45.481 line:88% align:center
 C'est une décision produit,
 et l'ergonomie de mon
 
 264
-00:15:39.701 --> 00:15:43.166 line:88% align:center
+00:15:45.481 --> 00:15:48.946 line:88% align:center
 produit n'est nulle part dans la question.
 
 265
-00:15:43.166 --> 00:15:46.714 line:88% align:center
+00:15:48.946 --> 00:15:52.494 line:88% align:center
 À droite, la même
 décision, rendue visible.
 
 266
-00:15:46.714 --> 00:15:50.593 line:88% align:center
+00:15:52.494 --> 00:15:56.373 line:88% align:center
 Une question simple, un
 schéma, quatre options.
 
 267
-00:15:50.593 --> 00:15:52.325 line:88% align:center
+00:15:56.373 --> 00:15:58.105 line:88% align:center
 Là, je peux répondre.
 
 268
-00:15:52.325 --> 00:15:57.441 line:88% align:center
+00:15:58.105 --> 00:16:03.221 line:88% align:center
 L'agent aurait même pu éviter de
 m'imposer un mauvais choix en
 
 269
-00:15:57.441 --> 00:16:02.062 line:88% align:center
+00:16:03.221 --> 00:16:07.842 line:88% align:center
 prenant seul l'option D :
 configurable, donc réversible.
 
 270
-00:16:02.062 --> 00:16:07.425 line:88% align:center
+00:16:07.842 --> 00:16:13.205 line:88% align:center
 Réglable par environnement, pour
 pouvoir revenir en arrière — et,
 
 271
-00:16:07.425 --> 00:16:12.706 line:88% align:center
+00:16:13.205 --> 00:16:18.486 line:88% align:center
 côté sécurité sur B, un contrôle
 comportemental des adresses IP.
 
 272
-00:16:12.706 --> 00:16:16.666 line:88% align:center
+00:16:18.486 --> 00:16:22.446 line:88% align:center
 C'est cette configurabilité
 qui rend la décision
 
 273
-00:16:16.666 --> 00:16:20.049 line:88% align:center
+00:16:22.446 --> 00:16:25.829 line:88% align:center
 réversible, et peut la rendre acceptable.
 
 274
-00:16:20.049 --> 00:16:26.650 line:88% align:center
+00:16:25.829 --> 00:16:32.430 line:88% align:center
 On passe d'une décision cachée, imposée,
 à une décision explicite et réversible.
 
 NOTE decision/count
 
 275
-00:16:27.260 --> 00:16:30.410 line:88% align:center
+00:16:33.040 --> 00:16:36.190 line:88% align:center
 Alors j'ai compté, dans mes
 propres sessions de 2026.
 
 276
-00:16:30.560 --> 00:16:34.310 line:88% align:center
+00:16:36.340 --> 00:16:40.090 line:88% align:center
 Cinq mille soixante décisions
 que mes agents m'ont demandées.
 
 277
-00:16:34.560 --> 00:16:37.810 line:88% align:center
+00:16:40.340 --> 00:16:43.590 line:88% align:center
 En moyenne sur l'année : près
 de dix-neuf par jour travaillé.
 
 278
-00:16:37.960 --> 00:16:41.610 line:88% align:center
+00:16:43.740 --> 00:16:47.390 line:88% align:center
 Et sur les trois derniers mois : environ
 quarante-cinq par jour travaillé.
 
 279
-00:16:41.860 --> 00:16:46.364 line:88% align:center
+00:16:47.640 --> 00:16:52.144 line:88% align:center
 Cette hausse rejoint ce que mesure le
 BCG : quarante-sept pour cent des actifs
 
 280
-00:16:46.364 --> 00:16:51.041 line:88% align:center
+00:16:52.144 --> 00:16:56.821 line:88% align:center
 passent désormais plus de temps à gérer
 et diriger l'IA qu'à exécuter le travail,
 
 281
-00:16:51.041 --> 00:16:54.910 line:88% align:center
+00:16:56.821 --> 00:17:00.690 line:88% align:center
 et quarante et un pour cent voient
 leur charge cognitive augmenter.
 
 282
-00:16:55.260 --> 00:16:58.126 line:88% align:center
+00:17:01.040 --> 00:17:03.906 line:88% align:center
 Près de neuf sur dix sont
 des questions simples
 
 283
-00:16:58.126 --> 00:17:00.810 line:88% align:center
+00:17:03.906 --> 00:17:06.590 line:88% align:center
 : quelques options, une
 réponse dans le fil.
 
 284
-00:17:01.160 --> 00:17:04.246 line:88% align:center
+00:17:06.940 --> 00:17:10.026 line:88% align:center
 Et ces questions simples,
 c'est surtout du build et
 
 285
-00:17:04.246 --> 00:17:07.210 line:88% align:center
+00:17:10.026 --> 00:17:12.990 line:88% align:center
 du run : fabriquer le
 logiciel, puis l'exploiter.
 
 286
-00:17:07.460 --> 00:17:10.292 line:88% align:center
+00:17:13.240 --> 00:17:16.072 line:88% align:center
 Les autres passent par
 quatre-vingt-un dossiers de
 
 287
-00:17:10.292 --> 00:17:13.010 line:88% align:center
+00:17:16.072 --> 00:17:18.790 line:88% align:center
 décision : un document à
 lire avant de trancher.
 
 288
-00:17:13.360 --> 00:17:16.366 line:88% align:center
+00:17:19.140 --> 00:17:22.146 line:88% align:center
 Là, c'est l'inverse :
 quatre sur cinq sont des
 
 289
-00:17:16.366 --> 00:17:19.110 line:88% align:center
+00:17:22.146 --> 00:17:24.890 line:88% align:center
 décisions de design, produit ou technique.
 
 290
-00:17:19.460 --> 00:17:21.936 line:88% align:center
+00:17:25.240 --> 00:17:27.716 line:88% align:center
 En surface, j'ai mis le temps estimé :
 
 291
-00:17:21.936 --> 00:17:25.910 line:88% align:center
+00:17:27.716 --> 00:17:31.690 line:88% align:center
 environ cent cinquante-neuf
 heures de lecture et de décision.
 
 292
-00:17:26.260 --> 00:17:30.767 line:88% align:center
+00:17:32.040 --> 00:17:36.547 line:88% align:center
 Un dossier de décision, c'est en moyenne
 sept questions et environ quarante-quatre
 
 293
-00:17:30.767 --> 00:17:34.010 line:88% align:center
+00:17:36.547 --> 00:17:39.790 line:88% align:center
 minutes, contre quatre-vingts
 secondes par question simple.
 
 294
-00:17:34.360 --> 00:17:37.654 line:88% align:center
+00:17:40.140 --> 00:17:43.434 line:88% align:center
 Les dossiers ne font que douze
 pour cent des décisions,
 
 295
-00:17:37.654 --> 00:17:39.810 line:88% align:center
+00:17:43.434 --> 00:17:45.590 line:88% align:center
 mais trente-sept pour cent du temps.
 
 296
-00:17:40.060 --> 00:17:42.593 line:88% align:center
+00:17:45.840 --> 00:17:48.373 line:88% align:center
 Et quand l'agent me
 recommandait une option,
 
 297
-00:17:42.593 --> 00:17:45.010 line:88% align:center
+00:17:48.373 --> 00:17:50.790 line:88% align:center
 je ne l'ai suivie que deux fois sur trois.
 
 298
-00:17:45.360 --> 00:17:49.610 line:88% align:center
+00:17:51.140 --> 00:17:55.390 line:88% align:center
 C'est un comptage local, par
 heuristiques : un ordre de grandeur.
 
 299
-00:17:49.760 --> 00:17:54.410 line:88% align:center
+00:17:55.540 --> 00:18:00.190 line:88% align:center
 Mais il dit une chose : décider est
 devenu une part réelle de mon travail.
 
 NOTE decision/spec
 
 300
-00:17:54.940 --> 00:17:59.360 line:88% align:center
+00:18:00.720 --> 00:18:05.140 line:88% align:center
 Une fois l'orientation décidée, on a
 restructuré ce qu'il faut pour déléguer.
 
 301
-00:17:59.440 --> 00:18:01.160 line:88% align:center
+00:18:05.220 --> 00:18:06.940 line:88% align:center
 La décision devient une spec.
 
 302
-00:18:01.240 --> 00:18:04.060 line:88% align:center
+00:18:07.020 --> 00:18:09.840 line:88% align:center
 La spec devient un plan, découpé en lots.
 
 303
-00:18:04.140 --> 00:18:07.460 line:88% align:center
+00:18:09.920 --> 00:18:13.240 line:88% align:center
 Et je valide chaque étape :
 ce sont les marques orange.
 
 304
-00:18:07.540 --> 00:18:09.660 line:88% align:center
+00:18:13.320 --> 00:18:15.440 line:88% align:center
 Certains appellent ça le
 spec-driven development.
 
 305
-00:18:09.740 --> 00:18:12.590 line:88% align:center
+00:18:15.520 --> 00:18:18.370 line:88% align:center
 Moi, j'appelle ça savoir ce qu'on
 a décidé avant de le construire.
 
 NOTE decision/build
 
 306
-00:18:13.100 --> 00:18:15.450 line:88% align:center
+00:18:18.880 --> 00:18:21.230 line:88% align:center
 Ensuite, les agents
 construisent. Pendant des jours.
 
 307
-00:18:16.000 --> 00:18:19.650 line:88% align:center
+00:18:21.780 --> 00:18:25.430 line:88% align:center
 Un conductor exécute le plan : c'est
 un programme, pas une personne.
 
 308
-00:18:20.100 --> 00:18:24.850 line:88% align:center
+00:18:25.880 --> 00:18:30.630 line:88% align:center
 Il lance les agents lot après lot, il
 repère celui qui se bloque, il le relance.
 
 309
-00:18:25.200 --> 00:18:29.350 line:88% align:center
+00:18:30.980 --> 00:18:35.130 line:88% align:center
 Le portique humain suit une règle
 simple : réversible ou irréversible.
 
 310
-00:18:29.700 --> 00:18:35.920 line:88% align:center
+00:18:35.480 --> 00:18:41.700 line:88% align:center
 Chez Doctolib, leurs Product Builders
 tranchent seuls le réversible.
 
 311
-00:18:36.000 --> 00:18:37.393 line:88% align:center
+00:18:41.780 --> 00:18:43.173 line:88% align:center
 Ils informent au lieu de
 demander la permission,
 
 312
-00:18:37.393 --> 00:18:38.350 line:88% align:center
+00:18:43.173 --> 00:18:44.130 line:88% align:center
 et laissent l'irréversible au PM.
 
 313
-00:18:38.800 --> 00:18:42.615 line:88% align:center
+00:18:44.580 --> 00:18:48.395 line:88% align:center
 Sur ma ligne, c'est le même
 partage entre l'agent et moi :
 
 314
-00:18:42.615 --> 00:18:46.364 line:88% align:center
+00:18:48.395 --> 00:18:52.144 line:88% align:center
 le réversible est tranché,
 tracé, puis confirmé d'un coup
 
 315
-00:18:46.364 --> 00:18:49.850 line:88% align:center
+00:18:52.144 --> 00:18:55.630 line:88% align:center
 en fin de chaîne ; l'irréversible
 m'est posé par lot.
 
 316
-00:18:50.100 --> 00:18:53.850 line:88% align:center
+00:18:55.880 --> 00:18:59.630 line:88% align:center
 Quand ça dérape, on revient
 à la décision, pas au code.
 
 317
-00:18:54.200 --> 00:18:58.050 line:88% align:center
+00:18:59.980 --> 00:19:03.830 line:88% align:center
 Le nombre d'agents et la durée,
 ici, sont une illustration.
 
 318
-00:18:58.500 --> 00:19:01.636 line:88% align:center
+00:19:04.280 --> 00:19:07.416 line:88% align:center
 Un repère, dans une enquête
 auprès d'équipes en production :
 
 319
-00:19:01.636 --> 00:19:05.557 line:88% align:center
+00:19:07.416 --> 00:19:11.337 line:88% align:center
 soixante-huit pour cent des agents
 exécutent au plus dix étapes avant qu'un
 
 320
-00:19:05.557 --> 00:19:06.550 line:88% align:center
+00:19:11.337 --> 00:19:12.330 line:88% align:center
 humain intervienne.
 
 321
-00:19:06.800 --> 00:19:09.850 line:88% align:center
+00:19:12.580 --> 00:19:15.630 line:88% align:center
 L'usine tourne. Mais
 on la regarde tourner.
 
 322
-00:19:10.300 --> 00:19:13.850 line:88% align:center
+00:19:16.080 --> 00:19:19.630 line:88% align:center
 Reprenons maintenant cette
 architecture, celle du tableau.
 
 NOTE delegation/graph
 
 323
-00:19:14.380 --> 00:19:16.730 line:88% align:center
+00:19:20.160 --> 00:19:22.510 line:88% align:center
 Cette architecture, c'est un graphe.
 
 324
-00:19:17.180 --> 00:19:20.881 line:88% align:center
+00:19:22.960 --> 00:19:26.661 line:88% align:center
 Des entités : des librairies,
 des dépôts, des commits,
 
 325
-00:19:20.881 --> 00:19:23.691 line:88% align:center
+00:19:26.661 --> 00:19:29.471 line:88% align:center
 des specs, des user stories, des services
 
 326
-00:19:23.691 --> 00:19:25.130 line:88% align:center
+00:19:29.471 --> 00:19:30.910 line:88% align:center
 cloud, des décisions.
 
 327
-00:19:25.380 --> 00:19:31.530 line:88% align:center
+00:19:31.160 --> 00:19:37.310 line:88% align:center
 Et des relations typées : précise,
 implémente, dépend de, décidée par.
 
 328
-00:19:31.880 --> 00:19:34.572 line:88% align:center
+00:19:37.660 --> 00:19:40.352 line:88% align:center
 Les noms que vous voyez sont publics :
 
 329
-00:19:34.572 --> 00:19:37.830 line:88% align:center
+00:19:40.352 --> 00:19:43.610 line:88% align:center
 ce sont mes librairies,
 sur npm et sur GitHub.
 
 NOTE delegation/two
 
 330
-00:19:38.380 --> 00:19:41.372 line:88% align:center
+00:19:44.160 --> 00:19:47.152 line:88% align:center
 Deux apports, cette
 année, d'Andrej Karpathy.
 
 331
-00:19:41.372 --> 00:19:43.101 line:88% align:center
+00:19:47.152 --> 00:19:48.881 line:88% align:center
 Le rapprochement, c'est ma
 
 332
-00:19:43.101 --> 00:19:44.630 line:88% align:center
+00:19:48.881 --> 00:19:50.410 line:88% align:center
 lecture, pas la sienne.
 
 333
-00:19:44.880 --> 00:19:47.643 line:88% align:center
+00:19:50.660 --> 00:19:53.423 line:88% align:center
 En avril, le LLM Wiki :
 une base de connaissance
 
 334
-00:19:47.643 --> 00:19:49.600 line:88% align:center
+00:19:53.423 --> 00:19:55.380 line:88% align:center
 que le modèle écrit et entretient.
 
 335
-00:19:49.680 --> 00:19:53.000 line:88% align:center
+00:19:55.460 --> 00:19:58.780 line:88% align:center
 Il écrit : « the wiki is a
 persistent, compounding artifact ».
 
 336
-00:19:53.080 --> 00:19:57.430 line:88% align:center
+00:19:58.860 --> 00:20:03.210 line:88% align:center
 Moi, j'y lis une ontologie. Et je
 publie une librairie pour ça : engram.
 
 337
-00:19:57.680 --> 00:20:00.872 line:88% align:center
+00:20:03.460 --> 00:20:06.652 line:88% align:center
 Le 2 octobre, un message : «
 We'll be spending a lot more time
 
 338
-00:20:00.872 --> 00:20:02.673 line:88% align:center
+00:20:06.652 --> 00:20:08.453 line:88% align:center
 trying to understand the outputs of
 
 339
-00:20:02.673 --> 00:20:03.600 line:88% align:center
+00:20:08.453 --> 00:20:09.380 line:88% align:center
 language models. »
 
 340
-00:20:03.680 --> 00:20:05.848 line:88% align:center
+00:20:09.460 --> 00:20:11.628 line:88% align:center
 Autrement dit : nous allons
 passer beaucoup plus de
 
 341
-00:20:05.848 --> 00:20:07.930 line:88% align:center
+00:20:11.628 --> 00:20:13.710 line:88% align:center
 temps à comprendre ce que
 produisent les modèles.
 
 342
-00:20:08.080 --> 00:20:11.137 line:88% align:center
+00:20:13.860 --> 00:20:16.917 line:88% align:center
 Et il nomme quatre formats
 : une écriture contrôlée,
 
 343
-00:20:11.137 --> 00:20:14.430 line:88% align:center
+00:20:16.917 --> 00:20:20.210 line:88% align:center
 des diagrammes, des pages
 HTML, des vidéos explicatives.
 
 344
-00:20:14.680 --> 00:20:17.115 line:88% align:center
+00:20:20.460 --> 00:20:22.895 line:88% align:center
 L'écriture contrôlée, c'est l'ASD-STE100 :
 
 345
-00:20:17.115 --> 00:20:21.230 line:88% align:center
+00:20:22.895 --> 00:20:27.010 line:88% align:center
 l'anglais simplifié de l'aéronautique,
 né dans les années quatre-vingt.
 
 346
-00:20:22.080 --> 00:20:24.130 line:88% align:center
+00:20:27.860 --> 00:20:29.910 line:88% align:center
 Le manuel d'assemblage, encore lui.
 
 347
-00:20:24.280 --> 00:20:27.100 line:88% align:center
+00:20:30.060 --> 00:20:32.880 line:88% align:center
 Pour ça aussi, je publie
 une librairie : Focus.
 
 348
-00:20:27.180 --> 00:20:30.091 line:88% align:center
+00:20:32.960 --> 00:20:35.871 line:88% align:center
 Elle sert à ça : donner un
 temps à chaque décision,
 
 349
-00:20:30.091 --> 00:20:34.030 line:88% align:center
+00:20:35.871 --> 00:20:39.810 line:88% align:center
 deux minutes par question, et
 l'illustrer avec des diagrammes clairs.
 
 NOTE delegation/manage
 
 350
-00:20:34.640 --> 00:20:36.190 line:88% align:center
+00:20:40.420 --> 00:20:41.970 line:88% align:center
 Reculons.
 
 351
-00:20:36.540 --> 00:20:41.190 line:88% align:center
+00:20:42.320 --> 00:20:46.970 line:88% align:center
 Vu de loin, ce graphe n'est
 qu'un tableau dans l'usine.
 
 352
-00:20:41.340 --> 00:20:43.490 line:88% align:center
+00:20:47.120 --> 00:20:49.270 line:88% align:center
 Le développeur structure sa connaissance.
 
 353
-00:20:43.640 --> 00:20:45.290 line:88% align:center
+00:20:49.420 --> 00:20:51.070 line:88% align:center
 Il co-conçoit avec un modèle.
 
 354
-00:20:45.540 --> 00:20:47.260 line:88% align:center
+00:20:51.320 --> 00:20:53.040 line:88% align:center
 Il décide les orientations.
 
 355
-00:20:47.340 --> 00:20:49.490 line:88% align:center
+00:20:53.120 --> 00:20:55.270 line:88% align:center
 Puis il délègue à un conductor.
 
 356
-00:20:49.640 --> 00:20:53.990 line:88% align:center
+00:20:55.420 --> 00:20:59.770 line:88% align:center
 Il ne code plus son usine : il la pilote.
 
 357
-00:20:54.140 --> 00:20:57.490 line:88% align:center
+00:20:59.920 --> 00:21:03.270 line:88% align:center
 C'est un changement de métier,
 pas un changement d'outil.
 
 NOTE delegation/dry
 
 358
-00:20:57.980 --> 00:21:01.143 line:88% align:center
+00:21:03.760 --> 00:21:06.923 line:88% align:center
 Et à force de déléguer à
 des dizaines d'agents,
 
 359
-00:21:01.143 --> 00:21:03.700 line:88% align:center
+00:21:06.923 --> 00:21:09.480 line:88% align:center
 il découvre un métier de gestionnaire.
 
 360
-00:21:03.780 --> 00:21:05.900 line:88% align:center
+00:21:09.560 --> 00:21:11.680 line:88% align:center
 Des tokens, du calcul, du réseau.
 
 361
-00:21:05.980 --> 00:21:08.000 line:88% align:center
+00:21:11.760 --> 00:21:13.780 line:88% align:center
 Et ça s'épuise : la pénurie.
 
 362
-00:21:08.080 --> 00:21:11.200 line:88% align:center
+00:21:13.860 --> 00:21:16.980 line:88% align:center
 Ces jauges sont une
 illustration, pas une mesure.
 
 363
-00:21:11.280 --> 00:21:14.430 line:88% align:center
+00:21:17.060 --> 00:21:20.210 line:88% align:center
 Mais demandez autour de vous qui
 a touché un quota cette semaine.
 
 NOTE delegation/org
 
 364
-00:21:14.940 --> 00:21:19.319 line:88% align:center
+00:21:20.720 --> 00:21:25.099 line:88% align:center
 Alors il s'organise : des budgets,
 des files d'attente, des priorités.
 
 365
-00:21:19.319 --> 00:21:23.010 line:88% align:center
+00:21:25.099 --> 00:21:28.790 line:88% align:center
 Le développeur est le premier
 à affronter cette gestion-là.
 
 366
-00:21:23.010 --> 00:21:25.825 line:88% align:center
+00:21:28.790 --> 00:21:31.605 line:88% align:center
 Et quand elle est
 organisée, le gain est réel
 
 367
-00:21:25.825 --> 00:21:28.390 line:88% align:center
+00:21:31.605 --> 00:21:34.170 line:88% align:center
 : c'est mon point de vue, pas un chiffre.
 
 NOTE sondage/resultats
 
 368
-00:21:29.420 --> 00:21:32.033 line:88% align:center
+00:21:35.200 --> 00:21:37.813 line:88% align:center
 Et vous, dans la salle ?
 
 369
-00:21:32.133 --> 00:21:35.603 line:88% align:center
+00:21:37.913 --> 00:21:41.383 line:88% align:center
 Voici ce que dit le sondage, en direct.
 
 NOTE journee/timeline
 
 370
-00:21:36.053 --> 00:21:37.673 line:88% align:center
+00:21:41.833 --> 00:21:43.453 line:88% align:center
 Cette ligne, c'est le temps.
 
 371
-00:21:37.753 --> 00:21:44.073 line:88% align:center
+00:21:43.533 --> 00:21:49.853 line:88% align:center
 De 1994, mon livre, à novembre 2026
 : des textes clés, une sélection.
 
 372
-00:21:44.153 --> 00:21:47.673 line:88% align:center
+00:21:49.933 --> 00:21:53.453 line:88% align:center
 En dessous, deux séries mesurées.
 
 373
-00:21:47.753 --> 00:21:49.903 line:88% align:center
+00:21:53.533 --> 00:21:55.683 line:88% align:center
 Le nombre de modèles par an, autour
 de cent dix par an depuis 2023.
 
 374
-00:21:50.053 --> 00:21:56.203 line:88% align:center
+00:21:55.833 --> 00:22:01.983 line:88% align:center
 Pas d'accélération.
 
 375
-00:21:56.453 --> 00:22:01.203 line:88% align:center
+00:22:02.233 --> 00:22:06.983 line:88% align:center
 Ce qui accélère, c'est leur autonomie
 : ce qu'un agent sait tenir tout seul.
 
 376
-00:22:01.353 --> 00:22:06.603 line:88% align:center
+00:22:07.133 --> 00:22:12.383 line:88% align:center
 L'horizon de tâche mesuré par METR
 double en 218 jours, puis 150, puis 114.
 
 377
-00:22:06.853 --> 00:22:15.373 line:88% align:center
+00:22:12.633 --> 00:22:21.153 line:88% align:center
 C'est cette courbe-là
 qui déplace nos métiers.
 
 378
-00:22:15.453 --> 00:22:18.103 line:88% align:center
+00:22:21.233 --> 00:22:23.883 line:88% align:center
 Et cette mesure même commence
 à montrer ses limites.
 
 NOTE journee/concepts
 
 379
-00:22:18.713 --> 00:22:22.533 line:88% align:center
+00:22:24.493 --> 00:22:28.313 line:88% align:center
 De ces textes sortent seize concepts.
 
 380
-00:22:22.613 --> 00:22:25.463 line:88% align:center
+00:22:28.393 --> 00:22:31.243 line:88% align:center
 Vous allez les entendre toute la journée.
 
 NOTE journee/graph
 
 381
-00:22:26.153 --> 00:22:29.473 line:88% align:center
+00:22:31.933 --> 00:22:35.253 line:88% align:center
 Reliés entre eux, ils forment un
 graphe : celui de la journée.
 
 382
-00:22:29.553 --> 00:22:32.903 line:88% align:center
+00:22:35.333 --> 00:22:38.683 line:88% align:center
 Encore un : vous aurez
 compris que j'aime ça.
 
 NOTE journee/talks
 
 383
-00:22:33.413 --> 00:22:35.763 line:88% align:center
+00:22:39.193 --> 00:22:41.543 line:88% align:center
 Et chaque intervention
 d'aujourd'hui s'y accroche.
 
 384
-00:22:35.913 --> 00:22:39.463 line:88% align:center
+00:22:41.693 --> 00:22:45.243 line:88% align:center
 À dix heures, le context
 engineering, avec Thomas Salmon.
 
 385
-00:22:39.613 --> 00:22:43.323 line:88% align:center
+00:22:45.393 --> 00:22:49.103 line:88% align:center
 À treize heures quinze, les sept
 principes d'ingénierie agentique
 
 386
-00:22:43.323 --> 00:22:46.633 line:88% align:center
+00:22:49.103 --> 00:22:52.413 line:88% align:center
 de Carl Lapierre, et la supply
 chain avec Dwayne McDaniel.
 
 387
-00:22:46.713 --> 00:22:51.433 line:88% align:center
+00:22:52.493 --> 00:22:57.213 line:88% align:center
 Et à seize heures quinze, Sébastien
 Castiel pose la question qui fâche.
 
 388
-00:22:51.513 --> 00:22:55.463 line:88% align:center
+00:22:57.293 --> 00:23:01.243 line:88% align:center
 Si un agent IA écrit le code, qu'est-ce
 qui fait encore de moi un développeur ?
 
 NOTE journee/agenda
 
 389
-00:22:56.053 --> 00:22:57.673 line:88% align:center
+00:23:01.833 --> 00:23:03.453 line:88% align:center
 Voici l'agenda complet.
 
 390
-00:22:57.753 --> 00:22:59.673 line:88% align:center
+00:23:03.533 --> 00:23:05.453 line:88% align:center
 Je vous laisse avec deux questions.
 
 391
-00:22:59.753 --> 00:23:01.173 line:88% align:center
+00:23:05.533 --> 00:23:06.953 line:88% align:center
 Qui écrit le manuel ?
 
 392
-00:23:01.253 --> 00:23:02.673 line:88% align:center
+00:23:07.033 --> 00:23:08.453 line:88% align:center
 Et qui décide ?
 
 393
-00:23:02.753 --> 00:23:04.073 line:88% align:center
+00:23:08.533 --> 00:23:09.853 line:88% align:center
 Posez-les à chaque intervenant.
 
 394
-00:23:04.153 --> 00:23:07.473 line:88% align:center
+00:23:09.933 --> 00:23:13.253 line:88% align:center
 Vous êtes développeurs : vous
 l'avez vu venir avant les autres.
 
 395
-00:23:07.553 --> 00:23:08.773 line:88% align:center
+00:23:13.333 --> 00:23:14.553 line:88% align:center
 Soyez les éclaireurs.
 
 396
-00:23:08.853 --> 00:23:12.103 line:88% align:center
+00:23:14.633 --> 00:23:17.883 line:88% align:center
 Merci, et bonne journée à /dev/mtl.
 
