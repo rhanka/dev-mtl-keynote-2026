@@ -15,11 +15,15 @@
 //   LLM_MESH_URL, LLM_MESH_TOKEN, LLM_API_STYLE, LLM_MODEL, LLM_FALLBACK_MODEL, LLM_TIMEOUT_SECONDS (optional in-process LLM)
 //   S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY   optional DB snapshots (off by default on PVC)
 //   S3_PREFIX               default keynote-feedbacks          SNAPSHOT_MINUTES     default 15
+//   POLL_BACKUP_DIR         default DATA_DIR/backups (JSON backup before every poll reset/purge/mode switch; copied to
+//                           s3://S3_BUCKET/S3_PREFIX/poll-backups/ when the S3_* variables are set)
+//   POLL_SLIDE_REFRESH_SECONDS default 60 (in-process LLM pass for GET /api/polls/analysis/slide; only with LLM_MESH_URL)
 //   PORT (8080), HOST (0.0.0.0)
 import http from 'node:http';
 import path from 'node:path';
 import { DEFAULT_FORMAT, isFormatId } from '../../../polls/server/src/analytics.ts';
 import { DEFAULT_LLM_MODEL, FALLBACK_LLM_MODEL, createHttpGatewayAdapter } from '../../../polls/server/src/llm-adapter.ts';
+import { createBackupSink } from '../../../polls/server/src/ops.ts';
 import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
 import { openDb } from './db.ts';
 import { createOidc } from './oidc.ts';
@@ -47,6 +51,11 @@ const llmAdapter: LlmAdapter | null = llmUrl
     })
   : null;
 
+const s3 = { endpoint: env.S3_ENDPOINT || '', region: env.S3_REGION || '', bucket: env.S3_BUCKET || '', accessKey: env.S3_ACCESS_KEY || '', secretKey: env.S3_SECRET_KEY || '', prefix: (env.S3_PREFIX || 'keynote-feedbacks').replace(/^\/|\/$/g, '') };
+const s3On = !!(s3.endpoint && s3.region && s3.bucket && s3.accessKey && s3.secretKey);
+const backupDir = (env.POLL_BACKUP_DIR || '').trim() || path.join(dataDir, 'backups');
+const pollBackupSink = createBackupSink({ dir: backupDir, s3: s3On ? s3 : null });
+
 const { app, polls, hmacSource, sweep, close } = createApp({
   publicUrl, siteUrl, siteOrigins: list(env.SITE_ORIGINS).length ? list(env.SITE_ORIGINS) : [new URL(siteUrl).origin],
   tenantId: env.TENANT_ID || 'sent-tech', workspaceId: env.WORKSPACE_ID || 'dev-mtl-keynote-2026',
@@ -59,17 +68,18 @@ const { app, polls, hmacSource, sweep, close } = createApp({
   analysisTimeoutMs: llmTimeoutSec * 1000,
   pollDraftTtlSec: (+(env.POLL_DRAFT_TTL_MINUTES || 30) || 30) * 60,
   pollWritesPerMinute: +(env.POLL_WRITES_PER_MINUTE || 60) || 60,
+  pollBackupSink,
+  pollSlideRefreshMs: Math.max(10, +(env.POLL_SLIDE_REFRESH_SECONDS || 60) || 60) * 1000,
 }, { db, oidc });
 
 sweep(); setInterval(sweep, 10 * 60 * 1000).unref();
-const s3 = { endpoint: env.S3_ENDPOINT || '', region: env.S3_REGION || '', bucket: env.S3_BUCKET || '', accessKey: env.S3_ACCESS_KEY || '', secretKey: env.S3_SECRET_KEY || '', prefix: (env.S3_PREFIX || 'keynote-feedbacks').replace(/^\/|\/$/g, '') };
-const snapshots = s3.endpoint && s3.region && s3.bucket && s3.accessKey && s3.secretKey ? createSnapshotter(db, s3, path.join(dataDir, 'snapshots')) : null;
+const snapshots = s3On ? createSnapshotter(db, s3, path.join(dataDir, 'snapshots')) : null;
 const snap = async (why: string) => { if (!snapshots) return; try { const r = await snapshots(); if (r === 'uploaded') console.log('snapshot uploaded (' + why + ')'); } catch (e) { console.error('snapshot failed (' + why + '):', e instanceof Error ? e.message : e); } };
 if (snapshots) setInterval(() => snap('timer'), (+(env.SNAPSHOT_MINUTES || 15) || 15) * 60 * 1000).unref();
 
 const server = http.createServer(streamListener(app, publicUrl));
 const port = +(env.PORT || 8080), host = env.HOST || '0.0.0.0';
-server.listen(port, host, () => console.log('keynote feedbacks+polls: listening on ' + host + ':' + port + '   public: ' + publicUrl + '   site: ' + siteUrl + '   issuer: ' + oidc.issuer + '   poll: ' + pollFormat + '   hmac: ' + hmacSource + '   snapshots: ' + (snapshots ? 's3://' + s3.bucket + '/' + s3.prefix : 'sqlite-only')));
+server.listen(port, host, () => console.log('keynote feedbacks+polls: listening on ' + host + ':' + port + '   public: ' + publicUrl + '   site: ' + siteUrl + '   issuer: ' + oidc.issuer + '   poll: ' + pollFormat + '   hmac: ' + hmacSource + '   snapshots: ' + (snapshots ? 's3://' + s3.bucket + '/' + s3.prefix : 'sqlite-only') + '   poll backups: ' + backupDir + (s3On ? ' + s3' : '') + '   poll mode: ' + polls.store.getMode()));
 for (const sig of ['SIGTERM', 'SIGINT'] as const) process.on(sig, () => {
   close();
   server.close(async () => {

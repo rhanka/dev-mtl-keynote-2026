@@ -28,7 +28,24 @@ import {
   validateSelectedThemes,
 } from '../../../polls/server/src/analytics.ts';
 import type { DepthMode, FormatId, LiveGraphPayload, PollResults, ScopeMode } from '../../../polls/server/src/analytics.ts';
+import { MIN_CELL_SIZE } from '../../../polls/server/src/analytics.ts';
 import { DEFAULT_LLM_TIMEOUT_MS } from '../../../polls/server/src/llm-adapter.ts';
+import {
+  DEFAULT_SIMULATION_COUNT,
+  DEFAULT_SIMULATION_DURATION_SEC,
+  DEFAULT_SIMULATION_SEED,
+  MAX_SIMULATION_COUNT,
+  MAX_SIMULATION_DURATION_SEC,
+  buildSlidePayload,
+  createBackupSink,
+  generateSyntheticParticipants,
+  isBackupId,
+  isPollMode,
+  planArrivals,
+  syntheticKey,
+  syntheticParticipantAt,
+} from '../../../polls/server/src/ops.ts';
+import type { ArrivalEvent, BackupInfo, BackupSink, SlidePayload, SyntheticParticipant } from '../../../polls/server/src/ops.ts';
 import type { LlmAdapter } from '../../../polls/server/src/llm-adapter.ts';
 import { buildRemoteEngramGraph } from './engram.ts';
 import type { RemoteEngramGraph } from './engram.ts';
@@ -57,6 +74,14 @@ export type PollsRouterConfig = {
   pingMs?: number;
   broadcastDebounceMs?: number;
   maxClients?: number;
+  /** JSON backups written before every reset/purge/mode switch (DATA_DIR/backups, optional S3). Default: in memory. */
+  backupSink?: BackupSink | null;
+  /** In-process LLM pass for the pre-rendered slide, at most once per period while responses arrive (default 60 s). */
+  slideRefreshMs?: number;
+  /** Minimum age before the cached slide is rebuilt from the current aggregates on read (default 5 s). */
+  slideMinRebuildMs?: number;
+  /** Tick of the server-side rehearsal simulation (default 250 ms). */
+  simulationTickMs?: number;
   now?: () => number;
 };
 
@@ -209,6 +234,9 @@ export function createPollsRouter(
   let lastAnalyzedRev = -1;
   let lastPeriodicAt = 0;
   let analysisInFlight: Promise<PollAnalysisDossier> | null = null;
+  // Last valid raw model output (templates with {{metric_id}}): re-rendered on the current aggregates for the slide,
+  // so the numbers quoted by the LLM wording always match the live counts (memory only; the analyst pushes every 60 s).
+  let lastLlmRaw: { raw: unknown; model: string; provider: string; generatedAt: string } | null = null;
 
   const initSaved = store.getAnalysis();
   if (initSaved && initSaved.source === 'llm') {
@@ -227,6 +255,9 @@ export function createPollsRouter(
       });
       if (!res.usedFallback && res.dossier.source === 'llm') {
         lastValidLlm = res.dossier;
+        if (res.rawModelOutput !== undefined) {
+          lastLlmRaw = { raw: res.rawModelOutput, model: res.dossier.model, provider: res.dossier.provider, generatedAt: res.dossier.generatedAt };
+        }
       }
       lastAnalyzedRev = results.rev;
       if (why === 'periodic') lastPeriodicAt = now();
@@ -273,6 +304,317 @@ export function createPollsRouter(
       periodicAnalysisTimer = null;
     }
     for (const sub of [...subscribers]) sub.close();
+    stopOps();
+  };
+
+  // ---------- body helper ----------
+  const readBody = async (c: Context): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; res: Response }> => {
+    let text = '';
+    try {
+      text = await c.req.text();
+    } catch {
+      return { ok: false, res: c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400) };
+    }
+    if (!text.trim()) return { ok: true, body: {} };
+    try {
+      const parsed = JSON.parse(text) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, res: c.json({ code: 'invalid_body', error: 'Body must be a JSON object' }, 400) };
+      }
+      return { ok: true, body: parsed as Record<string, unknown> };
+    } catch {
+      return { ok: false, res: c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400) };
+    }
+  };
+
+  // ---------- mode guard & backups ----------
+  const backupSink: BackupSink = cfg.backupSink || createBackupSink({ now });
+  /** In live mode, destructive or synthetic actions need { force: true } (protects the real run). */
+  const liveGuard = (c: Context, body: Record<string, unknown>, action: string): Response | null => {
+    if (store.getMode() !== 'live' || body.force === true) return null;
+    return c.json({ code: 'live_mode', error: `Poll is in live mode: ${action} requires { "force": true }`, mode: 'live' }, 409);
+  };
+  const backupNow = async (reason: string): Promise<BackupInfo> => backupSink.write(store.exportBackup(), reason);
+  const backupOrFail = async (c: Context, reason: string): Promise<{ ok: true; backup: BackupInfo } | { ok: false; res: Response }> => {
+    try {
+      return { ok: true, backup: await backupNow(reason) };
+    } catch (e) {
+      console.error('poll backup failed (' + reason + '):', e instanceof Error ? e.message : e);
+      return { ok: false, res: c.json({ code: 'backup_failed', error: 'Backup could not be written: nothing was purged' }, 500) };
+    }
+  };
+  const publicBackup = (b: BackupInfo) => ({
+    id: b.id,
+    createdAt: b.createdAt,
+    reason: b.reason,
+    mode: b.mode,
+    counts: b.counts,
+    bytes: b.bytes,
+    file: b.file,
+    s3Key: b.s3Key,
+    ...(b.s3Error ? { s3Error: b.s3Error } : {}),
+  });
+
+  const resetCaches = () => {
+    resultsVersion = -1;
+    graphVersion = -1;
+    engramVersion = -1;
+    engramFullVersion = -1;
+    cachedResults = null;
+    cachedGraph = null;
+    cachedEngram = null;
+    cachedEngramFull = null;
+    lastValidLlm = null;
+    lastLlmRaw = null;
+    lastAnalyzedRev = -1;
+    lastPeriodicAt = 0;
+    slideCache = null;
+    slideStamp = '';
+    slideBuiltAt = 0;
+    slideLlmSubmitted = -1;
+  };
+
+  // ---------- pre-rendered "faits marquants" slide ----------
+  const slideRefreshMs = cfg.slideRefreshMs ?? 60_000;
+  const slideMinRebuildMs = cfg.slideMinRebuildMs ?? 5_000;
+  let slideCache: SlidePayload | null = null;
+  let slideStamp = '';
+  let slideBuiltAt = 0;
+  let slideLlmSubmitted = -1;
+  let slideLlmAt = 0;
+  let slideInFlight: Promise<SlidePayload> | null = null;
+  let slideFallbackReason: string | undefined;
+
+  const slideStampOf = (): string => {
+    const r = getResults();
+    const a = store.getAnalysis();
+    return [r.format.id, r.funnel.submitted, r.funnel.complete, r.status, store.getMode(), a?.source || '', a?.generatedAt || ''].join('|');
+  };
+
+  /** Synchronous rebuild (cheap): last LLM wording re-rendered on the current aggregates, else deterministic rules. */
+  const buildSlideNow = (): SlidePayload => {
+    const results = getResults();
+    let dossier = store.getAnalysis();
+    if (lastLlmRaw && results.funnel.submitted >= MIN_CELL_SIZE) {
+      const again = validateAndReinjectAnalysis(lastLlmRaw.raw, buildAggregateCatalog(results), {
+        source: 'llm',
+        model: lastLlmRaw.model,
+        provider: lastLlmRaw.provider,
+        generatedAt: lastLlmRaw.generatedAt,
+      });
+      if (again.ok) dossier = again.dossier;
+    }
+    slideCache = buildSlidePayload(results, dossier, {
+      mode: store.getMode(),
+      simulated: store.getSimulatedCount(),
+      nowIso: new Date(now()).toISOString(),
+      fallbackReason: slideFallbackReason || (cfg.llmAdapter ? 'awaiting_llm_pass' : 'no_llm_adapter'),
+    });
+    slideStamp = slideStampOf();
+    slideBuiltAt = now();
+    return slideCache;
+  };
+
+  /** Full refresh: one in-process LLM pass when an adapter is configured (timeout + fallback inside), then rebuild. */
+  const refreshSlide = async (opts: { llm?: boolean } = {}): Promise<SlidePayload> => {
+    if (slideInFlight) return slideInFlight;
+    const task = (async () => {
+      const results = getResults();
+      if (opts.llm !== false && cfg.llmAdapter && results.funnel.submitted >= MIN_CELL_SIZE) {
+        slideLlmSubmitted = results.funnel.submitted;
+        slideLlmAt = now();
+        try {
+          const d = await triggerAnalysis('periodic');
+          slideFallbackReason = d.source === 'llm' ? undefined : d.fallbackReason || 'llm_unavailable';
+        } catch (e) {
+          slideFallbackReason = 'llm_error';
+          console.error('slide LLM pass failed:', e instanceof Error ? e.message : e);
+        }
+      }
+      return buildSlideNow();
+    })();
+    slideInFlight = task;
+    try {
+      return await task;
+    } finally {
+      if (slideInFlight === task) slideInFlight = null;
+    }
+  };
+
+  /** Cached slide, rebuilt from the aggregates when responses arrived and the cache is older than slideMinRebuildMs. */
+  const getSlide = (): SlidePayload => {
+    if (!slideCache) return buildSlideNow();
+    if (now() - slideBuiltAt >= slideMinRebuildMs && slideStampOf() !== slideStamp) return buildSlideNow();
+    return slideCache;
+  };
+
+  const slideTick = () => {
+    if (!cfg.llmAdapter || slideRefreshMs <= 0) return;
+    const submitted = getResults().funnel.submitted;
+    if (submitted < MIN_CELL_SIZE || submitted === slideLlmSubmitted) return;
+    if (slideLlmAt > 0 && now() - slideLlmAt < slideRefreshMs) return;
+    void refreshSlide().catch(() => {});
+  };
+  let slideTimer: ReturnType<typeof setInterval> | null = null;
+  if (cfg.llmAdapter && slideRefreshMs > 0) {
+    slideTimer = setInterval(slideTick, Math.min(slideRefreshMs, 5_000));
+    slideTimer.unref?.();
+  }
+
+  // ---------- synthetic participants (server-side rehearsal simulation & external load injector) ----------
+  const simulationTickMs = cfg.simulationTickMs ?? 250;
+  type SimRun = {
+    id: string;
+    seed: number;
+    count: number;
+    durationSec: number;
+    startedAt: number;
+    participants: SyntheticParticipant[];
+    events: ArrivalEvent[];
+    cursor: number;
+    arrived: number;
+    submitted: number;
+    skipped: number;
+    finishedAt: number | null;
+    stoppedAt: number | null;
+  };
+  let simRun: SimRun | null = null;
+  let simTimer: ReturnType<typeof setInterval> | null = null;
+
+  const applySynthetic = (
+    runId: string,
+    p: SyntheticParticipant,
+    step: 'arrive' | 'submit',
+    t: number
+  ): { ok: true; alreadySubmitted: boolean } | { ok: false; code: string } => {
+    const key = syntheticKey(runId, p.index);
+    const formatId = store.getFormat();
+    if (store.getStatus() === 'closed') return { ok: false, code: 'poll_closed' };
+    store.recordEnrollment(key, t, draftTtlSec * 1000);
+    if (step === 'arrive') {
+      if (store.hasSubmitted(key)) return { ok: true, alreadySubmitted: true };
+      store.saveDraft(key, {
+        formatId,
+        defaultScope: p.defaultScope,
+        depthMode: p.depthMode,
+        selectedThemes: p.selectedThemes,
+        answers: p.draftAnswers,
+        qIndex: Object.keys(p.draftAnswers).length,
+        nowMs: t,
+        ttlMs: draftTtlSec * 1000,
+      });
+      return { ok: true, alreadySubmitted: false };
+    }
+    const res = store.submit({
+      emailHmac: key,
+      formatId,
+      respondentType: p.respondentType,
+      defaultScope: p.defaultScope,
+      depthMode: p.depthMode,
+      selectedThemes: p.selectedThemes,
+      answers: p.answers,
+      isComplete: p.isComplete,
+      answeredCount: p.answeredCount,
+      openFeedbackClean: p.openFeedback,
+      nowMs: t,
+      simulated: true,
+    });
+    if (!res.alreadySubmitted) scheduleBroadcast(false);
+    return { ok: true, alreadySubmitted: res.alreadySubmitted };
+  };
+
+  const stopSimulation = (): boolean => {
+    if (simTimer) {
+      clearInterval(simTimer);
+      simTimer = null;
+    }
+    if (simRun && simRun.finishedAt === null && simRun.stoppedAt === null) {
+      simRun.stoppedAt = now();
+      return true;
+    }
+    return false;
+  };
+
+  const tickSimulation = (): void => {
+    const run = simRun;
+    if (!run || run.finishedAt !== null || run.stoppedAt !== null) return;
+    const elapsed = now() - run.startedAt;
+    while (run.cursor < run.events.length && run.events[run.cursor].atMs <= elapsed) {
+      const e = run.events[run.cursor++];
+      const r = applySynthetic(run.id, run.participants[e.index], e.kind, now());
+      if (!r.ok) run.skipped++;
+      else if (e.kind === 'arrive') run.arrived++;
+      else if (!r.alreadySubmitted) run.submitted++;
+    }
+    if (run.cursor >= run.events.length) {
+      run.finishedAt = now();
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+    }
+  };
+
+  const simulationStatus = () => {
+    const run = simRun;
+    if (!run) return { running: false, run: null };
+    return {
+      running: run.finishedAt === null && run.stoppedAt === null,
+      run: {
+        id: run.id,
+        seed: run.seed,
+        count: run.count,
+        durationSec: run.durationSec,
+        startedAt: new Date(run.startedAt).toISOString(),
+        endsAt: new Date(run.startedAt + run.durationSec * 1000).toISOString(),
+        arrived: run.arrived,
+        submitted: run.submitted,
+        skipped: run.skipped,
+        finishedAt: run.finishedAt === null ? null : new Date(run.finishedAt).toISOString(),
+        stoppedAt: run.stoppedAt === null ? null : new Date(run.stoppedAt).toISOString(),
+      },
+    };
+  };
+
+  const startSimulation = (count: number, durationSec: number, seed: number) => {
+    stopSimulation();
+    const participants = generateSyntheticParticipants(count, seed);
+    const t = now();
+    simRun = {
+      id: 'r' + (seed >>> 0).toString(36) + t.toString(36),
+      seed,
+      count: participants.length,
+      durationSec,
+      startedAt: t,
+      participants,
+      events: planArrivals(participants, durationSec * 1000, seed),
+      cursor: 0,
+      arrived: 0,
+      submitted: 0,
+      skipped: 0,
+      finishedAt: null,
+      stoppedAt: null,
+    };
+    tickSimulation();
+    if (simRun.finishedAt === null && simulationTickMs > 0) {
+      simTimer = setInterval(tickSimulation, simulationTickMs);
+      simTimer.unref?.();
+    }
+    return simulationStatus();
+  };
+
+  const stopOps = () => {
+    stopSimulation();
+    if (slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+  };
+
+  const intIn = (raw: unknown, def: number, min: number, max: number): number | null => {
+    if (raw === undefined || raw === null) return def;
+    if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < min || raw > max) return null;
+    return raw;
   };
 
   // ---------- dedicated per-user poll write rate limiter ----------
@@ -816,7 +1158,9 @@ export function createPollsRouter(
       }
       lastValidLlm = checked.dossier;
       lastAnalyzedRev = results.rev;
+      lastLlmRaw = { raw: body.rawModelOutput, model, provider, generatedAt: nowIso };
       store.setAnalysis(checked.dossier);
+      buildSlideNow();
       scheduleBroadcast(true);
       return c.json({ ok: true, analysis: checked.dossier });
     }
@@ -827,63 +1171,244 @@ export function createPollsRouter(
     );
   });
 
+  // Reset of the results (every run of the deck in rehearsal). Always backed up first. In live: { force: true }.
+  // { simulatedOnly: true } removes the synthetic participants only (allowed in live, the real answers stay).
   router.post('/admin/reset', async (c) => {
-    const auth = requireAdmin(c);
+    const auth = requireAdminOrAnalysisToken(c);
     if (!auth.ok) return auth.res;
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const body = parsed.body;
     let nextFormat: FormatId | undefined;
-    try {
-      const text = await c.req.text();
-      if (text.trim()) {
-        const parsed = JSON.parse(text) as { format?: unknown };
-        if (parsed.format !== undefined) {
-          if (!isFormatId(parsed.format)) {
-            return c.json({ code: 'invalid_format', error: 'Format must be v2' }, 400);
-          }
-          nextFormat = 'v2';
-        }
+    if (body.format !== undefined) {
+      if (!isFormatId(body.format)) {
+        return c.json({ code: 'invalid_format', error: 'Format must be v2' }, 400);
       }
-    } catch {
-      return c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400);
+      nextFormat = 'v2';
     }
-    store.reset({ formatId: nextFormat, nowMs: now() });
-    resultsVersion = -1;
-    graphVersion = -1;
-    engramVersion = -1;
-    engramFullVersion = -1;
-    cachedResults = null;
-    cachedGraph = null;
-    cachedEngram = null;
-    cachedEngramFull = null;
-    lastValidLlm = null;
-    lastAnalyzedRev = -1;
-    lastPeriodicAt = 0;
+    const simulatedOnly = body.simulatedOnly === true;
+    if (!simulatedOnly) {
+      const refused = liveGuard(c, body, 'reset');
+      if (refused) return refused;
+    }
+    const b = await backupOrFail(c, simulatedOnly ? 'reset-simulated' : 'reset');
+    if (!b.ok) return b.res;
+    stopSimulation();
+    let removed: { submissions: number; openAnswers: number; enrollments: number } | undefined;
+    if (simulatedOnly) removed = store.purgeSimulated();
+    else store.reset({ formatId: nextFormat, nowMs: now() });
+    resetCaches();
     scheduleBroadcast(true);
     return c.json({
       ok: true,
       status: store.getStatus(),
       format: store.getFormat(),
+      mode: store.getMode(),
       rev: store.getDataVersion(),
+      backup: publicBackup(b.backup),
+      ...(removed ? { simulatedRemoved: removed } : {}),
     });
   });
 
+  // Purge of the e-mail HMACs (privacy). Always backed up first. In live: { force: true }.
   router.post('/admin/purge', async (c) => {
-    const auth = requireAdmin(c);
+    const auth = requireAdminOrAnalysisToken(c);
     if (!auth.ok) return auth.res;
-    let includeCompanies = false;
-    let includeOpenAnswers = false;
-    try {
-      const text = await c.req.text();
-      if (text.trim()) {
-        const parsed = JSON.parse(text) as { includeCompanies?: unknown; includeOpenAnswers?: unknown };
-        includeCompanies = parsed.includeCompanies === true;
-        includeOpenAnswers = parsed.includeOpenAnswers === true;
-      }
-    } catch {
-      return c.json({ code: 'invalid_json', error: 'Invalid JSON body' }, 400);
-    }
-    const purged = store.purgeEmails({ includeCompanies, includeOpenAnswers, nowMs: now() });
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const body = parsed.body;
+    const refused = liveGuard(c, body, 'purge');
+    if (refused) return refused;
+    const b = await backupOrFail(c, 'purge');
+    if (!b.ok) return b.res;
+    const purged = store.purgeEmails({
+      includeCompanies: body.includeCompanies === true,
+      includeOpenAnswers: body.includeOpenAnswers === true,
+      nowMs: now(),
+    });
     scheduleBroadcast(true);
-    return c.json({ ok: true, purged });
+    return c.json({ ok: true, purged, backup: publicBackup(b.backup) });
+  });
+
+  router.get('/admin/backups', (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const items = backupSink.list().map(publicBackup);
+    return c.json({ count: items.length, items });
+  });
+
+  router.get('/admin/backups/:id', (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const id = c.req.param('id');
+    const body = isBackupId(id) ? backupSink.read(id) : null;
+    if (!body) return c.json({ code: 'not_found', error: 'Backup not found' }, 404);
+    c.header('Content-Type', 'application/json; charset=utf-8');
+    return c.body(body, 200);
+  });
+
+  // Poll mode: rehearsal (default; reset/purge/simulate allowed) or live (real run; switching backs up + purges once).
+  router.get('/admin/mode', (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const r = getResults();
+    return c.json({
+      ...store.getModeInfo(),
+      status: r.status,
+      submitted: r.funnel.submitted,
+      simulated: store.getSimulatedCount(),
+      simulation: simulationStatus(),
+    });
+  });
+
+  router.post('/admin/mode', async (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const body = parsed.body;
+    if (!isPollMode(body.mode)) {
+      return c.json({ code: 'invalid_mode', error: 'mode must be "rehearsal" or "live"' }, 400);
+    }
+    const current = store.getMode();
+    if (body.mode === current) {
+      return c.json({ ok: true, changed: false, purged: false, ...store.getModeInfo() });
+    }
+    if (body.mode === 'live') {
+      stopSimulation();
+      const b = await backupOrFail(c, 'mode-live');
+      if (!b.ok) return b.res;
+      store.reset({ nowMs: now() });
+      store.setMode('live', now());
+      resetCaches();
+      scheduleBroadcast(true);
+      return c.json({ ok: true, changed: true, purged: true, backup: publicBackup(b.backup), ...store.getModeInfo(), status: store.getStatus() });
+    }
+    if (body.force !== true) {
+      return c.json({ code: 'live_mode', error: 'Leaving live mode requires { "force": true }', mode: 'live' }, 409);
+    }
+    store.setMode('rehearsal', now());
+    resetCaches();
+    scheduleBroadcast(true);
+    return c.json({ ok: true, changed: true, purged: false, ...store.getModeInfo() });
+  });
+
+  // Server-side rehearsal simulation: synthetic participants arriving over durationSec (no e-mail, flagged simulated).
+  router.post('/admin/simulate', async (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const body = parsed.body;
+    const refused = liveGuard(c, body, 'simulate');
+    if (refused) return refused;
+    if (store.getStatus() === 'closed') return c.json({ code: 'poll_closed', error: 'Poll is closed' }, 409);
+    const count = intIn(body.count, DEFAULT_SIMULATION_COUNT, 1, MAX_SIMULATION_COUNT);
+    const durationSec = intIn(body.durationSec, DEFAULT_SIMULATION_DURATION_SEC, 0, MAX_SIMULATION_DURATION_SEC);
+    const seed = intIn(body.seed, DEFAULT_SIMULATION_SEED, 0, 0xffffffff);
+    if (count === null) return c.json({ code: 'invalid_count', error: `count must be an integer in [1, ${MAX_SIMULATION_COUNT}]` }, 400);
+    if (durationSec === null) return c.json({ code: 'invalid_duration', error: `durationSec must be an integer in [0, ${MAX_SIMULATION_DURATION_SEC}]` }, 400);
+    if (seed === null) return c.json({ code: 'invalid_seed', error: 'seed must be a non-negative 32-bit integer' }, 400);
+    return c.json({ ok: true, mode: store.getMode(), ...startSimulation(count, durationSec, seed) }, 202);
+  });
+
+  router.get('/admin/simulate', (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    return c.json({ mode: store.getMode(), simulated: store.getSimulatedCount(), ...simulationStatus() });
+  });
+
+  router.post('/admin/simulate/stop', (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const stopped = stopSimulation();
+    return c.json({ ok: true, stopped, ...simulationStatus() });
+  });
+
+  // External load injector: one synthetic participant per call; the injector drives the arrival timing.
+  //   { index, seed?, runId?, step?: "arrive" | "submit", force? }    answers generated server-side for (seed, index)
+  //   { index, runId?, answers, defaultScope?, depthMode?, selectedThemes?, openFeedback?, partial? }    answers supplied
+  router.post('/admin/inject', async (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const body = parsed.body;
+    const refused = liveGuard(c, body, 'inject');
+    if (refused) return refused;
+    const index = intIn(body.index, -1, 0, MAX_SIMULATION_COUNT * 10);
+    if (index === null || index < 0) return c.json({ code: 'invalid_index', error: 'index must be a non-negative integer' }, 400);
+    const seed = intIn(body.seed, DEFAULT_SIMULATION_SEED, 0, 0xffffffff);
+    if (seed === null) return c.json({ code: 'invalid_seed', error: 'seed must be a non-negative 32-bit integer' }, 400);
+    const runIdRaw = body.runId === undefined ? 'inj-' + seed.toString(36) : body.runId;
+    if (typeof runIdRaw !== 'string' || !/^[a-z0-9-]{1,40}$/.test(runIdRaw)) {
+      return c.json({ code: 'invalid_run', error: 'runId must match [a-z0-9-]{1,40}' }, 400);
+    }
+    const step = body.step === undefined ? 'submit' : body.step;
+    if (step !== 'arrive' && step !== 'submit') return c.json({ code: 'invalid_step', error: 'step must be "arrive" or "submit"' }, 400);
+
+    let p: SyntheticParticipant | null = null;
+    if (body.answers !== undefined) {
+      const defaultScope: ScopeMode = isScopeMode(body.defaultScope) ? body.defaultScope : 'enterprise';
+      const depthMode: DepthMode = isDepthMode(body.depthMode) ? body.depthMode : 'fast';
+      const themesCheck = validateSelectedThemes(body.selectedThemes);
+      if (!themesCheck.ok) return c.json({ code: 'invalid_themes', error: themesCheck.error }, 400);
+      const validated = validateAnswers(store.getFormat(), body.answers, {
+        allowEmpty: false,
+        defaultScope,
+        depthMode,
+        selectedThemes: themesCheck.themes,
+      });
+      if (!validated.ok) return c.json({ code: 'invalid_answers', error: validated.error }, 400);
+      if (body.partial !== true && !validated.isComplete) {
+        return c.json({ code: 'incomplete_submission', error: 'All questions must be answered unless partial: true' }, 400);
+      }
+      const scrubbed = scrubOpenFeedback(body.openFeedback);
+      if (!scrubbed.ok) return c.json({ code: 'invalid_open_feedback', error: scrubbed.error }, 400);
+      p = {
+        index,
+        seed,
+        locale: 'fr',
+        defaultScope,
+        depthMode,
+        selectedThemes: themesCheck.themes,
+        answers: validated.answers,
+        draftAnswers: validated.answers,
+        isComplete: validated.isComplete,
+        answeredCount: validated.answeredCount,
+        respondentType: validated.respondentType,
+        openFeedback: scrubbed.value,
+        fillMs: 0,
+      };
+    } else {
+      if (index >= MAX_SIMULATION_COUNT) {
+        return c.json({ code: 'invalid_index', error: `generated participants: index must be < ${MAX_SIMULATION_COUNT}` }, 400);
+      }
+      p = syntheticParticipantAt(index, seed);
+      if (!p) return c.json({ code: 'invalid_index', error: 'No synthetic participant for this index' }, 400);
+    }
+    const r = applySynthetic(runIdRaw, p, step, now());
+    if (!r.ok) return c.json({ code: r.code, error: 'Poll is closed' }, 409);
+    return c.json({ ok: true, step, index, runId: runIdRaw, alreadySubmitted: r.alreadySubmitted, mode: store.getMode() });
+  });
+
+  // Pre-rendered slide of the headline facts (public, no PII, < 5 masking kept): instant cached JSON for the deck.
+  router.get('/analysis/slide', (c) => {
+    const slide = getSlide();
+    const etag = 'W/"slide-' + slide.currentRev + '-' + Date.parse(slide.generatedAt).toString(36) + '"';
+    c.header('ETag', etag);
+    if (c.req.header('if-none-match') === etag) return c.body(null, 304);
+    return c.json(slide);
+  });
+
+  // On-demand regeneration (admin): one LLM pass when the server has an adapter, else the deterministic rules.
+  router.post('/admin/analysis/slide', async (c) => {
+    const auth = requireAdminOrAnalysisToken(c);
+    if (!auth.ok) return auth.res;
+    const parsed = await readBody(c);
+    if (!parsed.ok) return parsed.res;
+    const slide = await refreshSlide({ llm: parsed.body.llm !== false });
+    return c.json({ ok: true, slide });
   });
 
   return {
@@ -898,5 +1423,10 @@ export function createPollsRouter(
     getLiveGraph,
     getEngramGraph,
     subscriberCount: () => subscribers.size,
+    getSlide,
+    refreshSlide,
+    tickSimulation,
+    simulationStatus,
+    backups: backupSink,
   };
 }

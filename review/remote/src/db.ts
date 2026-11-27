@@ -116,6 +116,11 @@ CREATE INDEX IF NOT EXISTS idx_polls_engram_snapshots_lookup ON polls_engram_sna
 /** Idempotent startup migration adding all polls_* tables to an existing comments.db. */
 export function ensurePollsSchema(db: Db): void {
   db.exec(POLLS_SCHEMA);
+  // Synthetic participants (rehearsal simulation, load injector) are flagged so they can be purged or excluded.
+  for (const table of ['polls_submissions', 'polls_open_feedback']) {
+    const cols = db.prepare('PRAGMA table_info(' + table + ')').all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'simulated')) db.exec('ALTER TABLE ' + table + ' ADD COLUMN simulated INTEGER NOT NULL DEFAULT 0');
+  }
 }
 
 /** Opens (and creates/migrates) the database; `:memory:` for tests. */
