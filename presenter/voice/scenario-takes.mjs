@@ -246,6 +246,22 @@ else if (cmd === 'redo-plan') {
   }
   writeJson(path.resolve(String(arg('out'))), { jobs, copies: [] }); console.log(jobs.length + ' take(s) to make again');
 }
+// cut-fillers --takes <wav,wav> : removes the filled pauses left in an installed take. Each one (voiced sound in a gap between two
+// transcribed words) is cut out between the quietest points next to the two words, a 0.2 s silence put in its place, 15 ms fades.
+// The result is the next take number, transcribed again (the build reads its word times: sentence windows and cue words follow).
+else if (cmd === 'cut-fillers') {
+  for (const file of String(arg('takes')).split(',').map((x) => path.resolve(x))) {
+    const m = /^(.*)\.(fr|en)\.syn\.t(\d+)\.wav$/.exec(path.basename(file)), l = m[2], stt0 = readJson(file.replace(/\.wav$/, '.json'), null), ev = hesitations(file, stt0).ev.filter((e) => e.k === 'filled'), x = readPcm(file);
+    if (!ev.length) { console.log(path.basename(file), 'no filled pause'); continue; }
+    const cuts = ev.map((e) => { const W = stt0.segments, i = W.findIndex((w) => Math.abs(w.end - e.at) < 1e-6 && w.text.trim() === e.after), b = W[i].end, a2 = W[i + 1].start; return [quietest(x, b - 0.04 + +arg('late', 0), b + 0.1 + +arg('late', 0)), quietest(x, a2 - 0.1, a2 + 0.04), e]; }).filter((c) => c[1] > c[0]).sort((p, q) => p[0] - q[0]);
+    const parts = []; let at = 0; for (const [ca, cb] of cuts) { parts.push(fade(x.slice(at, ca))); parts.push(new Int16Array(Math.round(0.2 * SR))); at = cb; } parts.push(fade(x.slice(at)));
+    const y = new Int16Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { y.set(p, o); o += p.length; }
+    const out = file.replace(/\.t\d+\.wav$/, '.t' + (+m[3] + 1) + '.wav'); writeWav(out, y); const stt = await transcribe(out, { language: l }); writeJson(out.replace(/\.wav$/, '.json'), stt);
+    const h = hesitations(out, stt), words = (t) => String(t.text || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).join(' '), sameWords = words(stt0) === words(stt);
+    const mk = path.join(path.dirname(file), m[1] + '.' + l + '.scenario-take'), mm = readJson(mk, null); if (mm) writeJson(mk, { ...mm, t: +m[3] + 1, cutFillers: cuts.length });
+    console.log(path.basename(out), 'cut', cuts.map(([ca, cb, e]) => 'after « ' + e.after + ' » ' + ((cb - ca) / SR).toFixed(2) + ' s -> 0.20 s').join('; '), '| filled now', h.filled, 'hes', h.total, h.ev.map((e) => e.k + '@' + e.at.toFixed(1) + ' ' + (e.after || e.w)).join(','), '| same words:', sameWords, sameWords ? '' : '\n  before: ' + words(stt0) + '\n  after:  ' + words(stt));
+  }
+}
 else if (cmd === 'apply') { for (const n of String(arg('scenarios', 'full-track,fast-track')).split(',')) { const r = apply(n); console.log(n + ': ' + r.chapters.length + ' chapter(s) now speak their own lines'); for (const x of r.notes) console.log('  ' + x); } }
 else if (cmd === 'report') {
   const rep = readJson(REPORT, {}), rows = Object.values(rep), sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
