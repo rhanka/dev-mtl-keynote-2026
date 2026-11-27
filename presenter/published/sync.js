@@ -290,6 +290,7 @@
     lang: uiLang(),
     sound: PIN_SOUND === '1' ? true : false,
     clip: false,
+    d3: false, // the screen shows the 3D scene (cube of the remote)
     chronoRunning: false,
     chronoBaseMs: 0,
     chronoStartAt: 0
@@ -386,6 +387,7 @@
       lang: state.lang,
       sound: state.sound,
       clip: !!state.clip,
+      d3: !!state.d3,
       chronoRunning: !!state.chronoRunning,
       chronoBaseMs: Math.max(0, Math.round(state.chronoBaseMs || 0)),
       chronoStartAt: Math.max(0, Math.round(state.chronoStartAt || 0))
@@ -455,13 +457,14 @@
     location.assign(SYNC_ORIGIN + '/auth/login?return_to=' + encodeURIComponent(location.href));
   }
 
-  var CLIP_SUB = 50;
+  var CLIP_SUB = 50, D3_SENT = 501;
   function remotePayload() {
     var payload = {
       chapter: state.chapter || '',
       // the sync service keeps no "clip" field: the manual clip of decision/blind rides in sub (+50), read back in handleRemoteState
       sub: (typeof state.sub === 'number' ? Math.max(0, Math.min(49, Math.round(state.sub))) : 0) + (state.clip ? CLIP_SUB : 0),
-      sentence: typeof state.sentence === 'number' ? Math.max(-1, Math.min(1000, Math.round(state.sentence))) : -1,
+      // no "3D" field in the sync service either: it rides in sentence (+501)
+      sentence: (typeof state.sentence === 'number' ? Math.max(-1, Math.min(400, Math.round(state.sentence))) : -1) + (state.d3 ? D3_SENT : 0),
       playing: !!state.playing,
       mode: (state.mode === 'voice' || state.mode === 'silent' || state.mode === 'manual') ? state.mode : 'manual',
       subs: (state.subs === 'en' || state.subs === 'fr' || state.subs === 'off') ? state.subs : 'fr',
@@ -522,7 +525,8 @@
     }
     if (followScenario(s.scenario, true, !!isInitial, function () { handleRemoteState(s, isInitial, true); })) return;
     var sClip = !isInitial && (s.sub || 0) >= CLIP_SUB; // never started by the state found when connecting
-    if ((s.sub || 0) >= CLIP_SUB) { var s0 = s; s = {}; for (var sk in s0) s[sk] = s0[sk]; s.sub = s0.sub - CLIP_SUB; }
+    var sD3 = typeof s.sentence === 'number' && s.sentence >= D3_SENT - 1;
+    if ((s.sub || 0) >= CLIP_SUB || sD3) { var s0 = s; s = {}; for (var sk in s0) s[sk] = s0[sk]; if (s.sub >= CLIP_SUB) s.sub -= CLIP_SUB; if (sD3) s.sentence -= D3_SENT; }
     var first = Presenter.order()[0] || '';
     var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
     var isHomeReset = !isInitial && !!first &&
@@ -535,7 +539,7 @@
       (s.chronoBaseMs || 0) === 0 &&
       (s.chronoStartAt || 0) === 0 &&
       (chapterChanged || state.playing || chronoHasStarted() || (state.sub || 0) > 0 || state.sentence === 0);
-    if (sameSyncFields(s, state) && sClip === !!state.clip && !isHomeReset) {
+    if (sameSyncFields(s, state) && sClip === !!state.clip && sD3 === !!state.d3 && !isHomeReset) {
       if (s.rev > state.rev) state.rev = s.rev;
       return;
     }
@@ -552,7 +556,8 @@
       subs: s.subs,
       lang: s.lang,
       sound: s.sound,
-      clip: sClip
+      clip: sClip,
+      d3: sD3
     };
     if (typeof s.chronoRunning === 'boolean') msg.chronoRunning = s.chronoRunning;
     if (typeof s.chronoBaseMs === 'number') msg.chronoBaseMs = s.chronoBaseMs;
@@ -738,6 +743,7 @@
     if (typeof m.chronoRunning === 'boolean') state.chronoRunning = m.chronoRunning;
     if (typeof m.chronoBaseMs === 'number' && isFinite(m.chronoBaseMs) && m.chronoBaseMs >= 0) state.chronoBaseMs = Math.round(m.chronoBaseMs);
     if (typeof m.chronoStartAt === 'number' && isFinite(m.chronoStartAt) && m.chronoStartAt >= 0) state.chronoStartAt = Math.round(m.chronoStartAt);
+    if (typeof m.d3 === 'boolean' && m.d3 !== !!state.d3) { state.d3 = m.d3; apply3d(); }
     if ('clip' in m) state.clip = !!m.clip;
     else if (m.chapter && m.chapter !== prev.chapter) state.clip = false;
     if (isReset) {
@@ -817,9 +823,17 @@
       }
     }
 
+    // a live change of the subtitles by a pilot wins over ?subs= of this screen, and shows at once on the current sentence
+    if (!initial && state.subs !== prev.subs) { if (PIN_SUBS) { PIN_SUBS = null; pSet('subs', state.subs); } if (state.subs !== 'off') sentActive = true; }
     if (MUTED_ROLE) silenceClips();
     render();
   }
+  // 2D / 3D of the screen (the cube of the remote): the cinematic scene of the page, entered or left.
+  function apply3d() {
+    if (ROLE !== 'screen' || !window.Cinematic) return;
+    try { if (state.d3) window.Cinematic.enter().then(function () { if (MUTED_ROLE) silenceClips(); }, function () { /* scene not available */ }); else window.Cinematic.exit(); } catch (e) { /* scene not available */ }
+  }
+  function doToggle3d() { claimPilot(); state.d3 = !state.d3; apply3d(); broadcast('option'); }
 
   function flushPending() {
     if (pendingPilotSeek) {
@@ -1399,6 +1413,7 @@
   var SVG_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5s1.3-6.1 3.8-8.5z"/></svg>';
   var SVG_FS_ENTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   var SVG_FS_EXIT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  var SVG_CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
   var SVG_HELP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>';
 
   function haptic(ms) {
@@ -1887,12 +1902,13 @@
       var iSound = makeIconBtn(idOf('sound-btn'), 'sync-opt-icon', SVG_SOUND_OFF, 'Voix de l’écran : coupée', doToggleSound);
       var iLang = makeIconBtn(idOf('lang-btn'), 'sync-opt-icon', SVG_GLOBE, 'Langue : FR', doToggleLang, 'FR');
       var iFs = makeIconBtn(idOf('fs-btn'), 'sync-opt-icon sync-btn-fs', SVG_FS_ENTER, 'Plein écran', doToggleRemoteFullscreen);
+      var i3d = makeIconBtn(idOf('3d-btn'), 'sync-opt-icon', SVG_CUBE, 'Écran : 2D (toucher pour la 3D)', doToggle3d, '2D');
       var iHelp = makeIconBtn(idOf('help-btn'), 'sync-opt-icon', SVG_HELP, 'Aide et raccourcis (?)', function () {
         if (Deck.toggleHelp) Deck.toggleHelp();
       });
-      row.append(iHome, iMode, iSubs, iSound, iLang, iFs, iHelp);
+      row.append(iHome, iMode, iSubs, iSound, iLang, i3d, iFs, iHelp);
       row.addEventListener('click', function (e) { e.stopPropagation(); });
-      return { row: row, bHome: iHome, bMode: iMode, bSubs: iSubs, bSound: iSound, bLang: iLang, bFs: iFs, bHelp: iHelp };
+      return { row: row, bHome: iHome, bMode: iMode, bSubs: iSubs, bSound: iSound, bLang: iLang, b3d: i3d, bFs: iFs, bHelp: iHelp };
     }
 
     var optBar = buildIconBar('');
@@ -2530,6 +2546,7 @@
       bar.bLang._badge.textContent = langBadge;
       bar.bLang.title = langTip;
       bar.bLang.setAttribute('aria-label', langTip);
+      if (bar.b3d) { var tip3d = state.d3 ? 'Écran : 3D (toucher pour la 2D)' : 'Écran : 2D (toucher pour la 3D)'; bar.b3d.dataset.d3 = state.d3 ? '1' : '0'; if (bar.b3d._badge) bar.b3d._badge.textContent = state.d3 ? '3D' : '2D'; bar.b3d.title = tip3d; bar.b3d.setAttribute('aria-label', tip3d); bar.b3d.classList.toggle('is-on', !!state.d3); }
     });
 
     // Upcoming chapters list on speaker
@@ -2840,6 +2857,7 @@
     goHome: doGoHome,
     scenario: function () { return SCENARIO; },
     setScenario: doSetScenario,
+    toggle3d: doToggle3d,
     go: doGoto,
     togglePlay: doTogglePlay,
     setMode: doSetMode,
