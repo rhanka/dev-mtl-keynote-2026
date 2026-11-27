@@ -1882,6 +1882,7 @@ window.USINE_CONTENT = {
     parts: { cyber: ['cyber'], context: ['table', 'manM', 'r6'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'], mcp: ['gateway'], nhi: ['nhi'], inputs: ['pipe'],
       swarm: ['conveyor', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'] }, // the loop: belt, its agents, the work on it
     partsIn: { svc26: { decision: ['h0'] } },
+    lit: { y26: 1 }, // where a station lights up (label framed, drawing in the accent ink, talks window): the 2026 walk only; elsewhere the labels stay plain
     skip: { brk: 1 }
   };
   Object.keys(V).forEach(function (id) { if (V[id].year < 26 || STN.skip[id]) return; V[id].labels.forEach(function (l) { if (STN.labels[l.k]) l.st = STN.labels[l.k]; }); });
@@ -2036,7 +2037,7 @@ window.USINE_CONTENT = {
     var tsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tlink = document.createElementNS('http://www.w3.org/2000/svg', 'line'); // the tie between the window and its label
     tsvg.setAttribute('class', 'us-tlink'); tsvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); tsvg.appendChild(tlink); stage.insertBefore(tsvg, tw);
     var Q = { cur: null, mode: 'idle', fix: [], pend: null };
-    function stOf(l) { return STN && l.st && SD[l.st] ? l.st : null; } // a station of the data, with or without talks (none: it only lights up)
+    function stOf(l) { return STN && l.st && SD[l.st] && (!STN.lit || STN.lit[S.view]) ? l.st : null; } // a station of the data, with or without talks (none: it only lights up)
     function stList() { var have = {}; live.forEach(function (q) { var id = stOf(q.l); if (id) have[id] = 1; }); return STN ? STN.order.filter(function (id) { return have[id]; }) : []; }
     function stParts(id) { var o = STN.partsIn && STN.partsIn[S.view] && STN.partsIn[S.view][id]; return o || STN.parts[id] || []; }
     function rectOf(n) { var a = n.getBoundingClientRect(), b = stage.getBoundingClientRect(), k = S.k || 1; return [(a.left - b.left) / k, (a.top - b.top) / k, (a.right - b.left) / k, (a.bottom - b.top) / k]; }
