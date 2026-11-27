@@ -3,30 +3,30 @@ WEBVTT
 NOTE usine/y22
 
 1
-00:00:00.000 --> 00:00:03.270 line:88% align:center
+00:00:00.200 --> 00:00:02.420 line:88% align:center
 Let me walk you through it at four dates.
 
 2
-00:00:03.270 --> 00:00:06.938 line:88% align:center
+00:00:02.500 --> 00:00:06.320 line:88% align:center
 In 2022, before AI:
 software is built by hand.
 
 3
-00:00:06.938 --> 00:00:11.403 line:88% align:center
+00:00:06.400 --> 00:00:10.820 line:88% align:center
 Humans at every station: spec,
 code, review, deployment.
 
 4
-00:00:11.403 --> 00:00:15.151 line:88% align:center
+00:00:10.900 --> 00:00:13.860 line:88% align:center
 It is slow. But it is
 readable and predictable:
 
 5
-00:00:15.151 --> 00:00:20.175 line:88% align:center
+00:00:13.860 --> 00:00:17.827 line:88% align:center
 we know who did what, and we know
 what it costs and how long it
 
 6
-00:00:20.175 --> 00:00:21.850 line:88% align:center
+00:00:17.827 --> 00:00:19.150 line:88% align:center
 takes, well, roughly.
 

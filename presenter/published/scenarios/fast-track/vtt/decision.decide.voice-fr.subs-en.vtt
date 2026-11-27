@@ -3,98 +3,98 @@ WEBVTT
 NOTE decision/decide
 
 1
-00:00:00.000 --> 00:00:03.212 line:88% align:center
+00:00:00.100 --> 00:00:02.220 line:88% align:center
 Let me show you a real hidden decision.
 
 2
-00:00:03.212 --> 00:00:08.483 line:88% align:center
+00:00:02.300 --> 00:00:06.020 line:88% align:center
 I am building a remote control
 for my own CLI: it is my product.
 
 3
-00:00:08.483 --> 00:00:14.248 line:88% align:center
+00:00:06.100 --> 00:00:09.220 line:88% align:center
 In the middle of its work, an agent
 asks me to countersign a contract.
 
 4
-00:00:14.248 --> 00:00:18.036 line:88% align:center
+00:00:09.300 --> 00:00:12.420 line:88% align:center
 Identifiers, revisions,
 two recomputed hashes.
 
 5
-00:00:18.036 --> 00:00:24.625 line:88% align:center
+00:00:12.500 --> 00:00:17.720 line:88% align:center
 And at the end: "Do you accept this pair
 as the countersigned WET-2.1 contract?"
 
 6
-00:00:24.625 --> 00:00:29.319 line:88% align:center
+00:00:17.800 --> 00:00:21.120 line:88% align:center
 With a recommended option, of
 course: yes, I countersign.
 
 7
-00:00:29.319 --> 00:00:33.355 line:88% align:center
+00:00:21.200 --> 00:00:24.140 line:88% align:center
 What the question does not
 say: that option turns
 
 8
-00:00:33.355 --> 00:00:37.308 line:88% align:center
+00:00:24.140 --> 00:00:27.020 line:88% align:center
 on two-factor authentication,
 every eight hours.
 
 9
-00:00:37.308 --> 00:00:40.932 line:88% align:center
+00:00:27.100 --> 00:00:29.361 line:88% align:center
 It is a product decision,
 and the ergonomics
 
 10
-00:00:40.932 --> 00:00:44.391 line:88% align:center
+00:00:29.361 --> 00:00:31.520 line:88% align:center
 of my product are nowhere in the question.
 
 11
-00:00:44.391 --> 00:00:48.179 line:88% align:center
+00:00:31.600 --> 00:00:34.220 line:88% align:center
 On the right, the same
 decision, made visible.
 
 12
-00:00:48.179 --> 00:00:51.968 line:88% align:center
+00:00:34.300 --> 00:00:37.220 line:88% align:center
 One plain question, one
 diagram, four options.
 
 13
-00:00:51.968 --> 00:00:53.368 line:88% align:center
+00:00:37.300 --> 00:00:38.320 line:88% align:center
 Now I can answer.
 
 14
-00:00:53.368 --> 00:00:58.144 line:88% align:center
+00:00:38.400 --> 00:00:41.363 line:88% align:center
 The agent could even have spared
 me a bad choice by taking
 
 15
-00:00:58.144 --> 00:01:02.427 line:88% align:center
+00:00:41.363 --> 00:00:44.020 line:88% align:center
 option D on its own:
 configurable, hence reversible.
 
 16
-00:01:02.427 --> 00:01:06.545 line:88% align:center
+00:00:44.100 --> 00:00:47.055 line:88% align:center
 Set per environment, so it
 can be rolled back—and,
 
 17
-00:01:06.545 --> 00:01:11.651 line:88% align:center
+00:00:47.055 --> 00:00:50.720 line:88% align:center
 on the security side on B,
 behavioural checks on IP addresses.
 
 18
-00:01:11.651 --> 00:01:15.769 line:88% align:center
+00:00:50.800 --> 00:00:53.115 line:88% align:center
 It is that configurability
 that makes the decision
 
 19
-00:01:15.769 --> 00:01:18.981 line:88% align:center
+00:00:53.115 --> 00:00:54.920 line:88% align:center
 reversible, and can make it acceptable.
 
 20
-00:01:18.981 --> 00:01:25.240 line:88% align:center
+00:00:55.000 --> 00:01:00.350 line:88% align:center
 We move from a hidden, imposed decision
 to an explicit, reversible decision.
 
