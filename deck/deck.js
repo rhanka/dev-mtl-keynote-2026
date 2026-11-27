@@ -683,6 +683,27 @@
   $('tprev').addEventListener('click', function (e) { nav('prev'); if (byMouse(e)) focusSlide(); }); $('tnext').addEventListener('click', function (e) { nav('next'); if (byMouse(e)) focusSlide(); });
   $('tplay').addEventListener('click', function (e) { togglePlay(); if (byMouse(e)) focusSlide(); });
   if ($('tsound')) $('tsound').addEventListener('click', function (e) { var P = window.Presenter; if (P && P.set && P.state) { P.set('sound', !P.state().sound); drawPlay(); } if (byMouse(e)) focusSlide(); });
+  // 2D / 3D view (cinematic/loader.js owns the mode, its titles and the viewer's choice): public deck only, the sync roles keep their header.
+  var PUB = !/[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(location.search + '&' + location.hash);
+  if ($('t3d') && PUB) { $('t3d').hidden = false; $('t3d').addEventListener('click', function () { if (window.Cinematic) window.Cinematic.toggle(); }); }
+  // The deck as a PDF, in each language, for the scenario on screen: pdf/devmtl-2026-keynote-<scenario>-<fr|en>.pdf, put in the
+  // site by its build. An entry shows only if its file is there; the button only if an entry does. Public deck only.
+  var dlBtn = PUB ? $('tdl') : null, dlHave = {}, dlFor = null;
+  function dlProbe() {
+    if (!dlBtn || !window.fetch || location.protocol === 'file:') return; var sc = (window.PRESENTER_SCENARIO || {}).name || 'full-track'; if (dlFor === sc) return;
+    dlFor = sc; dlHave = {}; dlBtn.hidden = true;
+    ['fr', 'en'].forEach(function (l) { var u = 'pdf/devmtl-2026-keynote-' + sc + '-' + l + '.pdf'; fetch(u, { method: 'HEAD' }).then(function (r) { if (dlFor !== sc || !r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return; dlHave[l] = u; dlBtn.hidden = false; fitKey = ''; fit(); }).catch(function () { /* no file: no entry */ }); });
+  }
+  if (dlBtn) dlBtn.addEventListener('click', function (e) { openMenu(null, ['fr', 'en'].filter(function (l) { return dlHave[l]; }).map(function (l) { return { label: 'PDF ' + l.toUpperCase(), cls: 'mi-scn', go: function () { window.open(dlHave[l], '_blank', 'noopener'); } }; }), dlBtn, !byMouse(e)); });
+  // Public deck, 2D and 3D: a discreet clock in the corner of the window, time told / time of the scenario on screen (the
+  // presenter's own totals, the speaker's budget): it runs with the narration, waits with it, follows a jump to a chapter.
+  var chrono = null;
+  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function drawChrono(s) {
+    if (!PUB) return; var ok = !!(s && s.total > 0 && s.elapsed != null);
+    if (!chrono) { if (!ok) return; chrono = el('div'); chrono.id = 'dk-chrono'; chrono.setAttribute('aria-hidden', 'true'); document.body.appendChild(chrono); }
+    chrono.hidden = !ok; if (ok) { var t = mmss(Math.min(s.elapsed, s.total)) + ' / ' + mmss(s.total); if (chrono.textContent !== t) chrono.textContent = t; }
+  }
   // Pause without the presenter module: nothing moves by itself any more, the deck steps (previous / next, keys, menu) and a
   // click on the stage does nothing. It lasts across slides until play is pressed. A slide with a page API (deck-data.js:
   // `api`, the bio) stops at the end of each period (its step mode) and its playback is this button; the others are frozen
@@ -712,7 +733,7 @@
     $('tprev').title = fr ? 'Étape précédente (←)' : 'Previous step (←)'; $('tnext').title = fr ? 'Étape suivante (→)' : 'Next step (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
     if ($('thome')) { $('thome').title = fr ? 'Revenir au début (Origine)' : 'Return to start (Home)'; $('thome').setAttribute('aria-label', $('thome').title); }
     if ($('thelp')) { $('thelp').title = fr ? 'Aide et raccourcis (?)' : 'Help & shortcuts (?)'; $('thelp').setAttribute('aria-label', $('thelp').title); }
-    drawScn();
+    drawScn(); dlProbe(); if (dlBtn) { dlBtn.title = fr ? 'Télécharger (PDF)' : 'Download (PDF)'; dlBtn.setAttribute('aria-label', dlBtn.title); }
     var sb = $('tsound'), ps = pstate();
     if (sb) {
       var showS = !!(ps && playable());
@@ -729,7 +750,7 @@
     fitKey = ''; fit();
   }
   function progress() {
-    var s = pstate(), f;
+    var s = pstate(), f; drawChrono(s);
     if (s && s.total > 0 && s.elapsed != null) f = s.elapsed / s.total;
     else { var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]); f = on.length ? (n + 1) / on.length : 0; }
     $('prog').style.transform = 'scaleX(' + Math.max(0, Math.min(1, f)).toFixed(4) + ')';

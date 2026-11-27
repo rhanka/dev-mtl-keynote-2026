@@ -1,19 +1,20 @@
 // Mode cinématique: loader (about 4 KB, the only file the normal deck loads).
 // Ctrl+Shift+X morphs the current chapter into the 3D world and back; Esc also returns.
-// Nothing else is fetched, parsed or allocated until the shortcut is first pressed.
+// Nothing else is fetched, parsed or allocated until the mode is first asked for. On the public deck (no ?role=) it is asked
+// for on load: 3D is the default view where the machine can draw it (see « 2D / 3D » at the end of this file).
 // Include after deck.js:  <script src="cinematic/loader.js" defer></script>     (see cinematic/README.md)
 (function () {
   'use strict';
   if (window.Cinematic) return;
   var me = document.currentScript, base = me && me.src ? me.src.replace(/[^/]*$/, '') : 'cinematic/';
   var cfg = { src: (me && me.dataset.src) || base + 'dist/cinematic.js', stage: (me && me.dataset.stage) || '#stage', quality: me && me.dataset.quality, force: /[#&?]cine-force/.test(location.href), avatar: (me && me.dataset.avatar) || '', key: (me && me.dataset.key) || 'KeyX' };
-  var inst = null, loading = null, failed = null, timer = 0, t0 = 0;
+  var inst = null, loading = null, failed = null, timer = 0, t0 = 0, quiet = false, onMode = null;
   var FR = function () { return (document.documentElement.lang || 'fr').slice(0, 2) !== 'en'; };
   function toast(text) {
     var t = document.getElementById('cine-msg'); if (!t) { t = document.createElement('div'); t.id = 'cine-msg'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:20;background:rgba(11,13,50,.94);color:#fff;font:15px/1.4 Inter,system-ui,sans-serif;padding:10px 18px;border-radius:8px;pointer-events:none'; document.body.appendChild(t); }
     t.textContent = text; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 4200);
   }
-  function unavailable() { toast(FR() ? 'Mode cinématique indisponible sur cette machine.' : 'Cinematic mode is not available on this machine.'); }
+  function unavailable() { if (quiet) return; toast(FR() ? 'Mode cinématique indisponible sur cette machine.' : 'Cinematic mode is not available on this machine.'); }
   function frameEl() { return document.querySelector(cfg.stage + ' iframe.on'); }
   var subByView = {};
   function chapter() { try { var s = window.Deck && window.Deck.state(); if (s && s.slide) return { slide: s.slide, view: s.view, sub: subByView[s.slide + '/' + s.view] || 0 }; } catch (e) { /* no deck */ } return { slide: null, view: null, sub: 0 }; }
@@ -42,7 +43,7 @@
   function create() {
     try {
       inst = window.__CinematicModule.create({ stageEl: document.querySelector(cfg.stage), chapter: chapter, getLang: lang, lang: lang(), send: send, quality: cfg.quality, force: cfg.force, avatar: window.__CINE_AVATAR ? { buffer: window.__CINE_AVATAR } : null,
-        onChange: function (on) { watch(on); if (on) sync(); },
+        onChange: function (on) { watch(on); if (on) sync(); if (onMode) onMode(on); },
         onHidden: function () { watch(false); var f = frameEl(); if (f) try { f.focus(); } catch (e) { /* ignore */ } },
         onRelease: function () { if (inst && !inst.active) { inst.destroy(); inst = null; watch(false); } } });   // frees the GPU memory two minutes after leaving
       api.loadMs = Math.round(performance.now() - t0);
@@ -96,4 +97,58 @@
   (document.body || document.documentElement).appendChild(corner);
   var api = window.Cinematic = { toggle: toggle, enter: function () { return load().then(function (i) { return !!(i && i.enter()); }); }, exit: function () { if (inst) inst.exit(); }, stats: function () { return inst ? inst.stats() : { loaded: false, failed: failed }; }, get instance() { return inst; }, get failed() { return failed; }, loadMs: 0, config: cfg };
   if (/[?#&]cine=1/.test(location.search + '&' + location.hash)) window.addEventListener('load', function () { setTimeout(function () { api.enter(); }, 600); });
+  // ---------- 2D / 3D on the public deck (deck.js shows #t3d there; never on a sync role, never on a page without that button) ----------
+  // Default: 3D, when the machine draws it (hardware WebGL2) and is not a small or low-power one (phone, viewport under 900 px,
+  // two cores, data saver): those stay in 2D, silently. The view on screen is always written in the address (?3d=1 / ?3d=0,
+  // the other parameters kept), so a shared link opens in the same view: the address wins over the viewer's last choice
+  // (header icon, overlay, shortcut, Esc: kept in localStorage), which wins over the default.
+  var URLQ = location.search + '&' + location.hash, b3 = document.getElementById('t3d'), KEY3D = 'kd-view-3d';
+  if (!b3 || b3.hidden || /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(URLQ)) return;
+  var q3d = (/[?#&]3d=([01])(?:&|$)/.exec(URLQ) || [])[1] || null, auto = false, ov = null, ovL = null, ovB = null;
+  var CUBE = b3.innerHTML, SOFT = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+  function gpu() { // the test of the module itself (src/80-main.js), before its 9 MB are fetched
+    try {
+      var c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: !cfg.force }); if (!g) return false;
+      var d = g.getExtension('WEBGL_debug_renderer_info'), r = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '', l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      return cfg.force || !SOFT.test(r);
+    } catch (e) { return false; }
+  }
+  function small() { var n = navigator, c = n.connection, w = Math.min(window.innerWidth || 1e9, (window.screen && screen.width) || 1e9); return w < 900 || /Mobi|Android|iPhone|iPod/i.test(n.userAgent || '') || n.hardwareConcurrency <= 2 || n.deviceMemory <= 2 || !!(c && c.saveData); }
+  function setUrl(on) {
+    try {
+      var cut = function (s) { return s.split('&').filter(function (x) { return x && !/^3d=/.test(x); }); }, qs = cut(location.search.replace(/^\?/, '')), h = cut(location.hash.replace(/^#/, '')).join('&');
+      qs.push('3d=' + (on ? 1 : 0)); var url = location.pathname + '?' + qs.join('&') + (h ? '#' + h : '');
+      if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
+    } catch (e) { /* file:// or sandbox: the address stays as it is */ }
+  }
+  function saved() { try { return localStorage.getItem(KEY3D); } catch (e) { return null; } }
+  function refocus() { var r = inst && inst.active ? document.querySelector('.cine-root') : null; if (r) try { r.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  // In 3D the header lives on the wall of the scene (and leaves with it in the factory views): the language switch and the
+  // way back to 2D stay in a corner of the window, outside the scene, whatever the camera does.
+  function overlay() {
+    if (ov) return ov;
+    var BG = 'background:rgba(11,13,50,.86);color:#fff;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;cursor:pointer;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.35);';
+    ov = document.createElement('div'); ov.id = 'cine-ov'; ov.style.cssText = 'position:fixed;top:12px;right:12px;z-index:21;display:none;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif';
+    ovL = document.createElement('button'); ovL.id = 'cine-ov-lang'; ovL.type = 'button'; ovL.style.cssText = BG + 'display:flex;padding:0;overflow:hidden;font:inherit'; ovL.innerHTML = '<span>EN</span><span>FR</span>';
+    ovB = document.createElement('button'); ovB.id = 'cine-ov-3d'; ovB.type = 'button'; ovB.style.cssText = BG + 'display:grid;place-items:center;width:36px;height:34px;padding:0'; ovB.innerHTML = CUBE; ovB.firstChild.style.cssText = 'display:block;width:22px;height:22px';
+    ovL.addEventListener('click', function () { var b = document.getElementById('lang'); if (b) b.click(); draw(!!(inst && inst.active)); refocus(); });
+    ovB.addEventListener('click', function () { toggle(); });
+    ov.appendChild(ovL); ov.appendChild(ovB); document.body.appendChild(ov); return ov;
+  }
+  function draw(on) {
+    var fr = FR(), t = on ? (fr ? 'Vue 2D' : '2D view') : (fr ? 'Vue 3D' : '3D view');
+    b3.classList.toggle('on', on); b3.title = t; b3.setAttribute('aria-label', t); b3.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!on && !ov) return; overlay().style.display = on ? 'flex' : 'none';
+    ovB.title = t; ovB.setAttribute('aria-label', t); ovL.title = fr ? 'Langue / Language (L)' : 'Language / Langue (L)';
+    Array.prototype.forEach.call(ovL.children, function (s, i) { var cur = (i === 1) === fr; s.style.cssText = 'padding:8px 11px;' + (cur ? 'background:#fff;color:#0b0d32' : ''); });
+  }
+  onMode = function (on) { if (!auto) { try { localStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } } setUrl(on); draw(on); };
+  if (window.MutationObserver) new MutationObserver(function () { draw(!!(inst && inst.active)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  draw(false);
+  var keep = saved(), want = q3d ? q3d === '1' : keep != null ? keep === '1' && gpu() : !small() && gpu();
+  api.default3d = want; if (!want) setUrl(false);
+  if (want) window.addEventListener('load', function () { setTimeout(function () {
+    if (inst && inst.active) return; var end = function () { auto = false; quiet = false; setUrl(!!(inst && inst.active)); };
+    auto = true; quiet = q3d !== '1'; api.enter().then(end, end);   // a machine that cannot: 2D, without a word (a forced ?3d=1 says why)
+  }, 600); });
 })();
