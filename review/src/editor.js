@@ -424,9 +424,9 @@ export function startEditor(cfg) {
   // auto: the automatic save (the caret left a changed passage, the text lost the focus, the editor closes, or 3 s without a
   // key). It never asks nor opens a box: what needs a yes (something removed) or is refused stays in the page, the save icon
   // says why (hold) and the click on it, or Ctrl+S, asks as usual.
-  let saving = false, autoT = 0, heldWhy = '';
+  let saving = false, autoT = 0, heldWhy = '', autoOn = true; // autoOn: DeckEditor.autoSave(false) leaves the save to the icon and Ctrl+S (the e2e checks that way alone)
   const hold = (why) => { heldWhy = why || ''; B.save.classList.toggle('hold', !!why); B.save.title = why ? 'Enregistrer (Ctrl+S) — pas enregistré automatiquement : ' + why : 'Enregistrer (Ctrl+S) — l’enregistrement est aussi automatique'; B.save.setAttribute('aria-label', B.save.title); };
-  const autosave = (ms) => { clearTimeout(autoT); autoT = setTimeout(() => { if (held().some(dirty)) save(true); }, ms || 0); };
+  const autosave = (ms) => { clearTimeout(autoT); if (autoOn) autoT = setTimeout(() => { if (held().some(dirty)) save(true); }, ms || 0); };
   async function save(auto) {
     if (saving) return; saving = true; clearTimeout(autoT);
     try { await saveNow(!!auto); } finally { saving = false; if (auto && !heldWhy && S.on && held().some(dirty)) autosave(3000); } // typed while it was saving
@@ -724,7 +724,7 @@ export function startEditor(cfg) {
   const saveKey = (e) => { if (!(e.ctrlKey || e.metaKey) || e.altKey || e.code !== 'KeyS') return false; e.preventDefault(); e.stopPropagation(); save(); return true; };
   function toggle(on) {
     on = on == null ? !S.on : on; if (on === S.on) return; S.on = on; document.body.classList.toggle('ed-on', on); bSubs.classList.toggle('on', !on); bEdit.classList.toggle('on', on);
-    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); if (held().some(dirty)) save(true); }
+    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); autosave(); }
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
@@ -738,5 +738,5 @@ export function startEditor(cfg) {
   // A subtitle that is an alternative text carries a small mark (local only).
   const subs = document.getElementById('pz-subs');
   if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }
-  window.DeckEditor = { toggle, autoTranslate, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenList(), dirty: held().filter(dirty), tr: { on: TR.on, state: B.tr.dataset.state || '', text: B.tr.textContent }, cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
+  window.DeckEditor = { toggle, autoTranslate, autoSave: (on) => { autoOn = !!on; if (!autoOn) clearTimeout(autoT); }, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenList(), dirty: held().filter(dirty), tr: { on: TR.on, state: B.tr.dataset.state || '', text: B.tr.textContent }, cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
 }
