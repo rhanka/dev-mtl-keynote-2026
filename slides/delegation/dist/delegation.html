@@ -311,25 +311,61 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     if (!renderer) { ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; }
     E.webgl = !!renderer; E.software = software;
     var useGl = !!renderer;   // the parts carry their meshes even while the context is released
-    // A lost context leaves the canvas blank: the strokes are gone, the DOM labels stay (seen in the 3D mode of the deck,
-    // where the scene's own renderer competes for the GPU). When the browser gives the context back, three.js starts
-    // again from its defaults, so the white paper is set again. When it does not (GPU memory, too many contexts), the
-    // drawing moves to a fresh canvas: a new context, or Canvas2D once no context can be had.
-    var HEAL_MS = 1600, lostAt = 0, healT = 0, heals = 0;
+    // Where the strokes are drawn. WebGL is the first choice; Canvas2D (draw2d below) draws the same parts and takes over
+    //  - for the session, when no context can be had, when a lost context is not given back within HEAL_MS, or when the
+    //    context draws nothing (the strokes read back white): the canvas was blank, only the DOM labels stayed;
+    //  - while the host deck shows its 3D scene (Cinematic.instance.active, or body.cine-on): the scene keeps the GPU, the slide on its wall is flat
+    //    line work and does not depend on a second context.
+    // Each switch writes one console.info line with its reason. When the browser does give a lost context back,
+    // three.js starts again from its defaults, so the white paper is set again.
+    var HEAL_MS = 1000, lostAt = 0, healT = 0, heals = 0, sticky2d = false, glName = E.rendererName, infos = 0, needCheck = 2, blanks = 0;
+    function info(why) { if (infos++ < 8) try { console.info('[slide ' + (opts.name || document.title || '') + '] line renderer: ' + why); } catch (e) { /* no console */ } E.why = why; }
+    if (!useGl && !opts.force2d) info('no WebGL context at start, Canvas2D for the session');
+    function hostIn3d() { try { var h = window.parent; if (h === window) return false; var ci = h.Cinematic && h.Cinematic.instance; return !!(ci && ci.active) || h.document.body.classList.contains('cine-on'); } catch (e) { return false; } }   // active: steady through the scene's own transitions
+    function wantGl() { return useGl && !sticky2d && !hostIn3d(); }
     function onLost(ev) { ev.preventDefault(); E.lost = true; lostAt = performance.now(); clearTimeout(healT); healT = setTimeout(heal, HEAL_MS); }
-    function onRestored() { clearTimeout(healT); E.lost = false; if (renderer) renderer.setClearColor(0xffffff, 1); dirty = true; E.kick(); }
+    function onRestored() { clearTimeout(healT); E.lost = false; if (renderer) renderer.setClearColor(0xffffff, 1); info('WebGL context lost, then restored by the browser'); dirty = true; needCheck = 2; E.kick(); }
     function listen() { canvas.addEventListener('webglcontextlost', onLost); canvas.addEventListener('webglcontextrestored', onRestored); }
     function drop() {   // gives the context back to the browser
       canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
       if (renderer) { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* its context is gone */ } } renderer = null;
     }
     function fresh(webgl) {   // a new canvas in place of the old one, with a new context, or Canvas2D
-      var old = canvas, c = old.cloneNode(false); if (old.parentNode) old.parentNode.replaceChild(c, old); canvas = c; E.canvas = c;
-      if (webgl) { try { renderer = mkRenderer(); renderer.setSize(res.x, res.y, false); listen(); } catch (e) { renderer = null; } }
-      if (!renderer) { canvas.width = res.x; canvas.height = res.y; ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; E.webgl = false; }
-      released = false; E.lost = false; dirty = true;
+      var old = canvas, c = old.cloneNode(false); if (old.parentNode) old.parentNode.replaceChild(c, old); canvas = c; E.canvas = c; renderer = null; ctx2d = null;
+      if (webgl) { try { renderer = mkRenderer(); renderer.setSize(res.x, res.y, false); listen(); } catch (e) { renderer = null; sticky2d = true; info('no WebGL context could be created, Canvas2D for the session'); } }
+      if (!renderer) { canvas.width = res.x; canvas.height = res.y; ctx2d = canvas.getContext('2d'); }
+      E.rendererName = renderer ? glName : 'Canvas2D' + (sticky2d ? ' fallback' : ''); E.webgl = !!renderer || !sticky2d; E.drawing = renderer ? 'webgl' : '2d';
+      released = false; E.lost = false; dirty = true; needCheck = 2; blanks = 0;
     }
-    function heal() { if (!E.lost || !renderer || paused) return; drop(); heals++; E.heals = heals; fresh(heals <= 3); E.kick(); }   // a paused slide is healed when it resumes
+    function to2d(why) { sticky2d = true; info(why + ', Canvas2D for the session'); clearTimeout(healT); drop(); heals++; E.heals = heals; fresh(false); E.kick(); }
+    function heal() { if (!E.lost || !renderer || paused) return; to2d('WebGL context lost and not restored after ' + HEAL_MS + ' ms'); }   // a paused slide is healed when it resumes
+    function sync() {   // the renderer the moment asks for (see above)
+      if (released || !useGl || E.lost) return; var w = wantGl();
+      if (renderer && !w) { drop(); fresh(false); info('host in 3D, Canvas2D while it lasts'); } else if (!renderer && w) { fresh(true); if (renderer) info('host back in 2D, WebGL again'); }
+    }
+    // Did the context draw anything? Read back a few pixels where strokes of fully shown parts are.
+    var bp = new THREE.Vector3(), bpx = new Uint8Array(36);
+    function blank() {
+      var g = renderer.getContext(), cw = res.x, ch = res.y, n = 0, ink = 0;
+      renderer.render(scene, camera);   // same task: the drawing buffer still holds the picture
+      for (var i = 0; i < E.parts.length && n < 40; i++) {
+        var p = E.parts[i], S = p.geo.segs; if (!p.obj.visible || p.cur.o < 0.9 || !S.length) continue;
+        var st = Math.max(1, Math.floor(S.length / 7 / 5)) * 7;
+        for (var j = 0; j < S.length && n < 40; j += st) {
+          bp.set((S[j] + S[j + 3]) / 2, (S[j + 1] + S[j + 4]) / 2, (S[j + 2] + S[j + 5]) / 2).applyMatrix4(p.obj.matrixWorld).project(camera);
+          if (!(Math.abs(bp.x) < 0.9 && Math.abs(bp.y) < 0.9 && Math.abs(bp.z) < 1)) continue;
+          g.readPixels(Math.round((bp.x + 1) / 2 * cw) - 1, Math.round((bp.y + 1) / 2 * ch) - 1, 3, 3, g.RGBA, g.UNSIGNED_BYTE, bpx); n++;
+          for (var k = 0; k < 36; k += 4) if (bpx[k] < 235 || bpx[k + 1] < 235 || bpx[k + 2] < 235) { ink++; break; }
+        }
+      }
+      return n >= 8 && ink === 0;
+    }
+    var watchN = 0;
+    setInterval(function () {   // once a second while the slide runs
+      if (paused || released) return; sync(); watchN++;
+      if (!renderer || E.lost || E.busy()) return;
+      if (needCheck > 0 || watchN % 10 === 0) { var b = false; try { b = blank(); } catch (e) { b = false; } if (needCheck > 0) needCheck--; blanks = b ? blanks + 1 : 0; if (b) needCheck = 1; if (blanks >= 2) to2d('WebGL context draws nothing (strokes read back white)'); }
+    }, 1000);
     // A browser keeps a limited number of WebGL contexts per process (16 in Chrome, 8 on Android) and takes the oldest
     // away beyond it: in a deck, every loaded slide held one, and so did the 3D scene and any second window of the deck.
     // A slide the host does not show (its iframe at opacity 0, or a hidden tab) therefore gives its context back after
@@ -339,7 +375,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     function release() { if (!renderer || released) return; clearTimeout(healT); drop(); released = true; E.lost = false; E.releases = (E.releases || 0) + 1; }
     function arm() { clearTimeout(relT); relT = setTimeout(function () { if (hiddenInHost()) release(); }, RELEASE_MS); }
     E.released = function () { return released; };
-    E.canvas = canvas; listen(); arm();
+    E.canvas = canvas; E.drawing = renderer ? 'webgl' : '2d'; listen(); arm();
 
     var quad = new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]);
     var quadIdx = [0, 1, 2, 0, 2, 3];
@@ -498,20 +534,20 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       frames++; if (now - fpsT > 500) { E.fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
       dirty = false;
       // Idle motion keeps the loop alive on a hardware GPU; otherwise render only while something moves.
-      if (active || (E.idle && !reduced && renderer && !software)) raf = requestAnimationFrame(frame); else running = false;
+      if (active || (E.idle && !reduced && (renderer || (useGl && !sticky2d)) && !software)) raf = requestAnimationFrame(frame); else running = false;
     }
     E.idle = true;
-    E.kick = function () { if (released && !paused && !hiddenInHost()) { fresh(true); arm(); } if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
+    E.kick = function () { if (released && !paused && !hiddenInHost()) { fresh(wantGl()); arm(); } if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
     E.pause = function () { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; arm(); };
-    E.resume = function () { var back = released; if (back) fresh(true); if (paused || back) { paused = false; if (E.lost && performance.now() - lostAt > HEAL_MS) heal(); E.kick(); } arm(); };
+    E.resume = function () { var back = released; if (back) fresh(wantGl()); else if (paused) sync(); if (paused || back) { paused = false; if (E.lost && performance.now() - lostAt > HEAL_MS) heal(); E.kick(); } arm(); };
     E.isPaused = function () { return paused; };
     E.renderNow = function () { if (released) return; var n = performance.now(); step(n); applyCam(); if (renderer) renderer.render(scene, camera); else draw2d(); if (opts.onFrame) opts.onFrame(false); };
     E.resize = function (k) {
-      var dpr = software || !(renderer || released) ? 1 : (window.devicePixelRatio || 1);
+      var dpr = software || !useGl ? 1 : (window.devicePixelRatio || 1);
       scale = software ? Math.min(1, Math.max(0.5, k)) : clamp(k * dpr, 0.5, 2);
       var cw = Math.round(W * scale), ch = Math.round(H * scale);
       if (renderer) renderer.setSize(cw, ch, false); else if (!released) { canvas.width = cw; canvas.height = ch; }
-      res.set(cw, ch); dirty = true; E.kick();
+      res.set(cw, ch); dirty = true; needCheck = 2; E.kick();
     };
     // World point -> stage px (returns null behind the camera).
     E.project = function (x, y, z) { v.set(x, y, z).project(camera); if (v.z > 1) return null; return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
