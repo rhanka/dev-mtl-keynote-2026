@@ -104,7 +104,7 @@ test('a moved § changes the chapter of the sentences (warning); a removed § is
   assert.match(ST.applyDocs(T, s, { fr: gone }, { mode: 'subs', shown: mOrder }).errors.join('\n'), /§ supprimé \(a\/two\)/);
   const g = ST.applyDocs(T, s, { fr: gone }, { mode: 'script', shown: mOrder }); assert.match(g.confirm.join('\n'), /§ supprimé \(fr\) : a\/two/);
 });
-test('routes: dry run writes nothing, a save writes the store and the journal, a stale revision is refused', async () => {
+test('routes: dry run writes nothing, a save writes the store and the journal, a text sent after the file changed is applied onto it', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-edit-')), file = path.join(dir, 'script.json'), logFile = path.join(dir, 'log.jsonl'); fs.writeFileSync(file, JSON.stringify(mini()));
   const store = { readScript: () => JSON.parse(fs.readFileSync(file, 'utf8')), writeScript: (n, d) => fs.writeFileSync(file, JSON.stringify(d)), scenarioName: () => 'full-track' };
   const api = new Hono(); let saved = 0; registerScriptRoutes(api, { store, logFile, onSaved: () => saved++ });
@@ -114,6 +114,7 @@ test('routes: dry run writes nothing, a save writes the store and the journal, a
   const dry = await post('/script/save', { ...body, dryRun: true }); assert.equal(dry.changes.length, 1); assert.equal(fs.existsSync(logFile), false); assert.deepEqual(store.readScript(), mini());
   const ok = await post('/script/save', body); assert.equal(ok.ok, true); assert.equal(saved, 1); assert.deepEqual(store.readScript().chapters[1].subsAlt.fr.lines, ['Deuxième slide, plus simple.', 'Fin.']);
   const line = JSON.parse(fs.readFileSync(logFile, 'utf8').trim()); assert.equal(line.chapter, 'a/two'); assert.equal(line.kind, 'subs'); assert.deepEqual(line.before.script, ['Deuxième slide.', 'Fin.']);
-  assert.equal((await post('/script/save', body)).status, 409); // the revision of the first load is out of date
+  const d2 = mDocs(mini(), 'fr'); d2[0].text = d2[0].text.replace(/\S+/, 'Autre'); const late = await post('/script/save', { ...body, docs: { fr: [d2[0]] }, shown: [d2[0].id] }); // sent with the revision of the first load
+  assert.equal(late.ok, true); assert.notEqual(late.rev, ok.rev); assert.deepEqual(store.readScript().chapters[1].subsAlt.fr.lines, ['Deuxième slide, plus simple.', 'Fin.']);
   fs.rmSync(dir, { recursive: true, force: true });
 });
