@@ -1,0 +1,136 @@
+{
+ "chapter": "connaissance/field",
+ "lang": "en",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:28:51.080Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Now we zoom out.",
+  "Three thousand processes, analysed and strengthened with AI.",
+  "And beside them, a graph that links processes and concepts.",
+  "Three thousand is the order of magnitude of instruction procedures for an aircraft."
+ ],
+ "transcription": "Now we zoom out. 3,000 processes analyzed and strengthened with AI, and beside them, a graph that links processes and concepts. 3,000 is the order of magnitude of instruction procedures for an aircraft.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 33,
+  "perUnit": [
+   1,
+   30,
+   1,
+   1
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/en-v3/connaissance-field.en.syn.t2.wav",
+  "sha256": "8f93dc2c87b6217f8a95f825a7af57b6c7f8708f5c135dd4076180791cd47b0a",
+  "sec": 16.05,
+  "lufs": -18,
+  "lra": 1.5,
+  "peakDb": -2.5,
+  "alignRatio": 0.994,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.9,
+  "maxStJump": 3.32
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "d7bea4ed0e04005e595af6eb",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "2a9301aeb2859a2129b4306e",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 30,
+    "clean": false,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.176,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "9f20f78b1df45e62adcff672",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "9ca810d89f5ab2894cec94ea",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.114,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "chapter": "usine/mfg26",
+ "lang": "fr",
+ "scenario": "fast-track",
+ "scenarios": [
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:45:24.091Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Un exemple alternatif d'implantation de l'agentique, chez les manufacturiers.",
+  "Des cœurs anciens dont s'occupe l'IT - monolithes SAP, MES, et du shadow IT tout autour.",
+  "Le business utilise l'IA du quotidien, y compris pour faire du low-code à foison.",
+  "L'IT se focalise sur les plateformes agentiques, l'architecture des données, et le métier se sert."
+ ],
+ "transcription": "Un exemple alternatif d'implantation de l'agentique, chez les manufacturiers, des cœurs anciens dont s'occupe l'IT, monolithes SAP, MES et du shadow IT tout autour. Le business utilise l'IA du quotidien, y compris pour faire du low-code à foison. L'IT se focalise sur les plateformes agentiques, l'architecture des données, et le métier se sert...",
+ "filledPauses": 0,
+ "tries": {
+  "total": 36,
+  "perUnit": [
+   3,
+   5,
+   21,
+   7
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/scenarios/fast-track/fr/usine-mfg26.fr.syn.t3.wav",
+  "sha256": "2461e170902f0e9269311e4efe3584fdd41d688c8b4ef147d6c0efd0be37f17b",
+  "sec": 22.61,
+  "lufs": -18,
+  "lra": 2.1,
+  "peakDb": -2.6,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.14,
+  "maxStJump": 2.03
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "419db2d765a145da367e4691",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "f0d84d4cf01ef867d0f532e7",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "f2f57e3b1e886cebe0bfc910",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 21,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "0c740a87aea2cdbdf01f97f6",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "chapter": "connaissance/scen",
+ "lang": "en",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:57:42.209Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Step 1. Same technology, two choices.",
+  "On the left: the same output with fewer positions, for profitability.",
+  "In this drawing, three white-collar positions out of ten disappear; the blue collars do not move.",
+  "That scenario will rarely be chosen.",
+  "On the right, the one that will generally be preferred: we keep everyone, and AI serves growth.",
+  "In orange, the people who work with an AI agent. That change has to be managed."
+ ],
+ "transcription": "Step one, same technology, two choices. On the left, the same output with fewer positions for profitability. In this drawing, three white collar positions out of ten disappear. The blue collars do not move. That scenario will rarely be chosen on the right. The one that will generally be preferred, we keep everyone. And AI serves growth. In orange, the people who work with an AI agent. That change has to be managed.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 15,
+  "perUnit": [
+   1,
+   1,
+   1,
+   4,
+   3,
+   1
+  ],
+  "passes": 2,
+  "cutFillers": 1
+ },
+ "audio": {
+  "takeFile": "private/voice/en-v3/connaissance-scen.en.syn.t3.wav",
+  "sha256": "dc28afeb6234a6f394fb3b27997a96ae046075985534da0f7d7ab07be786d963",
+  "sec": 28.47,
+  "lufs": -18,
+  "lra": 2.5,
+  "peakDb": -2.5,
+  "alignRatio": 1,
+  "maxPause": 0.7,
+  "maxLufsJump": 1.41,
+  "maxStJump": 4.56
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 6,
+  "units": [
+   {
+    "unitKey": "eb9c532c8b458189ad0b1a35",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "31bc1d5540daf2bfa97d42c1",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "8c08b62da583df34219a5100",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "1a1b55c573147c93c7a178ec",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "dfaf9e74d6f2421b3cbbc813",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e07789e3d6e430af5ca318aa",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.066,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

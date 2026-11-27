@@ -1,0 +1,119 @@
+{
+ "chapter": "usine/svc26",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:21:54.395Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Troisième visite : les entreprises de services.",
+  "Un cœur ancien, et diverses IA dans chaque ligne d'affaires.",
+  "L'IT mesure les usages d'affaires, et de l'autre côté pour les développements, elle, passe au spec-driven : GitHub Spec Kit, etc."
+ ],
+ "transcription": "Troisième visite, les entreprises de service, un cœur ancien et diverses IA dans chaque ligne d'affaires. L'IT mesure les usages d'affaires et de l'autre côté, pour les développements, elle passe au spec-driven, GitHub spec kit, etc.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 55,
+  "perUnit": [
+   30,
+   6,
+   19
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/usine-svc26.fr.syn.t3.wav",
+  "sha256": "7277b197e5300cf2a36ee048015d99639ff2d462c57a157d84873066fe0ff2c3",
+  "sec": 14.88,
+  "lufs": -17.9,
+  "lra": 2.7,
+  "peakDb": -2.3,
+  "alignRatio": 0.995,
+  "maxPause": 1.2,
+  "maxLufsJump": 0.25,
+  "maxStJump": 2.18
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "b5210fae6853c9d944b22882",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 30,
+    "clean": false,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.126,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "dfb3f5c6a694e42eaa885fdc",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 6,
+    "clean": true,
+    "filled": 0,
+    "hes": 2,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e76ee0c103460d8002476b74",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 19,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.02,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

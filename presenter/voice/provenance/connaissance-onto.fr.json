@@ -1,0 +1,119 @@
+{
+ "chapter": "connaissance/onto",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:31:54.263Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Revenons au cœur de la connaissance : l'ontologie, les concepts du métier.",
+  "L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles.",
+  "Partagés par les humains et par les agents : le même vocabulaire pour tous."
+ ],
+ "transcription": "Revenons au cœur de la connaissance, l'ontologie, les concepts du métier. L'avion, le sous-ensemble, la pièce, l'ordre de fabrication, la non-conformité, le fournisseur, qui livre des pièces et des sous-ensembles, partagés par les humains et par les agents, le même vocabulaire pour tous.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 13,
+  "perUnit": [
+   5,
+   6,
+   2
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/connaissance-onto.fr.syn.t2.wav",
+  "sha256": "6d3d7a39ca9b8fc3c79395d2edc29af794ec59b5db04bcedd8da7be6540c121c",
+  "sec": 18.32,
+  "lufs": -18,
+  "lra": 1.5,
+  "peakDb": -2.3,
+  "alignRatio": 1,
+  "maxPause": 0.5,
+  "maxLufsJump": 0.27,
+  "maxStJump": 1.87
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "9eaff45662a22919e112226d",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "78825199ab04957eb6528263",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 6,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "c11558e50355df13d5364085",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.017,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

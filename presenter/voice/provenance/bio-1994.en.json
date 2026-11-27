@@ -1,0 +1,136 @@
+{
+ "chapter": "bio/1994",
+ "lang": "en",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:14:52.290Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "1994. I am seventeen, with an inspiring book in my hands: Haykin, Neural Networks.",
+  "In it, a machine learns to read handwritten digits: the work of Yann LeCun.",
+  "A neural network, weights, an error sent back down the gradient: at seventeen, it makes perfect sense.",
+  "That is where it lights up."
+ ],
+ "transcription": "1994. I am 17, with an inspiring book in my hands, Haken, Neural Networks. In it, a machine learns to read handwritten digits, the work of Jan LeCun. A neural network waits an error sent back down the gradient at 17. It makes perfect sense. That is where it lights up.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 13,
+  "perUnit": [
+   7,
+   3,
+   1,
+   2
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/en-v3/bio-1994.en.syn.t1.wav",
+  "sha256": "d4ecdb24fc51ed366c550399d71a637fd313a41d896ad87022e9737f23f53c5c",
+  "sec": 21.58,
+  "lufs": -18,
+  "lra": 2.1,
+  "peakDb": -2.6,
+  "alignRatio": 0.971,
+  "maxPause": 0.6,
+  "maxLufsJump": 0.81,
+  "maxStJump": 2.39
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "44f7a08f4660d52777182110",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.026,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "b6aa49bd73d02e802d760d2a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.034,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "fbdc5b80c1fee584da40f82b",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.037,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "746aedc6eebea8305cfcc4ff",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

@@ -97,13 +97,13 @@
    "fr": [
     "1994. J'ai dix-sept ans, et un livre inspirant entre les mains : Haykin, Neural Networks.",
     "Dedans, une machine apprend à lire des chiffres manuscrits : le travail de Yann LeCun.",
-    "Un neurone, des poids, une erreur qu'on fait redescendre par le gradient : à dix-sept ans, ça se comprend très bien.",
+    "Un réseau de neurones, des poids, une erreur qu'on fait redescendre par le gradient : à dix-sept ans, ça se comprend très bien.",
     "C'est là que ça s'allume."
    ],
    "en": [
     "1994. I am seventeen, with an inspiring book in my hands: Haykin, Neural Networks.",
     "In it, a machine learns to read handwritten digits: the work of Yann LeCun.",
-    "A neuron, weights, an error you send back down the gradient: at seventeen, that is perfectly understandable.",
+    "A neural network, weights, an error sent back down the gradient: at seventeen, it makes perfect sense.",
     "That is where it lights up."
    ],
    "check": "Staging 1 (\"La tour\", 60 s); the greeting and \"tout commence par un livre\" are said on the opening slide, which hands over on the book cover; the bio plays from its first sentence. Slide: \"Un livre inspirant à 17 ans\", \"chiffres manuscrits · Yann LeCun, 1989\" (never MNIST; the year 1989 is on the slide and not said). \"C'est là que ça s'allume\": the slide shows the bulb and \"Une passion naît\". Owner rule: nothing says or implies that he did not understand the book; the gradient sentence is his wording."

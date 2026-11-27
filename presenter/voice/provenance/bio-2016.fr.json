@@ -1,0 +1,136 @@
+{
+ "chapter": "bio/2016",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:57:17.091Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "2016 : la cravate s'envole. Le lab IA de l'Intérieur.",
+  "Les transformeurs arrivent : pas assez mûrs pour rédiger nos notes de service.",
+  "Du code ouvert dès 2017 : matchID, HistoVec.",
+  "Puis la Justice : encore du NLP, et on libère en open data les décisions de justice, avec Judilibre."
+ ],
+ "transcription": "2016, la cravate s'envole, le lab IA de l'intérieur, les transformers arrivent pas assez mûrs pour rédiger nos notes de service. Du code ouvert dès 2017, MatchID Istovec, la justice, encore du NLP, et on libère en open data les décisions de justice avec Judy Libre.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 17,
+  "perUnit": [
+   2,
+   4,
+   5,
+   5
+  ],
+  "passes": 2,
+  "cutFillers": 1
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/bio-2016.fr.syn.t2.wav",
+  "sha256": "9bae7dbae56d998339665d4c31f18ebc2b84a7a44afccdfb8bb57e3a64f14aaa",
+  "sec": 17.53,
+  "lufs": -18.2,
+  "lra": 1.9,
+  "peakDb": -2.5,
+  "alignRatio": 0.97,
+  "maxPause": 0.6,
+  "maxLufsJump": 0.36,
+  "maxStJump": 2.01
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "d0462412027f9276c0475335",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "5740c6326031048bd2e132b2",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "f2ef93ddd3ad587aae9bdf1a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0.022,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "fb4a284c993e2b9d12a1b1e3",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.051,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "chapter": "usine/startup26",
+ "lang": "fr",
+ "scenario": "fast-track",
+ "scenarios": [
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:59:12.965Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Deuxième visite : les nouvelles startups.",
+  "Un product owner, quelques AI builders, et une usine très autonome.",
+  "Ce sont elles qui vous disent que tout s'est stabilisé.",
+  "On y reviendra."
+ ],
+ "transcription": "Deuxième visite des nouvelles startups, un product owner, quelques A-bilders et une usine très autonome. Ce sont elles qui vous disent que tout s'est stabilisé? On y reviendra.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 50,
+  "perUnit": [
+   1,
+   17,
+   1,
+   1
+  ],
+  "passes": 2,
+  "cutFillers": 1
+ },
+ "audio": {
+  "takeFile": "private/voice/scenarios/fast-track/fr/usine-startup26.fr.syn.t2.wav",
+  "sha256": "a6d1213f9eca318903ab1cf5cea848e1845345396a97b7e48b24efb129b584a6",
+  "sec": 9.69,
+  "lufs": -18,
+  "lra": 1.6,
+  "peakDb": -2.7,
+  "alignRatio": 0.979,
+  "maxPause": 0.5,
+  "maxLufsJump": 1.76,
+  "maxStJump": 3.33
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "eb86a921ac27d857b9bb993a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.029,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "9f8b81857f76b161fda2e024",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 17,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "1ba79a5eb51368650095fbb2",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e6c861974bf2af5a5db68cd8",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

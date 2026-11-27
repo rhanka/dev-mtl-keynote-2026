@@ -3,186 +3,186 @@ WEBVTT
 NOTE usine/y26
 
 1
-00:00:00.100 --> 00:00:04.020 line:88% align:center
+00:00:00.300 --> 00:00:04.320 line:88% align:center
 Et maintenant, 2026. On va
 passer un peu de temps ici.
 
 2
-00:00:04.100 --> 00:00:08.553 line:88% align:center
+00:00:04.400 --> 00:00:08.801 line:88% align:center
 Le principe tient en une phrase : là-haut
 en orange, l'humain fixe l'intention
 
 3
-00:00:08.553 --> 00:00:12.720 line:88% align:center
+00:00:08.801 --> 00:00:12.920 line:88% align:center
 et décide là où ça compte ; en bas,
 les agents tiennent la boucle de dev.
 
 4
-00:00:12.800 --> 00:00:18.709 line:88% align:center
+00:00:13.000 --> 00:00:19.310 line:88% align:center
 Là, les specs - aujourd'hui on
 co-designe, même les specs - on délègue,
 
 5
-00:00:18.709 --> 00:00:23.120 line:88% align:center
+00:00:19.310 --> 00:00:24.020 line:88% align:center
 on révise l'architecture,
 on confirme les ambiguïtés.
 
 6
-00:00:23.200 --> 00:00:25.160 line:88% align:center
+00:00:24.100 --> 00:00:26.407 line:88% align:center
 Au centre, la boucle de production :
 
 7
-00:00:25.160 --> 00:00:26.740 line:88% align:center
+00:00:26.407 --> 00:00:28.266 line:88% align:center
 des agents écrivent, testent,
 
 8
-00:00:26.740 --> 00:00:27.720 line:88% align:center
+00:00:28.266 --> 00:00:29.420 line:88% align:center
 relisent, itèrent.
 
 9
-00:00:27.800 --> 00:00:30.620 line:88% align:center
+00:00:29.500 --> 00:00:31.820 line:88% align:center
 Ce qui les tient, c'est le harnais.
 
 10
-00:00:30.700 --> 00:00:34.920 line:88% align:center
+00:00:31.900 --> 00:00:37.820 line:88% align:center
 Le harnais, pour moi, c'est le manuel
 d'assemblage de l'usine pour les agents.
 
 11
-00:00:35.000 --> 00:00:37.614 line:88% align:center
+00:00:37.900 --> 00:00:40.607 line:88% align:center
 Les outils, ses permissions, ses étapes,
 
 12
-00:00:37.614 --> 00:00:40.620 line:88% align:center
+00:00:40.607 --> 00:00:43.720 line:88% align:center
 son budget, et le moment
 où il doit s'arrêter.
 
 13
-00:00:40.700 --> 00:00:44.220 line:88% align:center
+00:00:43.800 --> 00:00:49.220 line:88% align:center
 Et autour, tout ce dont on ne
 parlait pas il y a deux ans.
 
 14
-00:00:44.300 --> 00:00:48.820 line:88% align:center
+00:00:49.300 --> 00:00:53.750 line:88% align:center
 Une gateway MCP : une porte contrôlée
 entre les agents et leurs outils.
 
 15
-00:00:48.900 --> 00:00:53.620 line:88% align:center
+00:00:54.000 --> 00:00:58.650 line:88% align:center
 Des identités non humaines : un badge
 par agent, qu'on peut lui retirer.
 
 16
-00:00:53.700 --> 00:00:58.120 line:88% align:center
+00:00:58.800 --> 00:01:04.220 line:88% align:center
 Du GraphRAG : la mémoire de l'usine
 - architecture, décisions projets.
 
 17
-00:00:58.200 --> 00:01:00.416 line:88% align:center
+00:01:04.300 --> 00:01:07.118 line:88% align:center
 L'évaluation d'agents : un
 portique de test sur la ligne,
 
 18
-00:01:00.416 --> 00:01:02.709 line:88% align:center
+00:01:07.118 --> 00:01:10.035 line:88% align:center
 parce qu'un agent qui a l'air
 de marcher, ça ne suffit pas,
 
 19
-00:01:02.709 --> 00:01:03.720 line:88% align:center
+00:01:10.035 --> 00:01:11.320 line:88% align:center
 il faut une feedback loop.
 
 20
-00:01:03.800 --> 00:01:06.820 line:88% align:center
+00:01:11.400 --> 00:01:15.120 line:88% align:center
 Le FinOps, parce que le token
 est devenu une matière première.
 
 21
-00:01:06.900 --> 00:01:11.420 line:88% align:center
+00:01:15.200 --> 00:01:19.520 line:88% align:center
 À la sortie, la rampe : intégration
 et déploiement continus.
 
 22
-00:01:11.500 --> 00:01:13.663 line:88% align:center
+00:01:19.600 --> 00:01:21.906 line:88% align:center
 Là, ce sont les tests qui explosent :
 
 23
-00:01:13.663 --> 00:01:16.117 line:88% align:center
+00:01:21.906 --> 00:01:24.524 line:88% align:center
 les agents en écrivent bien plus que nous,
 
 24
-00:01:16.117 --> 00:01:17.520 line:88% align:center
+00:01:24.524 --> 00:01:26.020 line:88% align:center
 et font bien plus de PR.
 
 25
-00:01:17.600 --> 00:01:20.998 line:88% align:center
+00:01:26.100 --> 00:01:29.061 line:88% align:center
 On n'oublie pas la cyber
 - la gestion des secrets
 
 26
-00:01:20.998 --> 00:01:24.050 line:88% align:center
+00:01:29.061 --> 00:01:31.720 line:88% align:center
 et des vulnérabilités,
 on devient rigoureux.
 
 27
-00:01:24.200 --> 00:01:28.720 line:88% align:center
+00:01:31.800 --> 00:01:36.420 line:88% align:center
 Et les vulnérabilités en production,
 il y en a plus de deux par semaine.
 
 28
-00:01:28.800 --> 00:01:32.620 line:88% align:center
+00:01:36.500 --> 00:01:40.820 line:88% align:center
 Aucun de ces chantiers ne relève
 de la filière IA historique.
 
 29
-00:01:32.700 --> 00:01:36.132 line:88% align:center
+00:01:40.900 --> 00:01:44.493 line:88% align:center
 Ils relèvent de ceux qui
 savent concevoir des systèmes
 
 30
-00:01:36.132 --> 00:01:37.849 line:88% align:center
+00:01:44.493 --> 00:01:46.289 line:88% align:center
 et raisonner sur le risque.
 
 31
-00:01:37.849 --> 00:01:39.120 line:88% align:center
+00:01:46.289 --> 00:01:47.620 line:88% align:center
 Vous, donc, là-haut.
 
 32
-00:01:39.200 --> 00:01:41.946 line:88% align:center
+00:01:47.700 --> 00:01:50.446 line:88% align:center
 Selon GitHub, en septembre,
 les agents ouvraient
 
 33
-00:01:41.946 --> 00:01:44.520 line:88% align:center
+00:01:50.446 --> 00:01:53.020 line:88% align:center
 plus de quarante pour
 cent des pull requests.
 
 34
-00:01:44.600 --> 00:01:48.297 line:88% align:center
+00:01:53.100 --> 00:01:57.557 line:88% align:center
 Et selon Gartner, soixante et
 onze pour cent des organisations
 
 35
-00:01:48.297 --> 00:01:50.920 line:88% align:center
+00:01:57.557 --> 00:02:00.720 line:88% align:center
 veulent déployer de
 l'agentique d'ici un an.
 
 36
-00:01:51.000 --> 00:01:53.520 line:88% align:center
+00:02:00.800 --> 00:02:03.420 line:88% align:center
 Vingt et un pour cent ont
 une gouvernance en place.
 
 37
-00:01:53.600 --> 00:01:56.020 line:88% align:center
+00:02:03.500 --> 00:02:08.620 line:88% align:center
 Cinquante points d'écart.
 C'est notre sujet.
 
 38
-00:01:56.100 --> 00:01:59.149 line:88% align:center
+00:02:08.700 --> 00:02:12.114 line:88% align:center
 Maintenant, cette usine
 ne se ressemble pas d'une
 
 39
-00:01:59.149 --> 00:02:01.950 line:88% align:center
+00:02:12.114 --> 00:02:15.250 line:88% align:center
 entreprise à l'autre.
 Quatre visites rapides.
 

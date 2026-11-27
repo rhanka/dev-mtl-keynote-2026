@@ -1,0 +1,153 @@
+{
+ "chapter": "journee/talks",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:44:26.882Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Et chaque intervention d'aujourd'hui s'y accroche.",
+  "À dix heures, le context engineering, avec Thomas Salmon.",
+  "À treize heures quinze, les sept principes d'ingénierie agentique de Carl Lapierre, et la supply chain avec Dwayne McDaniel.",
+  "Et à seize heures quinze, Sébastien Castiel pose la question qui fâche.",
+  "Si un agent IA écrit le code, qu'est-ce qui fait encore de moi un développeur ?"
+ ],
+ "transcription": "Et chaque intervention d'aujourd'hui s'y accroche. À 10h, le Context Engineering avec Thomas Salmon. À 13h15, les 7 principes d'ingénierie agentique de Karl Lapierre et la supply chain avec Dwayne McDaniel. Et à 16h15, Sébastien Castiel pose la question qui fâche. Si un agent IA écrit le code, qu'est-ce qui fait encore de moi un développeur?",
+ "filledPauses": 0,
+ "tries": {
+  "total": 22,
+  "perUnit": [
+   5,
+   2,
+   1,
+   2,
+   10
+  ],
+  "passes": 2,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/journee-talks.fr.syn.t1.wav",
+  "sha256": "5f13b8230e24fe2df41e1621a1c58987d6e48cd430d80e720b391f6af480abc4",
+  "sec": 21.08,
+  "lufs": -18,
+  "lra": 1.8,
+  "peakDb": -2.5,
+  "alignRatio": 0.997,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.85,
+  "maxStJump": 3.27
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 5,
+  "units": [
+   {
+    "unitKey": "86ee5cbc2bb9c3bb723fd414",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "59a5a67b7fc5216bf0f46f96",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.109,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "1b5553cda1c5ea6c970524e3",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.059,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "31b1fc01d1b13b985e247365",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.086,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "caca44cd00a1d4bbcc4f695b",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 10,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

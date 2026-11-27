@@ -1,0 +1,136 @@
+{
+ "chapter": "delegation/graph",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:39:56.023Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Cette architecture, c'est un graphe.",
+  "Des entités : des librairies, des dépôts, des commits, des specs, des user stories, des services cloud, des décisions.",
+  "Et des relations typées : précise, implémente, dépend de, décidée par.",
+  "Les noms que vous voyez sont publics : ce sont mes librairies, sur npm et sur GitHub."
+ ],
+ "transcription": "Cette architecture, c'est un graphe des entités, des librairies, des dépôts, des commits, des specs, des user stories, des services cloud, des décisions et des relations typées, précises, implémentes, dépendues, décidées par. Les noms que vous voyez sont publics, ce sont mes librairies sur NPM et sur GitHub.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 52,
+  "perUnit": [
+   1,
+   2,
+   30,
+   19
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/delegation-graph.fr.syn.t1.wav",
+  "sha256": "ed67cf20f87480041347c8ad4f1f54235c0dd13e417ab228b14636d39d43cc05",
+  "sec": 20.68,
+  "lufs": -18,
+  "lra": 1.6,
+  "peakDb": -2.3,
+  "alignRatio": 0.996,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.69,
+  "maxStJump": 0.68
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "f4e8c66aff4b79766d4637e6",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.069,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "c3ea8b34879c999a3d5212ea",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "8720ef02d907ab5c3fc3752b",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 30,
+    "clean": false,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.191,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e272bcbb40860c8f8be86ecf",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 19,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

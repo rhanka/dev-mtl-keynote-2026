@@ -1,0 +1,152 @@
+{
+ "chapter": "usine/y22",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:17:26.763Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Ma réponse tient en un mot : une usine. L'humain décide, les agents construisent.",
+  "Je vous propose de la visiter à quatre dates.",
+  "En 2022, avant l'IA : le logiciel est fait main.",
+  "Des humains à chaque poste : la spec, le code, la revue, le déploiement.",
+  "C'est lent. Mais c'est lisible et prédictible : on sait qui a fait quoi, et on sait ce que ça coûte et combien de temps ça prend, enfin à peu près."
+ ],
+ "transcription": "Ma réponse tient en un mot, une usine. L'humain décide, les agents construisent. Je vous propose de la visiter à quatre dates. En 2022, avant l'IA, le logiciel est fait main. La main des humains, à chaque poste, la spec, le code, la revue, le déploiement, c'est lent, mais c'est lisible et prédictible. On sait qui a fait quoi et on sait ce que ça coûte et combien de temps ça prend à peu près.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 18,
+  "perUnit": [
+   2,
+   2,
+   3,
+   7,
+   4
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/usine-y22.fr.syn.t2.wav",
+  "sha256": "da69cb5d6448f6ef9a99380e6d2d9fc124428bdc9fd9f7590b58ed9f081d58dd",
+  "sec": 26.05,
+  "lufs": -18,
+  "lra": 1.9,
+  "peakDb": -2.2,
+  "alignRatio": 0.984,
+  "maxPause": 1.1,
+  "maxLufsJump": 0.76,
+  "maxStJump": 1.56
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 5,
+  "units": [
+   {
+    "unitKey": "58c5055b52bcdd895f2abfa6",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "58c8dac593c0ddbd9c730bfb",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "632ad6bfb00c84e4a8373e51",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "0b945be49ef777e3d0289639",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.111,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "a431decc4f7ad47861234574",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 3,
+    "steady": 0,
+    "err": 0.045,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

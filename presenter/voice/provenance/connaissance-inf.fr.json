@@ -1,0 +1,226 @@
+{
+ "chapter": "connaissance/inf",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:26:30.054Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Le refactoring infini.",
+  "C'est ce que nous vivons - dans le logiciel, on parlait en début d'année de SaaSpocalypse ?",
+  "On vit ce schéma accéléré avec les skills et les tools.",
+  "Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA.",
+  "De nouvelles pratiques - et de nouvelles capacités de l'IA - occasionnent de nouvelles optimisations.",
+  "Le business s'apprête à vivre cela à une grande échelle - sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes.",
+  "Au croisement, le point orange : les graphes de connaissance."
+ ],
+ "transcription": "le refactoring infini. C'est ce que nous vivons dans le logiciel. On parlait en début d'année de SaaSpocalypse. On vit ce schéma accéléré avec les skills et les tools. Les skills sont des connaissances qui viennent des pratiques de développement et complètent l'apprentissage simple de l'IA. De nouvelles pratiques et de nouvelles capacités de l'IA occasionnent de nouvelles optimisations. Le business s'apprête à vivre cela à une grande échelle. Sa survie fait face à la somme des opportunités que l'IA permet de créer avec de nouvelles méthodes. Au croisement, le point orange, les graphes de connaissances.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 54,
+  "perUnit": [
+   1,
+   38,
+   4,
+   2,
+   5,
+   1,
+   1,
+   2
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/connaissance-inf.fr.syn.t3.wav",
+  "sha256": "e9fc7e4cc87f41c8a8d70609b2556941a50cce6d209a8f08deb52c4b2db60359",
+  "sec": 36.35,
+  "lufs": -17.9,
+  "lra": 2.2,
+  "peakDb": -2.3,
+  "alignRatio": 1,
+  "maxPause": 0.7,
+  "maxLufsJump": 1.73,
+  "maxStJump": 3.64
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 8,
+  "units": [
+   {
+    "unitKey": "6ac9f058fcadd55827836c4a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "77fa79376ec7e1d50c9f5ec7",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 38,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.027,
+    "split": 2,
+    "splitParts": [
+     {
+      "unitKey": "caeaa2053c2b2588ad62aa2e",
+      "campaign": "camp-20261127T221341Z-13da4a",
+      "ref": "ref-fr-v3g.wav",
+      "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+      "model": "voxtral-mini-tts-3-0",
+      "takes": 1,
+      "clean": true,
+      "filled": 0,
+      "hes": 0
+     },
+     {
+      "unitKey": "99fc05e5cc788d38ca7c5665",
+      "campaign": "camp-20261127T221341Z-13da4a",
+      "ref": "ref-fr-v3g.wav",
+      "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+      "model": "voxtral-mini-tts-3-0",
+      "takes": 7,
+      "clean": true,
+      "filled": 0,
+      "hes": 0
+     }
+    ]
+   },
+   {
+    "unitKey": "c74a68a23b70303f243a7806",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "491d135dcc0f02da6d9a630f",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e7553c0730b61070b9a4fe62",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 5,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "10d6e0f03e8a4b2b96cf607a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "a7d5963566a5098912341e39",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e0ae7fc8d3c1db64ad51ef62",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.12,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

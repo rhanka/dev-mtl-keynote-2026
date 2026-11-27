@@ -1,0 +1,135 @@
+{
+ "chapter": "usine/mfg26",
+ "lang": "en",
+ "scenario": "fast-track",
+ "scenarios": [
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:45:47.332Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "An alternative example of how agentic AI takes hold, at manufacturers.",
+  "Legacy cores looked after by IT - SAP monoliths, MES - and shadow IT all around them.",
+  "The business uses everyday AI, including to churn out low-code.",
+  "IT focuses on agentic platforms and data architecture, and the business serves itself."
+ ],
+ "transcription": "an alternative example of how agentic AI takes hold at manufacturers. Legacy cores looked after by IT, SAP, Monolith, MES, and Shadow IT all around them. The business uses everyday AI, including to churn out low code. IT focuses on agentic platforms and data architecture, and the business serves itself.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 13,
+  "perUnit": [
+   8,
+   3,
+   1,
+   1
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/scenarios/fast-track/en/usine-mfg26.en.syn.t3.wav",
+  "sha256": "5ef5bd569522bffbd697a1aaaa9aa4579ff18b262979d5f202fe2cbf00aca706",
+  "sec": 23.63,
+  "lufs": -18,
+  "lra": 2.5,
+  "peakDb": -2.3,
+  "alignRatio": 0.996,
+  "maxPause": 0.5,
+  "maxLufsJump": 1.71,
+  "maxStJump": 2.22
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "9bd33ab9ba438d3d66668293",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 8,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.034,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "dc230885c5dad34b7e9cc1bd",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0.015,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "1337ba8514b254d7a67fb165",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "d23f78be2a455fc546084987",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

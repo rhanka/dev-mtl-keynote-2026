@@ -9,59 +9,59 @@
  "chapters": 55,
  "full": {
   "fr": {
-   "sec": 1230,
-   "words": 3488
+   "sec": 1354,
+   "words": 3490
   },
   "en": {
-   "sec": 1373,
+   "sec": 1514,
    "words": 3420
   }
  },
  "short": {
   "fr": {
-   "sec": 1074,
-   "words": 3034
+   "sec": 1174,
+   "words": 3036
   },
   "en": {
-   "sec": 1187,
+   "sec": 1303,
    "words": 2967
   }
  },
  "perSlide": {
   "ouverture": {
    "chapters": 3,
-   "fr": 28,
-   "en": 30
+   "fr": 27,
+   "en": 31
   },
   "bio": {
    "chapters": 7,
-   "fr": 133,
-   "en": 144
+   "fr": 138,
+   "en": 145
   },
   "usine": {
    "chapters": 15,
-   "fr": 301,
-   "en": 324
+   "fr": 323,
+   "en": 361
   },
   "connaissance": {
    "chapters": 15,
-   "fr": 319,
-   "en": 366
+   "fr": 366,
+   "en": 414
   },
   "decision": {
    "chapters": 5,
-   "fr": 245,
-   "en": 280
+   "fr": 270,
+   "en": 306
   },
   "delegation": {
    "chapters": 5,
-   "fr": 117,
-   "en": 131
+   "fr": 135,
+   "en": 147
   },
   "journee": {
    "chapters": 5,
-   "fr": 81,
-   "en": 92
+   "fr": 88,
+   "en": 105
   }
  },
  "cut": [
@@ -82,8 +82,8 @@
  "overflow": [],
  "pace": {
   "note": "French narration at the two ends of the natural range, pauses and slide transitions included",
-  "fr130": 1230,
-  "fr140": 1230
+  "fr130": 1354,
+  "fr140": 1354
  },
  "shortDeckHash": "#deck=ouverture%3Aconf%2Ctitre%2Cqui%3Bbio%3A1994%2C2002%2C2008%2C2016%2C2022%2C2025%2C2026%3Busine%3Ay22%2Cy25%2Cy26%2C-small26%2C-startup26%2Csvc26%2Csvc27%2Cmfg26%2Cmfg27%2C-mfg27b%2C-mfg27c%2Cy27%2C-small27%2Cbrk%2Cseg%2C-small25%2C-startup25%2C-startup27%2C-svc25%2C-mfg25%3Bconnaissance%3Ainf%2Cy26%2C-bpmn%2Cbpmn2%2C-field%2Czones%2C-people%2Cscen%2C-scenb%2Crobots%2C-collab%2C-onto%2Clayers%2Croles%2Cfin%3Bdecision%3Ablind%2Cdecide%2Ccount%2Cspec%2Cbuild%2C-arch%3Bdelegation%3Agraph%2Ctwo%2Cmanage%2C-dry%2Corg%2C-frame%3Bjournee%3Atimeline%2C-concepts%2Cgraph%2Ctalks%2Cagenda%2C-founding%2C-studies%2C-people%2C-bios%2C-linkedin%2C-companies"
 }
