@@ -30,6 +30,8 @@ const speakers = all.map((s) => {
 const sessions = new Set(all.map((s) => s.time + '|' + s.track));
 const pollUrl = 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage';
 const pollQr = generateQrSvg(pollUrl, { margin: 4, darkColor: '#000000', lightColor: '#ffffff' });
+// Variant B of the participant page (polls/README.md, A/B): shown instead when the deck says `poll: { variant: 'b' }` (deck/deck-data.js).
+const pollUrlB = pollUrl + '/b';
 const data = {
   views: cfg.views, terms: cfg.terms,
   logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''),
@@ -40,6 +42,7 @@ const data = {
     path: '/sondage',
     qrSvg: pollQr.svg,
   },
+  pollB: { url: pollUrlB, host: 'dev-mtl-keynote-2026.sent-tech.ca', path: '/sondage/b', qrSvg: generateQrSvg(pollUrlB, { margin: 4, darkColor: '#000000', lightColor: '#ffffff' }).svg },
   speakers,
   slots: [...new Set(speakers.map((s) => s.t))],
   counts: { talks: sessions.size, speakers: all.length, tracks: new Set(all.map((s) => s.track)).size },

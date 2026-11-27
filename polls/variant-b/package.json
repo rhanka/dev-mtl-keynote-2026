@@ -1,0 +1,13 @@
+{
+  "name": "dev-mtl-polls-variant-b",
+  "private": true,
+  "type": "module",
+  "description": "Variant B of the participant poll page: the same app (polls/src) built on @sentropic/design-system-svelte 0.49.0. Variant A (polls/package.json, review/node_modules) is untouched. See polls/README.md, A/B.",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@sentropic/design-system-svelte": "0.49.0",
+    "esbuild": "0.25.12",
+    "esbuild-svelte": "0.9.3",
+    "svelte": "5.53.2"
+  }
+}
