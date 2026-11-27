@@ -110,15 +110,17 @@
 
     // ---------- title metrics (they place the orange line) ----------
     var M = {};
+    // Keynote wording in the current language: French from the published data, English from data/ouverture.json (keynoteEn).
+    function KN(k) { var e = S.lang === 'en' && D.keynote.en; return e && e[k] != null ? e[k] : D.keynote[k]; }
     function measure() {
-      var t = D.keynote.title, cut = t.indexOf(' : '), l1 = cut > 0 ? t.slice(0, cut + 2) : t, l2 = cut > 0 ? t.slice(cut + 3) : '';
+      var t = KN('title'), mc = /\s?:\s/.exec(t), l1 = mc ? t.slice(0, mc.index + mc[0].length - 1) : t, l2 = mc ? t.slice(mc.index + mc[0].length) : '';
       var base = 92, w = Math.max(tw(l1, font(base, 780), -1), tw(l2, font(base, 780), -1)), size = Math.min(base, Math.floor(base * 1700 / w));
-      var f = font(size, 780), key = 'à la décision', at = l1.indexOf(key);
+      var f = font(size, 780), key = S.lang === 'en' && D.keynote.en ? D.keynote.en.underline : 'à la décision', at = l1.indexOf(key);
       M.title = { l1: l1, l2: l2, size: size, f: f, y1: 310, y2: 310 + Math.round(size * 1.16) };
       M.under = at >= 0 ? [110 + tw(l1.slice(0, at), f, -1), 110 + tw(l1.slice(0, at + key.length), f, -1), M.title.y1 + size * 0.17] : [110, 110 + tw(l1, f, -1), M.title.y1 + size * 0.17];
       M.qui = { f: font(86, 800), w: tw(T('qui.title'), font(86, 800), -1) };
       var qf = font(40, 400), qb = font(40, 700);
-      M.quote = wrap([{ s: S.lang === 'fr' ? '« ' : '“', f: qf, c: GREY }, { s: D.keynote.lead, f: qf, c: GREY }, { s: D.keynote.ask, f: qb, c: INK }, { s: S.lang === 'fr' ? ' »' : '”', f: qf, c: GREY }], 1660);
+      M.quote = wrap([{ s: S.lang === 'fr' ? '« ' : '“', f: qf, c: GREY }, { s: KN('lead'), f: qf, c: GREY }, { s: KN('ask'), f: qb, c: INK }, { s: S.lang === 'fr' ? ' »' : '”', f: qf, c: GREY }], 1660);
       M.role = wrap([{ s: D.keynote.position, f: font(26, 500), c: GREY }], 520);
     }
 
@@ -300,7 +302,7 @@
       if (fallback) {
         var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
         fallback.innerHTML = S.view === 'conf' ? '<h1>/dev/mtl 2026</h1><p>' + esc(T('conf.date')) + '</p><p>' + esc(T('conf.venue')) + ' · ' + esc(T('conf.address')) + '</p><p>' + D.counts.talks + ' ' + esc(T('conf.talks')) + ' · ' + D.counts.speakers + ' ' + esc(T('conf.speakers')) + ' · ' + D.counts.tracks + ' ' + esc(T('conf.tracks')) + '</p>'
-          : S.view === 'titre' ? '<h1>' + esc(D.keynote.title) + '</h1><p>' + esc(D.keynote.name) + ' · ' + esc(D.keynote.position) + '</p><p>« ' + esc(D.keynote.question) + ' »</p>' + (POLL ? '<p>' + esc(T('titre.pollKicker')) + ' : ' + esc(POLL.host + POLL.path) + '</p>' : '')
+          : S.view === 'titre' ? '<h1>' + esc(KN('title')) + '</h1><p>' + esc(D.keynote.name) + ' · ' + esc(D.keynote.position) + '</p><p>' + (S.lang === 'fr' ? '« ' : '“') + esc(KN('question')) + (S.lang === 'fr' ? ' »' : '”') + '</p>' + (POLL ? '<p>' + esc(T('titre.pollKicker')) + ' : ' + esc(POLL.host + POLL.path) + '</p>' : '')
             : '<h1>' + esc(T('qui.title')) + '</h1><p>' + esc(D.keynote.name) + '</p>';
         fallback.innerHTML += '<small>' + esc(T('ui.nocanvas')) + '</small>';
       }

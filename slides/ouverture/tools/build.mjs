@@ -46,8 +46,12 @@ const data = {
   speakers,
   slots: [...new Set(speakers.map((s) => s.t))],
   counts: { talks: sessions.size, speakers: all.length, tracks: new Set(all.map((s) => s.track)).size },
-  keynote: { id: slug(key), name: key.name, position: key.position, title, question, lead: cut > 0 ? question.slice(0, cut + 3) : '', ask: cut > 0 ? question.slice(cut + 3) : question },
+  keynote: { id: slug(key), name: key.name, position: key.position, title, question, lead: cut > 0 ? question.slice(0, cut + 3) : '', ask: cut > 0 ? question.slice(cut + 3) : question,
+    // English wording of the title slide (data/ouverture.json keynoteEn): the published data is French only.
+    en: { title: cfg.keynoteEn.title, underline: cfg.keynoteEn.underline, lead: cfg.keynoteEn.lead, ask: cfg.keynoteEn.ask, question: cfg.keynoteEn.lead + cfg.keynoteEn.ask } },
 };
+for (const k of ['title', 'underline', 'lead', 'ask']) if (!cfg.keynoteEn || !cfg.keynoteEn[k]) throw new Error('keynoteEn without ' + k);
+if (!cfg.keynoteEn.title.includes(cfg.keynoteEn.underline)) throw new Error('keynoteEn.underline is not in the English title');
 for (const v of cfg.views) if (!cfg.terms['view.' + v]) throw new Error('view without a label: ' + v);
 for (const [k, t] of Object.entries(cfg.terms)) if (t.fr == null || t.en == null) throw new Error('term without fr/en: ' + k);
 
