@@ -342,6 +342,18 @@
     },
     {
      "at": "s2",
+     "word": {
+      "fr": "gauche",
+      "en": "left"
+     },
+     "send": {
+      "type": "station",
+      "id": "inputs",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s2",
      "word": "specs",
      "send": {
       "type": "station",
@@ -353,7 +365,7 @@
      "at": "s3",
      "send": {
       "type": "station",
-      "id": "",
+      "id": "swarm",
       "view": "y26"
      }
     },
@@ -374,6 +386,27 @@
      "send": {
       "type": "station",
       "id": "",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s8",
+     "word": "MCP",
+     "send": {
+      "type": "station",
+      "id": "mcp",
+      "view": "y26"
+     }
+    },
+    {
+     "at": "s9",
+     "word": {
+      "fr": "identités",
+      "en": "identities"
+     },
+     "send": {
+      "type": "station",
+      "id": "nhi",
       "view": "y26"
      }
     },

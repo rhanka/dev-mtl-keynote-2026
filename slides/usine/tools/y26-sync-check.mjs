@@ -79,6 +79,7 @@ try {
   await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(350);
   const s3 = await usineState(p), p3 = await sentIdx(p);
+  if (shotsDir) await p.screenshot({ path: path.join(shotsDir, 'y26-s3-swarm.png') });
 
   await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(350);
@@ -97,11 +98,28 @@ try {
   ok(
     p1.idx === 1 && s1.station === 'decision' && s1.popup && s1.hl.length === 1 &&
     p2.idx === 2 && s2.station === 'context' && s2.popup && s2.hl.length === 1 &&
-    p3.idx === 3 && s3.station === null && !s3.popup &&
+    p3.idx === 3 && s3.station === 'swarm' && !s3.popup && s3.hl.length === 1 &&
     p4.idx === 4 && s4.station === 'harness' && s4.popup &&
-    b3.station === null && b2.station === 'context' && b1.station === 'decision' && b0.station === null,
-    'y26 ↓/↑ synchronise les étapes aller et retour (s0→s1:decision→s2:context→s3:null→s4:harness→s3→s2→s1→s0) ' +
+    b3.station === 'swarm' && b2.station === 'context' && b1.station === 'decision' && b0.station === null,
+    'y26 ↓/↑ synchronise les étapes aller et retour (s0→s1:decision→s2:context→s3:swarm→s4:harness→s3→s2→s1→s0) ' +
     JSON.stringify({ s1: s1.station, s2: s2.station, s3: s3.station, s4: s4.station, b3: b3.station, b2: b2.station, b1: b1.station, b0: b0.station })
+  );
+
+  // 2b. Stations without talks light up too (label framed, drawing in the accent ink, no window): s8 MCP, s9 NHI
+  for (let k = 0; k < 8; k++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(200); }
+  await p.waitForTimeout(350);
+  const s8 = await usineState(p), p8 = await sentIdx(p);
+  if (shotsDir) await p.screenshot({ path: path.join(shotsDir, 'y26-s8-mcp.png') });
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(350);
+  const s9 = await usineState(p), p9 = await sentIdx(p);
+  if (shotsDir) await p.screenshot({ path: path.join(shotsDir, 'y26-s9-nhi.png') });
+  for (let k = 0; k < 9; k++) { await p.keyboard.press('ArrowUp'); await p.waitForTimeout(150); }
+  await p.waitForTimeout(300);
+  const z0 = await usineState(p);
+  ok(
+    p8.idx === 8 && s8.station === 'mcp' && !s8.popup && s8.hl.length === 1 &&
+    p9.idx === 9 && s9.station === 'nhi' && !s9.popup && s9.hl.length === 1 && z0.station === null,
+    'y26 s8:mcp et s9:nhi s\'allument (cadre + encre accent, sans fenêtre) ' + JSON.stringify({ s8: s8.station, s9: s9.station, hl8: s8.hl, hl9: s9.hl, z0: z0.station })
   );
 
   // 3. Other usine views with stations (startup26, svc26, seg): no auto-scroll, sync on ↓/↑
