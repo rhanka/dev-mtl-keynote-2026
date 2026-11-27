@@ -43,26 +43,101 @@
   var PRESENTER_KEY = 'kd-presenter-v1';
 
   // ---------- scenario (?scenario=<name>, presenter/scenario.js) ----------
-  // Every state carries the scenario of its sender. The scenario of a pilot (speaker, remote) is followed: a page that has
-  // that scenario reloads on it. A screen follows at once, also on the state it finds when connecting (toward a named
-  // scenario only); a pilot follows another pilot only on a live action, and the last action wins. A scenario this page
-  // does not have (not published) is ignored.
+  // Every state carries the scenario of its sender. The scenario of a pilot (speaker, remote) is followed IN PLACE: texts, cues,
+  // hidden list and deck order change, nothing is reloaded. The remote chooses (control "Fast track / Full track"); without
+  // ?scenario= and without a recent choice of its own it starts on fast-track, and says so when it connects. A screen follows at
+  // once, also on the state it finds when connecting (toward a named scenario only), and so does a speaker opened without
+  // ?scenario=; a pilot follows another pilot on a live action, the last action wins. An unknown scenario is ignored.
   var SCN = window.PRESENTER_SCENARIO || { name: 'full-track', list: ['full-track'] };
-  var SCENARIO = SCN.name || 'full-track', scenarioLeaving = false;
-  function followScenario(name, fromPilot, initial) {
-    if (typeof name !== 'string' || !name || name === SCENARIO || !fromPilot) return false;
-    if ((SCN.list || []).indexOf(name) < 0) return false;
-    if (initial) { // the state found when connecting: screens only, toward a named scenario only, and never twice in a row (two pilots that disagree)
-      if (ROLE === 'speaker' || ROLE === 'remote' || name === 'full-track') return false;
+  var FULL = SCN.base || 'full-track', FAST = 'fast-track', SCN_KEY = 'kd-sync-scenario';
+  var SCENARIO = SCN.name || FULL, SCN_ASKED = SCN.asked || null;
+  var scnWant = null, scnRun = null, scnReplay = null, scnSkip = {};
+  var PZ_BASE = (function () { var l = document.scripts; for (var i = 0; i < l.length; i++) if (/(^|\/)scenario\.js(\?|$)/.test(l[i].getAttribute('src') || '')) return l[i].src.replace(/[^/]*$/, ''); return 'presenter/'; })();
+  function scnFetch(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }
+  // The table of presenter/scenario.js as it is now (the line "var L = {...}, H = [...];" written by presenter/tools/scenarios.mjs).
+  function scnTable() {
+    return scnFetch(PZ_BASE + 'scenario.js').then(function (t) {
+      var m = /^\s*var L = (\{.*\}), H = (\[.*\]);\s*$/m.exec(t); if (!m) throw new Error('scenario.js: table not found');
+      return { L: JSON.parse(m[1]), H: JSON.parse(m[2]) };
+    });
+  }
+  function scnRemember(name) { if (ROLE !== 'remote') return; try { localStorage.setItem(SCN_KEY, JSON.stringify({ n: name, at: Date.now() })); } catch (e) { /* private mode */ } }
+  function scnApply(name, tab, data) {
+    var row = name === FULL ? { drop: [], hidden: tab.H || [] } : tab.L[name], have = {}, k;
+    SC.chapters.forEach(function (c) { have[c.id] = c; });
+    (data.chapters || []).forEach(function (c) { var m = have[c.id], x; if (!m) { SC.chapters.push(c); return; } for (x in m) delete m[x]; for (x in c) m[x] = c[x]; }); // same objects: the presenter keeps them
+    for (k in SC) if (k !== 'chapters' && !(k in data)) delete SC[k];
+    for (k in data) if (k !== 'chapters') SC[k] = data[k];
+    SCN.name = SCN.asked = name; SCN.list = [FULL].concat(Object.keys(tab.L)); SCN.drop = row.drop || [];
+    SCENARIO = name; remoteGuardUntil = performance.now() + 500;
+    SC.chapters.forEach(function (c) { byId[c.id] = c; });
+    if (Presenter.refresh) Presenter.refresh();
+    if (Deck.hide) Deck.hide(row.hidden || []);
+    if (Deck.scenarios) Deck.scenarios();
+  }
+  // → Promise<boolean>: true when the page plays that scenario now.
+  function switchScenario(name) {
+    if (name === SCENARIO) return Promise.resolve(true);
+    var ed = Deck.scenarioGo && Deck.scenarioGo !== doSetScenario ? Deck.scenarioGo : null, p;
+    if (ed) p = Promise.resolve(ed(name)).then(function () { if (SCN.name !== name) return false; SCENARIO = name; SC.chapters.forEach(function (c) { byId[c.id] = c; }); return true; }); // local editor: its own switch
+    else p = scnTable().then(function (tab) {
+      if (name !== FULL && !tab.L[name]) return false;
+      return scnFetch(PZ_BASE + (name === FULL ? 'script-data.js' : 'scenarios/' + name + '/script-data.js?v=' + tab.L[name].v)).then(function (t) {
+        scnApply(name, tab, JSON.parse(t.slice(t.indexOf('{', t.indexOf('PRESENTER_SCRIPT')), t.lastIndexOf('}') + 1))); return true;
+      });
+    });
+    return p.then(function (ok) {
+      if (ok) { scnRemember(name); try { Deck.param('scenario', name === FULL && ROLE !== 'remote' && ROLE !== 'speaker' ? null : name); } catch (e) { /* URL not writable */ } }
+      return ok;
+    }, function () { // not switchable in place (offline file, old build): the page loads on it, once
       var last = 0; try { last = +sessionStorage.getItem('kd-scenario-follow') || 0; } catch (e) { last = 0; }
-      if (Date.now() - last < 10000) return false;
-    }
-    if (scenarioLeaving) return true;
-    scenarioLeaving = true;
-    try { sessionStorage.setItem('kd-scenario-follow', String(Date.now())); } catch (e) { /* private mode */ }
-    try { Deck.param('scenario', name === 'full-track' ? null : name); } catch (e) { /* URL not writable */ }
-    setTimeout(function () { location.reload(); }, 0);
+      if ((SCN.list || []).indexOf(name) >= 0 && Date.now() - last > 10000) {
+        try { sessionStorage.setItem('kd-scenario-follow', String(Date.now())); } catch (e) { /* private mode */ }
+        try { Deck.param('scenario', name); } catch (e) { /* URL not writable */ }
+        setTimeout(function () { location.reload(); }, 0);
+      }
+      return false;
+    });
+  }
+  function scnPump() {
+    if (scnRun || !scnWant) return;
+    var name = scnWant;
+    scnRun = switchScenario(name).then(function (ok) {
+      scnRun = null; if (!ok) scnSkip[name] = Date.now();
+      if (scnWant === name) scnWant = null;
+      if (scnWant) return scnPump();
+      var r = scnReplay; scnReplay = null; if (r) r(); render();
+    });
+  }
+  // replay: called once the page is on that scenario (or could not get it), to apply the state that asked for it.
+  function followScenario(name, fromPilot, initial, replay) {
+    if (typeof name !== 'string' || !name || name === SCENARIO || !fromPilot) return false;
+    if (scnSkip[name] && Date.now() - scnSkip[name] < 10000) return false;
+    if (initial && (ROLE === 'remote' || (ROLE === 'speaker' && SCN_ASKED) || name === FULL)) return false;
+    scnWant = name; scnReplay = replay || null; scnPump();
     return true;
+  }
+  // The pilot's own choice (the control of the remote and of the speaker view).
+  function doSetScenario(name) {
+    if (!name || name === SCENARIO || scnRun) return;
+    claimPilot();
+    scnWant = name;
+    scnReplay = function () {
+      if (SCENARIO !== name) return;
+      claimPilot();
+      var dk = deckChapter();
+      if (dk && dk !== state.chapter) { state.chapter = dk; state.sub = 0; state.sentence = 0; state.clip = false; sentActive = false; navGuard = { chapter: dk, sentence: 0, until: performance.now() + 10000 }; }
+      broadcast('scenario');
+    };
+    scnPump(); render();
+  }
+  // A chapter this scenario hides: the next one that is shown, else the one before it.
+  function visibleChapter(key) {
+    var ord = Presenter.order(); if (!key || ord.indexOf(key) >= 0) return key;
+    var all = Deck.items().map(function (x) { return x.s + '/' + x.v; }), i = all.indexOf(key), j; if (i < 0) return key;
+    for (j = i + 1; j < all.length; j++) if (ord.indexOf(all[j]) >= 0) return all[j];
+    for (j = i - 1; j >= 0; j--) if (ord.indexOf(all[j]) >= 0) return all[j];
+    return key;
   }
 
   // ---------- chapters lookup ----------
@@ -395,6 +470,7 @@
     return payload;
   }
 
+  function remotePayloadAs() { var p = remotePayload(); p.scenario = SCENARIO; return p; }
   function sameSyncFields(a, b) {
     var chronoSame = true;
     if ('chronoRunning' in a && typeof a.chronoRunning === 'boolean') {
@@ -432,12 +508,14 @@
     }, delay);
   }
 
-  function handleRemoteState(s, isInitial) {
+  function handleRemoteState(s, isInitial, again) {
     if (!s || typeof s !== 'object' || typeof s.rev !== 'number') return;
-    if (s.rev <= 0) return; // fresh server initial state: keep local state
-    if (s.rev <= remoteRev) return; // rev deduplication
-    remoteRev = s.rev;
-    if (followScenario(s.scenario, true, !!isInitial)) return;
+    if (!again) {
+      if (s.rev <= 0) return; // fresh server initial state: keep local state
+      if (s.rev <= remoteRev) return; // rev deduplication
+      remoteRev = s.rev;
+    }
+    if (followScenario(s.scenario, true, !!isInitial, function () { handleRemoteState(s, isInitial, true); })) return;
     var first = Presenter.order()[0] || '';
     var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
     var isHomeReset = !isInitial && !!first &&
@@ -539,6 +617,10 @@
       remoteRetryMs = 2000;
       setRemoteStatus('connected');
       if (res.state) handleRemoteState(res.state, true);
+      // the remote commands the scenario: it says its own when the session has another one (that field alone)
+      if (ROLE === 'remote' && (SCN.list || []).length > 1 && res.state && res.state.scenario !== SCENARIO && SR.send) {
+        try { var ann = SR.send(res.state.rev > 0 ? { scenario: SCENARIO } : remotePayloadAs()); if (ann && ann.catch) ann.catch(function () { /* next action carries it */ }); } catch (e) { /* not connected yet */ }
+      }
       openRemoteStream();
     }).catch(function () {
       remoteProbing = false;
@@ -631,7 +713,7 @@
     remoteGuardUntil = performance.now() + 500;
 
     state.rev = m.rev;
-    if (m.chapter) state.chapter = m.chapter;
+    if (m.chapter) state.chapter = visibleChapter(m.chapter);
     if (typeof m.sub === 'number') state.sub = m.sub;
     if (typeof m.sentence === 'number') state.sentence = m.sentence;
     // Never auto-start playback on initial load from a previous session / tab snapshot: start in Manuel mode.
@@ -709,7 +791,7 @@
     if (!isReset) {
       if (m.why === 'sentence') sentActive = true;
       else if (chapterChanged || m.why === 'nav') sentActive = false;
-      var wantSent = (m.why === 'sentence' || m.why === 'hello' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
+      var wantSent = (m.why === 'sentence' || m.why === 'hello' || m.why === 'scenario' || state.sentence !== prev.sentence || chapterChanged) ? state.sentence : null;
       if (!chapterChanged && Presenter.state().id === state.chapter) {
         applySubStep(state.chapter, state.sub);
         if (wantSent != null && wantSent >= 0) seekToSentence(wantSent);
@@ -757,7 +839,7 @@
     bc.onmessage = function (ev) {
       var m = ev.data;
       if (!m || typeof m !== 'object' || m.from === TAB_ID) return;
-      if ((m.type === 'hello' || m.type === 'pong') && followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', true)) return;
+      if (m.type === 'hello' || m.type === 'pong') followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', true);
       if (m.type === 'hello') {
         peers[m.from] = { role: m.role, armed: !!m.armed, at: Date.now() };
         postMsg({ type: 'pong', from: TAB_ID, role: ROLE, armed: armed });
@@ -793,10 +875,13 @@
       if (m.type === 'state') {
         peers[m.from] = { role: m.role, armed: peers[m.from] && peers[m.from].armed, at: Date.now() };
         if (typeof m.remoteRev === 'number' && m.remoteRev > remoteRev) remoteRev = m.remoteRev;
-        if (followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', m.why === 'hello')) return;
-        if (m.rev < state.rev) return;
-        if (m.rev === state.rev && m.why !== 'hello') return;
-        applyRemote(m, m.why === 'hello');
+        var onState = function () {
+          if (m.rev < state.rev) return;
+          if (m.rev === state.rev && m.why !== 'hello') return;
+          applyRemote(m, m.why === 'hello');
+        };
+        if (followScenario(m.scenario, m.role === 'speaker' || m.role === 'remote', m.why === 'hello', onState)) return;
+        onState();
       }
     };
     window.addEventListener('beforeunload', function () {
@@ -1728,8 +1813,13 @@
     clipBtn.type = 'button';
     clipBtn.hidden = true;
     clipBtn.addEventListener('click', function () { doToggleClip(); clipBtn.blur(); });
-    if (ROLE === 'speaker') pitchHead.append(chapIdx, chapTitle, sentMeta, modePill, clipBtn);
-    else pitchHead.append(sentMeta, modePill, clipBtn);
+    var scnBox = el('div', 'sync-scn');
+    scnBox.id = 'sync-scn';
+    scnBox.setAttribute('role', 'group');
+    scnBox.setAttribute('aria-label', 'Scénario');
+    scnBox.addEventListener('click', function (e) { e.stopPropagation(); });
+    if (ROLE === 'speaker') pitchHead.append(chapIdx, chapTitle, sentMeta, modePill, scnBox, clipBtn);
+    else pitchHead.append(sentMeta, modePill, scnBox, clipBtn);
 
     var nowLabel = el('div', 'sync-lbl', 'EN COURS');
     var nowText = el('p', 'sync-now', '—');
@@ -1947,7 +2037,7 @@
       root: root, chronoBtn: chronoBtn, chronoReset: chronoReset, authBtn: authBtn,
       chapIdx: chapIdx, chapTitle: chapTitle, remain: remain, delta: delta, budget: budget,
       stageSlot: stageSlot, upcoming: upcoming, pitch: pitch,
-      sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn,
+      sentMeta: sentMeta, modePill: modePill, clipBtn: clipBtn, scnBox: scnBox,
       nowLabel: nowLabel, nowText: nowText, altText: altText, nextLabel: nextLabel, nextText: nextText,
       bPlay: bPlay, optBar: optBar, landOptBar: landOptBar,
       bHome: optBar.bHome, bMode: optBar.bMode, bSubs: optBar.bSubs, bSound: optBar.bSound, bLang: optBar.bLang, bFs: optBar.bFs, bHelp: optBar.bHelp,
@@ -2339,6 +2429,19 @@
     var modeLabel = state.mode === 'voice' ? 'AUTO · VOIX OFF' : state.mode === 'silent' ? 'AUTO · HYBRIDE' : 'MANUEL · LIVE';
     ui.modePill.textContent = modeLabel;
     ui.modePill.dataset.mode = state.mode;
+    if (ui.scnBox) { // Fast track / Full track: the current one is marked; a tap on the other one switches every screen
+      var names = (SCN.list || []).slice().sort(function (x, y) { return (x === FAST ? 0 : x === FULL ? 1 : 2) - (y === FAST ? 0 : y === FULL ? 1 : 2); }), sig = names.join() + '|' + SCENARIO + '|' + (scnRun ? 1 : 0);
+      if (ui.scnBox.dataset.sig !== sig) {
+        ui.scnBox.dataset.sig = sig; ui.scnBox.dataset.scenario = SCENARIO; ui.scnBox.hidden = names.length < 2; ui.scnBox.textContent = '';
+        names.forEach(function (n) {
+          var sb = el('button', 'sync-scn-btn' + (n === SCENARIO ? ' is-on' : ''), n === FAST ? 'Fast track' : n === FULL ? 'Full track' : n);
+          sb.type = 'button'; sb.dataset.scenario = n; sb.setAttribute('aria-pressed', n === SCENARIO ? 'true' : 'false'); sb.disabled = !!scnRun;
+          sb.title = 'Scénario : ' + n + (n === SCENARIO ? ' (en cours)' : ' — toucher pour y passer, écran compris');
+          sb.addEventListener('click', function (e) { e.stopPropagation(); doSetScenario(n); sb.blur(); });
+          ui.scnBox.appendChild(sb);
+        });
+      }
+    }
 
     if (state.chapter === 'decision/blind') {
       ui.clipBtn.hidden = false;
@@ -2461,9 +2564,19 @@
   }, 200);
 
   // Announce presence so any active pilot shares its current state immediately.
-  postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
-  connectRemote();
-  render();
+  // The remote without ?scenario=: its last choice (12 h), else fast-track when the site has it. Then it connects.
+  var bootScn = null;
+  if (ROLE === 'remote' && !SCN_ASKED) {
+    try { var kept = JSON.parse(localStorage.getItem(SCN_KEY) || 'null'); if (kept && Date.now() - kept.at < 43200000 && (SCN.list || []).indexOf(kept.n) >= 0) bootScn = kept.n; } catch (e) { bootScn = null; }
+    if (!bootScn && (SCN.list || []).indexOf(FAST) >= 0) bootScn = FAST;
+  }
+  function bootSync() {
+    if (ROLE === 'remote' || ROLE === 'speaker') { state.chapter = deckChapter() || state.chapter; if (!Deck.scenarioGo) Deck.scenarioGo = doSetScenario; }
+    postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
+    connectRemote();
+    render();
+  }
+  if (bootScn && bootScn !== SCENARIO) switchScenario(bootScn).then(bootSync, bootSync); else bootSync();
 
   window.DeckSync = {
     role: ROLE,
@@ -2487,6 +2600,8 @@
     nextSlide: doNextSlide,
     prevSlide: doPrevSlide,
     goHome: doGoHome,
+    scenario: function () { return SCENARIO; },
+    setScenario: doSetScenario,
     go: doGoto,
     togglePlay: doTogglePlay,
     setMode: doSetMode,

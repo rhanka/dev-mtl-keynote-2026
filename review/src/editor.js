@@ -581,7 +581,7 @@ export function startEditor(cfg) {
     } catch (e) { say(''); if (S.on) alertBox('Changement de scénario impossible', [String(e.message || e)]); else location.assign(scenarioUrl(name)); } // "Sous-titres" has no box to say it: the page loads on that scenario
     finally { switching = false; }
   }
-  Deck.scenarioGo = (name) => { switchTo(name); };
+  Deck.scenarioGo = (name) => switchTo(name); // a promise: the sync roles wait for it (presenter/src/sync.js)
   // The trash: one click deletes the scenario (the server keeps its content in a trash folder) and the page goes, in place, to
   // the scenario used before, else full-track. For a few seconds, a notice offers "Annuler", which puts it back and returns to it.
   async function removeScenario() {

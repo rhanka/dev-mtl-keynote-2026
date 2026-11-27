@@ -292,7 +292,7 @@
     emit({ type: 'speak', track: track(), t: S.t }); paintLive(true); return true;
   }
   // The script of the chapter on screen changed in place (local script editor): its timeline is computed again.
-  function refresh() { if (!S.key) return; S.ch = chapter(S.key); S.tl = timeline(S.ch); if (S.audio && !(S.ch.audio && S.ch.audio[O.voice])) stopAudio(); S.t = Math.min(S.t, S.tl.dur); lastSub = null; paint(); }
+  function refresh() { SC.chapters.forEach(function (c) { byId[c.id] = c; }); /* a scenario switched in place may bring chapters */ if (!S.key) return; S.ch = chapter(S.key); S.tl = timeline(S.ch); if (S.audio && !(S.ch.audio && S.ch.audio[O.voice])) stopAudio(); S.t = Math.min(S.t, S.tl.dur); lastSub = null; paint(); }
   function reset() {
     endBreath(true); unfreeze(); stopAudio(); notifyHost(false); pendingSent = null;
     S.mode = 'stopped'; S.t = 0; S.fired = {}; S.expect = null; S.waitFrom = 0; S.tries = 0; S.cueI = -1;

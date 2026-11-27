@@ -817,7 +817,13 @@
     hide: function (hid) { var sc = window.PRESENTER_SCENARIO, drop = (sc && sc.drop) || [], base = {}; hid = hid || []; if (sc) sc.hidden = hid; defaults().forEach(function (x) { base[x.s + '/' + x.v] = x.on; });
       items.forEach(function (it) { var k = it.s + '/' + it.v; it.on = !!base[k] && drop.indexOf(k) < 0 && hid.indexOf(k) < 0 && hid.indexOf(it.s) < 0; });
       var r = RUNS[cur], s = r && r.s, v = view; RUNS = runs(items); var k = RUNS.findIndex(function (x) { return x.s === s && x.items.some(function (it) { return it.v === v; }); });
-      if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); } else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
+      if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); }
+      else if (RUNS.length) { // the chapter on screen is hidden now: the next one that is shown, else the one before it
+        var i0 = items.findIndex(function (it) { return it.s === s && it.v === v; }), nx = null, j;
+        for (j = i0 + 1; i0 >= 0 && j < items.length && !nx; j++) if (items[j].on) nx = items[j];
+        for (j = i0 - 1; j >= 0 && !nx; j--) if (items[j].on) nx = items[j];
+        var k2 = nx ? RUNS.findIndex(function (x) { return x.items.indexOf(nx) >= 0; }) : -1;
+        if (k2 >= 0) { by('api'); show(k2, 'start', nx.v, { api: true }); } else show(Math.min(cur, RUNS.length - 1), 'start'); }
       emit({ type: 'order' }); draw(); },
     scenarioGo: null, // (name) => …: set by a module that switches the scenario in place; else a choice loads the page
     scenarios: function () { drawScn(); return scnList(); }, scenarioMenu: function (b, first) { scnMenu(b, first, false); }, // the list changed (local editor: a fork, a rename): the icon follows
