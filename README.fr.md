@@ -114,6 +114,11 @@ npm run check     # vérification de bout en bout du deck (tous les chapitres, e
 - `npm run review` est le serveur local sans édition ; `npm run check:live` vérifie le site publié.
 - Le matériel de voix privé n'est pas dans le dépôt : `LOCAL_PRESENTER=0 npm run local` démarre sans le build de la
   narration privée.
+- D'autres fichiers ne sont pas dans le dépôt (l'extrait de film, la couverture du livre, les photos des intervenants, la
+  couche LinkedIn, l'audio publié de la narration et l'avatar, et les slides qui les intègrent) :
+  [assets/manifest.json](assets/manifest.json) donne pour chacun sa source et sa régénération.
+  `node tools/assets-pull.mjs --derive` les restaure depuis le bucket privé (clés requises) et reconstruit les slides
+  qui les intègrent.
 
 ## Plan du dépôt
 
@@ -126,6 +131,7 @@ npm run check     # vérification de bout en bout du deck (tous les chapitres, e
 | `review/` | le serveur local (commentaires, éditeur de textes et de scénarios) et les services en ligne de commentaires et de synchronisation |
 | `polls/` | le sondage : questionnaire, vue salle, analyse, bibliothèque serveur |
 | `tools/` | build du site, durcissement, vérifications de bout en bout, publication des médias, simulateur de salle |
+| `assets/` | `manifest.json` : provenance, empreinte et régénération des fichiers gardés hors du dépôt |
 | `research/`, `engram/` | sources et données de l'orateur derrière les slides |
 | `artifact/` | prototypes antérieurs du film 3D et de l'usine |
 | `.github/` | le workflow Pages (build, vérification, déploiement) |
@@ -151,5 +157,7 @@ Liste complète pour le mode 3D : [cinematic/LICENSES.md](cinematic/LICENSES.md)
 
 ## Licence
 
-Tous droits réservés — aucune licence accordée pour l'instant. Les composants tiers gardent leur propre licence
-(voir ci-dessus).
+- Code : MIT ([LICENSE](LICENSE)).
+- Narration, textes, visuels, voix et image de l'orateur : tous droits réservés ([NOTICE](NOTICE)).
+- Médias tiers non inclus ; leur provenance est dans [assets/manifest.json](assets/manifest.json). Les composants tiers
+  inclus gardent leur propre licence (voir ci-dessus).

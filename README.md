@@ -107,6 +107,10 @@ npm run check     # end-to-end check of the deck (all chapters, over http and fi
 - `npm run review` is the local server without editing; `npm run check:live` checks the published site.
 - The private voice material is not in the repository: `LOCAL_PRESENTER=0 npm run local` starts without the private
   narration build.
+- Some files are not in the repository either (the film clip, the book cover, the speakers' photos, the LinkedIn layer,
+  the published narration audio and the avatar, and the slides that inline them): [assets/manifest.json](assets/manifest.json)
+  lists each one with its source and how to regenerate it. `node tools/assets-pull.mjs --derive` restores them from the
+  private bucket (keys required) and rebuilds the slides that inline them.
 
 ## Repository map
 
@@ -119,6 +123,7 @@ npm run check     # end-to-end check of the deck (all chapters, over http and fi
 | `review/` | the local server (comments, text and scenario editor) and the online comments and sync services |
 | `polls/` | the audience poll: questionnaire, room view, analysis, server library |
 | `tools/` | site build, hardening, end-to-end checks, media publication, room simulator |
+| `assets/` | `manifest.json`: provenance, checksum and regeneration of the files kept out of the repository |
 | `research/`, `engram/` | sources and speaker data behind the slides |
 | `artifact/` | earlier 3D film and factory prototypes |
 | `.github/` | the Pages workflow (build, check, deploy) |
@@ -144,4 +149,7 @@ Full list for the 3D mode: [cinematic/LICENSES.md](cinematic/LICENSES.md).
 
 ## License
 
-All rights reserved — no license granted yet. Third-party components keep their own licences (see above).
+- Code: MIT ([LICENSE](LICENSE)).
+- Narration, texts, visuals, voice and likeness: all rights reserved ([NOTICE](NOTICE)).
+- Third-party media not included; see [assets/manifest.json](assets/manifest.json) for provenance. Third-party
+  components that are included keep their own licences (see above).

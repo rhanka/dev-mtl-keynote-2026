@@ -48,7 +48,10 @@ const CACHE = process.env.PROD_CACHE || path.join(os.tmpdir(), 'bio-productivity
 const JOBS = +(process.env.PROD_JOBS || 16);
 const OWNER = 'rhanka';
 const APP = OWNER + '/radar-immobilier'; // the real-estate app (public): the effort line of the slide is computed on it alone
-const CLIENT = /^(client-a-|client-b-|client-c|client-d$)/; // client work: never cloned, never counted
+// client work: never cloned, never counted. The pattern names clients, so it is private: PROD_CLIENT_RE in the
+// git-ignored .env (a regular expression on repository names). Required: without it client repositories would be opened.
+if (!process.env.PROD_CLIENT_RE) { console.error('PROD_CLIENT_RE missing: set the private client-repository pattern (git-ignored .env)'); process.exit(2); }
+const CLIENT = new RegExp(process.env.PROD_CLIENT_RE);
 const HIS = { names: new Set(['Fabien Antoine', 'antoinefa', 'rhanka', 'Fabien ANTOINE', 'Antoine Fabien']), mail: /^(fabien\.antoine(\.[a-z]+)?@|(\d+\+)?rhanka@|antoinefa@)/i };
 // coding agents committing under their own identity in a repository he owns: counted as his production
 const AGENT = /(^|[^a-z])(claude|codex|copilot|cursor|devin|gemini|aider|openhands|jules|sweep|lovable|gpt-engineer|gpt|agent)([^a-z]|$)/i;

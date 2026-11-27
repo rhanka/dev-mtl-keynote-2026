@@ -24,3 +24,36 @@ review/.server.json
 .h2a/
 site.build-*/
 site.old-*/
+
+# Not in the public repository: restored from the private S3 bucket (tools/assets-pull.mjs) or rebuilt.
+# Provenance and regeneration of every file: assets/manifest.json. Upload a new version: tools/assets-push.mjs.
+# copyrighted-media
+slides/decision/media/five-options.*
+slides/decision/dist/media/five-options.*
+slides/bio/assets/haykin-1994-cover.jpg
+slides/ouverture/assets/haykin-1994-cover.jpg
+# third-party-personal-data
+artifact/faces/
+cinematic/assets/faces/
+slides/journee/assets/faces/
+slides/ouverture/assets/faces/
+slides/usine/assets/faces/
+slides/bio/assets/cedric-l-homme.jpg
+slides/journee/data/linkedin.json
+# owner-biometric (the speaker's voice and likeness)
+presenter/voice/v*/**/*.m4a
+presenter/published/**/audio/
+cinematic/dist/avatar.js
+# internal notes, never committed working files
+slides/connaissance/brainstorm-produit/proposition.md
+slides/connaissance/brainstorm-produit/model-*
+slides/connaissance/brainstorm-produit/tools/
+slides/bio/decisions-bio.md
+presenter/subs-alt.log.jsonl
+# derived bundles that inline the files above (base64): rebuilt by the CI (assets-pull --derive)
+slides/journee/dist/journee.html
+slides/ouverture/dist/ouverture.html
+slides/bio/dist/bio.html
+slides/usine/dist/usine-qa.html
+cinematic/dist/cinematic.js
+cinematic/data/usine-layout.json
