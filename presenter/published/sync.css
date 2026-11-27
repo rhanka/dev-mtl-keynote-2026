@@ -274,3 +274,34 @@ body.sync-role-remote.sync-remote-land #stage{left:0!important;top:0!important;r
 .sync-scn-btn { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .02em; padding: 7px 12px; min-height: 34px; cursor: pointer; opacity: .7; white-space: nowrap; }
 .sync-scn-btn.is-on { background: #FFC21A; color: #14141a; opacity: 1; }
 .sync-scn-btn:disabled { cursor: progress; }
+
+/* Audience poll. Screen: the QR in a corner during the first minutes of the talk, large on the QR chapter (sync.js, pollQrWanted). */
+.sync-poll-qr{--u:min(1vw,1.7778vh);position:absolute;z-index:6;right:calc(1.6*var(--u));top:calc(7.4*var(--u));width:calc(11.5*var(--u));padding:calc(.5*var(--u));border-radius:calc(.8*var(--u));background:#fff;border:calc(.14*var(--u)) solid #01055e;box-shadow:0 calc(.4*var(--u)) calc(1.6*var(--u)) #01055e40;font-family:"Inter Variable",Inter,system-ui,sans-serif;color:#01055e;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.sync-poll-qr[data-show="corner"],.sync-poll-qr[data-show="full"]{opacity:1;visibility:visible;transition:opacity .45s ease}
+.sync-poll-qr-code svg{display:block;width:100%;height:auto}
+.sync-poll-qr-cap{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.sync-poll-qr-kicker{font-size:calc(.8*var(--u));white-space:nowrap;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#e87432;padding-bottom:calc(.2*var(--u))}
+.sync-poll-qr-host,.sync-poll-qr-path,.sync-poll-qr-hint{display:none}
+.sync-poll-qr[data-show="full"]{right:calc(5*var(--u));top:calc(50% + 2.6*var(--u));transform:translateY(-50%);width:calc(27*var(--u));padding:calc(1.1*var(--u)) calc(1.1*var(--u)) calc(1.4*var(--u));border-radius:calc(1.4*var(--u));box-shadow:0 calc(1*var(--u)) calc(4*var(--u)) #01055e55}
+.sync-poll-qr[data-show="full"] .sync-poll-qr-kicker{font-size:calc(1.5*var(--u))}
+.sync-poll-qr[data-show="full"] .sync-poll-qr-host{display:block;font-size:calc(1.15*var(--u));font-weight:600;color:#6b7280}
+.sync-poll-qr[data-show="full"] .sync-poll-qr-path{display:block;font-size:calc(2.4*var(--u));font-weight:800;letter-spacing:-.01em}
+.sync-poll-qr[data-show="full"] .sync-poll-qr-hint{display:block;font-size:calc(1.15*var(--u));font-style:normal;font-weight:500;color:#6b7280}
+/* Pilots: the poll mode icon (flask = rehearsal, red dot = live run) next to the connection icon; the remote toggles it. */
+.sync-poll-btn{border-radius:999px}
+.sync-poll-btn[data-poll-mode="rehearsal"]{background:#1a2a55;border-color:#6fb3ff;color:#a9d2ff}
+.sync-poll-btn[data-poll-mode="live"]{background:#4a0f14;border-color:#ff5a4f;color:#ffd9d6;box-shadow:0 0 0 2px #ff3b3033}
+.sync-poll-btn[data-poll-mode="unknown"],.sync-poll-btn[data-poll-mode="unauth"]{background:transparent;border-color:#4b5494;color:#7d87bd}
+.sync-poll-btn.is-busy{opacity:.55;pointer-events:none}
+.sync-poll-btn.is-warn{border-color:var(--sy-amber)}
+.sync-poll-btn .sync-ibadge:empty{display:none}
+.sync-poll-btn .sync-ibadge{right:-3px;bottom:-3px}
+.sync-poll-toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:85;max-width:min(92vw,520px);padding:9px 14px;border-radius:10px;background:#0b0d32f2;border:1px solid #4952a8;color:#f5f6ff;font:600 14px/1.3 "Inter Variable",Inter,system-ui,sans-serif;text-align:center;pointer-events:none}
+.sync-poll-toast[hidden]{display:none}
+/* Landscape remote: the sentence strip never takes a tap from the prev / next zones under it (only its own buttons do), and it
+   cannot grow over them: the sentence on 3 lines at most, the next one on 1, cut with an ellipsis. */
+.sync-land-bar{pointer-events:none}
+.sync-land-bar button,.sync-land-bar a{pointer-events:auto}
+.sync-land-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.sync-land-next{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}
+.sync-land-next[hidden],.sync-land-bar.is-hidden .sync-land-text,.sync-land-bar.is-hidden .sync-land-next{display:none}
