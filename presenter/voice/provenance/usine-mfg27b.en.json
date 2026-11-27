@@ -1,0 +1,102 @@
+{
+ "chapter": "usine/mfg27b",
+ "lang": "en",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:22:14.553Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "The same parts, flat.",
+  "This is the 2D assembly sheet, the one the shop floor knows."
+ ],
+ "transcription": "the same parts flat. This is the 2D assembly sheet, the one the shop floor knows.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 5,
+  "perUnit": [
+   1,
+   4
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/en-v3/usine-mfg27b.en.syn.t1.wav",
+  "sha256": "33cf082c5536e4a7020b0095ce5330e4c01ce6acee3d4b111af19850eaa76491",
+  "sec": 6.98,
+  "lufs": -17.9,
+  "lra": 0.8,
+  "peakDb": -2.6,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.86,
+  "maxStJump": 0.12
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 2,
+  "units": [
+   {
+    "unitKey": "4fc95a3a0b4fd8378f35ee27",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "d15f3a8b52982870872b8ff5",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

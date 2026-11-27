@@ -1,0 +1,119 @@
+{
+ "chapter": "ouverture/titre",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:14:55.631Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Ce matin : du code à la décision.",
+  "J'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation.",
+  "Un QR code ici pour un sondage - il restera sur les prochains slides."
+ ],
+ "transcription": "Ce matin, du code à la décision, j'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation. Un QR code ici pour un sondage, il restera sur les prochains slides.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 13,
+  "perUnit": [
+   2,
+   7,
+   2
+  ],
+  "passes": 2,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/ouverture-titre.fr.syn.t3.wav",
+  "sha256": "6901b80ac015d893b55c95fa9108d62d400fb811d31b5acc88940f52f7d498d5",
+  "sec": 17.56,
+  "lufs": -18,
+  "lra": 2.4,
+  "peakDb": -2.3,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.67,
+  "maxStJump": 2.47
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "ca31f79b7f9e1c7f26a76dda",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "3674c643254ce4d88e37fda5",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "de95df0079c1e1e9ed4b0b99",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

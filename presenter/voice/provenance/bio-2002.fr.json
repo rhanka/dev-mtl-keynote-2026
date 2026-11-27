@@ -1,0 +1,119 @@
+{
+ "chapter": "bio/2002",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:14:44.273Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "2002 : un master en IA, et me voilà ingénieur de l'armement.",
+  "Dans un labo de traitement du langage, je rencontre Cédric.",
+  "Vingt-quatre ans plus tard, on se retrouve ici."
+ ],
+ "transcription": "2002, un master en IA, et me voilà ingénieur de l'armement. Dans un labo de traitement du langage, je rencontre Cédric. 24 ans plus tard, on se retrouve ici.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 12,
+  "perUnit": [
+   9,
+   1,
+   1
+  ],
+  "passes": 2,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/bio-2002.fr.syn.t1.wav",
+  "sha256": "2ea15b37c50abb7314b80e902d27fc37bb5733d8d6ee0fbfa4b06fcde322fdd6",
+  "sec": 9.56,
+  "lufs": -18,
+  "lra": 1.3,
+  "peakDb": -2.4,
+  "alignRatio": 1,
+  "maxPause": 0.6,
+  "maxLufsJump": 0.61,
+  "maxStJump": 1.99
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "3962afab4d50b64399e394bb",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 9,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "b718da5374f53e9783acbcf7",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "d28d0495eaa821f35c7895ed",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

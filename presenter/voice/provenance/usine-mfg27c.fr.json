@@ -1,0 +1,102 @@
+{
+ "chapter": "usine/mfg27c",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:22:34.756Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Et le même manuel guide les mains de l'opérateur.",
+  "Un seul manuel, trois lectures."
+ ],
+ "transcription": "Et le même manuel guide les mains de l'opérateur. Un seul manuel, trois lectures.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 7,
+  "perUnit": [
+   6,
+   1
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/usine-mfg27c.fr.syn.t1.wav",
+  "sha256": "22a9e449b8a257fc2abc75f5dc341bee4669e6ea3be54e6b072b5467ddee0135",
+  "sec": 5.47,
+  "lufs": -17.8,
+  "lra": 1.2,
+  "peakDb": -2.8,
+  "alignRatio": 1,
+  "maxPause": 0.3,
+  "maxLufsJump": 0.1,
+  "maxStJump": 0.12
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 2,
+  "units": [
+   {
+    "unitKey": "8fa5046f45d239aa0b326f29",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 6,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "f9b1de44a730a3fbeaf0146d",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

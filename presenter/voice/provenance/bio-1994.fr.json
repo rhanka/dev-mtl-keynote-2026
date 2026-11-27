@@ -1,0 +1,170 @@
+{
+ "chapter": "bio/1994",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:21:58.650Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "1994. J'ai dix-sept ans, et un livre inspirant entre les mains : Haykin, Neural Networks.",
+  "Dedans, une machine apprend à lire des chiffres manuscrits : le travail de Yann LeCun.",
+  "Un réseau de neurones, des poids, une erreur qu'on fait redescendre par le gradient : à dix-sept ans, ça se comprend très bien.",
+  "C'est là que ça s'allume."
+ ],
+ "transcription": "1994. J'ai 17 ans et un livre inspirant entre les mains. Heikin, Neural Networks. Dedans, une machine apprend à lire des chiffres manuscrits. Le travail de Yann Lequin. Un réseau de neurones, des poids, une erreur qu'on fait redescendre par le gradient. À 17 ans, ça se comprend très bien. C'est là que ça s'allume.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 104,
+  "perUnit": [
+   1,
+   30,
+   41,
+   2
+  ],
+  "passes": 2,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/bio-1994.fr.syn.t1.wav",
+  "sha256": "859fed69ee89603a02958d640d252739645747ae1dbf9cb2f3d1e8e5e6ead5f1",
+  "sec": 21.45,
+  "lufs": -18,
+  "lra": 2,
+  "peakDb": -2.4,
+  "alignRatio": 0.989,
+  "maxPause": 0.6,
+  "maxLufsJump": 1.27,
+  "maxStJump": 2.36
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "d5af193790c76aa65145ad8d",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 1,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.021,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "76ca0d25fcb5d6718623efcd",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 30,
+    "clean": false,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.129,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "b15adf3574a1edeb25b94e0b",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 41,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 3,
+    "splitParts": [
+     {
+      "unitKey": "b8aaadd1135dab4c2153264a",
+      "campaign": "camp-20261127T221341Z-13da4a",
+      "ref": "ref-fr-v3g.wav",
+      "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+      "model": "voxtral-mini-tts-3-0",
+      "takes": 2,
+      "clean": true,
+      "filled": 0,
+      "hes": 0
+     },
+     {
+      "unitKey": "9446d7f010caadbb57a66b4e",
+      "campaign": "camp-20261127T221341Z-13da4a",
+      "ref": "ref-fr-v3g.wav",
+      "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+      "model": "voxtral-mini-tts-3-0",
+      "takes": 8,
+      "clean": true,
+      "filled": 0,
+      "hes": 0
+     },
+     {
+      "unitKey": "b3db42faf84c0e76fd3e2419",
+      "campaign": "camp-20261127T221341Z-13da4a",
+      "ref": "ref-fr-v3g.wav",
+      "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+      "model": "voxtral-mini-tts-3-0",
+      "takes": 1,
+      "clean": true,
+      "filled": 0,
+      "hes": 0
+     }
+    ]
+   },
+   {
+    "unitKey": "6d9cbdfe5a9faaa6b93ff9d6",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

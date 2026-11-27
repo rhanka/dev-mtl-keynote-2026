@@ -1,0 +1,186 @@
+{
+ "chapter": "connaissance/roles",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:33:49.241Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "D'où trois nouveaux rôles, en grande entreprise.",
+  "L'architecte d'entreprise pour l'ontologie : il conçoit les solutions qui extraient l'ontologie des documents et la font vivre.",
+  "L'architecte d'entreprise pour l'IA : il conçoit l'usine agentique qui refactore les processus en continu.",
+  "Entre les deux, côté métier, le Lead Transfo IA : il décide quoi déléguer, et à qui.",
+  "La même démarche arrive dans le développement : l'ontologie des processus et des logiciels de l'entreprise.",
+  "On voit les mêmes concepts arriver sur le logiciel - pour les grands logiciels d'entreprise de services : décrire les données, décrire les processus qu'il traite, décrire les composants d'écrans, dans une ontologie."
+ ],
+ "transcription": "D'où trois nouveaux rôles en grande entreprise, l'architecte d'entreprise pour l'ontologie. Il conçoit les solutions qui extraient l'ontologie des documents et la font vivre. L'architecte d'entreprise pour l'IA, il conçoit l'usine agentique qui refactore les processus en continu. Entre les deux, Côté métier, le lead transfo IA, il décide quoi déléguer et à qui. La même démarche arrive dans le développement, l'ontologie des processus et des logiciels de l'entreprise. On voit les mêmes concepts arriver sur le logiciel. Pour les grands logiciels d'entreprise de service, décrire les données, décrire les processus qu'ils traitent, décrire les composants d'écran. Dans une ontologie,",
+ "filledPauses": 0,
+ "tries": {
+  "total": 25,
+  "perUnit": [
+   4,
+   4,
+   4,
+   3,
+   4,
+   3,
+   3
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/connaissance-roles.fr.syn.t3.wav",
+  "sha256": "b1a337588eb8ce647702f05aaa6a4e36eb209af40e7ad086a511155b7f07b540",
+  "sec": 41.41,
+  "lufs": -17.9,
+  "lra": 2.9,
+  "peakDb": -2.1,
+  "alignRatio": 0.996,
+  "maxPause": 1.3,
+  "maxLufsJump": 0.94,
+  "maxStJump": 2.76
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 7,
+  "units": [
+   {
+    "unitKey": "0461e9dc5acc646c3ba7382e",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "9422cb24a8e38d6eddd3c05a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "25351ac0708f9b6b028f6b39",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "a1c069a08a3af445c6ec1c45",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "e2076f3ff560638884f36049",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "1d1c4f80b8cb6c332821140c",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "b3edaa9839a26694352b3e19",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.038,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

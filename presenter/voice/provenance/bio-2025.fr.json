@@ -1,0 +1,118 @@
+{
+ "chapter": "bio/2025",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:17:13.923Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Mi-2025, j'ai basculé freelance.",
+  "Archi d'entreprise, IA - commençant chez Airbus.",
+  "En parallèle, je développe du logiciel libre. Déjà, en 2025, j'avais augmenté ma production par 5."
+ ],
+ "transcription": "Mi-2025, j'ai basculé freelance, archi d'entreprise, IA, commençant chez Airbus. En parallèle, je développe du logiciel libre. Déjà en 2025, j'avais augmenté ma production par 5.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 25,
+  "perUnit": [
+   3,
+   4,
+   18
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/bio-2025.fr.syn.t2.wav",
+  "sha256": "808faffe9d977926048216264e0bca759cf0917dedc2599ecc9d40c6e8190925",
+  "sec": 10.97,
+  "lufs": -18,
+  "lra": 1.4,
+  "peakDb": -2.7,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.16,
+  "maxStJump": 1.61
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "5c05bcc8ae6aaecd8dbfb285",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "2aa0c6c47096814eb254947f",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "93ed445a83f3e2d4de4a339a",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 18,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "chapter": "usine/y22",
+ "lang": "fr",
+ "scenario": "fast-track",
+ "scenarios": [
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:45:33.075Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Je vous propose de la visiter à quatre dates.",
+  "En 2022, avant l'IA : le logiciel est fait main.",
+  "Des humains à chaque poste : la spec, le code, la revue, le déploiement.",
+  "C'est lent. Mais c'est lisible et prédictible : on sait qui a fait quoi, et on sait ce que ça coûte et combien de temps ça prend, enfin à peu près."
+ ],
+ "transcription": "Je vous propose de la visiter à quatre dates. En 2022, avant l'IA, le logiciel est fait main. La main des humains, à chaque poste, la spec, le code, la revue, le déploiement. C'est lent, mais c'est lisible et prédictible. On sait qui a fait quoi et on sait ce que ça coûte et en même temps ça prend. Enfin, à peu près.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 23,
+  "perUnit": [
+   2,
+   3,
+   7,
+   7
+  ],
+  "passes": 2,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/scenarios/fast-track/fr/usine-y22.fr.syn.t2.wav",
+  "sha256": "00398f8645ba93d992324ecdc9786dbe1972ddff3edffc1918c5a78350dcf766",
+  "sec": 20.39,
+  "lufs": -17.9,
+  "lra": 2.4,
+  "peakDb": -2.5,
+  "alignRatio": 0.976,
+  "maxPause": 1.6,
+  "maxLufsJump": 0.95,
+  "maxStJump": 0.96
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 4,
+  "units": [
+   {
+    "unitKey": "58c8dac593c0ddbd9c730bfb",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "632ad6bfb00c84e4a8373e51",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "0b945be49ef777e3d0289639",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.111,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "b1e0c077845527e5bf67d97e",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 7,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0.055,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

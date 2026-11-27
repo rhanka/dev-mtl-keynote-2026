@@ -1,0 +1,153 @@
+{
+ "chapter": "connaissance/robots",
+ "lang": "fr",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:32:56.543Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Étape 2 : c'est dans ce scénario qu'arrive l'ère robotique.",
+  "En plus des IA, des robots pilotés par des IA rejoignent la ligne.",
+  "Encore plus d'avions, avec les robots et tout le monde.",
+  "Tout le monde n'a pas d'agent : environ trois cols blancs sur quatre, un col bleu sur deux.",
+  "C'est pas pour tout de suite, car un plan de test pour des robots, c'est presque une usine avec une chaîne de montage qu'on sacrifie."
+ ],
+ "transcription": "Étape 2, c'est dans ce scénario qu'arrive l'ère robotique. En plus des IA, des robots pilotés par des IA rejoignent la ligne. Encore plus d'avions avec les robots et tout le monde, et tout le monde n'a pas d'agent. Environ 3 cols blancs sur 4, 1 col bleu sur 2. Ce n'est pas pour tout de suite, car un plan de test pour des robots, c'est presque une usine avec une chaîne de montage qu'on sacrifie.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 45,
+  "perUnit": [
+   9,
+   3,
+   2,
+   4,
+   27
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/fr-v3/connaissance-robots.fr.syn.t3.wav",
+  "sha256": "abab98a76e4c9c67fba4db309b0fa69719fd3ca87ea982d84b79a31489f1d18b",
+  "sec": 22,
+  "lufs": -18,
+  "lra": 1.5,
+  "peakDb": -2.4,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.97,
+  "maxStJump": 2.26
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 5,
+  "units": [
+   {
+    "unitKey": "cc5220ab639d6fb1ded232e7",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 9,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "ae449901fe6b4bd46a9f7af1",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 3,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "f99a03d7bfa5bb45e7183c0f",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "86c83235f86bee0fa23211a9",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 4,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "eda8515c183f80e510b98c03",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 27,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.019,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

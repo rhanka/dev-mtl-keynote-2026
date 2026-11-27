@@ -1,0 +1,102 @@
+{
+ "chapter": "bio/2008",
+ "lang": "en",
+ "scenario": "full-track",
+ "scenarios": [
+  "full-track",
+  "fast-track"
+ ],
+ "campaign": "camp-20261127T221341Z-13da4a",
+ "date": "2026-11-27T22:15:01.144Z",
+ "reference": {
+  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
+  "name": "ref-fr-v3g.wav",
+  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "takesPerRound": 1,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "2008: I switch to IT. With a tie.",
+  "Operations, architecture, programmes: for the Navy, the fire brigades, the border police."
+ ],
+ "transcription": "In 2008, I switched to IT with a tie, operations, architecture, programs for the Navy, the fire brigades, the border police.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 4,
+  "perUnit": [
+   2,
+   2
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/en-v3/bio-2008.en.syn.t1.wav",
+  "sha256": "626661775c4f7ed6a348c44efd5718bdedf872662bc85048e33363b8d5874f42",
+  "sec": 10.17,
+  "lufs": -18,
+  "lra": 0.9,
+  "peakDb": -2.6,
+  "alignRatio": 0.981,
+  "maxPause": 0.6,
+  "maxLufsJump": 0.47,
+  "maxStJump": 0.46
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261127T221341Z-13da4a",
+  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "unitCount": 2,
+  "units": [
+   {
+    "unitKey": "bc4cba8ecb73b3afeeaf22a6",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0.057,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "6e9425f5c8869ef18ba2fd2e",
+    "campaign": "camp-20261127T221341Z-13da4a",
+    "ref": "ref-fr-v3g.wav",
+    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0.028,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}

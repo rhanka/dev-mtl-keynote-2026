@@ -318,7 +318,8 @@
 })();
 
 // Presenter: manual-by-default step player with optional autopilot, subtitles, avatar and timer on top of the deck player.
-// By default (Mode 3) nothing starts on its own: every click / arrow / clicker advances one step, and internal animations
+// On the public deck (no ?role=) the run starts by itself 3 s after the page is ready (see « autostart » below; ?autoplay=0).
+// Elsewhere (Mode 3) nothing starts on its own: every click / arrow / clicker advances one step, and internal animations
 // finish before waiting for the next click. Play button or Space starts autoplay (Mode 1/2); pause returns to manual.
 // Passing #auto=1 forces autoplay on load. Subtitles, avatar and the framed layout exist only while it plays.
 // Any navigation is followed: while playing the narration goes on from the new chapter, while paused it stays manual.
@@ -424,20 +425,27 @@
   function loadAudio() {
     stopAudio(); var au = O.sound && S.ch.audio && S.ch.audio[O.voice]; if (!au) return;
     var a = new Audio(BASE + au.src + (au.v ? '?v=' + au.v : '')); // v: a new take under the same name is fetched again, never played from the cache
-    a.preload = 'auto'; a.playbackRate = O.speed; a.preservesPitch = true; S.audio = a; S.audioKey = S.key;
+    a.preload = 'auto'; a.playbackRate = O.speed; a.preservesPitch = true; a.muted = mutedByPolicy; S.audio = a; S.audioKey = S.key;
     a.addEventListener('error', function () { if (S.audio === a) { S.audio = null; S.tl = T.chapter(S.ch, O.voice, { noAudio: true }); } });
   }
   function playAudio() {
     var a = S.audio; if (!a) return; try { a.currentTime = Math.min(S.t, (a.duration || 1e9) - 0.05); } catch (e) { /* not seekable yet */ }
-    var p = a.play(); if (p && p.catch) p.catch(function () { if (S.audio === a && S.mode === 'playing') { pause(); S.msg = tr('nosound'); paint(); soundHint(); } });
+    var blocked = function () { if (S.audio === a && S.mode === 'playing') { pause(); S.msg = tr('nosound'); paint(); soundHint(); } };
+    var p = a.play(); if (p && p.catch) p.catch(function () {
+      // started by itself (autostart below), no gesture yet: the run goes on, voice muted, subtitles on; the first gesture gives the voice back
+      if (autoRan && !mutedByPolicy && S.audio === a && S.mode === 'playing') { mutedByPolicy = true; a.muted = true; var p2 = a.play(); if (p2 && p2.catch) p2.catch(function () { mutedByPolicy = false; blocked(); }); soundHint(); }
+      else blocked();
+    });
   }
   // The browser refused the voice (no gesture on the page yet): the narration waits, armed, and starts on the first click, tap or key.
+  var mutedByPolicy = false, autoRan = false;
   function soundHint() {
     if ($('pz-sound-hint')) return;
     var h = el('button', { id: 'pz-sound-hint', type: 'button' }, ui() === 'en' ? '🔊 click to enable sound' : '🔊 cliquer pour activer le son');
     h.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;border:0;cursor:pointer;background:rgba(11,13,50,.88);color:#fff;font:500 13px/1.3 Inter,system-ui,sans-serif;padding:6px 12px;border-radius:14px';
     var go = function () { // after the handlers of that gesture: a click on play has already started it
       window.removeEventListener('click', go, true); window.removeEventListener('keydown', go, true); h.remove();
+      if (mutedByPolicy) { mutedByPolicy = false; var au = S.audio; if (au) { au.muted = false; setTimeout(function () { if (S.audio === au && S.mode === 'playing' && au.paused && !au.ended && !(S.breathLeft > 0)) playAudio(); }, 0); } return; } // it plays already: the voice comes back where the run is
       setTimeout(function () { if (O.sound && S.mode !== 'playing') play(); }, 0);
     };
     window.addEventListener('click', go, true); window.addEventListener('keydown', go, true); document.body.appendChild(h);
@@ -837,6 +845,28 @@
     }
   });
   new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // ---------- autostart: the public deck plays by itself 3 s after it is ready (in 3D: after the 3D view is in place) ----------
+  // ?autoplay=0 turns it off, ?autoplay=1 forces it. Never on a sync role, nor on the local workbench (review/server.mjs) or a
+  // page that sets window.DECK_NO_AUTOSTART (the checks), unless forced. A gesture during the wait (key, click, tap, wheel, a
+  // navigation) cancels it: the viewer has the hand, and play is one click away. The language and 2D / 3D switches do not count.
+  (function () {
+    var qa = q('autoplay', '0|1'); if (!PUB || qa === '0') return;
+    var dead = false, timer = 0, poll = 0, n = 0, off = null, EV = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+    function stop() { dead = true; clearTimeout(timer); clearInterval(poll); EV.forEach(function (k) { window.removeEventListener(k, gesture, true); }); if (off) off(); }
+    function gesture(e) { var t = e && e.target; if (t && t.closest && t.closest('#lang,#t3d,#cine-ov,#tsound')) return; stop(); }
+    function allowed() { return qa === '1' || !(window.DECK_NO_AUTOSTART || (window.DECK_REVIEW && window.DECK_REVIEW.hub)); }
+    function ready() {
+      var C = window.Cinematic, d = Deck.state && Deck.state(); if (document.readyState !== 'complete' || !d || !d.slide || d.transition) return false;
+      if (C && C.pending3d) return false;                                                    // the 3D view is on its way (cinematic/loader.js)
+      if (C && C.instance && C.instance.active) { var s = C.stats(); return !!(s && s.tx >= 1); }
+      return true;
+    }
+    function fire() { if (dead) return; stop(); if (S.mode === 'playing' || !allowed()) return; autoRan = true; play(); }
+    EV.forEach(function (k) { window.addEventListener(k, gesture, true); });
+    if (Deck.on) off = Deck.on(function (ev) { if (ev && (ev.type === 'pointer' || (ev.type === 'nav' && ev.by === 'user'))) stop(); });
+    poll = setInterval(function () { if (dead) return; if (ready()) { clearInterval(poll); if (!allowed()) return stop(); timer = setTimeout(fire, 3000); } else if (++n > 200) stop(); }, 200);
+  })();
 
   setInterval(function () { hookFrames(); tick(); }, 50);
   paint();
