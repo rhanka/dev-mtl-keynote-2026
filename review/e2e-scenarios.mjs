@@ -2,8 +2,9 @@
 //   PLAYWRIGHT_CORE=<path to playwright-core> node review/e2e-scenarios.mjs [--base <url>] [--shot <header png>] [--shot-editor <editor png>]
 // The choice is a reading option: ONE icon in the deck header, which opens the list of scenarios (current one marked).
 // Everything else is in the bar of the script editor, without a dialog: typing in full-track forks it into "new-scenario"
-// (no key lost, full-track untouched), the name is renamed in place (file, published.json, ?scenario=), the eye hides the
-// slide on screen (skipped by next / prev, the presenter order and the header), the list of hidden slides shows it again.
+// (no key lost, full-track untouched), the name is renamed in place (file, published.json, ?scenario=), the eye at the left of a §
+// hides that slide at once (greyed in the text, out of the deck order, never shown), a second click shows it again, and the
+// trash deletes the scenario after a second click.
 // It removes what it wrote (the scenarios it created, by the names it got) and puts presenter/scenarios/published.json back.
 // A server started before the /scenarios/hide route existed: the scenario routes are then served from this process
 // (same module, same files: review/scenario-routes.mjs) and the script says so.
@@ -74,27 +75,35 @@ try {
   ok(s2.ed === B && SCN.exists(B) && !SCN.exists(F) && SCN.read(B).scenario === B && new RegExp('scenario=' + B).test(s2.search) && s2.list.includes(B) && !s2.list.includes(F), 'rename: typed in the name itself, Enter → « ' + B + ' »: file renamed, URL and deck list on the new name (' + s2.search + ')');
   ok(JSON.stringify(SCN.published()) === JSON.stringify(['full-track', B]), 'rename: presenter/scenarios/published.json follows the new name (' + JSON.stringify(SCN.published()) + ')');
   if (shotEd) await p.screenshot({ path: shotEd });
-  // ---------- 4. hide / skip / show ----------
-  const slides = slidesOf(s2.order), target = slides[2], before = slides[1], after = slides[3], n = s2.order.filter((k) => k.startsWith(target + '/')).length;
-  await p.evaluate((s) => Deck.go(s), target); await p.waitForFunction((s) => Deck.state().slide === s && !Deck.state().transition && (window.DeckEditor.state().cur || {}).id && window.DeckEditor.state().cur.id.startsWith(s + '/'), target, { timeout: 30000 }); await p.waitForTimeout(500);
-  ok(await vis('#ed-hide') && /Masquer ce slide dans ce scénario/.test(await p.evaluate(() => document.getElementById('ed-hide').title)), 'hide: the bar has an eye icon « Masquer ce slide dans ce scénario »');
-  await Promise.all([p.waitForEvent('load', { timeout: 60000 }), p.click('#ed-hide')]); await ready(); await edOn(); const s3 = await st();
-  ok(JSON.stringify(SCN.hiddenOf(SCN.read(B))) === JSON.stringify([target]) && s3.name === B && s3.hidden.includes(target) && !s3.order.some((k) => k.startsWith(target + '/')) && s3.on === s2.on - n && !s3.sections.includes(target) && s3.slide === after && s3.edOn,
-    'hide: « ' + target + ' » is in the "hidden" list of the file, out of the presenter order (' + n + ' chapter(s)) and of the header; the deck moved on to « ' + after + ' » (got ' + s3.slide + ') and the editor is open again');
-  await p.evaluate(() => Deck.prevSlide()); await settle(); const back = (await st()).slide; await p.evaluate(() => Deck.nextSlide()); await settle(); const fwd = (await st()).slide;
-  ok(back === before && fwd === after, 'skip: previous slide from « ' + after + ' » is « ' + before + ' », next slide comes back to « ' + after + ' » (got ' + back + ', ' + fwd + ')');
+  // ---------- 4. hide / skip / show: the eye at the left of a § ----------
+  let loads = 0; p.on('load', () => loads++);
+  const slides = slidesOf(s2.order), chap = s2.order.filter((k) => k.startsWith(slides[2] + '/'))[0], ci = s2.order.indexOf(chap), prevK = s2.order[ci - 1], nextK = s2.order[ci + 1];
+  const ed = p.frameLocator('#ed-body iframe'), eye = ed.locator('.s[data-id="' + chap + '"] .e'), sect = (id) => p.evaluate((id) => { const fr = document.querySelector('#ed-body iframe'), e = fr.contentDocument.querySelector('.s[data-id="' + id + '"]'), h = fr.contentWindow.CSS.highlights.get('ed-off'); return e ? { off: e.classList.contains('off'), title: e.querySelector('.e').title, grey: h ? h.size : 0 } : null; }, id);
+  ok(!(await p.evaluate(() => !!document.querySelector('#ed-hide, #ed-hidden, #ed-hid'))) && /Masquer ce slide dans ce scénario/.test((await sect(chap)).title), 'hide: no eye nor list in the bar; each § of the text has an eye at its left (« Masquer ce slide dans ce scénario »)');
+  await eye.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500); loads = 0; await eye.click();
+  await p.waitForFunction((id) => window.DeckEditor.state().hidden.includes(id) && !Presenter.order().includes(id), chap, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500); const s3 = await st(), g3 = await sect(chap);
+  ok(JSON.stringify(SCN.hiddenOf(SCN.read(B))) === JSON.stringify([chap]) && s3.hidden.includes(chap) && !s3.order.includes(chap) && s3.on === s2.on - 1 && s3.order[s3.order.indexOf(prevK) + 1] === nextK && loads === 0,
+    'hide: one click on the eye of « ' + chap + ' » puts it in the "hidden" list of the file and takes it out of the deck order (' + prevK + ' → ' + nextK + '), without a reload');
+  ok(g3 && g3.off && g3.grey === 1 && /Afficher/.test(g3.title) && (await p.evaluate((id) => !!window.DeckEditor.read('fr').find((x) => x.id === id), chap)), 'hide: the section stays in the text, greyed, its eye crossed (« ' + (g3 && g3.title) + ' »)');
+  await ed.locator('.s[data-id="' + chap + '"]').click({ position: { x: 140, y: 8 } }); await p.waitForTimeout(1500); const cap = await p.evaluate(() => document.getElementById('ed-cap').textContent), at3 = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  ok(/masqué dans ce scénario/.test(cap) && at3 !== chap, 'skip: a click on the hidden § does not show its slide (the deck stays on ' + at3 + '): « ' + cap.slice(0, 80) + ' »');
   // the header icon: the list, the current one marked
   ok(await vis('#tscn') && !(await p.evaluate(() => document.getElementById('tscn').textContent.trim())) && new RegExp(B).test(await p.evaluate(() => document.getElementById('tscn').title)), 'header: the scenario choice is one icon without text (tooltip « ' + await p.evaluate(() => document.getElementById('tscn').title) + ' »)');
   await p.click('#tscn'); const menu = await p.evaluate(() => [...document.querySelectorAll('#menu .mi')].map((b) => ({ t: b.textContent, cur: b.getAttribute('aria-current') === 'true' })));
   ok(menu.some((m) => /full-track/.test(m.t) && !m.cur) && menu.some((m) => m.t.includes(B) && m.cur), 'header: the icon opens the list of scenarios, the current one marked (' + menu.map((m) => m.t).join(' | ') + ')');
   if (shot) await p.screenshot({ path: shot });
   await p.keyboard.press('Escape');
-  await p.click('#ed-hidden'); ok(await vis('#ed-hid [data-hidden="' + target + '"]') && (await p.evaluate(() => (document.querySelector('#ed-hidden sup') || {}).textContent)) === '1', 'hide: the list icon (badge 1) opens the hidden slides, « ' + target + ' » with "Afficher"');
-  await Promise.all([p.waitForEvent('load', { timeout: 60000 }), p.click('#ed-hid [data-hidden="' + target + '"] button')]); await ready(); await edOn(); const s4 = await st();
-  ok(SCN.hiddenOf(SCN.read(B)).length === 0 && s4.order.length === s2.order.length && s4.sections.includes(target) && s4.on === s2.on, 'show: "Afficher" puts « ' + target + ' » back in the order and the header');
-  // ---------- 5. choosing in the header ----------
+  await eye.scrollIntoViewIfNeeded(); await p.waitForTimeout(800); await eye.click(); await p.waitForFunction((id) => !window.DeckEditor.state().hidden.includes(id) && Presenter.order().includes(id), chap, { timeout: 60000 }).catch(() => {}); const s4 = await st(), g4 = await sect(chap);
+  ok(SCN.hiddenOf(SCN.read(B)).length === 0 && s4.order.length === s2.order.length && s4.on === s2.on && g4 && !g4.off && g4.grey === 0 && loads === 0, 'show: a second click on the eye puts « ' + chap + ' » back in the order, no longer greyed, still without a reload');
+  // ---------- 5. choosing in the header, then the trash ----------
   await p.click('#tscn'); await Promise.all([p.waitForEvent('load', { timeout: 60000 }), p.click('#menu .mi:has-text("full-track")')]); await ready(); const s5 = await st();
   ok(s5.name === 'full-track' && !/scenario=/.test(s5.search) && s5.order.length === s0.order.length, 'header: picking full-track in the list loads the deck on it (' + (s5.search || 'no query') + ')');
+  await p.click('#ed-switch button:nth-child(2)'); await edOn();
+  ok(await p.evaluate(() => { const b = document.getElementById('ed-del'); return b.disabled && /base ne se supprime pas/.test(b.title); }), 'trash: greyed on full-track (« Le scénario de base ne se supprime pas »)');
+  await p.goto(base + '?auto=0&scenario=' + B); await ready(); await p.click('#ed-switch button:nth-child(2)'); await edOn();
+  await p.click('#ed-del'); const armed = await p.evaluate(() => ({ red: document.getElementById('ed-del').classList.contains('danger'), t: document.getElementById('ed-del').title })), still = SCN.exists(B);
+  await p.click('#ed-del'); await p.waitForFunction(() => !/scenario=/.test(location.search) && window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === 'full-track' && window.Presenter && window.DeckEditor, null, { timeout: 120000 }).catch(() => {}); await ready(); const s6 = await st();
+  ok(armed.red && /Confirmer la suppression/.test(armed.t) && still && !SCN.exists(B) && s6.name === 'full-track' && !s6.list.includes(B) && !SCN.published().includes(B), 'trash: the first click turns it red (« ' + armed.t + ' »), the second deletes the file, drops it from published.json and loads full-track');
   ok(dialogs.length === 0, 'no prompt() nor confirm() dialog was opened' + (dialogs.length ? ' (' + dialogs.join(' | ') + ')' : ''));
   const noise = errors.filter((e) => !/favicon|net::ERR_|Failed to load resource/.test(e)); ok(noise.length === 0, 'no page error' + (noise.length ? ': ' + noise.slice(0, 3).join(' | ') : ''));
 } catch (e) { ok(false, 'e2e stopped: ' + String(e && e.stack || e).slice(0, 600)); }
