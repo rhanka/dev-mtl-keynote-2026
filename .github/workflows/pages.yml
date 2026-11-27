@@ -18,6 +18,9 @@ on:
       - "polls/src/**"
       - "polls/data/**"
       - "polls/package.json"
+      - "assets/manifest.json"
+      - "tools/assets-lib.mjs"
+      - "tools/assets-pull.mjs"
       - "tools/build-site.mjs"
       - "tools/publish-media.mjs"
       - "tools/harden-site.mjs"
@@ -118,6 +121,18 @@ jobs:
 
       - name: Install the headless Chromium pinned by playwright-core
         run: npx --no-install playwright-core install --with-deps --only-shell chromium
+
+      # Files kept out of the public repository (assets/manifest.json: third-party media, speakers' photos, the speaker's
+      # voice and likeness) come back from the private OVH S3 bucket, sha256-verified, and the bundles that inline them are
+      # rebuilt. A no-op while those files are still committed (before the history rewrite). After it, missing secrets
+      # make this step fail with the list of what is missing. Read-only key only.
+      - name: Restore the private assets and rebuild the bundles that inline them
+        run: node tools/assets-pull.mjs --derive
+        env:
+          ASSETS_S3_ENDPOINT: ${{ secrets.ASSETS_S3_ENDPOINT }}
+          ASSETS_S3_BUCKET: ${{ secrets.ASSETS_S3_BUCKET }}
+          ASSETS_S3_KEY: ${{ secrets.ASSETS_S3_KEY }}
+          ASSETS_S3_SECRET: ${{ secrets.ASSETS_S3_SECRET }}
 
       - name: Build site/
         run: npm run build
