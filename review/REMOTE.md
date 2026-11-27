@@ -7,8 +7,9 @@ Single remote backend of the `/dev/mtl 2026` keynote deck (`https://dev-mtl-keyn
 ## Access policy
 
 - **Comments**:
-  - Any account authenticated at `auth.sent-tech.ca` reads comments.
-  - Writing comments requires an IdP-verified e-mail (`email_verified: true`).
+  - Any account authenticated at `auth.sent-tech.ca` reads the **approved** comments (and its own, whatever their status).
+  - Writing (create, reply, edit, delete) requires a session whose e-mail the IdP has verified (`email_verified: true`): no session → `401 unauthenticated`, unverified e-mail → `403 email_unverified`. Signed out, the deck says « Connectez-vous pour commenter » with a sign-in button that comes back to the same slide.
+  - **Moderation** (owner decision, 2026-11-27): a new comment is stored `pending` and becomes public once an `ADMIN_EMAILS` account approves it. Its author sees it marked « en attente de validation » (« refusé » once rejected); a text edited by its author after approval goes back to `pending`; what an admin writes is public at once. Admins read everything, with the number to approve and Approuver / Refuser in the comment UI (« À valider »). `COMMENTS_MODERATION=off` publishes at once (default: on).
   - A person edits / deletes their own comments only; everyone signed in may reply, close and reopen a thread.
   - E-mails listed in `ADMIN_EMAILS` (and verified by the IdP) may moderate any comment and manage the live poll.
   - Text editing (`EDIT=1`) stays local: the online build has the comment mode only.
@@ -40,11 +41,13 @@ Code: `review/remote/src/` (`app.ts` shared Hono app, `oidc.ts` relying-party gl
 | `GET /auth/login?return_to=<url>&login_hint=<email>` | public | Starts OIDC PKCE authorization request (forwards valid `login_hint`, no `acr_values`) |
 | `GET /auth/oauth/callback` | public | **redirect_uri**: validates `state`/`iss`/PKCE/id_token, sets `__Host-kc_session`, redirects to `return_to` |
 | `GET /auth/logout/done` | public | Post-logout redirect URI; goes back to the deck |
-| `GET /api/me` | public | Comments session check: `{ user: { id, label, admin, canWrite } \| null, login }` |
+| `GET /api/me` | public | Comments session check: `{ user: { id, label, admin, canWrite } \| null, login }`, plus `pending` (count to approve) for an admin |
 | `POST /api/logout` | session + `x-review: 1` | Ends the session, returns IdP `end_session` URL |
 | `GET /api/config` | session | Comments client config (`user`, `tenant`, `edit: false`) |
 | `GET /api/deck/threads` | session | Every comment thread summary of the deck |
-| `/api/artifacts/:id/comments…` | session (`email_verified` on writes) | `@sentropic/comments` router: list, create/reply, edit, delete, close, reopen, assign |
+| `/api/artifacts/:id/comments…` | session (`email_verified` on writes) | `@sentropic/comments` router: list, create/reply, edit, delete, close, reopen, assign. A comment that is not public carries `moderation: "pending" \| "rejected"` |
+| `GET /api/comments/pending` | admin (`ADMIN_EMAILS`) | `{ items, count }`: every comment awaiting approval, with its `slide` / `view` |
+| `POST /api/comments/:id/approve` \| `/reject` | admin + `x-review: 1` | Sets the status; `{ comment, status, pending }` |
 
 ### Live poll (`/api/polls/*`)
 
@@ -88,7 +91,7 @@ On startup, `openDb()` runs an **idempotent** migration (`CREATE TABLE IF NOT EX
 
 | Table | Purpose |
 |---|---|
-| `comments`, `users`, `sessions`, `auth_tx`, `meta` | Existing comments & OIDC tables (unchanged) |
+| `comments`, `users`, `sessions`, `auth_tx`, `meta` | Comments & OIDC tables. `comments.status` (`pending` / `approved` / `rejected`) is added at startup by `ensureCommentsModeration()` (`ALTER TABLE … ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'`, only when missing, plus index `comments_status`): rows written before the moderation are `approved`, nothing public is hidden. No manual step; a rollback to the previous bundle still runs (it ignores the column), comments then written take the default `approved` |
 | `polls_meta` | Active poll format (`v2`), status (`open`/`closed`), write rev, validated `analysis_json`, auto-persisted `email_hmac_secret` |
 | `polls_enrollments` | Salted e-mail HMACs + 30-min return funnel tracking (purged after event) |
 | `polls_drafts` | Active 30-min participant drafts (purged on submit, expiry, or admin purge) |
@@ -105,6 +108,7 @@ All existing `keynote-feedbacks` env vars stay identical (`PUBLIC_URL`, `SITE_UR
 
 | Variable | Required | Default | Notes |
 |---|---|---|---|
+| `COMMENTS_MODERATION` | no | on | `off` publishes comments without approval. Moderators are the verified e-mails of `ADMIN_EMAILS` (k8s Secret only, never in a manifest) |
 | `POLL_FORMAT` | no | `v2` | Active questionnaire id |
 | `POLL_DRAFT_TTL_MINUTES` | no | `30` | Draft & return window in minutes |
 | `POLL_WRITES_PER_MINUTE` | no | `60` | Dedicated per-user poll write rate limit |

@@ -6,8 +6,10 @@
   //   edit:    click a text, see the source string(s) it comes from, change, preview, confirm (EditPanel.svelte).
   // A thread is anchored on CommentTarget { kind: 'artifact', id: '<slide>:<view>', sectionKey: <a1 anchor> }.
   // Online (cfg.remote, set by tools/build-site.mjs with REVIEW_REMOTE): the same comment mode against the remote service
-  // (review/remote/), for people signed in at auth.sent-tech.ca only; signed out, the menu offers the sign-in and nothing
-  // is fetched but /api/me. No text editing online.
+  // (review/remote/), for people signed in at auth.sent-tech.ca only; signed out, the menu says « Connectez-vous pour
+  // commenter » with the sign-in (back to the same slide) and nothing is fetched but /api/me. No text editing online.
+  // Online, a comment is public once an admin has approved it: its author sees it marked « en attente de validation »,
+  // an admin sees them all, with their number and Approuver / Refuser (« À valider »).
   import { onMount, tick } from 'svelte';
   import CommentLayer from 'ds/CommentLayer.svelte';
   import CommentComposer from 'ds/CommentComposer.svelte';
@@ -23,7 +25,7 @@
   const Deck = window.Deck, api = remote ? remote + '/api' : cfg.api, opts = remote ? { credentials: 'include' } : {};
   let user = $state(cfg.user || null); // local: the person at the keyboard; online: whoever is signed in (null: nobody)
   const me = $derived(user ? { actorId: user.id, kind: 'human', displayLabel: user.label, color: '#1d4ed8' } : null);
-  const adapter = createHttpCommentsAdapter({ base: api, credentials: opts.credentials, onUnauthorized: () => { if (remote) { user = null; setMode('off'); } },
+  const adapter = createHttpCommentsAdapter({ base: api, credentials: opts.credentials, mark: (s) => (s === 'pending' ? UI[lang].pendingMark : s === 'rejected' ? UI[lang].rejectedMark : ''), onUnauthorized: () => { if (remote) { user = null; setMode('off'); } },
     actors: (id, label) => (me && id === me.actorId ? me : { actorId: id, kind: 'human', displayLabel: label || id, color: '#64748b' }) });
   const TENANT = cfg.tenant || 'local';
 
@@ -36,6 +38,8 @@
   let hover = $state(null), band = $state(null), pending = $state(null), activeThread = $state(null), panelOpen = $state(true);
   let moved = $state({}), deckThreads = $state([]), listOpen = $state(false), editPick = $state(null), error = $state('');
   let rootEl = $state(), playing = $state(false);
+  let pendingN = $state(0), pendingItems = $state([]), modOpen = $state(false), notice = $state(''); // moderation (online, admins) and the word to the author
+  const admin = $derived(!!(remote && user && user.admin));
   const L = $derived(UI[lang]);
   const target = $derived({ kind: 'artifact', id: slide + ':' + view });
   const version = $derived(versions[slide] || 'dev');
@@ -58,7 +62,7 @@
     if (m === 'edit' && !canEdit) return;
     if (m !== 'off' && !user) { if (!menuOpen && menuBtn) menuBtn.click(); return; } // signed out: the menu offers the sign-in
     if (pending) pending = null;
-    mode = m; hover = band = editPick = null; activeThread = null; listOpen = false; error = '';
+    mode = m; hover = band = editPick = null; activeThread = null; listOpen = false; modOpen = false; error = ''; notice = '';
     document.body.classList.toggle('rv-on', m !== 'off'); document.body.dataset.rv = m;
     menuOpen = false;
     if (m !== 'off') { quiet = performance.now() + 1500; try { Deck.pause(); } catch (e) { /* no slide yet */ } if (m === 'comment') panelOpen = true; }
@@ -68,14 +72,24 @@
   async function loadDeckThreads() {
     if (!user) { deckThreads = []; return; }
     try { const items = (await (await fetch(api + '/deck/threads', opts)).json()).items || []; deckThreads = remote ? items.sort((a, b) => rank(a) - rank(b) || (a.rootMessageAt < b.rootMessageAt ? -1 : 1)) : items; } catch (e) { deckThreads = []; }
+    if (admin) loadPending();
+  }
+  // Admins: the comments awaiting approval, and the two verdicts.
+  async function loadPending() {
+    try { const r = await fetch(api + '/comments/pending', opts); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); pendingItems = j.items || []; pendingN = pendingItems.length; } catch (e) { pendingItems = []; }
+  }
+  async function moderate(c, verb) {
+    try { const r = await fetch(api + '/comments/' + encodeURIComponent(c.id) + '/' + verb, { method: 'POST', headers: { 'x-review': '1' }, ...opts }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status); error = ''; }
+    catch (e) { error = String(e.message || e); }
+    await reload();
   }
   // Online: who is signed in (the one call an anonymous visitor's page makes), then that person's view of the deck.
-  async function loadMe() { try { user = (await (await fetch(api + '/me', opts)).json()).user || null; } catch (e) { user = null; } loadDeckThreads(); }
+  async function loadMe() { try { const j = await (await fetch(api + '/me', opts)).json(); user = j.user || null; pendingN = j.pending || 0; } catch (e) { user = null; } loadDeckThreads(); }
   function signIn() { location.assign(remote + '/auth/login?return_to=' + encodeURIComponent(location.href)); }
   async function signOut() {
     menuOpen = false; setMode('off'); let url = '';
     try { url = (await (await fetch(api + '/logout', { method: 'POST', headers: { 'x-review': '1' }, ...opts })).json()).url || ''; } catch (e) { /* service gone: signed out here anyway */ }
-    user = null; deckThreads = []; if (url) location.assign(url);
+    user = null; deckThreads = []; pendingItems = []; pendingN = 0; if (url) location.assign(url);
   }
 
   onMount(() => {
@@ -93,7 +107,7 @@
     const lg = document.getElementById('lang'); if (lg && lg.parentNode === hd) hd.insertBefore(box, lg); else hd.appendChild(box); window.dispatchEvent(new Event('resize')); // left of the language switch (owner's choice); the header refits with it
     const paint = $effect.root(() => { $effect(() => {
       const tip = remote ? (user ? L.menuTipC : L.login) : L.menuTip; bt.title = tip; bt.setAttribute('aria-label', tip); bt.classList.toggle('on', mode !== 'off'); bt.dataset.mode = mode; bt.setAttribute('aria-expanded', String(menuOpen));
-      cnt.textContent = openCount; cnt.hidden = !openCount;
+      const n = admin && pendingN ? pendingN : openCount; cnt.textContent = n; cnt.hidden = !n; cnt.classList.toggle('rv-n-mod', !!(admin && pendingN)); // an admin with comments to approve sees their number first
     }); });
     menuBtn = bt;
     const off = Deck.on((ev) => { if (ev.type === 'lang') lang = ev.lang === 'en' ? 'en' : 'fr'; sync(); });
@@ -142,6 +156,7 @@
   });
   function pickComment(st, p) {
     if (pending && pending.draft) return; // a draft is open: finish or cancel it first
+    if (remote && user && user.canWrite === false) { error = L.unverified; return; } // the service would refuse the write (403 email_unverified)
     const a = p.kind === 'element' ? elementAnchor(st, p.el, version) : p.kind === 'region' ? regionAnchor(st, p.rect, version) : null;
     if (!a) return;
     const r = p.rect; activeThread = null;
@@ -156,9 +171,9 @@
     const p = pending; if (!p) return;
     let c; try { c = await adapter.create({ tenant: TENANT, target: { kind: 'artifact', id: target.id, sectionKey: p.sectionKey }, body }); error = ''; }
     catch (e) { error = String(e.message || e); return; } // e.g. the server refuses writes from an unverified e-mail
-    pending = null; await reload(); activeThread = c.threadId; panelOpen = true;
+    pending = null; await reload(); activeThread = c.threadId; panelOpen = true; notice = c.moderation === 'pending' ? L.sent : '';
   }
-  const act = (fn) => async (...a) => { try { await fn(...a); error = ''; } catch (e) { error = String(e.message || e); throw e; } finally { await reload(); } };
+  const act = (fn) => async (...a) => { try { const r = await fn(...a); error = ''; notice = r && r.moderation === 'pending' ? L.sent : ''; } catch (e) { error = String(e.message || e); throw e; } finally { await reload(); } };
   const onReply = act((threadId, body) => { const row = comments.find((c) => c.threadId === threadId); return adapter.reply({ tenant: TENANT, target: { kind: 'artifact', id: target.id, ...(row && row.target.sectionKey ? { sectionKey: row.target.sectionKey } : {}) }, threadId, body }); });
   const onResolve = act((threadId) => adapter.setState(TENANT, threadId, 'closed'));
   const onReopen = act((threadId) => adapter.setState(TENANT, threadId, 'open'));
@@ -168,7 +183,7 @@
   // Where the composer goes: under the picked box, kept inside the window.
   const composerAt = $derived.by(() => { if (!pending) return null; const b = pending.box, w = 352, h = 250; return { left: Math.max(8, Math.min(window.innerWidth - w - 8, b.left)), top: b.top + b.height + 8 + h > window.innerHeight ? Math.max(8, b.top - h - 8) : b.top + b.height + 8 }; });
   const px = (b) => `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
-  function go(t) { listOpen = false; Deck.go(t.slide, t.view); setTimeout(() => { sync(); activeThread = t.threadId; panelOpen = true; }, 400); }
+  function go(t) { listOpen = false; modOpen = false; Deck.go(t.slide, t.view); setTimeout(() => { sync(); activeThread = t.threadId; panelOpen = true; }, 400); }
   const labelOf = (t) => { const a = t.sectionKey ? decodeAnchor(t.sectionKey) : null; return a && a.t === 'element' && a.aid ? a.aid.split(' | ')[0] : ''; };
   async function afterEdit(res) { // the slide was rebuilt: reload its frame and come back to the same view
     const s = slide, v = view, f = frameOf(); await loadConfig(); if (editPick) editPick.box = null;
@@ -181,8 +196,9 @@
     <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div class="rv-menu" role="menu" aria-label={L.menuTip} bind:this={menuEl} style={`right:${menuAt.right}px;top:${menuAt.top}px;transform:scale(${menuAt.k})`}
       onkeydown={(e) => { const l = [...menuEl.querySelectorAll('.rv-mi')], k = l.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { l[(k + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); e.preventDefault(); } else if (e.key === 'Escape') { menuOpen = false; if (menuBtn) menuBtn.focus(); e.preventDefault(); } }}>
-      {#if !user}<button type="button" class="rv-mi" role="menuitem" data-m="login" onclick={signIn}><span class="rv-ck" aria-hidden="true"></span><span>{L.login}</span><kbd>↗</kbd></button>{:else}
+      {#if !user}<p class="rv-note" data-m="note">{L.login}</p><button type="button" class="rv-mi rv-signin" role="menuitem" data-m="login" onclick={signIn}><span class="rv-ck" aria-hidden="true"></span><span>{L.signIn}</span><kbd>↗</kbd></button>{:else}
       <button type="button" class="rv-mi" class:on={mode === 'comment'} role="menuitemradio" aria-checked={mode === 'comment'} data-m="comment" onclick={() => setMode('comment')}><span class="rv-ck" aria-hidden="true">{mode === 'comment' ? '✓' : ''}</span><span>{L.comment}</span><kbd>C</kbd></button>{/if}
+      {#if admin}<button type="button" class="rv-mi" role="menuitem" data-m="moderate" onclick={() => { if (mode !== 'comment') setMode('comment'); menuOpen = false; modOpen = true; loadPending(); }}><span class="rv-ck" aria-hidden="true"></span><span>{L.toValidate}</span><kbd class:rv-todo={pendingN > 0} data-rv-raw>{pendingN}</kbd></button>{/if}
       {#if remote && user}<button type="button" class="rv-mi rv-hub" role="menuitem" data-m="logout" onclick={signOut}><span class="rv-ck" aria-hidden="true"></span><span>{L.logout} <small data-rv-raw>· {user.label}</small></span><kbd>↗</kbd></button>{/if}
       {#if canEdit}<button type="button" class="rv-mi" class:on={mode === 'edit'} role="menuitemradio" aria-checked={mode === 'edit'} data-m="edit" onclick={() => setMode('edit')}><span class="rv-ck" aria-hidden="true">{mode === 'edit' ? '✓' : ''}</span><span>{L.editText}</span><kbd>E</kbd></button>{/if}
       {#if cfg.hub}<a class="rv-mi rv-hub" role="menuitem" data-m="hub" href={cfg.hub} target="_blank" rel="noopener" onclick={() => { menuOpen = false; }}><span class="rv-ck" aria-hidden="true"></span><span>{L.hub}</span><kbd>↗</kbd></a>{/if}
@@ -192,13 +208,28 @@
     <div class="rv-bar" role="status">
       <b>{mode === 'comment' ? L.comment : L.editText}</b><span>{mode === 'comment' ? L.hintComment : L.hintEdit}</span>
       {#if mode === 'comment'}
-        <button type="button" class="rv-link" onclick={() => { listOpen = !listOpen; if (listOpen) loadDeckThreads(); }} aria-expanded={listOpen}>{L.all} · {deckThreads.length}</button>
+        <button type="button" class="rv-link" onclick={() => { listOpen = !listOpen; modOpen = false; if (listOpen) loadDeckThreads(); }} aria-expanded={listOpen}>{L.all} · {deckThreads.length}</button>
+        {#if admin}<button type="button" class="rv-link rv-mod" class:rv-todo={pendingN > 0} data-m="moderate" onclick={() => { modOpen = !modOpen; listOpen = false; if (modOpen) loadPending(); }} aria-expanded={modOpen}>{L.toValidate} <i class="rv-badge" data-rv-raw>{pendingN}</i></button>{/if}
         {#if !panelOpen}<button type="button" class="rv-link" onclick={() => { panelOpen = true; }}>{L.panel}</button>{/if}
       {/if}
       <button type="button" class="rv-link" onclick={() => setMode('off')}>{L.quit}</button>
       {#if movedHere}<em>{movedHere} · {L.moved}</em>{/if}
+      {#if notice && !error}<em class="rv-ok">{notice}</em>{/if}
       {#if error}<em class="rv-err" data-rv-raw>{error}</em>{/if}
     </div>
+    {#if modOpen && admin}
+      <div class="rv-list rv-modlist" role="dialog" aria-label={L.toValidate}>
+        {#if !pendingItems.length}<p>{L.noPending}</p>{/if}
+        {#each pendingItems as c (c.id)}
+          <div class="rv-pend">
+            <button type="button" class="rv-where rv-goto" data-rv-raw title={L.seeIt} onclick={() => go(c)}>{c.slide} · {c.view}</button>
+            <span class="rv-who" data-rv-raw>{(c.author && (c.author.displayLabel || c.author.id)) || ''}</span>
+            <span class="rv-body" data-rv-raw>{c.body}</span>
+            <span class="rv-acts"><button type="button" class="rv-yes" data-m="approve" onclick={() => moderate(c, 'approve')}>{L.approve}</button><button type="button" class="rv-no" data-m="reject" onclick={() => moderate(c, 'reject')}>{L.reject}</button></span>
+          </div>
+        {/each}
+      </div>
+    {/if}
     {#if listOpen}
       <div class="rv-list" role="dialog" aria-label={L.all}>
         {#if !deckThreads.length}<p>{L.none}</p>{/if}
@@ -271,5 +302,15 @@
   .rv-item { all: unset; cursor: pointer; display: grid; grid-template-columns: 190px 60px 1fr 28px; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 6px; }
   .rv-item:hover, .rv-item:focus-visible { background: #eef2ff; } .rv-item[data-state="closed"] { color: #778; }
   .rv-where { font-weight: 600; } .rv-st { font-size: 12px; color: #0a6; } .rv-item[data-state="closed"] .rv-st { color: #889; }
+  .rv-note { margin: 4px 14px 6px; font-size: 16px; line-height: 22px; font-weight: 600; color: #01055e; }
+  .rv-signin { background: #01055e; color: #fff; } .rv-signin:hover, .rv-signin:focus-visible { background: #e8702a; color: #fff; } .rv-signin kbd { color: #fff; border-color: #fff8; }
+  .rv-mi kbd.rv-todo { background: #e8702a; border-color: #e8702a; color: #fff; }
+  :global(.hd .rv-tg .rv-n.rv-n-mod) { background: var(--orange, #ff6a00); }
+  .rv-bar em.rv-ok { color: #b9f6ca; }
+  .rv-badge { font-style: normal; font-weight: 700; margin-left: 4px; padding: 0 6px; border-radius: 9px; background: #fff3; } .rv-todo .rv-badge { background: #ff6a00; color: #fff; }
+  .rv-pend { display: grid; grid-template-columns: 170px 120px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 6px; } .rv-pend:hover { background: #f6f7fb; }
+  .rv-goto { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; } .rv-who { color: #556; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rv-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rv-acts { display: flex; gap: 6px; } .rv-acts button { all: unset; cursor: pointer; padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid; }
+  .rv-yes { background: #0a7a4b; border-color: #0a7a4b; color: #fff; } .rv-no { color: #b3261e; border-color: #b3261e; } .rv-acts button:hover, .rv-acts button:focus-visible { filter: brightness(1.15); outline: 2px solid #1d4ed8; outline-offset: 1px; }
   .rv-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rv-cnt { text-align: right; color: #667; }
 </style>

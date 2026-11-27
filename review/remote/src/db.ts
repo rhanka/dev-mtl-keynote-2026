@@ -130,12 +130,22 @@ export function ensurePollsSchema(db: Db): void {
   }
 }
 
+/** Idempotent startup migration of the moderation (owner decision, 2026-11-27): a `status` column on `comments`
+ *  ('pending' | 'approved' | 'rejected'). The rows written before it take the column default, 'approved': what was
+ *  already readable stays readable. New rows always state their status (store.ts). */
+export function ensureCommentsModeration(db: Db): void {
+  const cols = db.prepare('PRAGMA table_info(comments)').all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'status')) db.exec("ALTER TABLE comments ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'");
+  db.exec('CREATE INDEX IF NOT EXISTS comments_status ON comments (tenant_id, workspace_id, status)');
+}
+
 /** Opens (and creates/migrates) the database; `:memory:` for tests. */
 export function openDb(file: string): Db {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  ensureCommentsModeration(db);
   ensurePollsSchema(db);
   return db;
 }
