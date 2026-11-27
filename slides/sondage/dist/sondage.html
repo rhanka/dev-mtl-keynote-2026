@@ -95,7 +95,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
     function T(k) { var t = TERMS[k]; return t ? t[S.lang] : k; }
 
     // ---------- where the poll backend is ----------
-    var API = D.api;
+    // Not from a local page (file://, loopback): the backend only answers the origins of the site; ?poll=<origin> on the deck forces one.
+    var API = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? '' : D.api;
     (function () {
       var q = '';
       try { q = window.parent !== window ? window.parent.location.search + '&' + window.parent.location.hash : ''; } catch (e) { /* another origin */ }
