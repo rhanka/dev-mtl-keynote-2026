@@ -218,12 +218,12 @@ async function play(url, errs) {
   await p.goto(url); await p.waitForFunction(() => window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   if (!(await p.evaluate(() => !!window.Presenter))) { console.log('     presenter not hosted: play checks skipped'); return ctx.close(); }
   const box = () => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((x) => Math.round(x)).join(','); }; return { mode: Presenter.state().mode, hd: r(document.getElementById('hd')), view: r(document.getElementById('view')), at: Deck.state().slide + '/' + Deck.state().view, btn: !document.getElementById('tplay').hidden && document.getElementById('tplay').getAttribute('aria-pressed') }; });
-  // Default mode is manual everywhere & French subtitles by default; query-string URL has no # (over http).
+  // Default mode is manual everywhere; public deck: French voice, English subtitles by default; query-string URL has no # (over http).
   await p.waitForTimeout(2500);
   const m0 = await box();
   const u0 = await p.evaluate(() => ({ subs: Presenter.state().subs, search: location.search, hash: location.hash }));
   const isHttp = /^https?:/.test(url);
-  ok(m0.mode !== 'playing' && m0.btn === 'false' && u0.subs === 'fr' && (!isHttp || (u0.hash === '' && /[?&]at=/.test(u0.search) && !/[?&]mode=auto/.test(u0.search))), 'default mode is manual on load, subs=fr, query-string URL without # (' + JSON.stringify({ ...m0, ...u0 }) + ')');
+  ok(m0.mode !== 'playing' && m0.btn === 'false' && u0.subs === 'en' && (!isHttp || (u0.hash === '' && /[?&]at=/.test(u0.search) && !/[?&]mode=auto/.test(u0.search))), 'default mode is manual on load, subs=en (the other language than the FR voice), query-string URL without # (' + JSON.stringify({ ...m0, ...u0 }) + ')');
   // Query-string URL (?at=decision/build&subs=fr&mode=auto&sound=0) must NOT auto-start (no autoplay on load), strips mode=auto, supports ?at & ?subs; legacy #at= works; #auto=1 must NOT auto-start.
   if (isHttp) {
     const pQ = await ctx.newPage(); pQ.on('pageerror', (e) => errs.push(e.message)); pQ.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -1173,7 +1173,7 @@ async function sync(url, errs) {
   const frScr = await pFrScr.evaluate(() => ({ lang: document.documentElement.lang, voice: Presenter.state().voice, subs: Presenter.state().subs, sLang: DeckSync.state().lang, sSubs: DeckSync.state().subs, playing: Presenter.state().playing }));
   await pFrScr.close();
 
-  ok(mobStart.lang === 'fr' && mobStart.voice === 'fr' && mobStart.subs === 'off' && frDeck.lang === 'fr' && frDeck.voice === 'fr' && frDeck.subs === 'fr' && !frDeck.playing && frScr.lang === 'fr' && frScr.voice === 'fr' && frScr.subs === 'off' && frScr.sLang === 'fr' && frScr.sSubs === 'off' && !frScr.playing, 'default language is FR everywhere, subtitles off on the sync roles without ?subs= (/, ?role=remote, ?role=screen&sound=1) even with en-US locale & polluted localStorage (' + JSON.stringify({ remote: { lang: mobStart.lang, voice: mobStart.voice, subs: mobStart.subs }, deck: frDeck, screen: frScr }) + ')');
+  ok(mobStart.lang === 'fr' && mobStart.voice === 'fr' && mobStart.subs === 'off' && frDeck.lang === 'fr' && frDeck.voice === 'fr' && frDeck.subs === 'en' && !frDeck.playing && frScr.lang === 'fr' && frScr.voice === 'fr' && frScr.subs === 'off' && frScr.sLang === 'fr' && frScr.sSubs === 'off' && !frScr.playing, 'default language is FR everywhere, subtitles off on the sync roles without ?subs= (/, ?role=remote, ?role=screen&sound=1) even with en-US locale & polluted localStorage (' + JSON.stringify({ remote: { lang: mobStart.lang, voice: mobStart.voice, subs: mobStart.subs }, deck: frDeck, screen: frScr }) + ')');
   await ctxMob.close();
 }
 if (live) {

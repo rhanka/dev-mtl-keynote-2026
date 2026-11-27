@@ -734,7 +734,7 @@
     $('tprev').title = fr ? 'Étape précédente (←)' : 'Previous step (←)'; $('tnext').title = fr ? 'Étape suivante (→)' : 'Next step (→)'; $('tprev').setAttribute('aria-label', $('tprev').title); $('tnext').setAttribute('aria-label', $('tnext').title);
     if ($('thome')) { $('thome').title = fr ? 'Revenir au début (Origine)' : 'Return to start (Home)'; $('thome').setAttribute('aria-label', $('thome').title); }
     if ($('thelp')) { $('thelp').title = fr ? 'Aide et raccourcis (?)' : 'Help & shortcuts (?)'; $('thelp').setAttribute('aria-label', $('thelp').title); }
-    drawScn(); dlProbe(); if (dlBtn) { dlBtn.title = fr ? 'Télécharger (PDF)' : 'Download (PDF)'; dlBtn.setAttribute('aria-label', dlBtn.title); }
+    drawScn(); langTitle(); dlProbe(); if (dlBtn) { dlBtn.title = fr ? 'Télécharger (PDF)' : 'Download (PDF)'; dlBtn.setAttribute('aria-label', dlBtn.title); }
     var sb = $('tsound'), ps = pstate();
     if (sb) {
       var showS = !!(ps && playable());
@@ -763,9 +763,15 @@
   function setLang(l) {
     lang = l; document.documentElement.lang = l; writeHash();
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
-    b.title = l === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)'; b.setAttribute('aria-label', b.title);
+    langTitle();
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');
     Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r && secs[openAt]) tr.querySelector('b').textContent = secs[openAt].b.querySelector('.lf').textContent; if (!panel.hidden) draw(); drawPlay(); emit({ type: 'lang', lang: l });
+  }
+  // The switch shows the language of the voice (and of the slides); on the public deck the subtitles are in the other one.
+  function langTitle() {
+    var b = $('lang'), s = PUB ? pstate() : null, L = lang.toUpperCase(), t = lang === 'fr' ? 'Switch to English (L)' : 'Passer en français (L)';
+    if (s && s.voice === lang) t = lang === 'fr' ? 'Voix ' + L + ' · sous-titres ' + (s.subs === 'off' ? 'coupés' : s.subs.toUpperCase()) + ' — cliquer pour inverser (L)' : 'Voice ' + L + ' · subtitles ' + (s.subs === 'off' ? 'off' : s.subs.toUpperCase()) + ' — click to swap (L)';
+    if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); }
   }
   $('lang').addEventListener('click', function (e) { setLang(lang === 'fr' ? 'en' : 'fr'); if (byMouse(e)) focusSlide(); });
   $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
