@@ -5,8 +5,11 @@
 //   GET <api>/api/polls/analysis   the public analysis dossier (title, findings, takeaway)
 //   GET <api>/api/polls/results    the public aggregates (counts, and the leading answer of the core questions)
 // The slide fetches when it loads (the deck loads it one slide ahead), then again every 12 s while shown and every 40 s while
-// it waits; the last good answer is also kept in localStorage. Without any analysis it shows the counts and the leading
-// answers only; without any answer, the QR of the poll. Host API: the same messages as the other slides (see deck/bridge.js).
+// it waits; the last good answer is also kept in localStorage. The slide ALWAYS shows a synthesis: the real one when the poll
+// has answers (real, or simulated in rehearsal); else an illustrative one (data/synthetic.json: calibrated generator of the
+// poll, fixed seed, built by tools/synthetic.mjs), labelled as such with "real results available later". Answers without any
+// analysis: counts and leading answers. The QR of the slide opens the RESULTS page (results when there are some, else a
+// waiting page with the sign-up to receive the report by e-mail), not the questionnaire. Host API: the same messages as the other slides (see deck/bridge.js).
 (function () {
   'use strict';
   var NS = 'slide', ID = 'sondage', VIEW = 'resultats', CACHE = 'kd-poll-slide-v1';
@@ -50,7 +53,7 @@
     stage.append(header, main); vp.appendChild(stage); root.appendChild(vp);
 
     // ---------- data ----------
-    var model = null, modelAt = 0, timer = 0, inFlight = false, lastSig = '';
+    var model = null, modelAt = 0, timer = 0, inFlight = false, lastSig = '', SYN = null;
     function getJson(path) {
       var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
       return fetch(API + path, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }, function (e) { clearTimeout(t); throw e; });
@@ -80,6 +83,8 @@
       return { n: n, complete: f.complete || 0, partial: f.partial || 0, simulated: 0, lowN: !!f.lowN, mode: '', badge: use && use.source !== 'llm' ? { fr: 'sans LLM', en: 'without LLM' } : null,
         fr: block(use, 'fr'), en: block(use, 'en'), leaders: leaders(results) };
     }
+    // The illustrative synthesis, in the shape of a model.
+    if (D.synthetic && D.synthetic.slide) { SYN = fromSlide(D.synthetic.slide, null); SYN.leaders = D.synthetic.leaders || []; SYN.illustrative = true; SYN.badge = null; SYN.lowN = false; }
     function load() {
       if (!API || inFlight) return Promise.resolve();
       inFlight = true;
@@ -102,23 +107,25 @@
     function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, S.lang === 'fr' ? ' ' : ','); }
     function rich(t) { return esc(t).replace(/(\d+(?:[.,]\d+)?\s?%|\b\d+(?:[.,]\d+)?\s?(?:sur|of|\/)\s?\d+\b)/g, '<b>$1</b>'); }
     function draw() {
-      var m = model, b = m ? m[S.lang] : null, has = !!(b && b.facts.length), n = m ? m.n : 0, state = !m ? 'wait' : n < 5 ? 'empty' : has ? 'facts' : 'counts';
-      var sig = JSON.stringify([S.lang, state, m]); if (sig === lastSig) return; lastSig = sig;
-      main.dataset.state = state;
+      var m = model, real = m ? m.n : 0;
+      if ((!m || m.n < 5) && SYN) m = SYN; // no answer yet, or the backend is out of reach: the illustrative synthesis
+      var b = m ? m[S.lang] : null, has = !!(b && b.facts.length), n = m ? m.n : 0, ill = !!(m && m.illustrative), state = !m ? 'wait' : n < 5 ? 'empty' : has ? 'facts' : 'counts';
+      var sig = JSON.stringify([S.lang, state, real, m]); if (sig === lastSig) return; lastSig = sig;
+      main.dataset.state = state; main.dataset.illustrative = ill ? '1' : '0';
       navItem.textContent = T('view.resultats'); document.documentElement.lang = S.lang;
       langBtn.innerHTML = '<span class="' + (S.lang === 'fr' ? 'on' : '') + '">FR</span><span class="' + (S.lang === 'en' ? 'on' : '') + '">EN</span>';
-      kicker.textContent = T('kicker');
+      kicker.textContent = ill ? T('illustrative') : T('kicker');
       title.textContent = state === 'facts' ? (b.title || T('title.facts')) : state === 'counts' ? T('title.counts') : state === 'empty' ? T('title.empty') : T('title.wait');
       facts.innerHTML = '';
       if (state === 'facts') b.facts.forEach(function (t) { facts.appendChild(el('li', 'sr-fact', '<span>' + rich(t) + '</span>')); });
       else if (state === 'counts') m.leaders.forEach(function (l) { facts.appendChild(el('li', 'sr-fact sr-fact--lead', '<span><b>' + l.pct + ' %</b> ' + esc(l[S.lang]) + '<i>' + esc(S.lang === 'fr' ? l.qfr : l.qen) + '</i></span>')); });
       take.textContent = state === 'facts' ? b.take : state === 'empty' || state === 'wait' ? T('take.empty') : '';
       take.hidden = !take.textContent;
-      var bits = []; if (state === 'facts' && b.notice) bits.push(b.notice); if (m && m.badge && state === 'facts') bits.push(m.badge[S.lang]); if (m && m.lowN && n >= 5) bits.push(T('lowN'));
+      var bits = []; if (ill) bits.push(T('illustrative.note')); else if (state === 'facts' && b.notice) bits.push(b.notice); if (m && m.badge && state === 'facts') bits.push(m.badge[S.lang]); if (m && m.lowN && n >= 5) bits.push(T('lowN'));
       notice.textContent = bits.join(' · '); notice.hidden = !bits.length;
-      countN.textContent = num(n); countL.textContent = n === 1 ? T('answer') : T('answers');
+      countN.textContent = num(n); countL.textContent = ill ? T('answers.sim') : n === 1 ? T('answer') : T('answers');
       countS.textContent = m && n ? num(m.complete) + ' ' + T('complete') + ' · ' + num(m.partial) + ' ' + T('partial') : '';
-      var sim = m && (m.simulated > 0 || m.mode === 'rehearsal'); tag.textContent = sim ? T('rehearsal') + (m.simulated > 0 ? ' · ' + num(m.simulated) + ' ' + T('simulated') : '') : T('live'); tag.dataset.kind = sim ? 'rehearsal' : 'live'; tag.hidden = !m;
+      var sim = m && (m.simulated > 0 || m.mode === 'rehearsal'); if (ill) { tag.textContent = T('illustrative.tag'); tag.dataset.kind = 'illustrative'; tag.hidden = false; } else { tag.textContent = sim ? T('rehearsal') + (m.simulated > 0 ? ' · ' + num(m.simulated) + ' ' + T('simulated') : '') : T('live'); tag.dataset.kind = sim ? 'rehearsal' : 'live'; tag.hidden = !m; }
       bars.innerHTML = '';
       if (state === 'facts') m.leaders.slice(0, 3).forEach(function (l) { bars.appendChild(el('div', 'sr-bar', '<div class="sr-bar-top"><span>' + esc(l[S.lang]) + '</span><b>' + l.pct + ' %</b></div><div class="sr-bar-track"><i style="width:' + Math.max(2, Math.min(100, l.pct)) + '%"></i></div>')); });
       qrCap.innerHTML = '<b>' + esc(T('qr.kicker')) + '</b><span>' + esc(D.poll.host) + '</span><strong>' + esc(D.poll.path) + '</strong>';
@@ -158,7 +165,7 @@
     var h = new URLSearchParams(location.hash.replace(/^#/, '')); if (h.get('lang') === 'en' || h.get('lang') === 'fr') S.lang = h.get('lang');
     fit(); draw(); stage.classList.add('is-in');
     load().then(schedule, schedule); // fetched ahead: the slide is loaded while the previous one is on screen
-    var api = { setLang: setLang, reload: load, state: function () { return stateMsg('state'); }, model: function () { return model; }, api: API, views: [VIEW],
+    var api = { setLang: setLang, reload: load, state: function () { return stateMsg('state'); }, model: function () { return model; }, illustrative: function () { return main.dataset.illustrative === '1'; }, api: API, views: [VIEW],
       settled: function () { return !inFlight; }, dispose: function () { if (timer) clearTimeout(timer); window.removeEventListener('message', onMsg); } };
     window.SondageSlide = api;
     var labels = {}; labels[VIEW] = { fr: TERMS['view.resultats'].fr, en: TERMS['view.resultats'].en };

@@ -7,11 +7,14 @@ const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), s
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const cfg = JSON.parse(rd('data/sondage.json'));
 for (const [k, t] of Object.entries(cfg.terms)) if (t.fr == null || t.en == null) throw new Error('term without fr/en: ' + k);
-const u = new URL(cfg.pollUrl);
+const u = new URL(cfg.resultsUrl); // the QR of the slide opens the results page, not the questionnaire
+const syn = JSON.parse(rd('data/synthetic.json')); // illustrative synthesis (tools/synthetic.mjs)
+const slim = (b) => ({ title: b.title, facts: b.facts.map((f) => ({ text: f.text, sector: f.sector })), takeaway: b.takeaway, notice: b.notice });
 const data = {
   api: cfg.api.replace(/\/$/, ''), terms: cfg.terms,
   logo: fs.readFileSync(path.join(slides, 'ouverture/assets/devmtl-logo.svg'), 'utf8').replace(/<!--[\s\S]*?-->/g, ''),
-  poll: { url: cfg.pollUrl, host: u.host, path: u.pathname, qrSvg: generateQrSvg(cfg.pollUrl, { margin: 4, darkColor: '#000000', lightColor: '#ffffff' }).svg },
+  poll: { url: cfg.resultsUrl, host: u.host, path: u.pathname.replace(/\/$/, ''), qrSvg: generateQrSvg(cfg.resultsUrl, { margin: 4, darkColor: '#000000', lightColor: '#ffffff' }).svg },
+  synthetic: { seed: syn.seed, count: syn.count, leaders: syn.leaders, slide: { schema: syn.slide.schema, source: syn.slide.source, mode: '', badge: null, counts: syn.slide.counts, fr: slim(syn.slide.fr), en: slim(syn.slide.en) } },
 };
 const font = fs.readFileSync(path.join(slides, 'ouverture/assets/inter-latin-wght-normal.woff2')).toString('base64');
 const escS = (s) => s.replace(/<\/script/gi, '<\\/script');
