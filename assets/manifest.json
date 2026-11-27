@@ -1,0 +1,2983 @@
+{
+ "_readme": "Files of the keynote that are NOT in the public repository, with their provenance and how to get them back. The site (dev-mtl-keynote-2026.sent-tech.ca) still shows all of them: the CI restores them from a private S3 bucket (tools/assets-pull.mjs, exact bytes, sha256-verified) or rebuilds them (derived). The owner uploads new versions with tools/assets-push.mjs, which rewrites the files list below. Code: MIT (LICENSE). Narration, texts, visuals, voice and likeness: all rights reserved (NOTICE).",
+ "version": 1,
+ "storage": {
+  "kind": "s3",
+  "provider": "OVHcloud Object Storage (private bucket, S3 API)",
+  "addressing": "content-addressed: <prefix><sha256>; objects are immutable and never deleted by the tools",
+  "prefix": "sha256/",
+  "env": [
+   "ASSETS_S3_ENDPOINT",
+   "ASSETS_S3_BUCKET",
+   "ASSETS_S3_KEY",
+   "ASSETS_S3_SECRET",
+   "ASSETS_S3_REGION (optional)"
+  ],
+  "keys": "CI: read-only key (GitHub Actions secrets). Owner: read-write key (git-ignored .env)."
+ },
+ "classes": {
+  "copyrighted-media": "third-party work (film clip, book cover): shown on stage and on the site, not redistributed in the repository",
+  "third-party-personal-data": "photos and profile data of other people (speakers, organizer): public on dev-mtl.ca or read once by the owner, not redistributed",
+  "owner-biometric": "the speaker's synthetic voice and 3D likeness: published on the site with his consent (2026-11-23), not redistributed",
+  "internal": "working notes not meant for publication",
+  "derived": "built files that inline the assets above (base64); rebuilt by the CI from the pulled assets"
+ },
+ "ciModes": {
+  "s3": "CI: fetched from S3 (tools/assets-pull.mjs)",
+  "archive": "CI: not needed; kept in S3 so the owner can restore a full working copy (assets-pull --all)",
+  "regenerated": "CI: rebuilt from the repository sources + pulled assets (tools/assets-pull.mjs --derive)"
+ },
+ "groups": [
+  {
+   "id": "clip-five-options",
+   "class": "copyrighted-media",
+   "include": [
+    "slides/decision/media/five-options.*",
+    "slides/decision/dist/media/five-options.*"
+   ],
+   "what": "18.7 s clip of The Simpsons Movie (2007, 20th Century Studios / Disney): video with the English track, French dub (VFF) audio, poster frame, EN and FR subtitles. media/ is the working copy, dist/media/ the published copy.",
+   "source": "Two third-party uploads (addresses in the private config presenter/private/clip-sources.json; provenance, cut points and every processing pass in slides/decision/media/README.md).",
+   "regenerate": [
+    "node slides/decision/tools/clip-fetch.mjs --download   (owner machine only: yt-dlp in a throwaway container, never CI/k8s)",
+    "node tools/assets-push.mjs --group clip-five-options"
+   ],
+   "regenerable": "partial: video and audio by the script (re-encoding, not byte-identical); the .vtt subtitles are hand-checked transcripts kept only in the bucket",
+   "ci": "s3"
+  },
+  {
+   "id": "clip-raw-sources",
+   "class": "copyrighted-media",
+   "include": [
+    "presenter/private/source-audio/*"
+   ],
+   "what": "Untouched raw inputs of the clip audio pipeline (slides/decision/tools/vf-audio.mjs): the FR dub download and the first EN cut.",
+   "source": "clip-fetch.mjs steps 1 and 2",
+   "regenerate": [
+    "node slides/decision/tools/clip-fetch.mjs --download"
+   ],
+   "regenerable": "yes while the third-party uploads exist",
+   "ci": "archive"
+  },
+  {
+   "id": "book-cover-haykin",
+   "class": "copyrighted-media",
+   "include": [
+    "slides/bio/assets/haykin-1994-cover.jpg",
+    "slides/ouverture/assets/haykin-1994-cover.jpg"
+   ],
+   "what": "Cover of S. Haykin, Neural Networks: A Comprehensive Foundation (Macmillan, 1994), credited on the slide.",
+   "source": "Internet Archive scan https://archive.org/details/neuralnetworksco00hayk (© the publisher)",
+   "regenerate": [
+    "manual: download the cover image of the Internet Archive item, save as JPEG at both paths",
+    "node tools/assets-push.mjs --group book-cover-haykin"
+   ],
+   "regenerable": "manual, not byte-identical",
+   "ci": "s3"
+  },
+  {
+   "id": "speaker-faces",
+   "class": "third-party-personal-data",
+   "include": [
+    "slides/journee/assets/faces/*.jpg",
+    "slides/ouverture/assets/faces/*.jpg",
+    "artifact/faces/*.jpg",
+    "cinematic/assets/faces/*.jpg",
+    "slides/usine/assets/faces/*.jpg",
+    "slides/bio/assets/cedric-l-homme.jpg"
+   ],
+   "what": "Public photos of the 2026 speakers (360, 192 and 96 px copies) and of the organizer Cédric L'Homme.",
+   "source": "https://www.dev-mtl.ca/<image> of slides/journee/data/speakers-2026.json, and https://www.dev-mtl.ca/organizers/cedric-l-homme.jpeg",
+   "regenerate": [
+    "node tools/faces-fetch.mjs --force",
+    "node tools/assets-push.mjs --group speaker-faces"
+   ],
+   "regenerable": "yes, validated 2026-11-27 (same file sets; SSIM 0.986 to 0.998 against the current files; JPEG re-encoding is not byte-identical)",
+   "ci": "s3"
+  },
+  {
+   "id": "linkedin-layer",
+   "class": "third-party-personal-data",
+   "include": [
+    "slides/journee/data/linkedin.json"
+   ],
+   "what": "LinkedIn layer of the day view: public professional headline / role per speaker, read once through the owner's signed-in session.",
+   "source": "owner's signed-in Chrome session (CDP): slides/journee/tools/li-batch.mjs, li-read.mjs; summaries written by the slide author",
+   "regenerate": [
+    "owner only: node slides/journee/tools/li-batch.mjs <cdp base> <list.json> <outdir>, then edit the file by hand",
+    "node tools/assets-push.mjs --group linkedin-layer"
+   ],
+   "regenerable": "no (not in CI): stored, the bucket is the reference",
+   "ci": "s3"
+  },
+  {
+   "id": "voice-takes",
+   "class": "owner-biometric",
+   "include": [
+    "presenter/voice/v*/**/*.m4a"
+   ],
+   "what": "Recorded sets of the narration in the speaker's cloned voice (v1, v2, v3 FR and EN), kept for comparison.",
+   "source": "Mistral Voxtral TTS from the speaker's reference recordings (presenter/private/voice, never published): presenter/voice/clone-all.mjs, clone-v2.mjs, scenario-takes.mjs; MISTRAL_API_KEY in the git-ignored .env",
+   "regenerate": [
+    "owner only: node presenter/voice/clone-v2.mjs --out <dir> --ref <wav> --lang fr|en, then presenter/voice/publish-set.mjs"
+   ],
+   "regenerable": "owner only (voice reference + API key), not deterministic",
+   "ci": "archive"
+  },
+  {
+   "id": "voice-published",
+   "class": "owner-biometric",
+   "include": [
+    "presenter/published/**/audio/**"
+   ],
+   "what": "Narration audio published on the site (AAC 96 kb/s), full track and the fast-track scenario takes.",
+   "source": "presenter/private/voice takes chosen in presenter/voice/selected.json",
+   "regenerate": [
+    "owner only: npm run build && node tools/publish-media.mjs --voice",
+    "node tools/assets-push.mjs --group voice-published"
+   ],
+   "regenerable": "owner only (private takes)",
+   "ci": "s3"
+  },
+  {
+   "id": "avatar",
+   "class": "owner-biometric",
+   "include": [
+    "cinematic/dist/avatar.js"
+   ],
+   "what": "The speaker's realistic 3D avatar of the cinematic mode (embedded glTF, consent marker set).",
+   "source": "presenter/private/avatar/web/avatar-real-v3.js (group avatar-source), from the speaker's own capture",
+   "regenerate": [
+    "node tools/publish-media.mjs --avatar",
+    "node tools/assets-push.mjs --group avatar"
+   ],
+   "regenerable": "yes from avatar-source",
+   "ci": "s3"
+  },
+  {
+   "id": "avatar-source",
+   "class": "owner-biometric",
+   "include": [
+    "presenter/private/avatar/web/avatar-real-v3.js"
+   ],
+   "what": "Private input of tools/publish-media.mjs --avatar.",
+   "source": "owner capture pipeline (presenter/private/avatar)",
+   "regenerate": [
+    "owner only"
+   ],
+   "regenerable": "owner only",
+   "ci": "archive"
+  },
+  {
+   "id": "internal-notes",
+   "class": "internal",
+   "include": [
+    "slides/connaissance/brainstorm-produit/proposition.md",
+    "slides/bio/decisions-bio.md"
+   ],
+   "what": "Working notes (product brainstorm, review of the bio slide) not meant for publication.",
+   "source": "written during the preparation",
+   "regenerate": [
+    "none: the bucket is the reference"
+   ],
+   "regenerable": "no",
+   "ci": "archive"
+  }
+ ],
+ "derived": [
+  {
+   "id": "journee",
+   "outputs": [
+    "slides/journee/dist/journee.html"
+   ],
+   "cwd": "slides/journee",
+   "command": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "inlines": [
+    "speaker-faces",
+    "linkedin-layer"
+   ],
+   "ci": "regenerated"
+  },
+  {
+   "id": "ouverture",
+   "outputs": [
+    "slides/ouverture/dist/ouverture.html"
+   ],
+   "cwd": "slides/ouverture",
+   "command": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "inlines": [
+    "speaker-faces",
+    "book-cover-haykin"
+   ],
+   "ci": "regenerated"
+  },
+  {
+   "id": "bio",
+   "outputs": [
+    "slides/bio/dist/bio.html"
+   ],
+   "cwd": "slides/bio",
+   "command": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "inlines": [
+    "speaker-faces",
+    "book-cover-haykin"
+   ],
+   "ci": "regenerated"
+  },
+  {
+   "id": "usine-qa",
+   "outputs": [
+    "slides/usine/dist/usine-qa.html"
+   ],
+   "cwd": "slides/usine",
+   "command": [
+    "node",
+    "tools/build.mjs",
+    "--variant",
+    "qa"
+   ],
+   "inlines": [
+    "speaker-faces"
+   ],
+   "ci": "regenerated"
+  },
+  {
+   "id": "cinematic",
+   "outputs": [
+    "cinematic/dist/cinematic.js",
+    "cinematic/data/usine-layout.json"
+   ],
+   "cwd": "cinematic",
+   "command": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "inlines": [
+    "speaker-faces"
+   ],
+   "ci": "regenerated"
+  }
+ ],
+ "derivedNote": "Until the history rewrite these bundles are still committed, so --derive finds them present and does nothing. Rebuilds checked byte-identical on 2026-11-27 (bio.html differs only by its build date).",
+ "scrubbed": [
+  {
+   "path": "slides/bio/tools/productivity.mjs",
+   "what": "client repository name pattern",
+   "now": "PROD_CLIENT_RE in the git-ignored .env (required)"
+  },
+  {
+   "path": "slides/bio/data/collect.mjs",
+   "what": "client repository name pattern",
+   "now": "PROD_CLIENT_RE in the git-ignored .env (required)"
+  }
+ ],
+ "neverCommitted": [
+  "slides/connaissance/brainstorm-produit/model-*",
+  "slides/connaissance/brainstorm-produit/tools/",
+  "presenter/subs-alt.log.jsonl"
+ ],
+ "files": [
+  {
+   "path": "artifact/faces/abdelmadjid-cherfaoui.jpg",
+   "sha256": "ff6ade9423e71b6cd01e778c606c64ffcc224724f564e7724ff6db6fdd6ef9c2",
+   "size": 5473,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/arnaud-oltra.jpg",
+   "sha256": "acbddf0d19241a55b49b20a7ff5a4c547126030d2e2b5bc20e1e74527452a758",
+   "size": 3198,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/ayrat-khayretdinov.jpg",
+   "sha256": "d9fb6b40c9fe62b6481a3a37c392354451eee46f9c1a929b9eb455d461ef8d0c",
+   "size": 5236,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/carl-lapierre.jpg",
+   "sha256": "7196fb15dc18e0271a2d62c6fff53104297f282796b92cae45740d6e59c73191",
+   "size": 5118,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/damien-soichet.jpg",
+   "sha256": "97dbdc33178e437066a5da0e6d6240f291f9ab39afea0d634f7c13ab40bdd81f",
+   "size": 5399,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/david-guida.jpg",
+   "sha256": "4df181673527cabe61e8afeceed12df49e23811ffa3103ee0784760aeb7ff67b",
+   "size": 4395,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/dina-kada.jpg",
+   "sha256": "9bcd79939af98e69e9c4c10708c5277613a0afe16d8bde8256057ff810372546",
+   "size": 7313,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/dwayne-mcdaniel.jpg",
+   "sha256": "beb73ec0a66a3a8d8131fe415705a920050592dca4b58ba475c2ac153a6ffb2b",
+   "size": 6606,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/fabien-antoine.jpg",
+   "sha256": "b1f208a7aba8d93beedc3d39a1afd8534d859255a0a54ec8a74fc2dafc0f3352",
+   "size": 4547,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/francois-cailleau.jpg",
+   "sha256": "f865958cae1ccc6540acfbc9c730df9d4de0e759fa6ac702578498efc6768a66",
+   "size": 4829,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/glodie-juvenal-pengele.jpg",
+   "sha256": "b5ad7f2ce2373a5d8c7fbabc793ea1d14641600bd05850461d22ba717494b28a",
+   "size": 3367,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/hugues-lamy.jpg",
+   "sha256": "c5b7081c82cecf8ed9ef3d66675825196d9bca5c2062a30fb990cc241ddf9602",
+   "size": 4123,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/imad-eddine-charchar.jpg",
+   "sha256": "308e4e298feb358cc3c6c52cf33083a6c29d523d0601c8d8106c14a3d14ce97b",
+   "size": 8724,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/margaret-gu.jpg",
+   "sha256": "ce330a0147e56bea1b2a318c92867107ada035a90fc5ed3ad0b7a94a5cbe09b8",
+   "size": 5497,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/mathieu-benoit.jpg",
+   "sha256": "1ae52ace6792ad35c155ea74fe1c8688b3c573b92595da09603b2ba286d7bf45",
+   "size": 7499,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/nurul-islam.jpg",
+   "sha256": "bc306feeb28b537037d9948430cba46144c204ad8d75e08e9cfe6c8c20146798",
+   "size": 16199,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/pavel-makhov.jpg",
+   "sha256": "41c2a24ed97d74a44d843e12d06271784382aaf2b6681dd3a17ec0f7db2644a1",
+   "size": 6109,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/reza-madabadi.jpg",
+   "sha256": "74858dcb4a603c32085e74656158ee5f718739f11e872301c280fa55d5fb8625",
+   "size": 11052,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/sebastien-castiel.jpg",
+   "sha256": "2e04d893a3b5833598818d89ae9187636d1f2a9b7872f2aa24016ed764f53c7b",
+   "size": 8974,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/stefania-pecore.jpg",
+   "sha256": "5232d2f2967f0d58e80d5614afa8a873b3240e4f2cbcbd78711c4b185282d08e",
+   "size": 4806,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/thomas-salmon.jpg",
+   "sha256": "9c00d42e138fa156b22da8cfbf26a918daaf97e8798247c69a711260d5443539",
+   "size": 12694,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "artifact/faces/zackary-therrien.jpg",
+   "sha256": "cf2d1887854ba707667cdfa9ee88b6a4d8f696771a28771131cf3a8f34834f5f",
+   "size": 13459,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/abdelmadjid-cherfaoui.jpg",
+   "sha256": "a9dd7aab34f93c765377b21d2d21578f3c39e525be76706b886cc14d4965e7de",
+   "size": 1972,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/arnaud-oltra.jpg",
+   "sha256": "d60c7a1b21ae8cd35b1ef53c03c998565a6e0c42f75df5f231d6d5eb927ab5a3",
+   "size": 1165,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/ayrat-khayretdinov.jpg",
+   "sha256": "a2444387c6c38f847814c327ebb8c1f676c5ee928bc62bbe1d84c3d0195fecfd",
+   "size": 1894,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/carl-lapierre.jpg",
+   "sha256": "6effe04affea3095d5f647db668528aadd00c2faf96cc3631df1600ad4e005ff",
+   "size": 1983,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/damien-soichet.jpg",
+   "sha256": "450c8f807f947935a0d2efc775d38d09536d24c1189fb52924139cdd2e8877ef",
+   "size": 2009,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/david-guida.jpg",
+   "sha256": "d0ac13396304c6d4d70172e12be31d531bbb733b09a6b3150321e72c283d89d6",
+   "size": 1629,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/dina-kada.jpg",
+   "sha256": "0981263fe36f518fe11a36213d1d6bca20230953c907746a3801567761aba6fa",
+   "size": 2490,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/dwayne-mcdaniel.jpg",
+   "sha256": "59aaa8437e16ea29cc83fce0f325597c5697b38da31bc09d07d357f0d28e5c88",
+   "size": 2183,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/francois-cailleau.jpg",
+   "sha256": "03d79ede4a693f72066bdd06c0105a3bf7ebffeedb8281450457d6dff59bd1c7",
+   "size": 1614,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/glodie-juvenal-pengele.jpg",
+   "sha256": "95a8c5a5a32126e432bc2dce0566f249a5af5dad5522c2ab9c692c08bcdac748",
+   "size": 1398,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/hugues-lamy.jpg",
+   "sha256": "89502c2ca26cf7856fe612d0e30de61d6c6578b961dce1f466aaa061e40fc1cb",
+   "size": 1518,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/imad-eddine-charchar.jpg",
+   "sha256": "0a125f2b8b332b29c2bd6be3a0e6f2f46a8b63e63dc7429b58e328e430bf8667",
+   "size": 3063,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/margaret-gu.jpg",
+   "sha256": "b1187b40d328cdf98def2e370aecf307ff674f6a80ff81882f8ef27057c715a4",
+   "size": 1997,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/mathieu-benoit.jpg",
+   "sha256": "68a0aef2e8bd0831330cae54b298c398d7b21415dbb1984a006c9a8183d4e03e",
+   "size": 2417,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/nurul-islam.jpg",
+   "sha256": "3d85015bb2500b563d93cfa96dcc4a8a6efb33d6ed9b3449dbd1fe3efeb47838",
+   "size": 4374,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/pavel-makhov.jpg",
+   "sha256": "2b9c1e59b0a42385738c86c37bb276866a773699e8e7f0efae76e96647741a51",
+   "size": 2195,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/reza-madabadi.jpg",
+   "sha256": "37258b2c54249566377513b7b8541c76b571a6a646e6349265cce580aa14f2ba",
+   "size": 3011,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/sebastien-castiel.jpg",
+   "sha256": "3fb9e22349b0d510c700769b80786454876263dbcaa6f263cf2df4c512fa86db",
+   "size": 3522,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/stefania-pecore.jpg",
+   "sha256": "292e288ac56f17b83409535ed60fd7224c4d6f80400448c91536df2a3e251702",
+   "size": 1848,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/thomas-salmon.jpg",
+   "sha256": "8e26f21e958d1057e660b365c1e15b29ce6c2643415128bb8454e666fd47d3e1",
+   "size": 3614,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/assets/faces/zackary-therrien.jpg",
+   "sha256": "8cc6b45a3d3fc440dee4071316cdb0f5d347a584ec9fbb35af3431e03123ceb6",
+   "size": 3267,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "cinematic/dist/avatar.js",
+   "sha256": "a5287f21751b89e5bf9c4aca83792b64448cdd31cd726ab61a9a02696063617c",
+   "size": 7143637,
+   "group": "avatar"
+  },
+  {
+   "path": "presenter/private/avatar/web/avatar-real-v3.js",
+   "sha256": "0fb73f2198c093ddc84eaad895c65cf9b1c67c17fe80a20fa76d93e4890f6abd",
+   "size": 7143369,
+   "group": "avatar-source"
+  },
+  {
+   "path": "presenter/private/source-audio/fr-dub.f140.m4a",
+   "sha256": "f4da733f55376d04d05cace1148866793ab21d005fbcc5f66f2f3189322dedcf",
+   "size": 965189,
+   "group": "clip-raw-sources"
+  },
+  {
+   "path": "presenter/private/source-audio/five-options.en.orig.mp4",
+   "sha256": "1661ae1a8fffcc89499a22cb9a7419d0e72a547110eeabb9cf556ba4d32f04ca",
+   "size": 6799318,
+   "group": "clip-raw-sources"
+  },
+  {
+   "path": "presenter/published/audio/bio-1994.en.synthetic.m4a",
+   "sha256": "9134a7528c81ab539585cabdbec91d9b3d8b521db0e536e0bb95d0708e3e1dd3",
+   "size": 261592,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-1994.fr.synthetic.m4a",
+   "sha256": "bd9d5201b5ce95e90185da87b36895caeaacac0fbc67acfd69cb33bab8ec4644",
+   "size": 276307,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2002.en.synthetic.m4a",
+   "sha256": "659a6a28bb421c6818cad31aaa4eb6b9f77da6ab95d7ed60bbf9f10cc769df27",
+   "size": 161536,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2002.fr.synthetic.m4a",
+   "sha256": "150ba6e0b9550e950956148065f250f509a98e4fa4f57f4ab9b899ce578713e5",
+   "size": 101668,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2008.en.synthetic.m4a",
+   "sha256": "6d8f562f79b6883e0c68febfd3649bd99ea97be171cd9347e8e9bfcedf0989db",
+   "size": 161570,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2008.fr.synthetic.m4a",
+   "sha256": "cbc3aa10f0f9f674c91fce575d653871ba68b01e50dd210f3545222a744348e6",
+   "size": 127723,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2016.en.synthetic.m4a",
+   "sha256": "f853db3f3863f70433147602665590319486eb6d50002ce167a82a3147839eb5",
+   "size": 246546,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2016.fr.synthetic.m4a",
+   "sha256": "85ea6a2da1fc7793e84224377a399676468f6227032edfac3288d4f777db0f3f",
+   "size": 222248,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2022.en.synthetic.m4a",
+   "sha256": "f7e37245e9e2f9ab83bf088ebc016589b92084cec4e7f8d44b02329315595143",
+   "size": 128235,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2022.fr.synthetic.m4a",
+   "sha256": "4b96fc025250c92b276c6d88d6952177dd336661d691d049268b741df176e628",
+   "size": 157821,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2025.en.synthetic.m4a",
+   "sha256": "610737729ffc33d954e807e7adc4fd0ea09fac4cdb67276164f4ebfc72579495",
+   "size": 195110,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2025.fr.synthetic.m4a",
+   "sha256": "5d2e73b0ef4accf4e56aff9adbf73a85b01275dc0f565413ed1724a7f36b8d18",
+   "size": 161473,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2026.en.synthetic.m4a",
+   "sha256": "b440e6c06d2445845438b30233075a1f26a11c30773e2b4d613b157a0d5e927c",
+   "size": 154713,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/bio-2026.fr.synthetic.m4a",
+   "sha256": "de62fd2be14aec25e5144b24f30f0352aab6c597774cf85c615d281df7264a31",
+   "size": 154348,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-bpmn.en.synthetic.m4a",
+   "sha256": "0ba5a0c5d0250186645a5894d5c22c4ab33145d7342d4321fe96723a0629c032",
+   "size": 197878,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-bpmn.fr.synthetic.m4a",
+   "sha256": "136d244906d0c735a9042be468d1f6f990b7f28d8d35f5f70b10a15d94f32229",
+   "size": 177601,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-bpmn2.en.synthetic.m4a",
+   "sha256": "61607f684f7ffd8793a34ef17402c6a539c73684937a890130e678058f607a75",
+   "size": 215191,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-bpmn2.fr.synthetic.m4a",
+   "sha256": "a0b94dd82512bc90190a1bdfb9fd854fc1c817b3c3f0a6eb48caadde9b720f7e",
+   "size": 184674,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-collab.en.synthetic.m4a",
+   "sha256": "ed88451f4c7ce28ead86f6d3f7f86493ec11d75aa8dabe4c2d3adcf5c78918dd",
+   "size": 537219,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-collab.fr.synthetic.m4a",
+   "sha256": "7fb8eba38c08f707ac36bf54edb52f15b97d7fa5a26bf3c23ce7c1b2c789945e",
+   "size": 406916,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-field.en.synthetic.m4a",
+   "sha256": "ad038d0ce46372d331f5677c9ec92d5c441ddbaf0f946b8a239cd7c2a6cde0d7",
+   "size": 180216,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-field.fr.synthetic.m4a",
+   "sha256": "f234cf1dc90e92bd150dce9bc133816fcc3165aebff16c387a172b03254e532e",
+   "size": 166070,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-fin.en.synthetic.m4a",
+   "sha256": "916e241a953bddcd9a5b7a6651bcfbd94d1cfc0ab8db97700185d9de466fb0dd",
+   "size": 217276,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-fin.fr.synthetic.m4a",
+   "sha256": "68c8f55b2cd83d2a1d3d3040ef456244b1f1d65955975ede63643220ffb7acb1",
+   "size": 179125,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-inf.en.synthetic.m4a",
+   "sha256": "e443ce2f11dca0d08cb544548d3ed901937640d26b79c5c018e9dd81f7f19263",
+   "size": 526860,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-inf.fr.synthetic.m4a",
+   "sha256": "23b477bacbdbc0330e420b718f8302fdc7ded9380b2c54c37f205489c5d1206d",
+   "size": 444687,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-layers.en.synthetic.m4a",
+   "sha256": "3a785d839e874c4c2ea4da69a24c671e647adc2e53175350058d0ebc703c3a48",
+   "size": 229181,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-layers.fr.synthetic.m4a",
+   "sha256": "f82b793e3e6459f7a9ee49e21bbf184ff6381bd4921873f840e1cb396a7abf9f",
+   "size": 212491,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-onto.en.synthetic.m4a",
+   "sha256": "1c79f971ffe8cc2a2637166bd69c8011fb960c138534b501a1bb99551ad2cfb4",
+   "size": 264195,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-onto.fr.synthetic.m4a",
+   "sha256": "abdd48ff0d96819eeea1a8c1d5cbf115c526f165c754423bec0f2ac5e9816e97",
+   "size": 187043,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-people.en.synthetic.m4a",
+   "sha256": "7432c67a81f3ff7672f96adbf21d88ac358a85b71f272cd319c8f769104a4184",
+   "size": 181360,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-people.fr.synthetic.m4a",
+   "sha256": "f40e7fe9f1c32443cc8005ea7346cf57564968a14b943054a721012be7ad7cde",
+   "size": 159855,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-robots.en.synthetic.m4a",
+   "sha256": "0e162c4206dacb8923f7338f138ba438bee78d9716ec07d1842ab21d6fef1dfa",
+   "size": 258217,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-robots.fr.synthetic.m4a",
+   "sha256": "ea1d0878cba40e1c1dde297bd8ccdace6070ae9eae9bdb84bc4ecf660d3f0472",
+   "size": 311328,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-roles.en.synthetic.m4a",
+   "sha256": "8e9ebf05c7db12c18b0cbaa0fc7a1b54eaddb9c8ac478b162a3e4f3b70e20944",
+   "size": 489643,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-roles.fr.synthetic.m4a",
+   "sha256": "ecf0586c47ae67f139367d6faac6fbc9d888a59b66a3d0ebefa0369b0bc3e443",
+   "size": 468329,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-scen.en.synthetic.m4a",
+   "sha256": "1e8793668560cb85827939f32fb0443cefb647bc5823f756f7faf5a1984ccbeb",
+   "size": 333426,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-scen.fr.synthetic.m4a",
+   "sha256": "e4118bf1f276062e917a58b59e5cfc0e4f972326df302bb734fb864122d6836b",
+   "size": 302643,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-scenb.en.synthetic.m4a",
+   "sha256": "d291a7e60cf467e55e5f401e25926deddc276a2a3a9283174f63ee8ddfb2e761",
+   "size": 106675,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-scenb.fr.synthetic.m4a",
+   "sha256": "c91aa0c4abab1543f027e295c0b12c3644ac244d620b86eafa8208bd05a1ee6a",
+   "size": 86361,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-y26.en.synthetic.m4a",
+   "sha256": "229b96ac06211933308259401daac1dd0864b3bfa7b50bf6bcb00c549ecdcd56",
+   "size": 739849,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-y26.fr.synthetic.m4a",
+   "sha256": "b0578522d2e1f28625a1292e0de57639960c713f9a580fd4fe663496a00759db",
+   "size": 636544,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-zones.en.synthetic.m4a",
+   "sha256": "ef57d10e5e95898cc6b81b7886ae092d20c40d7de742536c53a33f3137fe281e",
+   "size": 149820,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/connaissance-zones.fr.synthetic.m4a",
+   "sha256": "74fa5ad3f84d7ac4c4b5fd81a6021e80d5dc728d994fe8aa20a4e0814125193b",
+   "size": 129028,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-blind.en.synthetic.m4a",
+   "sha256": "52b5fb1335c18f5c1ee988e7ee5c95586ed0ac71fe342cb6e101dadd70901e9c",
+   "size": 612940,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-blind.fr.synthetic.m4a",
+   "sha256": "56e35fdb28153fef6caaadb3e59a22ec875a56c17bf9ce6795a396de61ddc412",
+   "size": 483690,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-build.en.synthetic.m4a",
+   "sha256": "e80ab0040074c1c39767c9dc9e01ddd2e0b8c36b0fef2bbd6615bcdbb2f66cc8",
+   "size": 741225,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-build.fr.synthetic.m4a",
+   "sha256": "a7ae15cbf7c89a29e337c1427d00210fd73b862b0779ce9273c0b4e416b0dfa8",
+   "size": 658344,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-count.en.synthetic.m4a",
+   "sha256": "d96c8009141ed8fe1d45b99f3f2a7619b2a4d17c27045a79405446a27c4cac9c",
+   "size": 1091008,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-count.fr.synthetic.m4a",
+   "sha256": "b3f343ae5eee0c06837a78a1506b46553bd13a96f153880332d97beec3cf12e5",
+   "size": 927845,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-decide.en.synthetic.m4a",
+   "sha256": "38babf5f52304ad073cfce5ae72b955a6b88bedbc0fa74c41f9ec6e011ff8675",
+   "size": 864739,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-decide.fr.synthetic.m4a",
+   "sha256": "b55a8ffb4c00f66b67421f6ac0ec91e12472d468eefc9e3e46f2bf084958bc7f",
+   "size": 830033,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-spec.en.synthetic.m4a",
+   "sha256": "980d95ae775db040de9012c8b88428214d54634702aa50d9912e34f13efe4d8f",
+   "size": 223096,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/decision-spec.fr.synthetic.m4a",
+   "sha256": "bb8c70cbecff467784286b3eb0c63ac4778bc2f7127613d8315b74c364944a9d",
+   "size": 242073,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-dry.en.synthetic.m4a",
+   "sha256": "30c503cab0e33ae1c00cef9a32f1e8d0abc686388e795be86d78dff683184b98",
+   "size": 209895,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-dry.fr.synthetic.m4a",
+   "sha256": "0e83c952da251e3716fd9567d8be523b137e57cb1c05d7e07a686ae0067a3f79",
+   "size": 170042,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-graph.en.synthetic.m4a",
+   "sha256": "135b18c92063df590ddce0a5a826e448b3180466e13f864f6a9bbdf0a4140245",
+   "size": 300893,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-graph.fr.synthetic.m4a",
+   "sha256": "616e2068f62ac3abbd09ec8b86ea23678d3aeb0c7ac5fa9eca78136a25e53b9d",
+   "size": 269347,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-manage.en.synthetic.m4a",
+   "sha256": "dec3b99eb4a33b48b39c25c5c319f763edbc34c87fd9d2801a14b6f28525d2c3",
+   "size": 294479,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-manage.fr.synthetic.m4a",
+   "sha256": "25397ecc76fa44d89881abcf958fe783f64f7f07a9a7d9a6a0b6ac6287fdda0b",
+   "size": 191955,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-org.en.synthetic.m4a",
+   "sha256": "0060805e93b072e91b823fe69c31ec4b4d8b04bea8ee6d7861358a70d84c036d",
+   "size": 141484,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-org.fr.synthetic.m4a",
+   "sha256": "00b84ab8e9865aed53e7cfafb38af829bb10104804694c711d091bb488ee290e",
+   "size": 149046,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-two.en.synthetic.m4a",
+   "sha256": "92d392ee7f81279f3a0efe1512f9be31239608772f4d85b91eed379f3c69d058",
+   "size": 717652,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/delegation-two.fr.synthetic.m4a",
+   "sha256": "fa48e4826aa11c648fe25b42eed61e5e771886b5412cb2ea5fee76baacdb2367",
+   "size": 717678,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-agenda.en.synthetic.m4a",
+   "sha256": "e6deff93bdcac4b392c173a5259e692eaf6723d46248ae03a01ff59b9aa7c6a4",
+   "size": 203648,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-agenda.fr.synthetic.m4a",
+   "sha256": "2bed01cccea17499f7527a73c46335f804d5222bed6597d810b7d69b8150b158",
+   "size": 153475,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-concepts.en.synthetic.m4a",
+   "sha256": "7f260d96ece18314efa1a5cecdc7f642b20fb07b21fb7431149f7f63aa3ecbff",
+   "size": 88106,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-concepts.fr.synthetic.m4a",
+   "sha256": "b5b2315157293fb163099ec27669c0988c1ac38b87bee6cc15d2e47d24b3a98e",
+   "size": 70033,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-graph.en.synthetic.m4a",
+   "sha256": "8a42806afa6d98404bfd5ee1770bb404518f0215d4db0397c2ba89217c9e188d",
+   "size": 85422,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-graph.fr.synthetic.m4a",
+   "sha256": "587c9dbb6793ec3c05609c8710492982e4c5bcef13d56a0d31dc8cb9268f1260",
+   "size": 96000,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-talks.en.synthetic.m4a",
+   "sha256": "6828a7c6815168afb69e6916239c17bdf66b6495f398f192fdee6ab31ae7e988",
+   "size": 273425,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-talks.fr.synthetic.m4a",
+   "sha256": "3e9f59c8164497279aaaccc22ee8f3a31625831a762bdc6c9e86196edf1bb610",
+   "size": 274286,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-timeline.en.synthetic.m4a",
+   "sha256": "07acc8b8b34bfb96a9e29e69bc72b3310b59844a007d0c8768308777c75014cf",
+   "size": 498844,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/journee-timeline.fr.synthetic.m4a",
+   "sha256": "f3a69725102fe2e27c7ec5ddadab48dfc3fe6326f4f74d51ff64a9eb7f08502f",
+   "size": 416883,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-conf.en.synthetic.m4a",
+   "sha256": "27ab2124f64c3c069f55309e55c43720838857d85852a7a3ab7f2f050c9c9211",
+   "size": 68846,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-conf.fr.synthetic.m4a",
+   "sha256": "9d35d43a58bfd9b05b6d5053330ac68831ddc0f55723ce8ada6c29aac0404e06",
+   "size": 66743,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-qui.en.synthetic.m4a",
+   "sha256": "fda6f8cd0ffa0e38f062ba634cf3ecf26f1b8bfcb5253a8837ea6af5f59e1ff7",
+   "size": 13483,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-qui.fr.synthetic.m4a",
+   "sha256": "20cfef3823ceee55368d402df8605c28a82394166c3cae819b9ca02d5fbe3e11",
+   "size": 21933,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-titre.en.synthetic.m4a",
+   "sha256": "315c0cb54fe32e014a6dfa0e7e2a69083d959095ef4155329f3283a3a647122b",
+   "size": 244564,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/ouverture-titre.fr.synthetic.m4a",
+   "sha256": "80190a720ac440bfac12c8e1ce9f58c538118947294184fd91a260ecb2e4f9a0",
+   "size": 235131,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-brk.en.synthetic.m4a",
+   "sha256": "a7ce072810ab1787c5d993f2f661ac4921aab67cd3347e39262125fd7a787936",
+   "size": 223627,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-brk.fr.synthetic.m4a",
+   "sha256": "1e2f1ef8de5ccf5e9abfdc6c6a02fb5d1213bd0815450007dabea090ac2137e9",
+   "size": 231347,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg26.en.synthetic.m4a",
+   "sha256": "233a87b24071a49ae6f7c2b3952ce87bb3d88315f316352e51e71d8cbd84e0b4",
+   "size": 230365,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg26.fr.synthetic.m4a",
+   "sha256": "df8e4df25aa03dacd84f5e1ca66e1d35d30555060ce3be41eaf4340b6dd09558",
+   "size": 265639,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27.en.synthetic.m4a",
+   "sha256": "c135a40e12270e852e493994bb14f278447b508dc679156a11fa623a816b0124",
+   "size": 149208,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27.fr.synthetic.m4a",
+   "sha256": "43c1be1273bf9753c8330c955bdc08d3e85565496853838cfcf898d954c74eaa",
+   "size": 147274,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27b.en.synthetic.m4a",
+   "sha256": "ab8e419980686c8a1985b3bcf48461b4b3fa57fe334f6e2494bd5cf9bc84fdd2",
+   "size": 73503,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27b.fr.synthetic.m4a",
+   "sha256": "dcd766dae2888ddf1fcf98eeebf5c589b249c4fd939f1b59b034a9f6dac7f859",
+   "size": 68368,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27c.en.synthetic.m4a",
+   "sha256": "d4ab964ce68cd988d25597755235b7323903b51a9e4d12e6a0b3648871f696a2",
+   "size": 63001,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-mfg27c.fr.synthetic.m4a",
+   "sha256": "176e2e01c9a592084711c42cd83269b3a0fbf7c1ecfaf2ae5b61f6d957409e85",
+   "size": 73332,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-seg.en.synthetic.m4a",
+   "sha256": "a22f7c9a642e34ebbde3ea3776d1eb208476081060c1c04323565edf749a4601",
+   "size": 131087,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-seg.fr.synthetic.m4a",
+   "sha256": "c62555e99c4df97e9aaf411fa50df96a84baf2d9df686724ade6c5ef81027ab0",
+   "size": 120968,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-small26.en.synthetic.m4a",
+   "sha256": "aae2ba552ed553e5276479b6d6fedd986b3e133ab18da189a5b265e57a9761d6",
+   "size": 120550,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-small26.fr.synthetic.m4a",
+   "sha256": "c9733d5075ad9823070ab5ddae0127d07415ae9ad6067bdf53d67cb11c4cc417",
+   "size": 113810,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-small27.en.synthetic.m4a",
+   "sha256": "fe22d59333e3c16e7f0b24d7003429b8a527eb0b9a392b2a257b928e7744144f",
+   "size": 136142,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-small27.fr.synthetic.m4a",
+   "sha256": "2bb53032be599f9ee89cc4e3516fc0bd81c04633c48f8b8e0e7bb6ece511e294",
+   "size": 125142,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-startup26.en.synthetic.m4a",
+   "sha256": "ab8c5d38133d6c34898af400474ae31434f12911df300fea8e96082f609cc131",
+   "size": 126193,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-startup26.fr.synthetic.m4a",
+   "sha256": "22026aff27dcf588c8036da393d4f3941adf0c5b8a967789e75cfdd4e2ca4eff",
+   "size": 106429,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-svc26.en.synthetic.m4a",
+   "sha256": "dda2ebacaf5e5545841dc7db9466b1431d4a6f4ef363e37767d414d7ea69c0a7",
+   "size": 196288,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-svc26.fr.synthetic.m4a",
+   "sha256": "9e88ce453e9c2cae22cfd7c6881b70b922fa46c4c6abbdf96a86b38e14e79586",
+   "size": 182159,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-svc27.en.synthetic.m4a",
+   "sha256": "0adfd1a02def06f9e90523fc89d1d76ed496e3f1230690a2dd5f0fe5f6a182a4",
+   "size": 161219,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-svc27.fr.synthetic.m4a",
+   "sha256": "85486a3da80e6673581e175f2888183463f8cdbf999626d3917e6df361c311d8",
+   "size": 166483,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y22.en.synthetic.m4a",
+   "sha256": "1c530a4a3742fca7307e1f1b997f717e1ab11e0ca573bb73bee68cd2dbdacf73",
+   "size": 307308,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y22.fr.synthetic.m4a",
+   "sha256": "96e6af2c3e73ec3d676f00c3b48e34fe3f9de584b5d497fe2c797255ff6f2884",
+   "size": 304305,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y25.en.synthetic.m4a",
+   "sha256": "160ea6e5b6542c99f8105c97f7f5d29a0ca855a2827748a2c4e9d95c1e7fc647",
+   "size": 272951,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y25.fr.synthetic.m4a",
+   "sha256": "90b10cac0dd940b2ada239f0fe3c0ff3405920345d68e9fcb6640b2357cecfe8",
+   "size": 294666,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y26.en.synthetic.m4a",
+   "sha256": "dc669e10a203ed241a07f6a7d36bf0231a050bb5521d12738d0529405667571e",
+   "size": 1564694,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y26.fr.synthetic.m4a",
+   "sha256": "951f7b24c6a5b5fcdf17e7034bc60093f1591c0549cb31283f30cc550dcb61e5",
+   "size": 1460309,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y27.en.synthetic.m4a",
+   "sha256": "0ce2329f1e7512233dca7dc662eb0d8caf57a6a48c864241f768c39812bb7ec8",
+   "size": 293667,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/audio/usine-y27.fr.synthetic.m4a",
+   "sha256": "c636233f37f9fb25a6ac986acca28f1cdb10ce6c8cabb34b4452450c7297d9de",
+   "size": 279734,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/bio-2025.en.synthetic.m4a",
+   "sha256": "1116d7f5eca8c7d430012545fdc80648c48f13238ccd8c1b9c24a6daeeceb98f",
+   "size": 708512,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/bio-2025.fr.synthetic.m4a",
+   "sha256": "1edd745eeef09cec8a931f5b6f31ba455423c35f58a2e553a072690bc5600444",
+   "size": 657537,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-mfg26.en.synthetic.m4a",
+   "sha256": "223deb8ce2b89a2d43f2f1d9a4b3b61c6a9793e7023d00e8a3f880c41fb60a71",
+   "size": 269684,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-mfg26.fr.synthetic.m4a",
+   "sha256": "627eeba1ac67ca30f76ca76ec89297c1a0bf3543e1b7001b073d54ec1a18157e",
+   "size": 286781,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-startup26.en.synthetic.m4a",
+   "sha256": "90874579f6786c82af366e8d284d4a773502de2971e780b4f9da4ad73d9d967b",
+   "size": 139440,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-startup26.fr.synthetic.m4a",
+   "sha256": "3516b76f7254dfd185e1b3da707317176f9f4cf383b0eb8654c731f48c3f6ea6",
+   "size": 116093,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-y22.en.synthetic.m4a",
+   "sha256": "24e2f36398fb1a1ba248000aee7faa4f588eec2816d4c7701d9bf95eaad63839",
+   "size": 245328,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/published/scenarios/fast-track/audio/usine-y22.fr.synthetic.m4a",
+   "sha256": "03748806e46660852d6dcf99447e53379e2ae92130837c0c0877c4a4031d0cc5",
+   "size": 256676,
+   "group": "voice-published"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-1994.fr.synthetic.m4a",
+   "sha256": "cc1626ff1313a414ced96e2857db54822abe0e6ad473ad31cf2065ca6b2f5ddc",
+   "size": 270637,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2002.fr.synthetic.m4a",
+   "sha256": "3bb586692d4a29b8e0c1b41f4ace677be187ee13a30806fda1c6ea7adb726602",
+   "size": 143232,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2008.fr.synthetic.m4a",
+   "sha256": "e31481a7c8a6a3dac65b49aa728913d623888f12d63ac6f6fc41736537d8165a",
+   "size": 118892,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2016.fr.synthetic.m4a",
+   "sha256": "04365da763f92a35206fc9b2dd6b0a527cb40746ca5d54ceff1fdcb98a061f6f",
+   "size": 248686,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2022.fr.synthetic.m4a",
+   "sha256": "ca31ceec51c686a68b641a957d724e0d1211221fe00f7ce476b5322071a55e1e",
+   "size": 186538,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2025.fr.synthetic.m4a",
+   "sha256": "05dff4ba2b776a1414e17356cb19828ebe1f5023f2eef059979bdbc00d0a4f24",
+   "size": 136045,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/bio-2026.fr.synthetic.m4a",
+   "sha256": "ca654a335bb6ed9ef5df9a5850f6cd1afd275c8ae61ee19c3c2d9ab91577af77",
+   "size": 115659,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-bpmn.fr.synthetic.m4a",
+   "sha256": "8ab924347ce7586450c523180b585dfe42b690fc179135d2ab26b89b8c59836e",
+   "size": 262635,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-bpmn2.fr.synthetic.m4a",
+   "sha256": "965e6725a2e679ad33137163da0c86eb131d288c1d1078efd7370772a1afd008",
+   "size": 222151,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-field.fr.synthetic.m4a",
+   "sha256": "75d28467a15117b5d39acd7efcabc97c3b8f7200f5cbc464203a3ab9908d9c2c",
+   "size": 206927,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-fin.fr.synthetic.m4a",
+   "sha256": "f6c9d8264a87ea4caeb3e58e21421df4385eadd4fa84f779461078ab47ab8b24",
+   "size": 202346,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-inf.fr.synthetic.m4a",
+   "sha256": "6ecd34a8e691c46c02ecbeb9e423681479d5effc490e9c0c99e4be3c551dfb42",
+   "size": 373144,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-layers.fr.synthetic.m4a",
+   "sha256": "b0287042bfd0e1bf3d6ccf8218db5112324781235e24a52b5a05784801596e74",
+   "size": 399315,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-onto.fr.synthetic.m4a",
+   "sha256": "b73a51b5e728ba6abd80ad9db839870027b413275e51c57a89ba80106cdb060c",
+   "size": 156265,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-people.fr.synthetic.m4a",
+   "sha256": "f372de4ca20f4795029bbcf0fdae95f39163df921d9308f83d0a20fe0edc6c28",
+   "size": 154781,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-robots.fr.synthetic.m4a",
+   "sha256": "939158363bfa79135074adecdfe101443ab988c12e7cc1efeacc2184fad02431",
+   "size": 194403,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-roles.fr.synthetic.m4a",
+   "sha256": "a2a6e92ef350fb986a4943a590706f7391b0e5fb5dee130cd61eee594554d1ae",
+   "size": 219651,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-scen.fr.synthetic.m4a",
+   "sha256": "15a70400c2883b33cb017cfe6bb86c7526c9fd92d9243cf6287dcad05370bb54",
+   "size": 220450,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-y26.fr.synthetic.m4a",
+   "sha256": "fa875f2e491abf961d3ba0bed4ce60d7750058c877e3df6492cdf580fc6a681c",
+   "size": 776282,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/connaissance-zones.fr.synthetic.m4a",
+   "sha256": "ecea8914e4df068f0d6e7d3f272a093c06a72d69d0a9197eb96b75fc2e0de374",
+   "size": 182307,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/decision-blind.fr.synthetic.m4a",
+   "sha256": "9de123f721870ebf0d4e4c52bb6ee4f86f4f9c3c4cb4930a9e8eb21c970608b0",
+   "size": 454739,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/decision-build.fr.synthetic.m4a",
+   "sha256": "e74b3bbc43be2f753d4991f5a9a9bddb5aa643747c024d330339f6a13334f8c0",
+   "size": 435089,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/decision-decide.fr.synthetic.m4a",
+   "sha256": "aceba91987cb7789b9d3403f16934ca6e1a7cd7d0f4fa95e48b7d497e01b37ba",
+   "size": 1045445,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/decision-spec.fr.synthetic.m4a",
+   "sha256": "002dca2a5105ee45f3c2d85aadbc0ff2ab3b2e024e7b6dcc5ddb9947f13c88fc",
+   "size": 277390,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/delegation-dry.fr.synthetic.m4a",
+   "sha256": "dada4f70e244241c6fb05cb0dd22fab4233fc3e3f333e84fb754ab53f5df8f6d",
+   "size": 197227,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/delegation-graph.fr.synthetic.m4a",
+   "sha256": "f3e521247c64f382d414ae9f9d1adcbf02556aa364643f7bb21ea1f66babfa61",
+   "size": 269340,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/delegation-manage.fr.synthetic.m4a",
+   "sha256": "cc9c7bb7208179451a9b280a053b7d52ed573d6d4f6e7528eeb741dc361db6ea",
+   "size": 221013,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/delegation-org.fr.synthetic.m4a",
+   "sha256": "a3da5cc4d68776f79a9f31769912e42dd7b784870ff1b8507895c9661a01b96c",
+   "size": 357123,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/delegation-two.fr.synthetic.m4a",
+   "sha256": "a8d771b959b0db2c0edb16e0f693edd4a5706bc9ed3a48265809aa8e86dd7682",
+   "size": 718184,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/journee-agenda.fr.synthetic.m4a",
+   "sha256": "ed7c15a8733b347836a13160de44e989c4c6ea561692ab61180e73e6a0508c3c",
+   "size": 208308,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/journee-concepts.fr.synthetic.m4a",
+   "sha256": "6d073f71480ffd0e386fb32deb67c7fbd18f92ca63865a5e99049288ebd1dcfd",
+   "size": 78355,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/journee-graph.fr.synthetic.m4a",
+   "sha256": "02bb390bc078830459f4a9b57c34e567e73db8b05217b90ee2198e68a779ab34",
+   "size": 74866,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/journee-talks.fr.synthetic.m4a",
+   "sha256": "6f14c21fb577375367fbec79937073e318390179b00d9e2a88215e325fb08ebc",
+   "size": 338894,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/journee-timeline.fr.synthetic.m4a",
+   "sha256": "34ad94054b546c4ad742c2b681c82c62c7ebea96596b259c746879b99b6a1d25",
+   "size": 447663,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/ouverture-conf.fr.synthetic.m4a",
+   "sha256": "1ad821a72458cc5f8edbf8186de8041d5a4094fb13850f155a77c02be0ee8348",
+   "size": 117667,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/ouverture-qui.fr.synthetic.m4a",
+   "sha256": "071eae987d1456a21d9340c3649520abbc5b35dd8daa12ee181dfd1cf67a66d6",
+   "size": 79696,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/ouverture-titre.fr.synthetic.m4a",
+   "sha256": "fdfc156dbfbb77f11917f5ce53afce68ca47e1c5ab5cf3d76885fa8b24f82c50",
+   "size": 92750,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-brk.fr.synthetic.m4a",
+   "sha256": "c21bdfe19fab148def0306d2c9eda2d1a1bcbb4babccd72a691f850c3db7d05c",
+   "size": 251020,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-mfg26.fr.synthetic.m4a",
+   "sha256": "b2e879437c2ee880bc2cd988053a8b66fec0cb6c07bdf38957334e09c9acdc53",
+   "size": 267638,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-mfg27.fr.synthetic.m4a",
+   "sha256": "bca38e65f5187a30a6c410b687e3873be9ed0764524f2e28e09eb4cdbd3230f8",
+   "size": 228917,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-mfg27b.fr.synthetic.m4a",
+   "sha256": "4ee0abd863d29f6299b70ec183a20de80be8021bf00cd0a982c9612e04672cc2",
+   "size": 158042,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-mfg27c.fr.synthetic.m4a",
+   "sha256": "e477d57181e86cb958a9acd5648ed02d0c21fde4457ac8053dd5e4c4384b82a0",
+   "size": 52696,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-seg.fr.synthetic.m4a",
+   "sha256": "39d73ac2eab9b283ff4b0a2e11d93eb9f46c0736a7d9d530f5a5c91f74eeb3a3",
+   "size": 255302,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-small26.fr.synthetic.m4a",
+   "sha256": "1598ea60ba92be2df24dd1b0559244b4d15dcd246291e8b8b99eac1eba0098fe",
+   "size": 125350,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-small27.fr.synthetic.m4a",
+   "sha256": "948c2f0b89468c9fa98581eb23d58e92f3314eddf7cd6c9a6b343859e5c07e33",
+   "size": 155626,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-startup26.fr.synthetic.m4a",
+   "sha256": "8fc5b9c6e7b3ce6d53889293f095071441abc9bbb3b171fdae0256fc354efa74",
+   "size": 243021,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-svc26.fr.synthetic.m4a",
+   "sha256": "06cfa86a07c6a14d113fd46a1d8d3c035463efe18126417eecbb3446bfd190ae",
+   "size": 204465,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-svc27.fr.synthetic.m4a",
+   "sha256": "3205f6f98fd153fa58990d00f50b43cf0050f6c849d83720a17045626ee28a0a",
+   "size": 266486,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-y22.fr.synthetic.m4a",
+   "sha256": "fe56e68802c37a2fdd1d4133c935169b3f74fc4c84c33503f5978258a3d22bc5",
+   "size": 312971,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-y25.fr.synthetic.m4a",
+   "sha256": "e0d58de8f1ad3eaca1295339ac461811e00b29111736c61ba49a91b178f3dcae",
+   "size": 258216,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-y26.fr.synthetic.m4a",
+   "sha256": "290a5f369becf2b293cea9515fc6cc69d3874ec09dbcdbe514a0327f239d239c",
+   "size": 1357023,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v1/fr/usine-y27.fr.synthetic.m4a",
+   "sha256": "d1c2fb4190ccf723db71147724d952fc2c50908721773195717878543a867d7e",
+   "size": 274797,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-1994.fr.synthetic.m4a",
+   "sha256": "b9b77eb10c29bdf9906056658037815288fd3bdbf9c8e58a66ba52db05f82116",
+   "size": 289946,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2002.fr.synthetic.m4a",
+   "sha256": "116c9dda5383fdc7f819398b0e01c3956f0871f8f1a1831688fac23019b604ce",
+   "size": 155210,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2008.fr.synthetic.m4a",
+   "sha256": "4b4a63c3e3f1391d5b64995c3e9011c2b1791461a5fff76b7ce97a13ccf2499f",
+   "size": 124393,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2016.fr.synthetic.m4a",
+   "sha256": "495f02e34ca8a3ec30429da241923d433e0f1b506a6939c146dbe23f9b951c72",
+   "size": 285552,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2022.fr.synthetic.m4a",
+   "sha256": "3bd52b7f3331437c628ebee97501be17c7e389b5023ace9e80555f89dde2fdf6",
+   "size": 148927,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2025.fr.synthetic.m4a",
+   "sha256": "8ea5a782fb4c4c34bdd4a4e693c4f1410c990573d95514397d4ef828731eae99",
+   "size": 119010,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/bio-2026.fr.synthetic.m4a",
+   "sha256": "95da54647f5289d8ec78e2da2d63867fb8d8a10051cfda32b4dfdb2078da0fe5",
+   "size": 120386,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-bpmn.fr.synthetic.m4a",
+   "sha256": "99e4ccdc3a87b2807df0e47db72e311ad70ec6eef4cb4dcc56f4a95bb919c519",
+   "size": 281924,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-bpmn2.fr.synthetic.m4a",
+   "sha256": "4347b21428ee7dec7ff3b7afff7d288cbe849afef25a783bcc5f50d5bee30d06",
+   "size": 190551,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-field.fr.synthetic.m4a",
+   "sha256": "891da0463d1359d279130c8dc64d8e5adb6b2cc41d02c4c65b70db6c2cc52d97",
+   "size": 170053,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-fin.fr.synthetic.m4a",
+   "sha256": "043c3f629d13c50ea1962f313b682485f11fc506cfba83ac1bd0a1b080d83f05",
+   "size": 214607,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-inf.fr.synthetic.m4a",
+   "sha256": "51becbd81e630c9bb1b0ea1a263f2fa00889fb4d0d4353074c800cd1d4c5dce3",
+   "size": 406166,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-layers.fr.synthetic.m4a",
+   "sha256": "6bfa3243117ede8c512078bdc4664a4300af5253748c42f0dd13832d87776012",
+   "size": 247391,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-onto.fr.synthetic.m4a",
+   "sha256": "b80f9b4b371476ac3c219ba7e7fb77e8f1e6f1be81d56c878e6d8393b9559daf",
+   "size": 207714,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-people.fr.synthetic.m4a",
+   "sha256": "d191904a46be96d17626235201e5500de5a7c6a5cfe19b8e48b98f67bf80010a",
+   "size": 147601,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-robots.fr.synthetic.m4a",
+   "sha256": "f514d1fa91da6aedb24e90fd3fb61f806ee8dbdd45822c0542cfcd7a4340e307",
+   "size": 169870,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-roles.fr.synthetic.m4a",
+   "sha256": "99ce4b0c1fd26ca9a0dbd7b508ffb40fa53b48c16a4b78abab6c45044c27c0da",
+   "size": 206585,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-scen.fr.synthetic.m4a",
+   "sha256": "8de3efec73d77bf6efe6461b6047d698dd2f37776034a46b74fcfa88ab35c919",
+   "size": 231464,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-y26.fr.synthetic.m4a",
+   "sha256": "dce1e669630b3557e352d8a60fd94d879bd7b661b0facfbe797117110919ad9d",
+   "size": 750695,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/connaissance-zones.fr.synthetic.m4a",
+   "sha256": "2b317998a4e6af58c209173ba7050a40c1814b9c8f774eb9794a605414cf08d4",
+   "size": 156622,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/decision-blind.fr.synthetic.m4a",
+   "sha256": "f25139308b032d401de509a9682587a0310a33774b13e57229e2f52e966844df",
+   "size": 488256,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/decision-build.fr.synthetic.m4a",
+   "sha256": "d0bbaed0323262d30c78e43c0fd3dccfd8dc21734d317d38acdb713301bfbd95",
+   "size": 492857,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/decision-decide.fr.synthetic.m4a",
+   "sha256": "f47acf7244e088bce052e6d95bbdb24890ea008632a80eceead9354ac7f2d147",
+   "size": 851401,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/decision-spec.fr.synthetic.m4a",
+   "sha256": "9470eecb7814c86887a2fa55421497ddf4113bb790ceb274ae61215fab5ad1f9",
+   "size": 243990,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/delegation-dry.fr.synthetic.m4a",
+   "sha256": "63cb2c2ed634371aa94ed3bd3dcc29af232496950ce5a48309a500dceebaa0f4",
+   "size": 218342,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/delegation-graph.fr.synthetic.m4a",
+   "sha256": "d5ff556857b4565964a666e2d896490527ab5f00f3e2ca41185ff65f98d6400a",
+   "size": 305588,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/delegation-manage.fr.synthetic.m4a",
+   "sha256": "cb5e033af1685b0d1fefe2750a8f6f887705d28449ce2fc15d489bdb70e0b26a",
+   "size": 262929,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/delegation-org.fr.synthetic.m4a",
+   "sha256": "2e3fb66f246071bea83629493645dc710be3d06fcb9eb4f5a67ddd6fe8fdde10",
+   "size": 202461,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/delegation-two.fr.synthetic.m4a",
+   "sha256": "21a83fd9ea396a538b1f94c10ba6fb646f2eb2071fe9e35135bcc207eaddea92",
+   "size": 662493,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/journee-agenda.fr.synthetic.m4a",
+   "sha256": "5a035a67606c1fa4e30390551daefe5adfdc1115c6f3904009a9815b886d1907",
+   "size": 192795,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/journee-concepts.fr.synthetic.m4a",
+   "sha256": "bc70d516672bb123e0b61abde4d0cb2e7ee76de93d905a68664d8af992de95f7",
+   "size": 63738,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/journee-graph.fr.synthetic.m4a",
+   "sha256": "21edb38cb53e3e8bc493ae95e383d50ebc30a4a4857660891121ee31d4d8b932",
+   "size": 78638,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/journee-talks.fr.synthetic.m4a",
+   "sha256": "5e66a079ca39c9a500aa12f8353a6a7782a1ec34e02233ed4d4d273ef0f9ce9c",
+   "size": 308915,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/journee-timeline.fr.synthetic.m4a",
+   "sha256": "f818e6357f0f6b74c7e146ecb630155bc58a8a0b9a8b2e68975cd4767ae4d3b6",
+   "size": 498365,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/ouverture-conf.fr.synthetic.m4a",
+   "sha256": "bec880722823ed4213b2b810f7a650f9fa38af90873fa86c50d0ceb46145fcdf",
+   "size": 118093,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/ouverture-qui.fr.synthetic.m4a",
+   "sha256": "d88265e5e395e81ee7d1d9eacbb6a2059caebee32edf1e66043337dca4ade3fe",
+   "size": 50812,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/ouverture-titre.fr.synthetic.m4a",
+   "sha256": "9f2ef1a3de51af58df75f236030c8e5983eaf47c3584ff6514ba78ebf1c25714",
+   "size": 95368,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-brk.fr.synthetic.m4a",
+   "sha256": "d7b2161b52397fee24af1ad812aef34d910ea8e2f0b6d0e4cc3461c0a5bc22a8",
+   "size": 211495,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-mfg26.fr.synthetic.m4a",
+   "sha256": "93690434b9f5863c0fdee75a15ddde8ac9ccffb1b99c9959da47ebaeab235ede",
+   "size": 274580,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-mfg27.fr.synthetic.m4a",
+   "sha256": "3e0f2da1b8ba45e2e80dc5dd22455483eb581dd4b57e374f88959bc75accd501",
+   "size": 169845,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-mfg27b.fr.synthetic.m4a",
+   "sha256": "18b0d35ae88cdb4d2ea9f793af95ea1d0f535c54c26b2238ea94a16fcfcf1192",
+   "size": 69414,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-mfg27c.fr.synthetic.m4a",
+   "sha256": "a004a7b915e37a3e7edbc7b861fa621f383cbd7928f214ea55bc07a58cd5dca6",
+   "size": 73857,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-seg.fr.synthetic.m4a",
+   "sha256": "b6a698f7de15747d8dfd4b443e74d915ae780d08ba2ed8cddf64db572cd2809e",
+   "size": 268540,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-small26.fr.synthetic.m4a",
+   "sha256": "032ebe969765eb2819d31deb5dfa8fbc39bb7bc68be904e9887000895e3cc47e",
+   "size": 104264,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-small27.fr.synthetic.m4a",
+   "sha256": "db55398234554c48b508577279c8eed68bbd6db37ba046c369b24ff950415bb0",
+   "size": 128591,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-startup26.fr.synthetic.m4a",
+   "sha256": "a0aac13830d2c1decf322293b350c940b377c1adcdc091e60952dd975b064aab",
+   "size": 140039,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-svc26.fr.synthetic.m4a",
+   "sha256": "a229c12160472bdcbc1fd1f1734f0e6957eda8abf4b815909ce7a684b8a7efff",
+   "size": 146073,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-svc27.fr.synthetic.m4a",
+   "sha256": "df3b963fff2444fcbd5b43b61f93a13a231eae96168bb6fb77a8ee105a882a09",
+   "size": 141702,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-y22.fr.synthetic.m4a",
+   "sha256": "bc268c9235cf5b20b8c9e25e106d5bec14e4494af2d327a68bce34647b20ba7d",
+   "size": 345059,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-y25.fr.synthetic.m4a",
+   "sha256": "85b649e6ed90eee9999d8c9a7e31540d8932eb046c1994467d8019cc8a41f576",
+   "size": 276215,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-y26.fr.synthetic.m4a",
+   "sha256": "81d15cc0a3c7b46c91b50a68c1f2e86425f898d953daabccb3232411f112e6b4",
+   "size": 1324837,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v2/fr/usine-y27.fr.synthetic.m4a",
+   "sha256": "3001332b1583de4b4743964023e057b316d6b7cf1b90172706d837732d322eab",
+   "size": 302179,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-1994.en.synthetic.m4a",
+   "sha256": "50b4460d94d4ab7307cc52f575de62e986dba2fb85141a89ea15d4a26527169f",
+   "size": 266616,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2002.en.synthetic.m4a",
+   "sha256": "a852bfdfc0a39c7f6c5772a13d401ded51d3241d82c329ce1af9b3f96dc4ac2b",
+   "size": 160246,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2008.en.synthetic.m4a",
+   "sha256": "f3e7bedf863618eb3eb08d3d2dd4096881310aefdd6c93d5ad1641ca99d08f4e",
+   "size": 159723,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2016.en.synthetic.m4a",
+   "sha256": "81fb99fca425402bbf941cf82fdc99e355b530bbed4fe88075dc961f6f1fa1cc",
+   "size": 249856,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2022.en.synthetic.m4a",
+   "sha256": "4a094c3aaf20eeee0b262f1d823a3818b36b1d377dab7968db0d33ab57430721",
+   "size": 126621,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2025.en.synthetic.m4a",
+   "sha256": "bacead03d2102986f2b9ae0ac08af8b357f2cf92631d0f7c0f59cea8a365b8fb",
+   "size": 111411,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/bio-2026.en.synthetic.m4a",
+   "sha256": "63ffb073a9c08c534d8f13fe2c20e188124525816902f45e955d6418811b499c",
+   "size": 147095,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-bpmn.en.synthetic.m4a",
+   "sha256": "ecf0e9d31d11cd935810781c9d96821d896eec46484029bcdc482441b4e56d8b",
+   "size": 294056,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-bpmn2.en.synthetic.m4a",
+   "sha256": "43564c8fd65ee0c540fd2256289be690bf438c3a386c3cc7025ac2aca6c63f94",
+   "size": 218268,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-field.en.synthetic.m4a",
+   "sha256": "908e345ed27afcbf51505a3d1c268c0fe67447d71f92bb954808aa39bc4ce909",
+   "size": 211218,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-fin.en.synthetic.m4a",
+   "sha256": "931305317a82bb607568033709db96ced579240acd9100502d9314c75ba6a6eb",
+   "size": 222132,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-inf.en.synthetic.m4a",
+   "sha256": "ac4fe6ec9de3b7e234ae3f09f27b7d739562858b87a60b5202d50c72bed5b03d",
+   "size": 390350,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-layers.en.synthetic.m4a",
+   "sha256": "4aa2168af04b50a35eb4d8dc155f74c80c5465498dac85344f0a6b6013353862",
+   "size": 234915,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-onto.en.synthetic.m4a",
+   "sha256": "d4f506a011576ce45e71b27671ce5dcb34b2be5ffbb8e0f3ed41f31ee54e9f08",
+   "size": 235353,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-people.en.synthetic.m4a",
+   "sha256": "db816ecaaf564ce0df174d71cf9a2cb76ae3690c0c93026df9899363fc86c258",
+   "size": 152504,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-robots.en.synthetic.m4a",
+   "sha256": "3195732ed0f8d7d6ceb57796916996bd06ef2f4ff9471695a5127f93f55b89c2",
+   "size": 314990,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-roles.en.synthetic.m4a",
+   "sha256": "e100cde69e3776995b3b5a8e759a8f19acd4689cc52806cb6f16d2803f56f916",
+   "size": 220433,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-scen.en.synthetic.m4a",
+   "sha256": "29d956842099513ae980c5465140df1d77d0fd8cf3dd9b89b342b279f5d5bc9c",
+   "size": 305932,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-y26.en.synthetic.m4a",
+   "sha256": "ca4b1a82e448e1386452416bb8543f66b15f152ee0c1293a378332e87fe5b531",
+   "size": 973665,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/connaissance-zones.en.synthetic.m4a",
+   "sha256": "418d10348cc03e53538f6e158ac6ad6725a653dd0621623cfc5ea1f7e3241ac4",
+   "size": 151140,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/decision-blind.en.synthetic.m4a",
+   "sha256": "d98fd3ee032aa8b3877a0d19fff37a99834b695762d205dfa97cc861b6543df3",
+   "size": 425413,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/decision-build.en.synthetic.m4a",
+   "sha256": "db844a8c7569cb63597c6b0b3c35071b280134b63f58e5b340524ce248d9f9fd",
+   "size": 510393,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/decision-decide.en.synthetic.m4a",
+   "sha256": "9fa880a66c20255e83f19c5fce3acb7cbd9dc5824763fd1ea3e14b91d271585d",
+   "size": 1007213,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/decision-spec.en.synthetic.m4a",
+   "sha256": "3747629f76feb1fb576ad04fc24137a083cd6c90778b3f75665ef1f48c49fa51",
+   "size": 231717,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/delegation-dry.en.synthetic.m4a",
+   "sha256": "c5572f45bc2a1ac62bec2303fa121ca0f60c19761b8ec13240b9b2dc3da28a16",
+   "size": 210659,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/delegation-graph.en.synthetic.m4a",
+   "sha256": "14eeec551aa1460baab0111237f9d829d9175b86b8a28fea89bd291c73244780",
+   "size": 301460,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/delegation-manage.en.synthetic.m4a",
+   "sha256": "918821adb395fa30058dc42b096f6b3b36986e0bb0066ff6bcf36734fdafc9df",
+   "size": 297865,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/delegation-org.en.synthetic.m4a",
+   "sha256": "68e41bda817440733af106f849037e0c40acc330020ebab95fd959190365323a",
+   "size": 172183,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/delegation-two.en.synthetic.m4a",
+   "sha256": "872c173cac7af8a5fc507c4ea141d270f0a8ea97aee795219763e05fef6b30df",
+   "size": 707027,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/journee-agenda.en.synthetic.m4a",
+   "sha256": "30cf010bf9095fb7744e4836ce8596e315b3329ffe0980122091fd0025f154a7",
+   "size": 206409,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/journee-concepts.en.synthetic.m4a",
+   "sha256": "65e83516c7eadbb883763b3db262190b0b81a3e1280552d9b9aced7946f120ee",
+   "size": 89054,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/journee-graph.en.synthetic.m4a",
+   "sha256": "ab05a8ad56953e89b525480aab68c5110a7750671cc38b7e90d9e73f116a991e",
+   "size": 89576,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/journee-talks.en.synthetic.m4a",
+   "sha256": "41b75b7ab2d36caeaffa6d182b51ae551b867556c5f88ba6a1fff4891600e377",
+   "size": 271193,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/journee-timeline.en.synthetic.m4a",
+   "sha256": "4fa3ef48e6d993d5f912f779ce71106d1ab8049cb5df9068052413875dad18bc",
+   "size": 565225,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/ouverture-conf.en.synthetic.m4a",
+   "sha256": "abaf245f85feb0f558c91784cab482546a858889212f5ce63644abcc5d762415",
+   "size": 125982,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/ouverture-qui.en.synthetic.m4a",
+   "sha256": "909c5ebdf74bc56b107dc8fd130607ff37085408768524ba7e6fa683bbca323e",
+   "size": 38029,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/ouverture-titre.en.synthetic.m4a",
+   "sha256": "b94fa89a0af36b74c54313cd575394a723a814123cc7c7dfa2135655b454af18",
+   "size": 80995,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-brk.en.synthetic.m4a",
+   "sha256": "84059faad36b3d6fc6da4c8ff1b0589ec560fe91f55a743836b85a25f313467c",
+   "size": 226070,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-mfg26.en.synthetic.m4a",
+   "sha256": "72bf7d58c4f410ecf054c23e0cdeb25af4f2d1e151eece1863563e3afd08a549",
+   "size": 248771,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-mfg27.en.synthetic.m4a",
+   "sha256": "f1549c72fa2448d2b8c3f0f4dc7dd572378486e06138f7d43e2d9daa8bb259de",
+   "size": 149376,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-mfg27b.en.synthetic.m4a",
+   "sha256": "1b9369698e20b4a19f63e409892e3e88452fc92e791461f8f3265dd94ed2497c",
+   "size": 73982,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-mfg27c.en.synthetic.m4a",
+   "sha256": "e3c128b064e45b7b8dacb46baf6ec34356a7e1278a32c11ee0fada227c87d3a5",
+   "size": 64942,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-seg.en.synthetic.m4a",
+   "sha256": "03e1f66af413fc003848679db8b3cc097fb3d037019ca4174270e87a5c031756",
+   "size": 308787,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-small26.en.synthetic.m4a",
+   "sha256": "388348e15d3ed823accd2f52f81c124b7f9481adb48f194fe9e69b2808d46434",
+   "size": 122704,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-small27.en.synthetic.m4a",
+   "sha256": "b066ae951b4fdd0fe47adb4664965b6f4980e62e54d4633e2597434807844ccc",
+   "size": 133022,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-startup26.en.synthetic.m4a",
+   "sha256": "7cbc9ec116d5c46d3501c7f3e6aa2365920474091ea09f9998b006fb1eed1096",
+   "size": 143064,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-svc26.en.synthetic.m4a",
+   "sha256": "849b13da72faa96ba94eb025867910183a47a0ed6f3447bc8181336272c6534e",
+   "size": 157011,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-svc27.en.synthetic.m4a",
+   "sha256": "4e6468a97440702e21aa94bfe5f3cc5af0a6cc03dd15e2fcb80e6cdfa9b18623",
+   "size": 133765,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-y22.en.synthetic.m4a",
+   "sha256": "ad26eaec6f074c94621b875fea34ae7de5179bae79d50310cd9f6a659993d66d",
+   "size": 342841,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-y25.en.synthetic.m4a",
+   "sha256": "9e32e4e2011dc71b6cd4cb2a3bb978985ca473750a7e7be4d54d688208f8a0da",
+   "size": 213283,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-y26.en.synthetic.m4a",
+   "sha256": "2a5f35594fc61bd7de09803ce57feb8c3c96ef1357bc8ca1b6aa56be98966056",
+   "size": 1839362,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/en/usine-y27.en.synthetic.m4a",
+   "sha256": "a5e47bdc51a5ebec07a6658422ad44f392116f33d220a8abfd06b70101bda4b8",
+   "size": 314495,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-1994.fr.synthetic.m4a",
+   "sha256": "d481f31316dbf2256665ded5a551f19e27c295291e1653ec806c1aa568c266fd",
+   "size": 283262,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2002.fr.synthetic.m4a",
+   "sha256": "26748600a3fb8507059e9abba7c63e7018de07ed27ba909a7794b75d97b95dcd",
+   "size": 101733,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2008.fr.synthetic.m4a",
+   "sha256": "2b9e7e1c08cb82bb7a187d465adda594e6063a831947841f39ec846a369ba327",
+   "size": 129403,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2016.fr.synthetic.m4a",
+   "sha256": "597f22f3131d86782ed370b312c507a19ff413ccc27ad8df40ee1e919df794b1",
+   "size": 221786,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2022.fr.synthetic.m4a",
+   "sha256": "ae2b574643f80aaa75989a5d9c2cc461e9931601489bcac52319b696e57bf206",
+   "size": 158338,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2025.fr.synthetic.m4a",
+   "sha256": "9ff9db7851563c65a67e7128da53fe857bda0c6f0cb2c7a55e715072f9bf1a9f",
+   "size": 99482,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/bio-2026.fr.synthetic.m4a",
+   "sha256": "14051ca7f3c87431a5792453615b59016a4d051beb2bb787a98681ce4037c947",
+   "size": 101968,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-bpmn.fr.synthetic.m4a",
+   "sha256": "ac00414e2af2f9f810b18d62a8bf5bf1c08b6caee6830572e013906f4620e317",
+   "size": 250517,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-bpmn2.fr.synthetic.m4a",
+   "sha256": "d0dbb4e260b95e054b039f0779bc7b07d5f43afeebf3bfae6b91cdba652bfbb1",
+   "size": 191708,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-field.fr.synthetic.m4a",
+   "sha256": "06bea7e48380b48f9986059773c11e3f149d145c1b5d1047a09c28a12f362994",
+   "size": 143358,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-fin.fr.synthetic.m4a",
+   "sha256": "761c3b23df2adb1c738d1b1be7855925a39316b83e3cd31e1adac39e67208d70",
+   "size": 185549,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-inf.fr.synthetic.m4a",
+   "sha256": "cfec771d678d4e9fb4dbecae3cce0078a909c267fc14ec62354f0c3abc938fc0",
+   "size": 293992,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-layers.fr.synthetic.m4a",
+   "sha256": "aaeef0e5c7498217ed0c5581e2dbc7f83e888123ca45531268c2851b471e4584",
+   "size": 216396,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-onto.fr.synthetic.m4a",
+   "sha256": "46ae00a5f2d2a0eda05be731595a2a79d6b4715fcd07177b80bebf140b9c2563",
+   "size": 164639,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-people.fr.synthetic.m4a",
+   "sha256": "ab1f79dccad3e93c5ddb24fe07a2b95d0edacf7ec32657a06fde3974a6f91751",
+   "size": 124568,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-robots.fr.synthetic.m4a",
+   "sha256": "e6147e630e99ae45bc172ad610c7c2079fc692dfb2167aecec0e87bda6e6b0c2",
+   "size": 247929,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-roles.fr.synthetic.m4a",
+   "sha256": "304d47cc3ca36609eeecf70ec5b162d30848e1975277047ae4b0146c6675668c",
+   "size": 178592,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-scen.fr.synthetic.m4a",
+   "sha256": "7ad7a016ee4db2915597b2d5170ccfbb59c822e01c33a74729bbae71b058f903",
+   "size": 293901,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-y26.fr.synthetic.m4a",
+   "sha256": "b4010dd714d7ef7434b83e8d2d052dc130080616bc4d286a3d20719cafec6e39",
+   "size": 722077,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/connaissance-zones.fr.synthetic.m4a",
+   "sha256": "9d72016a1c5049fb9278ffeb16611f6a91fa0817d3ea448f2548bdec803828cf",
+   "size": 131138,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/decision-blind.fr.synthetic.m4a",
+   "sha256": "42aeff422ac7203ee13ce60f5817bfc3b405bfe69bfd3e40568adac864416371",
+   "size": 392093,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/decision-build.fr.synthetic.m4a",
+   "sha256": "4653fe1a9cac517c485f4b228600d17534647b1bca42e3010a96708b64d2c73e",
+   "size": 399538,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/decision-decide.fr.synthetic.m4a",
+   "sha256": "38ee937cedaead561681e8c9993e7e0ccd38b3769fc10eb94ac6b870a417ab5a",
+   "size": 787304,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/decision-spec.fr.synthetic.m4a",
+   "sha256": "8b9d211b4f400c6f9b69c5c47de3991948d51376837e221c67bd5e38a3830083",
+   "size": 247320,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/delegation-dry.fr.synthetic.m4a",
+   "sha256": "943ba59a193e4101277478cf4bf9d0784748d77efccc938316f36dc4a7f6498b",
+   "size": 174707,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/delegation-graph.fr.synthetic.m4a",
+   "sha256": "49294f28cda4be74c6f0dfe9b54911c743159cd46df9aff286a0476a04fa180b",
+   "size": 271933,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/delegation-manage.fr.synthetic.m4a",
+   "sha256": "d31ad28021a7da13261e00d856166e297a97d1e2e8a85a9ab9e099bb96c2f7f7",
+   "size": 196053,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/delegation-org.fr.synthetic.m4a",
+   "sha256": "435c9db03405ef7a75cdb646dd258e9fa3932bb057a43b5a87b023f90678a404",
+   "size": 175895,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/delegation-two.fr.synthetic.m4a",
+   "sha256": "b8b5f0141370f5ff77393ae5919c7d148c25aa1bfd2c2d65a476cdf2be52f300",
+   "size": 597480,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/journee-agenda.fr.synthetic.m4a",
+   "sha256": "bcd19e2681e4ef2774956862b8ffaceecbc9a605bf276daa2bacee5bc94dee67",
+   "size": 157095,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/journee-concepts.fr.synthetic.m4a",
+   "sha256": "88cff278d1072ee837e81575bfd0bb52de2aa984028401ab991aedc7ce9bf360",
+   "size": 70495,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/journee-graph.fr.synthetic.m4a",
+   "sha256": "69385e3fade9ab488a2a53143ec5709304ad5a0d19621536fff80fff285936f5",
+   "size": 98176,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/journee-talks.fr.synthetic.m4a",
+   "sha256": "da94adfceeaeeefda7476ce6a000b46b9efa85e00c63f4a0ee27ea86e345744c",
+   "size": 274060,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/journee-timeline.fr.synthetic.m4a",
+   "sha256": "bcc0e169b81fca09c35878f834b0e4bf547dd759d5ebe53e017b0329b1c1a8c0",
+   "size": 448656,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/ouverture-conf.fr.synthetic.m4a",
+   "sha256": "b245fcc651eef6dc7f25657372f8e862d02b1ca9d9f6cf598de0b3110b861c66",
+   "size": 115068,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/ouverture-qui.fr.synthetic.m4a",
+   "sha256": "2b785bbf6a6ce3e25b30f7f2d19a0ba5f18775b0c23f442f3b8d267803db4213",
+   "size": 43332,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/ouverture-titre.fr.synthetic.m4a",
+   "sha256": "6372a5736d77a237e1d6723be6e9ffccc4289a4cefb464e97642f63146fb043b",
+   "size": 84631,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-brk.fr.synthetic.m4a",
+   "sha256": "724f708455d11a3f10ec872c6e6fac832b26d662e6e507b953339f722228227c",
+   "size": 222451,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-mfg26.fr.synthetic.m4a",
+   "sha256": "096cf5c8500f04ac41eec52b634cbd12b573b43febd8deed7b81b3c84edfb9e2",
+   "size": 236425,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-mfg27.fr.synthetic.m4a",
+   "sha256": "93e9a784f4aa806eb96345a8a2556c2d5cbae2e9a2422756e9adf50b06d4defc",
+   "size": 150387,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-mfg27b.fr.synthetic.m4a",
+   "sha256": "47a176b8df0176bd46639f80bef29590146395883f7195fe83bd45ec55ae9715",
+   "size": 69182,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-mfg27c.fr.synthetic.m4a",
+   "sha256": "656c87f08a9378c53cd6a22cf7e693aafbb12158c249ef932bbd5e38eb2a160d",
+   "size": 74131,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-seg.fr.synthetic.m4a",
+   "sha256": "87c7852409c617662225e33c1bdd157256a6eeb0f027d70affe8a1666da909f2",
+   "size": 242882,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-small26.fr.synthetic.m4a",
+   "sha256": "293eb8dc22fd319649beb09967eb146f3be3e7b93b7c1dddc9bccc6e2761f9f4",
+   "size": 113844,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-small27.fr.synthetic.m4a",
+   "sha256": "69ee3236437106512b21a8dd9dc4561e6a8410a879bb709b83ea0a56461cabc1",
+   "size": 126373,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-startup26.fr.synthetic.m4a",
+   "sha256": "d077e1d6700fd7aa3e325fe2c7b1fa08e4146a1599ea6cb2a6f3b9d1473eeda7",
+   "size": 120180,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-svc26.fr.synthetic.m4a",
+   "sha256": "7adbfb72443e38537df9237435d14e47ede371e1d3cc60ef437cea68154b64e4",
+   "size": 134459,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-svc27.fr.synthetic.m4a",
+   "sha256": "95c2882a63575bb9b5f7bc8f863379b73426c060c209ac28faf15714c2285548",
+   "size": 153195,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-y22.fr.synthetic.m4a",
+   "sha256": "fcb8d9cecdbc4da30dc25310f6ff7c56b4dff396183700c38169b64616973620",
+   "size": 288218,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-y25.fr.synthetic.m4a",
+   "sha256": "2db00a7d9b4a551bdebbbd084c8f31b2383934ad4654d81a2614671bd254076c",
+   "size": 280219,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-y26.fr.synthetic.m4a",
+   "sha256": "6bb18b52802ba1b07fcfac9742e35b8990b2b65a1f5ceec54498b4f98ab2bbcf",
+   "size": 1493574,
+   "group": "voice-takes"
+  },
+  {
+   "path": "presenter/voice/v3/fr/usine-y27.fr.synthetic.m4a",
+   "sha256": "98c0804954dd4e3a4bdbd8f1697c3cdf3121d015ab93bf8470d776dda2335907",
+   "size": 242033,
+   "group": "voice-takes"
+  },
+  {
+   "path": "slides/bio/assets/cedric-l-homme.jpg",
+   "sha256": "9d475daec9f71036ce1bd653393367331f5795aebe231c52172804226a735729",
+   "size": 17213,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/bio/assets/haykin-1994-cover.jpg",
+   "sha256": "8c6d1ca603425e8fa2c8741d2265a0a511ecb3ee015fa46260fe1cfe008868e0",
+   "size": 183761,
+   "group": "book-cover-haykin"
+  },
+  {
+   "path": "slides/bio/decisions-bio.md",
+   "sha256": "11920bc3d8668f6eb18fdb6d52763f71ba2fdf8b41fa96618b3e269b77330d9e",
+   "size": 51994,
+   "group": "internal-notes"
+  },
+  {
+   "path": "slides/connaissance/brainstorm-produit/proposition.md",
+   "sha256": "5638b93790ab1889c78fb2c45a24ad3ff18bc871ca0dc773dad9b5e152c27198",
+   "size": 8528,
+   "group": "internal-notes"
+  },
+  {
+   "path": "slides/decision/dist/media/five-options.en.vtt",
+   "sha256": "3d54a69e3325fc545d0e6042d51cdc756ed3b172dc6eb259b7f79064a37e5292",
+   "size": 662,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/dist/media/five-options.fr.m4a",
+   "sha256": "461b1b0d8bd7bdbd0df92b98ace852fda7f3aa1b72c73efe83d05db9f84f1bb8",
+   "size": 303993,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/dist/media/five-options.fr.vtt",
+   "sha256": "a3f896be2e6d07fe238851549d7174af1e9728331233246c241acdd2ecc60bd2",
+   "size": 734,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/dist/media/five-options.jpg",
+   "sha256": "f15d03615b36aa2dd3ec6c4fe1840ecfea937b9359d747c84379bf2bd27899d4",
+   "size": 140108,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/dist/media/five-options.mp4",
+   "sha256": "a6695738f7e1fd87582a21a7443774b46e718616eb63a1291f5806580242e75e",
+   "size": 6812170,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/media/five-options.en.vtt",
+   "sha256": "3d54a69e3325fc545d0e6042d51cdc756ed3b172dc6eb259b7f79064a37e5292",
+   "size": 662,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/media/five-options.fr.m4a",
+   "sha256": "461b1b0d8bd7bdbd0df92b98ace852fda7f3aa1b72c73efe83d05db9f84f1bb8",
+   "size": 303993,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/media/five-options.fr.vtt",
+   "sha256": "a3f896be2e6d07fe238851549d7174af1e9728331233246c241acdd2ecc60bd2",
+   "size": 734,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/media/five-options.jpg",
+   "sha256": "f15d03615b36aa2dd3ec6c4fe1840ecfea937b9359d747c84379bf2bd27899d4",
+   "size": 140108,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/decision/media/five-options.mp4",
+   "sha256": "a6695738f7e1fd87582a21a7443774b46e718616eb63a1291f5806580242e75e",
+   "size": 6812170,
+   "group": "clip-five-options"
+  },
+  {
+   "path": "slides/journee/assets/faces/abdelmadjid-cherfaoui.jpg",
+   "sha256": "54fc5a2a72728d8828d8112bab24e3e32f37181dfff4bf070bd89bb2473307bd",
+   "size": 13407,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/arnaud-oltra.jpg",
+   "sha256": "77beb32a0a2379155b67706453064adc573cb0f6803e02dfd0b2ed441991f7de",
+   "size": 9268,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/ayrat-khayretdinov.jpg",
+   "sha256": "3799b141836abdec3451917d5fb629670162705b41de84f987dbcb400765baba",
+   "size": 15134,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/carl-lapierre.jpg",
+   "sha256": "b49eafa729141843700a93a82f2d59493b2ecad2a70818ec2b0c963b43e526d7",
+   "size": 11883,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/damien-soichet.jpg",
+   "sha256": "519432dd965572d591347debdec2f117219f50210b72a28fd28cb0cbe2c48411",
+   "size": 12302,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/david-guida.jpg",
+   "sha256": "94daf8fa8c1806252a79ac18f2cd73548a3af0ba9fde46f5d7a42450b8dca9de",
+   "size": 10519,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/dina-kada.jpg",
+   "sha256": "ec3c13c43a70044f3f5e64aa143c90a44158ded8c82fcec73c7cb873045a7fbf",
+   "size": 18964,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/dwayne-mcdaniel.jpg",
+   "sha256": "2d2bb69f7777807bbabcea356aae4c12fb28b16da4b95524144f7fa9d7a08178",
+   "size": 14504,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/fabien-antoine.jpg",
+   "sha256": "427a173660c5614dfdc6892a20e086cdce4ee11915e8baaa3667bcd8b16db6e3",
+   "size": 11263,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/francois-cailleau.jpg",
+   "sha256": "fce6fab5a46cd7f7933ad57c538edff629016bef553e1783638ccef5f6a70060",
+   "size": 9914,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/glodie-juvenal-pengele.jpg",
+   "sha256": "ba94d496f5b4ea776b9cf79e78151a50f5127d0e519bbdc834830004958fab94",
+   "size": 7533,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/hugues-lamy.jpg",
+   "sha256": "0b19e8f6d6c630b692ba8efc8655b5d51b0eb5d997319e61bd9454fd5d2ff9d6",
+   "size": 10143,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/imad-eddine-charchar.jpg",
+   "sha256": "18fbe7c0d39543f684c71ec9c3b03ea4d94bafdbac86d7a0eff80e758a58d238",
+   "size": 23608,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/margaret-gu.jpg",
+   "sha256": "beaa91c7bafabb24c1f571280d44964c4ee05546a65ddb15aa45c5664d3d4060",
+   "size": 13111,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/mathieu-benoit.jpg",
+   "sha256": "cf4da5a4351d3042c777cb58948a72f3321bec91d7928119ee5484b7a3cbaa31",
+   "size": 16356,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/nurul-islam.jpg",
+   "sha256": "935557908b7ae2343e9a0473eddea70a517eae9b2b50e80dedf1fd15434befd7",
+   "size": 47331,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/pavel-makhov.jpg",
+   "sha256": "da443754521accb9064c67a36c4eae88d827d63cd4ecb86637bfc7089ea72a8d",
+   "size": 14409,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/reza-madabadi.jpg",
+   "sha256": "a2a79acacfd50867b3525a7c1c38bba9da5baa772838cdba0ba5cc2e05c47272",
+   "size": 32150,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/sebastien-castiel.jpg",
+   "sha256": "aa97eede1b7ccbdf0cb8f4a91571c0d0af6fb2cb713c2cf7b32177718f1e4025",
+   "size": 20578,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/stefania-pecore.jpg",
+   "sha256": "616e397522d057633e67ce93922dc2b97fa679c7d35a9fd5d974637f1434247c",
+   "size": 10449,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/thomas-salmon.jpg",
+   "sha256": "f172ab4b2a8979845ac2f409d197b8a75e14fac42b396037b46afa0ef434c86c",
+   "size": 35554,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/assets/faces/zackary-therrien.jpg",
+   "sha256": "4c2959d4abd0c166faca7b1b1434e65febf3d03288ebf7db841dd66aad18775c",
+   "size": 44058,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/journee/data/linkedin.json",
+   "sha256": "e5e5262d415155d48024041a190507078ed32ac1e2ac29ea094a12e3d7d1ba89",
+   "size": 7413,
+   "group": "linkedin-layer"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/abdelmadjid-cherfaoui.jpg",
+   "sha256": "54fc5a2a72728d8828d8112bab24e3e32f37181dfff4bf070bd89bb2473307bd",
+   "size": 13407,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/arnaud-oltra.jpg",
+   "sha256": "77beb32a0a2379155b67706453064adc573cb0f6803e02dfd0b2ed441991f7de",
+   "size": 9268,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/ayrat-khayretdinov.jpg",
+   "sha256": "3799b141836abdec3451917d5fb629670162705b41de84f987dbcb400765baba",
+   "size": 15134,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/carl-lapierre.jpg",
+   "sha256": "b49eafa729141843700a93a82f2d59493b2ecad2a70818ec2b0c963b43e526d7",
+   "size": 11883,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/damien-soichet.jpg",
+   "sha256": "519432dd965572d591347debdec2f117219f50210b72a28fd28cb0cbe2c48411",
+   "size": 12302,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/david-guida.jpg",
+   "sha256": "94daf8fa8c1806252a79ac18f2cd73548a3af0ba9fde46f5d7a42450b8dca9de",
+   "size": 10519,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/dina-kada.jpg",
+   "sha256": "ec3c13c43a70044f3f5e64aa143c90a44158ded8c82fcec73c7cb873045a7fbf",
+   "size": 18964,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/dwayne-mcdaniel.jpg",
+   "sha256": "2d2bb69f7777807bbabcea356aae4c12fb28b16da4b95524144f7fa9d7a08178",
+   "size": 14504,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/fabien-antoine.jpg",
+   "sha256": "427a173660c5614dfdc6892a20e086cdce4ee11915e8baaa3667bcd8b16db6e3",
+   "size": 11263,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/francois-cailleau.jpg",
+   "sha256": "fce6fab5a46cd7f7933ad57c538edff629016bef553e1783638ccef5f6a70060",
+   "size": 9914,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/glodie-juvenal-pengele.jpg",
+   "sha256": "ba94d496f5b4ea776b9cf79e78151a50f5127d0e519bbdc834830004958fab94",
+   "size": 7533,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/hugues-lamy.jpg",
+   "sha256": "0b19e8f6d6c630b692ba8efc8655b5d51b0eb5d997319e61bd9454fd5d2ff9d6",
+   "size": 10143,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/imad-eddine-charchar.jpg",
+   "sha256": "18fbe7c0d39543f684c71ec9c3b03ea4d94bafdbac86d7a0eff80e758a58d238",
+   "size": 23608,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/margaret-gu.jpg",
+   "sha256": "beaa91c7bafabb24c1f571280d44964c4ee05546a65ddb15aa45c5664d3d4060",
+   "size": 13111,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/mathieu-benoit.jpg",
+   "sha256": "cf4da5a4351d3042c777cb58948a72f3321bec91d7928119ee5484b7a3cbaa31",
+   "size": 16356,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/nurul-islam.jpg",
+   "sha256": "935557908b7ae2343e9a0473eddea70a517eae9b2b50e80dedf1fd15434befd7",
+   "size": 47331,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/pavel-makhov.jpg",
+   "sha256": "da443754521accb9064c67a36c4eae88d827d63cd4ecb86637bfc7089ea72a8d",
+   "size": 14409,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/reza-madabadi.jpg",
+   "sha256": "a2a79acacfd50867b3525a7c1c38bba9da5baa772838cdba0ba5cc2e05c47272",
+   "size": 32150,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/sebastien-castiel.jpg",
+   "sha256": "aa97eede1b7ccbdf0cb8f4a91571c0d0af6fb2cb713c2cf7b32177718f1e4025",
+   "size": 20578,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/stefania-pecore.jpg",
+   "sha256": "616e397522d057633e67ce93922dc2b97fa679c7d35a9fd5d974637f1434247c",
+   "size": 10449,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/thomas-salmon.jpg",
+   "sha256": "f172ab4b2a8979845ac2f409d197b8a75e14fac42b396037b46afa0ef434c86c",
+   "size": 35554,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/faces/zackary-therrien.jpg",
+   "sha256": "4c2959d4abd0c166faca7b1b1434e65febf3d03288ebf7db841dd66aad18775c",
+   "size": 44058,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/ouverture/assets/haykin-1994-cover.jpg",
+   "sha256": "8c6d1ca603425e8fa2c8741d2265a0a511ecb3ee015fa46260fe1cfe008868e0",
+   "size": 183761,
+   "group": "book-cover-haykin"
+  },
+  {
+   "path": "slides/usine/assets/faces/abdelmadjid-cherfaoui.jpg",
+   "sha256": "77a3911551bcd5a25df07a87b135908a8bb407c2626ab4c0efbbf36491ec4dbc",
+   "size": 1780,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/ayrat-khayretdinov.jpg",
+   "sha256": "20558708b5e5026f2d5c1200c7557e803f0c1daec300fa990d30b4aa3c253338",
+   "size": 1730,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/carl-lapierre.jpg",
+   "sha256": "d6ca312a0ea9a2d19238ef1078a3209680e518aa871c216a8553dbd358f9219d",
+   "size": 1798,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/damien-soichet.jpg",
+   "sha256": "fb5e6f33192fac28d31a7d021612bc7a2fcdb7362cbb67c9d5abba7716275ff8",
+   "size": 1797,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/dina-kada.jpg",
+   "sha256": "3f366c3f67580a7c09b8a2b0fb684e9b89e105079dfeb2114653e5d8e1c84430",
+   "size": 2182,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/dwayne-mcdaniel.jpg",
+   "sha256": "c58fc64ae401feadfa7116e8780800fdf5dfb8d1955b54f321831a6f2a70e665",
+   "size": 1970,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/francois-cailleau.jpg",
+   "sha256": "820a0fab9cef03383ae3fe83878e60c71aa2a8ef350b5c3161e949c84c60d9cf",
+   "size": 1491,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/glodie-juvenal-pengele.jpg",
+   "sha256": "02c1d098c43704846c5eb3b1e0c529d283d37921c18e42d97ab41c57f6fd6fed",
+   "size": 1273,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/imad-eddine-charchar.jpg",
+   "sha256": "c52a8b05ca5c42058a49d279b4ee5595aa397a2b2ef7125bd38872d8a20d29e9",
+   "size": 2741,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/mathieu-benoit.jpg",
+   "sha256": "f5ece64ac9866e749fd6fcf0bcb0de14e9e2fb21d2b4f282aa902bdc6edf8aeb",
+   "size": 2186,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/pavel-makhov.jpg",
+   "sha256": "bbcc561af4e130705fbf35f7141f65b9c2e00a2065191d9600fb46ca5249d175",
+   "size": 1974,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/reza-madabadi.jpg",
+   "sha256": "0d9f59660d64fdc963e024fde7942604edbfbdc558552165ca12c99fca80a581",
+   "size": 2654,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/sebastien-castiel.jpg",
+   "sha256": "94e0a382df5ce1c66c9fae42bca69d6cb0a0cd90b2283979b41e64ee772ae528",
+   "size": 3165,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/stefania-pecore.jpg",
+   "sha256": "41f4b2631ca10e794f8d23fa4a9e7a7bc9d54152f4b4be0f62bd75e5aa71024a",
+   "size": 1686,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/thomas-salmon.jpg",
+   "sha256": "5ca1bff2f427e4ddb3bbab711b261958cacf9ae2a0b63038c1ecb32e8ac4e3fa",
+   "size": 3242,
+   "group": "speaker-faces"
+  },
+  {
+   "path": "slides/usine/assets/faces/zackary-therrien.jpg",
+   "sha256": "70fbedc105d35eb5c2a16f2cc0b074de15ab1193d3b965d0ce6be6175c31d0e4",
+   "size": 2913,
+   "group": "speaker-faces"
+  }
+ ]
+}

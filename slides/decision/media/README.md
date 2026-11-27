@@ -95,3 +95,12 @@ with `S` or with the loudspeaker button of the header (the clip then restarts fr
 In FR, `five-options.fr.m4a` plays in place of the video's original English track; in EN, the original track plays.
 Switching language (`L`) while sound is on swaps the audio track live.
 `data/content.json` → `clip` sets the file, the poster, the alternate audio track, the two subtitle files and the credit.
+
+## Not in the public repository
+
+The clip files (`five-options.*`, here and in `../dist/media/`) are third-party copyrighted media: they are kept out of
+the repository and its history, stored in the private bucket and restored by the site build
+(`tools/assets-pull.mjs`, entries of group `clip-five-options` in `assets/manifest.json`). The process stays here:
+`node slides/decision/tools/clip-fetch.mjs [--download]` reads the source addresses from the private
+`presenter/private/clip-sources.json` (template: `clip-sources.example.json`), cuts the passage, then runs
+`tools/vf-audio.mjs`. The `.vtt` subtitles are hand-checked transcripts: the bucket holds the reference copy.
