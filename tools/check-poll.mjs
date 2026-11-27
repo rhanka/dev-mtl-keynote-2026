@@ -87,6 +87,18 @@ try {
     await scr.evaluate(() => { const v = document.createElement('video'); v.id = 'kd-test-clip'; document.querySelector('#stage iframe.on').contentDocument.body.appendChild(v); Object.defineProperty(v, 'paused', { get: () => false }); Object.defineProperty(v, 'readyState', { get: () => 4 }); }); await sleep(1300);
     ok((await qr(scr)).show === '', 'a video playing in the slide: QR hidden');
     await ctx.close(); }
+  // A/B switch (deck/deck-data.js poll.variant): every QR of the deck follows it
+  { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
+    await ctx.route('**/deck-data.js*', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'deck/deck-data.js'), 'utf8').replace("poll: { variant: 'a' }", "poll: { variant: 'b' }") }));
+    await ctx.route('**/slides/ouverture.html*', (route) => { const h = fs.readFileSync(path.join(root, 'slides/ouverture/dist/ouverture.html'), 'utf8'), k = h.lastIndexOf('</body>'), br = '<script data-deck-bridge>' + fs.readFileSync(path.join(root, 'deck/bridge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>'; route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: h.slice(0, k) + br + h.slice(k) }); });
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=full-track'); await ready(scr);
+    const genB = (await import(path.join(root, 'slides/ouverture/tools/qr-svg.mjs'))).generateQrSvg('https://dev-mtl-keynote-2026.sent-tech.ca/sondage/b', { margin: 4 }).svg;
+    const got = await scr.evaluate(() => ({ d: document.querySelector('#sync-poll-qr path').getAttribute('d'), path: document.querySelector('.sync-poll-qr-path').textContent }));
+    ok(got.d === / d="([^"]+)"/.exec(genB)[1] && got.path === '/sondage/b', 'variant b in deck-data.js: the QR of the screen is the one of /sondage/b');
+    await scr.evaluate(() => DeckSync.go('ouverture/titre')); await sleep(2500);
+    const tv = await scr.evaluate(() => { const f = document.querySelector('#stage iframe.on'), w = f.contentWindow; return { b: w.OUVERTURE_DATA.pollB.url, txt: f.contentDocument.body.innerText.includes('/sondage/b') || null }; });
+    ok(tv.b === 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage/b', 'variant b: the title slide carries the QR of /sondage/b (' + tv.b + ')'); await shot(scr, 'poll-variant-b-title');
+    await ctx.close(); }
   // a scenario that hides usine/seg: the large QR and the simulated feed move to the last chapter it shows before it
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx);
     const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=fast-track&poll=' + encodeURIComponent(API)); await ready(rem);

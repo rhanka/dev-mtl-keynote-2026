@@ -21,7 +21,7 @@ const freePort = async () => { const s = await listen(() => {}); const p = s.add
 
 export async function startDryStack({ repoRoot, adminToken = 'dry-' + crypto.randomBytes(12).toString('hex'), quiet = true } = {}) {
   const bundle = path.join(repoRoot, 'review/remote/dist/server.mjs');
-  const pagePath = path.join(repoRoot, 'site/sondage/index.html');
+  const pagePath = process.env.POLL_SIM_PAGE ? path.resolve(process.env.POLL_SIM_PAGE) : path.join(repoRoot, 'site/sondage/index.html'); // POLL_SIM_PAGE=site/sondage/b/index.html: variant B
   if (!fs.existsSync(bundle)) throw new Error('missing ' + bundle + ' — run: npm --prefix review run remote:build');
   if (!fs.existsSync(pagePath)) throw new Error('missing ' + pagePath + ' — run: node tools/build-site.mjs');
 

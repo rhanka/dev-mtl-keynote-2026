@@ -21,7 +21,8 @@ function resolveNodeModules() {
 }
 
 export async function build(opts = {}) {
-  const nm = resolveNodeModules();
+  // opts.nodeModules: another dependency set (variant B: polls/variant-b/node_modules, design system 0.49.0)
+  const nm = opts.nodeModules || resolveNodeModules();
   const { default: esbuild } = await import(pathToFileURL(path.join(nm, 'esbuild/lib/main.js')).href);
   const { default: sveltePlugin } = await import(
     pathToFileURL(path.join(nm, 'esbuild-svelte/dist/index.mjs')).href
@@ -524,6 +525,7 @@ export async function buildLiveSite(outDir, opts = {}) {
     api: opts.api || 'https://feedbacks.sent-tech.ca',
     surface: 'participant',
     liveOutDir: outDir,
+    nodeModules: opts.nodeModules,
   });
 }
 

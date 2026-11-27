@@ -143,7 +143,15 @@ if (fs.existsSync(path.join(root, 'polls/build.mjs'))) {
   const { buildLiveSite } = await import(path.join(pl, 'build.mjs'));
   const res = await buildLiveSite(path.join(out, 'sondage'), { api: pollApi, theme: pollTheme });
   // Results page (QR of the results slide): the synthesis when there is one, else "results available soon", and the report sign-up.
-  { const src = path.join(pl, 'resultats.html'); if (fs.existsSync(src)) { fs.mkdirSync(path.join(out, 'sondage/resultats'), { recursive: true }); fs.writeFileSync(path.join(out, 'sondage/resultats/index.html'), fs.readFileSync(src, 'utf8').replace('__POLL_API__', () => pollApi)); } }
+  { const src = path.join(pl, 'resultats.html'); if (fs.existsSync(src)) { fs.mkdirSync(path.join(out, 'sondage/resultats'), { recursive: true }); fs.writeFileSync(path.join(out, 'sondage/resultats/index.html'), fs.readFileSync(src, 'utf8').replace('__POLL_API__', () => pollApi).replace('__POLL_PAGE__', () => ((D.poll || {}).variant === 'b' ? '../b/' : '../'))); } }
+  // Variant B of the participant page (polls/README.md, A/B): the same app on the dependency set of polls/variant-b (design system
+  // 0.49.0, exact version and integrity in its package-lock.json), at site/sondage/b/. Variant A above is not affected.
+  { const vb = path.join(pl, 'variant-b');
+    if (fs.existsSync(path.join(vb, 'package-lock.json'))) {
+      if (!hasDs(vb)) { const r = spawnSync('npm', ['ci', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund'], { cwd: vb, stdio: 'inherit' }); if (r.status !== 0) { console.error('polls: `npm ci` failed in polls/variant-b'); process.exit(1); } }
+      const rb = await buildLiveSite(path.join(out, 'sondage/b'), { api: pollApi, theme: pollTheme, nodeModules: path.join(vb, 'node_modules') });
+      console.log('live poll: site/sondage/b/ built (variant B, design system 0.49.0, ' + (rb.bytes / 1024).toFixed(0) + ' kB); QR target: variant ' + ((D.poll || {}).variant === 'b' ? 'B' : 'A'));
+    } }
   console.log('live poll: site/sondage/ and site/sondage/salle/ built (' + (res.bytes / 1024).toFixed(0) + ' kB, theme ' + pollTheme + ', api ' + pollApi + ')');
 }
 // Swap the finished build in (two renames, so site/ is never missing for more than an instant).
