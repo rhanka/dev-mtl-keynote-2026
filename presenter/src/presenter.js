@@ -431,7 +431,7 @@
   function timerHtml(tt) {
     var el2 = S.started ? (Date.now() - S.started) / 1000 : 0, margin = tt.budget - tt.all, proj = el2 + tt.left, ch = S.ch || {}, other = O.voice === 'fr' ? 'en' : 'fr';
     var si = -1; if (S.tl) S.tl.segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) si = k; });
-    var a = T.sentences(ch, O.voice), o2 = T.sentences(ch, other);
+    var a = (T.shown || T.sentences)(ch, O.voice), o2 = (T.shown || T.sentences)(ch, other);
     var h = '<div class="big"><b>−' + T.clock(tt.left) + '</b><span>' + tr('left') + '</span></div>' +
       '<div class="kv"><span>' + tr('elapsed') + '</span><b>' + T.clock(el2) + '</b><span>' + tr('total') + ' ' + O.speed.toFixed(2) + '×</span><b>' + T.clock(tt.all) + '</b><span>' + tr('budget') + '</span><b>' + T.clock(tt.budget) + '</b>' +
       '<span>' + (margin >= 0 ? tr('margin') : tr('over')) + '</span><b class="' + (margin >= 0 ? 'ok' : 'bad') + '">' + T.clock(Math.abs(margin)) + '</b><span>→ fin</span><b class="' + (proj <= tt.budget ? 'ok' : 'bad') + '">' + T.clock(proj) + '</b></div>' +

@@ -26,6 +26,14 @@
     return (w + digits * 1.5) * 60 / (wpm || T.WPM[lang] || 130) + commas * 0.12;
   };
   T.sentences = function (ch, lang) { var a = ch[lang]; return Array.isArray(a) ? a : a ? [a] : []; };
+  // The text SHOWN for each sentence of the chapter (prompter, sentence strip, manual subtitles): the owner's alternative lines
+  // (ch.subsAlt[lang].lines) when there are some, else the sentences. Always one entry per sentence, so the sentence steps and the
+  // cues keep their index: more lines than sentences = consecutive lines grouped, fewer = a line stays up over several sentences.
+  T.shown = function (ch, lang) {
+    var s = T.sentences(ch, lang), alt = ch && ch.subsAlt && ch.subsAlt[lang] && ch.subsAlt[lang].lines, n = s.length, m = alt ? alt.length : 0;
+    if (!m) return s; if (!n || m === n) return alt.slice();
+    return s.map(function (x, i) { var a0 = Math.floor(i * m / n), a1 = Math.max(a0 + 1, Math.floor((i + 1) * m / n)); return alt.slice(a0, a1).join(' '); });
+  };
 
   // Timeline of one chapter for a narration language. Recording timings win over the estimate.
   //   → { dur, narr, segs: [{ s, e }], source: 'audio' | 'estimate' | 'none' }

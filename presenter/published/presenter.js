@@ -26,6 +26,14 @@
     return (w + digits * 1.5) * 60 / (wpm || T.WPM[lang] || 130) + commas * 0.12;
   };
   T.sentences = function (ch, lang) { var a = ch[lang]; return Array.isArray(a) ? a : a ? [a] : []; };
+  // The text SHOWN for each sentence of the chapter (prompter, sentence strip, manual subtitles): the owner's alternative lines
+  // (ch.subsAlt[lang].lines) when there are some, else the sentences. Always one entry per sentence, so the sentence steps and the
+  // cues keep their index: more lines than sentences = consecutive lines grouped, fewer = a line stays up over several sentences.
+  T.shown = function (ch, lang) {
+    var s = T.sentences(ch, lang), alt = ch && ch.subsAlt && ch.subsAlt[lang] && ch.subsAlt[lang].lines, n = s.length, m = alt ? alt.length : 0;
+    if (!m) return s; if (!n || m === n) return alt.slice();
+    return s.map(function (x, i) { var a0 = Math.floor(i * m / n), a1 = Math.max(a0 + 1, Math.floor((i + 1) * m / n)); return alt.slice(a0, a1).join(' '); });
+  };
 
   // Timeline of one chapter for a narration language. Recording timings win over the estimate.
   //   → { dur, narr, segs: [{ s, e }], source: 'audio' | 'estimate' | 'none' }
@@ -742,7 +750,7 @@
   function timerHtml(tt) {
     var el2 = S.started ? (Date.now() - S.started) / 1000 : 0, margin = tt.budget - tt.all, proj = el2 + tt.left, ch = S.ch || {}, other = O.voice === 'fr' ? 'en' : 'fr';
     var si = -1; if (S.tl) S.tl.segs.forEach(function (g, k) { if (S.t >= g.s - 0.05) si = k; });
-    var a = T.sentences(ch, O.voice), o2 = T.sentences(ch, other);
+    var a = (T.shown || T.sentences)(ch, O.voice), o2 = (T.shown || T.sentences)(ch, other);
     var h = '<div class="big"><b>−' + T.clock(tt.left) + '</b><span>' + tr('left') + '</span></div>' +
       '<div class="kv"><span>' + tr('elapsed') + '</span><b>' + T.clock(el2) + '</b><span>' + tr('total') + ' ' + O.speed.toFixed(2) + '×</span><b>' + T.clock(tt.all) + '</b><span>' + tr('budget') + '</span><b>' + T.clock(tt.budget) + '</b>' +
       '<span>' + (margin >= 0 ? tr('margin') : tr('over')) + '</span><b class="' + (margin >= 0 ? 'ok' : 'bad') + '">' + T.clock(Math.abs(margin)) + '</b><span>→ fin</span><b class="' + (proj <= tt.budget ? 'ok' : 'bad') + '">' + T.clock(proj) + '</b></div>' +

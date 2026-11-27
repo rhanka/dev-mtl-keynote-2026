@@ -2297,8 +2297,8 @@
     var lang = state.lang;
     var otherLang = lang === 'fr' ? 'en' : 'fr';
     var ch = getChapter(state.chapter || ps.id);
-    var sents = T.sentences(ch, lang);
-    var altSents = T.sentences(ch, otherLang);
+    var sents = T.shown(ch, lang); // the owner's lines (subsAlt) when the chapter has some
+    var altSents = T.shown(ch, otherLang);
     var sentIdx = state.playing ? currentSentenceIndex() : Math.max(0, Math.min(sents.length - 1, state.sentence));
     if (!sents.length) sentIdx = -1;
 
@@ -2306,7 +2306,7 @@
     if (ROLE === 'screen') {
       var effSubs = PIN_SUBS || state.subs;
       if (manualSubsEl && manualSubsSpan) {
-        var subSents = effSubs === 'off' ? [] : T.sentences(ch, effSubs);
+        var subSents = effSubs === 'off' ? [] : T.shown(ch, effSubs);
         var showManual = !ps.playing && sentActive && effSubs !== 'off' && state.sentence >= 0 && subSents[state.sentence];
         manualSubsSpan.textContent = showManual ? subSents[state.sentence] : '';
         manualSubsEl.classList.toggle('is-show', !!showManual);
@@ -2463,7 +2463,7 @@
       var ci = ord.indexOf(state.chapter);
       if (ci >= 0 && ci + 1 < ord.length) {
         var nch = getChapter(ord[ci + 1]);
-        var ns = T.sentences(nch, lang);
+        var ns = T.shown(nch, lang);
         nextSent = '→ ' + chapterLabel(ord[ci + 1]) + (ns[0] ? ' : ' + ns[0] : '');
       }
     }
