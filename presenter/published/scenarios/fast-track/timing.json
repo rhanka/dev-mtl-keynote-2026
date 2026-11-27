@@ -9,64 +9,64 @@
  "chapters": 56,
  "full": {
   "fr": {
-   "sec": 1207,
-   "words": 3555
+   "sec": 1209,
+   "words": 3486
   },
   "en": {
-   "sec": 1405,
-   "words": 3489
+   "sec": 1379,
+   "words": 3416
   }
  },
  "short": {
   "fr": {
-   "sec": 1050,
-   "words": 3088
+   "sec": 1054,
+   "words": 3032
   },
   "en": {
-   "sec": 1215,
-   "words": 3025
+   "sec": 1195,
+   "words": 2963
   }
  },
  "perSlide": {
   "ouverture": {
    "chapters": 3,
-   "fr": 21,
-   "en": 22
+   "fr": 29,
+   "en": 30
   },
   "bio": {
    "chapters": 7,
-   "fr": 92,
-   "en": 99
+   "fr": 127,
+   "en": 142
   },
   "usine": {
    "chapters": 15,
-   "fr": 319,
-   "en": 363
+   "fr": 296,
+   "en": 326
   },
   "connaissance": {
    "chapters": 15,
-   "fr": 293,
-   "en": 365
+   "fr": 309,
+   "en": 364
   },
   "decision": {
    "chapters": 5,
-   "fr": 270,
-   "en": 312
+   "fr": 241,
+   "en": 283
   },
   "delegation": {
    "chapters": 5,
-   "fr": 116,
-   "en": 135
+   "fr": 114,
+   "en": 132
   },
   "sondage": {
    "chapters": 1,
-   "fr": 8,
-   "en": 7
+   "fr": 6,
+   "en": 5
   },
   "journee": {
    "chapters": 5,
-   "fr": 82,
-   "en": 97
+   "fr": 80,
+   "en": 91
   }
  },
  "cut": [
@@ -87,8 +87,8 @@
  "overflow": [],
  "pace": {
   "note": "French narration at the two ends of the natural range, pauses and slide transitions included",
-  "fr130": 1207,
-  "fr140": 1206
+  "fr130": 1209,
+  "fr140": 1209
  },
  "shortDeckHash": "#deck=ouverture%3Aconf%2Ctitre%2Cqui%3Bbio%3A1994%2C2002%2C2008%2C2016%2C2022%2C2025%2C2026%3Busine%3Ay22%2Cy25%2Cy26%2C-small26%2C-startup26%2Csvc26%2Csvc27%2Cmfg26%2Cmfg27%2C-mfg27b%2C-mfg27c%2Cy27%2C-small27%2Cbrk%2Cseg%2C-small25%2C-startup25%2C-startup27%2C-svc25%2C-mfg25%3Bconnaissance%3Ainf%2Cy26%2C-bpmn%2Cbpmn2%2C-field%2Czones%2C-people%2Cscen%2C-scenb%2Crobots%2C-collab%2C-onto%2Clayers%2Croles%2Cfin%3Bdecision%3Ablind%2Cdecide%2Ccount%2Cspec%2Cbuild%2C-arch%3Bdelegation%3Agraph%2Ctwo%2Cmanage%2C-dry%2Corg%2C-frame%3Bsondage%3Aresultats%3Bjournee%3Atimeline%2C-concepts%2Cgraph%2Ctalks%2Cagenda%2C-founding%2C-studies%2C-people%2C-bios%2C-linkedin%2C-companies"
 }
