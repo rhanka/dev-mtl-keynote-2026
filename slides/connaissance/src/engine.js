@@ -142,6 +142,7 @@
     }
     if (!renderer) { ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; }
     E.webgl = !!renderer; E.software = software;
+    var useGl = !!renderer;   // the parts carry their meshes even while the context is released
     // A lost context leaves the canvas blank: the strokes are gone, the DOM labels stay (seen in the 3D mode of the deck,
     // where the scene's own renderer competes for the GPU). When the browser gives the context back, three.js starts
     // again from its defaults, so the white paper is set again. When it does not (GPU memory, too many contexts), the
@@ -150,18 +151,27 @@
     function onLost(ev) { ev.preventDefault(); E.lost = true; lostAt = performance.now(); clearTimeout(healT); healT = setTimeout(heal, HEAL_MS); }
     function onRestored() { clearTimeout(healT); E.lost = false; if (renderer) renderer.setClearColor(0xffffff, 1); dirty = true; E.kick(); }
     function listen() { canvas.addEventListener('webglcontextlost', onLost); canvas.addEventListener('webglcontextrestored', onRestored); }
-    function heal() {
-      if (!E.lost || !renderer || paused) return;   // a paused slide is healed when it resumes
-      var old = canvas, fresh = old.cloneNode(false);
-      old.removeEventListener('webglcontextlost', onLost); old.removeEventListener('webglcontextrestored', onRestored);
-      try { renderer.dispose(); } catch (e) { /* its context is gone */ }
-      if (old.parentNode) old.parentNode.replaceChild(fresh, old);
-      canvas = fresh; E.canvas = fresh; renderer = null; heals++;
-      if (heals <= 3) { try { renderer = mkRenderer(); renderer.setSize(res.x, res.y, false); listen(); } catch (e) { renderer = null; } }
-      if (!renderer) { canvas.width = res.x; canvas.height = res.y; ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; E.webgl = false; }
-      E.lost = false; E.heals = heals; dirty = true; E.kick();
+    function drop() {   // gives the context back to the browser
+      canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
+      if (renderer) { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* its context is gone */ } } renderer = null;
     }
-    E.canvas = canvas; listen();
+    function fresh(webgl) {   // a new canvas in place of the old one, with a new context, or Canvas2D
+      var old = canvas, c = old.cloneNode(false); if (old.parentNode) old.parentNode.replaceChild(c, old); canvas = c; E.canvas = c;
+      if (webgl) { try { renderer = mkRenderer(); renderer.setSize(res.x, res.y, false); listen(); } catch (e) { renderer = null; } }
+      if (!renderer) { canvas.width = res.x; canvas.height = res.y; ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; E.webgl = false; }
+      released = false; E.lost = false; dirty = true;
+    }
+    function heal() { if (!E.lost || !renderer || paused) return; drop(); heals++; E.heals = heals; fresh(heals <= 3); E.kick(); }   // a paused slide is healed when it resumes
+    // A browser keeps a limited number of WebGL contexts per process (16 in Chrome, 8 on Android) and takes the oldest
+    // away beyond it: in a deck, every loaded slide held one, and so did the 3D scene and any second window of the deck.
+    // A slide the host does not show (its iframe at opacity 0, or a hidden tab) therefore gives its context back after
+    // RELEASE_MS, and takes a new one when it is resumed. Opened alone, a slide keeps its context while its tab is seen.
+    var RELEASE_MS = 2000, released = false, relT = 0;
+    function hiddenInHost() { if (document.hidden) return true; try { var fe = window.frameElement; return !!fe && getComputedStyle(fe).opacity === '0'; } catch (e) { return false; } }
+    function release() { if (!renderer || released) return; clearTimeout(healT); drop(); released = true; E.lost = false; E.releases = (E.releases || 0) + 1; }
+    function arm() { clearTimeout(relT); relT = setTimeout(function () { if (hiddenInHost()) release(); }, RELEASE_MS); }
+    E.released = function () { return released; };
+    E.canvas = canvas; listen(); arm();
 
     var quad = new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]);
     var quadIdx = [0, 1, 2, 0, 2, 3];
@@ -170,7 +180,7 @@
     function buildGeo(fn, seed) {
       var pen = new Pen(seed); fn(pen);
       var g = { segs: new Float32Array(pen.segs), tris: new Float32Array(pen.tris) };
-      if (renderer) {
+      if (useGl) {
         var n = g.segs.length / 7;
         var ig = new THREE.InstancedBufferGeometry();
         ig.setAttribute('position', new THREE.BufferAttribute(quad, 3)); ig.setIndex(quadIdx);
@@ -195,7 +205,7 @@
       var obj = new THREE.Object3D(); obj.visible = false; scene.add(obj);
       var p = { id: id, geo: geo, obj: obj, bg: !!o.bg, w: o.w || 1, anim: o.anim || null, grow: o.grow || 1, nolag: !!o.nolag, accentable: true,
         cur: { p: [0, 0, 0], r: 0, s: [1, 1, 1], o: 0, a: 0 }, from: null, to: null, t0: 0, dur: 0, i: E.parts.length };
-      if (renderer) {
+      if (useGl) {
         if (geo.fill) { p.fillMesh = new THREE.Mesh(geo.fill, fillMat); p.fillMesh.frustumCulled = false; p.fillMesh.renderOrder = 0; obj.add(p.fillMesh); }
         p.mat = new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, side: THREE.DoubleSide,
           uniforms: { uRes: { value: res }, uW: { value: LW }, uBias: { value: 0.00035 }, uColor: { value: new THREE.Color(INK) } } });
@@ -230,7 +240,7 @@
         }
         // via: { s, o }: this transition starts from the scale s (if given, whatever the part was doing) and adds the opacity o on
         // the way, so that a part can be seen during a transition only. WebGL only: too many strokes for the 2D fallback.
-        if (to.via && dur && renderer) { if (to.via.s != null) { c.p = to.p.slice(); c.r = to.r; c.s = [to.via.s, to.via.s, to.via.s]; c.o = 0; c.a = to.a; } } else to.via = null;
+        if (to.via && dur && (renderer || released)) { if (to.via.s != null) { c.p = to.p.slice(); c.r = to.r; c.s = [to.via.s, to.via.s, to.via.s]; c.o = 0; c.a = to.a; } } else to.via = null;
         p.from = { p: c.p.slice(), r: c.r, s: c.s.slice(), o: c.o, a: c.a }; p.to = to;
         p.t0 = now + (dur && !p.nolag ? (p.i * 37 % 9) * 22 : 0); p.dur = dur;
         if (!dur) { c.p = (to.pf ? to.pf(clock) : to.p).slice(); c.r = to.r; c.s = to.s.slice(); c.o = to.o; c.a = to.a; }
@@ -320,7 +330,7 @@
     // ---------- loop ----------
     var frames = 0, fpsT = 0; E.fps = 0; E.drawn = 0;
     function frame(now) {
-      raf = 0; if (paused) { running = false; return; }
+      raf = 0; if (paused || released) { running = false; return; }
       var dt = Math.min(100, now - (lastNow || now)); lastNow = now;
       if (!reduced) clock += dt / 1000;
       var active = step(now);
@@ -334,16 +344,16 @@
       if (active || (E.idle && !reduced && renderer && !software)) raf = requestAnimationFrame(frame); else running = false;
     }
     E.idle = true;
-    E.kick = function () { if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
-    E.pause = function () { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; };
-    E.resume = function () { if (paused) { paused = false; if (E.lost && performance.now() - lostAt > HEAL_MS) heal(); E.kick(); } };
+    E.kick = function () { if (released && !paused && !hiddenInHost()) { fresh(true); arm(); } if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
+    E.pause = function () { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; arm(); };
+    E.resume = function () { var back = released; if (back) fresh(true); if (paused || back) { paused = false; if (E.lost && performance.now() - lostAt > HEAL_MS) heal(); E.kick(); } arm(); };
     E.isPaused = function () { return paused; };
-    E.renderNow = function () { var n = performance.now(); step(n); applyCam(); if (renderer) renderer.render(scene, camera); else draw2d(); if (opts.onFrame) opts.onFrame(false); };
+    E.renderNow = function () { if (released) return; var n = performance.now(); step(n); applyCam(); if (renderer) renderer.render(scene, camera); else draw2d(); if (opts.onFrame) opts.onFrame(false); };
     E.resize = function (k) {
-      var dpr = software || !renderer ? 1 : (window.devicePixelRatio || 1);
+      var dpr = software || !(renderer || released) ? 1 : (window.devicePixelRatio || 1);
       scale = software ? Math.min(1, Math.max(0.5, k)) : clamp(k * dpr, 0.5, 2);
       var cw = Math.round(W * scale), ch = Math.round(H * scale);
-      if (renderer) renderer.setSize(cw, ch, false); else { canvas.width = cw; canvas.height = ch; }
+      if (renderer) renderer.setSize(cw, ch, false); else if (!released) { canvas.width = cw; canvas.height = ch; }
       res.set(cw, ch); dirty = true; E.kick();
     };
     // World point -> stage px (returns null behind the camera).
