@@ -124,7 +124,7 @@
     }
 
     // ---------- stage scaling ----------
-    function fit() { var k = Math.min(root.clientWidth / W, root.clientHeight / H) || 1; stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
+    function fit() { var k = Math.min(vp.clientWidth / W, vp.clientHeight / H) || 1; stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
     window.addEventListener('resize', fit);
 
     // ---------- host API ----------
