@@ -112,7 +112,7 @@ async function authStep(page, ctx, p, s, opts) {
 
 // ---------- one participant ----------
 export async function runParticipant(chromium, p, opts) {
-  const s = { t: {}, detours: 0, logins: 0, answered: 0, registered: false, emailSent: false, codeTyped: false };
+  const s = { t: {}, authActions: 0, detours: 0, logins: 0, answered: 0, registered: false, emailSent: false, codeTyped: false };
   const t0 = performance.now(), el = () => Math.round(performance.now() - t0);
   const profileDir = path.join(opts.profilesDir, 'p' + p.n);
   fs.mkdirSync(profileDir, { recursive: true });
@@ -131,6 +131,8 @@ export async function runParticipant(chromium, p, opts) {
     await cdp.send('WebAuthn.enable').catch(() => {});
     await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } }).catch(() => {});
     const pollOrigin = new URL(opts.pollUrl).origin, r = p.r;
+    // Never insist on the identity provider: a 429 from it, or more than 12 actions on its pages, ends this participant.
+    page.on('response', (res) => { try { if (res.status() === 429 && new URL(res.url()).origin !== pollOrigin) s.rateLimited = true; } catch { /* ignore */ } });
     const nQuestions = Math.max(1, expectedQuestions(opts.config, p.profile).length);
     const think = () => sleep(Math.max(120, (logNormal(r, (p.profile.sessionSec * 1000) / (nQuestions + 3), 0.45)) / opts.speed));
     const byId = new Map(opts.config.questions.map((q) => [q.id, q]));
@@ -145,6 +147,8 @@ export async function runParticipant(chromium, p, opts) {
       if (opts.aborted()) throw new MailboxBlocked('lane stopped: mailbox blocked for another participant');
       if (new URL(page.url()).origin !== pollOrigin) {
         if (!authSince) { authSince = performance.now(); s.t.authStartMs = el(); }
+        if (s.rateLimited) throw new Error('the identity provider answered 429 (rate limit) — participant stopped, no retry');
+        if (!s.codeTyped && !s.emailSent && ++s.authActions > 12) throw new Error('sign-in page: no progress after 12 actions — participant stopped');
         await authStep(page, ctx, p, s, opts); continue;
       }
       if (authSince) { s.t.authMs = Math.round(performance.now() - authSince); authSince = 0; }
