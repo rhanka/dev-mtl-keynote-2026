@@ -18,21 +18,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const safeUrl = (u) => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return '(url)'; } };
 
 // ---------- yopmail (public web UI) ----------
-async function yopmailCode(ctx, alias, { pollSec, timeoutSec, show, log }) {
+async function yopmailCode(ctx, alias, { pollSec, timeoutSec, show, log, shot = async () => {} }) {
   const page = await ctx.newPage();
   try {
+   try {
     await page.goto('https://yopmail.com/fr/?login=' + encodeURIComponent(alias), { waitUntil: 'domcontentloaded', timeout: 30000 });
     const challenged = async () => page.frames().some((f) => /challenges\.cloudflare\.com|recaptcha|hcaptcha/.test(f.url()))
       || await page.evaluate(() => /êtes bien humain|are human|captcha/i.test(document.body ? document.body.innerText : '')).catch(() => false);
-    const deadline = Date.now() + timeoutSec * 1000;
+    let deadline = Date.now() + timeoutSec * 1000;
     for (let n = 0; Date.now() < deadline; n++) {
       await sleep(n === 0 ? 3000 : pollSec * 1000);
       if (await challenged()) {
         if (!show) throw new MailboxBlocked('yopmail asks for a human check (Cloudflare Turnstile) before showing the inbox');
         log('yopmail: human check on screen — waiting for a person to solve it in the window');
-        const until = Date.now() + 180000;
+        await shot(page, 'yopmail-human-check'); const until = Date.now() + timeoutSec * 1000;
         while (Date.now() < until && await challenged()) await sleep(3000);
-        if (await challenged()) throw new MailboxBlocked('yopmail human check not solved within 3 min');
+        if (await challenged()) throw new MailboxBlocked('yopmail human check not solved within ' + timeoutSec + ' s');
+        deadline = Date.now() + timeoutSec * 1000;
       }
       const inbox = page.frame({ name: 'ifinbox' });
       const first = inbox ? inbox.locator('.m').first() : null;
@@ -47,6 +49,7 @@ async function yopmailCode(ctx, alias, { pollSec, timeoutSec, show, log }) {
       await page.locator('#refresh').click({ timeout: 5000 }).catch(() => {});
     }
     throw new Error('no e-mail from the identity provider within ' + timeoutSec + ' s');
+   } catch (e) { await shot(page, 'yopmail-stopped'); throw e; }
   } finally { await page.close().catch(() => {}); }
 }
 
@@ -81,7 +84,7 @@ async function authStep(page, ctx, p, s, opts) {
   if (await has('#auth-ui-code-0')) {
     if (s.codeTyped) { await sleep(1500); return; }
     const t = performance.now();
-    const mail = await yopmailCode(ctx, p.alias, { pollSec: opts.mailPollSec, timeoutSec: opts.mailTimeoutSec, show: opts.show, log: opts.log });
+    const mail = await yopmailCode(ctx, p.alias, { pollSec: opts.mailPollSec, timeoutSec: opts.mailTimeoutSec, show: opts.show, log: opts.log, shot: opts.shot });
     s.t.mailWaitMs = Math.round(performance.now() - t);
     if (!mail.code) throw new Error('the e-mail holds no 6-digit code');
     await page.bringToFront();
@@ -114,6 +117,8 @@ export async function runParticipant(chromium, p, opts) {
   const profileDir = path.join(opts.profilesDir, 'p' + p.n);
   fs.mkdirSync(profileDir, { recursive: true });
   let ctx;
+  const shot = async (pg, tag) => { if (!opts.shotsDir) return; try { fs.mkdirSync(opts.shotsDir, { recursive: true }); const f = path.join(opts.shotsDir, 'p' + p.n + '-' + tag + '.png'); await pg.screenshot({ path: f }); (out.shots ||= []).push(f); } catch { /* page gone */ } };
+  opts = { ...opts, shot };
   const out = { n: p.n, email: p.email, ok: false, arrivedAtTalkMin: Math.round(p.atMin * 10) / 10, scope: p.profile.defaultScope, depth: p.profile.depthMode };
   try {
     ctx = await chromium.launchPersistentContext(profileDir, {
@@ -190,16 +195,17 @@ export async function runParticipant(chromium, p, opts) {
       if (st.step === 'thanks') {
         s.t.confirmedMs = el();
         const me = await page.evaluate(async (api) => { try { const res = await fetch(api + '/api/polls/me', { credentials: 'include' }); return await res.json(); } catch (e) { return { error: String(e) }; } }, opts.target);
-        out.confirmation = st.text; out.serverSubmitted = me.submitted === true;
+        await shot(page, 'confirmation'); out.confirmation = st.text; out.serverSubmitted = me.submitted === true;
         out.ok = out.serverSubmitted; if (!out.ok) out.error = 'thank-you screen shown but /api/polls/me does not report a submission';
         break;
       }
     }
   } catch (e) {
+    if (ctx) for (const [i, pg] of ctx.pages().entries()) await shot(pg, 'stopped-' + i);
     out.error = String(e && e.message || e).split('\n')[0].replace(/https?:\/\/\S+/g, (u) => safeUrl(u)).slice(0, 300);
     out.blocked = e instanceof MailboxBlocked;
   } finally {
-    out.answered = s.answered; out.partial = !!s.sentPartial; out.detours = s.detours; out.timingsMs = { ...s.t, total: el() };
+    out.reached = { signInPage: !!s.t.authStartMs, emailAsked: s.emailSent, codeTyped: s.codeTyped, deviceRegistered: s.registered, questionnaire: !!s.t.signedInMs, lastUrl: ctx ? safeUrl((ctx.pages()[0] || { url: () => '' }).url()) : '' }; out.answered = s.answered; out.partial = !!s.sentPartial; out.detours = s.detours; out.timingsMs = { ...s.t, total: el() };
     if (ctx) await ctx.close().catch(() => {});
     fs.rmSync(profileDir, { recursive: true, force: true });
   }
