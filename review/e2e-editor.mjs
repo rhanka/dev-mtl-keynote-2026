@@ -51,7 +51,8 @@ scnApi.post('/scenarios/:act', async (c) => { const b = await c.req.json(), act 
 const realBefore = fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8');
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }); const errors = [];
-async function open(autoTranslate = false) {
+// autoSave: the automatic save of the editor; off for the checks of the save made by hand (icon), on for its own checks (11).
+async function open(autoTranslate = false, autoSave = false) {
   const p = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   await p.addInitScript((on) => { try { localStorage.setItem('ed-autotr', on ? '1' : '0'); } catch (e) { /* no storage */ } }, autoTranslate); // the editor's own switch
   p.on('pageerror', (e) => errors.push(String(e))); p.on('dialog', (d) => d.accept());
@@ -65,8 +66,7 @@ async function open(autoTranslate = false) {
   await p.route(/\/presenter\/presenter\.js(\?|$)/, (route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: ['timing.js', 'avatar.js', 'presenter.js'].map((f) => fs.readFileSync(path.join(root, 'presenter/src', f), 'utf8')).join('\n') }));
   await p.goto(base + '?auto=0'); await p.waitForFunction(() => window.Deck && window.Presenter && document.querySelector('#view iframe.on')); await p.waitForTimeout(1500);
   if (!(await p.evaluate(() => !!document.getElementById('ed-switch')))) await p.addScriptTag({ path: path.join(here, 'dist/editor.js') }); // a server started before the editor existed
-  await p.evaluate(() => { try { sessionStorage.removeItem('kd-editor-on'); } catch (e) { /* none */ } });
-  await p.waitForSelector('#ed-switch'); return p;
+  await p.waitForSelector('#ed-switch'); await p.evaluate((on) => window.DeckEditor.autoSave(on), autoSave); return p;
 }
 const edit = async (p) => { await p.click('#ed-switch button:nth-child(2)'); await p.waitForFunction(() => document.body.classList.contains('ed-on') && window.DeckEditor.state().rev && document.querySelector('#ed-body iframe') && document.querySelector('#ed-body iframe').contentDocument.querySelectorAll('.s').length > 5); await p.waitForTimeout(400); };
 // In the text frame of `lang`: replaces `from` by `to` in the section of chapter `id`, as typing would.
@@ -267,6 +267,25 @@ try {
   await t.keyboard.type('x', { delay: 20 }); await t.waitForTimeout(300);
   ok((await segs('fr', TID))[0].startsWith('Box') && (await t.evaluate(() => window.DeckEditor.state().dirty.includes('fr'))), 'editing keeps working without the gateway');
   await t.close(); }
+  // ---- 11. Ctrl+S, and the automatic save: silent, it never asks
+  { const a = await open(false, true); await edit(a); const AID = ORIGINAL.chapters[0].id, W = shown(chapter(AID), 'fr')[0].split(' ')[0], sent = []; let needYes = false;
+  await a.route(/\/__review\/api\/script\/save$/, async (route) => { const b = JSON.parse(route.request().postData()); sent.push(b); if (!needYes) return route.fallback();
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, dryRun: true, changes: [{ chapter: AID, lang: 'fr', kind: 'subs' }], warnings: [], confirm: ['Le slide perd un passage.'], errors: [], rev: 'x' }) }); });
+  const clean = (ms) => a.waitForFunction(() => !window.DeckEditor.state().dirty.length, null, { timeout: ms }).then(() => true, () => false);
+  const look = () => a.evaluate(() => { const f = document.querySelector('#ed-body iframe'), b = document.getElementById('ed-save'), same = !window.__f || window.__f === f; window.__f = f; return { same, focus: f.contentDocument.hasFocus(), box: !document.getElementById('ed-msg').hidden, hold: b.classList.contains('hold'), tip: b.title, on: document.body.classList.contains('ed-on'), dirty: window.DeckEditor.state().dirty.length }; });
+  const onDisk = (w) => shown(chapter(AID), 'fr').join(' ').includes(w); await look();
+  await caretAt(a, 'fr', AID, W, 0); await a.keyboard.type('Zauto ', { delay: 20 }); await a.waitForTimeout(1500); const early = sent.length;
+  const auto = await clean(10000), l1 = await look();
+  ok(!early && auto && onDisk('Zauto') && sent.every((b) => !('rev' in b)), 'autosave: nothing is sent while typing, then the text is saved by itself about 3 s after the last key');
+  ok(l1.same && l1.focus && l1.on && !l1.box && !l1.hold, 'autosave: silent — no box, same text frame, the keyboard stays in the text');
+  await caretAt(a, 'fr', AID, W, 0); await a.keyboard.type('Zkey ', { delay: 20 }); const t0 = Date.now(); await a.keyboard.press('Control+s'); const quick = await clean(2500);
+  ok(quick && onDisk('Zkey'), 'Ctrl+S saves at once (' + (Date.now() - t0) + ' ms), from the text');
+  await retype(a, 'fr', AID, 'Zkey ', 'Zbar '); await a.focus('#ed-name'); await a.keyboard.press('Control+s'); ok((await clean(2500)) && onDisk('Zbar'), 'Ctrl+S saves with the keyboard in the bar too');
+  needYes = true; const n = sent.length; await caretAt(a, 'fr', AID, W, 0); await a.keyboard.type('Zhold ', { delay: 20 }); await a.waitForTimeout(4500); const l2 = await look();
+  ok(sent.length > n && !sent.slice(n).some((b) => b.confirmed) && !onDisk('Zhold') && l2.dirty === 1, 'autosave: a save that needs a yes writes nothing by itself');
+  ok(!l2.box && l2.hold && /perd un passage/.test(l2.tip), 'autosave: no question asked; the save icon is highlighted and its tooltip says why (« ' + l2.tip.slice(0, 110) + ' »)');
+  needYes = false; await save(a); const kept = await clean(5000), l3 = await look(); ok(kept && onDisk('Zhold') && !l3.hold, 'the click on the save icon then saves it, and the icon is back to normal');
+  await a.close(); }
   // ---- 9. nothing was written for real, nothing of the editor is in the site
   ok(fs.readFileSync(path.join(root, 'presenter/script.json'), 'utf8') === realBefore, 'the real presenter/script.json was not touched by this test');
   const site = path.join(root, 'site'), hits = [];
