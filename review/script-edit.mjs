@@ -4,46 +4,20 @@
 //   POST /script/save                 { scenario, rev, mode: 'subs' | 'script', docs: { fr?, en? }, shown, dryRun?, confirmed? }
 //                                     mode 'script' with one language: a ¶ added or removed there cuts the other language the same way
 //                                     -> { ok, changes, warnings, confirm, errors, rev, chapters }   (dryRun: nothing is written)
-//   POST /script/revert               { scenario, chapter }   the chapter goes back to its committed original: sentences (both languages)
-//                                     and cues as in HEAD, no alternative subtitles, no retake flag. { lang: 'fr' | 'en' } only
-//                                     removes the alternative subtitles of that language (older clients).
 // The script is read and written through review/script-store.mjs only (one file per scenario). Every write adds one line
 // per changed chapter to presenter/subs-alt.log.jsonl (before / after), listed by `node presenter/tools/subs-alt.mjs`.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import * as defaultStore from './script-store.mjs';
-import { applyDocs, revertSubs } from './src/script-text.js';
+import { applyDocs } from './src/script-text.js';
 
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '..');
 const T = createRequire(import.meta.url)(path.join(root, 'presenter/src/timing.js'));
 const view = (script) => script.chapters.map((c) => ({ id: c.id, fr: c.fr || [], en: c.en || [], cues: c.cues || [], subsAlt: c.subsAlt || null, retake: !!c.retake }));
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** The script of a scenario as committed (git HEAD); a scenario that was never committed falls back to the committed base. → script | null */
-export function committedScript(scenario) {
-  const show = (file) => { try { return JSON.parse(execFileSync('git', ['show', 'HEAD:' + path.relative(root, file)], { cwd: root, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
-  let own = null; try { own = show(defaultStore.scriptFile(scenario)); } catch (e) { own = null; }
-  return own || show(path.join(root, 'presenter/script.json'));
-}
-/**
- * One chapter back to its original: no alternative subtitles; when `original` holds the chapter, its sentences (fr, en), cues and
- * retake flag are restored from it. The input is left alone. → { script, changes: [{ kind: 'revert', chapter, lang?, before, after }] }
- */
-export function revertChapter(script0, original, chapter, now) {
-  const script = JSON.parse(JSON.stringify(script0)), c = script.chapters.find((x) => x.id === chapter), changes = []; if (!c) return { script, changes };
-  const o = original && (original.chapters || []).find((x) => x.id === chapter);
-  for (const l of ['fr', 'en']) if (c.subsAlt && c.subsAlt[l]) changes.push({ kind: 'revert', chapter, lang: l, before: { subs: c.subsAlt[l].lines }, after: { subs: null }, at: now });
-  delete c.subsAlt;
-  if (o) {
-    for (const l of ['fr', 'en']) if (!same(c[l] || [], o[l] || [])) { changes.push({ kind: 'revert', chapter, lang: l, before: { script: c[l] || [] }, after: { script: o[l] || [] }, at: now }); c[l] = JSON.parse(JSON.stringify(o[l] || [])); }
-    if (!same(c.cues || [], o.cues || [])) { changes.push({ kind: 'revert', chapter, before: { cues: c.cues || [] }, after: { cues: o.cues || [] }, at: now }); if (o.cues) c.cues = JSON.parse(JSON.stringify(o.cues)); else delete c.cues; }
-    if (!!c.retake !== !!o.retake) { changes.push({ kind: 'revert', chapter, before: { retake: !!c.retake }, after: { retake: !!o.retake }, at: now }); if (o.retake) c.retake = true; else delete c.retake; }
-  }
-  return { script, changes };
-}
 const tidy = (t) => String(t).replace(/[ \t\r\n]+/g, ' ').replace(/^ | $/g, '');
 /**
  * The sentences of the OTHER language cut like the edited one, when a ¶ was added or removed in one language only.
@@ -107,8 +81,7 @@ const revOf = (script) => crypto.createHash('sha256').update(JSON.stringify(scri
 
 /**
  * @param api      the Hono app of /__review/api
- * @param options  { store?: { readScript, writeScript, scenarioName }, logFile?: string, onSaved?: (scenario, changes) => void,
- *                   original?: (scenario) => script | null   the committed script (default: git HEAD) }
+ * @param options  { store?: { readScript, writeScript, scenarioName }, logFile?: string, onSaved?: (scenario, changes) => void }
  */
 export function registerScriptRoutes(api, options = {}) {
   const store = options.store || defaultStore, logFile = options.logFile || path.join(root, 'presenter/subs-alt.log.jsonl');
@@ -133,14 +106,6 @@ export function registerScriptRoutes(api, options = {}) {
     console.log('script', scenario, b.mode, r.changes.map((x) => x.kind + ' ' + x.chapter + (x.lang ? ' ' + x.lang : '')).join(', '));
     if (options.onSaved) try { options.onSaved(scenario, r.changes); } catch (e) { console.error(e); }
     return c.json({ ...out, ok: true, rev: revOf(r.script), chapters: view(r.script) });
-  });
-  api.post('/script/revert', async (c) => {
-    const b = await c.req.json().catch(() => null); if (!b || !b.chapter) return c.json({ error: 'bad request' }, 400);
-    const scenario = name(b.scenario), script = load(scenario); if (!script) return c.json({ error: 'scénario inconnu : ' + scenario }, 404);
-    const at = new Date().toISOString(), one = b.lang === 'fr' || b.lang === 'en';
-    const r = one ? revertSubs(script, String(b.chapter), b.lang, at) : revertChapter(script, (options.original || committedScript)(scenario), String(b.chapter), at);
-    if (r.changes.length) { store.writeScript(scenario, r.script); log(scenario, r.changes, at); if (options.onSaved) try { options.onSaved(scenario, r.changes); } catch (e) { console.error(e); } }
-    return c.json({ ok: true, changes: r.changes, rev: revOf(r.script), chapters: view(r.script) });
   });
 }
 
