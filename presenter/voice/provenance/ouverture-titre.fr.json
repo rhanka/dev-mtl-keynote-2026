@@ -33,32 +33,32 @@
  },
  "text": [
   "Ce matin : du code à la décision.",
-  "J'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation.",
-  "Un QR code ici pour un sondage - il restera sur les prochains slides."
+  "J'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation."
  ],
- "transcription": "Ce matin, du code à la décision, j'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation. Un QR code ici pour un sondage, il restera sur les prochains slides.",
+ "transcription": "Ce matin, du code à la décision, j'introduis ici l'adoption des pratiques en 2026 et comment le développeur préfigure la transformation de toute activité par son adoption de l'ingénierie de la connaissance et de la délégation.",
  "filledPauses": 0,
  "tries": {
   "total": 13,
   "perUnit": [
    2,
-   7,
-   2
+   7
   ],
   "passes": 2,
-  "cutFillers": 0
+  "cutFillers": 0,
+  "cutSentences": 1
  },
+ "cutNote": "Suppression sans régénération de la phrase 3 (« Un QR code ici pour un sondage - il restera sur les prochains slides. ») depuis ouverture-titre.fr.syn.t3.wav (17.56 s) : coupe à 12.90 s, fondu 15 ms, pause finale 0.20 s -> 13.10 s ; alignement sur temps de mots du préfixe intact.",
  "audio": {
-  "takeFile": "private/voice/fr-v3/ouverture-titre.fr.syn.t3.wav",
-  "sha256": "6901b80ac015d893b55c95fa9108d62d400fb811d31b5acc88940f52f7d498d5",
-  "sec": 17.56,
-  "lufs": -18,
+  "takeFile": "private/voice/fr-v3/ouverture-titre.fr.syn.t4.wav",
+  "sha256": "3877a93be1fb841d9e10cbfbf64bf47f83bc642d4e8d0454f18b32e268d64260",
+  "sec": 13.1,
+  "lufs": -18.1,
   "lra": 2.4,
   "peakDb": -2.3,
   "alignRatio": 1,
   "maxPause": 0.4,
-  "maxLufsJump": 0.67,
-  "maxStJump": 2.47
+  "maxLufsJump": 0.08,
+  "maxStJump": 0.19
  },
  "noCrossCampaignReuse": {
   "verified": true,
@@ -67,7 +67,7 @@
   "allSegmentsInCampaign": true,
   "campaign": "camp-20261127T221341Z-13da4a",
   "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
-  "unitCount": 3,
+  "unitCount": 2,
   "units": [
    {
     "unitKey": "ca31f79b7f9e1c7f26a76dda",
@@ -94,21 +94,6 @@
     "clean": true,
     "filled": 0,
     "hes": 0,
-    "steady": 0,
-    "err": 0,
-    "split": 0,
-    "splitParts": null
-   },
-   {
-    "unitKey": "de95df0079c1e1e9ed4b0b99",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
-    "model": "voxtral-mini-tts-3-0",
-    "takes": 2,
-    "clean": true,
-    "filled": 0,
-    "hes": 1,
     "steady": 0,
     "err": 0,
     "split": 0,
