@@ -51,10 +51,19 @@ export function rename(from, to) {
   if (pub && pub.includes(from)) setPublished(pub.map((n) => (n === from ? to : n))); // the published list follows the new name
   return to;
 }
-/** Deletes the scenario file. Its own voice takes (presenter/private/voice/scenarios/<name>/) are left in place. */
+/** Deletes the scenario file; its last content is kept in presenter/private/scenarios-trash/<name>.json (restore() puts it back).
+ *  Its own voice takes (presenter/private/voice/scenarios/<name>/) are left in place. */
+export const TRASH = path.join(P, 'private/scenarios-trash');
 export function remove(name) {
   if (name === FULL) throw new Error(FULL + ' is the base: it cannot be deleted'); if (!exists(name)) throw new Error('unknown scenario: ' + name);
-  const pub = fs.existsSync(PUBLISHED) ? published() : []; fs.rmSync(fileOf(name)); if (pub.includes(name)) setPublished(pub.filter((n) => n !== name));
+  const pub = fs.existsSync(PUBLISHED) ? published() : []; fs.mkdirSync(TRASH, { recursive: true }); fs.copyFileSync(fileOf(name), path.join(TRASH, name + '.json'));
+  fs.rmSync(fileOf(name)); if (pub.includes(name)) setPublished(pub.filter((n) => n !== name));
+}
+/** Puts a deleted scenario back from the trash (not published again). */
+export function restore(name) {
+  need(name); if (name === FULL || exists(name)) throw new Error('scenario already exists: ' + name);
+  const kept = path.join(TRASH, name + '.json'); if (!fs.existsSync(kept)) throw new Error('nothing to restore for: ' + name);
+  fs.mkdirSync(DIR, { recursive: true }); fs.renameSync(kept, fileOf(name)); return name;
 }
 /** Scenarios shipped online: existing ones only, two at most. full-track is always shipped as the default and the fallback. */
 export function published() {

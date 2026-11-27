@@ -99,6 +99,11 @@ test('hidden slides: a list of slide ids and chapter ids per scenario, kept by c
   assert.match(cli('hide', 'hide-track', 'usine/y22').stdout, /usine\/y22/); assert.match(cli('status', 'hide-track').stdout, /slides masqués \(2\)/); assert.match(cli('show', 'hide-track', 'usine/y22').stdout, new RegExp(slide)); assert.notEqual(cli('hide', 'full-track', 'usine').status, 0);
   SCN.remove('hide-track'); fs.rmSync(out, { recursive: true, force: true });
 });
+test('delete keeps the content in a trash folder: restore puts the scenario back as it was', () => {
+  SCN.clone('full-track', 'bin-track'); const sc = SCN.read('bin-track'); sc.chapters[0].fr = ['Gardé.']; SCN.write('bin-track', sc); SCN.remove('bin-track'); assert.ok(!SCN.exists('bin-track'));
+  assert.equal(SCN.restore('bin-track'), 'bin-track'); assert.deepEqual(SCN.read('bin-track').chapters[0].fr, ['Gardé.']); assert.throws(() => SCN.restore('bin-track'), /already exists/); assert.throws(() => SCN.restore('never-there'), /nothing to restore/); assert.throws(() => SCN.restore('full-track'), /already exists/);
+  SCN.remove('bin-track');
+});
 test('command line: list and status', () => {
   SCN.clone('full-track', 'cli-track'); const sc = SCN.read('cli-track'); sc.chapters[0].fr = ['Autre début.']; SCN.write('cli-track', sc);
   const cli = (...a) => spawnSync(process.execPath, [CLI, ...a], { encoding: 'utf8', env: { ...process.env, SCENARIOS_ROOT: tmp } });

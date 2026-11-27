@@ -30,6 +30,6 @@ export function scenarioApi(api) {
   return {
     list: () => fetch(api + '/scenarios').then((r) => r.json()).then((j) => j.scenarios || []),
     clone: (from, to) => post('/scenarios/clone', { from, to }), rename: (from, to) => post('/scenarios/rename', { from, to }),
-    hide: (name, id, hidden) => post('/scenarios/hide', { name, id, hidden }), remove: (name) => post('/scenarios/delete', { name }),
+    hide: (name, id, hidden) => post('/scenarios/hide', { name, id, hidden }), remove: (name) => post('/scenarios/delete', { name }), restore: (name) => post('/scenarios/restore', { name }),
   };
 }

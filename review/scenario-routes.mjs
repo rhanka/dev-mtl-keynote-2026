@@ -3,7 +3,8 @@
 //   GET  /scenarios                      -> { scenarios: [{ name, file, base, published, chapters, dropped, hidden, changed, voiceToRedo }], published: [...], edit }
 //   POST /scenarios/clone   { from, to } -> the same list, plus { ok, name }     (to: lower-case letters, digits, "-")
 //   POST /scenarios/rename  { from, to }
-//   POST /scenarios/delete  { name }
+//   POST /scenarios/delete  { name }     (its content is kept in a trash folder)
+//   POST /scenarios/restore { name }     puts a deleted scenario back
 //   POST /scenarios/hide    { name, id, hidden } -> hides (hidden: true) or shows again a slide ("usine") or a chapter ("usine/y22")
 //                                           in that scenario; only presenter/scenario.js is rewritten (no text changed)
 //   POST /scenarios/publish { names }    -> writes presenter/scenarios/published.json (two at most); shipped by the next site build
@@ -25,6 +26,7 @@ export function registerScenarioRoutes(api, options = {}) {
   api.post('/scenarios/clone', act((b) => SCN.clone(SCN.exists(b.from) ? b.from : SCN.FULL, String(b.to || ''))));
   api.post('/scenarios/rename', act((b) => SCN.rename(String(b.from || ''), String(b.to || ''))));
   api.post('/scenarios/delete', act((b) => { SCN.remove(String(b.name || '')); return SCN.FULL; }));
+  api.post('/scenarios/restore', act((b) => SCN.restore(String(b.name || ''))));
   api.post('/scenarios/hide', act((b) => { SCN.setHidden(String(b.name || ''), String(b.id || ''), b.hidden !== false); return String(b.name); }, true));
   api.post('/scenarios/publish', act((b) => { SCN.setPublished(Array.isArray(b.names) ? b.names.map(String) : []); return null; }));
 }
