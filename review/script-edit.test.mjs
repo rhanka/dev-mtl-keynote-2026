@@ -93,6 +93,24 @@ test('a moved ◆ recomputes its cue (sentence and word); a removed one asks for
   const d4 = mDocs(s, 'fr'); sect(d4, 'a/two').text += ' ◆'; sect(d4, 'a/two').refs = [null];
   assert.match(ST.applyDocs(T, s, { fr: d4 }, { mode: 'script', shown: mOrder }).errors.join('\n'), /◆ orphelin/);
 });
+test('both languages saved with different ◆ (one text lost two of them): no exception, the actions are kept, a note says so', () => {
+  // the request that made /script/save answer 500 (TypeError in applyDocs): FR holds 1 ◆, EN holds 3 and an empty passage « ¶ ¶ »
+  const seg = { id: 'usine/seg', fr: ['Il nous reste donc deux segments.', 'D’un côté, l’IT et ses cœurs applicatifs.', 'De l’autre, l’autonomie du métier.', 'Et pour le mener, il faut parler de connaissance.'], en: ['So we are left with two segments.', 'On one side, IT and its application cores.', 'On the other, business autonomy.', 'And to carry it out, we need to talk about knowledge.'],
+    cues: [{ at: 0, send: { type: 'station', id: '', view: 'seg' } }, { at: 's1', send: { type: 'station', id: 'harness', view: 'seg' } }, { at: 's2', send: { type: 'station', id: '', view: 'seg' } }],
+    subsAlt: { fr: { lines: ['Il nous faudra réaligner les deux car la fracture va venir rapidement', 'Et pour le mener, il faut parler de connaissance - modélisation des données, modélisation des processus.'], text: 'x', refs: [], at: 'x' }, en: { lines: ['So we are left with two segments.', 'And to carry it out, we need to talk about knowledge.'], text: 'x', refs: [], at: 'x' } } };
+  const s = { version: 1, chapters: [seg, { id: 'a/two', fr: ['Fin.'], en: ['End.'] }] };
+  const sent = { fr: [{ id: 'usine/seg', text: '◆ Il nous faudra réaligner les deux car la fracture va venir rapidement ¶ Et pour le mener, il faut parler de connaissance - modélisation des données, modélisation des processus. ¶ ', refs: ['usine/seg#0'] }],
+    en: [{ id: 'usine/seg', text: '◆So we are left with two segments. ¶ ¶◆◆ And to carry it out, we need to talk about knowledge. ¶ ', refs: ['usine/seg#0', 'usine/seg#1', 'usine/seg#2'] }] };
+  const r = applyFree(T, s, sent, { mode: 'script', shown: ['usine/seg'] }); assert.deepEqual(r.errors, []); assert.deepEqual(r.confirm, []);
+  const c = r.script.chapters[0]; assert.equal(c.fr.length, 2); assert.equal(c.en.length, 2); assert.equal(c.cues.length, 3); assert.deepEqual(c.cues.map((q) => q.send.id), ['', 'harness', '']);
+  assert.ok(c.cues.every((q) => { const m = /^s(\d+)/.exec(String(q.at)); return !m || +m[1] < 2; }), 'every action is in a sentence that exists');
+  assert.ok(r.warnings.some((w) => /usine\/seg : le français et l’anglais n’ont pas les mêmes ◆/.test(w)));
+  // the other order of loss (EN lost them, FR kept them), and a ◆ gone from BOTH texts still asks for a yes
+  const r2 = applyFree(T, s, { fr: [{ ...sent.en[0], text: sent.fr[0].text.replace(' ¶ Et', ' ¶ ◆◆ Et') }], en: [{ ...sent.fr[0], text: '◆So we are left with two segments. ¶ And to carry it out, we need to talk about knowledge. ¶ ' }] }, { mode: 'script', shown: ['usine/seg'] });
+  assert.deepEqual(r2.errors, []); assert.equal(r2.script.chapters[0].cues.length, 3);
+  const r3 = applyFree(T, s, { fr: sent.fr, en: [{ ...sent.fr[0], text: '◆So we are left with two segments. ¶ And to carry it out, we need to talk about knowledge. ¶ ' }] }, { mode: 'script', shown: ['usine/seg'] });
+  assert.deepEqual(r3.errors, []); assert.equal(r3.script.chapters[0].cues.length, 1); assert.ok(r3.confirm.some((x) => /action supprimée/.test(x)));
+});
 test('a moved § changes the chapter of the sentences (warning); a removed § is refused in subtitles, asks for a yes in script', () => {
   const s = mini(), mv = (l, a, b) => { const d = mDocs(s, l); d[0].text = a; d[1].text = b; return d; };
   const r = ST.applyDocs(T, s, { fr: mv('fr', '◆Bonjour à tous. ¶', 'Voici le ◆harnais du projet. ¶ Deuxième slide. ¶ Fin. ¶'), en: mv('en', '◆Hello everyone. ¶', 'Here is the ◆harness of the project. ¶ Second slide. ¶ End. ¶') }, { mode: 'script', shown: mOrder });

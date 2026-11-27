@@ -111,6 +111,9 @@ export function applyDocs(T, script0, docs, opt) {
   const before = Object.fromEntries(script.chapters.map((c) => [c.id, { fr: (c.fr || []).slice(), en: (c.en || []).slice(), cues: cuesView(c) }]));
   const effective = (c, l) => ((c.subsAlt && c.subsAlt[l] && c.subsAlt[l].lines) || c[l] || []).map(tidy);
   const textChanged = new Set();
+  // Both languages in the save, and a ◆ that only one of them still holds: the action is kept (it is removed when no text of
+  // the save holds it), a note says so. cue0: every action as the script had it, so that a ◆ always finds its action.
+  const cue0 = cueByRef(), inDoc = {}, uneven = new Set(); for (const l of LANGS) if (docs[l]) inDoc[l] = new Set(docs[l].flatMap((s) => (s.refs || []).filter(Boolean).map(String)));
   for (const lang of LANGS) {
     const doc0 = docs[lang]; if (!doc0) continue;
     const doc = doc0.map((s) => { const text = String(s.text || ''); return { id: s.id, text, refs: Array.from({ length: text.split(CUE).length - 1 }, (_, k) => (s.refs || [])[k] || null) }; }); // one ref per ◆ of the text
@@ -139,11 +142,11 @@ export function applyDocs(T, script0, docs, opt) {
     }
     // ---- mode 'script'
     if (gone.length) confirm.push('§ supprimé (' + lang + ') : ' + gone.join(', ') + ' — ce slide n’aura plus de texte' + (gone.some((id) => (byId[id].cues || []).length) ? ' (ses actions suivent leur ◆)' : ''));
-    const refsNow = cueByRef(), kept = new Set(parsed.flatMap((p) => p.marks.map((m) => m.ref)));
-    const lost = allRefs.filter((r) => !kept.has(r) && refsNow[r]);
+    const o = lang === 'fr' ? 'en' : 'fr', refsNow = cueByRef(), look = (r) => refsNow[r] || cue0[r], kept = new Set(parsed.flatMap((p) => p.marks.map((m) => m.ref)));
+    const elsewhere = (r) => !kept.has(r) && !!inDoc[o] && inDoc[o].has(r); // not in this text, still in the other one
+    const lost = allRefs.filter((r) => !kept.has(r) && refsNow[r] && !elsewhere(r));
     if (lost.length) confirm.push('action supprimée (' + lang + ') : ' + lost.map((r) => r.split('#')[0] + ' ◆ ' + cueLabel(refsNow[r].q)).join(' ; '));
     for (const id of gone) parsed.push({ id, sents: [], marks: [], gone: true });
-    const o = lang === 'fr' ? 'en' : 'fr';
     // 1. the sentences
     for (const p of parsed) {
       let c = byId[p.id];
@@ -154,14 +157,15 @@ export function applyDocs(T, script0, docs, opt) {
     // 2. the cues: untouched when every ◆ of the chapter is where the script already puts it
     for (const p of parsed) {
       const c = byId[p.id]; if (!c) continue;
-      const cur = (c.cues || []).map((q) => q._ref), want = p.marks.map((m) => m.ref);
-      const still = cur.length === want.length && cur.every((r) => want.includes(r)) && p.marks.every((m) => { const q = refsNow[m.ref].q, at = cuePos(T, q, p.sents, lang); return at.i === m.i && at.off === m.off; });
+      const stay = (c.cues || []).filter((q) => elsewhere(q._ref)); stay.forEach((q) => uneven.add(c.id));
+      const cur = (c.cues || []).map((q) => q._ref), want = p.marks.map((m) => m.ref).concat(stay.map((q) => q._ref));
+      const still = cur.length === want.length && cur.every((r) => want.includes(r)) && p.marks.every((m) => { const q = look(m.ref).q, at = cuePos(T, q, p.sents, lang); return at.i === m.i && at.off === m.off; });
       if (still) continue;
       const next = p.marks.slice().sort((a, b) => a.i - b.i || a.off - b.off).map((m) => {
-        const q = refsNow[m.ref].q, at = refsNow[m.ref].c === c ? cuePos(T, q, p.sents, lang) : null;
+        const q = look(m.ref).q, at = look(m.ref).c === c ? cuePos(T, q, p.sents, lang) : null;
         if (!at || at.i !== m.i || at.off !== m.off) place(T, q, m, p.sents, lang, c[o]);
         return q;
-      });
+      }).concat(stay);
       if (next.length) c.cues = next; else delete c.cues;
     }
   }
@@ -174,13 +178,16 @@ export function applyDocs(T, script0, docs, opt) {
       if (nf !== ne) errors.push(c.id + ' : ' + nf + ' phrase(s) en français, ' + ne + ' en anglais — alignez l’autre langue (bouton « Côte à côte »)');
       else for (const q of c.cues || []) for (const l of LANGS) {
         const m = /^s(\d+)/.exec(String(q.at)), i = m ? +m[1] : -1; if (m && i >= nf) errors.push(c.id + ' : un ◆ (' + cueLabel(q) + ') pointe après la dernière phrase');
-        if (q.word != null) { const w = wordOf(q, l), s = (c[l] || [])[i]; if (!w || s == null || T.wordShare(s, w) == null) errors.push(c.id + ' ' + l + ' : le ◆ « ' + cueLabel(q) + ' » n’a pas de mot dans la phrase ' + (i + 1) + ' — placez-le aussi dans le texte ' + (l === 'fr' ? 'français' : 'anglais')); }
+        if (q.word != null) { const w = wordOf(q, l), s = (c[l] || [])[i], first = s != null && uneven.has(c.id) && inDoc[l] && !inDoc[l].has(q._ref) ? s.split(/[^\p{L}\p{N}]+/u).filter(Boolean)[0] : null;
+          if ((!w || s == null || T.wordShare(s, w) == null) && first) q.word = { ...(typeof q.word === 'string' ? { fr: q.word, en: q.word } : q.word), [l]: first }; // its ◆ is in the other text only: the start of the same sentence
+          else if (!w || s == null || T.wordShare(s, w) == null) errors.push(c.id + ' ' + l + ' : le ◆ « ' + cueLabel(q) + ' » n’a pas de mot dans la phrase ' + (i + 1) + ' — placez-le aussi dans le texte ' + (l === 'fr' ? 'français' : 'anglais')); }
       }
       if (!same(b.fr, c.fr || []) || !same(b.en, c.en || [])) c.retake = true; // the recorded voice no longer says this text
       for (const l of LANGS) if (!same(b[l], c[l] || [])) changes.push({ kind: 'script', chapter: c.id, lang: l, before: { script: b[l] }, after: { script: c[l] || [] } });
-      if (!same(b.cues, cuesNow)) changes.push({ kind: 'cues', chapter: c.id, before: { cues: b.cues }, after: { cues: cuesNow } });
+      const cuesEnd = cuesView(c); if (!same(b.cues, cuesEnd)) changes.push({ kind: 'cues', chapter: c.id, before: { cues: b.cues }, after: { cues: cuesEnd } });
     }
   }
+  uneven.forEach((id) => warnings.push(id + ' : le français et l’anglais n’ont pas les mêmes ◆ — les actions présentes dans un seul des deux textes sont gardées (remettez le ◆ dans l’autre texte pour choisir sa place)'));
   script.chapters.forEach((c) => (c.cues || []).forEach((q) => { delete q._ref; }));
   return { script, changes, warnings: [...new Set(warnings)], confirm, errors: [...new Set(errors)] };
 }
