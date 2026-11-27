@@ -177,6 +177,9 @@ if (REMOTE || POLL_REM || SYNC_REM) {
     return ctx;
   };
 }
+// The public deck starts by itself 3 s after load (presenter/src/presenter.js): the checks drive the deck themselves, so every
+// page they open turns that off; « socle » checks the autostart itself with ?autoplay=1.
+{ const open = b.newContext.bind(b); b.newContext = async (o) => { const ctx = await open(o); await ctx.addInitScript(() => { window.DECK_NO_AUTOSTART = 1; }); return ctx; }; }
 const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
 // ---- the deck's own pause (site built without the presenter): the button is always there, pause lasts across slides, the deck steps ----
 async function pause(url, errs) {
@@ -1298,6 +1301,11 @@ async function runSocle(url, errs, ext) {
   ok(Boolean(s0.slide && s0.view), 'socle: page chargée (' + s0.slide + '/' + s0.view + ')');
   if (await p.evaluate(() => !!window.Presenter)) {
     ok(await p.evaluate(() => Presenter.state().mode !== 'playing'), 'socle: mode manuel par défaut');
+    const pa = await p.context().newPage(); await pa.goto(url + '?autoplay=1&3d=0&sound=0'); await pa.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 });
+    const a0 = await pa.evaluate(() => Presenter.state().playing), a1 = await pa.waitForFunction(() => Presenter.state().playing, null, { timeout: 12000 }).then(() => true, () => false); await pa.close();
+    const pr = await p.context().newPage(); await pr.goto(url + '?autoplay=1&role=screen&sound=0'); await pr.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 }); await pr.waitForTimeout(5000);
+    const r1 = await pr.evaluate(() => Presenter.state().playing); await pr.close();
+    ok(!a0 && a1 && !r1, 'socle: deck public, lecture lancée d\'elle-même 3 s après le chargement (?autoplay=1) ; jamais sur un rôle (' + JSON.stringify({ atLoad: a0, after: a1, role: r1 }) + ')');
   }
   const hdCheck = await p.evaluate(() => {
     const hd = document.getElementById('hd'), stg = document.getElementById('stage'), nav = document.getElementById('nav');

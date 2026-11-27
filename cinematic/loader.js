@@ -148,9 +148,9 @@
   var hdL = document.getElementById('lang'); if (hdL && window.MutationObserver) new MutationObserver(function () { if (ovL && ovL.title !== hdL.title) { ovL.title = hdL.title; ovL.setAttribute('aria-label', hdL.title); } }).observe(hdL, { attributes: true, attributeFilter: ['title'] });
   draw(false);
   var keep = saved(), want = q3d ? q3d === '1' : keep != null ? keep === '1' && gpu() : !small() && gpu();
-  api.default3d = want; if (!want) setUrl(false);
+  api.default3d = want; api.pending3d = want; if (!want) setUrl(false);   // pending3d: the presenter's autostart waits for the view
   if (want) window.addEventListener('load', function () { setTimeout(function () {
-    if (inst && inst.active) return; var end = function () { auto = false; quiet = false; setUrl(!!(inst && inst.active)); };
+    if (inst && inst.active) { api.pending3d = false; return; } var end = function () { auto = false; quiet = false; api.pending3d = false; setUrl(!!(inst && inst.active)); };
     auto = true; quiet = q3d !== '1'; api.enter().then(end, end);   // a machine that cannot: 2D, without a word (a forced ?3d=1 says why)
   }, 600); });
 })();
