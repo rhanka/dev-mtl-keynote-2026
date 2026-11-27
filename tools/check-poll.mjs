@@ -87,16 +87,18 @@ try {
     await scr.evaluate(() => { const v = document.createElement('video'); v.id = 'kd-test-clip'; document.querySelector('#stage iframe.on').contentDocument.body.appendChild(v); Object.defineProperty(v, 'paused', { get: () => false }); Object.defineProperty(v, 'readyState', { get: () => 4 }); }); await sleep(1300);
     ok((await qr(scr)).show === '', 'a video playing in the slide: QR hidden');
     await ctx.close(); }
-  // a scenario that hides usine/seg: the large QR and the simulated feed move to the next chapter it shows
+  // a scenario that hides usine/seg: the large QR and the simulated feed move to the last chapter it shows before it
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx);
     const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=fast-track&poll=' + encodeURIComponent(API)); await ready(rem);
-    const anchor = await rem.evaluate(() => { const ord = Presenter.order(), all = Deck.items().map((x) => x.s + '/' + x.v); return all.slice(all.indexOf('usine/seg')).find((k) => ord.indexOf(k) >= 0); });
+    const anchor = await rem.evaluate(() => { const ord = Presenter.order(), all = Deck.items().map((x) => x.s + '/' + x.v); return all.slice(0, all.indexOf('usine/seg') + 1).reverse().find((k) => ord.indexOf(k) >= 0); });
     await rem.waitForFunction(() => document.getElementById('sync-poll-btn').dataset.pollMode === 'rehearsal', null, { timeout: 15000 });
     await rem.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(800); await rem.evaluate((a) => DeckSync.go(a), anchor); await sleep(2500);
     ok(st.calls.filter((c) => /^simulate/.test(c)).length === 1, 'fast-track (usine/seg ' + (anchor === 'usine/seg' ? 'shown' : 'hidden') + '): simulated feed starts on ' + anchor);
     const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=fast-track&poll=' + encodeURIComponent(API)); await ready(scr);
     await scr.evaluate((a) => { DeckSync.startChrono(); DeckSync.go(a); }, anchor); await sleep(2500);
     ok((await qr(scr)).show === 'full', 'fast-track: QR large on ' + anchor);
+    await scr.evaluate(() => DeckSync.go('connaissance/inf')); await sleep(2500);
+    ok((await qr(scr)).show === '', 'fast-track: no QR on connaissance/inf');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
     for (const role of ['speaker', 'remote']) { const p = await ctx.newPage(); await p.goto(base + '?role=' + role + '&sync=off&poll=' + encodeURIComponent(API)); await ready(p); await p.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/seg'); }); await sleep(1500); ok((await qr(p)) === null, 'role=' + role + ': no QR overlay'); await p.close(); }

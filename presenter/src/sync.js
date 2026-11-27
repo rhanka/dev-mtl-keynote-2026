@@ -2586,8 +2586,9 @@
   // ---------- Audience poll: QR on the screen, rehearsal / live run, simulated feed (polls/README.md) ----------
   // Screen: the poll QR sits in a corner from the start of the talk (chrono started) up to the chapter before POLL_QR_END, never
   // from POLL_QR_END onward whatever the chrono, and is shown large on POLL_QR_CHAPTER; never over a video clip, never on the
-  // speaker view or the remote. A scenario that hides POLL_QR_CHAPTER gets the large QR (and the simulated feed) on the next
-  // chapter it shows (pollQrChapter, read from the running order each time, so it follows a hide / show).
+  // speaker view or the remote. A scenario that hides POLL_QR_CHAPTER gets the large QR (and the simulated feed) on the last
+  // chapter it shows before it (pollQrChapter, read from the running order each time, so it follows a hide / show); the large
+  // QR is never shown on or after POLL_QR_END either.
   // Pilots: one icon gives the poll mode kept by the poll backend (GET /api/polls/admin/mode): rehearsal (flask) or live run (red
   // dot). The remote toggles it (one-tap confirmation; POST admin/mode: going live, the backend backs the answers up and purges
   // them once). In rehearsal the remote also resets the answers at every back-to-start (POST admin/reset, backed up by the
@@ -2634,7 +2635,12 @@
     } catch (e) { /* another origin (file://) */ }
     return false;
   }
-  function pollQrChapter() { return visibleChapter(POLL_QR_CHAPTER); }
+  function pollQrChapter() {
+    var ord = Presenter.order(), all = Deck.items().map(function (x) { return x.s + '/' + x.v; }), i = all.indexOf(POLL_QR_CHAPTER), end = all.indexOf(POLL_QR_END);
+    if (i < 0 || (end >= 0 && i >= end)) i = end;
+    for (; i >= 0; i--) if (ord.indexOf(all[i]) >= 0 && (end < 0 || i < end)) return all[i];
+    return '';
+  }
   // Before POLL_QR_END in the full running order of the deck (hidden chapters included, so every scenario agrees).
   function pollBeforeEnd(ch) {
     var all = Deck.items().map(function (x) { return x.s + '/' + x.v; }), i = all.indexOf(ch), end = all.indexOf(POLL_QR_END);
