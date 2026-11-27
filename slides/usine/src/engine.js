@@ -117,10 +117,13 @@
     var res = new THREE.Vector2(W, H), scale = 1;
 
     // ---------- backend ----------
+    function mkRenderer() {
+      var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      r.setClearColor(0xffffff, 1); r.outputColorSpace = THREE.LinearSRGBColorSpace; return r;
+    }
     if (!opts.force2d) {
       try {
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-        renderer.setClearColor(0xffffff, 1); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+        renderer = mkRenderer();
         gl = renderer.getContext();
         var dbg = gl.getExtension('WEBGL_debug_renderer_info');
         E.rendererName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'WebGL';
@@ -129,8 +132,26 @@
     }
     if (!renderer) { ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; }
     E.webgl = !!renderer; E.software = software;
-    canvas.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); E.lost = true; });
-    canvas.addEventListener('webglcontextrestored', function () { E.lost = false; E.kick(); });
+    // A lost context leaves the canvas blank: the strokes are gone, the DOM labels stay (seen in the 3D mode of the deck,
+    // where the scene's own renderer competes for the GPU). When the browser gives the context back, three.js starts
+    // again from its defaults, so the white paper is set again. When it does not (GPU memory, too many contexts), the
+    // drawing moves to a fresh canvas: a new context, or Canvas2D once no context can be had.
+    var HEAL_MS = 1600, lostAt = 0, healT = 0, heals = 0;
+    function onLost(ev) { ev.preventDefault(); E.lost = true; lostAt = performance.now(); clearTimeout(healT); healT = setTimeout(heal, HEAL_MS); }
+    function onRestored() { clearTimeout(healT); E.lost = false; if (renderer) renderer.setClearColor(0xffffff, 1); dirty = true; E.kick(); }
+    function listen() { canvas.addEventListener('webglcontextlost', onLost); canvas.addEventListener('webglcontextrestored', onRestored); }
+    function heal() {
+      if (!E.lost || !renderer || paused) return;   // a paused slide is healed when it resumes
+      var old = canvas, fresh = old.cloneNode(false);
+      old.removeEventListener('webglcontextlost', onLost); old.removeEventListener('webglcontextrestored', onRestored);
+      try { renderer.dispose(); } catch (e) { /* its context is gone */ }
+      if (old.parentNode) old.parentNode.replaceChild(fresh, old);
+      canvas = fresh; E.canvas = fresh; renderer = null; heals++;
+      if (heals <= 3) { try { renderer = mkRenderer(); renderer.setSize(res.x, res.y, false); listen(); } catch (e) { renderer = null; } }
+      if (!renderer) { canvas.width = res.x; canvas.height = res.y; ctx2d = canvas.getContext('2d'); E.rendererName = 'Canvas2D fallback'; E.webgl = false; }
+      E.lost = false; E.heals = heals; dirty = true; E.kick();
+    }
+    E.canvas = canvas; listen();
 
     var quad = new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]);
     var quadIdx = [0, 1, 2, 0, 2, 3];
@@ -295,7 +316,7 @@
     E.idle = true;
     E.kick = function () { if (!raf && !paused) { running = true; lastNow = 0; raf = requestAnimationFrame(frame); } };
     E.pause = function () { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; };
-    E.resume = function () { if (paused) { paused = false; E.kick(); } };
+    E.resume = function () { if (paused) { paused = false; if (E.lost && performance.now() - lostAt > HEAL_MS) heal(); E.kick(); } };
     E.isPaused = function () { return paused; };
     E.renderNow = function () { var n = performance.now(); step(n); applyCam(); if (renderer) renderer.render(scene, camera); else draw2d(); if (opts.onFrame) opts.onFrame(false); };
     E.resize = function (k) {
