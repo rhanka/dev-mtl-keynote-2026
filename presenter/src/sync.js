@@ -2597,7 +2597,7 @@
     }
     return location.protocol === 'file:' ? '' : 'https://feedbacks.sent-tech.ca';
   })();
-  var POLL_SIM = (function () { var m = /^(\d{1,4})x(\d{1,4})$/.exec(qParam('pollsim', '[0-9x]+') || ''); return { count: m ? +m[1] : 150, durationSec: m ? +m[2] : 120 }; })();
+  var POLL_SIM = (function () { var m = /^(\d{1,4})x(\d{1,4})$/.exec(qParam('pollsim', '[0-9x]+') || ''); return { count: m ? +m[1] : 147, durationSec: m ? +m[2] : 240 }; })();
   var POLL_ACTOR = !!POLL_API && (ROLE === 'remote' || (ROLE === 'speaker' && qParam('polladmin', '1') === '1')); // the one tab that purges and simulates
   var POLL_SIM_KEY = 'kd-poll-sim-done';
   var poll = { mode: null, auth: 'unknown', warn: '', busy: false, chapter: null, timer: 0, toastTimer: 0 }; // auth: unknown | ok | unauth | forbidden | missing | offline
