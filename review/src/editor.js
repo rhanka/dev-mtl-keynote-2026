@@ -40,6 +40,9 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 #ed-hid[hidden]{display:none}#ed-hid h4{margin:0 0 6px;font-size:12px;color:#556}#ed-hid div.r{display:flex;gap:8px;align-items:center;padding:3px 0}#ed-hid code{font:600 12px ui-monospace,Menlo,monospace;flex:1}#ed-hid button{font:inherit;font-size:12px;padding:2px 8px;border:1px solid #c9cbe0;border-radius:6px;background:#fff;cursor:pointer}#ed-hid p{margin:6px 0 0;color:#556;font-size:12px}
 #ed-note{position:absolute;left:10px;top:44px;z-index:4;padding:7px 12px;border-radius:8px;background:#01055e;color:#fff;box-shadow:0 4px 14px #0004;font-size:13px;pointer-events:none}#ed-note[hidden]{display:none}
 #ed-panel{position:fixed}
+#ed-tools .tr{max-width:44ch;cursor:default}#ed-tools .tr[data-state=wait]{color:#a04a00}#ed-tools .tr[data-state=done]{color:#1a7f37}#ed-tools .tr[data-state=down],#ed-tools .tr[data-state=error]{color:#c22;cursor:pointer}
+#ed-tools button.ic.on{background:#eef0fb;border-color:#01055e}#ed-tools button.ic.off svg{opacity:.4}
+#ed-body iframe[hidden]{display:none}
 #ed-tools .sp{flex:1}#ed-tools .st{color:#556;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ed-tools .rk{color:#a04a00;cursor:help}
 #ed-cap{padding:5px 12px;background:#0b0d32;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
 #ed-cap b{color:#ffb27a;font-weight:600;margin-right:8px}
@@ -59,11 +62,18 @@ html{scroll-padding-top:34px}body{margin:0;padding:34px 22px 60vh;font:17px/1.75
 .s{display:block;margin:22px 0 4px;padding:2px 8px;border-top:1px solid #c9cbe0;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#01055e;cursor:pointer;user-select:all;letter-spacing:.02em}
 .s:first-child{margin-top:0}.s i{font:400 12px Inter,system-ui,sans-serif;color:#667;margin-left:8px}.s em{font:400 11px Inter,system-ui,sans-serif;color:#a04a00;margin-left:8px}
 .c{color:#ff6a00;cursor:pointer;padding:0 1px;user-select:all}.sel{outline:2px solid #ff6a00;border-radius:3px;background:#fff1e6}.now{background:#eef0fb}
+::highlight(tr-wait){background-color:#ffeab0}::highlight(tr-done){background-color:#dff5e3}::highlight(tr-err){background-color:#fde0e0}
 #line{position:fixed;left:0;right:0;top:30px;height:0;border-top:1px dashed #ff6a0088;pointer-events:none}
 #line::before{content:"lecture";position:absolute;right:6px;top:-15px;font:10px Inter,system-ui,sans-serif;color:#ff6a00aa}
 `;
 const LINE = 34; // the reading line, px from the top of the text area
 
+// Automatic translation (the "translate" icon, on by default): when a passage (the text between two ¶) was changed in one language
+// and the caret LEAVES it (another passage or slide, the text loses the focus, a save, the editor is closed; or 6 s without a key),
+// the same passage of the other language is translated by the local server (POST translate, review/translate.mjs → llm-mesh).
+// Passages added or removed are added or removed on the other side, so both languages keep the same ¶; each ◆ follows its
+// word. A passage translated here and then corrected by hand is never sent back to the language it came from, and is only
+// translated again when its source changes again. The other language lives in a hidden frame when it is not shown side by side.
 export function startEditor(cfg) {
   if (!cfg || !cfg.edit || !window.Deck || !window.Presenter || !window.PZTiming || !window.PRESENTER_SCRIPT) return;
   if (/[?#&]role=(speaker|remote|3d)(?:&|$)/.test(location.search + '&' + location.hash) || document.getElementById('ed-switch')) return;
@@ -86,12 +96,12 @@ export function startEditor(cfg) {
   sw.append(bSubs, bEdit); document.body.appendChild(sw);
   const panel = el('div', { id: 'ed-panel' }), tools = el('div', { id: 'ed-tools' }), cap = el('div', { id: 'ed-cap' }), body = el('div', { id: 'ed-body' }), side = el('div', { id: 'ed-side' }), msg = el('div', { id: 'ed-msg', hidden: '' }), hid = el('div', { id: 'ed-hid', hidden: '' }), note = el('div', { id: 'ed-note', hidden: '', role: 'status' });
   const SA = scenarioApi(cfg.api);
-  const ICON = { fork: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.3 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9 9 0 0 0 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', list: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M7 21v-7h10v7"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', micRedo: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path d="M17.5 2.5v3.2h3.2M17.7 5.5a4 4 0 0 1 4 1.6"/>' };
+  const ICON = { translate: '<path d="M3 6h9M7.5 4v2M5.2 6c.6 3 2.7 5.1 5.8 6.1M10.8 6c-.6 3-2.7 5.1-5.8 6.1"/><path d="M12.5 20l4-9.5 4 9.5M14 16.8h5"/>', fork: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.3 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9 9 0 0 0 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', list: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M7 21v-7h10v7"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', micRedo: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path d="M17.5 2.5v3.2h3.2M17.7 5.5a4 4 0 0 1 4 1.6"/>' };
   const icon = (name, title, fn, cls) => { const b = el('button', { type: 'button', class: 'ic' + (cls ? ' ' + cls : ''), title, 'aria-label': title }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>'; b.addEventListener('click', fn); return b; };
   
   const btn = (text, title, fn, cls) => { const b = el('button', { type: 'button', class: 'b' + (cls ? ' ' + cls : ''), title }, text); b.addEventListener('click', fn); return b; };
   const B = {
-    lang: el('span', { class: 'st' }), side: btn('Côte à côte', 'Afficher aussi l’autre langue, pour garder le même nombre de phrases', () => { S.pair = !S.pair; build(); }),
+    lang: el('span', { class: 'st' }), side: btn('Côte à côte', 'Afficher aussi l’autre langue, pour garder le même nombre de phrases', () => togglePair()),
     left: btn('◀', 'Déplacer le § ou le ◆ sélectionné vers le début (Alt+←)', () => move(-1)), right: btn('▶', 'Déplacer le § ou le ◆ sélectionné vers la fin (Alt+→)', () => move(1)),
     para: btn('+ ¶', 'Couper ici : ajoute un ¶ (fin de passage, donc de sous-titre) à la place du curseur — touche Entrée', () => addPara()),
     unpara: btn('− ¶', 'Retirer le ¶ voisin du curseur : les deux passages n’en font plus qu’un — Retour arrière juste après un ¶, Suppr juste avant', () => removePara()),
@@ -102,12 +112,16 @@ export function startEditor(cfg) {
     hide: icon('eyeOff', 'Masquer ce slide dans ce scénario', () => hideSlide()),
     hidden: icon('list', 'Slides masqués dans ce scénario', () => toggleHidden()),
     save: icon('save', 'Enregistrer', () => save(), 'pri'),
+    auto: icon('translate', 'Traduction automatique de l’autre langue', () => autoTranslate(!TR.on)),
+    tr: el('span', { class: 'st tr', id: 'ed-tr', role: 'status' }),
     retake: el('span', { class: 'rk' }), status: el('span', { class: 'st' })
   };
+  B.auto.id = 'ed-auto';
+  B.tr.addEventListener('click', () => { if (/^(down|error)$/.test(B.tr.dataset.state || '')) { held().forEach((l) => { TR.typed[l] = true; }); held().forEach((l) => flush(l, null)); } });
   B.fork.id = 'ed-fork'; B.hide.id = 'ed-hide'; B.hidden.id = 'ed-hidden'; B.save.id = 'ed-save';
   const scnBox = el('span', { id: 'ed-scn' }); scnBox.append(B.fork, B.name, B.hide, B.hidden);
   [B.para, B.unpara].forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault())); // the caret stays in the text
-  tools.append(scnBox, B.lang, B.side, B.para, B.unpara, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.status, B.save); // B.retake (voices to record again) stays out of the bar: see presenter/tools/subs-alt.mjs
+  tools.append(scnBox, B.lang, B.side, B.auto, B.para, B.unpara, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.tr, B.status, B.save); // B.retake (voices to record again) stays out of the bar: see presenter/tools/subs-alt.mjs
   panel.append(tools, cap, body, msg, hid, note); document.body.appendChild(panel);
   let noteT = 0; const notice = (t) => { note.textContent = t; note.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, 7000); }; // never blocks the typing
   const say = (t) => { B.status.textContent = t || ''; B.status.title = t || ''; };
@@ -117,7 +131,12 @@ export function startEditor(cfg) {
 
   // ---------- state ----------
   const S = { on: false, script: null, rev: '', order: [], pair: false, frames: {}, base: {}, tokens: {}, sel: null, cur: null, last: null, quiet: 0, pending: null, active: null, speaking: false, caretMute: 0, keep: 0, scn: [] };
-  const langs = () => (S.pair ? [uiLang(), other(uiLang())] : [uiLang()]);
+  const langs = () => (S.pair ? [uiLang(), other(uiLang())] : [uiLang()]); // the languages on screen
+  const held = () => Object.keys(S.frames); // the languages that have a text frame: the ones on screen, and the hidden one once a translation went into it
+  // Automatic translation: snap = the passages of each language as last seen in step with the other language; typed = a language
+  // changed since its last look; auto = the passages that are translations made here ('<lang>|<chapter>|<text>'); chain = one job at a time per chapter.
+  const TR = { on: true, snap: {}, typed: {}, at: null, chain: {}, auto: new Set(), idle: 0, gen: 0, hl: {} };
+  try { TR.on = window.localStorage.getItem('ed-autotr') !== '0'; } catch (e) { TR.on = true; }
 
   // The text shown for one language, as flat children of the frame's body: § and ◆ are small read-only elements, the rest is text.
   const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; e.textContent = ST.SECT + ' ' + s.id; const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'sous-titre alternatif' : '', s.retake ? 'voix à refaire' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
@@ -127,7 +146,7 @@ export function startEditor(cfg) {
   function fill(lang) {
     const f = S.frames[lang], d = f.contentDocument, doc = ST.renderDoc(T, S.script, S.order, lang); d.body.textContent = '';
     doc.forEach((s) => d.body.append(...sectNodes(d, s)));
-    scan(lang); S.base[lang] = JSON.stringify(read(lang));
+    scan(lang); S.base[lang] = JSON.stringify(read(lang)); TR.snap[lang] = passages(lang);
   }
   // One section drawn again from the script; the rest of the text, with its unsaved changes, is left alone. → false when its § is not in the text
   function refill(lang, id) {
@@ -301,9 +320,12 @@ export function startEditor(cfg) {
   let changeT = 0;
   function changed(lang) { if (scenario === FULL) ensureFork().catch(() => {}); clearTimeout(changeT); changeT = setTimeout(() => { scan(lang); paint(); drawSide(); }, 120); }
   function paint() {
-    const d = langs().filter(dirty); B.save.disabled = !d.length;
+    const d = held().filter(dirty), aside = d.filter((l) => !langs().includes(l)); B.save.disabled = !d.length;
     drawScn();
-    B.lang.textContent = 'Texte ' + langs().map((l) => l.toUpperCase() + (dirty(l) ? ' •' : '')).join(' | '); B.side.classList.toggle('on', S.pair);
+    B.lang.textContent = 'Texte ' + langs().map((l) => l.toUpperCase() + (dirty(l) ? ' •' : '')).join(' | ') + aside.map((l) => ' + ' + l.toUpperCase() + ' •').join(''); B.side.classList.toggle('on', S.pair);
+    B.lang.title = aside.length ? 'Le texte ' + aside.join(', ').toUpperCase() + ' a été traduit automatiquement : il sera enregistré avec ; « Côte à côte » le montre.' : '';
+    B.auto.classList.toggle('on', TR.on); B.auto.classList.toggle('off', !TR.on); B.auto.setAttribute('aria-pressed', TR.on ? 'true' : 'false');
+    B.auto.title = 'Traduction automatique de l’autre langue' + (TR.on ? ' : active — quand le curseur quitte un passage modifié (autre passage, autre slide, clic hors du texte, enregistrement, ou 6 s sans frappe), le même passage de l’autre langue est traduit. Cliquer pour la couper.' : ' : coupée. Cliquer pour l’activer.');
     const rk = S.script ? S.script.chapters.filter((c) => c.retake).map((c) => c.id) : []; B.retake.textContent = rk.length ? 'voix à refaire : ' + rk.length : ''; B.retake.title = rk.length ? 'Narration remplacée, voix pas encore réenregistrée — ces slides se jouent sans voix enregistrée : ' + rk.join(', ') : '';
     B.voice.hidden = !window.LiveVoice; B.voice.textContent = S.speaking ? '■ Arrêter' : '▶ Écouter ce passage';
     if (d.length) say('modifié, à enregistrer');
@@ -317,10 +339,11 @@ export function startEditor(cfg) {
     w.addEventListener('wheel', mine, { passive: true }); w.addEventListener('touchmove', mine, { passive: true }); d.documentElement.addEventListener('mousedown', (e) => { if (e.target === d.documentElement) mine(); });
     // The keys that move the caret: the caret drives the preview, not the scroll they cause.
     d.addEventListener('keydown', (e) => { if (/^(Page(Up|Down)|Home|End|Arrow(Up|Down|Left|Right))$/.test(e.key)) { S.active = lang; S.quiet = performance.now() + 700; } });
-    d.addEventListener('selectionchange', () => onCaret(lang));
+    d.addEventListener('selectionchange', () => { onCaret(lang); onSeat(lang); });
     d.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.s,.c')) S.caretMute = performance.now() + 450; }); // a click on a § or a ◆ previews that token, not the caret next to it
     d.addEventListener('focusin', () => { S.active = lang; });
     // The slide change we asked for must not take the keyboard away from the text (the caret would stop in the middle of a move).
+    w.addEventListener('blur', () => { setTimeout(() => { if (f.isConnected && !d.hasFocus()) { TR.at = null; flush(lang, null); } }, 250); }); // the text lost the focus: its changed passages are translated
     w.addEventListener('blur', () => { if (performance.now() > S.keep) return; setTimeout(() => { const a = document.activeElement; if (S.on && f.isConnected && (!a || a === document.body || !panel.contains(a))) { w.focus(); d.body.focus({ preventScroll: true }); } }, 0); });
     d.addEventListener('click', (e) => {
       S.active = lang; const t = e.target.closest ? e.target.closest('.s,.c') : null, list = scan(lang).tokens; let tok = null;
@@ -342,18 +365,31 @@ export function startEditor(cfg) {
       (e.getTargetRanges ? e.getTargetRanges() : []).forEach((r) => { const range = d.createRange(); range.setStart(r.startContainer, r.startOffset); range.setEnd(r.endContainer, r.endOffset); d.querySelectorAll('.s').forEach((s) => { if (range.intersectsNode(s)) hit.push(s.dataset.id); }); });
       if (hit.length && !w.confirm('Supprimer le § de ' + hit.join(', ') + ' ?\nSon texte rejoint le slide précédent : cela revient à retirer ce slide du fil.')) e.preventDefault();
     });
-    d.addEventListener('input', () => changed(lang));
+    d.addEventListener('input', () => { changed(lang); typed(lang); });
     d.addEventListener('paste', (e) => {
       e.preventDefault(); const html = e.clipboardData.getData('text/html'), frag = d.createDocumentFragment();
       if (/data-(ref|id)=/.test(html)) { const src = new DOMParser().parseFromString(html, 'text/html'); const walk = (n) => { if (n.nodeType === 3) frag.appendChild(d.createTextNode(n.data.replace(/\n/g, ' '))); else if (n.nodeType === 1) { if (n.dataset.id && S.order.includes(n.dataset.id)) frag.appendChild(sectEl(d, { id: n.dataset.id })); else if (n.dataset.ref) frag.appendChild(cueEl(d, n.dataset.ref)); else n.childNodes.forEach(walk); } }; src.body.childNodes.forEach(walk); }
       else frag.appendChild(d.createTextNode(e.clipboardData.getData('text/plain').replace(/\s*\n+\s*/g, ' ')));
-      const s = d.getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); r.deleteContents(); const last = frag.lastChild; r.insertNode(frag); if (last) { r.setStartAfter(last); r.collapse(true); s.removeAllRanges(); s.addRange(r); } changed(lang);
+      const s = d.getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); r.deleteContents(); const last = frag.lastChild; r.insertNode(frag); if (last) { r.setStartAfter(last); r.collapse(true); s.removeAllRanges(); s.addRange(r); } changed(lang); typed(lang);
     });
     d.addEventListener('drop', (e) => e.preventDefault());
   }
+  // One text frame. A hidden one holds the other language once a translation went into it (it is saved with the rest).
+  function frame(lang, hidden) {
+    const f = el('iframe', { title: 'Texte ' + lang.toUpperCase(), 'data-lang': lang }); if (hidden) f.hidden = true; body.insertBefore(f, side.parentNode === body ? side : null); S.frames[lang] = f;
+    const d = f.contentDocument; d.open(); d.write('<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><style>' + FRAME_CSS + '</style><body contenteditable="true" spellcheck="true"></body></html>'); d.close(); const ln = d.createElement('div'); ln.id = 'line'; d.documentElement.appendChild(ln); fill(lang); wire(lang); return f;
+  }
+  // "Côte à côte": the other language is shown next to the text, or put away. Nothing typed is lost either way.
+  function togglePair() {
+    const o = other(uiLang()); S.pair = !S.pair;
+    if (S.pair) { if (S.frames[o]) S.frames[o].hidden = false; else frame(o, false); const tok = S.cur; setTimeout(() => { if (S.pair && tok && S.frames[o]) follow(uiLang(), tok); }, 60); }
+    else if (S.frames[o]) { if (dirty(o) || TR.typed[uiLang()]) S.frames[o].hidden = true; else { S.frames[o].remove(); delete S.frames[o]; delete S.tokens[o]; delete S.base[o]; delete TR.snap[o]; delete TR.hl[o]; } if (S.active === o) S.active = uiLang(); if (S.sel && !S.sel.isConnected) select(null); }
+    paint(); drawSide();
+  }
   function build() {
     const keep = S.cur && S.cur.id; body.textContent = ''; S.frames = {}; S.tokens = {}; S.base = {}; select(null);
-    langs().forEach((lang) => { const f = el('iframe', { title: 'Texte ' + lang.toUpperCase(), 'data-lang': lang }); body.appendChild(f); S.frames[lang] = f; const d = f.contentDocument; d.open(); d.write('<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><style>' + FRAME_CSS + '</style><body contenteditable="true" spellcheck="true"></body></html>'); d.close(); const ln = d.createElement('div'); ln.id = 'line'; d.documentElement.appendChild(ln); fill(lang); wire(lang); });
+    TR.gen++; TR.snap = {}; TR.typed = {}; TR.at = null; TR.chain = {}; TR.hl = {}; clearTimeout(TR.idle);
+    langs().forEach((lang) => frame(lang, false));
     body.appendChild(side); S.active = uiLang(); S.cur = null; S.last = null; paint(); drawSide();
     scrollToKey(keep || P.state().id || S.order[0]);
   }
@@ -380,7 +416,8 @@ export function startEditor(cfg) {
   //      (a § removed, a slide that had no text…), mode "script" on those sections alone (flagged for a new take).
   // Sections that did not change are never sent in mode "script": it would turn their alternative subtitles into narration.
   async function save() {
-    const which = langs().filter(dirty); if (!which.length) return; const docs = {}, loose = [];
+    await settle(); // the passages still waiting for their translation go first: both languages are saved together
+    const which = held().filter(dirty); if (!which.length) return; const docs = {}, loose = [];
     try { await ensureFork(); } catch (e) { return; } // full-track is never written from the editor
     which.forEach((l) => { docs[l] = read(l); if (S.tokens[l].loose) loose.push(l.toUpperCase()); });
     if (loose.length) return alertBox('Texte avant le premier §', ['Du texte se trouve avant le premier § (' + loose.join(', ') + ') : placez-le après un §.']);
@@ -455,7 +492,7 @@ export function startEditor(cfg) {
   // Hidden slides: the deck reads them when it loads, so the page is loaded again (on the next slide still shown); the editor reopens.
   const reopen = (at) => { try { sessionStorage.setItem('kd-editor-on', '1'); } catch (e) { /* private mode */ } gotoScenario(scenario, at); };
   async function setHidden(id, on) {
-    if (langs().some(dirty)) return say('Enregistrez d’abord le texte (masquer ou afficher un slide recharge la page).');
+    if (held().some(dirty)) return say('Enregistrez d’abord le texte (masquer ou afficher un slide recharge la page).');
     try {
       await ensureFork(); const j = await SA.hide(scenario, id, on); S.scn = j.scenarios || S.scn; const h = hiddenNow(), off = (k) => h.includes(k) || h.includes(k.split('/')[0]);
       const its = Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v), now = (S.cur && S.cur.id) || P.state().id || its[0], i = Math.max(0, its.indexOf(now));
@@ -491,10 +528,108 @@ export function startEditor(cfg) {
     }).then((r) => { say(r && r.silent ? 'voix indisponible : texte seul' : ''); }, (e) => { alertBox('Voix indisponible', [String((e && e.message) || e)]); }).then(() => { S.speaking = false; paint(); });
   }
 
+  // ---------- automatic translation ----------
+  // The passages of every section of a language: the text between two ¶, with the ◆ it holds. → { id: [{ raw, clean, refs }] }
+  function passages(lang) {
+    const out = {};
+    scan(lang).sects.forEach((s) => { let n = 0; const list = s.text.split(ST.PARA).map((raw) => { const k = raw.split(ST.CUE).length - 1, refs = s.refs.slice(n, n + k); n += k; return { raw: ST.tidy(raw), clean: ST.tidy(raw.split(ST.CUE).join('')), refs }; }); if (!list[list.length - 1].clean) list.pop(); out[s.id] = list; });
+    return out;
+  }
+  const trNote = (state, text, title) => { B.tr.dataset.state = state; B.tr.textContent = text || ''; B.tr.title = (title || '') + (state === 'down' || state === 'error' ? ' — cliquer pour réessayer' : ''); };
+  function autoTranslate(on) {
+    TR.on = !!on; try { window.localStorage.setItem('ed-autotr', TR.on ? '1' : '0'); } catch (e) { /* private window */ }
+    clearTimeout(TR.idle); TR.typed = {}; TR.at = null; if (TR.on) held().forEach((l) => { TR.snap[l] = passages(l); }); // only what is typed from now on is translated
+    trNote('', '', ''); paint();
+  }
+  // A key was typed in `lang`: its passages are looked at when the caret leaves the one being typed, or after 6 s without a key.
+  function typed(lang) { if (!TR.on) return; TR.typed[lang] = true; clearTimeout(TR.idle); TR.idle = setTimeout(() => flush(lang, null), 6000); }
+  // The passage the caret is in: when it changes, the passages left behind are translated.
+  let seatT = 0;
+  function onSeat(lang) {
+    if (!TR.on || !S.on) return; clearTimeout(seatT);
+    seatT = setTimeout(() => {
+      const f = S.frames[lang]; if (!f || !f.contentDocument.hasFocus()) return; const c = caretTok(lang); if (!c) return;
+      const now = { lang, id: c.id, i: c.i }, was = TR.at; TR.at = now; if (was && was.lang === now.lang && was.id === now.id && was.i === now.i) return;
+      held().forEach((l) => flush(l, l === lang ? now : null));
+    }, 120);
+  }
+  // What changed in `lang` since its last look, section by section: the passages before and after the change are left alone, the
+  // ones in between are translated (`skip` = the passage the caret is in: a change that holds it waits until the caret leaves).
+  function flush(lang, skip) {
+    if (!TR.on || !S.on || !TR.typed[lang] || !S.frames[lang] || !TR.snap[lang]) return;
+    const cur = passages(lang), snap = TR.snap[lang]; let wait = false;
+    for (const id in cur) {
+      const a = snap[id] || [], b = cur[id]; let p = 0, s = 0;
+      while (p < a.length && p < b.length && a[p].clean === b[p].clean) p++;
+      while (s < a.length - p && s < b.length - p && a[a.length - 1 - s].clean === b[b.length - 1 - s].clean) s++;
+      if (p === a.length && p === b.length) continue;
+      if (skip && skip.id === id && skip.i >= p && skip.i < Math.max(b.length - s, p + 1)) { wait = true; continue; }
+      snap[id] = b; const job = { lang, id, old: a, cur: b, p, s, gen: TR.gen };
+      TR.chain[id] = (TR.chain[id] || Promise.resolve()).then(() => translate(job)).catch((e) => { console.error(e); trNote('error', 'traduction : erreur', String((e && e.message) || e)); });
+    }
+    TR.typed[lang] = wait; if (!wait) clearTimeout(TR.idle);
+  }
+  // Every changed passage is sent, and the answers are waited for (before a save).
+  async function settle() { if (!TR.on) return; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); const jobs = Object.values(TR.chain); if (jobs.length) await Promise.all(jobs); }
+  // The range of `cnt` passages of a section from passage `from` (their ¶ included); cnt 0 = the place where passage `from` starts.
+  function span(lang, id, from, cnt) {
+    const d = S.frames[lang].contentDocument, all = scan(lang), sect = all.sects.find((x) => x.id === id); if (!sect || !sect.el.isConnected) return null;
+    const paras = all.tokens.filter((t) => t.type === 'para' && t.sect === sect), r = d.createRange();
+    const tail = () => { let n = sect.el.nextSibling; while (n && !(n.nodeType === 1 && n.classList.contains('s'))) n = n.nextSibling; if (n) r.setEndBefore(n); else r.setEnd(d.body, d.body.childNodes.length); }; // the end of the section
+    const a = from ? paras[from - 1] : null; let open = false; // open: the passage before has no ¶ yet
+    if (!from) r.setStartAfter(sect.el); else if (a) r.setStart(a.node, a.offset + 1); else { tail(); r.collapse(false); open = true; }
+    if (!open) { const z = cnt ? paras[from + cnt - 1] : null; if (!cnt) r.collapse(true); else if (z) r.setEnd(z.node, z.offset + 1); else tail(); }
+    return { r, d, open };
+  }
+  // The colour of a passage being translated / translated / not translated (CSS highlights: nothing is added to the text).
+  function glow(lang, range, kind) {
+    const f = S.frames[lang], w = f && f.contentWindow; if (!w || !w.CSS || !w.CSS.highlights || !w.Highlight) return;
+    const h = TR.hl[lang] = TR.hl[lang] || {}; for (const k of ['wait', 'done', 'err']) { if (!h[k]) { h[k] = new w.Highlight(); w.CSS.highlights.set('tr-' + k, h[k]); } if (range) h[k].delete(range); }
+    if (range && kind) h[kind].add(range);
+  }
+  // Puts `list` ([{ text, refs }], one per passage) in place of `cnt` passages of a section. An action stays once in the text:
+  // a ◆ that comes with the translation leaves the place it had, a ◆ of the replaced passages that is not in it is kept after them.
+  function put(lang, id, from, cnt, list) {
+    const x = span(lang, id, from, cnt); if (!x) return null; const { r, d } = x, want = new Set(list.flatMap((p) => p.refs.filter(Boolean)));
+    const gone = [...d.querySelectorAll('.c')].filter((e) => r.intersectsNode(e)).map((e) => e.dataset.ref).filter((ref) => ref && !want.has(ref));
+    r.deleteContents(); d.querySelectorAll('.c').forEach((e) => { if (want.has(e.dataset.ref)) e.remove(); });
+    const frag = d.createDocumentFragment(); if (x.open) frag.appendChild(d.createTextNode(' ' + ST.PARA));
+    list.forEach((p) => { let n = 0; p.text.split(ST.CUE).forEach((part, j) => { if (j) { const ref = p.refs[n++]; frag.appendChild(ref ? cueEl(d, ref) : d.createTextNode(ST.CUE)); } frag.appendChild(d.createTextNode((j ? '' : ' ') + part)); }); frag.appendChild(d.createTextNode(' ' + ST.PARA)); });
+    gone.forEach((ref) => frag.appendChild(cueEl(d, ref)));
+    const first = frag.firstChild, last = frag.lastChild; r.insertNode(frag); if (first && last) { r.setStartBefore(first); r.setEndAfter(last); }
+    return r;
+  }
+  async function translate(job) {
+    const { lang: L, id, old, cur, p, s } = job, T = other(L), live = () => job.gen === TR.gen && S.on; if (!live()) return;
+    if (!S.frames[T]) frame(T, true); // the other language is not on screen: it gets a hidden frame, saved with the rest
+    const tgt = passages(T)[id]; if (!tgt) return; // that § is not in the other text
+    const n = old.length - s - p, same = tgt.length === old.length, one = same && cur.length - s - p === n; // one: the same passages, changed in place
+    let from = same ? p : 0, cnt = same ? n : tgt.length, items = (same ? cur.slice(p, cur.length - s) : cur).map((seg, k) => ({ seg, j: from + k })); // not cut the same way: the whole slide
+    // A passage that is itself a translation made here: its hand correction is kept and is not sent back to its source language.
+    if (one) items = items.filter((it) => { if (it.seg.clean === old[it.j].clean) return false; if (!TR.auto.has(L + '|' + id + '|' + old[it.j].clean)) return true; TR.auto.add(L + '|' + id + '|' + it.seg.clean); return false; });
+    const work = items.filter((it) => it.seg.clean); if (!work.length && one) return;
+    const where = T.toUpperCase() + ' · § ' + id + (work.length === 1 ? ' · passage ' + (work[0].j + 1) : work.length ? ' · ' + work.length + ' passages' : ''), wait = span(T, id, from, cnt);
+    const fail = (state, text) => { if (!live()) return; if (wait) glow(T, wait.r, wait.r.collapsed ? null : 'err'); if (TR.snap[L] && TR.snap[L][id] === cur) TR.snap[L][id] = old; trNote(state, text, where); }; // asked again with the next change of that slide
+    if (work.length) {
+      if (wait) glow(T, wait.r, wait.r.collapsed ? null : 'wait'); trNote('wait', 'traduction…', where);
+      let r; try { r = await call('/translate', { scenario, chapter: id, from: L, to: T, segments: work.map((it) => ({ text: it.seg.raw, before: (cur[it.j - 1] || {}).clean || '', after: (cur[it.j + 1] || {}).clean || '', was: one && tgt[it.j] ? tgt[it.j].clean : '' })) }); }
+      catch (e) { r = { ok: false, code: 'error', error: 'traduction : erreur — ' + String((e && e.message) || e) }; }
+      if (!live()) return;
+      if (!r || !r.ok || !Array.isArray(r.segments) || r.segments.length !== work.length) return fail(r && r.code === 'gateway-down' ? 'down' : 'error', (r && r.error) || 'traduction : erreur');
+      work.forEach((it, k) => { it.out = ST.tidy(String(r.segments[k].text || '')); it.model = r.model; });
+      const now = passages(T)[id]; if (!now || now.length !== tgt.length) return fail('error', 'traduction non appliquée : le texte ' + T.toUpperCase() + ' de ce slide a changé entre-temps');
+    }
+    if (wait) glow(T, wait.r, null);
+    const done = one ? work.map((it) => put(T, id, it.j, 1, [{ text: it.out, refs: it.seg.refs }])) : [put(T, id, from, cnt, items.map((it) => ({ text: it.seg.clean ? it.out : it.seg.raw, refs: it.seg.refs })))];
+    done.forEach((r) => { if (r) glow(T, r, 'done'); });
+    work.forEach((it) => TR.auto.add(T + '|' + id + '|' + ST.tidy(it.out.split(ST.CUE).join(''))));
+    (TR.snap[T] = TR.snap[T] || {})[id] = passages(T)[id] || []; paint(); drawSide();
+    trNote('done', 'traduit', where + (work[0] && work[0].model ? ' · ' + work[0].model : ''));
+  }
   // ---------- the switch ----------
   function toggle(on) {
     on = on == null ? !S.on : on; if (on === S.on) return; S.on = on; document.body.classList.toggle('ed-on', on); bSubs.classList.toggle('on', !on); bEdit.classList.toggle('on', on);
-    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; }
+    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); }
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
@@ -504,9 +639,9 @@ export function startEditor(cfg) {
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
     else if (S.on && S.sel && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -1 : 1); }
   }, true);
-  window.addEventListener('beforeunload', (e) => { if (S.on && langs().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (S.on && held().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
   // A subtitle that is an alternative text carries a small mark (local only).
   const subs = document.getElementById('pz-subs');
   if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }
-  window.DeckEditor = { toggle, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenNow(), dirty: langs().filter(dirty), cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
+  window.DeckEditor = { toggle, autoTranslate, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenNow(), dirty: held().filter(dirty), tr: { on: TR.on, state: B.tr.dataset.state || '', text: B.tr.textContent }, cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
 }
