@@ -745,6 +745,7 @@
       sentActive = false;
       slideSub = {};
       if (prev.clip || prev.chapter === 'decision/blind') applyManualClip('decision/blind', false, 0);
+      pollOnReset();
     }
 
     // 1. Language
@@ -1023,6 +1024,7 @@
     }
     if (MUTED_ROLE) silenceClips();
     broadcast('reset');
+    pollOnReset();
   }
 
   function doCycleMode() {
@@ -1771,7 +1773,8 @@
     chronoReset.addEventListener('click', function (e) { e.stopPropagation(); doChronoReset(); chronoReset.blur(); });
 
     var authBtn = makeAuthIconBtn('sync-auth-btn', 'sync-top-auth');
-    left.append(chronoBtn, chronoReset, authBtn);
+    pollBtn = makePollBtn('sync-poll-btn', 'sync-top-auth');
+    left.append(chronoBtn, chronoReset, authBtn, pollBtn);
 
     var clockBox = el('div', 'sync-clock-box');
     var remain = el('span', 'sync-remain', 'reste 0:00 à pitcher');
@@ -1964,7 +1967,8 @@
       landDelta.hidden = true;
       landBudget = el('span', 'sync-land-budget', 'sur 30:00');
       landAuth = makeAuthIconBtn('sync-land-auth', 'sync-land-auth');
-      landClock.append(landChrono, landRemain, landDelta, landBudget, landAuth);
+      pollLandBtn = makePollBtn('sync-land-poll', 'sync-land-auth');
+      landClock.append(landChrono, landRemain, landDelta, landBudget, landAuth, pollLandBtn);
 
       landFlash = el('div', 'sync-land-flash');
       landFlash.id = 'sync-land-flash';
@@ -2293,6 +2297,7 @@
 
   function render() {
     renderRemoteUI();
+    pollTick();
     var ps = Presenter.state();
     var lang = state.lang;
     var otherLang = lang === 'fr' ? 'en' : 'fr';
@@ -2570,10 +2575,216 @@
     try { var kept = JSON.parse(localStorage.getItem(SCN_KEY) || 'null'); if (kept && Date.now() - kept.at < 43200000 && (SCN.list || []).indexOf(kept.n) >= 0) bootScn = kept.n; } catch (e) { bootScn = null; }
     if (!bootScn && (SCN.list || []).indexOf(FAST) >= 0) bootScn = FAST;
   }
+  // ---------- Audience poll: QR on the screen, rehearsal / live run, simulated feed (polls/README.md) ----------
+  // Screen: the poll QR sits in a corner during the first POLL_QR_SEC seconds of the talk (from the start of the chrono) and is
+  // shown large on POLL_QR_CHAPTER; never over a video clip, never on the speaker view or the remote.
+  // Pilots: one icon gives the poll mode kept by the poll backend (GET /api/polls/admin/mode): rehearsal (flask) or live run (red
+  // dot). The remote toggles it (one-tap confirmation; POST admin/mode: going live, the backend backs the answers up and purges
+  // them once). In rehearsal the remote also resets the answers at every back-to-start (POST admin/reset, backed up by the
+  // backend, refused by it in a live run) and starts the simulated feed on POLL_QR_CHAPTER (POST admin/simulate). In a live run
+  // nothing is purged and nothing is simulated. Auth: the admin session cookie of the poll origin (same sign-in as the
+  // poll page, ADMIN_EMAILS); no token is ever held by the page. ?poll=<origin> picks another backend, ?poll=off disables.
+  var POLL_URL = 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage', POLL_HOST = 'dev-mtl-keynote-2026.sent-tech.ca', POLL_PATH = '/sondage';
+  // QR of POLL_URL, the same code as the title slide: rows of slides/ouverture/tools/qr-svg.mjs generateQrMatrix(POLL_URL).grid, base 36.
+  var POLL_QR_ROWS = '3x2udmn 208wjsx 2vrd00t 2vj22cd 2vn2bml 20mv77l 3xbl6yn dbnr4 2xn2pa4 2ajztd9 256oic4 6pd7j0 ryn8ai 16bohnv 2rdhkvi y7i2gs 19ojfll 371mjz 2rlf22e 14snmrh s48ce3 2pwr499 2kqfafq 2fmrmsu 2kbo1dc d4zrp 3x58lee 20hnyfy 2vogs1m 2vlbc7z 2vlue0c 2055qu4 3xhxd42';
+  var POLL_QR_CHAPTER = 'usine/seg', POLL_QR_SEC = 600, POLL_QR_OWN = { 'ouverture/titre': 1 }; // the title slide draws its own QR
+  var POLL_API = (function () {
+    var raw = qParam('poll', '[^&#]+');
+    if (raw != null) {
+      try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+      if (!raw || raw === '0' || raw === 'off' || raw === 'none') return '';
+      try { var u = new URL(raw); if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin; } catch (e) { /* ignore */ }
+      return '';
+    }
+    return location.protocol === 'file:' ? '' : 'https://feedbacks.sent-tech.ca';
+  })();
+  var POLL_SIM = (function () { var m = /^(\d{1,4})x(\d{1,4})$/.exec(qParam('pollsim', '[0-9x]+') || ''); return { count: m ? +m[1] : 147, durationSec: m ? +m[2] : 240 }; })();
+  var POLL_ACTOR = !!POLL_API && (ROLE === 'remote' || (ROLE === 'speaker' && qParam('polladmin', '1') === '1')); // the one tab that purges and simulates
+  var POLL_SIM_KEY = 'kd-poll-sim-done';
+  var poll = { mode: null, auth: 'unknown', warn: '', busy: false, chapter: null, timer: 0, toastTimer: 0 }; // auth: unknown | ok | unauth | forbidden | missing | offline
+  var pollQrEl = null, pollBtn = null, pollLandBtn = null, pollModal = null, pollModalAt = 0, pollToastEl = null;
+  var SVG_POLL_REHEARSAL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.6 14.5h8.8"/></svg>';
+  var SVG_POLL_LIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="#ff3b30"/></svg>';
+  function pollQrSvg() {
+    var rows = POLL_QR_ROWS.split(' '), n = rows.length, q = 4, d = '';
+    rows.forEach(function (row, r) {
+      var bits = parseInt(row, 36).toString(2); while (bits.length < n) bits = '0' + bits;
+      for (var c = 0, from = -1; c <= n; c++) { var on = c < n && bits.charAt(c) === '1'; if (on && from < 0) from = c; if (!on && from >= 0) { d += 'M' + (from + q) + ' ' + (r + q) + 'h' + (c - from) + 'v1h-' + (c - from) + 'z'; from = -1; } }
+    });
+    var full = n + 2 * q;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + full + ' ' + full + '" shape-rendering="crispEdges" role="img" aria-label="QR ' + POLL_URL + '"><rect width="' + full + '" height="' + full + '" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+  }
+  function pollClipOn() {
+    if (state.clip || readDecisionClipPlaying()) return true;
+    try {
+      var fs = document.querySelectorAll('#stage iframe.on');
+      for (var i = 0; i < fs.length; i++) { var vs = fs[i].contentDocument ? fs[i].contentDocument.querySelectorAll('video') : []; for (var j = 0; j < vs.length; j++) if (!vs[j].paused && !vs[j].ended && vs[j].offsetParent !== null && vs[j].readyState > 1) return true; }
+    } catch (e) { /* another origin (file://) */ }
+    return false;
+  }
+  // 'full' on the QR chapter, 'corner' during the first minutes of the talk, '' otherwise.
+  function pollQrWanted() {
+    var ch = deckChapter() || state.chapter;
+    if (pollClipOn()) return '';
+    if (ch === POLL_QR_CHAPTER) return 'full';
+    if (POLL_QR_OWN[ch]) return '';
+    return chronoHasStarted() && chronoElapsedSec() < POLL_QR_SEC ? 'corner' : '';
+  }
+  function buildPollQr() {
+    if (ROLE !== 'screen' || !stageEl || pollQrEl) return;
+    pollQrEl = el('div', 'sync-poll-qr'); pollQrEl.id = 'sync-poll-qr'; pollQrEl.dataset.show = ''; pollQrEl.setAttribute('aria-hidden', 'true');
+    var code = el('div', 'sync-poll-qr-code'); code.innerHTML = pollQrSvg();
+    var cap = el('div', 'sync-poll-qr-cap');
+    cap.append(el('b', 'sync-poll-qr-kicker', ''), el('span', 'sync-poll-qr-host', POLL_HOST), el('strong', 'sync-poll-qr-path', POLL_PATH), el('i', 'sync-poll-qr-hint', ''));
+    pollQrEl.append(code, cap); pollQrEl._cap = cap;
+    stageEl.appendChild(pollQrEl);
+  }
+  function renderPollQr() {
+    if (!pollQrEl) return;
+    var want = pollQrWanted(), fr = state.lang !== 'en';
+    if (pollQrEl.dataset.show !== want) { pollQrEl.dataset.show = want; pollQrEl.setAttribute('aria-hidden', want ? 'false' : 'true'); }
+    var k = pollQrEl._cap.children; k[0].textContent = fr ? 'Sondage en direct' : 'Live poll'; k[3].textContent = fr ? '~2 min · anonyme' : '~2 min · anonymous';
+  }
+
+  function pollCall(method, path, body) {
+    var opt = { method: method, credentials: 'include', cache: 'no-store' };
+    if (method !== 'GET') { opt.headers = { 'content-type': 'application/json', 'x-poll': '1' }; opt.body = JSON.stringify(body || {}); }
+    return fetch(POLL_API + '/api/polls/admin/' + path, opt).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) { return { ok: r.ok, status: r.status, data: data }; });
+    });
+  }
+  function pollToast(text) {
+    poll.warn = text || '';
+    if (!pollToastEl) { pollToastEl = el('div', 'sync-poll-toast'); pollToastEl.id = 'sync-poll-toast'; pollToastEl.setAttribute('role', 'status'); pollToastEl.hidden = true; document.body.appendChild(pollToastEl); }
+    pollToastEl.textContent = text || ''; pollToastEl.hidden = !text;
+    if (poll.toastTimer) clearTimeout(poll.toastTimer);
+    if (text) poll.toastTimer = setTimeout(function () { poll.toastTimer = 0; if (pollToastEl) pollToastEl.hidden = true; }, 6000);
+    renderPollMode();
+  }
+  // The mode as the backend holds it. Resolves to 'rehearsal', 'live' or null (unknown: nothing is purged, nothing is simulated).
+  function pollRefresh() {
+    if (!POLL_API) return Promise.resolve(null);
+    return pollCall('GET', 'mode').then(function (r) {
+      var m = r.ok && r.data && (r.data.mode === 'live' || r.data.mode === 'rehearsal') ? r.data.mode : null;
+      poll.auth = m ? 'ok' : r.status === 401 ? 'unauth' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'missing' : 'offline';
+      poll.mode = m; renderPollMode(); return m;
+    }, function () { poll.auth = 'offline'; poll.mode = null; renderPollMode(); return null; });
+  }
+  function pollFail(what, r) {
+    var fr = uiLang() !== 'en', why = !r ? (fr ? 'réseau' : 'network') : r.status === 404 ? (fr ? 'route absente (404)' : 'route missing (404)') : r.status === 401 || r.status === 403 ? (fr ? 'non autorisé' : 'not allowed') : 'HTTP ' + r.status;
+    pollToast('⚠ ' + what + ' : ' + why);
+  }
+  // Rehearsal only, checked again with the backend right before: the answers are backed up then removed by the backend
+  // (admin/reset; without { force: true } the backend itself refuses it in a live run).
+  function pollPurge() {
+    return pollCall('POST', 'reset', {}).then(function (r) { if (!r.ok) pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', r); return r.ok; }, function () { pollFail(uiLang() !== 'en' ? 'Purge du sondage' : 'Poll purge', null); return false; });
+  }
+  function pollSimDone(v) { try { if (v == null) return sessionStorage.getItem(POLL_SIM_KEY) === '1'; if (v) sessionStorage.setItem(POLL_SIM_KEY, '1'); else sessionStorage.removeItem(POLL_SIM_KEY); } catch (e) { /* storage blocked */ } return !!v; }
+  function pollOnReset() {
+    if (!POLL_ACTOR) return;
+    pollSimDone(false);
+    pollRefresh().then(function (m) { if (m === 'rehearsal') pollPurge(); });
+  }
+  function pollOnQrChapter() {
+    if (!POLL_ACTOR || pollSimDone()) return;
+    pollRefresh().then(function (m) {
+      if (m !== 'rehearsal' || pollSimDone() || (deckChapter() || state.chapter) !== POLL_QR_CHAPTER) return;
+      pollSimDone(true);
+      pollCall('POST', 'simulate', { count: POLL_SIM.count, durationSec: POLL_SIM.durationSec }).then(function (r) { if (!r.ok) { pollSimDone(false); pollFail(uiLang() !== 'en' ? 'Simulation du sondage' : 'Poll simulation', r); } }, function () { pollSimDone(false); pollFail(uiLang() !== 'en' ? 'Simulation du sondage' : 'Poll simulation', null); });
+    });
+  }
+  function pollSetMode(next) {
+    if (poll.busy) return;
+    poll.busy = true; renderPollMode();
+    var done = function () { poll.busy = false; pollRefresh(); }, fr = uiLang() !== 'en';
+    var put = function () {
+      return pollCall('POST', 'mode', next === 'live' ? { mode: next } : { mode: next, force: true }).then(function (r) {
+        if (!r.ok) pollFail(fr ? 'Mode du sondage' : 'Poll mode', r);
+        else { pollSimDone(next === 'live'); pollToast(next === 'live' ? (fr ? '● Run réel : plus de purge ni de simulation' : '● Live run: no purge, no simulation') : (fr ? 'Répétition : purge à chaque retour au début' : 'Rehearsal: purge at every restart')); }
+      }, function () { pollFail(fr ? 'Mode du sondage' : 'Poll mode', null); });
+    };
+    // To the live run: the backend backs the rehearsal answers up and purges them once, in the same call (nothing changes if the
+    // backup fails). Back to rehearsal: the confirmation given here is the { force: true } the backend asks for.
+    put().then(done, done);
+  }
+  function closePollConfirm() { if (pollModal) pollModal.hidden = true; }
+  function openPollConfirm(next) {
+    if (!pollModal) {
+      pollModal = el('div', 'dk-modal'); pollModal.id = 'sync-poll-confirm'; pollModal.setAttribute('role', 'dialog'); pollModal.setAttribute('aria-modal', 'true');
+      pollModal.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === pollModal && performance.now() - pollModalAt > 250) closePollConfirm(); });
+      document.body.appendChild(pollModal);
+    }
+    var fr = uiLang() !== 'en', live = next === 'live';
+    pollModal.innerHTML = '';
+    var card = el('div', 'dk-card'), head = el('div', 'dk-card-head');
+    head.appendChild(el('h2', '', live ? (fr ? 'Passer au run réel ?' : 'Switch to the live run?') : (fr ? 'Revenir en répétition ?' : 'Back to rehearsal?')));
+    var x = el('button', 'dk-card-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', fr ? 'Fermer' : 'Close'); x.addEventListener('click', closePollConfirm); head.appendChild(x);
+    card.appendChild(head);
+    card.appendChild(el('p', '', live
+      ? (fr ? 'Les réponses de test sont sauvegardées puis purgées, une fois. Ensuite : aucune purge, aucune simulation.' : 'Test answers are backed up then purged, once. After that: no purge, no simulation.')
+      : (fr ? 'Chaque retour au début purgera les réponses (après sauvegarde) et la simulation reprendra.' : 'Every restart will purge the answers (after a backup) and the simulation resumes.')));
+    var acts = el('div', 'dk-actions'), c = el('button', '', fr ? 'Annuler' : 'Cancel'), o = el('button', 'dk-pri', live ? (fr ? '● Run réel' : '● Live run') : (fr ? 'Répétition' : 'Rehearsal'));
+    c.type = 'button'; c.id = 'sync-poll-confirm-cancel'; c.addEventListener('click', closePollConfirm);
+    o.type = 'button'; o.id = 'sync-poll-confirm-ok'; o.dataset.next = next; o.addEventListener('click', function () { closePollConfirm(); pollSetMode(next); });
+    acts.append(c, o); card.appendChild(acts); pollModal.appendChild(card);
+    pollModalAt = performance.now(); pollModal.hidden = false;
+    try { o.focus(); } catch (e) { /* ignore */ }
+  }
+  function pollLogin() { location.assign(POLL_API + '/auth/login?return_to=' + encodeURIComponent(location.href)); }
+  function onPollBtn() {
+    if (poll.busy) return;
+    if (poll.auth === 'unauth' || poll.auth === 'forbidden') { pollLogin(); return; }
+    if (!poll.mode) { pollRefresh().then(function (m) { if (!m) pollFail(uiLang() !== 'en' ? 'Mode du sondage' : 'Poll mode', poll.auth === 'missing' ? { status: 404 } : null); }); return; }
+    if (ROLE !== 'remote') { pollRefresh(); return; } // the speaker view shows the mode; the remote changes it
+    openPollConfirm(poll.mode === 'live' ? 'rehearsal' : 'live');
+  }
+  function makePollBtn(id, cls) {
+    var b = makeIconBtn(id, 'sync-poll-btn ' + (cls || ''), SVG_POLL_REHEARSAL, 'Sondage', onPollBtn, '');
+    b.dataset.pollMode = 'unknown'; b.hidden = !POLL_API;
+    return b;
+  }
+  function pollModeTip() {
+    var fr = uiLang() !== 'en';
+    if (poll.auth === 'unauth') return fr ? 'Sondage : se connecter (admin)' : 'Poll: sign in (admin)';
+    if (poll.auth === 'forbidden') return fr ? 'Sondage : compte non admin' : 'Poll: not an admin account';
+    if (poll.mode === 'live') return fr ? 'Sondage : run réel' : 'Poll: live run';
+    if (poll.mode === 'rehearsal') return fr ? 'Sondage : répétition' : 'Poll: rehearsal';
+    return fr ? 'Sondage : mode inconnu' : 'Poll: mode unknown';
+  }
+  function renderPollMode() {
+    if (!poll) return;
+    [pollBtn, pollLandBtn].forEach(function (b) {
+      if (!b) return;
+      var kind = poll.mode || (poll.auth === 'unauth' || poll.auth === 'forbidden' ? 'unauth' : 'unknown');
+      if (b.dataset.pollMode !== kind) { b.dataset.pollMode = kind; b._ic.innerHTML = kind === 'live' ? SVG_POLL_LIVE : SVG_POLL_REHEARSAL; }
+      var tip = pollModeTip() + (poll.warn ? ' · ' + poll.warn : '');
+      b.title = tip; b.setAttribute('aria-label', tip);
+      b.classList.toggle('is-busy', poll.busy); b.classList.toggle('is-warn', !!poll.warn);
+      if (b._badge) b._badge.textContent = poll.warn ? '!' : kind === 'unknown' ? '?' : kind === 'unauth' ? '🔒' : '';
+    });
+  }
+  function pollTick() {
+    if (!poll) return; // render() may run before this section is set up
+    var ch = deckChapter() || state.chapter;
+    if (ch !== poll.chapter) { var was = poll.chapter; poll.chapter = ch; if (was != null && ch === POLL_QR_CHAPTER) pollOnQrChapter(); }
+    renderPollQr();
+  }
+  function pollInit() {
+    buildPollQr();
+    poll.chapter = deckChapter() || state.chapter;
+    if (!poll.timer) poll.timer = setInterval(pollTick, 1000);
+    if (POLL_API && (ROLE === 'remote' || ROLE === 'speaker')) {
+      pollRefresh(); setInterval(function () { if (!document.hidden && !poll.busy) pollRefresh(); }, 30000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && !poll.busy) pollRefresh(); });
+    }
+    pollTick(); renderPollMode();
+  }
+
   function bootSync() {
     if (ROLE === 'remote' || ROLE === 'speaker') { state.chapter = deckChapter() || state.chapter; if (!Deck.scenarioGo) Deck.scenarioGo = doSetScenario; }
     postMsg({ type: 'hello', from: TAB_ID, role: ROLE, armed: armed });
     connectRemote();
+    pollInit();
     render();
   }
   if (bootScn && bootScn !== SCENARIO) switchScenario(bootScn).then(bootSync, bootSync); else bootSync();
