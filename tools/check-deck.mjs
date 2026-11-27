@@ -580,7 +580,7 @@ async function sync(url, errs) {
   // Remote (smartphone viewport, via ?role=remote query string): thumb targets >= 56 px, muted, ArrowRight propagates, landscape auto-rotation fullscreen
   const pRem = await ctx.newPage(); hook(pRem);
   await pRem.setViewportSize({ width: 390, height: 844 });
-  await pRem.goto(url + '?role=remote');
+  await pRem.goto(url + '?role=remote&scenario=full-track'); // the walk below is the full-track one (a remote without ?scenario= starts on fast-track)
   await pRem.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pRem.waitForTimeout(400);
   const remCheck = await pRem.evaluate(async () => {
@@ -1104,7 +1104,7 @@ async function sync(url, errs) {
       mockAuthCode = code;
       const ctxA = await b.newContext({ viewport: { width: 390, height: 844 } });
       const pA = await ctxA.newPage(); pA.on('pageerror', (e) => errs.push(e.message));
-      await pA.goto(url + '?role=remote&sync=' + encodeURIComponent(selfOrigin), { waitUntil: 'domcontentloaded' });
+      await pA.goto(url + '?role=remote&scenario=full-track&sync=' + encodeURIComponent(selfOrigin), { waitUntil: 'domcontentloaded' });
       await pA.waitForFunction((st) => document.getElementById('sync-auth-btn')?.dataset.authStatus === st, expectStatus, { timeout: 15000 }).catch(() => {});
       await pA.waitForTimeout(200);
       authStates[code] = await pA.evaluate(() => {
@@ -1235,8 +1235,41 @@ async function scenarios(url, errs) {
   ok(followed && sScr.first === TEXT && /[?&]scenario=test-track/.test(sScr.search) && /[?&]role=screen/.test(sScr.search) && /[?&]sound=0/.test(sScr.search), 'scenario sync: the screen follows the speaker\'s scenario and keeps its own parameters (' + (sScr.search || 'no reload') + ')');
   await pSpk.bringToFront(); await pSpk.click('#sync-next');
   const remFollowed = await pRem.waitForFunction(() => window.PRESENTER_SCENARIO && PRESENTER_SCENARIO.name === 'test-track' && window.Presenter, null, { timeout: 15000 }).then(() => true, () => false);
-  ok(remBefore === 'full-track' && remFollowed && (await read(pSpk)).name === 'test-track', 'scenario sync: a second pilot keeps its scenario on connection and follows on the speaker\'s next action (' + remBefore + ' -> ' + (remFollowed ? 'test-track' : 'no reload') + ')');
+  ok(remBefore === 'full-track' && remFollowed && (await read(pSpk)).name === 'test-track', 'scenario sync: a second pilot keeps its scenario on connection and follows on the speaker\'s next action (' + remBefore + ' -> ' + (remFollowed ? 'test-track' : 'not followed') + ')');
   await ctx.close();
+  // The remote chooses "Fast track / Full track" (fast-track by default): screen and speaker switch IN PLACE, hidden chapters are skipped.
+  const ctx2 = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx2.route(/\/presenter\/scenario\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: SCN.scenarioJs([{ name: 'fast-track', v: 't1', drop: [], hidden: HID }]) }));
+  await ctx2.route(/\/presenter\/scenarios\/fast-track\/script-data\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.PRESENTER_SCRIPT = ' + JSON.stringify({ ...full, scenario: 'fast-track', chapters: full.chapters.map((c) => (c.id === first ? { ...c, fr: [TEXT, ...c.fr.slice(1)] } : c)) }) + ';\n' }));
+  const open2 = async (q) => { const p = await ctx2.newPage(); hook(p); await p.goto(url + q); await ready(p); await p.waitForFunction(() => window.DeckSync, null, { timeout: 20000 }); return p; };
+  const fScr = await open2('?role=screen&sound=0&sync=0'), fSpk = await open2('?role=speaker&sync=0');
+  await fScr.evaluate(() => { window.__samePage = 1; }); await fSpk.evaluate(() => { window.__samePage = 1; });
+  const fRem = await open2('?role=remote&sync=0');
+  const onScn = (p, n) => p.waitForFunction((n) => window.DeckSync && DeckSync.scenario() === n && PRESENTER_SCENARIO.name === n, n, { timeout: 15000 }).then(() => true, () => false);
+  const fast = [await onScn(fRem, 'fast-track'), await onScn(fScr, 'fast-track'), await onScn(fSpk, 'fast-track')];
+  const view = (p) => p.evaluate(() => ({ same: window.__samePage === 1, order: Presenter.order(), first: window.PRESENTER_SCRIPT.chapters[0].fr[0], count: Presenter.totals().count, at: Deck.state().slide + '/' + Deck.state().view, search: location.search,
+    btns: [...document.querySelectorAll('#sync-scn .sync-scn-btn')].map((x) => x.textContent + (x.classList.contains('is-on') ? '*' : '')).join('|') }));
+  const vScr = await view(fScr), vSpk = await view(fSpk), vRem = await view(fRem), hiddenIn = (o) => o.some((k) => k.startsWith(hidS + '/')) || (hidC && o.includes(hidC));
+  ok(fast.every(Boolean) && vScr.same && vSpk.same && vScr.first === TEXT && !hiddenIn(vScr.order) && !hiddenIn(vSpk.order) && !hiddenIn(vRem.order) && vRem.btns === 'Fast track*|Full track' && vSpk.btns === 'Fast track*|Full track' && vRem.count === vRem.order.length && vRem.count < s0.order.length && /scenario=fast-track/.test(vRem.search),
+    'scenario sync: a remote without ?scenario= starts on fast-track; screen and speaker follow in place (no page load), texts, order and chrono are the fast-track ones, the choice shows on remote and speaker (' + fast.join() + ', ' + vRem.btns + ', ' + vRem.count + '/' + s0.order.length + ' chapters)');
+  const lastBefore = s0.order.filter((k) => k.startsWith(hidBefore + '/')).pop(), firstAfter = vRem.order.find((k) => k.startsWith(hidAfter + '/'));
+  await fRem.bringToFront(); await fRem.evaluate((k) => DeckSync.go(k), lastBefore); await fScr.waitForFunction((k) => Deck.state().slide + '/' + Deck.state().view === k && !Deck.state().transition, lastBefore, { timeout: 20000 }).catch(() => {});
+  await fRem.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await fRem.waitForTimeout(600); await fRem.evaluate(() => DeckSync.next()); // (the 1440 px remote is in its landscape layout: the dock is not shown)
+  const skipped = await fScr.waitForFunction((k) => Deck.state().slide + '/' + Deck.state().view === k && !Deck.state().transition, firstAfter, { timeout: 20000 }).then(() => true, () => false);
+  ok(skipped && (await view(fRem)).at === firstAfter, 'scenario sync: on fast-track the remote\'s next from ' + lastBefore + ' skips the hidden slide ' + hidS + ' and lands on ' + firstAfter + ' on remote and screen (screen ' + (await view(fScr)).at + ')');
+  await fRem.evaluate(() => document.querySelector('#sync-scn .sync-scn-btn[data-scenario="full-track"]').click());
+  const full2 = [await onScn(fRem, 'full-track'), await onScn(fScr, 'full-track'), await onScn(fSpk, 'full-track')], wScr = await view(fScr), wSpk = await view(fSpk), wRem = await view(fRem);
+  ok(full2.every(Boolean) && wScr.same && wSpk.same && hiddenIn(wScr.order) && wScr.order.length === s0.order.length && wScr.first === full.chapters[0].fr[0] && wScr.at === firstAfter && wRem.btns === 'Fast track|Full track*' && wSpk.btns === 'Fast track|Full track*' && wRem.count === s0.order.length,
+    'scenario sync: « Full track » on the remote brings every screen back to full-track in place, on the same chapter, hidden slides shown again (' + full2.join() + ', ' + wScr.at + ', ' + wScr.order.length + ' chapters)');
+  await fRem.evaluate(() => DeckSync.prev()); const backHid = await fScr.waitForFunction((s) => Deck.state().slide === s && !Deck.state().transition, hidS, { timeout: 20000 }).then(() => true, () => false);
+  ok(backHid, 'scenario sync: on full-track the remote\'s previous from ' + firstAfter + ' shows the slide fast-track hides (' + hidS + ')');
+  await fRem.waitForFunction(() => !Deck.state().transition, null, { timeout: 20000 }); await fRem.waitForTimeout(600);
+  await fRem.evaluate(() => document.querySelector('#sync-scn .sync-scn-btn[data-scenario="fast-track"]').click()); const fast3 = [await onScn(fRem, 'fast-track'), await onScn(fScr, 'fast-track')];
+  const moved = await fScr.waitForFunction((k) => Deck.state().slide + '/' + Deck.state().view === k && !Deck.state().transition, firstAfter, { timeout: 20000 }).then(() => true, () => false);
+  await fRem.evaluate(() => DeckSync.goHome()); await fScr.waitForFunction((k) => Deck.state().slide + '/' + Deck.state().view === k, vRem.order[0], { timeout: 20000 }).catch(() => {}); await fScr.waitForTimeout(500);
+  ok(fast3.every(Boolean) && moved && (await view(fScr)).at === vRem.order[0] && (await fScr.evaluate(() => DeckSync.scenario())) === 'fast-track' && (await fRem.evaluate(() => DeckSync.scenario())) === 'fast-track',
+    'scenario sync: back to « Fast track » on a hidden chapter moves every screen to the next shown one (' + firstAfter + '); back to start keeps fast-track');
+  await ctx2.close();
 }
 // ---- modular groups for conditional CI (socle, slides, cinematic, viewer-sample, organiser, polls-review) ----
 const hookPage = (p, errs, ext, extraOrigins = []) => {
