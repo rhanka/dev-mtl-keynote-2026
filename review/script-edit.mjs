@@ -1,9 +1,11 @@
 // Routes of the local script editor ("Éditable" mode of the deck page, review/src/editor.js). EDIT=1 only, loopback only:
 // review/server.mjs mounts them under /__review/api. Nothing of this is in the published site.
 //   GET  /script?scenario=            -> { scenario, rev, chapters: [{ id, fr, en, cues, subsAlt, retake }] }
-//   POST /script/save                 { scenario, rev, mode: 'subs' | 'script', docs: { fr?, en? }, shown, dryRun?, confirmed? }
+//   POST /script/save                 { scenario, mode: 'subs' | 'script', docs: { fr?, en? }, shown, dryRun?, confirmed? }
 //                                     mode 'script' with one language: a ¶ added or removed there cuts the other language the same way
 //                                     -> { ok, changes, warnings, confirm, errors, rev, chapters }   (dryRun: nothing is written)
+//                                     the text sent is applied onto the file as it is now, never refused because the file changed
+//                                     since the editor read it (autosave); rev = the revision after the call
 // The script is read and written through review/script-store.mjs only (one file per scenario). Every write adds one line
 // per changed chapter to presenter/subs-alt.log.jsonl (before / after), listed by `node presenter/tools/subs-alt.mjs`.
 import fs from 'node:fs';
@@ -95,7 +97,6 @@ export function registerScriptRoutes(api, options = {}) {
   api.post('/script/save', async (c) => {
     const b = await c.req.json().catch(() => null); if (!b || !b.docs || (b.mode !== 'subs' && b.mode !== 'script')) return c.json({ error: 'bad request' }, 400);
     const scenario = name(b.scenario), script = load(scenario); if (!script) return c.json({ error: 'scénario inconnu : ' + scenario }, 404);
-    if (b.rev && b.rev !== revOf(script)) return c.json({ error: 'Le script a changé sur le disque depuis l’ouverture de l’éditeur : rechargez le texte (bouton ↻), vos changements non enregistrés seront à refaire.', stale: true }, 409);
     const docs = {}; for (const l of ['fr', 'en']) if (Array.isArray(b.docs[l])) docs[l] = b.docs[l].map((s) => ({ id: String(s.id), text: String(s.text || ''), refs: Array.isArray(s.refs) ? s.refs.map((r) => (r ? String(r) : null)) : [] }));
     const at = new Date().toISOString(), r = applyFree(T, script, docs, { mode: b.mode, shown: Array.isArray(b.shown) ? b.shown.map(String) : undefined, now: at });
     r.errors = r.errors.map((e) => e.split('« Appliquer au script »').join('« Remplacer la narration »')); // the name the button has now

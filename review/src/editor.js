@@ -7,7 +7,8 @@
 // and removed freely (Enter, Backspace, "+ ¶" / "− ¶").
 // The bar is made of icons (the explanation is their tooltip). From the left: the mode switch, then the SCENARIO: a fork icon
 // (copy this scenario under a new name) and its name as a field renamed in place (Enter or leaving the field validates, Esc
-// cancels). To the right: ONE save. In the text, an eye at the left of each § hides that slide in this scenario, at once and
+// cancels). To the right: ONE save (also Ctrl+S, and automatic: see save()).
+// In the text, an eye at the left of each § hides that slide in this scenario, at once and
 // without a reload: its text stays, greyed and editable, and neither the deck nor the preview shows it.
 // The save picks the mode of the routes by itself, so that no slide goes silent: "subs" whenever the server takes the text
 // that way (the recorded take keeps playing, the new text is what the subtitles show; the chapter is listed by
@@ -42,7 +43,7 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 #ed-tools .tr{max-width:44ch;cursor:default}#ed-tools .tr[data-state=wait]{color:#a04a00}#ed-tools .tr[data-state=done]{color:#1a7f37}#ed-tools .tr[data-state=down],#ed-tools .tr[data-state=error]{color:#c22;cursor:pointer}
 #ed-tools button.ic.on{background:#eef0fb;border-color:#01055e}#ed-tools button.ic.off svg{opacity:.4}
 #ed-body iframe[hidden]{display:none}
-#ed-tools #ed-save{width:36px;height:30px;margin-left:4px;order:99}#ed-tools #ed-save svg{width:19px;height:19px}#ed-tools #ed-save:disabled{opacity:.75;background:#fff;color:#556;border-color:#c9cbe0}#ed-tools #ed-save:not(:disabled){background:#ff6a00;border-color:#ff6a00;color:#fff}#ed-tools #ed-save:not(:disabled)::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#c22;border:2px solid #fff}
+#ed-tools #ed-save{width:36px;height:30px;margin-left:4px;order:99}#ed-tools #ed-save svg{width:19px;height:19px}#ed-tools #ed-save:disabled{opacity:.75;background:#fff;color:#556;border-color:#c9cbe0}#ed-tools #ed-save:not(:disabled){background:#ff6a00;border-color:#ff6a00;color:#fff}#ed-tools #ed-save.hold:not(:disabled){box-shadow:0 0 0 3px #ffd0a8;animation:ed-hold 1.2s ease-in-out 3}@keyframes ed-hold{50%{box-shadow:0 0 0 6px #ffb37a}}#ed-tools #ed-save:not(:disabled)::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#c22;border:2px solid #fff}
 #ed-tools .sp{flex:1}#ed-tools .st{color:#556;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ed-tools .rk{color:#a04a00;cursor:help}
 #ed-cap{padding:5px 12px;background:#0b0d32;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
 #ed-cap b{color:#ffb27a;font-weight:600;margin-right:8px}
@@ -112,7 +113,7 @@ export function startEditor(cfg) {
     fork: icon('fork', 'Scénarios : en choisir un autre, ou forker celui-ci (copie sous un nouveau nom)', () => Deck.scenarioMenu(B.fork, [{ label: 'Forker « ' + scenario + ' »', title: 'En faire une copie sous un nouveau nom, et continuer dans la copie', go: () => fork() }])),
     name: el('input', { id: 'ed-name', type: 'text', maxlength: '40', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Nom du scénario' }),
     del: icon('trash', 'Supprimer ce scénario', () => removeScenario()),
-    save: icon('save', 'Enregistrer', () => save(), 'pri'),
+    save: icon('save', 'Enregistrer (Ctrl+S) — l’enregistrement est aussi automatique', () => save(), 'pri'),
     auto: icon('translate', 'Traduction automatique de l’autre langue', () => autoTranslate(!TR.on)),
     tr: el('span', { class: 'st tr', id: 'ed-tr', role: 'status' }),
     retake: el('span', { class: 'rk' }), status: el('span', { class: 'st' })
@@ -345,7 +346,7 @@ export function startEditor(cfg) {
     d.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.s,.c')) S.caretMute = performance.now() + 450; }); // a click on a § or a ◆ previews that token, not the caret next to it
     d.addEventListener('focusin', () => { S.active = lang; });
     // The slide change we asked for must not take the keyboard away from the text (the caret would stop in the middle of a move).
-    w.addEventListener('blur', () => { setTimeout(() => { if (f.isConnected && !d.hasFocus()) { TR.at = null; flush(lang, null); } }, 250); }); // the text lost the focus: its changed passages are translated
+    w.addEventListener('blur', () => { setTimeout(() => { if (f.isConnected && !d.hasFocus()) { TR.at = null; flush(lang, null); autosave(); } }, 250); }); // the text lost the focus: its changed passages are translated, and saved
     w.addEventListener('blur', () => { if (performance.now() > S.keep) return; setTimeout(() => { const a = document.activeElement; if (S.on && f.isConnected && (!a || a === document.body || !panel.contains(a))) { w.focus(); d.body.focus({ preventScroll: true }); } }, 0); });
     d.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('.e')) { e.preventDefault(); toggleHide(e.target.closest('.s').dataset.id); return; }
@@ -359,6 +360,7 @@ export function startEditor(cfg) {
       if ((e.key === 'Backspace' || e.key === 'Delete') && !e.altKey && !e.ctrlKey && !e.metaKey && keyPara(d, e.key === 'Backspace' ? -1 : 1)) { e.preventDefault(); return; }
       if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.sel) { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); return; }
       if (e.altKey && e.code === 'KeyE') { e.preventDefault(); toggle(false); return; }
+      if (saveKey(e)) return;
       if (e.altKey && e.code === 'KeyL' && window.LiveVoice) { e.preventDefault(); listen(); return; }
       if (e.key === 'Escape') select(null);
     });
@@ -368,7 +370,7 @@ export function startEditor(cfg) {
       (e.getTargetRanges ? e.getTargetRanges() : []).forEach((r) => { const range = d.createRange(); range.setStart(r.startContainer, r.startOffset); range.setEnd(r.endContainer, r.endOffset); d.querySelectorAll('.s').forEach((s) => { if (range.intersectsNode(s)) hit.push(s.dataset.id); }); });
       if (hit.length && !w.confirm('Supprimer le § de ' + hit.join(', ') + ' ?\nSon texte rejoint le slide précédent : cela revient à retirer ce slide du fil.')) e.preventDefault();
     });
-    d.addEventListener('input', () => { changed(lang); typed(lang); });
+    d.addEventListener('input', () => { changed(lang); typed(lang); autosave(3000); });
     d.addEventListener('paste', (e) => {
       e.preventDefault(); const html = e.clipboardData.getData('text/html'), frag = d.createDocumentFragment();
       if (/data-(ref|id)=/.test(html)) { const src = new DOMParser().parseFromString(html, 'text/html'); const walk = (n) => { if (n.nodeType === 3) frag.appendChild(d.createTextNode(n.data.replace(/\n/g, ' '))); else if (n.nodeType === 1) { if (n.dataset.id && S.order.includes(n.dataset.id)) frag.appendChild(sectEl(d, { id: n.dataset.id })); else if (n.dataset.ref) frag.appendChild(cueEl(d, n.dataset.ref)); else n.childNodes.forEach(walk); } }; src.body.childNodes.forEach(walk); }
@@ -410,7 +412,7 @@ export function startEditor(cfg) {
   }
   async function load() {
     say('chargement…');
-    try { const j = await call('/script?scenario=' + scenario); if (j.error) throw new Error(j.error); S.script = { chapters: j.chapters }; S.rev = j.rev; S.order = orderAll(); patch(j.chapters); build(); say(''); SA.list().then((l) => { S.scn = l; drawScn(); }, () => {}); }
+    try { const j = await call('/script?scenario=' + scenario); if (j.error) throw new Error(j.error); S.script = { chapters: j.chapters }; S.rev = j.rev; S.order = orderAll(); patch(j.chapters); build(); hold(''); say(''); SA.list().then((l) => { S.scn = l; drawScn(); }, () => {}); }
     catch (e) { say(''); alertBox('Éditeur indisponible', [String(e.message || e)]); }
   }
   // The ONE save. It never asks which kind of save: section by section, it takes the way that keeps the recorded voice playing.
@@ -419,47 +421,57 @@ export function startEditor(cfg) {
   //      presenter/tools/subs-alt.mjs as voices to record again); when the server refuses that for a change of structure
   //      (a § removed, a slide that had no text…), mode "script" on those sections alone (flagged for a new take).
   // Sections that did not change are never sent in mode "script": it would turn their alternative subtitles into narration.
-  async function save() {
+  // auto: the automatic save (the caret left a changed passage, the text lost the focus, the editor closes, or 3 s without a
+  // key). It never asks nor opens a box: what needs a yes (something removed) or is refused stays in the page, the save icon
+  // says why (hold) and the click on it, or Ctrl+S, asks as usual.
+  let saving = false, autoT = 0, heldWhy = '';
+  const hold = (why) => { heldWhy = why || ''; B.save.classList.toggle('hold', !!why); B.save.title = why ? 'Enregistrer (Ctrl+S) — pas enregistré automatiquement : ' + why : 'Enregistrer (Ctrl+S) — l’enregistrement est aussi automatique'; B.save.setAttribute('aria-label', B.save.title); };
+  const autosave = (ms) => { clearTimeout(autoT); autoT = setTimeout(() => { if (held().some(dirty)) save(true); }, ms || 0); };
+  async function save(auto) {
+    if (saving) return; saving = true; clearTimeout(autoT);
+    try { await saveNow(!!auto); } finally { saving = false; if (auto && !heldWhy && S.on && held().some(dirty)) autosave(3000); } // typed while it was saving
+  }
+  async function saveNow(auto) {
     // The passages still waiting for their translation go first (both languages are saved together), but a translation that
     // fails or does not answer (gateway down) never holds the save: 4 s at most, then the text is saved as it is.
     try { await Promise.race([settle(), new Promise((done) => setTimeout(done, 4000))]); } catch (e) { /* the translation says so in its own status */ }
     const which = held().filter(dirty); if (!which.length) return; const docs = {}, loose = [];
     try { await ensureFork(); } catch (e) { return; } // full-track is never written from the editor
     which.forEach((l) => { docs[l] = read(l); if (S.tokens[l].loose) loose.push(l.toUpperCase()); });
-    if (loose.length) return alertBox('Texte avant le premier §', ['Du texte se trouve avant le premier § (' + loose.join(', ') + ') : placez-le après un §.']);
+    if (loose.length) { const why = 'du texte se trouve avant le premier § (' + loose.join(', ') + ') : placez-le après un §.'; hold(why); return auto ? say('à enregistrer à la main') : alertBox('Texte avant le premier §', [why]); }
     const words = (s) => s.text.split(ST.CUE).join('').replace(/\s+/g, ' ').trim(), cueIds = new Set(), textIds = new Set();
     which.forEach((l) => { const was = JSON.parse(S.base[l]), wasBy = Object.fromEntries(was.map((s) => [s.id, s])), nowBy = Object.fromEntries(docs[l].map((s) => [s.id, s]));
       docs[l].forEach((s) => { const b = wasBy[s.id]; if (!b || words(b) !== words(s)) textIds.add(s.id); else if (JSON.stringify(b) !== JSON.stringify(s)) cueIds.add(s.id); });
       was.forEach((s) => { if (!nowBy[s.id]) textIds.add(s.id); }); });
     textIds.forEach((id) => cueIds.delete(id));
-    const only = (ids) => Object.fromEntries(which.map((l) => [l, docs[l].filter((s) => ids.has(s.id))])), done = []; let refused = false, onto = false;
-    msg.hidden = true; say('vérification…');
+    const only = (ids) => Object.fromEntries(which.map((l) => [l, docs[l].filter((s) => ids.has(s.id))])), done = []; let refused = false;
+    const stop = (why, title, lines) => { refused = true; hold(why); if (auto) say('à enregistrer à la main'); else { say(why); alertBox(title, lines); } return null; };
+    if (!auto) { msg.hidden = true; say('vérification…'); }
     // One call of the route, checked first; → the answer, or null (nothing to do, refused, or not confirmed).
     const step = async (mode, d, shown, quiet) => {
-      let body0 = { scenario, rev: S.rev, mode, docs: d, shown }, dry = await call('/script/save', { ...body0, dryRun: true });
-      if (dry.stale) { // the file changed on disk since the editor read it (another window, a tool, a hand edit): the text typed here is applied onto the file as it is now
-        if (!onto && !(await ask('Le fichier de « ' + scenario + ' » a changé depuis l’ouverture', ['Il a été modifié ailleurs (autre fenêtre, outil, édition à la main) depuis que l’éditeur l’a lu.', 'Votre texte n’est pas perdu : il peut être enregistré par-dessus le fichier actuel. Seuls les passages que vous avez modifiés ici sont réécrits.'], 'Enregistrer quand même'))) { refused = true; say('non enregistré : fichier modifié ailleurs'); return null; }
-        onto = true; const g = await call('/script?scenario=' + scenario); if (g.error) throw new Error(g.error); S.rev = g.rev; body0 = { ...body0, rev: S.rev }; dry = await call('/script/save', { ...body0, dryRun: true });
-      }
+      const body0 = { scenario, mode, docs: d, shown }, dry = await call('/script/save', { ...body0, dryRun: true });
       if (dry.error) throw new Error(dry.error);
-      if (dry.errors && dry.errors.length) { if (!quiet) { refused = true; say('refusé'); alertBox('Enregistrement refusé', dry.errors); } return quiet ? { unfit: true } : null; }
+      if (dry.errors && dry.errors.length) return quiet ? { unfit: true } : stop('refusé : ' + dry.errors.join(' '), 'Enregistrement refusé', dry.errors);
       if (!dry.changes.length) return null;
       const what = [...new Set(dry.changes.map((c) => c.chapter + (c.lang ? ' ' + c.lang : '') + (c.kind === 'cues' ? ' (actions)' : '')))];
+      if (dry.confirm.length && auto) { refused = true; hold('à confirmer : ' + dry.confirm.join(' ')); say('à confirmer : cliquez sur l’icône d’enregistrement'); return null; }
       if (dry.confirm.length && !(await ask('Enregistrer dans « ' + scenario + ' »', [...what].concat(dry.warnings.length ? ['', 'À noter :', ...dry.warnings] : [], ['', 'À CONFIRMER :', ...dry.confirm]), 'Enregistrer'))) { refused = true; say('annulé'); return null; } // asked only when something is removed
       const r = await call('/script/save', { ...body0, confirmed: true }); if (r.error) throw new Error(r.error);
-      if (!r.ok) { refused = true; say('refusé'); alertBox('Enregistrement refusé', r.errors && r.errors.length ? r.errors : ['Le serveur n’a rien enregistré.']); return null; }
+      if (!r.ok) { const errs = r.errors && r.errors.length ? r.errors : ['Le serveur n’a rien enregistré.']; return stop('refusé : ' + errs.join(' '), 'Enregistrement refusé', errs); }
       S.script = { chapters: r.chapters }; S.rev = r.rev; done.push(...what); return r;
     };
     try {
       if (cueIds.size) await step('script', only(cueIds), [...cueIds]);
       if (!refused && textIds.size) { const r = await step('subs', docs, S.order, true); if (r && r.unfit) await step('script', only(textIds), [...textIds]); }
       if (refused && !done.length) return;
-      if (!done.length) return say('aucun changement');
-      patch(S.script.chapters); const tops = {}; for (const l in S.frames) tops[l] = S.frames[l].contentWindow.scrollY;
-      const keep = S.cur && S.cur.id; build(); S.quiet = performance.now() + 700; for (const l in S.frames) if (tops[l] != null) S.frames[l].contentWindow.scrollTo({ top: tops[l] });
-      if (keep) { const tok = S.tokens[uiLang()].tokens.find((x) => x.type === 'sect' && x.id === keep); if (tok) { tok.lang = uiLang(); S.cur = tok; caption(tok); mark(tok); drawSide(); } }
-      say('enregistré · ' + new Set(done).size + ' changement(s)');
-    } catch (e) { const why = String(e.message || e); say('non enregistré : ' + why); alertBox('Non enregistré', [why, '', 'Rien n’est perdu : le texte reste dans la page, l’icône d’enregistrement reste orange.']); }
+      if (!done.length) { hold(''); return say(auto ? '' : 'aucun changement'); }
+      patch(S.script.chapters); if (!refused) hold('');
+      // The text is drawn again as the server keeps it, in the same frames (place and caret kept) — unless a key was typed
+      // meanwhile, or something is held back: then what was saved is the new base and the text is left alone.
+      if (!refused && S.on && which.every((l) => JSON.stringify(read(l)) === JSON.stringify(docs[l]))) redraw();
+      else if (!refused) { which.forEach((l) => { S.base[l] = JSON.stringify(docs[l]); }); paint(); }
+      const said = 'enregistré · ' + new Set(done).size + ' changement(s)'; say(said); if (auto) setTimeout(() => { if (B.status.textContent === said) say(''); }, 2500);
+    } catch (e) { const why = String(e.message || e); say('non enregistré : ' + why); hold(why); if (!auto) alertBox('Non enregistré', [why, '', 'Rien n’est perdu : le texte reste dans la page, l’icône d’enregistrement reste orange.']); }
   }
   // ---------- hidden slides: an eye at the left of each § ----------
   // The list is the scenario's "hidden" (slide ids and chapter ids), as the deck page holds it. A hidden chapter stays in the
@@ -565,7 +577,7 @@ export function startEditor(cfg) {
       if (Deck.hide) Deck.hide(row.hidden || []); if (Deck.scenarios) Deck.scenarios();
       try { history.replaceState(history.state, '', scenarioUrl(name)); } catch (e) { /* URL not writable */ }
       S.script = { chapters: j.chapters }; S.rev = j.rev; patch(j.chapters); drawScn();
-      if (S.on) { S.order = orderAll(); redraw(); } say('');
+      if (S.on) { S.order = orderAll(); redraw(); } hold(''); say('');
     } catch (e) { say(''); if (S.on) alertBox('Changement de scénario impossible', [String(e.message || e)]); else location.assign(scenarioUrl(name)); } // "Sous-titres" has no box to say it: the page loads on that scenario
     finally { switching = false; }
   }
@@ -627,11 +639,11 @@ export function startEditor(cfg) {
   // The passage the caret is in: when it changes, the passages left behind are translated.
   let seatT = 0;
   function onSeat(lang) {
-    if (!TR.on || !S.on) return; clearTimeout(seatT);
+    if (!S.on) return; clearTimeout(seatT);
     seatT = setTimeout(() => {
       const f = S.frames[lang]; if (!f || !f.contentDocument.hasFocus()) return; const c = caretTok(lang); if (!c) return;
       const now = { lang, id: c.id, i: c.i }, was = TR.at; TR.at = now; if (was && was.lang === now.lang && was.id === now.id && was.i === now.i) return;
-      held().forEach((l) => flush(l, l === lang ? now : null));
+      held().forEach((l) => flush(l, l === lang ? now : null)); if (was) autosave(); // the caret left a passage (not: it just came into the text)
     }, 120);
   }
   // What changed in `lang` since its last look, section by section: the passages before and after the change are left alone, the
@@ -708,13 +720,16 @@ export function startEditor(cfg) {
     trNote('done', 'traduit', where + (work[0] && work[0].model ? ' · ' + work[0].model : ''));
   }
   // ---------- the switch ----------
+  // Ctrl+S / Cmd+S saves (never the browser's "save page"), wherever the keyboard is while the editor is open. → true when it was that key
+  const saveKey = (e) => { if (!(e.ctrlKey || e.metaKey) || e.altKey || e.code !== 'KeyS') return false; e.preventDefault(); e.stopPropagation(); save(); return true; };
   function toggle(on) {
     on = on == null ? !S.on : on; if (on === S.on) return; S.on = on; document.body.classList.toggle('ed-on', on); bSubs.classList.toggle('on', !on); bEdit.classList.toggle('on', on);
-    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); }
+    if (on) { tools.prepend(sw); if (P.state().playing) P.pause(); load(); } else { document.body.appendChild(sw); if (S.speaking && window.LiveVoice) window.LiveVoice.stop(); S.pending = null; clearTimeout(TR.idle); held().forEach((l) => flush(l, null)); if (held().some(dirty)) save(true); }
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
   window.addEventListener('keydown', (e) => {
+    if (S.on && saveKey(e)) return;
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
     else if (S.on && S.sel && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -1 : 1); }
