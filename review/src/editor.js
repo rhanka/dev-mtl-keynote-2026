@@ -86,7 +86,8 @@ export function startEditor(cfg) {
   const mem = (id) => window.PRESENTER_SCRIPT.chapters.find((c) => c.id === id);
   const label = (id) => { const p = id.split('/'), l = ((CAT[p[0]] || {}).labels || {})[p[1]]; return l ? (typeof l === 'string' ? l : l[uiLang()] || l.fr || l.en || '') : ''; };
   const call = async (pathname, body) => {
-    const r = await fetch(cfg.api + pathname, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-review': '1' }, body: JSON.stringify(body) } : {});
+    let r = null; try { r = await fetch(cfg.api + pathname, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-review': '1' }, body: JSON.stringify(body) } : {}); }
+    catch (e) { throw new Error('Le serveur local ne répond pas (arrêté ou en redémarrage). Votre texte est toujours dans la page : réessayez dans un instant.'); }
     let j = null; try { j = await r.json(); } catch (e) { j = null; }
     if (!j) throw new Error(r.status === 404 ? 'Le serveur local ne connaît pas encore l’éditeur : relancez-le (npm run local).' : 'Réponse illisible du serveur local (' + r.status + ')');
     return j;
@@ -418,7 +419,9 @@ export function startEditor(cfg) {
   //      (a § removed, a slide that had no text…), mode "script" on those sections alone (flagged for a new take).
   // Sections that did not change are never sent in mode "script": it would turn their alternative subtitles into narration.
   async function save() {
-    await settle(); // the passages still waiting for their translation go first: both languages are saved together
+    // The passages still waiting for their translation go first (both languages are saved together), but a translation that
+    // fails or does not answer (gateway down) never holds the save: 4 s at most, then the text is saved as it is.
+    try { await Promise.race([settle(), new Promise((done) => setTimeout(done, 4000))]); } catch (e) { /* the translation says so in its own status */ }
     const which = held().filter(dirty); if (!which.length) return; const docs = {}, loose = [];
     try { await ensureFork(); } catch (e) { return; } // full-track is never written from the editor
     which.forEach((l) => { docs[l] = read(l); if (S.tokens[l].loose) loose.push(l.toUpperCase()); });
@@ -428,11 +431,16 @@ export function startEditor(cfg) {
       docs[l].forEach((s) => { const b = wasBy[s.id]; if (!b || words(b) !== words(s)) textIds.add(s.id); else if (JSON.stringify(b) !== JSON.stringify(s)) cueIds.add(s.id); });
       was.forEach((s) => { if (!nowBy[s.id]) textIds.add(s.id); }); });
     textIds.forEach((id) => cueIds.delete(id));
-    const only = (ids) => Object.fromEntries(which.map((l) => [l, docs[l].filter((s) => ids.has(s.id))])), done = []; let refused = false;
+    const only = (ids) => Object.fromEntries(which.map((l) => [l, docs[l].filter((s) => ids.has(s.id))])), done = []; let refused = false, onto = false;
     msg.hidden = true; say('vérification…');
     // One call of the route, checked first; → the answer, or null (nothing to do, refused, or not confirmed).
     const step = async (mode, d, shown, quiet) => {
-      const body0 = { scenario, rev: S.rev, mode, docs: d, shown }, dry = await call('/script/save', { ...body0, dryRun: true }); if (dry.error) throw new Error(dry.error);
+      let body0 = { scenario, rev: S.rev, mode, docs: d, shown }, dry = await call('/script/save', { ...body0, dryRun: true });
+      if (dry.stale) { // the file changed on disk since the editor read it (another window, a tool, a hand edit): the text typed here is applied onto the file as it is now
+        if (!onto && !(await ask('Le fichier de « ' + scenario + ' » a changé depuis l’ouverture', ['Il a été modifié ailleurs (autre fenêtre, outil, édition à la main) depuis que l’éditeur l’a lu.', 'Votre texte n’est pas perdu : il peut être enregistré par-dessus le fichier actuel. Seuls les passages que vous avez modifiés ici sont réécrits.'], 'Enregistrer quand même'))) { refused = true; say('non enregistré : fichier modifié ailleurs'); return null; }
+        onto = true; const g = await call('/script?scenario=' + scenario); if (g.error) throw new Error(g.error); S.rev = g.rev; body0 = { ...body0, rev: S.rev }; dry = await call('/script/save', { ...body0, dryRun: true });
+      }
+      if (dry.error) throw new Error(dry.error);
       if (dry.errors && dry.errors.length) { if (!quiet) { refused = true; say('refusé'); alertBox('Enregistrement refusé', dry.errors); } return quiet ? { unfit: true } : null; }
       if (!dry.changes.length) return null;
       const what = [...new Set(dry.changes.map((c) => c.chapter + (c.lang ? ' ' + c.lang : '') + (c.kind === 'cues' ? ' (actions)' : '')))];
@@ -450,7 +458,7 @@ export function startEditor(cfg) {
       const keep = S.cur && S.cur.id; build(); S.quiet = performance.now() + 700; for (const l in S.frames) if (tops[l] != null) S.frames[l].contentWindow.scrollTo({ top: tops[l] });
       if (keep) { const tok = S.tokens[uiLang()].tokens.find((x) => x.type === 'sect' && x.id === keep); if (tok) { tok.lang = uiLang(); S.cur = tok; caption(tok); mark(tok); drawSide(); } }
       say('enregistré · ' + new Set(done).size + ' changement(s)');
-    } catch (e) { say('erreur'); alertBox('Erreur', [String(e.message || e)]); }
+    } catch (e) { const why = String(e.message || e); say('non enregistré : ' + why); alertBox('Non enregistré', [why, '', 'Rien n’est perdu : le texte reste dans la page, l’icône d’enregistrement reste orange.']); }
   }
   // ---------- hidden slides: an eye at the left of each § ----------
   // The list is the scenario's "hidden" (slide ids and chapter ids), as the deck page holds it. A hidden chapter stays in the
@@ -470,6 +478,7 @@ export function startEditor(cfg) {
       await ensureFork(); const h = hiddenList(), slide = id.split('/')[0], target = h.includes(slide) ? slide : id, on = !h.includes(target); // a whole slide hidden by hand: its eye shows it all again
       const j = await SA.hide(scenario, target, on); S.scn = j.scenarios || S.scn; const now = (S.scn.find((x) => x.name === scenario) || {}).hidden || [];
       if (window.PRESENTER_SCENARIO) window.PRESENTER_SCENARIO.hidden = now; if (Deck.hide) Deck.hide(now); S.last = null; drawEyes(); drawScn();
+      const g = await call('/script?scenario=' + scenario); if (!g.error) S.rev = g.rev; // the hidden list is in the same file as the text
       say(on ? 'masqué dans ce scénario : ' + target : 'affiché : ' + target);
     } catch (e) { alertBox('Slide non masqué', [String(e.message || e)]); }
   }
@@ -505,7 +514,7 @@ export function startEditor(cfg) {
   // The trash: one click deletes the scenario (the server keeps its content in a trash folder) and the page goes to the scenario
   // used before, else full-track. There, for a few seconds, a notice offers "Annuler", which puts it back and returns to it.
   let leaving = false;
-  const go = (name) => { leaving = true; try { sessionStorage.setItem('kd-editor-on', '1'); } catch (e) { /* private mode */ } location.assign(scenarioUrl(name)); };
+  const go = (name) => { leaving = true; location.assign(scenarioUrl(name)); };
   async function removeScenario() {
     if (scenario === FULL) return; const was = scenario; let prev = FULL; try { prev = sessionStorage.getItem('kd-scenario-prev') || FULL; } catch (e) { prev = FULL; }
     try { const j = await SA.remove(was), left = (j.scenarios || []).map((x) => x.name); try { sessionStorage.setItem('kd-scenario-undo', JSON.stringify({ name: was, until: Date.now() + 8000 })); sessionStorage.removeItem('kd-scenario-prev'); } catch (e) { /* private mode */ } go(prev !== was && left.includes(prev) ? prev : FULL); }
@@ -650,7 +659,9 @@ export function startEditor(cfg) {
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
-  try { if (sessionStorage.getItem('kd-editor-on') === '1') { sessionStorage.removeItem('kd-editor-on'); setTimeout(() => { toggle(true); offerUndo(); }, 300); } } catch (e) { /* private mode */ } // back from a scenario we left ourselves
+  // The mode is the reader's: it survives a page load (another scenario picked, a fork, a delete, an undo, a reload).
+  window.addEventListener('pagehide', () => { try { sessionStorage.setItem('kd-editor-on', S.on ? '1' : '0'); } catch (e) { /* private mode */ } });
+  try { if (sessionStorage.getItem('kd-editor-on') === '1') setTimeout(() => { toggle(true); offerUndo(); }, 300); } catch (e) { /* private mode */ }
   window.addEventListener('keydown', (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
