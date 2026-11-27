@@ -1,0 +1,6 @@
+{
+ "_readme": "Template of presenter/private/clip-sources.json (git-ignored), read by slides/decision/tools/clip-fetch.mjs. The real addresses stay in the private copy.",
+ "video": { "id": "<youtube id of the 1080p upload>", "url": "<https://www.youtube.com/watch?v=...>", "format": "<yt-dlp format, e.g. bv*[height=1080]+ba>", "start": 53.80, "duration": 18.68, "crop": "1920:784:0:148" },
+ "frAudio": { "url": "<https://www.youtube.com/watch?v=...>", "format": "140", "file": "<id>.f140.m4a" },
+ "poster": { "at": null }
+}
