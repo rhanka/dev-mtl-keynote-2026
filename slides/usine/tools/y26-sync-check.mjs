@@ -122,11 +122,11 @@ try {
     'y26 s8:mcp et s9:nhi s\'allument (cadre + encre accent, sans fenêtre) ' + JSON.stringify({ s8: s8.station, s9: s9.station, hl8: s8.hl, hl9: s9.hl, z0: z0.station })
   );
 
-  // 3. Other usine views with stations (startup26, svc26, seg): no auto-scroll, sync on ↓/↑
+  // 3. Other usine views (startup26, svc26, seg): stations light up in y26 only, so nothing lights here, whatever the cues
   for (const [view, steps] of [
-    ['startup26', [{ down: 1, want: 'harness' }, { down: 1, want: 'evals' }, { up: 1, want: 'harness' }]],
-    ['svc26', [{ down: 2, want: 'decision' }, { up: 1, want: null }]],
-    ['seg', [{ down: 1, want: 'harness' }, { down: 1, want: null }, { up: 1, want: 'harness' }]]
+    ['startup26', [{ down: 1, want: null }, { down: 1, want: null }, { up: 1, want: null }]],
+    ['svc26', [{ down: 2, want: null }, { up: 1, want: null }]],
+    ['seg', [{ down: 1, want: null }, { down: 1, want: null }, { up: 1, want: null }]]
   ]) {
     await p.evaluate((v) => Deck.go('usine', v), view);
     await p.waitForFunction((v) => Deck.state().view === v && Presenter.state().id === 'usine/' + v, view, { timeout: 10000 });
@@ -140,9 +140,9 @@ try {
       for (let k = 0; k < n; k++) { await p.keyboard.press(key); await p.waitForTimeout(250); }
       const st = await usineState(p);
       trace.push({ op, got: st && st.station });
-      if (!st || st.station !== op.want) viewOk = false;
+      if (!st || st.station !== op.want || st.popup || st.hl.length) viewOk = false;
     }
-    ok(viewOk, 'usine/' + view + ' : pas de défilement auto (4 s) et sync ↓/↑ (' + JSON.stringify({ idle: st0 && st0.station, trace }) + ')');
+    ok(viewOk, 'usine/' + view + ' : aucun poste allumé (hors y26), ni au repos ni sur ↓/↑ (' + JSON.stringify({ idle: st0 && st0.station, trace }) + ')');
   }
 
   // 4. Remote + Screen sync on usine/y26

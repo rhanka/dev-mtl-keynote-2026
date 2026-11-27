@@ -275,6 +275,7 @@
     parts: { cyber: ['cyber'], context: ['table', 'manM', 'r6'], harness: ['man0', 'man1', 'man2', 'man3', 'man4', 'man5', 'man6', 'man7'], graphrag: ['kgraph'], evals: ['evalst'], finops: ['meter'], decision: ['gallery', 'hl0'], cicd: ['ramp'], prod: ['prod'], mcp: ['gateway'], nhi: ['nhi'], inputs: ['pipe'],
       swarm: ['conveyor', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'] }, // the loop: belt, its agents, the work on it
     partsIn: { svc26: { decision: ['h0'] } },
+    lit: { y26: 1 }, // where a station lights up (label framed, drawing in the accent ink, talks window): the 2026 walk only; elsewhere the labels stay plain
     skip: { brk: 1 }
   };
   Object.keys(V).forEach(function (id) { if (V[id].year < 26 || STN.skip[id]) return; V[id].labels.forEach(function (l) { if (STN.labels[l.k]) l.st = STN.labels[l.k]; }); });
