@@ -5,7 +5,7 @@
 //                                    chapters: list their ids in "drop" (the text stays in the file), or delete them.
 //                                    It may also HIDE slides: "hidden" lists slide ids ("usine") or chapter ids ("usine/y22");
 //                                    the deck skips them with ?scenario=<name> (text and voice stay in the file).
-//   presenter/scenarios/published.json = the scenarios shipped online, two at most (default ["full-track"]).
+//   presenter/scenarios/published.json = the scenarios shipped online, three at most (default ["full-track"]).
 // Voice: a chapter whose text is the same as in full-track plays the full-track take. A changed chapter needs its own
 // take in presenter/private/voice/scenarios/<name>/<lang>/ (same file names as the full-track takes); until then it
 // plays without sound, on the clock, and `status` lists it under "voix à régénérer".
@@ -21,7 +21,7 @@
 // Online and locally the deck picks one with ?scenario=<name>; unknown or unpublished = full-track.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), P = process.env.SCENARIOS_ROOT ? path.resolve(process.env.SCENARIOS_ROOT) : path.join(here, '..'); // SCENARIOS_ROOT: a copy of presenter/ (tests)
-export const FULL = 'full-track', DIR = path.join(P, 'scenarios'), PUBLISHED = path.join(DIR, 'published.json'), MAX_PUBLISHED = 2;
+export const FULL = 'full-track', DIR = path.join(P, 'scenarios'), PUBLISHED = path.join(DIR, 'published.json'), MAX_PUBLISHED = 3;
 export const validName = (n) => typeof n === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(n) && n !== 'published';
 const need = (n) => { if (!validName(n)) throw new Error('scenario name: lower-case letters, digits and "-", 40 characters at most (got ' + JSON.stringify(n) + ')'); return n; };
 export const fileOf = (name) => (need(name) === FULL ? path.join(P, 'script.json') : path.join(DIR, name + '.json'));
@@ -65,7 +65,7 @@ export function restore(name) {
   const kept = path.join(TRASH, name + '.json'); if (!fs.existsSync(kept)) throw new Error('nothing to restore for: ' + name);
   fs.mkdirSync(DIR, { recursive: true }); fs.renameSync(kept, fileOf(name)); return name;
 }
-/** Scenarios shipped online: existing ones only, two at most. full-track is always shipped as the default and the fallback. */
+/** Scenarios shipped online: existing ones only, three at most. full-track is always shipped as the default and the fallback. */
 export function published() {
   let l = null; try { l = JSON.parse(fs.readFileSync(PUBLISHED, 'utf8')); } catch { l = null; }
   l = (Array.isArray(l) ? l : l && Array.isArray(l.published) ? l.published : [FULL]).filter((n, i, a) => exists(n) && a.indexOf(n) === i).slice(0, MAX_PUBLISHED);

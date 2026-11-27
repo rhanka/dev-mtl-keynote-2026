@@ -11,7 +11,7 @@ const exe = process.env.CHROMIUM || fs.globSync(process.env.HOME + '/.cache/ms-p
 const args = process.argv.slice(2);
 const si = args.indexOf('--shots');
 const shotsDir = si >= 0 ? args[si + 1] : '';
-const BASE = (args.find((a, i) => !a.startsWith('--') && i !== si + 1) || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
+const BASE = (args.find((a, i) => !a.startsWith('--') && (si < 0 || i !== si + 1)) || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
 
 let bad = 0;
@@ -51,7 +51,7 @@ try {
   p.on('response', (r) => { if (r.status() >= 400 && !/favicon\.ico|\/__review\//i.test(r.url())) errs.push('HTTP ' + r.status() + ' ' + r.url()); });
 
   // 1. Manual mode on usine/y26: 15 s idle -> zero station changes, zero popup, zero highlight
-  await p.goto(BASE + '?at=usine/y26');
+  await p.goto(BASE + '?autoplay=0&at=usine/y26');
   await p.waitForFunction(() => window.Deck && window.Presenter && Deck.state().slide === 'usine' && Deck.state().view === 'y26' && !Deck.state().transition && Presenter.state().id === 'usine/y26', null, { timeout: 20000 });
   await p.waitForTimeout(800);
   if (shotsDir) await p.screenshot({ path: path.join(shotsDir, 'y26-s0-idle.png') });
@@ -182,7 +182,7 @@ try {
   const ctx3d = await b.newContext({ viewport: { width: 1280, height: 720 } });
   const p3d = await ctx3d.newPage();
   p3d.on('pageerror', (e) => errs.push('3d:' + e.message));
-  await p3d.goto(BASE + '?cine-force=1&at=usine/y26');
+  await p3d.goto(BASE + '?autoplay=0&cine-force=1&at=usine/y26');
   await p3d.waitForFunction(() => window.Deck && window.Cinematic && window.Presenter && Deck.state().view === 'y26' && Presenter.state().id === 'usine/y26', null, { timeout: 20000 });
   await p3d.evaluate(() => Cinematic.enter());
   await p3d.waitForFunction(() => { const s = Cinematic.stats(); return s && s.active && s.tx >= 0.99 && s.frames > 0; }, null, { timeout: 60000 });

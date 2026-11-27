@@ -213,11 +213,21 @@
    "hold": 5,
    "sync": 6,
    "fr": [
+    "J'ai commencé avec un livre à 17 ans sur les réseaux de neurones.",
+    "J'ai fait mes études dans l'IA, j'ai commencé dans la Défense en 2002, où j'ai rencontré Cédric dans mon premier Lab IA - je faisais du NLP - parole, traduction.",
+    "J'ai basculé dans l'IT lorsque les Gafam ont pris le morceau en 2008, puis j'y suis revenu en 2016 quand ils ont libéré les librairies de deep learning.",
+    "J'ai travaillé pour les marins, les pompiers, les policiers, les magistrats, et développé - pas plus de 30 000 lignes de code, en logiciel libre.",
+    "En 2022, je me suis installé à Montréal, VP Architecture et IA chez CGI.",
     "Mi-2025, j'ai basculé freelance.",
     "Archi d'entreprise, IA - commençant chez Airbus.",
     "En parallèle, je développe du logiciel libre. Déjà, en 2025, j'avais augmenté ma production par 5."
    ],
    "en": [
+    "I started with a book at 17, on neural networks.",
+    "I studied AI, and I started out in Defence in 2002, where I met Cédric in my first AI lab - I was doing NLP - speech, translation.",
+    "I moved into IT when the GAFAM took over that piece in 2008, then I came back to it in 2016 when they released the deep learning libraries.",
+    "I worked for sailors, firefighters, police officers, judges, and developed - no more than 30,000 lines of code, as open source.",
+    "In 2022, I moved to Montreal, VP Architecture and AI at CGI.",
     "Mid-2025, I went freelance.",
     "Enterprise architecture, AI - starting at Airbus.",
     "On the side, I build open-source software. Already in 2025, I had multiplied my output by 5."
@@ -1805,5 +1815,12 @@
     "Thank you, and enjoy the day at /dev/mtl."
    ]
   }
+ ],
+ "hidden": [
+  "bio/2022",
+  "bio/1994",
+  "bio/2002",
+  "bio/2008",
+  "bio/2016"
  ]
 }

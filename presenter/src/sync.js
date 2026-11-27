@@ -50,7 +50,7 @@
   // once, also on the state it finds when connecting (toward a named scenario only), and so does a speaker opened without
   // ?scenario=; a pilot follows another pilot on a live action, the last action wins. An unknown scenario is ignored.
   var SCN = window.PRESENTER_SCENARIO || { name: 'full-track', list: ['full-track'] };
-  var FULL = SCN.base || 'full-track', FAST = 'fast-track', SCN_KEY = 'kd-sync-scenario';
+  var FULL = SCN.base || 'full-track', FAST = 'fast-track', FULL_BIO = 'full-full-track', SCN_KEY = 'kd-sync-scenario';
   var SCENARIO = SCN.name || FULL, SCN_ASKED = SCN.asked || null;
   var scnWant = null, scnRun = null, scnReplay = null, scnSkip = {};
   var PZ_BASE = (function () { var l = document.scripts; for (var i = 0; i < l.length; i++) if (/(^|\/)scenario\.js(\?|$)/.test(l[i].getAttribute('src') || '')) return l[i].src.replace(/[^/]*$/, ''); return 'presenter/'; })();
@@ -2458,14 +2458,17 @@
     var modeLabel = state.mode === 'voice' ? 'AUTO · VOIX OFF' : state.mode === 'silent' ? 'AUTO · HYBRIDE' : 'MANUEL · LIVE';
     ui.modePill.textContent = modeLabel;
     ui.modePill.dataset.mode = state.mode;
-    if (ui.scnBox) { // Fast track / Full track: the current one is marked; a tap on the other one switches every screen
-      var names = (SCN.list || []).slice().sort(function (x, y) { return (x === FAST ? 0 : x === FULL ? 1 : 2) - (y === FAST ? 0 : y === FULL ? 1 : 2); }), sig = names.join() + '|' + SCENARIO + '|' + (scnRun ? 1 : 0);
+    if (ui.scnBox) { // Fast track / Full track / Full + bio: the current one is marked; a tap on another switches every screen
+      var scnOrd = function (n) { return n === FAST ? 0 : n === FULL ? 1 : n === FULL_BIO ? 2 : 3; };
+      var scnLbl = function (n) { return n === FAST ? 'Fast track' : n === FULL ? 'Full track' : n === FULL_BIO ? 'Full + bio' : n; };
+      var names = (SCN.list || []).slice().sort(function (x, y) { return scnOrd(x) - scnOrd(y); }), sig = names.join() + '|' + SCENARIO + '|' + (scnRun ? 1 : 0);
       if (ui.scnBox.dataset.sig !== sig) {
         ui.scnBox.dataset.sig = sig; ui.scnBox.dataset.scenario = SCENARIO; ui.scnBox.hidden = names.length < 2; ui.scnBox.textContent = '';
         names.forEach(function (n) {
-          var sb = el('button', 'sync-scn-btn' + (n === SCENARIO ? ' is-on' : ''), n === FAST ? 'Fast track' : n === FULL ? 'Full track' : n);
+          var lbl = scnLbl(n);
+          var sb = el('button', 'sync-scn-btn' + (n === SCENARIO ? ' is-on' : ''), lbl);
           sb.type = 'button'; sb.dataset.scenario = n; sb.setAttribute('aria-pressed', n === SCENARIO ? 'true' : 'false'); sb.disabled = !!scnRun;
-          sb.title = 'Scénario : ' + n + (n === SCENARIO ? ' (en cours)' : ' — toucher pour y passer, écran compris');
+          sb.title = 'Scénario : ' + lbl + (n === SCENARIO ? ' (en cours)' : ' — toucher pour y passer, écran compris');
           sb.addEventListener('click', function (e) { e.stopPropagation(); doSetScenario(n); sb.blur(); });
           ui.scnBox.appendChild(sb);
         });

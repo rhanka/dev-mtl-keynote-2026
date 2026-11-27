@@ -164,7 +164,7 @@ A scenario is a named set of narration texts for the same deck, e.g. a fast trac
 |---|---|
 | `full-track`, the base | `presenter/script.json` (committed; never renamed, never deleted) |
 | any other scenario | `presenter/scenarios/<name>.json`: a full, readable copy of the script, edited on its own |
-| scenarios shipped online | `presenter/scenarios/published.json`, two at most, default `["full-track"]` |
+| scenarios shipped online | `presenter/scenarios/published.json`, three at most, default `["full-track"]` |
 
 A scenario may change the fr / en sentences and the cues of a chapter, and leave chapters out: list their ids in `"drop"`
 (the text stays in the file) or delete them. Names: lower-case letters, digits and `-`.
