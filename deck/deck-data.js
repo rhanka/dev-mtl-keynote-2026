@@ -23,7 +23,7 @@ window.DECK = {
   // THE switch of the participant poll page every QR of the deck opens (title slide, corner and large QR of the screen, link of the
   // results page): 'a' = /sondage/ (current page), 'b' = /sondage/b/ (same app on design system 0.49.0). See polls/README.md, A/B.
   // qr: false = NO poll QR anywhere in the deck (title slide, corner and large QR of the screen, results slide) and no simulated feed.
-  poll: { variant: 'a', qr: false },
+  poll: { variant: 'a' },
   order: ['ouverture', 'bio', 'usine', 'connaissance', 'decision', 'delegation', 'sondage', 'journee'],
   slides: {
     ouverture: { file: 'slides/ouverture.html', title: 'Ouverture', nav: { fr: 'Ouverture', en: 'Opening' }, short: { fr: 'Ouverture', en: 'Opening' }, sections: { qui: 'bio' }, exit: 'book', exitMs: 1050, wip: 'top' },
