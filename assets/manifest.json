@@ -556,15 +556,15 @@
    "group": "avatar-source"
   },
   {
-   "path": "presenter/private/source-audio/fr-dub.f140.m4a",
-   "sha256": "f4da733f55376d04d05cace1148866793ab21d005fbcc5f66f2f3189322dedcf",
-   "size": 965189,
-   "group": "clip-raw-sources"
-  },
-  {
    "path": "presenter/private/source-audio/five-options.en.orig.mp4",
    "sha256": "1661ae1a8fffcc89499a22cb9a7419d0e72a547110eeabb9cf556ba4d32f04ca",
    "size": 6799318,
+   "group": "clip-raw-sources"
+  },
+  {
+   "path": "presenter/private/source-audio/fr-dub.f140.m4a",
+   "sha256": "f4da733f55376d04d05cace1148866793ab21d005fbcc5f66f2f3189322dedcf",
+   "size": 965189,
    "group": "clip-raw-sources"
   },
   {
