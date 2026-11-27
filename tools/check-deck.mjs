@@ -290,31 +290,34 @@ async function play(url, errs) {
   const sBack = await p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), av = document.getElementById('pz-avatar'); return { l: Math.round(v.left), w: Math.round(v.width), av: !av.hidden }; });
   ok(sOn.av && !sOff.av && sBack.av && sOff.w > sOn.w && Math.abs(sOff.l - (1600 - sOff.r)) <= 2 && sBack.l <= 2 && sOff.st >= sOff.b - 1 && sOff.sb <= 901, 'sound=false hides avatar column and centers wider slide, subtitles fit bottom band (' + JSON.stringify({ on: sOn, off: sOff, back: sBack }) + ')');
   // Bio while presenter is paused: plays current view animation to the end then stops without advancing to the next view.
-  await p.evaluate(() => { Presenter.pause(); Deck.go('bio', '1994'); });
-  await p.waitForFunction(() => Deck.state().slide === 'bio' && !Deck.state().transition, null, { timeout: 15000 });
-  const bioFr = p.frames().find((fr) => /slides\/bio/.test(fr.url()));
-  await p.waitForFunction(() => Presenter.state().mode !== 'playing', null, { timeout: 5000 });
+  const hasBio1994 = await p.evaluate(() => Presenter.order().includes('bio/1994'));
+  const pBio = hasBio1994 ? p : await ctx.newPage();
+  if (!hasBio1994) { pBio.on('pageerror', (e) => errs.push(e.message)); pBio.on('console', (m) => m.type() === 'error' && errs.push(m.text())); await pBio.goto(url + '?scenario=full-full-track'); await pBio.waitForFunction(() => window.Deck && window.Presenter && !Deck.state().transition, null, { timeout: 20000 }); }
+  await pBio.evaluate(() => { Presenter.pause(); Deck.go('bio', '1994'); });
+  await pBio.waitForFunction(() => Deck.state().slide === 'bio' && !Deck.state().transition, null, { timeout: 15000 });
+  const bioFr = pBio.frames().find((fr) => /slides\/bio/.test(fr.url()));
+  await pBio.waitForFunction(() => Presenter.state().mode !== 'playing', null, { timeout: 5000 });
   let bioRan = false;
   for (const end = Date.now() + 25000; Date.now() < end;) {
     const bs = await bioFr.evaluate(() => window.BioSlide && window.BioSlide.state());
     if (bs && bs.playing) bioRan = true;
     else if (bioRan && bs && !bs.scrubbing) break;
-    await p.waitForTimeout(200);
+    await pBio.waitForTimeout(200);
   }
-  await p.waitForTimeout(1500);
+  await pBio.waitForTimeout(1500);
   const bioEnd = await bioFr.evaluate(() => { const s = window.BioSlide.state(); return { seg: s.seg, playing: s.playing, presenter: s.presenter, t: Math.round(s.t * 10) / 10 }; });
-  const dkBio = await p.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
+  const dkBio = await pBio.evaluate(() => Deck.state().slide + '/' + Deck.state().view);
   ok(bioRan && !bioEnd.playing && bioEnd.seg === '1994' && bioEnd.presenter === false && dkBio === 'bio/1994', 'paused presenter + bio: view plays to its end and stops without auto-advancing (' + JSON.stringify(bioEnd) + ', deck ' + dkBio + ')');
 
   // N21: bio manual stepping on deck (FR, ArrowRight/PageDown forward & ArrowLeft backward): plays only the next segment at normal speed, never rewinds/scrubs from 1994, backward lands at previous segment end.
   {
     const SEGS = ['1994', '2002', '2008', '2016', '2022', '2025', '2026'];
     const STARTS = [0, 9, 18, 26, 36, 43, 49];
-    await p.evaluate(() => { Presenter.pause(); Deck.go('ouverture', 'qui'); });
-    await p.waitForFunction(() => Deck.state().slide === 'ouverture' && Deck.state().view === 'qui' && !Deck.state().transition, null, { timeout: 15000 });
-    await p.keyboard.press('ArrowRight');
-    await p.waitForFunction(() => Deck.state().slide === 'bio' && Deck.state().view === '1994' && !Deck.state().transition, null, { timeout: 15000 });
-    const bFr = p.frames().find((fr) => /slides\/bio/.test(fr.url()));
+    await pBio.evaluate(() => { Presenter.pause(); Deck.go('ouverture', 'qui'); });
+    await pBio.waitForFunction(() => Deck.state().slide === 'ouverture' && Deck.state().view === 'qui' && !Deck.state().transition, null, { timeout: 15000 });
+    await pBio.keyboard.press('ArrowRight');
+    await pBio.waitForFunction(() => Deck.state().slide === 'bio' && Deck.state().view === '1994' && !Deck.state().transition, null, { timeout: 15000 });
+    const bFr = pBio.frames().find((fr) => /slides\/bio/.test(fr.url()));
     await bFr.evaluate(() => {
       window.__n21 = { samples: [], timer: 0 };
       window.__n21.timer = setInterval(() => {
@@ -322,7 +325,7 @@ async function play(url, errs) {
         if (s) window.__n21.samples.push({ t: s.t, seg: s.seg, playing: s.playing, scrub: s.scrubbing });
       }, 40);
     });
-    await p.waitForTimeout(450);
+    await pBio.waitForTimeout(450);
     const enterState = await bFr.evaluate(() => {
       const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
       return { seg: s.seg, t: +s.t.toFixed(2), playing: s.playing, scrub: xs.some((x) => x.scrub) };
@@ -330,9 +333,9 @@ async function play(url, errs) {
     const fwdOk = [];
     for (let i = 1; i < SEGS.length; i++) {
       const prevT = await bFr.evaluate(() => { window.__n21.samples = []; return window.BioSlide.state().t; });
-      await p.keyboard.press(i % 2 ? 'ArrowRight' : 'PageDown');
-      await p.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v, SEGS[i], { timeout: 5000 });
-      await p.waitForTimeout(450);
+      await pBio.keyboard.press(i % 2 ? 'ArrowRight' : 'PageDown');
+      await pBio.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v, SEGS[i], { timeout: 5000 });
+      await pBio.waitForTimeout(450);
       const r = await bFr.evaluate(([minExpect, prev, wantSeg]) => {
         const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
         const allT = xs.map((x) => x.t);
@@ -345,15 +348,15 @@ async function play(url, errs) {
       }, [STARTS[i], prevT, SEGS[i]]);
       fwdOk.push({ want: SEGS[i], ...r, ok: r.seg === SEGS[i] && r.never1994 && !r.anyScrub && r.playing && (r.maxArr - r.minArr < 2.0) });
     }
-    await p.keyboard.press('ArrowRight');
-    await p.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
-    const exitToUsine = await p.evaluate(() => Deck.state().slide);
+    await pBio.keyboard.press('ArrowRight');
+    await pBio.waitForFunction(() => Deck.state().slide === 'usine' && !Deck.state().transition, null, { timeout: 15000 });
+    const exitToUsine = await pBio.evaluate(() => Deck.state().slide);
     const backOk = [];
     for (let i = SEGS.length - 1; i >= 0; i--) {
       await bFr.evaluate(() => { window.__n21.samples = []; }).catch(() => {});
-      await p.keyboard.press('ArrowLeft');
-      await p.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v && !Deck.state().transition, SEGS[i], { timeout: 15000 });
-      await p.waitForTimeout(250);
+      await pBio.keyboard.press('ArrowLeft');
+      await pBio.waitForFunction((v) => Deck.state().slide === 'bio' && Deck.state().view === v && !Deck.state().transition, SEGS[i], { timeout: 15000 });
+      await pBio.waitForTimeout(250);
       const r = await bFr.evaluate(() => {
         const s = window.BioSlide.state(), xs = window.__n21.samples.splice(0);
         return { seg: s.seg, t: +s.t.toFixed(2), playing: s.playing, anyScrub: xs.some((x) => x.scrub) || s.scrubbing };
@@ -361,12 +364,13 @@ async function play(url, errs) {
       backOk.push({ want: SEGS[i], ...r, ok: r.seg === SEGS[i] && !r.playing && !r.anyScrub && r.t >= STARTS[i] + 3 });
     }
     await bFr.evaluate(() => { clearInterval(window.__n21.timer); delete window.__n21; });
-    await p.keyboard.press('ArrowLeft');
-    await p.waitForFunction(() => Deck.state().slide === 'ouverture' && !Deck.state().transition, null, { timeout: 15000 });
-    const backToOuv = await p.evaluate(() => Deck.state().slide);
+    await pBio.keyboard.press('ArrowLeft');
+    await pBio.waitForFunction(() => Deck.state().slide === 'ouverture' && !Deck.state().transition, null, { timeout: 15000 });
+    const backToOuv = await pBio.evaluate(() => Deck.state().slide);
     ok(enterState.seg === '1994' && enterState.playing && !enterState.scrub && enterState.t > 0.1 && fwdOk.every((x) => x.ok) && exitToUsine === 'usine' && backOk.every((x) => x.ok) && backToOuv === 'ouverture',
       'N21 bio manual deck (FR, 7 segments fwd/back): enters playing 1994, advances segment by segment without returning to 1994 or fast-scrubbing, rewinds to previous segment end (' + JSON.stringify({ enterState, fwdBad: fwdOk.filter((x) => !x.ok), exitToUsine, backBad: backOk.filter((x) => !x.ok), backToOuv }) + ')');
   }
+  if (!hasBio1994) await pBio.close();
 
   // Presenter seekSentence crosses chapters on last/first sentence.
   await p.evaluate(() => { Presenter.pause(); Deck.go('usine', 'y22'); });
@@ -447,7 +451,7 @@ async function play(url, errs) {
   }
 
   // 20 s idle check in default manual mode on bio, usine, decision/blind, delegation: none may auto-advance; decision/blind clip starts only on click.
-  const idleTargets = ['bio/1994', 'usine/y22', 'decision/blind', 'delegation/graph'];
+  const idleTargets = [hasBio1994 ? 'bio/1994' : 'bio/2025', 'usine/y22', 'decision/blind', 'delegation/graph'];
   const idlePages = await Promise.all(idleTargets.map(async (target) => {
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -585,7 +589,7 @@ async function sync(url, errs) {
   // Remote (smartphone viewport, via ?role=remote query string): thumb targets >= 56 px, muted, ArrowRight propagates, landscape auto-rotation fullscreen
   const pRem = await ctx.newPage(); hook(pRem);
   await pRem.setViewportSize({ width: 390, height: 844 });
-  await pRem.goto(url + '?role=remote&scenario=full-track'); // the walk below is the full-track one (a remote without ?scenario= starts on fast-track)
+  await pRem.goto(url + '?role=remote&scenario=full-full-track'); // the walk below (including N21 7-segment bio) uses full-full-track (a remote without ?scenario= starts on fast-track)
   await pRem.waitForFunction(() => window.DeckSync && window.Deck && !Deck.state().transition, null, { timeout: 20000 });
   await pRem.waitForTimeout(400);
   const remCheck = await pRem.evaluate(async () => {
@@ -1275,6 +1279,24 @@ async function scenarios(url, errs) {
   ok(fast3.every(Boolean) && moved && (await view(fScr)).at === vRem.order[0] && (await fScr.evaluate(() => DeckSync.scenario())) === 'fast-track' && (await fRem.evaluate(() => DeckSync.scenario())) === 'fast-track',
     'scenario sync: back to « Fast track » on a hidden chapter moves every screen to the next shown one (' + firstAfter + '); back to start keeps fast-track');
   await ctx2.close();
+  // 3-scenario selector on the real built scenario.js (Fast track | Full track | Full + bio) when 3 scenarios are published
+  if (fs.existsSync(path.join(root, 'presenter/scenarios/full-full-track/script-data.js'))) {
+    const ctx3 = await b.newContext({ viewport: { width: 390, height: 844 } });
+    const p3Scr = await ctx3.newPage(); hook(p3Scr); await p3Scr.goto(url + '?role=screen&sound=0&sync=0'); await ready(p3Scr); await p3Scr.waitForFunction(() => window.DeckSync, null, { timeout: 20000 });
+    const p3Rem = await ctx3.newPage(); hook(p3Rem); await p3Rem.goto(url + '?role=remote&sync=0'); await ready(p3Rem); await p3Rem.waitForFunction(() => window.DeckSync, null, { timeout: 20000 });
+    const on3 = (p, n) => p.waitForFunction((n) => window.DeckSync && DeckSync.scenario() === n && PRESENTER_SCENARIO.name === n, n, { timeout: 15000 }).then(() => true, () => false);
+    const boot3 = [await on3(p3Rem, 'fast-track'), await on3(p3Scr, 'fast-track')];
+    const btns3 = await p3Rem.evaluate(() => [...document.querySelectorAll('#sync-scn .sync-scn-btn')].map((x) => x.textContent + (x.classList.contains('is-on') ? '*' : '')).join('|'));
+    await p3Rem.evaluate(() => document.querySelector('#sync-scn .sync-scn-btn[data-scenario="full-full-track"]').click());
+    const sw3 = [await on3(p3Rem, 'full-full-track'), await on3(p3Scr, 'full-full-track')];
+    const ordFullBio = await p3Scr.evaluate(() => Presenter.order());
+    await p3Rem.evaluate(() => document.querySelector('#sync-scn .sync-scn-btn[data-scenario="full-track"]').click());
+    const swFull = [await on3(p3Rem, 'full-track'), await on3(p3Scr, 'full-track')];
+    const ordFull = await p3Scr.evaluate(() => Presenter.order());
+    ok(boot3.every(Boolean) && btns3 === 'Fast track*|Full track|Full + bio' && sw3.every(Boolean) && ordFullBio.includes('bio/1994') && swFull.every(Boolean) && !ordFull.includes('bio/1994'),
+      'scenario sync (3 published): remote starts on fast-track, shows « Fast track*|Full track|Full + bio », Full + bio shows bio/1994, Full track hides it (' + btns3 + ', full+bio=' + ordFullBio.length + ', full=' + ordFull.length + ')');
+    await ctx3.close();
+  }
 }
 // ---- modular groups for conditional CI (socle, slides, cinematic, viewer-sample, organiser, polls-review) ----
 const hookPage = (p, errs, ext, extraOrigins = []) => {

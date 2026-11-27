@@ -7,7 +7,7 @@
 //   POST /scenarios/restore { name }     puts a deleted scenario back
 //   POST /scenarios/hide    { name, id, hidden } -> hides (hidden: true) or shows again a slide ("usine") or a chapter ("usine/y22")
 //                                           in that scenario; only presenter/scenario.js is rewritten (no text changed)
-//   POST /scenarios/publish { names }    -> writes presenter/scenarios/published.json (two at most); shipped by the next site build
+//   POST /scenarios/publish { names }    -> writes presenter/scenarios/published.json (three at most); shipped by the next site build
 // After a change, options.onChanged() rebuilds the scenarios of the local presenter, so that ?scenario=<name> plays at once.
 import * as SCN from '../presenter/tools/scenarios.mjs';
 

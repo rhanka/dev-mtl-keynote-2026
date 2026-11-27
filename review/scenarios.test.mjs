@@ -41,12 +41,13 @@ test('voice: unchanged chapters reuse the full-track takes, a changed text is li
   v = SCN.voiceStatus('fast-track'); assert.deepEqual(v.redo, []); assert.equal(v.own.length, 1);
   assert.equal(SCN.summary('fast-track').chapters, SCN.read('full-track').chapters.length - 2);
 });
-test('published: two at most, existing scenarios only; rename and delete keep the list right', () => {
+test('published: three at most, existing scenarios only; rename and delete keep the list right', () => {
   assert.deepEqual(SCN.setPublished(['full-track', 'fast-track']), ['full-track', 'fast-track']);
-  SCN.clone('fast-track', 'third'); assert.throws(() => SCN.setPublished(['full-track', 'fast-track', 'third']), /at most 2/); assert.throws(() => SCN.setPublished(['ghost']), /unknown scenario/);
-  SCN.rename('fast-track', 'short-track'); assert.deepEqual(SCN.published(), ['full-track', 'short-track']); assert.ok(!SCN.exists('fast-track'));
+  SCN.clone('fast-track', 'third'); assert.deepEqual(SCN.setPublished(['full-track', 'fast-track', 'third']), ['full-track', 'fast-track', 'third']);
+  SCN.clone('fast-track', 'fourth'); assert.throws(() => SCN.setPublished(['full-track', 'fast-track', 'third', 'fourth']), /at most 3/); assert.throws(() => SCN.setPublished(['ghost']), /unknown scenario/);
+  SCN.rename('fast-track', 'short-track'); assert.deepEqual(SCN.published(), ['full-track', 'short-track', 'third']); assert.ok(!SCN.exists('fast-track'));
   assert.ok(fs.existsSync(SCN.voiceDir('short-track', 'fr')), 'its own takes follow the rename');
-  SCN.remove('short-track'); assert.deepEqual(SCN.published(), ['full-track']); SCN.remove('third'); assert.deepEqual(SCN.list(), ['full-track']);
+  SCN.remove('short-track'); assert.deepEqual(SCN.published(), ['full-track', 'third']); SCN.remove('third'); SCN.remove('fourth'); assert.deepEqual(SCN.published(), ['full-track']); assert.deepEqual(SCN.list(), ['full-track']);
 });
 test('script-store: the editor API reads and writes the file of each scenario', () => {
   assert.equal(store.scenarioName('Bad Name'), 'full-track'); assert.equal(store.scriptFile(undefined), path.join(tmp, 'script.json'));
@@ -75,17 +76,17 @@ test('the page switch: ?scenario= picks a listed scenario, anything else is full
   assert.deepEqual(s.list, ['full-track', 'fast-track']);
 });
 test('hidden slides: a list of slide ids and chapter ids per scenario, kept by clone and rename, carried by the page switch', async () => {
-  SCN.clone('full-track', 'hide-track'); const ch = SCN.read('full-track').chapters.map((c) => c.id), slide = ch[0].split('/')[0], other = ch.find((id) => !id.startsWith(slide + '/'));
-  assert.deepEqual(SCN.summary('hide-track').hidden, []); assert.deepEqual(SCN.setHidden('hide-track', slide), [slide]); assert.deepEqual(SCN.setHidden('hide-track', other), [slide, other]); assert.deepEqual(SCN.setHidden('hide-track', slide), [other, slide], 'hidden again: moved to the end, once');
+  SCN.clone('full-track', 'hide-track'); const baseHid = SCN.hiddenOf(SCN.read('full-track')), ch = SCN.read('full-track').chapters.map((c) => c.id), slide = ch[0].split('/')[0], other = ch.find((id) => !id.startsWith(slide + '/') && !baseHid.includes(id));
+  assert.deepEqual(SCN.summary('hide-track').hidden, baseHid); assert.deepEqual(SCN.setHidden('hide-track', slide), [...baseHid, slide]); assert.deepEqual(SCN.setHidden('hide-track', other), [...baseHid, slide, other]); assert.deepEqual(SCN.setHidden('hide-track', slide), [...baseHid, other, slide], 'hidden again: moved to the end, once');
   assert.throws(() => SCN.setHidden('full-track', slide), /base/); assert.throws(() => SCN.setHidden('hide-track', '../x y'), /slide or chapter id/); assert.throws(() => SCN.setHidden('ghost', slide), /unknown scenario/);
   assert.ok(SCN.hides([slide], slide + '/any')); assert.ok(SCN.hides([other], other)); assert.ok(!SCN.hides([other], slide + '/any'));
   assert.equal(SCN.voiceStatus('hide-track').redo.length, 0); assert.equal(SCN.diff('hide-track').dropped.length, 0, 'hidden is not dropped: the text stays in the scenario');
-  SCN.clone('hide-track', 'hide-2'); assert.deepEqual(SCN.hiddenOf(SCN.read('hide-2')), [other, slide]); SCN.rename('hide-2', 'hide-3'); assert.deepEqual(SCN.summary('hide-3').hidden, [other, slide]); SCN.remove('hide-3');
+  SCN.clone('hide-track', 'hide-2'); assert.deepEqual(SCN.hiddenOf(SCN.read('hide-2')), [...baseHid, other, slide]); SCN.rename('hide-2', 'hide-3'); assert.deepEqual(SCN.summary('hide-3').hidden, [...baseHid, other, slide]); SCN.remove('hide-3');
   // routes: hide / show, and only the light refresh runs
   let full = 0, light = 0; const app = new Hono(); registerScenarioRoutes(app, { edit: true, onChanged: Object.assign(() => { full++; }, { switchOnly: () => { light++; } }) });
   const post = (p, b) => app.request(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
-  let j = await (await post('/scenarios/hide', { name: 'hide-track', id: slide, hidden: false })).json(); assert.deepEqual(j.scenarios.find((s) => s.name === 'hide-track').hidden, [other]); assert.equal(j.name, 'hide-track');
-  j = await (await post('/scenarios/hide', { name: 'hide-track', id: slide })).json(); assert.deepEqual(j.scenarios.find((s) => s.name === 'hide-track').hidden, [other, slide]); assert.equal(light, 2); assert.equal(full, 0);
+  let j = await (await post('/scenarios/hide', { name: 'hide-track', id: slide, hidden: false })).json(); assert.deepEqual(j.scenarios.find((s) => s.name === 'hide-track').hidden, [...baseHid, other]); assert.equal(j.name, 'hide-track');
+  j = await (await post('/scenarios/hide', { name: 'hide-track', id: slide })).json(); assert.deepEqual(j.scenarios.find((s) => s.name === 'hide-track').hidden, [...baseHid, other, slide]); assert.equal(light, 2); assert.equal(full, 0);
   assert.equal((await post('/scenarios/hide', { name: 'full-track', id: slide })).status, 409); assert.equal((await post('/scenarios/hide', { name: 'hide-track', id: '' })).status, 409);
   // the switch of the page: hidden of the picked scenario; a "hidden" list written by hand in full-track is carried too
   const run = (search, baseHidden) => { const w = {}; new Function('window', 'location', 'document', SCN.scenarioJs([{ name: 'hide-track', v: 'abc', drop: [], hidden: [other, slide] }, { name: 'old', v: 'x', drop: [] }], baseHidden))(w, { search }, { currentScript: { src: 'https://x/presenter/scenario.js' }, write: () => {} }); return w.PRESENTER_SCENARIO; };
@@ -93,10 +94,10 @@ test('hidden slides: a list of slide ids and chapter ids per scenario, kept by c
   // writeSwitch: scenario.js alone, from the scenarios already built in the folder
   const out = path.join(tmp, 'out'); fs.mkdirSync(path.join(out, 'scenarios/hide-track'), { recursive: true }); fs.mkdirSync(path.join(out, 'scenarios/gone'), { recursive: true });
   fs.writeFileSync(path.join(out, 'scenarios/hide-track/script-data.js'), 'window.PRESENTER_SCRIPT = {};\n'); fs.writeFileSync(path.join(out, 'scenarios/gone/script-data.js'), 'window.PRESENTER_SCRIPT = {};\n');
-  assert.deepEqual(SCN.writeSwitch(out), ['hide-track']); const js1 = fs.readFileSync(path.join(out, 'scenario.js'), 'utf8'); assert.match(js1, new RegExp('"hidden":\\["' + other.replace('/', '\\/') + '","' + slide + '"\\]'));
+  assert.deepEqual(SCN.writeSwitch(out), ['hide-track']); const js1 = fs.readFileSync(path.join(out, 'scenario.js'), 'utf8'); assert.ok(js1.includes('"hidden":' + JSON.stringify([...baseHid, other, slide])));
   SCN.setHidden('hide-track', other, false); SCN.writeSwitch(out); const js2 = fs.readFileSync(path.join(out, 'scenario.js'), 'utf8'); assert.notEqual(js1, js2); assert.notEqual(/"v":"(\w+)"/.exec(js1)[1], /"v":"(\w+)"/.exec(js2)[1], 'the version changes with the hidden list');
   const cli = (...a) => spawnSync(process.execPath, [CLI, ...a], { encoding: 'utf8', env: { ...process.env, SCENARIOS_ROOT: tmp } });
-  assert.match(cli('hide', 'hide-track', 'usine/y22').stdout, /usine\/y22/); assert.match(cli('status', 'hide-track').stdout, /slides masqués \(2\)/); assert.match(cli('show', 'hide-track', 'usine/y22').stdout, new RegExp(slide)); assert.notEqual(cli('hide', 'full-track', 'usine').status, 0);
+  assert.match(cli('hide', 'hide-track', 'usine/y22').stdout, /usine\/y22/); assert.match(cli('status', 'hide-track').stdout, new RegExp('slides masqués \\(' + (baseHid.length + 2) + '\\)')); assert.match(cli('show', 'hide-track', 'usine/y22').stdout, new RegExp(slide)); assert.notEqual(cli('hide', 'full-track', 'usine').status, 0);
   SCN.remove('hide-track'); fs.rmSync(out, { recursive: true, force: true });
 });
 test('delete keeps the content in a trash folder: restore puts the scenario back as it was', () => {

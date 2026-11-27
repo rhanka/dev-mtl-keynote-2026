@@ -1,0 +1,84 @@
+WEBVTT
+
+NOTE delegation/two
+
+1
+00:00:00.200 --> 00:00:03.485 line:88% align:center
+Two contributions, this
+year, from Andrej Karpathy.
+
+2
+00:00:03.485 --> 00:00:05.225 line:88% align:center
+Putting them together is my
+
+3
+00:00:05.225 --> 00:00:06.320 line:88% align:center
+reading, not his.
+
+4
+00:00:06.400 --> 00:00:12.520 line:88% align:center
+In April, the LLM Wiki: a knowledge base
+that the model writes and maintains.
+
+5
+00:00:12.600 --> 00:00:16.720 line:88% align:center
+He writes: "the wiki is a
+persistent, compounding artifact".
+
+6
+00:00:16.800 --> 00:00:21.120 line:88% align:center
+I read an ontology in it. And I
+publish a library for that: engram.
+
+7
+00:00:21.200 --> 00:00:24.961 line:88% align:center
+On 2 October, a post: "We'll
+be spending a lot more time
+
+8
+00:00:24.961 --> 00:00:28.520 line:88% align:center
+trying to understand the
+outputs of language models."
+
+9
+00:00:28.600 --> 00:00:33.720 line:88% align:center
+In other words: understanding what models
+produce becomes a large part of the job.
+
+10
+00:00:33.800 --> 00:00:37.761 line:88% align:center
+And he names four formats:
+controlled writing,
+
+11
+00:00:37.761 --> 00:00:41.120 line:88% align:center
+diagrams, HTML pages, explainer videos.
+
+12
+00:00:41.200 --> 00:00:44.963 line:88% align:center
+Controlled writing is ASD-STE100:
+the simplified English
+
+13
+00:00:44.963 --> 00:00:47.920 line:88% align:center
+of aerospace, born in
+the nineteen-eighties.
+
+14
+00:00:48.000 --> 00:00:50.320 line:88% align:center
+The assembly manual, once again.
+
+15
+00:00:50.400 --> 00:00:52.820 line:88% align:center
+For that too, I publish a library: Focus.
+
+16
+00:00:52.900 --> 00:00:57.223 line:88% align:center
+It is built for this: giving each
+decision the time its complexity
+
+17
+00:00:57.223 --> 00:01:01.350 line:88% align:center
+calls for, no more, no less, and
+making it clear with diagrams.
+
