@@ -81,6 +81,10 @@ Shared logic lives in `polls/server/src/ops.ts` (tests: `polls/server/test/ops.t
   `llm` / `badge` « sans LLM ». The last valid LLM wording (stage analyst push, `polls/analyst/`, or in-process adapter)
   is re-rendered on the current aggregates; otherwise the deterministic rules of `analysis.ts`. On demand:
   `POST /api/polls/admin/analysis/slide { llm?: boolean }`.
+- **Report by e-mail** (results page `site/sondage/resultats/`, source `polls/resultats.html`, the QR of the results slide):
+  `POST /api/polls/report/subscribe { email, lang?, consent: true }` and `POST /api/polls/report/unsubscribe { email }` (public,
+  burst-limited, idempotent); `GET /api/polls/admin/report/subscribers` (admin session only). Table `polls_report_subscribers`:
+  the address in clear for that one purpose, never linked to answers, kept out of backups, untouched by reset / purge.
 
 ### Deploy note for `stp-apps` (no secret, no e-mail in manifests)
 

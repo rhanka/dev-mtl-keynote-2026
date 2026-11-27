@@ -30,13 +30,15 @@ const SLIDE = (st) => ({ schema: 'keynote-poll/slide@1', generatedAt: new Date()
   en: { title: ANALYSIS.en.title, facts: st.n < 5 ? [] : ANALYSIS.en.findings.map((f) => ({ text: f.text, sector: f.sector, figures: [] })), takeaway: ANALYSIS.en.lifecycleTakeaway, notice: ANALYSIS.en.notice } });
 // One mocked poll backend per browser context: mode, purge and simulate calls are recorded.
 async function mockBackend(ctx, o) {
-  const st = Object.assign({ mode: 'rehearsal', admin: true, simulate: true, analysis: true, slide: true, n: 142, calls: [] }, o || {});
+  const st = Object.assign({ mode: 'rehearsal', admin: true, simulate: true, analysis: true, slide: true, n: 142, calls: [], subs: [] }, o || {});
   await ctx.route(API + '/**', async (route) => {
     const req = route.request(), u = new URL(req.url()), origin = req.headers().origin || new URL(base).origin;
     const headers = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-review, x-poll', 'access-control-allow-methods': 'GET, POST, PUT', 'content-type': 'application/json' };
     const json = (status, body) => route.fulfill({ status, headers, body: JSON.stringify(body) });
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    const p = u.pathname; if (req.method() !== 'GET') st.calls.push(p.replace('/api/polls/admin/', '') + ' ' + (req.postData() || ''));
+    if (st.down) return route.abort();
+    const p = u.pathname; if (p === '/api/polls/report/subscribe') { st.subs.push(req.postData()); return json(200, { ok: true, subscribed: true }); }
+    if (req.method() !== 'GET') st.calls.push(p.replace('/api/polls/admin/', '') + ' ' + (req.postData() || ''));
     if (p === '/api/polls/results') return json(200, RESULTS(st.n));
     if (p === '/api/polls/analysis') return json(200, { analysis: st.analysis && st.n ? ANALYSIS : null, status: 'open', rev: 7, submitted: st.n });
     if (p.startsWith('/api/polls/admin/') && !st.admin) return json(401, { code: 'unauthenticated' });
@@ -61,30 +63,47 @@ try {
   // ---------- 1. QR on the screen ----------
   console.log('QR overlay (role=screen)');
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
-    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=fast-track'); await ready(scr);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=full-track'); await ready(scr);
     let q = await qr(scr); ok(q && q.show === '' && q.vis === 'hidden' && q.modules > 100, 'before the chrono starts: QR built, hidden');
     const svg = await scr.evaluate(() => document.querySelector('#sync-poll-qr svg').outerHTML);
     const gen = (await import(path.join(root, 'slides/ouverture/tools/qr-svg.mjs'))).generateQrSvg('https://dev-mtl-keynote-2026.sent-tech.ca/sondage', { margin: 4 }).svg;
     ok(/ d="([^"]+)"/.exec(svg)[1] === / d="([^"]+)"/.exec(gen)[1], 'same QR modules as the title slide (slides/ouverture/tools/qr-svg.mjs)');
     await scr.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(1300);
-    q = await qr(scr); ok(q.show === 'corner' && q.vis === 'visible' && q.w > 100 && q.w < 220, 'chrono running, 0 to 10 min: QR in the corner (' + q.w + ' px wide)'); await shot(scr, 'poll-qr-corner');
+    q = await qr(scr); ok(q.show === 'corner' && q.vis === 'visible' && q.w > 100 && q.w < 220, 'chrono running, before connaissance/inf: QR in the corner (' + q.w + ' px wide)'); await shot(scr, 'poll-qr-corner');
     await scr.evaluate(() => DeckSync.go('ouverture/titre')); await sleep(1500);
     ok((await qr(scr)).show === '', 'title slide: no second QR over the slide\'s own');
     await scr.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
     q = await qr(scr); ok(q.show === 'full' && q.w > 300, 'usine/seg: QR large (' + q.w + ' px wide)'); await sleep(600); await shot(scr, 'poll-qr-full');
-    await scr.evaluate(() => { DeckSync.go('connaissance/inf'); const n = Date.now; Date.now = () => n() + 601000; }); await sleep(2500);
-    ok((await qr(scr)).show === '', 'after 10 min of chrono: QR gone');
+    await scr.evaluate(() => DeckSync.go('usine/brk')); await sleep(2500);
+    ok((await qr(scr)).show === 'corner', 'usine/brk, the chapter before usine/seg: corner');
+    await scr.evaluate(() => DeckSync.go('connaissance/inf')); await sleep(2500);
+    ok((await qr(scr)).show === '' && await scr.evaluate(() => DeckSync.chrono().running), 'connaissance/inf, chrono still running: QR gone');
+    await scr.evaluate(() => DeckSync.go('decision/blind')); await sleep(2500);
+    ok((await qr(scr)).show === '', 'decision/blind: no QR (never from connaissance/inf onward)');
+    await scr.evaluate(() => DeckSync.go('journee/agenda')); await sleep(2500);
+    ok((await qr(scr)).show === '', 'last chapter: no QR');
     await scr.evaluate(() => DeckSync.go('usine/seg')); await sleep(2500);
-    ok((await qr(scr)).show === 'full', 'usine/seg after 10 min: QR large again');
+    ok((await qr(scr)).show === 'full', 'back on usine/seg: QR large again');
     await scr.evaluate(() => { const v = document.createElement('video'); v.id = 'kd-test-clip'; document.querySelector('#stage iframe.on').contentDocument.body.appendChild(v); Object.defineProperty(v, 'paused', { get: () => false }); Object.defineProperty(v, 'readyState', { get: () => 4 }); }); await sleep(1300);
     ok((await qr(scr)).show === '', 'a video playing in the slide: QR hidden');
+    await ctx.close(); }
+  // a scenario that hides usine/seg: the large QR and the simulated feed move to the next chapter it shows
+  { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const st = await mockBackend(ctx);
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=fast-track&poll=' + encodeURIComponent(API)); await ready(rem);
+    const anchor = await rem.evaluate(() => { const ord = Presenter.order(), all = Deck.items().map((x) => x.s + '/' + x.v); return all.slice(all.indexOf('usine/seg')).find((k) => ord.indexOf(k) >= 0); });
+    await rem.waitForFunction(() => document.getElementById('sync-poll-btn').dataset.pollMode === 'rehearsal', null, { timeout: 15000 });
+    await rem.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(800); await rem.evaluate((a) => DeckSync.go(a), anchor); await sleep(2500);
+    ok(st.calls.filter((c) => /^simulate/.test(c)).length === 1, 'fast-track (usine/seg ' + (anchor === 'usine/seg' ? 'shown' : 'hidden') + '): simulated feed starts on ' + anchor);
+    const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&scenario=fast-track&poll=' + encodeURIComponent(API)); await ready(scr);
+    await scr.evaluate((a) => { DeckSync.startChrono(); DeckSync.go(a); }, anchor); await sleep(2500);
+    ok((await qr(scr)).show === 'full', 'fast-track: QR large on ' + anchor);
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
     for (const role of ['speaker', 'remote']) { const p = await ctx.newPage(); await p.goto(base + '?role=' + role + '&sync=off&poll=' + encodeURIComponent(API)); await ready(p); await p.evaluate(() => { DeckSync.startChrono(); DeckSync.go('usine/seg'); }); await sleep(1500); ok((await qr(p)) === null, 'role=' + role + ': no QR overlay'); await p.close(); }
     await ctx.close(); }
   // ---------- 2. results chapter ----------
   console.log('Results chapter (sondage/resultats)');
-  const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; const sr = d.querySelector('.ss-stage').getBoundingClientRect(); return { fits: sr.left >= -1 && sr.top >= -1 && sr.right <= f.clientWidth + 1 && sr.bottom <= f.clientHeight + 1, on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
+  const slideState = (page) => page.evaluate(() => { const f = Array.from(document.querySelectorAll('#stage iframe')).find((x) => /slides\/sondage\.html/.test(x.getAttribute('src') || '')); if (!f || !f.contentDocument || !f.contentDocument.querySelector('.sr')) return null; const d = f.contentDocument; const sr = d.querySelector('.ss-stage').getBoundingClientRect(); return { fits: sr.left >= -1 && sr.top >= -1 && sr.right <= f.clientWidth + 1 && sr.bottom <= f.clientHeight + 1, on: f.classList.contains('on'), state: d.querySelector('.sr').dataset.state, title: d.querySelector('.sr-title').textContent, ill: d.querySelector('.sr').dataset.illustrative === '1', kicker: d.querySelector('.sr-kicker').textContent, qr: f.contentWindow.SONDAGE_DATA.poll.url, qrSame: d.querySelector('.sr-qr-code path').getAttribute('d') === (document.querySelector('#sync-poll-qr path') || { getAttribute: () => '' }).getAttribute('d'), facts: d.querySelectorAll('.sr-fact').length, n: d.querySelector('.sr-count-n').textContent, tag: d.querySelector('.sr-tag').textContent, notice: d.querySelector('.sr-notice').textContent, model: !!(f.contentWindow.SondageSlide && f.contentWindow.SondageSlide.model()) }; });
   for (const scn of ['fast-track', 'full-track']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx);
     const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=' + scn); await ready(scr);
@@ -94,18 +113,34 @@ try {
       await scr.evaluate(() => DeckSync.go('delegation/org')); await sleep(3500);
       let st = await slideState(scr); ok(st && !st.on && st.model && st.state === 'facts', 'on delegation/org the results slide is already loaded with its data (fetched ahead)');
       await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
-      st = await slideState(scr); ok(st && st.on && st.fits && st.state === 'facts' && st.facts === 3 && st.n === '142' && /agents/.test(st.title) && /Répétition/i.test(st.tag), 'results: headline, 3 facts, 142 answers, rehearsal tag (' + JSON.stringify(st) + ')'); await shot(scr, 'poll-results-facts');
+      st = await slideState(scr); ok(st && st.on && st.fits && st.state === 'facts' && st.facts === 3 && st.n === '142' && !st.ill && /agents/.test(st.title) && /Répétition/i.test(st.tag), 'results: headline, 3 facts, 142 answers, rehearsal tag, not illustrative');
+      ok(/\/sondage\/resultats\/$/.test(st.qr) && !st.qrSame, 'the QR of the slide opens the results page (' + st.qr + '), not the questionnaire'); await shot(scr, 'poll-results-facts');
       ok((await qr(scr)).show === '', 'results chapter: no QR overlay from the deck (the slide has its own)');
       await scr.evaluate(() => DeckSync.toggleLang && document.querySelector('#stage iframe.on').contentWindow.SondageSlide.setLang('en')); await sleep(400);
       st = await slideState(scr); ok(/room already codes/.test(st.title), 'results in English');
     }
     await ctx.close();
   }
-  for (const [what, o, want] of [['no pre-rendered slide route: public analysis + results', { slide: false }, 'facts'], ['no analysis at all: counts and leading answers only', { slide: false, analysis: false }, 'counts'], ['no answer yet: QR and "poll is open"', { n: 0 }, 'empty']]) {
+  for (const [what, o, want] of [['no pre-rendered slide route: public analysis + results', { slide: false }, 'facts'], ['no analysis at all: counts and leading answers only', { slide: false, analysis: false }, 'counts'], ['no answer yet: illustrative synthesis', { n: 0 }, 'illustrative'], ['backend out of reach: illustrative synthesis', { down: true }, 'illustrative']]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await mockBackend(ctx, o);
     const scr = await ctx.newPage(); await scr.goto(base + '?role=screen&sound=0&sync=off&poll=' + encodeURIComponent(API) + '&scenario=fast-track'); await ready(scr);
     await scr.evaluate(() => DeckSync.go('sondage/resultats')); await scr.waitForFunction(() => Deck.state().slide === 'sondage', null, { timeout: 15000 }); await sleep(2500);
-    const st = await slideState(scr); ok(st && st.state === want && (want !== 'counts' || st.facts === 2), what + ' -> ' + want + (st ? ' (' + st.n + ' answers, ' + st.facts + ' lines)' : '')); await shot(scr, 'poll-results-' + want + (o.slide === false ? '-public' : ''));
+    const st = await slideState(scr); ok(st && (want === 'illustrative' ? st.ill && st.state === 'facts' && st.facts >= 3 && /Données illustratives — résultats réels disponibles ultérieurement/.test(st.kicker) && /illustratives/i.test(st.tag) : !st.ill && st.state === want) && (want !== 'counts' || st.facts === 2), what + ' -> ' + want + (st ? ' (' + st.n + ' answers, ' + st.facts + ' lines)' : '')); await shot(scr, 'poll-results-' + want + (o.slide === false ? '-public' : o.down ? '-down' : ''));
+    if (o.n === 0) { await scr.evaluate(() => document.querySelector('#stage iframe.on').contentWindow.SondageSlide.setLang('en')); await sleep(300); const en = await slideState(scr); ok(/Illustrative data — real results available later/.test(en.kicker), 'illustrative label in English'); }
+    await ctx.close();
+  }
+
+  // ---------- results page (QR of the slide) ----------
+  console.log('Results page (sondage/resultats/)');
+  for (const [n, lang] of [[0, 'fr'], [142, 'en']]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { n });
+    await ctx.route('**/sondage/resultats/**', (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(root, 'polls/resultats.html'), 'utf8').replace('__POLL_API__', API) }));
+    const pg = await ctx.newPage(); await pg.goto(base + 'sondage/resultats/?lang=' + lang); await sleep(1500);
+    const v = await pg.evaluate(() => ({ title: document.getElementById('title').textContent, res: !document.getElementById('res').hidden, wait: !document.getElementById('wait').hidden, facts: document.querySelectorAll('#facts li').length }));
+    if (!n) { ok(v.wait && !v.res && v.title === 'Résultats bientôt disponibles', 'no result yet: waiting page « ' + v.title + ' »');
+      await pg.fill('#email', 'ada@example.org'); await pg.click('#go'); await sleep(300); ok(st.subs.length === 0, 'sign-up without the consent box: nothing sent');
+      await pg.check('#consent'); await pg.click('#go'); await pg.waitForSelector('#msg.ok'); ok(st.subs.length === 1 && /"email":"ada@example.org","lang":"fr","consent":true/.test(st.subs[0]), 'sign-up to receive the report: sent with consent (' + st.subs[0] + ')'); await shot(pg, 'poll-page-wait'); }
+    else { ok(v.res && !v.wait && v.facts === 3 && /room already codes/.test(v.title), 'results available: synthesis shown in English (' + v.facts + ' facts)'); await shot(pg, 'poll-page-results'); }
     await ctx.close();
   }
 
@@ -115,7 +150,7 @@ try {
   const waitMode = (page, m) => page.waitForFunction((w) => { const b = document.getElementById('sync-poll-btn'); return b && b.dataset.pollMode === w; }, m, { timeout: 15000 });
   const count = (st, re) => st.calls.filter((c) => re.test(c)).length;
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const st = await mockBackend(ctx);
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=full-track&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
     let m = await mode(rem); ok(m.mode === 'rehearsal' && !m.hidden && /répétition/i.test(m.title), 'mode from the backend: rehearsal icon (' + m.title + ')'); await shot(rem, 'poll-remote-rehearsal');
     const box = await rem.evaluate(() => { const r = document.getElementById('sync-poll-btn').getBoundingClientRect(); return { w: r.width, h: r.height, in: r.left >= 0 && r.right <= innerWidth }; }); ok(box.in && box.w >= 28, 'icon inside the top bar of the phone (' + Math.round(box.w) + ' px)');
     await rem.evaluate(() => { DeckSync.go('ouverture/qui'); DeckSync.startChrono(); }); await sleep(800);
@@ -140,12 +175,12 @@ try {
     ok(count(st, /^mode \{"mode":"rehearsal","force":true\}/) === 1, 'back to rehearsal: confirmed, sent with force');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { simulate: false });
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=full-track&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'rehearsal');
     await rem.evaluate(() => DeckSync.go('usine/seg')); await rem.waitForSelector('#sync-poll-toast:not([hidden])', { timeout: 10000 });
     const t = await rem.evaluate(() => document.getElementById('sync-poll-toast').textContent); ok(/404/.test(t) && count(st, /^simulate/) === 1, 'simulate route absent (404): small warning "' + t + '"'); await shot(rem, 'poll-remote-warn');
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const st = await mockBackend(ctx, { admin: false });
-    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'unauth');
+    const rem = await ctx.newPage(); await rem.goto(base + '?role=remote&sync=off&scenario=full-track&poll=' + encodeURIComponent(API)); await ready(rem); await waitMode(rem, 'unauth');
     await rem.evaluate(() => { DeckSync.goHome(); DeckSync.go('usine/seg'); }); await sleep(2500);
     ok(st.calls.length === 0, 'not signed in as poll admin: lock badge, no purge, no simulation');
     await ctx.close(); }

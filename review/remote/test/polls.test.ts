@@ -349,6 +349,7 @@ test('idempotent startup migration adds polls_* tables to an existing comments.d
       'polls_enrollments',
       'polls_meta',
       'polls_open_feedback',
+      'polls_report_subscribers',
       'polls_submission_keys',
       'polls_submissions',
     ]);

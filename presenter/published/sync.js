@@ -2584,8 +2584,10 @@
     if (!bootScn && (SCN.list || []).indexOf(FAST) >= 0) bootScn = FAST;
   }
   // ---------- Audience poll: QR on the screen, rehearsal / live run, simulated feed (polls/README.md) ----------
-  // Screen: the poll QR sits in a corner during the first POLL_QR_SEC seconds of the talk (from the start of the chrono) and is
-  // shown large on POLL_QR_CHAPTER; never over a video clip, never on the speaker view or the remote.
+  // Screen: the poll QR sits in a corner from the start of the talk (chrono started) up to the chapter before POLL_QR_END, never
+  // from POLL_QR_END onward whatever the chrono, and is shown large on POLL_QR_CHAPTER; never over a video clip, never on the
+  // speaker view or the remote. A scenario that hides POLL_QR_CHAPTER gets the large QR (and the simulated feed) on the next
+  // chapter it shows (pollQrChapter, read from the running order each time, so it follows a hide / show).
   // Pilots: one icon gives the poll mode kept by the poll backend (GET /api/polls/admin/mode): rehearsal (flask) or live run (red
   // dot). The remote toggles it (one-tap confirmation; POST admin/mode: going live, the backend backs the answers up and purges
   // them once). In rehearsal the remote also resets the answers at every back-to-start (POST admin/reset, backed up by the
@@ -2595,7 +2597,7 @@
   var POLL_URL = 'https://dev-mtl-keynote-2026.sent-tech.ca/sondage', POLL_HOST = 'dev-mtl-keynote-2026.sent-tech.ca', POLL_PATH = '/sondage';
   // QR of POLL_URL, the same code as the title slide: rows of slides/ouverture/tools/qr-svg.mjs generateQrMatrix(POLL_URL).grid, base 36.
   var POLL_QR_ROWS = '3x2udmn 208wjsx 2vrd00t 2vj22cd 2vn2bml 20mv77l 3xbl6yn dbnr4 2xn2pa4 2ajztd9 256oic4 6pd7j0 ryn8ai 16bohnv 2rdhkvi y7i2gs 19ojfll 371mjz 2rlf22e 14snmrh s48ce3 2pwr499 2kqfafq 2fmrmsu 2kbo1dc d4zrp 3x58lee 20hnyfy 2vogs1m 2vlbc7z 2vlue0c 2055qu4 3xhxd42';
-  var POLL_QR_CHAPTER = 'usine/seg', POLL_QR_SEC = 600, POLL_QR_OWN = { 'ouverture/titre': 1 }; // the title slide draws its own QR
+  var POLL_QR_CHAPTER = 'usine/seg', POLL_QR_END = 'connaissance/inf', POLL_QR_OWN = { 'ouverture/titre': 1 }; // the title slide draws its own QR
   var POLL_API = (function () {
     var raw = qParam('poll', '[^&#]+');
     if (raw != null) {
@@ -2632,13 +2634,19 @@
     } catch (e) { /* another origin (file://) */ }
     return false;
   }
-  // 'full' on the QR chapter, 'corner' during the first minutes of the talk, '' otherwise.
+  function pollQrChapter() { return visibleChapter(POLL_QR_CHAPTER); }
+  // Before POLL_QR_END in the full running order of the deck (hidden chapters included, so every scenario agrees).
+  function pollBeforeEnd(ch) {
+    var all = Deck.items().map(function (x) { return x.s + '/' + x.v; }), i = all.indexOf(ch), end = all.indexOf(POLL_QR_END);
+    return i >= 0 && end >= 0 && i < end;
+  }
+  // 'full' on the QR chapter, 'corner' on the chapters before POLL_QR_END once the talk has started, '' otherwise.
   function pollQrWanted() {
     var ch = deckChapter() || state.chapter;
     if (pollClipOn()) return '';
-    if (ch === POLL_QR_CHAPTER) return 'full';
+    if (ch === pollQrChapter()) return 'full';
     if (POLL_QR_OWN[ch]) return '';
-    return chronoHasStarted() && chronoElapsedSec() < POLL_QR_SEC ? 'corner' : '';
+    return chronoHasStarted() && pollBeforeEnd(ch) ? 'corner' : '';
   }
   function buildPollQr() {
     if (ROLE !== 'screen' || !stageEl || pollQrEl) return;
@@ -2698,7 +2706,7 @@
   function pollOnQrChapter() {
     if (!POLL_ACTOR || pollSimDone()) return;
     pollRefresh().then(function (m) {
-      if (m !== 'rehearsal' || pollSimDone() || (deckChapter() || state.chapter) !== POLL_QR_CHAPTER) return;
+      if (m !== 'rehearsal' || pollSimDone() || (deckChapter() || state.chapter) !== pollQrChapter()) return;
       pollSimDone(true);
       pollCall('POST', 'simulate', { count: POLL_SIM.count, durationSec: POLL_SIM.durationSec }).then(function (r) { if (!r.ok) { pollSimDone(false); pollFail(uiLang() !== 'en' ? 'Simulation du sondage' : 'Poll simulation', r); } }, function () { pollSimDone(false); pollFail(uiLang() !== 'en' ? 'Simulation du sondage' : 'Poll simulation', null); });
     });
@@ -2777,7 +2785,7 @@
   function pollTick() {
     if (!poll) return; // render() may run before this section is set up
     var ch = deckChapter() || state.chapter;
-    if (ch !== poll.chapter) { var was = poll.chapter; poll.chapter = ch; if (was != null && ch === POLL_QR_CHAPTER) pollOnQrChapter(); }
+    if (ch !== poll.chapter) { var was = poll.chapter; poll.chapter = ch; if (was != null && ch === pollQrChapter()) pollOnQrChapter(); }
     renderPollQr();
   }
   function pollInit() {
