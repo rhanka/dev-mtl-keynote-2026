@@ -34,7 +34,8 @@
   var SYNC_HOST = '';
   try { SYNC_HOST = SYNC_ORIGIN ? new URL(SYNC_ORIGIN).host : ''; } catch (e) { SYNC_HOST = SYNC_ORIGIN; }
 
-  var PIN_SUBS = ROLE === 'screen' ? qParam('subs', 'en|fr|off') : null;
+  var ASK_SUBS = qParam('subs', 'en|fr|off'); // ?subs= given with the link; without it the sync roles start with subtitles off
+  var PIN_SUBS = ROLE === 'screen' ? ASK_SUBS : null;
   var PIN_SOUND = ROLE === 'screen' ? qParam('sound', '0|1') : null;
   var CAN_SOUND = ROLE === 'screen' && PIN_SOUND !== '0';
   var MUTED_ROLE = !CAN_SOUND;
@@ -175,6 +176,8 @@
     var prev = null;
     try { prev = localStorage.getItem(PRESENTER_KEY); } catch (e) { /* ignore */ }
     try { Presenter.set(k, v); } finally {
+      // the presenter writes ?subs= into the URL: on a sync role that would pin the screen at its next load (the CC of the remote would do nothing)
+      if (k === 'subs' && !ASK_SUBS) try { Deck.param('subs', null); } catch (e) { /* URL not writable */ }
       try {
         if (prev === null) localStorage.removeItem(PRESENTER_KEY);
         else localStorage.setItem(PRESENTER_KEY, prev);
@@ -264,9 +267,9 @@
     pSet('avatar', false);
   }
   if (ROLE === 'screen') {
-    if (PIN_SUBS) pSet('subs', PIN_SUBS);
     if (PIN_SOUND === '0') pSet('sound', false);
   }
+  pSet('subs', ASK_SUBS || 'off'); // no subtitles unless asked: the remote turns them on (CC)
   // Never start playing on boot on any role (defensive guard against any auto-start).
   if (Presenter.state().playing) {
     try { Presenter.pause(); } catch (e) { /* ignore */ }
@@ -283,7 +286,7 @@
     sentence: 0,
     playing: false,
     mode: 'manual', // 'voice' | 'silent' | 'manual'
-    subs: PIN_SUBS || (Presenter.state().subs || 'fr'),
+    subs: ASK_SUBS || 'off',
     lang: uiLang(),
     sound: PIN_SOUND === '1' ? true : false,
     clip: false,
