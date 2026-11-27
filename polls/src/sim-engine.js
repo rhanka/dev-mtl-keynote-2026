@@ -531,15 +531,17 @@ export function generateCohort(
   openers = ASSUMPTIONS.defaultOpeners,
   noOpenPct = ASSUMPTIONS.defaultNoOpenPct,
   deepPct = ASSUMPTIONS.defaultDeepPct,
-  personalSharePct = ASSUMPTIONS.defaultPersonalSharePct
+  personalSharePct = ASSUMPTIONS.defaultPersonalSharePct,
+  seed = ASSUMPTIONS.seed
 ) {
-  const R = mk(rng(ASSUMPTIONS.seed));
+  // Graine optionnelle (défaut 20261127) : le serveur l'utilise pour générer des cohortes synthétiques différentes.
+  const R = mk(rng(seed));
   const people = Array.from({ length: openers }, (_, i) => createPerson(R, i, deepPct, personalSharePct));
   const enr = ASSUMPTIONS.enrollment;
   const noOpenRate = Math.max(0.08, Math.min(0.15, noOpenPct / 100));
-  const E = mk(rng(ASSUMPTIONS.seed + 30));
+  const E = mk(rng(seed + 30));
   const enrolledByPerson = people.map(() => E.r() >= noOpenRate);
-  const D = mk(rng(ASSUMPTIONS.seed + 303));
+  const D = mk(rng(seed + 303));
   const coreQs = getCoreQuestions();
   const h = ASSUMPTIONS.dropHazard;
 
