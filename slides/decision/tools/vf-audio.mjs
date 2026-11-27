@@ -38,8 +38,8 @@ export const CONFIG = {
     enMedia: 'slides/decision/media/five-options.mp4',
     enDist: 'slides/decision/dist/media/five-options.mp4',
   },
-  defaultScratch:
-    '/tmp/simpson-iso',
+  // scratch directory (overridable with --scratch): VF_SCRATCH, else <os tmpdir>/simpson-iso
+  defaultScratch: process.env.VF_SCRATCH || path.join(os.tmpdir(), 'simpson-iso'),
   ort: {
     pinnedVersion: '1.31.1',
     localDir: 'presenter/private/ort/node_modules/onnxruntime-node',
