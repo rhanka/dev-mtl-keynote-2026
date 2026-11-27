@@ -162,7 +162,7 @@
     t = g.s; w = c.word && typeof c.word === 'object' ? c.word[tl.voice] : c.word;
     if (w) { k = tl.cues ? tl.cues.indexOf(c) : -1; if (k >= 0 && tl.cueAt && tl.cueAt[k] != null) t = tl.cueAt[k]; else { f = tl.sents ? T.wordShare(tl.sents[+m[1]], w) : null; if (f) t = g.s + f * (g.e - g.s); } }
     t += +m[2] || 0;
-    if (c.send && c.send.type === 'station' && c.send.id) t = Math.max(0, t - T.STATION_LEAD);
+    if (c.send && c.send.type === 'station' && c.send.id) t = w ? Math.max(g.s, t - T.STATION_LEAD) : Math.max(0, t - T.STATION_LEAD); // a station named by a word never lights before its own sentence (the subtitle would still show the previous one)
     return t;
   };
   // Share of a sentence said before one of its words (0..1, by letters), null when the word is not in it.

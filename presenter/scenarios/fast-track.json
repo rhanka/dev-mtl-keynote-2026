@@ -699,13 +699,13 @@
     "pos": "off"
    },
    "fr": [
-    "Quatrième visite : les manufacturiers.",
+    "Un exemple alternatif d'implantation de l'agentique, chez les manufacturiers.",
     "Des cœurs anciens dont s'occupe l'IT - monolithes SAP, MES, et du shadow IT tout autour.",
     "Le business utilise l'IA du quotidien, y compris pour faire du low-code à foison.",
     "L'IT se focalise sur les plateformes agentiques, l'architecture des données, et le métier se sert."
    ],
    "en": [
-    "Fourth visit: manufacturers.",
+    "An alternative example of how agentic AI takes hold, at manufacturers.",
     "Legacy cores looked after by IT - SAP monoliths, MES - and shadow IT all around them.",
     "The business uses everyday AI, including to churn out low-code.",
     "IT focuses on agentic platforms and data architecture, and the business serves itself."
@@ -1851,6 +1851,17 @@
   "usine/small27",
   "connaissance/y26",
   "delegation/graph",
-  "journee/talks"
+  "journee/talks",
+  "usine/small26",
+  "usine/startup26",
+  "usine/svc26",
+  "usine/svc27",
+  "usine/y27",
+  "usine/seg",
+  "connaissance/scen",
+  "connaissance/robots",
+  "delegation/manage",
+  "delegation/dry",
+  "journee/timeline"
  ]
 }

@@ -605,56 +605,56 @@
       "word": 1
      },
      {
-      "t": 322.19,
-      "rel": 68.27,
+      "t": 322.28,
+      "rel": 68.36,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "nhi",
        "view": "y26"
       },
-      "sentence": 8,
-      "offset": 6.02,
-      "word": 12
+      "sentence": 9,
+      "offset": 0,
+      "word": 0
      },
      {
-      "t": 328.29,
-      "rel": 74.37,
+      "t": 328.51,
+      "rel": 74.59,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "graphrag",
        "view": "y26"
       },
-      "sentence": 9,
-      "offset": 6.01,
-      "word": 12
+      "sentence": 10,
+      "offset": 0,
+      "word": 0
      },
      {
-      "t": 333.53,
-      "rel": 79.61,
+      "t": 333.82,
+      "rel": 79.9,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "evals",
        "view": "y26"
       },
-      "sentence": 10,
-      "offset": 5.02,
-      "word": 10
+      "sentence": 11,
+      "offset": 0,
+      "word": 0
      },
      {
-      "t": 346.55,
-      "rel": 92.64,
+      "t": 346.75,
+      "rel": 92.83,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "finops",
        "view": "y26"
       },
-      "sentence": 11,
-      "offset": 12.74,
-      "word": 26
+      "sentence": 12,
+      "offset": 0,
+      "word": 0
      },
      {
       "t": 353,
@@ -2610,17 +2610,17 @@
       "word": 0
      },
      {
-      "t": 283.78,
-      "rel": 55.38,
+      "t": 283.99,
+      "rel": 55.59,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "mcp",
        "view": "y26"
       },
-      "sentence": 7,
-      "offset": 5.5,
-      "word": 12
+      "sentence": 8,
+      "offset": 0,
+      "word": 0
      },
      {
       "t": 290.05,
@@ -2636,17 +2636,17 @@
       "word": 1
      },
      {
-      "t": 294.71,
-      "rel": 66.31,
+      "t": 295.11,
+      "rel": 66.71,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "graphrag",
        "view": "y26"
       },
-      "sentence": 9,
-      "offset": 5,
-      "word": 11
+      "sentence": 10,
+      "offset": 0,
+      "word": 0
      },
      {
       "t": 300.22,
@@ -2662,17 +2662,17 @@
       "word": 0
      },
      {
-      "t": 310.35,
-      "rel": 81.95,
+      "t": 310.75,
+      "rel": 82.35,
       "type": "send",
       "msg": {
        "type": "station",
        "id": "finops",
        "view": "y26"
       },
-      "sentence": 11,
-      "offset": 10.27,
-      "word": 23
+      "sentence": 12,
+      "offset": 0,
+      "word": 0
      },
      {
       "t": 315.76,

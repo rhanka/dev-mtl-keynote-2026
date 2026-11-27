@@ -14,7 +14,7 @@
 //   --align-report f write the alignment measures (per chapter and language: source, sentence starts before / after) to this JSON file
 // Sentence windows and cue words of a recording come from the word times of its transcript when there is one (tools/align.mjs);
 // otherwise from the pauses of the audio. The build prints which chapters fell back.
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module'; import crypto from 'node:crypto';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), root = path.join(P, '..');
 const T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
 import * as AL from './align.mjs'; import * as SCN from './scenarios.mjs';
@@ -121,7 +121,7 @@ if (audioMode !== 'none' || scenario) for (const c of SC.chapters) for (const la
   fs.mkdirSync(path.join(out, 'audio'), { recursive: true });
   const r = run('ffmpeg', ['-v', 'error', '-y', '-i', src.file, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', '-map_metadata', '-1', path.join(out, name)]); if (r.status !== 0) { fail('cannot encode ' + src.file); continue; }
   if (src.temp) fs.rmSync(src.file);
-  (c.audio = c.audio || {})[lang] = { src: (scenario ? 'scenarios/' + scenario + '/' : '') + name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind, marks: a.align.source }; nAudio++; (ALIGN[c.id] = ALIGN[c.id] || {})[lang] = a.align;
+  (c.audio = c.audio || {})[lang] = { src: (scenario ? 'scenarios/' + scenario + '/' : '') + name, dur: a.dur, segs: a.segs, lip: a.lip, kind: src.kind, marks: a.align.source, v: crypto.createHash('sha256').update(fs.readFileSync(src.file)).digest('hex').slice(0, 8) }; nAudio++; /* v: version of the take, added to its URL by the player (a new take under the same file name must not play from a browser cache) */ (ALIGN[c.id] = ALIGN[c.id] || {})[lang] = a.align;
   // cue words: the time of the word in this take (the player subtracts the station lead); null = not found, the player estimates it
   if (a.wordTime && (c.cues || []).some((q) => q.word != null)) { c.audio[lang].cueAt = c.cues.map((q) => { if (q.word == null) return null; const t = a.wordTime(cueSent(q), cueWord(q, lang)); if (t == null) warn(c.id + ' ' + lang + ': cue word "' + cueWord(q, lang) + '" not found in the transcript: estimated inside its sentence'); return t == null ? null : +t.toFixed(2); }); }
   console.log('audio', c.id, lang, src.kind, a.dur + ' s', a.align.source === 'transcript' ? 'word times (' + Math.round(a.align.ratio * 100) + ' % of the letters), sentence starts: pause method was off by up to ' + a.align.maxBefore.toFixed(2) + ' s, now ' + a.align.maxAfter.toFixed(2) + ' s' : 'PAUSE METHOD (' + a.align.why + '), ' + a.snapped + '/' + a.cuts + ' sentence boundaries on a real pause', a.peak > 0.98 ? 'CLIPPING' : '');
