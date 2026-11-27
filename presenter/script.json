@@ -1520,7 +1520,7 @@
     "Sur ma ligne, c'est le même partage entre l'agent et moi : le réversible est tranché, tracé, puis confirmé d'un coup en fin de chaîne ; l'irréversible m'est posé par lot.",
     "Quand ça dérape, on revient à la décision, pas au code.",
     "Le nombre d'agents et la durée, ici, sont une illustration.",
-    "Un repère, dans une enquête auprès d'équipes en production : soixante-huit pour cent des agents exécutent au plus dix étapes avant qu'un humain intervienne.",
+    "Un repère 2026 : selon METR, les meilleurs agents réussissent une fois sur deux des tâches de développement qui prennent plusieurs heures à une journée de travail à un humain.",
     "L'usine tourne. Mais on la regarde tourner.",
     "Reprenons maintenant cette architecture, celle du tableau."
    ],
@@ -1534,11 +1534,11 @@
     "On my line, it is the same split between the agent and me: what is reversible is settled, logged, and confirmed in one go at the end of the line; what is irreversible comes to me in batches.",
     "When it goes wrong, we go back to the decision, not to the code.",
     "The number of agents and the duration, here, are an illustration.",
-    "One marker, from a survey of teams in production: sixty-eight percent of agents execute at most ten steps before a human steps in.",
+    "A 2026 marker: according to METR, the best agents succeed half the time on development tasks that take a human several hours to a full working day.",
     "The factory runs. But we watch it run.",
     "Now let us take that architecture again, the one on the board."
    ],
-   "check": "Updated on 24 Nov 2026 (retake: true): duration changed from weeks to days; two-way reversible/irreversible routing and Doctolib field reference moved here from delegation/two (J. Bideau, EM Doctolib, Le Ticket #156, 6 Sept 2026, verified; TPC Aug 2026 & 15 Oct 2026; Bezos 2015). Survey: Pan et al., \"Measuring Agents in Production\", arXiv 2512.04123 (\"68% execute at most 10 steps before human intervention\"), and Satya Nadella (The Pragmatic Engineer, 16 Nov 2026), all cited in the slide panel."
+   "check": "Updated on 24 Nov 2026 (retake: true): duration changed from weeks to days; two-way reversible/irreversible routing and Doctolib field reference moved here from delegation/two (J. Bideau, EM Doctolib, Le Ticket #156, 6 Sept 2026, verified; TPC Aug 2026 & 15 Oct 2026; Bezos 2015). Marker (changed 27 Nov 2026, owner): METR Frontier Risk Report (Feb-Mar 2026), https://metr.org/blog/2026-05-19-frontier-risk-report/ (Claude Opus 4.6: 50% time horizon 17.8 h on low-messiness tasks, 6.4 h on high-messiness tasks) and https://metr.org/time-horizons/ ; figures as given by the owner, not re-checked against the pages here. It replaces the Pan et al. survey sentence (arXiv 2512.04123). Satya Nadella (The Pragmatic Engineer, 16 Nov 2026), all cited in the slide panel."
   },
   {
    "id": "delegation/graph",
@@ -1584,7 +1584,7 @@
     "L'écriture contrôlée, c'est l'ASD-STE100 : l'anglais simplifié de l'aéronautique, né dans les années quatre-vingt.",
     "Le manuel d'assemblage, encore lui.",
     "Pour ça aussi, je publie une librairie : Focus.",
-    "Elle sert à ça : donner un temps à chaque décision, deux minutes par question, et l'illustrer avec des diagrammes clairs."
+    "Elle sert à ça : donner à chaque décision le temps que demande sa complexité, ni plus ni moins, et l'éclairer avec des diagrammes clairs."
    ],
    "en": [
     "Two contributions, this year, from Andrej Karpathy. Putting them together is my reading, not his.",
@@ -1597,9 +1597,9 @@
     "Controlled writing is ASD-STE100: the simplified English of aerospace, born in the nineteen-eighties.",
     "The assembly manual, once again.",
     "For that too, I publish a library: Focus.",
-    "It is built for this: giving each decision its time, two minutes per question, and illustrating it with clear diagrams."
+    "It is built for this: giving each decision the time its complexity calls for, no more, no less, and making it clear with diagrams."
    ],
-   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the two sentences (24 Nov 2026) say what the library is for, in his words: the time, and clear diagrams; \"two minutes per question\" is the reading budget shown on the decision slide. The reversible/irreversible pattern and Doctolib reference moved to decision/build."
+   "check": "LLM Wiki gist (4 Apr 2026) and the X post of 2 Oct 2026 (00:37 UTC), whose primary text is read on the slide: both quotations exact per decisions-delegation.md. \"Ontologies = LLM Wiki\" and \"Décisions = ASD-STE100\" are the speaker's reading. \"80%\" in the post softens an instruction: it is not a figure and is not said. ASD-STE100 is a standard for English. Focus: the two sentences (24 Nov 2026) say what the library is for, in his words: the time each decision calls for (its complexity, no more, no less; wording of 27 Nov 2026, the fixed \"two minutes per question\" is no longer said), and clear diagrams. The reversible/irreversible pattern and Doctolib reference moved to decision/build."
   },
   {
    "id": "delegation/manage",
@@ -1679,25 +1679,6 @@
     "And when it is organized, the gain is real: that is my view, not a figure."
    ],
    "check": "\"Le gain est réel\": the speaker's view, no figure on stage. Commit totals include agent-written commits (bio slide small print)."
-  },
-  {
-   "id": "sondage/resultats",
-   "subs": {
-    "pos": "bottom"
-   },
-   "avatar": {
-    "pos": "off"
-   },
-   "status": "draft",
-   "fr": [
-    "Et vous, dans la salle ?",
-    "Voici ce que dit le sondage, en direct."
-   ],
-   "en": [
-    "And you, in the room?",
-    "Here is what the poll says, live."
-   ],
-   "check": "Live figures of the audience poll (feedbacks.sent-tech.ca), headline facts written by the analysis: read them on stage, nothing is fixed in the text."
   },
   {
    "id": "journee/timeline",
