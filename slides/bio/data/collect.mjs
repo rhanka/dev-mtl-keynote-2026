@@ -26,7 +26,9 @@ const SRC = path.join(process.env.HOME, 'src');
 const OWNER = 'rhanka';
 const SINCE = '2025-01-01T00:00:00Z';
 const AUTHOR_NAMES = new Set(['Fabien Antoine', 'antoinefa', 'rhanka']);
-const SKIP_DIR = /^(client-a-|client-b-|client-d$|Cour-de-cassation$)/; // never opened
+// never opened: client clones (private pattern PROD_CLIENT_RE of the git-ignored .env, see tools/productivity.mjs) and Cour-de-cassation
+if (!process.env.PROD_CLIENT_RE) { console.error('PROD_CLIENT_RE missing: set the private client-repository pattern (git-ignored .env)'); process.exit(2); }
+const CLIENT_DIR = new RegExp(process.env.PROD_CLIENT_RE), SKIP_DIR = { test: (d) => CLIENT_DIR.test(d) || d === 'Cour-de-cassation' };
 const want = (k) => process.argv.length <= 2 || process.argv.includes(k);
 const gh = (args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 1 << 30 });
 const git = (dir, args, opt = {}) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'ignore'], ...opt });

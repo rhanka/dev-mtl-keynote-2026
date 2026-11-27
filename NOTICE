@@ -1,0 +1,12 @@
+dev-mtl-keynote-2026 — rights notice
+
+Code: MIT (see LICENSE). This covers the source code: scripts, build tools, slide engines, styles and the deck player.
+
+Narration, texts, visuals, voice and likeness: all rights reserved. This covers the keynote's narration and scripts,
+slide texts and data written for the talk, drawings and visual compositions, the speaker's synthetic voice and his
+avatar. No license is granted on them, including when they appear inside a built file of this repository.
+
+Third-party media not included; see assets/manifest.json for provenance. The film clip, the book cover, the
+speakers' and organizer's photos and the LinkedIn layer are not in this repository; the manifest records where each
+one comes from and how it is restored or regenerated. Third-party components that are included (fonts, libraries)
+keep their own licenses, listed in the README and next to each component.
