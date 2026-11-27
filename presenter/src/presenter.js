@@ -29,11 +29,14 @@
   }
   function q(name, re) { var m = new RegExp('[#&?]' + name + '=(' + re + ')').exec(location.hash + '&' + location.search); return m ? m[1] : null; }
   function ui() { return document.documentElement.lang === 'en' ? 'en' : 'fr'; }
-  var urlVoice = q('voice', 'fr|en');
+  // Public deck (no ?role=): the voice in one language, the subtitles in the other (FR voice, EN subtitles by default); the
+  // EN | FR switch of the deck swaps both. ?subs= still pins the subtitles on load; the sync roles keep their own defaults.
+  var urlVoice = q('voice', 'fr|en'), PUB = !q('role', 'speaker|remote|screen|3d');
+  function other(l) { return l === 'en' ? 'fr' : 'en'; }
   var O = {
     voice: urlVoice || ui() || 'fr',                                            // French by default unless ?lang= / ?voice= is explicit
     sound: (q('sound', '0|1') || (saved.sound != null ? saved.sound : def.sound === false ? '0' : '1')) !== '0',
-    subs: q('subs', 'fr|en|off') || 'fr',                                       // French subtitles by default unless ?subs= is explicit
+    subs: q('subs', 'fr|en|off') || (PUB ? other(urlVoice || ui() || 'fr') : 'fr'), // the other language than the voice on the public deck, French on the roles, unless ?subs= is explicit
     speed: +(q('speed', '[0-9.]+') || saved.speed || 1) || 1,
     avatar: (q('avatar', '0|1') || (saved.avatar != null ? saved.avatar : def.avatar === false ? '0' : '1')) !== '0',
     size: q('size', 's|m|l') || saved.size || def.size || 'm',
@@ -504,6 +507,7 @@
     else if (ev.type === 'nav') { if (ev.by === 'user') pendingSent = null; note_('nav', { slide: ev.slide, view: ev.view, by: ev.by }); }
     else if (ev.type === 'lang' && (ev.lang === 'fr' || ev.lang === 'en') && !urlVoice && O.voice !== ev.lang) {
       O.voice = ev.lang; S.planNext = null;
+      if (PUB && O.subs !== 'off' && O.subs !== other(O.voice)) { O.subs = other(O.voice); if (/[?&]subs=/.test(location.search) && window.Deck && Deck.param) Deck.param('subs', O.subs); if (S.mode === 'playing') notifyHost(true); emit({ type: 'option', key: 'subs', value: O.subs }); }
       if (S.ch) {
         var was = S.mode === 'playing', frac = S.tl && S.tl.dur ? S.t / S.tl.dur : 0;
         S.tl = timeline(S.ch); S.t = frac * S.tl.dur;

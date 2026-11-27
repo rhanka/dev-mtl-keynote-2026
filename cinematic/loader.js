@@ -127,9 +127,10 @@
   // way back to 2D stay in a corner of the window, outside the scene, whatever the camera does.
   function overlay() {
     if (ov) return ov;
+    // the language switch is the header's own (deck.css .hd-lang): selected = navy, in 2D and in 3D
     var BG = 'background:rgba(11,13,50,.86);color:#fff;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;cursor:pointer;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.35);';
     ov = document.createElement('div'); ov.id = 'cine-ov'; ov.style.cssText = 'position:fixed;top:12px;right:12px;z-index:21;display:none;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif';
-    ovL = document.createElement('button'); ovL.id = 'cine-ov-lang'; ovL.type = 'button'; ovL.style.cssText = BG + 'display:flex;padding:0;overflow:hidden;font:inherit'; ovL.innerHTML = '<span>EN</span><span>FR</span>';
+    ovL = document.createElement('button'); ovL.id = 'cine-ov-lang'; ovL.type = 'button'; ovL.style.cssText = 'display:flex;padding:0;margin:0;overflow:hidden;font:inherit;cursor:pointer;background:#fff;border:2px solid var(--navy,#01055e);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.35)'; ovL.innerHTML = '<span>EN</span><span>FR</span>';
     ovB = document.createElement('button'); ovB.id = 'cine-ov-3d'; ovB.type = 'button'; ovB.style.cssText = BG + 'display:grid;place-items:center;width:36px;height:34px;padding:0'; ovB.innerHTML = CUBE; ovB.firstChild.style.cssText = 'display:block;width:22px;height:22px';
     ovL.addEventListener('click', function () { var b = document.getElementById('lang'); if (b) b.click(); draw(!!(inst && inst.active)); refocus(); });
     ovB.addEventListener('click', function () { toggle(); });
@@ -139,11 +140,12 @@
     var fr = FR(), t = on ? (fr ? 'Vue 2D' : '2D view') : (fr ? 'Vue 3D' : '3D view');
     b3.classList.toggle('on', on); b3.title = t; b3.setAttribute('aria-label', t); b3.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (!on && !ov) return; overlay().style.display = on ? 'flex' : 'none';
-    ovB.title = t; ovB.setAttribute('aria-label', t); ovL.title = fr ? 'Langue / Language (L)' : 'Language / Langue (L)';
-    Array.prototype.forEach.call(ovL.children, function (s, i) { var cur = (i === 1) === fr; s.style.cssText = 'padding:8px 11px;' + (cur ? 'background:#fff;color:#0b0d32' : ''); });
+    ovB.title = t; ovB.setAttribute('aria-label', t); var hl = document.getElementById('lang'); ovL.title = (hl && hl.title) || 'Langue / Language (L)'; ovL.setAttribute('aria-label', ovL.title);
+    Array.prototype.forEach.call(ovL.children, function (s, i) { var cur = (i === 1) === fr; s.style.cssText = 'padding:7px 12px;' + (cur ? 'background:var(--navy,#01055e);color:#fff' : 'color:var(--navy,#01055e)'); });
   }
   onMode = function (on) { if (!auto) { try { localStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } } setUrl(on); draw(on); };
   if (window.MutationObserver) new MutationObserver(function () { draw(!!(inst && inst.active)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  var hdL = document.getElementById('lang'); if (hdL && window.MutationObserver) new MutationObserver(function () { if (ovL && ovL.title !== hdL.title) { ovL.title = hdL.title; ovL.setAttribute('aria-label', hdL.title); } }).observe(hdL, { attributes: true, attributeFilter: ['title'] });
   draw(false);
   var keep = saved(), want = q3d ? q3d === '1' : keep != null ? keep === '1' && gpu() : !small() && gpu();
   api.default3d = want; if (!want) setUrl(false);
