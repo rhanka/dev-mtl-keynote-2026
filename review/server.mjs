@@ -159,6 +159,8 @@ registerScenarioRoutes(api, { edit: EDIT, onChanged: presenter ? scenarioRefresh
 if (EDIT) liveVoice(api); // live voice of the editor: POST voice/live (review/live-voice.mjs)
 if (EDIT) registerTranslateRoutes(api); // automatic translation of the editor: POST translate (review/translate.mjs -> llm-mesh gateway, server side only)
 const app = new Hono().route('/__review/api', api);
+// A route that throws answers in JSON, as the pages expect, and the stack goes to the console.
+app.onError((e, c) => { console.error(c.req.method, c.req.path, e); return c.json({ error: 'erreur du serveur local : ' + String(e && e.message || e) }, 500); });
 
 // ---------- http ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.vtt': 'text/vtt; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm' };
@@ -239,7 +241,7 @@ const server = http.createServer(async (req, res) => {
       if (fs.existsSync(src)) { const h = fs.readFileSync(src, 'utf8'), k = h.lastIndexOf('</body>'); return send(res, 200, k < 0 ? h + bridge() : h.slice(0, k) + bridge() + h.slice(k), TYPES['.html']); }
     }
     return file(req, res, site, p);
-  } catch (e) { console.error(e); if (!res.headersSent) send(res, 500, 'error: ' + (e && e.message)); else res.end(); }
+  } catch (e) { console.error(e); if (res.headersSent) res.end(); else if (/^\/__review\/api\//.test(req.url || '')) send(res, 500, JSON.stringify({ error: 'erreur du serveur local : ' + (e && e.message) }), 'application/json'); else send(res, 500, 'error: ' + (e && e.message)); }
 });
 server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? 'port ' + PORT + ' is taken by another program (not this server): stop it, or set PORT' : e.message); process.exit(1); });
 server.listen(PORT, HOST, () => {
