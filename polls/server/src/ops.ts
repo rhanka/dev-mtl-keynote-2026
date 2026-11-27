@@ -377,7 +377,7 @@ export type SlideFact = {
 export type SlidePayload = {
   schema: 'keynote-poll/slide@1';
   generatedAt: string;
-  /** Data version the facts were computed on, and the current one. */
+  /** Data version the facts were computed on, and the current one; stale = responses arrived since. */
   rev: number;
   currentRev: number;
   stale: boolean;
@@ -388,6 +388,8 @@ export type SlidePayload = {
   badge: { fr: string; en: string } | null;
   source: 'llm' | 'rules-fallback' | 'empty';
   model: string;
+  /** When the model (or the rules) wrote the wording; numbers are always re-injected from the current aggregates. */
+  analysisGeneratedAt: string;
   fallbackReason?: string;
   counts: {
     submitted: number;
@@ -450,13 +452,15 @@ export function buildSlidePayload(
     generatedAt: nowIso,
     rev: d.rev,
     currentRev: results.rev,
-    stale: d.rev !== results.rev,
+    // Stale when responses arrived since the dossier (rev also moves when the dossier itself is stored).
+    stale: d.submitted !== results.funnel.submitted,
     status: results.status,
     mode: opts.mode,
     llm: useLlm,
     badge: useLlm ? null : { ...SANS_LLM_BADGE },
     source: empty ? 'empty' : useLlm ? 'llm' : 'rules-fallback',
     model: d.model,
+    analysisGeneratedAt: d.generatedAt,
     ...(useLlm ? {} : { fallbackReason: d.fallbackReason || opts.fallbackReason || 'no_llm_dossier' }),
     counts: {
       submitted: results.funnel.submitted,
