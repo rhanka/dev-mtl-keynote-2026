@@ -42,6 +42,8 @@
   }
 
   function start(root) {
+    // The poll page of the QR: variant B when the deck asks for it (deck/deck-data.js `poll: { variant: 'b' }`), else the default one.
+    var POLL = window.OUVERTURE_DATA.poll; try { if (window.OUVERTURE_DATA.pollB && window.parent !== window && window.parent.DECK && window.parent.DECK.poll && window.parent.DECK.poll.variant === 'b') POLL = window.OUVERTURE_DATA.pollB; } catch (e) { /* another origin: default */ }
     var D = window.OUVERTURE_DATA, TERMS = D.terms, VIEWS = {}, DEFAULT_SEQ = D.views.slice(), SEQ = DEFAULT_SEQ.slice();
     D.views.forEach(function (v) { VIEWS[v] = 1; });
     var params = new URLSearchParams(location.search);
@@ -77,9 +79,9 @@
     var logoImg = new Image(), logoOk = false; logoImg.onload = function () { logoOk = true; need(); };
     logoImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(D.logo.replace('<svg ', '<svg width="1059.62" height="234.81" ').replace(/currentColor/g, NAVY).replace('<text ', '<text font-family="Arial, Helvetica, sans-serif" '));
     var qrImg = new Image(), qrOk = false;
-    if (D.poll && D.poll.qrSvg) {
+    if (POLL && POLL.qrSvg) {
       qrImg.onload = function () { qrOk = true; need(); };
-      qrImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(D.poll.qrSvg);
+      qrImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(POLL.qrSvg);
     }
 
     // ---------- text helpers (stage units) ----------
@@ -238,7 +240,7 @@
       text(t.l1, 110, t.y1 + dy, t.f, INK, a, 'left', -1); text(t.l2, 110, t.y2 + dy, t.f, INK, a, 'left', -1);
       text(D.keynote.name, 290, 558 + dy, font(54, 750), INK, a, 'left', -0.5);
       text(D.keynote.position, 290, 606 + dy, font(30, 500), GREY, a);
-      if (D.poll) {
+      if (POLL) {
         var qx = 1605, qy = 458 + dy, qs = 205;
         g.save(); g.globalAlpha *= a;
         g.fillStyle = '#ffffff'; g.strokeStyle = '#d6d9ea'; g.lineWidth = 2;
@@ -246,8 +248,8 @@
         if (qrOk) { g.imageSmoothingEnabled = false; g.drawImage(qrImg, qx, qy, qs, qs); }
         g.restore();
         text(T('titre.pollKicker').toUpperCase(), qx - 22, qy + 62, font(22, 700), ORD, a, 'right', 2);
-        text(D.poll.host, qx - 22, qy + 102, font(20, 600), GREY, a, 'right');
-        text(D.poll.path, qx - 22, qy + 148, font(38, 800), NAVY, a, 'right', -0.5);
+        text(POLL.host, qx - 22, qy + 102, font(20, 600), GREY, a, 'right');
+        text(POLL.path, qx - 22, qy + 148, font(38, 800), NAVY, a, 'right', -0.5);
         text(T('titre.pollHint'), qx - 22, qy + 184, font(20, 500), MUTE, a, 'right');
       }
       text(T('titre.question').toUpperCase(), 152, 724 + dy, font(24, 700), ORD, a, 'left', 2);
@@ -297,7 +299,7 @@
       if (fallback) {
         var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
         fallback.innerHTML = S.view === 'conf' ? '<h1>/dev/mtl 2026</h1><p>' + esc(T('conf.date')) + '</p><p>' + esc(T('conf.venue')) + ' · ' + esc(T('conf.address')) + '</p><p>' + D.counts.talks + ' ' + esc(T('conf.talks')) + ' · ' + D.counts.speakers + ' ' + esc(T('conf.speakers')) + ' · ' + D.counts.tracks + ' ' + esc(T('conf.tracks')) + '</p>'
-          : S.view === 'titre' ? '<h1>' + esc(D.keynote.title) + '</h1><p>' + esc(D.keynote.name) + ' · ' + esc(D.keynote.position) + '</p><p>« ' + esc(D.keynote.question) + ' »</p>' + (D.poll ? '<p>' + esc(T('titre.pollKicker')) + ' : ' + esc(D.poll.host + D.poll.path) + '</p>' : '')
+          : S.view === 'titre' ? '<h1>' + esc(D.keynote.title) + '</h1><p>' + esc(D.keynote.name) + ' · ' + esc(D.keynote.position) + '</p><p>« ' + esc(D.keynote.question) + ' »</p>' + (POLL ? '<p>' + esc(T('titre.pollKicker')) + ' : ' + esc(POLL.host + POLL.path) + '</p>' : '')
             : '<h1>' + esc(T('qui.title')) + '</h1><p>' + esc(D.keynote.name) + '</p>';
         fallback.innerHTML += '<small>' + esc(T('ui.nocanvas')) + '</small>';
       }

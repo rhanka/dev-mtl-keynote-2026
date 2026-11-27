@@ -35,6 +35,28 @@ Dès que le thème `devmtl` est livré par l'équipe design system, deux options
 
 Au runtime, l'attribut `data-st-theme` sur le nœud racine peut aussi être surchargé via `window.__POLL_THEME__` ou `?theme=devmtl`.
 
+## A/B de la page participant (design system 0.49.0)
+
+Deux variantes de la même application (`polls/src`), même backend, même contrat `/api/polls/*` :
+
+| Variante | URL | Dépendances |
+|---|---|---|
+| **A** (défaut) | `https://dev-mtl-keynote-2026.sent-tech.ca/sondage/` | `review/node_modules` (`@sentropic/design-system-svelte` 0.46.1) |
+| **B** | `https://dev-mtl-keynote-2026.sent-tech.ca/sondage/b/` | `polls/variant-b/` : `@sentropic/design-system-svelte` **0.49.0** exact, intégrité dans `polls/variant-b/package-lock.json` |
+
+Les deux pages sont toujours construites et publiées (`tools/build-site.mjs`). **Un seul interrupteur** choisit la page que
+visent les QR (slide titre, QR de coin et grand QR de l'écran, lien « pas encore répondu » de la page des résultats) :
+
+```js
+// deck/deck-data.js
+poll: { variant: 'a' },   // 'b' = /sondage/b/ ; retour arrière = remettre 'a'
+```
+
+Bascule ou retour arrière = cette ligne + `npm run build` + déploiement (aucun slide à reconstruire : le slide titre embarque
+les deux QR et lit le choix du deck). Le QR du slide des résultats vise `/sondage/resultats/` dans les deux cas.
+Réinstaller B : `npm --prefix polls/variant-b ci --ignore-scripts --legacy-peer-deps` (fait par le build si absent).
+Essai local de B : `POLL_SIM_PAGE=site/sondage/b/index.html node tools/poll-sim/run.mjs --dry …`.
+
 ## Mode « live » et backend mutualisé (`review/remote`, `https://feedbacks.sent-tech.ca`)
 
 Le backend du sondage est fusionné dans le service `keynote-feedbacks` existant (`review/remote`, même base SQLite sur le PVC `keynote-feedbacks-data`, même client OIDC `keynote-feedbacks`, zéro bucket S3, zéro nouveau PVC).
