@@ -116,5 +116,9 @@ test('routes: dry run writes nothing, a save writes the store and the journal, a
   const line = JSON.parse(fs.readFileSync(logFile, 'utf8').trim()); assert.equal(line.chapter, 'a/two'); assert.equal(line.kind, 'subs'); assert.deepEqual(line.before.script, ['Deuxième slide.', 'Fin.']);
   const d2 = mDocs(mini(), 'fr'); d2[0].text = d2[0].text.replace(/\S+/, 'Autre'); const late = await post('/script/save', { ...body, docs: { fr: [d2[0]] }, shown: [d2[0].id] }); // sent with the revision of the first load
   assert.equal(late.ok, true); assert.notEqual(late.rev, ok.rev); assert.deepEqual(store.readScript().chapters[1].subsAlt.fr.lines, ['Deuxième slide, plus simple.', 'Fin.']);
+  // a save that throws: the answer is JSON with the reason, and the request is kept aside for the diagnosis
+  const errFile = path.join(dir, 'save-error.json'), bad = new Hono(); registerScriptRoutes(bad, { store: { ...store, writeScript: () => { throw new Error('disque plein'); } }, logFile, errFile });
+  const br = await bad.fetch(new Request('http://x/script/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, docs: { fr: [{ ...d2[0], text: d2[0].text.replace(/\S+/, 'Encore') }] }, shown: [d2[0].id] }) })), bj = await br.json();
+  assert.equal(br.status, 500); assert.match(bj.error, /disque plein/); const kept = JSON.parse(fs.readFileSync(errFile, 'utf8')); assert.match(kept.stack, /disque plein/); assert.equal(kept.request.mode, 'subs');
   fs.rmSync(dir, { recursive: true, force: true });
 });
