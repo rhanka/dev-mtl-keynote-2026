@@ -207,7 +207,8 @@ test('slide payload: rules fallback flagged "sans LLM", LLM dossier used as is, 
   assert.equal(llmSlide.fr.facts.length, 4);
   assert.equal(llmSlide.fr.facts[0].figures[0].metricId, ids[0]);
   assert.equal(llmSlide.stale, false);
-  const later = buildResults('v2', 'open', 10, subs, funnel(160), 1_764_250_000_000);
+  assert.equal(buildSlidePayload(buildResults('v2', 'open', 11, subs, funnel(160), 1), checked.dossier, { mode: 'live', simulated: 0 }).stale, false);
+  const later = buildResults('v2', 'open', 12, toSubmissions(150), funnel(160), 1_764_250_000_000);
   assert.equal(buildSlidePayload(later, checked.dossier, { mode: 'live', simulated: 0 }).stale, true);
 
   const few = buildResults('v2', 'open', 1, subs.slice(0, 3), funnel(3), 1_764_250_000_000);
