@@ -455,10 +455,12 @@
     location.assign(SYNC_ORIGIN + '/auth/login?return_to=' + encodeURIComponent(location.href));
   }
 
+  var CLIP_SUB = 50;
   function remotePayload() {
     var payload = {
       chapter: state.chapter || '',
-      sub: typeof state.sub === 'number' ? Math.max(0, Math.min(100, Math.round(state.sub))) : 0,
+      // the sync service keeps no "clip" field: the manual clip of decision/blind rides in sub (+50), read back in handleRemoteState
+      sub: (typeof state.sub === 'number' ? Math.max(0, Math.min(49, Math.round(state.sub))) : 0) + (state.clip ? CLIP_SUB : 0),
       sentence: typeof state.sentence === 'number' ? Math.max(-1, Math.min(1000, Math.round(state.sentence))) : -1,
       playing: !!state.playing,
       mode: (state.mode === 'voice' || state.mode === 'silent' || state.mode === 'manual') ? state.mode : 'manual',
@@ -519,6 +521,8 @@
       remoteRev = s.rev;
     }
     if (followScenario(s.scenario, true, !!isInitial, function () { handleRemoteState(s, isInitial, true); })) return;
+    var sClip = !isInitial && (s.sub || 0) >= CLIP_SUB; // never started by the state found when connecting
+    if ((s.sub || 0) >= CLIP_SUB) { var s0 = s; s = {}; for (var sk in s0) s[sk] = s0[sk]; s.sub = s0.sub - CLIP_SUB; }
     var first = Presenter.order()[0] || '';
     var chapterChanged = !!(s.chapter && s.chapter !== state.chapter);
     var isHomeReset = !isInitial && !!first &&
@@ -531,7 +535,7 @@
       (s.chronoBaseMs || 0) === 0 &&
       (s.chronoStartAt || 0) === 0 &&
       (chapterChanged || state.playing || chronoHasStarted() || (state.sub || 0) > 0 || state.sentence === 0);
-    if (sameSyncFields(s, state) && !isHomeReset) {
+    if (sameSyncFields(s, state) && sClip === !!state.clip && !isHomeReset) {
       if (s.rev > state.rev) state.rev = s.rev;
       return;
     }
@@ -547,7 +551,8 @@
       mode: s.mode,
       subs: s.subs,
       lang: s.lang,
-      sound: s.sound
+      sound: s.sound,
+      clip: sClip
     };
     if (typeof s.chronoRunning === 'boolean') msg.chronoRunning = s.chronoRunning;
     if (typeof s.chronoBaseMs === 'number') msg.chronoBaseMs = s.chronoBaseMs;
