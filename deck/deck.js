@@ -807,6 +807,12 @@
     transitionMs: function (a, b) { var A = D.slides[a] || {}, B = D.slides[b] || {}; if (a === b) return 0; if (still.matches) return 0; return A.exit && A.exit === B.entry ? (A.exitMs || 0) + (B.entryOwn ? 80 : 60 + UNFOLD * .65) : FOLD + HOLD + UNFOLD; },
     state: function () { return { run: cur, slide: RUNS[cur] && RUNS[cur].s, view: view, items: items.length, on: items.filter(function (x) { return x.on; }).length, transition: T ? T.phase : '', paused: playable() ? pstate().mode !== 'playing' : paused, playing: playing(), section: secs[openAt] && secs[openAt].s }; },
     encode: function () { return encode(items); }, items: function () { return items; },
+    // Deck.hide(['usine', 'bio/1994']): the hidden list of the scenario changed (local editor) — applied at once, nothing is stored.
+    hide: function (hid) { var sc = window.PRESENTER_SCENARIO, drop = (sc && sc.drop) || [], base = {}; hid = hid || []; if (sc) sc.hidden = hid; defaults().forEach(function (x) { base[x.s + '/' + x.v] = x.on; });
+      items.forEach(function (it) { var k = it.s + '/' + it.v; it.on = !!base[k] && drop.indexOf(k) < 0 && hid.indexOf(k) < 0 && hid.indexOf(it.s) < 0; });
+      var r = RUNS[cur], s = r && r.s, v = view; RUNS = runs(items); var k = RUNS.findIndex(function (x) { return x.s === s && x.items.some(function (it) { return it.v === v; }); });
+      if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); } else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
+      emit({ type: 'order' }); draw(); },
     scenarios: function () { drawScn(); return scnList(); }, // the list changed (local editor: a fork, a rename): the icon follows
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },

@@ -6,8 +6,9 @@
 // the caret does the same wherever it goes (slide, sentence, actions passed), and a click on a § or a ◆ selects it. ¶ are added
 // and removed freely (Enter, Backspace, "+ ¶" / "− ¶").
 // The bar is made of icons (the explanation is their tooltip). From the left: the mode switch, then the SCENARIO: a fork icon
-// (copy this scenario under a new name), its name as a field renamed in place (Enter or leaving the field validates, Esc
-// cancels), an eye (hide the slide on screen in this scenario) and the list of its hidden slides. To the right: ONE save.
+// (copy this scenario under a new name) and its name as a field renamed in place (Enter or leaving the field validates, Esc
+// cancels). To the right: ONE save. In the text, an eye at the left of each § hides that slide in this scenario, at once and
+// without a reload: its text stays, greyed and editable, and neither the deck nor the preview shows it.
 // The save picks the mode of the routes by itself, so that no slide goes silent: "subs" whenever the server takes the text
 // that way (the recorded take keeps playing, the new text is what the subtitles show; the chapter is listed by
 // presenter/tools/subs-alt.mjs as a voice to record again), else "script" (a change of structure the subtitles cannot carry:
@@ -16,7 +17,7 @@
 // (new-scenario-2… when taken), without a reload and without losing a key; the URL then says ?scenario=<that copy>.
 // The text is edited in a same-origin iframe so that typing never reaches the deck's keyboard shortcuts.
 import * as ST from './script-text.js';
-import { FULL, nameError, freeName, scenarioUrl, gotoScenario, scenarioApi } from './scenario-picker.js';
+import { FULL, nameError, freeName, scenarioUrl, scenarioApi } from './scenario-picker.js';
 
 const CSS = `
 #ed-switch{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;display:flex;border-radius:9px;background:#fffffff2;box-shadow:0 2px 10px #0003;font:13px/1.2 Inter,system-ui,sans-serif;overflow:hidden;opacity:0;transition:opacity .2s}
@@ -31,18 +32,17 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 #ed-tools button.ic{all:unset;box-sizing:border-box;width:30px;height:28px;display:inline-grid;place-items:center;border:1px solid #c9cbe0;border-radius:7px;background:#fff;color:#01055e;cursor:pointer;position:relative;flex:none}
 #ed-tools button.ic svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ed-tools button.ic:hover{background:#eef0fb}#ed-tools button.ic:focus-visible{outline:2px solid #ff6a00}#ed-tools button.ic:disabled{opacity:.35;cursor:default}
-#ed-tools button.ic.pri{background:#01055e;border-color:#01055e;color:#fff}#ed-tools button.ic.pri:disabled{background:#fff;color:#01055e;border-color:#c9cbe0}
-#ed-tools button.ic.warn{background:#fff1e6;border-color:#ff6a00;color:#a04a00}#ed-tools button.ic sup{position:absolute;right:-5px;top:-6px;min-width:14px;height:14px;border-radius:7px;background:#ff6a00;color:#fff;font:600 10px/14px Inter,system-ui,sans-serif;text-align:center}
+#ed-tools button.ic.pri{background:#01055e;border-color:#01055e;color:#fff}#ed-tools button.ic.danger{background:#c22;border-color:#c22;color:#fff}#ed-tools button.ic.pri:disabled{background:#fff;color:#01055e;border-color:#c9cbe0}
+
 #ed-scn{display:inline-flex;align-items:center;gap:4px;flex:none;padding-left:6px;margin-left:2px;border-left:1px solid #dcdcec}
 #ed-name{font:600 13px/1.2 ui-monospace,Menlo,monospace;color:#01055e;width:15ch;padding:5px 6px;border:1px solid transparent;border-radius:6px;background:transparent;text-overflow:ellipsis}
 #ed-name:hover:not([readonly]){border-color:#c9cbe0;background:#fff;cursor:text}#ed-name:focus{outline:none;border-color:#01055e;background:#fff}#ed-name.bad{border-color:#c22;color:#a3262b}#ed-name[readonly]{color:#556;cursor:help}
-#ed-hid{position:absolute;left:10px;top:44px;z-index:3;width:330px;max-height:70%;overflow:auto;padding:10px 12px;border-radius:9px;background:#fff;box-shadow:0 4px 18px #0004;border:1px solid #c9cbe0}
-#ed-hid[hidden]{display:none}#ed-hid h4{margin:0 0 6px;font-size:12px;color:#556}#ed-hid div.r{display:flex;gap:8px;align-items:center;padding:3px 0}#ed-hid code{font:600 12px ui-monospace,Menlo,monospace;flex:1}#ed-hid button{font:inherit;font-size:12px;padding:2px 8px;border:1px solid #c9cbe0;border-radius:6px;background:#fff;cursor:pointer}#ed-hid p{margin:6px 0 0;color:#556;font-size:12px}
 #ed-note{position:absolute;left:10px;top:44px;z-index:4;padding:7px 12px;border-radius:8px;background:#01055e;color:#fff;box-shadow:0 4px 14px #0004;font-size:13px;pointer-events:none}#ed-note[hidden]{display:none}
 #ed-panel{position:fixed}
 #ed-tools .tr{max-width:44ch;cursor:default}#ed-tools .tr[data-state=wait]{color:#a04a00}#ed-tools .tr[data-state=done]{color:#1a7f37}#ed-tools .tr[data-state=down],#ed-tools .tr[data-state=error]{color:#c22;cursor:pointer}
 #ed-tools button.ic.on{background:#eef0fb;border-color:#01055e}#ed-tools button.ic.off svg{opacity:.4}
 #ed-body iframe[hidden]{display:none}
+#ed-tools #ed-save{width:36px;height:30px;margin-left:4px;order:99}#ed-tools #ed-save svg{width:19px;height:19px}#ed-tools #ed-save:disabled{opacity:.75;background:#fff;color:#556;border-color:#c9cbe0}#ed-tools #ed-save:not(:disabled){background:#ff6a00;border-color:#ff6a00;color:#fff}#ed-tools #ed-save:not(:disabled)::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#c22;border:2px solid #fff}
 #ed-tools .sp{flex:1}#ed-tools .st{color:#556;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ed-tools .rk{color:#a04a00;cursor:help}
 #ed-cap{padding:5px 12px;background:#0b0d32;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
 #ed-cap b{color:#ffb27a;font-weight:600;margin-right:8px}
@@ -60,7 +60,8 @@ body.ed-on #ed-panel{display:flex}body.ed-on #stage{bottom:46vh}body.ed-on #bar,
 const FRAME_CSS = `
 html{scroll-padding-top:34px}body{margin:0;padding:34px 22px 60vh;font:17px/1.75 Inter,system-ui,sans-serif;color:#14141a;white-space:pre-wrap;outline:none;caret-color:#ff6a00}
 .s{display:block;margin:22px 0 4px;padding:2px 8px;border-top:1px solid #c9cbe0;font:600 12px/1.6 ui-monospace,Menlo,monospace;color:#01055e;cursor:pointer;user-select:all;letter-spacing:.02em}
-.s:first-child{margin-top:0}.s i{font:400 12px Inter,system-ui,sans-serif;color:#667;margin-left:8px}.s em{font:400 11px Inter,system-ui,sans-serif;color:#a04a00;margin-left:8px}
+.s:first-child{margin-top:0}.s .e{display:inline-block;vertical-align:-3px;width:16px;height:16px;margin-right:7px;cursor:pointer;color:#01055e;opacity:.55}.s .e:hover{opacity:1;color:#ff6a00}.s .e svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s.off{color:#9a9cab;border-top-style:dashed}.s.off .e{opacity:1;color:#9a9cab}.s.off::after{content:"masqué dans ce scénario";font:400 11px Inter,system-ui,sans-serif;color:#a04a00;margin-left:8px}::highlight(ed-off){color:#a9abb8}.s i{font:400 12px Inter,system-ui,sans-serif;color:#667;margin-left:8px}.s em{font:400 11px Inter,system-ui,sans-serif;color:#a04a00;margin-left:8px}
 .c{color:#ff6a00;cursor:pointer;padding:0 1px;user-select:all}.sel{outline:2px solid #ff6a00;border-radius:3px;background:#fff1e6}.now{background:#eef0fb}
 ::highlight(tr-wait){background-color:#ffeab0}::highlight(tr-done){background-color:#dff5e3}::highlight(tr-err){background-color:#fde0e0}
 #line{position:fixed;left:0;right:0;top:30px;height:0;border-top:1px dashed #ff6a0088;pointer-events:none}
@@ -94,9 +95,9 @@ export function startEditor(cfg) {
   // ---------- chrome ----------
   const sw = el('div', { id: 'ed-switch', role: 'group', 'aria-label': 'Mode' }), bSubs = el('button', { type: 'button', title: 'Affichage normal du deck (Alt+E)' }, 'Sous-titres'), bEdit = el('button', { type: 'button', title: 'Tout le texte, éditable, sous le slide (Alt+E)' }, 'Éditable');
   sw.append(bSubs, bEdit); document.body.appendChild(sw);
-  const panel = el('div', { id: 'ed-panel' }), tools = el('div', { id: 'ed-tools' }), cap = el('div', { id: 'ed-cap' }), body = el('div', { id: 'ed-body' }), side = el('div', { id: 'ed-side' }), msg = el('div', { id: 'ed-msg', hidden: '' }), hid = el('div', { id: 'ed-hid', hidden: '' }), note = el('div', { id: 'ed-note', hidden: '', role: 'status' });
+  const panel = el('div', { id: 'ed-panel' }), tools = el('div', { id: 'ed-tools' }), cap = el('div', { id: 'ed-cap' }), body = el('div', { id: 'ed-body' }), side = el('div', { id: 'ed-side' }), msg = el('div', { id: 'ed-msg', hidden: '' }), note = el('div', { id: 'ed-note', hidden: '', role: 'status' });
   const SA = scenarioApi(cfg.api);
-  const ICON = { translate: '<path d="M3 6h9M7.5 4v2M5.2 6c.6 3 2.7 5.1 5.8 6.1M10.8 6c-.6 3-2.7 5.1-5.8 6.1"/><path d="M12.5 20l4-9.5 4 9.5M14 16.8h5"/>', fork: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.3 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9 9 0 0 0 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', list: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M7 21v-7h10v7"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', micRedo: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path d="M17.5 2.5v3.2h3.2M17.7 5.5a4 4 0 0 1 4 1.6"/>' };
+  const ICON = { trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>', translate: '<path d="M3 6h9M7.5 4v2M5.2 6c.6 3 2.7 5.1 5.8 6.1M10.8 6c-.6 3-2.7 5.1-5.8 6.1"/><path d="M12.5 20l4-9.5 4 9.5M14 16.8h5"/>', fork: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 5.6"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.3 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9 9 0 0 0 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M7 21v-7h10v7"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', micRedo: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path d="M17.5 2.5v3.2h3.2M17.7 5.5a4 4 0 0 1 4 1.6"/>' };
   const icon = (name, title, fn, cls) => { const b = el('button', { type: 'button', class: 'ic' + (cls ? ' ' + cls : ''), title, 'aria-label': title }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>'; b.addEventListener('click', fn); return b; };
   
   const btn = (text, title, fn, cls) => { const b = el('button', { type: 'button', class: 'b' + (cls ? ' ' + cls : ''), title }, text); b.addEventListener('click', fn); return b; };
@@ -109,8 +110,7 @@ export function startEditor(cfg) {
     voice: btn('▶ Écouter ce passage', 'Lire avec la voix clonée le passage où se trouve le curseur : du ¶ précédent au ¶ suivant, pas tout le slide (Alt+L)', () => listen()),
     fork: icon('fork', 'Forker ce scénario : en faire une copie sous un nouveau nom, et continuer dans la copie', () => fork()),
     name: el('input', { id: 'ed-name', type: 'text', maxlength: '40', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Nom du scénario' }),
-    hide: icon('eyeOff', 'Masquer ce slide dans ce scénario', () => hideSlide()),
-    hidden: icon('list', 'Slides masqués dans ce scénario', () => toggleHidden()),
+    del: icon('trash', 'Supprimer ce scénario', () => removeScenario()),
     save: icon('save', 'Enregistrer', () => save(), 'pri'),
     auto: icon('translate', 'Traduction automatique de l’autre langue', () => autoTranslate(!TR.on)),
     tr: el('span', { class: 'st tr', id: 'ed-tr', role: 'status' }),
@@ -118,11 +118,11 @@ export function startEditor(cfg) {
   };
   B.auto.id = 'ed-auto';
   B.tr.addEventListener('click', () => { if (/^(down|error)$/.test(B.tr.dataset.state || '')) { held().forEach((l) => { TR.typed[l] = true; }); held().forEach((l) => flush(l, null)); } });
-  B.fork.id = 'ed-fork'; B.hide.id = 'ed-hide'; B.hidden.id = 'ed-hidden'; B.save.id = 'ed-save';
-  const scnBox = el('span', { id: 'ed-scn' }); scnBox.append(B.fork, B.name, B.hide, B.hidden);
+  B.fork.id = 'ed-fork'; B.del.id = 'ed-del'; B.save.id = 'ed-save';
+  const scnBox = el('span', { id: 'ed-scn' }); scnBox.append(B.fork, B.name, B.del);
   [B.para, B.unpara].forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault())); // the caret stays in the text
   tools.append(scnBox, B.lang, B.side, B.auto, B.para, B.unpara, B.left, B.right, B.reload, B.voice, el('span', { class: 'sp' }), B.tr, B.status, B.save); // B.retake (voices to record again) stays out of the bar: see presenter/tools/subs-alt.mjs
-  panel.append(tools, cap, body, msg, hid, note); document.body.appendChild(panel);
+  panel.append(tools, cap, body, msg, note); document.body.appendChild(panel);
   let noteT = 0; const notice = (t) => { note.textContent = t; note.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, 7000); }; // never blocks the typing
   const say = (t) => { B.status.textContent = t || ''; B.status.title = t || ''; };
   // A question asked in the page (no blocking dialog): resolves true on the action button, false on "Annuler".
@@ -139,7 +139,7 @@ export function startEditor(cfg) {
   try { TR.on = window.localStorage.getItem('ed-autotr') !== '0'; } catch (e) { TR.on = true; }
 
   // The text shown for one language, as flat children of the frame's body: § and ◆ are small read-only elements, the rest is text.
-  const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; e.textContent = ST.SECT + ' ' + s.id; const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'sous-titre alternatif' : '', s.retake ? 'voix à refaire' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
+  const sectEl = (d, s) => { const e = d.createElement('span'); e.className = 's'; e.contentEditable = 'false'; e.dataset.id = s.id; const off = isHidden(s.id), eye = d.createElement('span'); eye.className = 'e'; eye.title = off ? 'Afficher ce slide dans ce scénario' : 'Masquer ce slide dans ce scénario'; eye.innerHTML = '<svg viewBox="0 0 24 24">' + (off ? ICON.eyeOff : ICON.eye) + '</svg>'; e.classList.toggle('off', off); e.append(eye, d.createTextNode(ST.SECT + ' ' + s.id)); const i = d.createElement('i'); i.textContent = label(s.id); e.appendChild(i); if (s.alt || s.retake || s.missing) { const m = d.createElement('em'); m.textContent = [s.alt ? 'sous-titre alternatif' : '', s.retake ? 'voix à refaire' : '', s.missing ? 'sans texte' : ''].filter(Boolean).join(' · '); e.appendChild(m); } return e; };
   const cueOf = (ref) => { const k = String(ref || '').lastIndexOf('#'), c = S.script && S.script.chapters.find((x) => x.id === ref.slice(0, k)); return c && c.cues ? c.cues[+ref.slice(k + 1)] : null; };
   const cueEl = (d, ref) => { const e = d.createElement('span'); e.className = 'c'; e.contentEditable = 'false'; e.dataset.ref = ref; e.textContent = ST.CUE; const q = cueOf(ref); e.title = ST.CUE + ' ' + (q ? ST.cueLabel(q) : ref); return e; };
   const sectNodes = (d, s) => { const out = [sectEl(d, s)]; let n = 0; s.text.split(ST.CUE).forEach((part, j) => { if (j) out.push(cueEl(d, s.refs[n++])); if (part) out.push(d.createTextNode(part)); }); out.push(d.createTextNode(' ')); return out; };
@@ -171,7 +171,7 @@ export function startEditor(cfg) {
     };
     d.body.childNodes.forEach(walk);
     sects.forEach((s) => { if (s.chars) s.lens.push(s.chars); });
-    S.tokens[lang] = { sects, tokens, loose: loose.trim() }; return S.tokens[lang];
+    S.tokens[lang] = { sects, tokens, loose: loose.trim() }; grey(lang, sects); return S.tokens[lang];
   }
   const read = (lang) => scan(lang).sects.map((s) => ({ id: s.id, text: s.text, refs: s.refs }));
   const dirty = (lang) => !!S.frames[lang] && JSON.stringify(read(lang)) !== S.base[lang];
@@ -193,6 +193,7 @@ export function startEditor(cfg) {
   }
   function preview(tok, why) {
     if (!tok) return; S.cur = tok; caption(tok); mark(tok); drawSide();
+    if (isHidden(tok.id)) { S.pending = null; cap.firstChild.textContent += ' · masqué dans ce scénario (le slide n’est pas montré)'; return; }
     const key = tok.id, p = key.split('/'), my = S.pending = {};
     const apply = (fresh) => {
       if (S.pending !== my) return; const x = instant(tok), last = fresh ? null : S.last;
@@ -346,6 +347,7 @@ export function startEditor(cfg) {
     w.addEventListener('blur', () => { setTimeout(() => { if (f.isConnected && !d.hasFocus()) { TR.at = null; flush(lang, null); } }, 250); }); // the text lost the focus: its changed passages are translated
     w.addEventListener('blur', () => { if (performance.now() > S.keep) return; setTimeout(() => { const a = document.activeElement; if (S.on && f.isConnected && (!a || a === document.body || !panel.contains(a))) { w.focus(); d.body.focus({ preventScroll: true }); } }, 0); });
     d.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.e')) { e.preventDefault(); toggleHide(e.target.closest('.s').dataset.id); return; }
       S.active = lang; const t = e.target.closest ? e.target.closest('.s,.c') : null, list = scan(lang).tokens; let tok = null;
       if (t) { select(t); tok = list.find((x) => x.el === t); if (!d.hasFocus()) { w.focus(); d.body.focus({ preventScroll: true }); } } // a click on a § or a ◆ does not take the keyboard by itself
       else { select(null); S.caretMute = 0; onCaret(lang, true); }
@@ -406,7 +408,7 @@ export function startEditor(cfg) {
   }
   async function load() {
     say('chargement…');
-    try { const j = await call('/script?scenario=' + scenario); if (j.error) throw new Error(j.error); S.script = { chapters: j.chapters }; S.rev = j.rev; S.order = P.order(); patch(j.chapters); build(); say(''); SA.list().then((l) => { S.scn = l; drawScn(); }, () => {}); }
+    try { const j = await call('/script?scenario=' + scenario); if (j.error) throw new Error(j.error); S.script = { chapters: j.chapters }; S.rev = j.rev; S.order = orderAll(); patch(j.chapters); build(); say(''); SA.list().then((l) => { S.scn = l; drawScn(); }, () => {}); }
     catch (e) { say(''); alertBox('Éditeur indisponible', [String(e.message || e)]); }
   }
   // The ONE save. It never asks which kind of save: section by section, it takes the way that keeps the recorded voice playing.
@@ -450,14 +452,33 @@ export function startEditor(cfg) {
       say('enregistré · ' + new Set(done).size + ' changement(s)');
     } catch (e) { say('erreur'); alertBox('Erreur', [String(e.message || e)]); }
   }
-  // ---------- the scenario: fork, rename in place, hidden slides ----------
+  // ---------- hidden slides: an eye at the left of each § ----------
+  // The list is the scenario's "hidden" (slide ids and chapter ids), as the deck page holds it. A hidden chapter stays in the
+  // text, greyed and still editable; the deck does not show it (order, presenter, autoplay) and the preview does not go there.
+  const hiddenList = () => (window.PRESENTER_SCENARIO && window.PRESENTER_SCENARIO.hidden) || [];
+  function isHidden(id) { const h = hiddenList(); return h.includes(id) || h.includes(String(id).split('/')[0]); }
+  const orderAll = () => Deck.items().filter((x) => x.on || isHidden(x.s + '/' + x.v)).map((x) => x.s + '/' + x.v);
+  function grey(lang, sects) {
+    const f = S.frames[lang], w = f && f.contentWindow; if (!w || !w.CSS || !w.CSS.highlights || !w.Highlight) return; const d = f.contentDocument, rs = [];
+    sects.forEach((s, k) => { if (!isHidden(s.id) || !s.el.isConnected) return; const r = d.createRange(); r.setStartAfter(s.el); const nx = sects[k + 1]; if (nx && nx.el.isConnected) r.setEndBefore(nx.el); else r.setEnd(d.body, d.body.childNodes.length); rs.push(r); });
+    w.CSS.highlights.set('ed-off', new w.Highlight(...rs));
+  }
+  function drawEyes() { for (const l in S.frames) { const d = S.frames[l].contentDocument; d.querySelectorAll('.s').forEach((e) => { const off = isHidden(e.dataset.id), eye = e.querySelector('.e'); e.classList.toggle('off', off); if (eye) { eye.title = off ? 'Afficher ce slide dans ce scénario' : 'Masquer ce slide dans ce scénario'; eye.innerHTML = '<svg viewBox="0 0 24 24">' + (off ? ICON.eyeOff : ICON.eye) + '</svg>'; } }); scan(l); } }
+  // One click on the eye: saved through the scenario route, applied at once (no reload). In full-track, it forks first.
+  async function toggleHide(id) {
+    try {
+      await ensureFork(); const h = hiddenList(), slide = id.split('/')[0], target = h.includes(slide) ? slide : id, on = !h.includes(target); // a whole slide hidden by hand: its eye shows it all again
+      const j = await SA.hide(scenario, target, on); S.scn = j.scenarios || S.scn; const now = (S.scn.find((x) => x.name === scenario) || {}).hidden || [];
+      if (window.PRESENTER_SCENARIO) window.PRESENTER_SCENARIO.hidden = now; if (Deck.hide) Deck.hide(now); S.last = null; drawEyes(); drawScn();
+      say(on ? 'masqué dans ce scénario : ' + target : 'affiché : ' + target);
+    } catch (e) { alertBox('Slide non masqué', [String(e.message || e)]); }
+  }
+  // ---------- the scenario: fork, rename in place ----------
   const names = () => (S.scn.length ? S.scn.map((x) => x.name) : (window.PRESENTER_SCENARIO || { list: [FULL] }).list.slice());
-  const hiddenNow = () => (S.scn.find((x) => x.name === scenario) || {}).hidden || [];
   function drawScn() {
-    const base = scenario === FULL, n = hiddenNow().length; if (document.activeElement !== B.name) { B.name.value = scenario; B.name.classList.remove('bad'); }
+    const base = scenario === FULL; B.del.disabled = base; if (!armed) { B.del.title = base ? 'Le scénario de base ne se supprime pas' : 'Supprimer ce scénario'; B.del.setAttribute('aria-label', B.del.title); }
+    if (document.activeElement !== B.name) { B.name.value = scenario; B.name.classList.remove('bad'); }
     B.name.readOnly = base; B.name.title = base ? 'full-track est le scénario de base (presenter/script.json) : il garde son nom et n’est jamais modifié ici. Tapez dans le texte ou cliquez sur l’icône de fork : une copie est créée, à renommer ici.' : 'Nom du scénario — cliquer pour le renommer (Entrée valide, Échap annule ; minuscules, chiffres et tirets)';
-    B.hide.disabled = !S.cur; B.hidden.querySelector('sup')?.remove(); if (n) B.hidden.append(el('sup', null, String(n)));
-    B.hidden.title = n ? 'Slides masqués dans ce scénario (' + n + ') : les afficher de nouveau' : 'Aucun slide masqué dans ce scénario'; if (!hid.hidden) drawHidden();
   }
   // The page now edits (and plays) that scenario: URL, the deck's own list, and the revision of its file. Nothing is reloaded.
   async function adopt(name, was) {
@@ -480,6 +501,15 @@ export function startEditor(cfg) {
       B.name.focus(); B.name.select();
     } catch (e) { if (scenario !== FULL) alertBox('Copie du scénario impossible', [String(e.message || e)]); }
   }
+  // The trash: a second click within a few seconds confirms (the icon turns red meanwhile). The file goes, published.json forgets
+  // it (the route does both), and the page loads on full-track.
+  let armed = 0, leaving = false;
+  const disarm = () => { clearTimeout(armed); armed = 0; B.del.classList.remove('danger'); drawScn(); };
+  async function removeScenario() {
+    if (scenario === FULL) return; if (!armed) { B.del.classList.add('danger'); B.del.title = 'Confirmer la suppression de « ' + scenario + ' »'; B.del.setAttribute('aria-label', B.del.title); say('Cliquer encore pour supprimer « ' + scenario + ' »'); armed = setTimeout(() => { disarm(); say(''); }, 4000); return; }
+    const was = scenario; disarm();
+    try { await SA.remove(was); leaving = true; location.assign(scenarioUrl(FULL)); } catch (e) { alertBox('Suppression impossible', [String(e.message || e)]); }
+  }
   // The name, renamed in place.
   let renaming = false;
   B.name.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); B.name.blur(); } else if (e.key === 'Escape') { e.preventDefault(); B.name.value = scenario; B.name.classList.remove('bad'); say(''); B.name.blur(); } });
@@ -489,26 +519,6 @@ export function startEditor(cfg) {
     const err = nameError(to, names(), was); if (err) { B.name.value = was; B.name.classList.remove('bad'); return say('nom gardé (' + err + ')'); }
     renaming = true; try { await SA.rename(was, to); await adopt(to, was); say('renommé : ' + to); } catch (e) { B.name.value = was; alertBox('Renommage impossible', [String(e.message || e)]); } renaming = false; drawScn();
   });
-  // Hidden slides: the deck reads them when it loads, so the page is loaded again (on the next slide still shown); the editor reopens.
-  const reopen = (at) => { try { sessionStorage.setItem('kd-editor-on', '1'); } catch (e) { /* private mode */ } gotoScenario(scenario, at); };
-  async function setHidden(id, on) {
-    if (held().some(dirty)) return say('Enregistrez d’abord le texte (masquer ou afficher un slide recharge la page).');
-    try {
-      await ensureFork(); const j = await SA.hide(scenario, id, on); S.scn = j.scenarios || S.scn; const h = hiddenNow(), off = (k) => h.includes(k) || h.includes(k.split('/')[0]);
-      const its = Deck.items().filter((x) => x.on).map((x) => x.s + '/' + x.v), now = (S.cur && S.cur.id) || P.state().id || its[0], i = Math.max(0, its.indexOf(now));
-      reopen(on ? (off(now) ? its.slice(i).find((k) => !off(k)) || its.slice(0, i).reverse().find((k) => !off(k)) || null : now) : (id.includes('/') ? id : now));
-    } catch (e) { alertBox('Slide non masqué', [String(e.message || e)]); }
-  }
-  const curSlide = () => { const id = (S.cur && S.cur.id) || P.state().id || ''; return { id, slide: id.split('/')[0] }; };
-  function hideSlide() { const c = curSlide(); if (c.slide) setHidden(c.slide, true); }
-  function drawHidden() {
-    hid.textContent = ''; const h = hiddenNow(), c = curSlide(); hid.append(el('h4', null, 'Slides masqués dans « ' + scenario + ' »'));
-    h.forEach((id) => { const r = el('div', { class: 'r', 'data-hidden': id }), b = el('button', { type: 'button', title: 'Remettre « ' + id + ' » dans ce scénario' }, 'Afficher'); b.addEventListener('click', () => setHidden(id, false)); r.append(el('code', null, id), b); hid.append(r); });
-    if (!h.length) hid.append(el('p', null, 'Aucun. L’œil barré masque le slide en cours : il est alors sauté partout avec ?scenario=' + (scenario === FULL ? '<copie>' : scenario) + ' (navigation, lecture, télécommande, chrono). Son texte reste dans le fichier.'));
-    if (c.id) { const b = el('button', { type: 'button', id: 'ed-hide-chapter', title: 'Masquer seulement ' + c.id + ', pas tout le slide' }, 'Masquer seulement ' + c.id); b.addEventListener('click', () => setHidden(c.id, true)); const p = el('p'); p.append(b); hid.append(p); }
-  }
-  function toggleHidden() { hid.hidden = !hid.hidden; if (!hid.hidden) drawHidden(); }
-  document.addEventListener('pointerdown', (e) => { if (!hid.hidden && !hid.contains(e.target) && !B.hidden.contains(e.target)) hid.hidden = true; }, true);
   // ▶ the cloned voice (window.LiveVoice, when the page has it) reads ONE chunk: the text between the ¶ before the caret and the ¶ after it.
   function listen() {
     const LV = window.LiveVoice; if (!LV) return; if (S.speaking) { LV.stop(); return; }
@@ -633,15 +643,14 @@ export function startEditor(cfg) {
     window.dispatchEvent(new Event('resize'));
   }
   bSubs.addEventListener('click', () => toggle(false)); bEdit.addEventListener('click', () => toggle(true)); bSubs.classList.add('on');
-  try { if (sessionStorage.getItem('kd-editor-on') === '1') { sessionStorage.removeItem('kd-editor-on'); setTimeout(() => toggle(true), 300); } } catch (e) { /* private mode */ }
   window.addEventListener('keydown', (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); toggle(); }
     // the deck took the keyboard back (slide change): Alt+arrows still move the selected § or ◆, never the deck
     else if (S.on && S.sel && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -1 : 1); }
   }, true);
-  window.addEventListener('beforeunload', (e) => { if (S.on && held().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (!leaving && S.on && held().some(dirty)) { e.preventDefault(); e.returnValue = ''; } });
   // A subtitle that is an alternative text carries a small mark (local only).
   const subs = document.getElementById('pz-subs');
   if (subs) { setInterval(() => { const s = P.state(), c = s.id && mem(s.id); subs.classList.toggle('ed-alt', !!(c && c.subsAlt && c.subsAlt[s.subs] && s.subtitle)); }, 300); }
-  window.DeckEditor = { toggle, autoTranslate, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenNow(), dirty: held().filter(dirty), tr: { on: TR.on, state: B.tr.dataset.state || '', text: B.tr.textContent }, cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
+  window.DeckEditor = { toggle, autoTranslate, state: () => ({ on: S.on, rev: S.rev, scenario, hidden: hiddenList(), dirty: held().filter(dirty), tr: { on: TR.on, state: B.tr.dataset.state || '', text: B.tr.textContent }, cur: S.cur && { type: S.cur.type, id: S.cur.id, i: S.cur.i, chars: S.cur.chars, ref: S.cur.ref || null, fired: S.cur.fired || null }, order: S.order }), read, preview: (lang, k) => { const t = S.tokens[lang].tokens[k]; t.lang = lang; preview(t, 'api'); } };
 }
