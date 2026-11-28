@@ -4,14 +4,15 @@
  "scenario": "full-track",
  "scenarios": [
   "full-track",
+  "full-full-track",
   "fast-track"
  ],
- "campaign": "camp-20261127T221341Z-13da4a",
- "date": "2026-11-27T22:15:01.144Z",
+ "campaign": "camp-20261128T011209Z-6d20c8",
+ "date": "2026-11-28T01:13:15.082Z",
  "reference": {
-  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
-  "name": "ref-fr-v3g.wav",
-  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+  "file": "presenter/private/voice/ref/ref-en-anchor.wav",
+  "name": "ref-en-anchor.wav",
+  "sha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27"
  },
  "model": "voxtral-mini-tts-3-0",
  "sttModel": "voxtral-mini-latest",
@@ -20,7 +21,8 @@
   "tag": "",
   "devmtl": "devMTL",
   "singleRefOnly": true,
-  "takesPerRound": 1,
+  "identityCheck": true,
+  "takesPerRound": 2,
   "maxTriesPerUnit": 30,
   "unitMaxChars": 300,
   "gapSec": {
@@ -35,58 +37,97 @@
   "2008: I switch to IT. With a tie.",
   "Operations, architecture, programmes: for the Navy, the fire brigades, the border police."
  ],
- "transcription": "In 2008, I switched to IT with a tie, operations, architecture, programs for the Navy, the fire brigades, the border police.",
+ "transcription": "2008, I switched to IT with a tie. Operations, architecture, programs for the Navy, the fire brigades, the border police,",
  "filledPauses": 0,
  "tries": {
-  "total": 4,
+  "total": 22,
   "perUnit": [
-   2,
+   20,
    2
   ],
   "passes": 1,
   "cutFillers": 0
  },
+ "identity": {
+  "anchorSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "calibration": {
+   "anchorSegments": 6,
+   "segWindowSec": 3,
+   "maxSegVsAnchor": 0.984,
+   "maxSegPairwise": 2.3947,
+   "bioAcceptedCount": 7,
+   "maxBioVsAnchor": 0.7958,
+   "timbreMax": 1.2792
+  },
+  "thresholds": {
+   "f0MaxSt": 1.5,
+   "f0RangeMinSt": 1.2,
+   "f0RangeMaxSt": 10,
+   "f0P90MaxHz": 157.5,
+   "f0P10MinHz": 73,
+   "femaleF0MinHz": 155,
+   "femaleP90MinHz": 175,
+   "femaleFrameRatioMax": 0.15,
+   "timbreMax": 1.2792
+  },
+  "unitDistances": [
+   1.025,
+   0.6114
+  ],
+  "minDist": 0.6114,
+  "medianDist": 1.025,
+  "maxDist": 1.025,
+  "rejectedForIdentity": 13,
+  "rejectedAsFemale": 0
+ },
  "audio": {
-  "takeFile": "private/voice/en-v3/bio-2008.en.syn.t1.wav",
-  "sha256": "626661775c4f7ed6a348c44efd5718bdedf872662bc85048e33363b8d5874f42",
-  "sec": 10.17,
+  "takeFile": "private/voice/en-v3/bio-2008.en.syn.t2.wav",
+  "sha256": "4b6077909936b5fd25ea1075b0aba972afd8fe0963f498b64df4e24a2ced437c",
+  "sec": 9.86,
   "lufs": -18,
-  "lra": 0.9,
-  "peakDb": -2.6,
+  "lra": 1.4,
+  "peakDb": -2.5,
   "alignRatio": 0.981,
-  "maxPause": 0.6,
-  "maxLufsJump": 0.47,
-  "maxStJump": 0.46
+  "maxPause": 0.5,
+  "maxLufsJump": 0.22,
+  "maxStJump": 1
  },
  "noCrossCampaignReuse": {
   "verified": true,
   "reusedOldSentences": 0,
   "reusedExternalUnits": 0,
   "allSegmentsInCampaign": true,
-  "campaign": "camp-20261127T221341Z-13da4a",
-  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "campaign": "camp-20261128T011209Z-6d20c8",
+  "referenceSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
   "unitCount": 2,
   "units": [
    {
-    "unitKey": "bc4cba8ecb73b3afeeaf22a6",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "e6e36076897efc25cb92cd3e",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
-    "takes": 2,
+    "takes": 20,
     "clean": true,
     "filled": 0,
-    "hes": 1,
+    "hes": 0,
     "steady": 0,
     "err": 0.057,
+    "idOk": true,
+    "idDist": 1.025,
+    "f0Median": 98.8,
+    "f0DeltaSt": -0.99,
+    "pitchRangeSt": 3.7,
+    "idRejected": 13,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    },
    {
-    "unitKey": "6e9425f5c8869ef18ba2fd2e",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "8566953f6688ea0ee412f0de",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
     "takes": 2,
     "clean": true,
@@ -94,6 +135,13 @@
     "hes": 0,
     "steady": 0,
     "err": 0.028,
+    "idOk": true,
+    "idDist": 0.6114,
+    "f0Median": 105.3,
+    "f0DeltaSt": 0.12,
+    "pitchRangeSt": 1.69,
+    "idRejected": 0,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    }

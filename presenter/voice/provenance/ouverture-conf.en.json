@@ -4,14 +4,15 @@
  "scenario": "full-track",
  "scenarios": [
   "full-track",
+  "full-full-track",
   "fast-track"
  ],
- "campaign": "camp-20261127T221341Z-13da4a",
- "date": "2026-11-27T22:13:58.054Z",
+ "campaign": "camp-20261128T011209Z-6d20c8",
+ "date": "2026-11-28T01:12:24.216Z",
  "reference": {
-  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
-  "name": "ref-fr-v3g.wav",
-  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+  "file": "presenter/private/voice/ref/ref-en-anchor.wav",
+  "name": "ref-en-anchor.wav",
+  "sha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27"
  },
  "model": "voxtral-mini-tts-3-0",
  "sttModel": "voxtral-mini-latest",
@@ -20,7 +21,8 @@
   "tag": "",
   "devmtl": "devMTL",
   "singleRefOnly": true,
-  "takesPerRound": 1,
+  "identityCheck": true,
+  "takesPerRound": 2,
   "maxTriesPerUnit": 30,
   "unitMaxChars": 300,
   "gapSec": {
@@ -34,25 +36,56 @@
  "text": [
   "Good morning, everyone, and welcome to /dev/mtl 2026."
  ],
- "transcription": "Good morning, everyone, and welcome to DevMTL 2026.",
+ "transcription": "Good morning everyone and welcome to DevMTL 2026.",
  "filledPauses": 0,
  "tries": {
-  "total": 2,
+  "total": 4,
   "perUnit": [
-   2
+   4
   ],
   "passes": 1,
   "cutFillers": 0
  },
+ "identity": {
+  "anchorSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "calibration": {
+   "anchorSegments": 6,
+   "segWindowSec": 3,
+   "maxSegVsAnchor": 0.984,
+   "maxSegPairwise": 2.3947,
+   "bioAcceptedCount": 7,
+   "maxBioVsAnchor": 0.7958,
+   "timbreMax": 1.2792
+  },
+  "thresholds": {
+   "f0MaxSt": 1.5,
+   "f0RangeMinSt": 1.2,
+   "f0RangeMaxSt": 10,
+   "f0P90MaxHz": 157.5,
+   "f0P10MinHz": 73,
+   "femaleF0MinHz": 155,
+   "femaleP90MinHz": 175,
+   "femaleFrameRatioMax": 0.15,
+   "timbreMax": 1.2792
+  },
+  "unitDistances": [
+   0.7651
+  ],
+  "minDist": 0.7651,
+  "medianDist": 0.7651,
+  "maxDist": 0.7651,
+  "rejectedForIdentity": 1,
+  "rejectedAsFemale": 0
+ },
  "audio": {
-  "takeFile": "private/voice/en-v3/ouverture-conf.en.syn.t3.wav",
-  "sha256": "8a210b2a03f956e524f50b9ed7b254601298a4baf711aed0660807d8abeba409",
-  "sec": 3.69,
-  "lufs": -18,
-  "lra": 0.6,
-  "peakDb": -3.2,
+  "takeFile": "private/voice/en-v3/ouverture-conf.en.syn.t5.wav",
+  "sha256": "20a11962a1e349057bee38000729eddda4b13d97e8620ca7a21a8b09414e8d2b",
+  "sec": 5.57,
+  "lufs": -17.9,
+  "lra": 0.8,
+  "peakDb": -2.8,
   "alignRatio": 1,
-  "maxPause": 0.1,
+  "maxPause": 0.2,
   "maxLufsJump": 0,
   "maxStJump": 0
  },
@@ -61,22 +94,29 @@
   "reusedOldSentences": 0,
   "reusedExternalUnits": 0,
   "allSegmentsInCampaign": true,
-  "campaign": "camp-20261127T221341Z-13da4a",
-  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "campaign": "camp-20261128T011209Z-6d20c8",
+  "referenceSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
   "unitCount": 1,
   "units": [
    {
-    "unitKey": "f7717950dfe09185d6db61c8",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "c13d889c677a375595f23dd6",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
-    "takes": 2,
+    "takes": 4,
     "clean": true,
     "filled": 0,
     "hes": 0,
     "steady": 0,
     "err": 0,
+    "idOk": true,
+    "idDist": 0.7651,
+    "f0Median": 107.4,
+    "f0DeltaSt": 0.46,
+    "pitchRangeSt": 2.44,
+    "idRejected": 1,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    }

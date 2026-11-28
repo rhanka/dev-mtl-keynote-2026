@@ -13,7 +13,7 @@
    "words": 3481
   },
   "en": {
-   "sec": 1509,
+   "sec": 1475,
    "words": 3400
   }
  },
@@ -23,7 +23,7 @@
    "words": 3030
   },
   "en": {
-   "sec": 1299,
+   "sec": 1275,
    "words": 2953
   }
  },
@@ -31,37 +31,37 @@
   "ouverture": {
    "chapters": 3,
    "fr": 23,
-   "en": 25
+   "en": 26
   },
   "bio": {
    "chapters": 7,
    "fr": 138,
-   "en": 145
+   "en": 147
   },
   "usine": {
    "chapters": 15,
    "fr": 325,
-   "en": 361
+   "en": 352
   },
   "connaissance": {
    "chapters": 15,
    "fr": 366,
-   "en": 414
+   "en": 399
   },
   "decision": {
    "chapters": 5,
    "fr": 270,
-   "en": 306
+   "en": 302
   },
   "delegation": {
    "chapters": 5,
    "fr": 135,
-   "en": 147
+   "en": 148
   },
   "journee": {
    "chapters": 5,
    "fr": 88,
-   "en": 105
+   "en": 94
   }
  },
  "cut": [
