@@ -1,0 +1,139 @@
+{
+  "_how": "Remplacer url par le lien YouTube de la vidéo publiée et passer provisional à false.",
+  "channel": "https://www.youtube.com/@dev-mtl-conf",
+  "talks": {
+    "keynote": {
+      "title": "Du code à la décision : les développeurs, éclaireurs de l'IA ?",
+      "speaker": "Fabien Antoine",
+      "speakers": ["fabien-antoine"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "salmon": {
+      "title": "Le Context Engineering commence bien avant le prompt",
+      "speaker": "Thomas Salmon",
+      "speakers": ["thomas-salmon"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "therrien": {
+      "title": "Software is not text -- it's a living hypergraph",
+      "speaker": "Zackary Therrien",
+      "speakers": ["zackary-therrien"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "lamy": {
+      "title": "De Age of Empires II aux taxis électriques: Bâtir une intelligence sans IA",
+      "speaker": "Hugues Lamy",
+      "speakers": ["hugues-lamy"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "oltra": {
+      "title": "De la mise en place au coup de feu",
+      "speaker": "Arnaud Oltra",
+      "speakers": ["arnaud-oltra"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "guida": {
+      "title": "Salary Negotiation for dummies",
+      "speaker": "David Guida",
+      "speakers": ["david-guida"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "islam": {
+      "title": "GenServers: To serve or not to serve that is the question",
+      "speaker": "Nurul Islam",
+      "speakers": ["nurul-islam"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "lapierre": {
+      "title": "7 Principes d'Ingénierie Agentique",
+      "speaker": "Carl Lapierre",
+      "speakers": ["carl-lapierre"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "mcdaniel": {
+      "title": "The Laptop Is the Perimeter: How Attackers Target Developers to Breach the Software Supply Chain",
+      "speaker": "Dwayne McDaniel",
+      "speakers": ["dwayne-mcdaniel"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "cherfaoui": {
+      "title": "Are Devs still needed? Let's code it out",
+      "speaker": "Abdelmadjid Cherfaoui & Stefania Pecore",
+      "speakers": ["abdelmadjid-cherfaoui", "stefania-pecore"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "soichet": {
+      "title": "Donner une mémoire à un robot grâce aux graphes",
+      "speaker": "Damien Soichet & François Cailleau",
+      "speakers": ["damien-soichet", "francois-cailleau"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "makhov": {
+      "title": "API Development: Shifting from Code-First to Design-First",
+      "speaker": "Pavel Makhov",
+      "speakers": ["pavel-makhov"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "charchar": {
+      "title": "Latence, coût et qualité des systèmes d’IA : que sacrifier ?",
+      "speaker": "Imad-eddine Charchar",
+      "speakers": ["imad-eddine-charchar"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "kada": {
+      "title": "Au-delà du code : Comment j’ai appris à réfléchir comme une développeuse orientée produit",
+      "speaker": "Dina Kada",
+      "speakers": ["dina-kada"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "madabadi": {
+      "title": "Your system will break. It just depends when.",
+      "speaker": "Reza Madabadi",
+      "speakers": ["reza-madabadi"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "benoit": {
+      "title": "When Agents Write the Code, Who Runs the Platform? Setting a High Score from Docker to K8s with CNCF Score",
+      "speaker": "Mathieu Benoit & Ayrat Khayretdinov",
+      "speakers": ["mathieu-benoit", "ayrat-khayretdinov"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "castiel": {
+      "title": "Si Claude écrit le code, qu'est-ce qui fait encore de moi un développeur?",
+      "speaker": "Sebastien Castiel",
+      "speakers": ["sebastien-castiel"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "gu": {
+      "title": "Your CLI has a new user: the LLM",
+      "speaker": "Margaret Gu",
+      "speakers": ["margaret-gu"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    },
+    "pengele": {
+      "title": "From User Clicks to AI Decisions: Full-Stack Observability with React & OpenTelemetry",
+      "speaker": "Glodie Juvenal Pengele",
+      "speakers": ["glodie-juvenal-pengele"],
+      "url": "https://www.youtube.com/@dev-mtl-conf",
+      "provisional": true
+    }
+  }
+}

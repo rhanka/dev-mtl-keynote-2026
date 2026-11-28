@@ -15,6 +15,14 @@ const json = (p) => JSON.parse(rd(p));
 const speakers = json('data/speakers-2026.json');
 const daymap = json('data/daymap.source.json');
 const keynote = json('data/keynote.json');
+const videos = JSON.parse(fs.readFileSync(path.join(root, '../journee/data/videos.json'), 'utf8'));
+const videoByTalkId = new Map();
+const videoBySpeaker = new Map();
+for (const [id, v] of Object.entries(videos.talks || {})) {
+  const entry = { url: v.provisional ? videos.channel : (v.url || videos.channel), provisional: !!v.provisional };
+  videoByTalkId.set(id, entry);
+  for (const sp of (v.speakers || [])) videoBySpeaker.set(sp, entry);
+}
 const slug = (img) => path.basename(img).replace(/\.[a-z]+$/i, '');
 const bySlug = new Map(speakers.map((p) => [slug(p.image), p]));
 const kn = speakers.find((p) => /^Keynote/.test(p.title));
@@ -23,10 +31,10 @@ const echo = paras.find((p) => p.startsWith('Pendant ce temps'));
 if (!echo) throw new Error('echoed paragraph not found in the keynote abstract');
 const talks = [keynote, ...daymap.talks].map((t) => {
   const ps = t.speakers.map((s) => { const p = bySlug.get(s); if (!p) throw new Error('unknown speaker ' + s); return p; });
-  return { id: t.id, time: t.time, names: ps.map((p) => p.name).join(' & '), title: ps[0].title.replace(/^Keynote - /, ''), links: t.links.map(([c, conf, score, why]) => ({ c, conf, score, why })) };
+  return { id: t.id, time: t.time, names: ps.map((p) => p.name).join(' & '), title: ps[0].title.replace(/^Keynote - /, ''), video: videoByTalkId.get(t.id) || videoBySpeaker.get(t.speakers[0]) || null, links: t.links.map(([c, conf, score, why]) => ({ c, conf, score, why })) };
 });
 const concepts = Object.fromEntries(daymap.trends.map((t) => [t.id, { en: t.en, fr: t.fr }]));
-const DATA = { logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''), concepts, talks, abstract: { title: kn.title, echo } };
+const DATA = { logo: rd('assets/devmtl-logo.svg').replace(/<!--[\s\S]*?-->/g, ''), concepts, talks, videoChannel: videos.channel, abstract: { title: kn.title, echo } };
 
 // Stations of the 2026 factory -> talks of the day: the owner-validated mapping (data/talks-y26.json), read only for a
 // variant that draws the stations (window.USINE_STATIONS). Faces: 96 px copies of slides/journee/assets/faces
@@ -37,7 +45,7 @@ if (variant && /USINE_STATIONS/.test(rd('src/variants/' + variant + '.js'))) {
     const ps = g.map((k) => { const p = bySlug.get(k); if (!p) throw new Error('talks-y26: unknown speaker ' + k); return p; });
     if (ps.some((p) => p.title !== ps[0].title || p.time !== ps[0].time)) throw new Error('talks-y26: ' + g.join(' + ') + ' are not the same talk');
     for (const k of g) { const f = path.join(root, 'assets/faces', k + '.jpg'); if (!fs.existsSync(f)) throw new Error('talks-y26: no face for ' + k + ' (assets/faces)'); DATA.faces[k] = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64'); }
-    return { names: ps.map((p) => p.name).join(' & '), time: ps[0].time.slice(11, 16), title: ps[0].title, faces: g };
+    return { names: ps.map((p) => p.name).join(' & '), time: ps[0].time.slice(11, 16), title: ps[0].title, faces: g, video: videoBySpeaker.get(g[0]) || null };
   });
   if ((map.uncovered || []).some((k) => DATA.faces[k])) throw new Error('talks-y26: a speaker is both mapped and listed as uncovered');
 }

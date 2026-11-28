@@ -165,6 +165,8 @@ window.USINE_TERMS = {
   'ui.abstract': { en: 'The paragraph this slide echoes', fr: 'Le paragraphe auquel ce slide fait écho' },
   'ui.talks': { en: 'Echoes in today\'s talks', fr: 'Échos dans les sessions du jour' },
   'ui.today': { en: 'Today\'s talks', fr: 'Sessions du jour' },
+  'ui.video': { en: '▶ video', fr: '▶ vidéo' },
+  'ui.videoSoon': { en: 'video coming soon', fr: 'vidéo à venir' },
   'ui.sources': { en: 'Sources', fr: 'Sources' },
   'ui.concept': { en: 'Concept of the day', fr: 'Concept de la journée' },
   'ui.extracted': { en: 'EXTRACTED', fr: 'EXTRAIT' },
