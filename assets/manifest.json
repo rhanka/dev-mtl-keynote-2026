@@ -14,8 +14,8 @@
    "ASSETS_S3_REGION (optional)"
   ],
   "keys": "CI: read-only key (GitHub Actions secrets). Owner: read-write key (git-ignored .env).",
-  "required": false,
-  "requiredNote": "false while the files are still committed; set to true in the commit that follows the history rewrite (assets-pull then fails when S3 access is missing)"
+  "required": true,
+  "requiredNote": "true since the history rewrite (2026-11-28): the files of the manifest are no longer in the repository, assets-pull fails when S3 access is missing"
  },
  "classes": {
   "copyrighted-media": "third-party work (film clip, book cover): shown on stage and on the site, not redistributed in the repository",
