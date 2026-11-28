@@ -115,8 +115,14 @@ export function extractLayout() {
   // keyword's concepts as the slide lists them, then the weight of the session's tie, then the time of the session.
   // The keynote is not in daymap's sessions, and its speaker is never shown on his own stage.
   const day = path.join(root, 'slides/journee/data'), rj = (f) => JSON.parse(fs.readFileSync(path.join(day, f), 'utf8'));
-  const daymap = rj('daymap.source.json'), own = rj('keynote.json').speakers, people = {};
+  const daymap = rj('daymap.source.json'), own = rj('keynote.json').speakers, videos = rj('videos.json'), people = {};
   for (const p of rj('speakers-2026.json')) people[path.basename(p.image).replace(/\.[a-z]+$/i, '')] = p;
+  const videoByTalkId = new Map(), videoBySpeaker = new Map();
+  for (const [id, v] of Object.entries(videos.talks || {})) {
+    const entry = { url: v.provisional ? videos.channel : (v.url || videos.channel), provisional: !!v.provisional };
+    videoByTalkId.set(id, entry);
+    for (const sp of (v.speakers || [])) videoBySpeaker.set(sp, entry);
+  }
   const sessions = daymap.talks.filter((t) => !t.speakers.some((sp) => own.includes(sp)));
   for (const [id, k] of Object.entries(CONTENT.keywords)) {
     const found = [];
@@ -134,11 +140,11 @@ export function extractLayout() {
   const sessionOf = (slugs) => { const t = sessions.find((x) => x.speakers.includes(slugs[0])); if (!t) throw new Error('talks-y26.json: no session of the day for ' + slugs.join(' + ')); return t.id; };
   const owner = {}, ownerLabel = {}; if (OWN) for (const st of OWN.stations) { owner[st.id] = st.talks.map(sessionOf); ownerLabel[st.id] = st.label; }
   if (OWN) for (const id of Object.keys(kws)) delete kws[id].talks;
-  const talkOf = (id) => { const t = sessions.find((x) => x.id === id), ps = t.speakers.map((sp) => { if (!people[sp]) throw new Error('unknown speaker ' + sp); return people[sp]; });
-    return { time: t.time, title: ps[0].title, who: t.speakers.map((sp, i) => ({ face: sp, name: ps[i].name })) }; };
+  const talkOf = (id) => { const t = sessions.find((x) => x.id === id), ps = t.speakers.map((sp) => { if (!people[sp]) throw new Error('unknown speaker ' + sp); return people[sp]; }), v = videoByTalkId.get(id) || videoBySpeaker.get(t.speakers[0]) || null;
+    return { time: t.time, title: ps[0].title, who: t.speakers.map((sp, i) => ({ face: sp, name: ps[i].name })), video: v }; };
   const faceOf = (sp) => { const file = path.join(here, '../assets/faces', sp + '.jpg'); if (!fs.existsSync(file)) throw new Error('no small photo for ' + sp + ': run node cinematic/tools/make-faces.mjs'); return 'data:image/jpeg;base64,' + fs.readFileSync(file).toString('base64'); };
 
-  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + '), slides/usine/data/talks-y26.json, cinematic/data/stations.json, slides/journee/data (daymap.source.json, speakers-2026.json, keynote.json)', variant, sequence: win.USINE_SEQUENCE, kw: {}, talksLabel: T('ui.talks'), talks: {}, faces: {}, wire, solid, views: {} };
+  const out = { generatedFrom: 'slides/usine/src (' + files.join(', ') + '), slides/usine/data/talks-y26.json, cinematic/data/stations.json, slides/journee/data (daymap.source.json, speakers-2026.json, keynote.json, videos.json)', variant, sequence: win.USINE_SEQUENCE, kw: {}, talksLabel: T('ui.talks'), videoChannel: videos.channel, talks: {}, faces: {}, wire, solid, views: {} };
   for (const id of Object.keys(win.USINE_VIEWS)) {
     const v = win.USINE_VIEWS[id], st = win.UsineScene.states(id), parts = {};
     const conv = st.parts.conveyor;

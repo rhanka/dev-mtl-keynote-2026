@@ -189,6 +189,11 @@
       var L = tie(best[0], best[1]); ['x1', 'y1', 'x2', 'y2'].forEach(function (a, i) { tlink.setAttribute(a, L[i].toFixed(1)); });
     }
     function stMark() { live.forEach(function (q) { var on = !!Q.cur && q.l.st === Q.cur; q.n.classList.toggle('is-hl', on); q.line.classList.toggle('is-hl', on); q.dot.classList.toggle('is-hl', on); }); }
+    function videoLinkHtml(v, cls) {
+      if (!v) return '';
+      var href = v.provisional ? (DATA.videoChannel || v.url) : (v.url || DATA.videoChannel);
+      return '<a class="' + (cls || 'us-vlink') + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(T('ui.video')) + (v.provisional ? ' <small class="us-vsoon">' + esc(T('ui.videoSoon')) + '</small>' : '') + '</a>';
+    }
     function stShow(id, force) {
       var rows = (SD[id] || []).slice(0, 3);
       if (!force && Q.cur === id && (!rows.length || tw.classList.contains('is-on'))) return;
@@ -197,7 +202,7 @@
       if (!rows.length) { tw.classList.remove('is-on'); tsvg.classList.remove('is-on'); return; }
       tw.className = 'us-talks us-talks--n' + rows.length; tw.dataset.st = id;
       tw.innerHTML = '<p class="us-talks__h">' + esc(T('ui.today')) + '</p>' + rows.map(function (t) {
-        return '<div class="us-talk"><span class="us-talk__f">' + t.faces.map(function (f) { return '<img alt="" width="60" height="60" src="' + FACES[f] + '">'; }).join('') + '</span><span class="us-talk__b"><b>' + esc(t.names) + '</b><span><i>' + esc(t.time) + '</i> ' + esc(t.title) + '</span></span></div>';
+        return '<div class="us-talk"><span class="us-talk__f">' + t.faces.map(function (f) { return '<img alt="" width="60" height="60" src="' + FACES[f] + '">'; }).join('') + '</span><span class="us-talk__b"><b>' + esc(t.names) + '</b><span class="us-talk__t"><i>' + esc(t.time) + '</i> ' + esc(t.title) + '</span>' + videoLinkHtml(t.video, 'us-talk__v') + '</span></div>';
       }).join('');
       stPlace(); void tw.offsetWidth; tw.classList.add('is-on'); tsvg.classList.add('is-on');
       Q.fix = [350, 1700].map(function (ms) { return setTimeout(function () { if (Q.cur === id) stPlace(); }, ms); }); // again once the drawing has settled
@@ -284,7 +289,7 @@
       Q.pend = null;
       stSyncFromState();
     }
-    tw.addEventListener('click', function (ev) { ev.stopPropagation(); stStop(); });
+    tw.addEventListener('click', function (ev) { ev.stopPropagation(); if (ev.target && ev.target.closest && ev.target.closest('a')) return; stStop(); });
 
     // ---------- navigation ----------
     // Leaving the slide: the camera pulls back, the drawing shrinks to a few lines and fades to white.
@@ -341,7 +346,7 @@
           h += '<div class="us-concept"><p class="us-concept__h"><span class="us-tag us-tag--' + c[1] + '">' + esc(T(c[1] === 'EXTRACTED' ? 'ui.extracted' : 'ui.inferred')) + '</span> <b>' + esc(tr(con)) + '</b> <i>' + esc(c[2]) + '</i></p><ul>';
           DATA.talks.filter(function (t) { return t.links.some(function (l) { return l.c === c[0]; }); }).forEach(function (t) {
             var l = t.links.filter(function (x) { return x.c === c[0]; })[0];
-            h += '<li><span class="us-time">' + esc(t.time) + '</span> <b>' + esc(t.names) + '</b> — ' + esc(t.title) + ' <span class="us-tag us-tag--' + l.conf + '">' + esc(T(l.conf === 'EXTRACTED' ? 'ui.extracted' : 'ui.inferred')) + '</span> <i lang="fr">' + esc(l.why) + '</i></li>';
+            h += '<li><span class="us-time">' + esc(t.time) + '</span> <b>' + esc(t.names) + '</b> — ' + esc(t.title) + ' <span class="us-tag us-tag--' + l.conf + '">' + esc(T(l.conf === 'EXTRACTED' ? 'ui.extracted' : 'ui.inferred')) + '</span> <i lang="fr">' + esc(l.why) + '</i>' + (t.video ? '<div class="us-concept__v">' + videoLinkHtml(t.video, 'us-vlink') + '</div>' : '') + '</li>';
           });
           h += '</ul></div>';
         });

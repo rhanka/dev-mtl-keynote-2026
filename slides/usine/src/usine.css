@@ -170,9 +170,13 @@ button.us-label:focus-visible, .us-card:focus-visible, .us-mode:focus-visible, .
 .us-talk__f img + img { margin-left: -20px; }
 .us-talk__b { display: block; min-width: 0; }
 .us-talk__b b { display: block; font-size: 21px; line-height: 1.15; font-weight: 750; color: var(--navy-dark); }
-.us-talk__b span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 17px; line-height: 1.22; color: var(--ink); }
-.us-talks--n3 .us-talk__b span { -webkit-line-clamp: 2; }
+.us-talk__b span.us-talk__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 17px; line-height: 1.22; color: var(--ink); }
+.us-talks--n3 .us-talk__b span.us-talk__t { -webkit-line-clamp: 2; }
 .us-talk__b i { font-style: normal; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+.us-talk__v, .us-vlink { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--navy); text-decoration: none; }
+.us-talk__v:hover, .us-vlink:hover, .us-talk__v:focus-visible, .us-vlink:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.us-vsoon { font-size: 11.5px; font-weight: 650; color: var(--accent); background: #fff4ec; border: 1px solid #f6c9a8; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.us-concept__v { margin-top: 3px; }
 .us-tlink { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .25s; }
 .us-tlink.is-on { opacity: 1; }
 .us-tlink line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }

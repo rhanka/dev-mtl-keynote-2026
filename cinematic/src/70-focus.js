@@ -113,6 +113,9 @@ const FOCUS_CSS = `
 .cine-ar-who{margin:0;font-size:.9em;font-weight:650;line-height:1.25}
 .cine-ar-who span{margin-left:.55em;color:rgba(214,241,255,.8);font-size:.88em;font-weight:500;letter-spacing:.04em;white-space:nowrap}
 .cine-ar-tt{margin:.12em 0 0;color:rgba(255,255,255,.88);font-size:.84em;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cine-ar-v{display:inline-flex;align-items:center;gap:.45em;margin-top:.32em;pointer-events:auto;color:#ff9d5c;font-size:.8em;font-weight:650;text-decoration:none}
+.cine-ar-v:hover,.cine-ar-v:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.cine-ar-vsoon{font-size:.86em;font-weight:550;color:#d6f1ff;border:1px solid rgba(190,236,255,.5);border-radius:999px;padding:.05em .55em;white-space:nowrap}
 .cine-ar [hidden]{display:none}
 .cine-q-low .cine-ar-box,.cine-q-low .cine-label{backdrop-filter:none;-webkit-backdrop-filter:none}.cine-q-low .cine-ar-box{background:rgba(7,10,24,.84)}
 .cine-ar.is-still .cine-ar-box,.cine-ar.is-still .cine-ar-in{animation:none!important;clip-path:none;opacity:1}.cine-ar.is-still polyline,.cine-ar.is-still circle{transition:none}
@@ -139,6 +142,13 @@ function makeFocus(host, reduced) {
       const row = mk('div', 'cine-ar-talk', eTalks), faces = mk('span', 'cine-ar-faces', row), tx = mk('div', 'cine-ar-tx', row), who = mk('p', 'cine-ar-who', tx);
       t.who.forEach(function (w) { const im = mk('img', '', faces); im.alt = ''; im.width = im.height = 96; im.src = LAYOUT.faces[w.face]; });
       who.textContent = t.who.map((w) => w.name).join(' & '); mk('span', '', who).textContent = t.time; mk('p', 'cine-ar-tt', tx).textContent = t.title;
+      if (t.video) {
+        const a = mk('a', 'cine-ar-v', tx);
+        a.href = t.video.provisional ? (LAYOUT.videoChannel || t.video.url) : (t.video.url || LAYOUT.videoChannel);
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = L === 'fr' ? '▶ vidéo' : '▶ video';
+        if (t.video.provisional) { const bd = mk('span', 'cine-ar-vsoon', a); bd.textContent = L === 'fr' ? 'vidéo à venir' : 'video coming soon'; }
+      }
     });
     F.shown = i; F.bw = 0;
   }

@@ -19,20 +19,27 @@
     measured: { en: 'Measured series', fr: 'Séries mesurées' }, seriesTitle: { en: 'What the chart counts', fr: 'Ce que compte le graphique' }, sRel: { en: 'Bars: model releases', fr: 'Barres : sorties de modèles' }, sHor: { en: 'Line: task time horizon', fr: 'Courbe : horizon de tâche' },
     sCards: { en: 'Cards', fr: 'Cartes' }, sCardsText: { en: 'The cards are a selection of key texts. Their density on the axis is not a measurement.', fr: 'Les cartes sont une sélection de textes clés. Leur densité sur l\'axe n\'est pas une mesure.' },
     extracted: { en: 'stated', fr: 'explicite' }, inferred: { en: 'inferred', fr: 'inféré' }, basis: { en: 'stated in', fr: 'indiqué dans' }, none: { en: 'none listed', fr: 'aucun répertorié' },
+    videoLabel: { en: '▶ video', fr: '▶ vidéo' }, videoSoon: { en: 'video coming soon', fr: 'vidéo à venir' },
   };
   var lang = 'en';
   var t = function (o) { return o[lang] != null ? o[lang] : o.en; };
   var link = function (url, label) { return '<a class="jp-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label || url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>'; };
+  var videoLink = function (v) {
+    if (!v) return '';
+    var url = v.provisional ? ((D.videos && D.videos.channel) || v.url) : (v.url || (D.videos && D.videos.channel));
+    return '<a class="jp-vlink" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(t(T.videoLabel)) + (v.provisional ? ' <span class="jp-vsoon">' + esc(t(T.videoSoon)) + '</span>' : '') + '</a>';
+  };
   var status = function (s) { var st = M.STATUS[s] || M.STATUS.secondary; return '<span class="jp-status" style="--c:' + st[0] + '">' + esc(t(st[1])) + '</span>'; };
   var sel = function (id, html, cls) { return '<button class="' + (cls || 'jp-item') + '" data-act="select" data-arg="' + esc(id) + '">' + html + '</button>'; };
   var face = function (p, sz) { return '<img class="jp-face" style="width:' + sz + 'px;height:' + sz + 'px" src="' + p.photo + '" alt="">'; };
   var personBtn = function (p, extra) { return sel('p:' + p.id, face(p, 44) + '<span><b>' + esc(p.name) + '</b><small>' + esc(extra != null ? extra : p.position) + '</small></span>'); };
   var talkBtn = function (tk, extra) { return sel('t:' + tk.id, '<span class="jp-time">' + tk.time + '</span><span><b>' + esc(tk.title) + '</b><small>' + esc(extra != null ? extra : tk.speakers.map(function (s) { return M.person[s].name; }).join(' · ') + ' · ' + M.trackLabel(tk, lang)) + '</small></span>'); };
+  var talkRow = function (tk, extra) { return '<div class="jp-talk-entry">' + talkBtn(tk, extra) + (tk.video ? '<div class="jp-talk-entry__v">' + videoLink(tk.video) + '</div>' : '') + '</div>'; };
   var conceptBtn = function (c, extra) { return sel('c:' + c.id, '<span class="jp-dot" style="background:' + M.fam[c.family].color + '"></span><span><b>' + esc(t(c)) + '</b>' + (extra ? '<small>' + esc(extra) + '</small>' : '') + '</span>'); };
   var quote = function (text, url) { return '<blockquote class="jp-quote">' + esc(text).replace(/\n+/g, '<br><br>') + '</blockquote><p class="jp-cite">' + t(T.quoteFrom) + ' ' + link(url) + '</p>'; };
   var gap = function (text) { return '<p><span class="jp-gap">' + esc(text) + '</span></p>'; };
   function refItem(r) {
-    return '<div class="jp-ref"><div class="jp-ref__t">' + link(r.url, r.title) + '</div><div class="jp-ref__m">' + esc(r.authors) + (r.year ? ' · ' + r.year : '') + ' ' + status(r.status) + '</div><p>' + esc(t(r)) + '</p>' + (r.note ? '<p class="jp-note">' + esc(r.note) + '</p>' : '') + '</div>';
+    return '<div class="jp-ref"><div class="jp-ref__t">' + link(r.url, r.title) + '</div>' + (r.video ? '<div class="jp-ref__v">' + videoLink(r.video) + '</div>' : '') + '<div class="jp-ref__m">' + esc(r.authors) + (r.year ? ' · ' + r.year : '') + ' ' + status(r.status) + '</div><p>' + esc(t(r)) + '</p>' + (r.note ? '<p class="jp-note">' + esc(r.note) + '</p>' : '') + '</div>';
   }
 
   function person(p) {
@@ -50,16 +57,17 @@
     if (p.github) ls.push(link(p.github)); if (p.website) ls.push(link(p.website));
     if (ls.length) h += '<h3>' + t(T.links) + '</h3><p>' + ls.join('<br>') + '</p>';
     h += '<h3>' + t(T.orgs) + '</h3>' + (p.orgs.length ? p.orgs.map(function (x) { var o = M.org[x.o]; return sel('o:' + o.id, '<span class="jp-dot jp-dot--sq"></span><span><b>' + esc(o.name) + '</b><small>' + esc(x.role) + ' · ' + t(T.basis) + ' ' + esc(x.basis) + '</small></span>'); }).join('') : '<p class="jp-muted">' + t(T.orgNone) + '</p>');
-    h += '<h3>' + t(p.talks.length > 1 ? T.talks : T.talk) + '</h3>' + p.talks.map(function (id) { return talkBtn(M.talk[id]); }).join('');
+    h += '<h3>' + t(p.talks.length > 1 ? T.talks : T.talk) + '</h3>' + p.talks.map(function (id) { return talkRow(M.talk[id]); }).join('');
     return h;
   }
   function talk(tk) {
     var h = '<p class="jp-kicker"><span class="jp-time">' + tk.time + '</span> ' + esc(M.trackLabel(tk, lang)) + (tk.keynote ? ' · Keynote' : '') + '</p><h2>' + esc(tk.title) + '</h2>';
+    if (tk.video) h += '<p class="jp-vrow">' + videoLink(tk.video) + '</p>';
     h += '<h3>' + t(T.speakers) + '</h3>' + tk.speakers.map(function (s) { return personBtn(M.person[s]); }).join('');
     h += '<h3>' + t(T.abstract) + '</h3>' + (tk.description ? quote(tk.description, tk.url) : gap(t(T.absGap)) + '<p class="jp-cite">' + link(tk.url) + '</p>');
     h += '<h3>' + t(T.concepts) + '</h3>' + tk.links.map(function (l) { return conceptBtn(M.concept[l.c], (l.conf === 'EXTRACTED' ? t(T.extracted) : t(T.inferred)) + ' · ' + l.why); }).join('');
     var sim = D.similar.filter(function (s) { return s.a === tk.id || s.b === tk.id; });
-    if (sim.length) h += '<h3>' + t(T.similar) + '</h3>' + sim.map(function (s) { return talkBtn(M.talk[s.a === tk.id ? s.b : s.a], s.why); }).join('');
+    if (sim.length) h += '<h3>' + t(T.similar) + '</h3>' + sim.map(function (s) { return talkRow(M.talk[s.a === tk.id ? s.b : s.a], s.why); }).join('');
     return h;
   }
   function concept(c) {
@@ -70,13 +78,13 @@
     h += '<h3>' + t(T.founding) + '</h3>' + (c.founding.length ? c.founding.map(refItem).join('') : gap(t(T.none)));
     h += '<h3>' + t(T.studies) + '</h3>' + (c.studies.length ? c.studies.map(refItem).join('') : gap(t(T.none)));
     if (c.papers.length) h += '<h3>' + t(T.onTimeline) + '</h3>' + c.papers.map(function (p) { return paperBtn(p, p.links.filter(function (l) { return l.c === c.id; })[0]); }).join('');
-    h += '<h3>' + t(T.talks) + '</h3>' + c.talks.map(function (x) { return talkBtn(M.talk[x.t], (x.conf === 'EXTRACTED' ? t(T.extracted) : t(T.inferred)) + ' · ' + x.why); }).join('');
+    h += '<h3>' + t(T.talks) + '</h3>' + c.talks.map(function (x) { return talkRow(M.talk[x.t], (x.conf === 'EXTRACTED' ? t(T.extracted) : t(T.inferred)) + ' · ' + x.why); }).join('');
     return h;
   }
   var paperBtn = function (p, l) { return sel(p.sid, '<span class="jp-time">' + p.date.slice(0, 4) + '</span><span><b>' + esc(p.short) + '</b><small>' + esc(p.authors) + (l ? ' · ' + (l.conf === 'EXTRACTED' ? t(T.extracted) : t(T.inferred)) + ' · ' + esc(l.why) : '') + '</small></span>'); };
   function paper(p) {
     var h = '<p class="jp-kicker"><span class="jp-time">' + esc(M.dateLabel(p, lang)) + '</span> ' + esc(t(M.KIND[p.kind])) + (p.venue ? ' · ' + esc(p.venue) : '') + '</p><h2>' + esc(p.title) + '</h2><p class="jp-sub">' + esc(p.authors) + ' ' + status(p.status) + '</p>';
-    h += '<p class="jp-lead">' + esc(t(p)) + '</p><p class="jp-note">' + t(T.dateNote) + (p.kind === 'preprint' && p.venue ? ' ' + t(T.preNote) + ' ' + esc(p.venue) + '.' : '') + '</p>' + (p.note ? '<p class="jp-note">' + esc(p.note) + '</p>' : '') + '<p>' + link(p.url) + '</p>';
+    h += '<p class="jp-lead">' + esc(t(p)) + '</p><p class="jp-note">' + t(T.dateNote) + (p.kind === 'preprint' && p.venue ? ' ' + t(T.preNote) + ' ' + esc(p.venue) + '.' : '') + '</p>' + (p.note ? '<p class="jp-note">' + esc(p.note) + '</p>' : '') + '<p>' + link(p.url) + (p.video ? '<br>' + videoLink(p.video) : '') + '</p>';
     h += '<h3>' + t(T.concepts) + '</h3>' + (p.links.length ? p.links.map(function (l) { return conceptBtn(M.concept[l.c], (l.conf === 'EXTRACTED' ? t(T.extracted) : t(T.inferred)) + ' · ' + l.why); }).join('') : '<p class="jp-muted">' + t(T.noConcept) + '</p>');
     return h;
   }
@@ -87,7 +95,7 @@
   function ref(r) {
     var c = M.concept[r.concept];
     return '<p class="jp-kicker">' + t(r.kind === 'founding' ? T.founding : T.studies) + '</p><h2>' + esc(r.title) + '</h2><p class="jp-sub">' + esc(r.authors) + (r.year ? ' · ' + r.year : '') + ' ' + status(r.status) + '</p><p class="jp-lead">' + esc(t(r)) + '</p>' +
-      (r.note ? '<p class="jp-note">' + esc(r.note) + '</p>' : '') + '<p>' + link(r.url) + '</p><h3>' + t(T.concept) + '</h3>' + conceptBtn(c, t(M.fam[c.family]));
+      (r.note ? '<p class="jp-note">' + esc(r.note) + '</p>' : '') + '<p>' + link(r.url) + (r.video ? '<br>' + videoLink(r.video) : '') + '</p><h3>' + t(T.concept) + '</h3>' + conceptBtn(c, t(M.fam[c.family]));
   }
   function org(o) {
     var h = '<p class="jp-kicker">' + (o.kind === 'community' ? (lang === 'fr' ? 'Communauté' : 'Community') : (lang === 'fr' ? 'Entreprise' : 'Company')) + '</p><h2>' + esc(o.name) + '</h2><p class="jp-lead">' + esc(t(o)) + '</p>';

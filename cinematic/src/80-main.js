@@ -515,7 +515,7 @@ function createCinematic(opts) {
     if (used) { e.preventDefault(); e.stopPropagation(); kick(); dirty = true; }
   }
   let drag = null;
-  function onDown(e) { if (C.tx < 1) return; camGoal = null; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); focus.interrupt(); kick(); }
+  function onDown(e) { if (C.tx < 1) return; if (e.target && e.target.closest && e.target.closest('.cine-ar-box a')) return; camGoal = null; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; root.classList.add('is-drag'); try { root.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } root.focus(); focus.interrupt(); kick(); }
   function onMove(e) { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.heading -= dx * 0.0042; cam.pitch = clamp(cam.pitch + dy * 0.0035, cam.mode === 'fly' ? -1.3 : -0.5, 1.3); cam.idle = 0; dirty = true; kick(); }
   function onUp() { drag = null; root.classList.remove('is-drag'); }
   function onWheel(e) { if (C.tx < 1) return; e.preventDefault(); camGoal = null; if (cam.mode === 'follow') cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 8, 160); else cam.fov = clamp(cam.fov * Math.exp(e.deltaY * 0.0008), 16, 70); cam.idle = 0; focus.interrupt(); dirty = true; kick(); }

@@ -20,6 +20,7 @@ const li = json('data/linkedin.json');
 const timeline = json('data/timeline.json');
 const factsEn = json('data/facts-en.json');
 const endLinks = json('data/end-links.json');
+const videos = json('data/videos.json');
 
 // One French word family is banned from every output: elide it visibly in quoted site text.
 const elided = [];
@@ -45,25 +46,40 @@ people.sort((a, b) => a.name.localeCompare(b.name));
 const personBySlug = new Map(people.map((p) => [p.id, p]));
 const spBySlug = new Map(speakers.map((p) => [slugOf(p.image), p]));
 
+const videoByTalkId = new Map();
+const videoBySpeaker = new Map();
+for (const [id, v] of Object.entries(videos.talks || {})) {
+  const entry = { url: v.provisional ? videos.channel : (v.url || videos.channel), provisional: !!v.provisional };
+  videoByTalkId.set(id, entry);
+  for (const sp of (v.speakers || [])) videoBySpeaker.set(sp, entry);
+}
+const videoForUrl = (u) => {
+  const m = /^https?:\/\/(?:www\.)?dev-mtl\.ca\/speaker\/([a-z0-9-]+)/i.exec(u || '');
+  return m ? (videoBySpeaker.get(m[1]) || null) : null;
+};
+
 const TRACKS = { 0: { en: 'Plenary', fr: 'Plénière' }, 1: { en: 'Track 1 (FR)', fr: 'Track 1 (FR)' }, 2: { en: 'Track 2 (EN)', fr: 'Track 2 (EN)' }, 3: { en: 'Track 3 (Communities)', fr: 'Track 3 (Communautés)' } };
 const talks = [keynote, ...daymap.talks].map((t) => {
   const p0 = spBySlug.get(t.speakers[0]);
   if (!p0) throw new Error('unknown speaker ' + t.speakers[0]);
   for (const s of t.speakers) if (!personBySlug.has(s)) throw new Error('unknown speaker ' + s);
+  const video = videoByTalkId.get(t.id) || videoBySpeaker.get(t.speakers[0]) || null;
+  if (!video) throw new Error('videos.json: missing entry for talk ' + t.id);
   return {
     id: t.id, time: t.time, track: t.track, speakers: t.speakers, title: p0.title.replace(/^Keynote - /, ''), keynote: t.id === 'keynote',
     short_en: t.short_en, short_fr: t.short_fr, description: clean(p0.description, `${p0.name} — abstract`),
-    url: 'https://www.dev-mtl.ca/speaker/' + t.speakers[0],
+    url: 'https://www.dev-mtl.ca/speaker/' + t.speakers[0], video,
     links: t.links.map(([c, conf, score, why]) => ({ c, conf, score, why })),
   };
 });
 const conceptIds = new Set(daymap.trends.map((t) => t.id));
 for (const t of talks) for (const l of t.links) if (!conceptIds.has(l.c)) throw new Error('unknown concept ' + l.c);
 
+const attachRefVideo = (list) => (list || []).map((r) => { const v = videoForUrl(r.url); return v ? { ...r, video: v } : r; });
 const concepts = daymap.trends.map((t) => {
   const r = refs.concepts[t.id] || { founding: [], studies: [] };
   const fe = factsEn[t.id] || [];
-  return { id: t.id, family: t.family, en: t.en, fr: t.fr, facts: t.facts.map((f, i) => ({ ...f, en: fe[i] || null })), founding: r.founding || [], studies: r.studies || [] };
+  return { id: t.id, family: t.family, en: t.en, fr: t.fr, facts: t.facts.map((f, i) => ({ ...f, en: fe[i] || null })), founding: attachRefVideo(r.founding), studies: attachRefVideo(r.studies) };
 });
 const data = {
   built: new Date().toISOString().slice(0, 10), refsChecked: refs.checked,
@@ -77,9 +93,10 @@ const data = {
     { time: '11:45', en: 'Lunch (included)', fr: 'Repas (inclus)' }, { time: '14:00', en: 'Break', fr: 'Pause' }, { time: '15:00', en: 'Break', fr: 'Pause' },
     { time: '16:00', en: 'Break', fr: 'Pause' }, { time: '17:00', en: 'The End', fr: 'Fin' },
   ],
-  timeline: { checked: timeline.checked, papers: timeline.papers, series: timeline.series },
+  timeline: { checked: timeline.checked, papers: attachRefVideo(timeline.papers), series: timeline.series },
   // Footer band of the Agenda view (data/end-links.json): the GitHub link ships only when showRepoLink is true.
-  endLinks: [endLinks.site].concat(endLinks.showRepoLink === true ? [endLinks.repo] : []),
+  endLinks: [endLinks.site].concat(endLinks.youtube ? [endLinks.youtube] : [], endLinks.showRepoLink === true ? [endLinks.repo] : []),
+  videos: { channel: videos.channel },
   elided,
 };
 for (const p of timeline.papers) for (const c of p.concepts) if (!conceptIds.has(c[0])) throw new Error('timeline: unknown concept ' + c[0]);
