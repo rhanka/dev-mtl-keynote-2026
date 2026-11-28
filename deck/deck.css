@@ -151,3 +151,22 @@ body.sync-on .dk-help-list td:first-child{color:#ffb085}
 .dk-help-list kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--soft);font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--navy)}
 body.sync-on .dk-help-list kbd{background:#1c2266;border-color:#4a54a8;color:#fff}
 .dk-help-sub{margin:10px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+/* Mobile & tablet public deck: >= 44 px touch targets, non-overlapping chrono, discrete portrait rotation prompt */
+body.dk-mob #bar{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:flex-end;right:max(12px,env(safe-area-inset-right,12px));bottom:max(12px,env(safe-area-inset-bottom,12px))}
+body.dk-mob #bar button{min-width:44px;min-height:44px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center}
+body.dk-mob.dk-fs:not(.cine-on) #bar{opacity:1}
+body.dk-mob #pz-bar{display:none!important}
+body.dk-mob.hint .cine-hud{opacity:0}
+#full.on{background:var(--navy);color:#fff}
+body.dk-mob.cine-on #dk-chrono{top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));right:auto;bottom:auto}
+body.dk-mob.cine-on.dk-wip-top:not(.pz-play) #dk-chrono{left:max(84px,calc(env(safe-area-inset-left,0px) + 84px))}
+body.dk-mob:not(.cine-on).dk-fs #dk-chrono,body.dk-mob:not(.cine-on).hint #dk-chrono{bottom:auto;top:calc(var(--st-y,0px) + var(--hd-h,44px) + 8px);right:max(12px,env(safe-area-inset-right,12px))}
+#dk-rot{position:fixed;left:50%;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 68px));transform:translateX(-50%);z-index:22;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:8px 10px 8px 14px;border-radius:999px;background:rgba(11,13,50,.9);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 13px/1.2 "Inter Variable",Inter,system-ui,sans-serif;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.dk-mob.hint #dk-rot,body.dk-mob.dk-fs:not(.cine-on) #dk-rot{bottom:max(132px,calc(env(safe-area-inset-bottom,0px) + 128px))}
+#dk-rot[hidden]{display:none}
+#dk-rot svg{flex:none;width:22px;height:22px;color:var(--orange-l);animation:dk-rot-tilt 2.2s ease-in-out infinite}
+#dk-rot-x{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:32px;min-height:32px;border-radius:999px;color:rgba(255,255,255,.8);font-size:15px}
+#dk-rot-x:hover,#dk-rot-x:focus-visible{background:rgba(255,255,255,.16);color:#fff}
+@keyframes dk-rot-tilt{0%,20%{transform:rotate(0deg)}50%,75%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
+@media (orientation:landscape){#dk-rot{display:none!important}}
+@media (prefers-reduced-motion:reduce){#dk-rot svg{animation:none}}

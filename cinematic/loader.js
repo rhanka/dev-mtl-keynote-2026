@@ -98,14 +98,20 @@
   var api = window.Cinematic = { toggle: toggle, enter: function () { return load().then(function (i) { return !!(i && i.enter()); }); }, exit: function () { if (inst) inst.exit(); }, stats: function () { return inst ? inst.stats() : { loaded: false, failed: failed }; }, get instance() { return inst; }, get failed() { return failed; }, loadMs: 0, config: cfg };
   if (/[?#&]cine=1/.test(location.search + '&' + location.hash)) window.addEventListener('load', function () { setTimeout(function () { api.enter(); }, 600); });
   // ---------- 2D / 3D on the public deck (deck.js shows #t3d there; never on a sync role, never on a page without that button) ----------
-  // Default: 3D, when the machine draws it (hardware WebGL2) and is not a small or low-power one (phone, viewport under 900 px,
-  // two cores, data saver): those stay in 2D, silently. The view on screen is always written in the address (?3d=1 / ?3d=0,
-  // the other parameters kept), so a shared link opens in the same view: the address wins over the viewer's last choice
-  // (header icon, overlay, shortcut, Esc: kept in localStorage), which wins over the default.
+  // Default: 3D on desktop, tablet and phone alike, whenever WebGL2 hardware is available. Falls back to 2D only if 3D
+  // actually fails (no WebGL2, module failure, lost context at startup), and never writes ?3d=0 on automatic fallback.
+  // ?3d=0 / ?3d=1 stay explicit choices (header icon, overlay, shortcut, Esc: kept in localStorage).
   var URLQ = location.search + '&' + location.hash, b3 = document.getElementById('t3d'), KEY3D = 'kd-view-3d';
   if (!b3 || b3.hidden || /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(URLQ)) return;
-  var q3d = (/[?#&]3d=([01])(?:&|$)/.exec(URLQ) || [])[1] || null, auto = false, ov = null, ovL = null, ovB = null;
+  var q3d = (/[?#&]3d=([01])(?:&|$)/.exec(URLQ) || [])[1] || null, auto = false, ov = null, ovL = null, ovB = null, ovF = null;
   var CUBE = b3.innerHTML, SOFT = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+  var FS_ENTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var FS_EXIT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function isMob() {
+    var ua = navigator.userAgent || '';
+    return document.body.classList.contains('dk-mob') || /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  }
   function gpu() { // the test of the module itself (src/80-main.js), before its 9 MB are fetched
     try {
       var c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: !cfg.force }); if (!g) return false;
@@ -113,44 +119,92 @@
       return cfg.force || !SOFT.test(r);
     } catch (e) { return false; }
   }
-  function small() { var n = navigator, c = n.connection, w = Math.min(window.innerWidth || 1e9, (window.screen && screen.width) || 1e9); return w < 900 || /Mobi|Android|iPhone|iPod/i.test(n.userAgent || '') || n.hardwareConcurrency <= 2 || n.deviceMemory <= 2 || !!(c && c.saveData); }
-  function setUrl(on) {
+  function rewriteUrl3d(val) {
     try {
       var cut = function (s) { return s.split('&').filter(function (x) { return x && !/^3d=/.test(x); }); }, qs = cut(location.search.replace(/^\?/, '')), h = cut(location.hash.replace(/^#/, '')).join('&');
-      qs.push('3d=' + (on ? 1 : 0)); var url = location.pathname + '?' + qs.join('&') + (h ? '#' + h : '');
+      if (val != null) qs.push('3d=' + val);
+      var url = location.pathname + (qs.length ? '?' + qs.join('&') : '') + (h ? '#' + h : '');
       if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
     } catch (e) { /* file:// or sandbox: the address stays as it is */ }
   }
+  function setUrl(on) { rewriteUrl3d(on ? '1' : '0'); }
+  function clearUrl3d() { rewriteUrl3d(null); }
   function saved() { try { return localStorage.getItem(KEY3D); } catch (e) { return null; } }
   function refocus() { var r = inst && inst.active ? document.querySelector('.cine-root') : null; if (r) try { r.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
-  // In 3D the header lives on the wall of the scene (and leaves with it in the factory views): the language switch and the
-  // way back to 2D stay in a corner of the window, outside the scene, whatever the camera does.
+  function toggleFsFallback() {
+    try {
+      if (isFs()) {
+        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) { var ep = ex.call(document); if (ep && ep.catch) ep.catch(function () {}); }
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      } else {
+        var el = document.documentElement, req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+        if (req) { var rp = req.call(el); if (rp && rp.catch) rp.catch(function () {}); }
+      }
+    } catch (e) { /* ignore */ }
+  }
+  // In 3D the header lives on the wall of the scene (and leaves with it in the factory views): the language switch, the
+  // way back to 2D and fullscreen exit stay in a corner of the window, outside the scene, whatever the camera does.
   function overlay() {
     if (ov) return ov;
     // the language switch is the header's own (deck.css .hd-lang): selected = navy, in 2D and in 3D
     var BG = 'background:rgba(11,13,50,.86);color:#fff;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;cursor:pointer;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.35);';
-    ov = document.createElement('div'); ov.id = 'cine-ov'; ov.style.cssText = 'position:fixed;top:12px;right:12px;z-index:21;display:none;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif';
+    ov = document.createElement('div'); ov.id = 'cine-ov'; ov.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top,12px));right:max(12px,env(safe-area-inset-right,12px));z-index:21;display:none;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif';
     ovL = document.createElement('button'); ovL.id = 'cine-ov-lang'; ovL.type = 'button'; ovL.style.cssText = 'display:flex;padding:0;margin:0;overflow:hidden;font:inherit;cursor:pointer;background:#fff;border:2px solid var(--navy,#01055e);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.35)'; ovL.innerHTML = '<span>EN</span><span>FR</span>';
     ovB = document.createElement('button'); ovB.id = 'cine-ov-3d'; ovB.type = 'button'; ovB.style.cssText = BG + 'display:grid;place-items:center;width:36px;height:34px;padding:0'; ovB.innerHTML = CUBE; ovB.firstChild.style.cssText = 'display:block;width:22px;height:22px';
+    ovF = document.createElement('button'); ovF.id = 'cine-ov-fs'; ovF.type = 'button'; ovF.style.cssText = BG + 'display:grid;place-items:center;width:36px;height:34px;padding:0'; ovF.innerHTML = FS_ENTER;
     ovL.addEventListener('click', function () { var b = document.getElementById('lang'); if (b) b.click(); draw(!!(inst && inst.active)); refocus(); });
     ovB.addEventListener('click', function () { toggle(); });
-    ov.appendChild(ovL); ov.appendChild(ovB); document.body.appendChild(ov); return ov;
+    ovF.addEventListener('click', function () { if (window.Deck && window.Deck.toggleFullscreen) window.Deck.toggleFullscreen(); else toggleFsFallback(); draw(!!(inst && inst.active)); refocus(); });
+    ov.appendChild(ovL); ov.appendChild(ovB); ov.appendChild(ovF); document.body.appendChild(ov); return ov;
   }
   function draw(on) {
     var fr = FR(), t = on ? (fr ? 'Vue 2D' : '2D view') : (fr ? 'Vue 3D' : '3D view');
     b3.classList.toggle('on', on); b3.title = t; b3.setAttribute('aria-label', t); b3.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (!on && !ov) return; overlay().style.display = on ? 'flex' : 'none';
-    ovB.title = t; ovB.setAttribute('aria-label', t); var hl = document.getElementById('lang'); ovL.title = (hl && hl.title) || 'Langue / Language (L)'; ovL.setAttribute('aria-label', ovL.title);
-    Array.prototype.forEach.call(ovL.children, function (s, i) { var cur = (i === 1) === fr; s.style.cssText = 'padding:7px 12px;' + (cur ? 'background:var(--navy,#01055e);color:#fff' : 'color:var(--navy,#01055e)'); });
+    var mob = isMob(), fs = isFs(), sz = mob ? '44px' : '36px', hz = mob ? '44px' : '34px', ic = mob ? '24px' : '22px';
+    ovB.style.width = sz; ovB.style.height = hz; ovB.style.minWidth = mob ? '44px' : ''; ovB.style.minHeight = mob ? '44px' : '';
+    if (ovB.firstChild) { ovB.firstChild.style.width = ic; ovB.firstChild.style.height = ic; }
+    ovB.title = t; ovB.setAttribute('aria-label', t);
+    var hl = document.getElementById('lang'); ovL.title = (hl && hl.title) || 'Langue / Language (L)'; ovL.setAttribute('aria-label', ovL.title);
+    ovL.style.minHeight = mob ? '44px' : '';
+    Array.prototype.forEach.call(ovL.children, function (s, i) {
+      var cur = (i === 1) === fr;
+      s.style.cssText = (mob ? 'display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;' : 'padding:7px 12px;') + (cur ? 'background:var(--navy,#01055e);color:#fff' : 'color:var(--navy,#01055e)');
+    });
+    if (ovF) {
+      ovF.hidden = !(mob || fs);
+      ovF.style.display = ovF.hidden ? 'none' : 'grid';
+      ovF.style.width = sz; ovF.style.height = hz; ovF.style.minWidth = mob ? '44px' : ''; ovF.style.minHeight = mob ? '44px' : '';
+      var ft = fs ? (fr ? 'Quitter le plein écran' : 'Exit fullscreen') : (fr ? 'Plein écran' : 'Fullscreen');
+      ovF.title = ft; ovF.setAttribute('aria-label', ft); ovF.setAttribute('aria-pressed', fs ? 'true' : 'false');
+      if (ovF.dataset.fs !== (fs ? '1' : '0')) { ovF.dataset.fs = fs ? '1' : '0'; ovF.innerHTML = fs ? FS_EXIT : FS_ENTER; }
+      if (ovF.firstChild) { ovF.firstChild.style.display = 'block'; ovF.firstChild.style.width = ic; ovF.firstChild.style.height = ic; }
+    }
   }
-  onMode = function (on) { if (!auto) { try { localStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } } setUrl(on); draw(on); };
+  onMode = function (on) {
+    var fallback = !on && (auto || (inst && (inst.lost || inst.unavailable)));
+    if (!auto && !fallback) { try { localStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } }
+    if (on) setUrl(true);
+    else if (!fallback) setUrl(false);
+    else if (!q3d) clearUrl3d();
+    draw(on);
+  };
   if (window.MutationObserver) new MutationObserver(function () { draw(!!(inst && inst.active)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('fullscreenchange', function () { draw(!!(inst && inst.active)); });
+  document.addEventListener('webkitfullscreenchange', function () { draw(!!(inst && inst.active)); });
   var hdL = document.getElementById('lang'); if (hdL && window.MutationObserver) new MutationObserver(function () { if (ovL && ovL.title !== hdL.title) { ovL.title = hdL.title; ovL.setAttribute('aria-label', hdL.title); } }).observe(hdL, { attributes: true, attributeFilter: ['title'] });
   draw(false);
-  var keep = saved(), want = q3d ? q3d === '1' : keep != null ? keep === '1' && gpu() : !small() && gpu();
-  api.default3d = want; api.pending3d = want; if (!want) setUrl(false);   // pending3d: the presenter's autostart waits for the view
+  var keep = saved(), want = q3d ? q3d === '1' : keep != null ? (keep === '1' && gpu()) : gpu();
+  api.default3d = want; api.pending3d = want;
+  if (q3d === '0' || (!q3d && keep === '0')) setUrl(false);   // only write ?3d=0 when explicitly chosen (never on automatic fallback)
   if (want) window.addEventListener('load', function () { setTimeout(function () {
-    if (inst && inst.active) { api.pending3d = false; return; } var end = function () { auto = false; quiet = false; api.pending3d = false; setUrl(!!(inst && inst.active)); };
+    if (inst && inst.active) { api.pending3d = false; return; }
+    var end = function () {
+      auto = false; quiet = false; api.pending3d = false;
+      if (inst && inst.active) setUrl(true);
+      else if (!q3d) clearUrl3d();
+    };
     auto = true; quiet = q3d !== '1'; api.enter().then(end, end);   // a machine that cannot: 2D, without a word (a forced ?3d=1 says why)
   }, 600); });
 })();

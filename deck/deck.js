@@ -72,6 +72,7 @@
     var f = frames[s]; if (f) return f;
     f = frames[s] = { el: document.createElement('iframe'), ready: false, queue: [], hdr: null };
     f.el.title = D.slides[s].title; f.el.allow = 'fullscreen; autoplay'; f.el.src = D.slides[s].file; f.el.setAttribute('aria-hidden', 'true');
+    f.el.addEventListener('load', function () { if (typeof hookFrameTap === 'function') hookFrameTap(f.el); });
     viewEl.appendChild(f.el); return f;
   }
   function raw(f, m) { try { f.el.contentWindow.postMessage(m, '*'); } catch (e) { /* frame gone */ } }
@@ -336,9 +337,12 @@
     [['--st-x', g.x], ['--st-y', g.y], ['--st-w', 1920 * g.k], ['--st-h', 1080 * g.k], ['--hd-h', 100 * g.k]].forEach(function (v) { stage.style.setProperty(v[0], v[1].toFixed(2) + 'px'); document.body.style.setProperty(v[0], v[1].toFixed(2) + 'px'); });
     fit();
   }
-  function onResize() { place(); requestAnimationFrame(place); }
-  if (window.ResizeObserver) new ResizeObserver(place).observe(stage); window.addEventListener('resize', place);
+  function onResize() { place(); requestAnimationFrame(place); if (typeof updateFsUi === 'function') updateFsUi(); if (typeof updateRotHint === 'function') updateRotHint(); }
+  if (window.ResizeObserver) new ResizeObserver(place).observe(stage); window.addEventListener('resize', onResize);
   document.addEventListener('fullscreenchange', onResize); document.addEventListener('webkitfullscreenchange', onResize);
+  window.addEventListener('orientationchange', onResize);
+  if (screen.orientation && screen.orientation.addEventListener) { try { screen.orientation.addEventListener('change', onResize); } catch (e) { /* ignore */ } }
+  if (window.matchMedia) { try { var mqPort = matchMedia('(orientation: portrait)'); if (mqPort.addEventListener) mqPort.addEventListener('change', onResize); else if (mqPort.addListener) mqPort.addListener(onResize); } catch (e) { /* ignore */ } }
   // Controls that belong to the slide on screen (bio: play, sound, papers, animation): drawn here, clicked there.
   var toolsSig = '', toolEls = [];
   function drawTools() {
@@ -765,7 +769,7 @@
     var b = $('lang'); b.children[0].className = l === 'en' ? 'on' : ''; b.children[1].className = l === 'fr' ? 'on' : '';
     langTitle();
     $('home').setAttribute('aria-label', l === 'fr' ? 'Début de la présentation' : 'Start of the presentation'); navEl.setAttribute('aria-label', l === 'fr' ? 'Sections de la présentation' : 'Sections of the talk');
-    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r && secs[openAt]) tr.querySelector('b').textContent = secs[openAt].b.querySelector('.lf').textContent; if (!panel.hidden) draw(); drawPlay(); emit({ type: 'lang', lang: l });
+    Object.keys(frames).forEach(function (s) { send(s, { type: 'lang', lang: l }); }); label(); if (T && T.r && secs[openAt]) tr.querySelector('b').textContent = secs[openAt].b.querySelector('.lf').textContent; if (!panel.hidden) draw(); drawPlay(); updateFsUi(); updateRotHint(); emit({ type: 'lang', lang: l });
   }
   // The switch shows the language of the voice (and of the slides); on the public deck the subtitles are in the other one.
   function langTitle() {
@@ -774,7 +778,107 @@
     if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); }
   }
   $('lang').addEventListener('click', function (e) { setLang(lang === 'fr' ? 'en' : 'fr'); if (byMouse(e)) focusSlide(); });
-  $('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); });
+
+  // ---------- mobile & tablet fullscreen + landscape orientation + portrait prompt (public deck only) ----------
+  var ua = navigator.userAgent || '';
+  var MOB = PUB && (/Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) || (window.matchMedia && matchMedia('(pointer:coarse) and (hover:none)').matches && Math.min(screen.width || innerWidth, screen.height || innerHeight) <= 1024));
+  if (MOB) document.body.classList.add('dk-mob');
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function isPortrait() {
+    if (window.matchMedia) { var m = matchMedia('(orientation: portrait)'); if (m && typeof m.matches === 'boolean') return m.matches; }
+    return innerHeight > innerWidth;
+  }
+  function unlockOrientation() {
+    try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* ignore */ }
+  }
+  function lockLandscape(onFail) {
+    try {
+      var so = screen.orientation;
+      if (!so || typeof so.lock !== 'function') { if (onFail) onFail(); return; }
+      var lp = so.lock('landscape');
+      if (lp && typeof lp.then === 'function') lp.then(function () { updateRotHint(); }, function () { if (onFail) onFail(); });
+    } catch (e) { if (onFail) onFail(); }
+  }
+  var canOrientLock = !!(screen.orientation && typeof screen.orientation.lock === 'function') && !/iPhone|iPad|iPod/i.test(ua) && !(/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var canFsApi = !!(document.documentElement && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
+  var rotNeeded = MOB && (!canOrientLock || !canFsApi), rotDismissed = false, rotEl = null, rotTxt = null, rotClose = null;
+  function updateRotHint() {
+    if (!MOB) return;
+    var show = rotNeeded && !rotDismissed && isPortrait();
+    if (!show) { if (rotEl) rotEl.hidden = true; return; }
+    if (!rotEl) {
+      rotEl = document.createElement('div'); rotEl.id = 'dk-rot'; rotEl.setAttribute('role', 'status'); rotEl.setAttribute('aria-live', 'polite');
+      rotEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>';
+      rotTxt = document.createElement('span');
+      rotClose = document.createElement('button'); rotClose.id = 'dk-rot-x'; rotClose.type = 'button'; rotClose.textContent = '✕';
+      rotClose.addEventListener('click', function (e) { e.stopPropagation(); rotDismissed = true; updateRotHint(); });
+      rotEl.append(rotTxt, rotClose); document.body.appendChild(rotEl);
+    }
+    var fr = lang !== 'en';
+    rotTxt.textContent = fr ? 'Tournez votre téléphone' : 'Rotate your phone';
+    rotClose.setAttribute('aria-label', fr ? 'Fermer' : 'Close');
+    rotEl.hidden = false;
+  }
+  function updateFsUi() {
+    var fs = isFs(), fr = lang !== 'en', fb = $('full');
+    document.body.classList.toggle('dk-fs', fs);
+    if (!fb) return;
+    var t = fs ? (fr ? 'Quitter le plein écran' : 'Exit fullscreen') : (fr ? 'Plein écran' : 'Fullscreen');
+    fb.title = t; fb.setAttribute('aria-label', t); fb.setAttribute('aria-pressed', fs ? 'true' : 'false');
+    fb.classList.toggle('on', fs); fb.textContent = fs ? '✕' : '⛶';
+  }
+  function enterFullscreen(andLock) {
+    var el = document.documentElement, req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+    if (!req) { if (andLock) { rotNeeded = true; updateRotHint(); } return; }
+    try {
+      var p = req.call(el);
+      if (p && typeof p.then === 'function') {
+        p.then(function () { updateFsUi(); if (andLock) lockLandscape(function () { rotNeeded = true; updateRotHint(); }); },
+          function () { if (andLock) { rotNeeded = true; updateRotHint(); } });
+      } else {
+        updateFsUi(); if (andLock) lockLandscape(function () { rotNeeded = true; updateRotHint(); });
+      }
+    } catch (e) { if (andLock) { rotNeeded = true; updateRotHint(); } }
+  }
+  function exitFullscreen() {
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex) { try { var p = ex.call(document); if (p && typeof p.catch === 'function') p.catch(function () {}); } catch (e) { /* ignore */ } }
+    unlockOrientation();
+  }
+  function toggleFs() { if (isFs()) exitFullscreen(); else enterFullscreen(MOB); }
+  $('full').addEventListener('click', toggleFs);
+  var hintT;
+  function showHint(ms) { document.body.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(function () { document.body.classList.remove('hint'); }, ms || 1800); }
+  var firstTapDone = false, tapDown = null;
+  function onFirstTapDown(e) {
+    var t = e.target;
+    if (MOB && !document.body.classList.contains('cine-on') && !(t && t.closest && t.closest('#cine-ov,#dk-rot'))) showHint(2800);
+    if (firstTapDone || e.button > 0) return;
+    tapDown = { x: e.clientX || 0, y: e.clientY || 0 };
+  }
+  function onFirstTap(e) {
+    if (!MOB) return;
+    var t = e.target;
+    if (!document.body.classList.contains('cine-on') && !(t && t.closest && t.closest('#cine-ov,#dk-rot'))) showHint(2800);
+    if (firstTapDone || e.button > 0) return;
+    if (t && t.closest && t.closest('#full,#cine-ov-fs,#dk-rot-x')) { firstTapDone = true; return; }
+    if (e.type === 'pointerup' && tapDown && Math.hypot((e.clientX || 0) - tapDown.x, (e.clientY || 0) - tapDown.y) > 24) return;
+    firstTapDone = true;
+    if (!isFs()) enterFullscreen(true);
+    else lockLandscape(function () { rotNeeded = true; updateRotHint(); });
+  }
+  function hookFrameTap(fEl) {
+    if (!MOB) return;
+    try {
+      var w = fEl && fEl.contentWindow; if (!w || w.__dkTap) return; w.__dkTap = 1;
+      w.addEventListener('pointerdown', onFirstTapDown, true); w.addEventListener('pointerup', onFirstTap, true); w.addEventListener('click', onFirstTap, true);
+    } catch (e) { /* file:// */ }
+  }
+  if (MOB) {
+    window.addEventListener('pointerdown', onFirstTapDown, true);
+    window.addEventListener('pointerup', onFirstTap, true);
+    window.addEventListener('click', onFirstTap, true);
+  }
   window.__kdNavV2 = 1;
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') kbd = true;
@@ -797,8 +901,8 @@
       e.preventDefault(); e.stopPropagation();
     }
   });
-  var hintT; window.addEventListener('mousemove', function () { document.body.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(function () { document.body.classList.remove('hint'); }, 1800); });
-  document.body.classList.add('hint'); setTimeout(function () { document.body.classList.remove('hint'); }, 4000);
+  window.addEventListener('mousemove', function () { showHint(1800); });
+  if (!MOB) showHint(4000);
 
 
   // Work-in-progress badge of the online draft, turned on by the build flag WIP=1 (tools/build-site.mjs): a construction sign
@@ -810,7 +914,7 @@
     wipEl.innerHTML = '<svg viewBox="0 0 120 104" aria-hidden="true" focusable="false"><path d="M60 5 L115 98 H5 Z" fill="#FFC21A" stroke="#14141a" stroke-width="7" stroke-linejoin="round"/><path d="M20 89 H100" stroke="#14141a" stroke-width="5" stroke-linecap="round"/><path d="M74 89 q8 -14 18 0 Z" fill="#14141a"/><g class="wip-man"><circle cx="50" cy="45" r="6.5" fill="#14141a"/><path d="M41.5 44 a8.5 8.5 0 0 1 17 0 h3 v3 h-23 v-3 Z" fill="#14141a"/><path d="M50 53 L47 72" stroke="#14141a" stroke-width="8" stroke-linecap="round"/><path d="M47 72 L40 88 M47 72 L56 87" stroke="#14141a" stroke-width="6" stroke-linecap="round"/><g class="wip-arm"><path d="M50 57 L64 64" stroke="#14141a" stroke-width="5" stroke-linecap="round"/><path d="M63 64 L72 54" stroke="#14141a" stroke-width="3.5" stroke-linecap="round"/><rect x="67" y="47" width="12" height="7" rx="1.5" transform="rotate(42 73 50.5)" fill="#14141a"/></g></g></svg><span class="wip-t"><b>WIP</b><i class="fr">en chantier</i><i class="en">work in progress</i></span>';
     document.getElementById('stage').appendChild(wipEl);
   }
-  function wipAt() { if (wipEl) { var r = RUNS[cur]; wipEl.dataset.at = (r && (D.slides[r.s] || {}).wip) || 'bottom'; } }
+  function wipAt() { if (wipEl) { var r = RUNS[cur], at = (r && (D.slides[r.s] || {}).wip) || 'bottom'; wipEl.dataset.at = at; document.body.classList.toggle('dk-wip-top', at === 'top'); } }
   // The URL always names the chapter on screen (#at=<slide>/<view>, plus lang=): a reload comes back to it, and the link
   // can be sent to show that exact chapter. Other parameters of the hash (deck=, voice=, subs=, slow=...) are kept.
   function hashAt() { var m = /[?#&]at=([^&]+)/.exec(U()); if (!m) return null; var p = decodeURIComponent(m[1]).split('/'); return { s: p[0], v: p.slice(1).join('/') || null }; }
@@ -858,6 +962,7 @@
     next: function () { nav('next', 'api'); }, prev: function () { nav('prev', 'api'); },
     nextSlide: function () { nextSlide('api'); }, prevSlide: function () { prevSlide('api'); },
     requestHome: requestHome, goHome: goHome, toggleHelp: toggleHelp,
+    toggleFullscreen: toggleFs, isFullscreen: isFs, isMobile: function () { return MOB; },
     // Deck.go('usine') or Deck.go('usine', 'y26'): the first run of the running order that holds it.
     go: function (s, v, step, opt) { var k = RUNS.findIndex(function (r) { return r.s === s && (v == null || r.items.some(function (it) { return it.v === String(v); })); }); if (k < 0 && v != null) k = RUNS.findIndex(function (r) { return r.s === s; }); if (k < 0) return false; by('api'); show(k, 'start', v == null ? null : String(v), { api: true, settle: !!(opt && opt.settle) }); if (step != null && v != null) send(s, { type: 'goto', view: String(v), step: step }); return true; },
     // What the header shows: one section per run, the open one with its entries.
