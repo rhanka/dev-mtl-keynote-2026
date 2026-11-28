@@ -8,21 +8,21 @@ Un cran plus loin : dans ce
 BPMN, on marque chaque tâche.
 
 2
-00:00:04.500 --> 00:00:08.720 line:88% align:center
+00:00:04.500 --> 00:00:07.720 line:88% align:center
 Celle-ci, délégable à un
 agent. Celle-là, non.
 
 3
-00:00:08.800 --> 00:00:12.120 line:88% align:center
+00:00:07.800 --> 00:00:11.320 line:88% align:center
 Ici, cinq tâches sur
 sept passent à un agent.
 
 4
-00:00:12.200 --> 00:00:15.650 line:88% align:center
+00:00:11.400 --> 00:00:16.120 line:88% align:center
 Les deux qui restent ? La retouche,
 à la main, et la décision.
 
 5
-00:00:15.800 --> 00:00:17.000 line:88% align:center
+00:00:16.200 --> 00:00:17.550 line:88% align:center
 Elles restent humaines.
 

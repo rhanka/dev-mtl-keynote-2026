@@ -4,14 +4,15 @@
  "scenario": "full-track",
  "scenarios": [
   "full-track",
+  "full-full-track",
   "fast-track"
  ],
- "campaign": "camp-20261127T221341Z-13da4a",
- "date": "2026-11-27T22:23:04.735Z",
+ "campaign": "camp-20261128T011209Z-6d20c8",
+ "date": "2026-11-28T01:16:38.102Z",
  "reference": {
-  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
-  "name": "ref-fr-v3g.wav",
-  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+  "file": "presenter/private/voice/ref/ref-en-anchor.wav",
+  "name": "ref-en-anchor.wav",
+  "sha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27"
  },
  "model": "voxtral-mini-tts-3-0",
  "sttModel": "voxtral-mini-latest",
@@ -20,7 +21,8 @@
   "tag": "",
   "devmtl": "devMTL",
   "singleRefOnly": true,
-  "takesPerRound": 1,
+  "identityCheck": true,
+  "takesPerRound": 2,
   "maxTriesPerUnit": 30,
   "unitMaxChars": 300,
   "gapSec": {
@@ -38,55 +40,72 @@
  "transcription": "Even small businesses generate a part with a 3D model found on Hugging Face, print it, assemble it. The models exist. The use is my projection.",
  "filledPauses": 0,
  "tries": {
-  "total": 7,
+  "total": 4,
   "perUnit": [
-   5,
+   2,
    2
   ],
   "passes": 1,
   "cutFillers": 0
  },
+ "identity": {
+  "anchorSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "calibration": {
+   "anchorSegments": 6,
+   "segWindowSec": 3,
+   "maxSegVsAnchor": 0.984,
+   "maxSegPairwise": 2.3947,
+   "bioAcceptedCount": 7,
+   "maxBioVsAnchor": 0.7958,
+   "timbreMax": 1.2792
+  },
+  "thresholds": {
+   "f0MaxSt": 1.5,
+   "f0RangeMinSt": 1.2,
+   "f0RangeMaxSt": 10,
+   "f0P90MaxHz": 157.5,
+   "f0P10MinHz": 73,
+   "femaleF0MinHz": 155,
+   "femaleP90MinHz": 175,
+   "femaleFrameRatioMax": 0.15,
+   "timbreMax": 1.2792
+  },
+  "unitDistances": [
+   0.4545,
+   0.5251
+  ],
+  "minDist": 0.4545,
+  "medianDist": 0.5251,
+  "maxDist": 0.5251,
+  "rejectedForIdentity": 0,
+  "rejectedAsFemale": 0
+ },
  "audio": {
-  "takeFile": "private/voice/en-v3/usine-small27.en.syn.t1.wav",
-  "sha256": "b264a59f7d82b53dd3c0ae43eac3ae01be6e87a08d29636fb35fc7f1b2dd07db",
-  "sec": 12.04,
+  "takeFile": "private/voice/en-v3/usine-small27.en.syn.t2.wav",
+  "sha256": "8b426300a9b3bb438e5e17f86eb3ee30f3fb2a0cf3f85129b0715899763d38fa",
+  "sec": 11.05,
   "lufs": -18,
-  "lra": 1.6,
-  "peakDb": -2.6,
+  "lra": 1.3,
+  "peakDb": -2.8,
   "alignRatio": 1,
-  "maxPause": 0.9,
-  "maxLufsJump": 0.05,
-  "maxStJump": 1.19
+  "maxPause": 0.3,
+  "maxLufsJump": 0.38,
+  "maxStJump": 0.46
  },
  "noCrossCampaignReuse": {
   "verified": true,
   "reusedOldSentences": 0,
   "reusedExternalUnits": 0,
   "allSegmentsInCampaign": true,
-  "campaign": "camp-20261127T221341Z-13da4a",
-  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "campaign": "camp-20261128T011209Z-6d20c8",
+  "referenceSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
   "unitCount": 2,
   "units": [
    {
-    "unitKey": "433cebdb01d0a024b4075bdf",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
-    "model": "voxtral-mini-tts-3-0",
-    "takes": 5,
-    "clean": true,
-    "filled": 0,
-    "hes": 2,
-    "steady": 0,
-    "err": 0,
-    "split": 0,
-    "splitParts": null
-   },
-   {
-    "unitKey": "13ee06653b87a90105572d8c",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "64c4600200c41fabbbaa37ef",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
     "takes": 2,
     "clean": true,
@@ -94,6 +113,35 @@
     "hes": 0,
     "steady": 0,
     "err": 0,
+    "idOk": true,
+    "idDist": 0.4545,
+    "f0Median": 110.3,
+    "f0DeltaSt": 0.92,
+    "pitchRangeSt": 7.34,
+    "idRejected": 0,
+    "femaleRejectedCount": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "bdc58b5454eb1d200e797380",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "idOk": true,
+    "idDist": 0.5251,
+    "f0Median": 106,
+    "f0DeltaSt": 0.23,
+    "pitchRangeSt": 3.89,
+    "idRejected": 0,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    }

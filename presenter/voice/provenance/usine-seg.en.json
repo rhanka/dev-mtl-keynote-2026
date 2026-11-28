@@ -4,14 +4,15 @@
  "scenario": "full-track",
  "scenarios": [
   "full-track",
+  "full-full-track",
   "fast-track"
  ],
- "campaign": "camp-20261127T221341Z-13da4a",
- "date": "2026-11-27T22:23:25.515Z",
+ "campaign": "camp-20261128T011209Z-6d20c8",
+ "date": "2026-11-28T01:31:34.436Z",
  "reference": {
-  "file": "presenter/private/voice/work/ref-fr-v3g.wav",
-  "name": "ref-fr-v3g.wav",
-  "sha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c"
+  "file": "presenter/private/voice/ref/ref-en-anchor.wav",
+  "name": "ref-en-anchor.wav",
+  "sha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27"
  },
  "model": "voxtral-mini-tts-3-0",
  "sttModel": "voxtral-mini-latest",
@@ -20,7 +21,8 @@
   "tag": "",
   "devmtl": "devMTL",
   "singleRefOnly": true,
-  "takesPerRound": 1,
+  "identityCheck": true,
+  "takesPerRound": 2,
   "maxTriesPerUnit": 30,
   "unitMaxChars": 300,
   "gapSec": {
@@ -35,43 +37,75 @@
   "We will have to realign the two, because the rift is coming fast.",
   "And to carry it out, we need to talk about knowledge - data modelling, process modelling."
  ],
- "transcription": "We will have to realign the two because the RIFT is coming fast. And to carry it out, we need to talk about knowledge, data modeling, process modeling.",
+ "transcription": "We will have to realign the two because the rift is coming fast. And to carry it out, we need to talk about knowledge, data modeling, process modeling.",
  "filledPauses": 0,
  "tries": {
-  "total": 5,
+  "total": 6,
   "perUnit": [
    2,
-   3
+   2
   ],
-  "passes": 1,
-  "cutFillers": 0
+  "passes": 2,
+  "cutFillers": 1
+ },
+ "identity": {
+  "anchorSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "calibration": {
+   "anchorSegments": 6,
+   "segWindowSec": 3,
+   "maxSegVsAnchor": 0.984,
+   "maxSegPairwise": 2.3947,
+   "bioAcceptedCount": 7,
+   "maxBioVsAnchor": 0.7958,
+   "timbreMax": 1.2792
+  },
+  "thresholds": {
+   "f0MaxSt": 1.5,
+   "f0RangeMinSt": 1.2,
+   "f0RangeMaxSt": 10,
+   "f0P90MaxHz": 157.5,
+   "f0P10MinHz": 73,
+   "femaleF0MinHz": 155,
+   "femaleP90MinHz": 175,
+   "femaleFrameRatioMax": 0.15,
+   "timbreMax": 1.2792
+  },
+  "unitDistances": [
+   0.895,
+   0.6751
+  ],
+  "minDist": 0.6751,
+  "medianDist": 0.895,
+  "maxDist": 0.895,
+  "rejectedForIdentity": 1,
+  "rejectedAsFemale": 0
  },
  "audio": {
-  "takeFile": "private/voice/en-v3/usine-seg.en.syn.t2.wav",
-  "sha256": "b414d78ea30b5756fa83e78bd8048409ee4d79567851e60f2ff5369335b9dcb7",
-  "sec": 9.53,
+  "takeFile": "private/voice/en-v3/usine-seg.en.syn.t4.wav",
+  "sha256": "e37ec989d94edf8331f46e45e1f3bcbda26c325f697d3117d997cbd30c45b49b",
+  "sec": 9.99,
   "lufs": -18,
-  "lra": 1.9,
-  "peakDb": -2.7,
+  "lra": 1.2,
+  "peakDb": -2.6,
   "alignRatio": 0.983,
   "maxPause": 0.4,
-  "maxLufsJump": 0.58,
-  "maxStJump": 2.82
+  "maxLufsJump": 0.09,
+  "maxStJump": 0.44
  },
  "noCrossCampaignReuse": {
   "verified": true,
   "reusedOldSentences": 0,
   "reusedExternalUnits": 0,
   "allSegmentsInCampaign": true,
-  "campaign": "camp-20261127T221341Z-13da4a",
-  "referenceSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+  "campaign": "camp-20261128T011209Z-6d20c8",
+  "referenceSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
   "unitCount": 2,
   "units": [
    {
-    "unitKey": "56a5f0e6da485b70d927c348",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "15363f564adcc74f9bb38664",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
     "takes": 2,
     "clean": true,
@@ -79,21 +113,35 @@
     "hes": 0,
     "steady": 0,
     "err": 0,
+    "idOk": true,
+    "idDist": 0.895,
+    "f0Median": 103.2,
+    "f0DeltaSt": -0.23,
+    "pitchRangeSt": 1.78,
+    "idRejected": 1,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    },
    {
-    "unitKey": "ba7de6b8e1f1a1be743df44f",
-    "campaign": "camp-20261127T221341Z-13da4a",
-    "ref": "ref-fr-v3g.wav",
-    "refSha256": "13da4a29e71e60bc7cabf8c0b6752e953a360a699da48f78a01041709a205f8c",
+    "unitKey": "a60db09b764952fcbe3664cb",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
     "model": "voxtral-mini-tts-3-0",
-    "takes": 3,
+    "takes": 2,
     "clean": true,
     "filled": 0,
     "hes": 0,
     "steady": 0,
     "err": 0.029,
+    "idOk": true,
+    "idDist": 0.6751,
+    "f0Median": 100.6,
+    "f0DeltaSt": -0.68,
+    "pitchRangeSt": 4.21,
+    "idRejected": 0,
+    "femaleRejectedCount": 0,
     "split": 0,
     "splitParts": null
    }

@@ -16,28 +16,32 @@
 // Work files: presenter/private/voice/scenario-takes/ (git-ignored). Key: see voice/voxtral.mjs (never printed).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process'; import { createRequire } from 'node:module';
 import { speak, calls } from './voxtral.mjs'; import { transcribe } from './stt.mjs'; import { hesitations } from './hesit.mjs';
-import { level, setDir, measureTake } from './level.mjs'; import { measure } from './measure.mjs'; import { continuity } from './continuity.mjs';
+import { level, setDir, measureTake } from './level.mjs'; import { measure } from './measure.mjs'; import { continuity } from './continuity.mjs'; import { calibrateAnchor, checkIdentity } from './identity.mjs';
 import * as AL from '../tools/align.mjs'; import * as SCN from '../tools/scenarios.mjs';
 import { spoken, judge, tighten, units } from '../../review/live-voice.mjs';
 import { applyDocs } from '../../review/src/script-text.js';
 const here = path.dirname(new URL(import.meta.url).pathname), P = path.join(here, '..'), T = createRequire(import.meta.url)(path.join(P, 'src/timing.js'));
 const A = process.argv.slice(2), cmd = A[0] || 'plan', arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : (A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true); };
 const W = path.join(P, 'private/voice/scenario-takes'), UNITS = path.join(W, 'units'), PLAN = path.join(W, 'plan.json'), REPORT = path.join(W, 'report.json'), PROV = path.join(here, 'provenance');
-const FRESH = !!arg('fresh', false);
-const REF = path.join(P, 'private/voice/work', String(arg('ref', 'ref-fr-v3g.wav'))), TAG = FRESH ? '' : String(arg('tag', '') === true ? '' : arg('tag', '')), MODEL = process.env.VOXTRAL_MODEL || 'voxtral-mini-tts-3-0', STT_MODEL = process.env.VOXTRAL_STT_MODEL || 'voxtral-mini-latest';
+let FRESH = !!arg('fresh', false);
+let IDENTITY = !!arg('identity', false);
+const refArg = String(arg('ref', 'ref-fr-v3g.wav'));
+const REF = [refArg, path.join(P, refArg), path.join(P, 'private/voice/work', refArg)].map((x) => path.resolve(x)).find((x) => fs.existsSync(x)) || path.join(P, 'private/voice/work', refArg);
+let TAG = FRESH ? '' : String(arg('tag', '') === true ? '' : arg('tag', '')), MODEL = process.env.VOXTRAL_MODEL || 'voxtral-mini-tts-3-0', STT_MODEL = process.env.VOXTRAL_STT_MODEL || 'voxtral-mini-latest';
 const REF_SHA256 = fs.existsSync(REF) ? crypto.createHash('sha256').update(fs.readFileSync(REF)).digest('hex') : null;
 const REF2 = path.join(P, 'private/voice/work', String(arg('ref2', 'ref-fr-v2b.wav'))), TAG2 = '[emotion=confident]'; // never used in --single / --fresh mode
 const DEV_MAX = +arg('dev-max', 1.15);
 let PASSES = +arg('passes', FRESH ? 2 : 3);
-const SR = 24000, GAP = { fr: 0.35, en: 0.4 }, LEAD = 0.12, TAIL = 0.25, UNIT_MAX = 300, LANGS = ['fr', 'en'];
-let ROUNDS = +arg('rounds', FRESH ? 30 : 4), PER_ROUND = FRESH ? 1 : 2, SINGLE = FRESH || !!arg('single', false);
+const SR = 24000, GAP = { fr: 0.35, en: 0.4 }, LEAD = 0.12, TAIL = 0.25, UNIT_MAX = 300;
+let LANGS = String(arg('lang', 'fr,en')).split(',').filter(Boolean);
+let ROUNDS = +arg('rounds', FRESH ? (IDENTITY ? 15 : 30) : 4), PER_ROUND = +arg('per-round', FRESH ? (IDENTITY ? 2 : 1) : 2), SINGLE = FRESH || !!arg('single', false);
 let CAMPAIGN = String(arg('campaign', FRESH ? ('camp-' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z-' + (REF_SHA256 || 'none').slice(0, 6)) : ''));
 const tidy = (s) => String(s).replace(/[ \t\r\n]+/g, ' ').trim(), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sha = (...a) => crypto.createHash('sha256').update(a.join('\n')).digest('hex').slice(0, 24);
 const fileSha256 = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } }, writeJson = (f, o, mode = 0o600) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, 1) + '\n', mode == null ? {} : { mode }); };
 const base = (id, lang) => id.replace('/', '-') + '.' + lang;
-const fixedSettings = () => ({ responseFormat: 'wav', tag: TAG, devmtl: DEVMTL, singleRefOnly: SINGLE, takesPerRound: PER_ROUND, maxTriesPerUnit: ROUNDS * PER_ROUND, unitMaxChars: UNIT_MAX, gapSec: GAP, leadSec: LEAD, tailSec: TAIL, targetLufs: -18 });
+const fixedSettings = () => ({ responseFormat: 'wav', tag: TAG, devmtl: DEVMTL, singleRefOnly: SINGLE, identityCheck: IDENTITY, takesPerRound: PER_ROUND, maxTriesPerUnit: ROUNDS * PER_ROUND, unitMaxChars: UNIT_MAX, gapSec: GAP, leadSec: LEAD, tailSec: TAIL, targetLufs: -18 });
 
 // ---------- plan ----------
 const lines = (c, l) => (c.subsAlt && c.subsAlt[l] && c.subsAlt[l].lines ? c.subsAlt[l].lines.map(tidy) : T.sentences(c, l).map(tidy));
@@ -51,14 +55,16 @@ function takeOf(dir, id, l, old) {
   return c ? { file: path.join(dir, c.f), kind: 'synthetic' } : null;
 }
 function plan() {
-  const names = String(arg('scenarios', 'full-track,fast-track')).split(','), full = SCN.read(SCN.FULL), fullBy = Object.fromEntries(full.chapters.map((c) => [c.id, c])), fast = SCN.exists('fast-track') ? SCN.read('fast-track') : null, fastBy = fast ? Object.fromEntries(fast.chapters.map((c) => [c.id, c])) : {}, jobs = [], copies = [];
+  const names = String(arg('scenarios', 'full-track,fast-track')).split(','), full = SCN.read(SCN.FULL), fullBy = Object.fromEntries(full.chapters.map((c) => [c.id, c]));
+  const othersBy = Object.fromEntries(names.filter((n) => n !== SCN.FULL && SCN.exists(n)).map((n) => [n, Object.fromEntries(SCN.read(n).chapters.map((c) => [c.id, c]))]));
+  const jobs = [], copies = [];
   for (const name of names) for (const c of SCN.read(name).chapters) for (const l of LANGS) {
     const old = T.sentences(c, l).map(tidy), now = lines(c, l), fb = fullBy[c.id], fullNow = fb ? lines(fb, l) : null;
     if (FRESH) {
       if (!now.length) continue;
       const dest = name === SCN.FULL ? setDir(l) : same(now, fullNow) ? null : SCN.voiceDir(name, l);
       if (name !== SCN.FULL && !dest) continue; // identical text shares the full-track take
-      const sharedWith = name === SCN.FULL && fastBy[c.id] && same(now, lines(fastBy[c.id], l)) ? ['fast-track'] : [];
+      const sharedWith = name === SCN.FULL ? Object.entries(othersBy).filter(([, by]) => by[c.id] && same(now, lines(by[c.id], l))).map(([n]) => n) : [];
       jobs.push({ scenario: name, id: c.id, lang: l, src: null, old: now, now, pieces: now.map((t) => ({ tts: t })), dest, fresh: true, campaign: CAMPAIGN, sharedWith, key: sha('fresh', CAMPAIGN, REF_SHA256 || '', MODEL, DEVMTL, l, JSON.stringify(now)) });
       continue;
     }
@@ -70,7 +76,7 @@ function plan() {
     const ps = c.retake || !src ? now.map((t) => ({ tts: t })) : pieces(old, now);
     jobs.push({ scenario: name, id: c.id, lang: l, src: src ? src.file : null, old, now, pieces: ps, dest, key: sha(l, src ? src.file : '', JSON.stringify(now)) });
   }
-  return { at: new Date().toISOString(), fresh: FRESH, campaign: CAMPAIGN || null, ref: path.basename(REF), refSha256: REF_SHA256, tag: TAG, model: MODEL, sttModel: STT_MODEL, settings: fixedSettings(), jobs, copies };
+  return { at: new Date().toISOString(), fresh: FRESH, identity: IDENTITY, langs: LANGS, campaign: CAMPAIGN || null, ref: path.relative(path.join(P, '..'), REF), refSha256: REF_SHA256, tag: TAG, model: MODEL, sttModel: STT_MODEL, settings: fixedSettings(), jobs, copies };
 }
 // "/dev/mtl" as it is sent to the voice (--devmtl, default devMTL: said in one go, the most even of the variants tried), and how long it took in a transcript
 const DEVMTL = String(arg('devmtl', 'devMTL')), dm = (s) => s.replace(/dev MTL/g, DEVMTL), isDev = (t) => /mtl/i.test(String(t).replace(/[^a-z]/gi, ''));
@@ -82,12 +88,16 @@ const unitsOf = (text, l, single = SINGLE) => unitsOf0(text, l, single).map((u) 
 const commaParts = (t) => String(t).split(/(?<=[,:;])\s+/).reduce((a, x) => { if (a.length && (a[a.length - 1].length < 25 || x.length < 25)) a[a.length - 1] += ' ' + x; else a.push(x); return a; }, []).map((x, i, all) => (i < all.length - 1 ? x.replace(/[,:;]$/, '.') : x)); // a sentence in the parts its commas mark, same words; each part ends on a full stop (a request ending on a comma trails off in a filled pause)
 function naturalParts(t) {
   const cp = commaParts(t); if (cp.length > 1) return cp;
-  const s = String(t).trim(); if (s.length <= 55) return [s];
-  const re = /\s+(?:—|–|-|et|ou|mais|donc|car|pour|avec|quand|lorsque|où|qui|que|dont|and|or|but|so|because|when|where|which|that)\s+/gi;
-  let best = -1, mid = s.length / 2, m;
-  while ((m = re.exec(s)) !== null) { const idx = m.index; if (idx >= 20 && s.length - idx >= 20 && (best < 0 || Math.abs(idx - mid) < Math.abs(best - mid))) best = idx; }
-  if (best < 0) return [s];
-  return [s.slice(0, best).trim().replace(/[,:;]?$/, '.'), s.slice(best).trim()];
+  const s = String(t).trim(); if (s.length <= 45) return [s];
+  const trySplit = (re) => {
+    let best = -1, mid = s.length / 2, m;
+    while ((m = re.exec(s)) !== null) { const idx = m.index; if (idx >= 12 && s.length - idx >= 12 && (best < 0 || Math.abs(idx - mid) < Math.abs(best - mid))) best = idx; }
+    return best >= 0 ? [s.slice(0, best).trim().replace(/[,:;]?$/, '.'), s.slice(best).trim()] : null;
+  };
+  return trySplit(/\s+(?:—|–|-|et|ou|mais|donc|car|pour|avec|quand|lorsque|où|qui|que|dont|and|or|but|so|because|when|where|which|that)\s+/gi)
+    || trySplit(/(?<=,)\s+/g)
+    || trySplit(/\s+(?:at|in|on|with|from|for|by|dans|sur|par|pour)\s+/gi)
+    || [s];
 }
 const unitKey = (l, input, gen = 0, single = SINGLE) => sha('unit-1', CAMPAIGN || 'legacy', CAMPAIGN ? (REF_SHA256 || '') : '', MODEL, path.basename(REF), TAG, l, input, gen ? 'gen' + gen : '', ...(single ? ['single'] : []));
 function show(p) {
@@ -121,16 +131,27 @@ const gain = (x, db) => { const g = 10 ** (db / 20), y = new Int16Array(x.length
 let active = 0; const waiting = [], slots = +arg('jobs', 8);
 const slot = async (fn) => { if (active >= slots) await new Promise((r) => waiting.push(r)); active++; try { return await fn(); } finally { active--; const n = waiting.shift(); if (n) n(); } };
 const timed = (p, ms) => Promise.race([p, new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); p.finally(() => clearTimeout(t)).catch(() => {}); })]);
-const made = { units: 0, cached: 0, takes: 0, dirty: [] };
+const made = { units: 0, cached: 0, takes: 0, dirty: [], idRejected: 0, femaleRejected: 0 };
 const inflight = new Map();
+let idCal = null;
+function initIdentity() {
+  if (!IDENTITY || idCal) return;
+  const dir = setDir('en');
+  const bioTakes = ['bio-1994', 'bio-2002', 'bio-2008', 'bio-2016', 'bio-2022', 'bio-2025', 'bio-2026']
+    .map((b) => SCN.findTake(dir, b.replace('-', '/'), 'en'))
+    .filter(Boolean)
+    .map((t) => t.file);
+  idCal = calibrateAnchor(REF, bioTakes);
+  console.log('identity calibrated on', path.basename(REF), '(sha256 ' + (REF_SHA256 || '').slice(0, 12) + '):', JSON.stringify(idCal.calibration), 'thresholds:', JSON.stringify(idCal.thresholds));
+}
 // --single: the reference of the recorded sets only (no fluent fallback), and a take is clean only within 2 semitones of the old take of its chapter (f0)
 function unit(l, input, gen = 0, f0 = 0) { const k = unitKey(l, input, gen); if (!inflight.has(k)) inflight.set(k, unit1(l, input, gen, k, f0)); return inflight.get(k); }
 async function unit1(l, input, gen, k, f0, f0split = false) {
   const wav = path.join(UNITS, k + '.wav'), meta = path.join(UNITS, k + '.json');
   const cached = readJson(meta, null);
-  if (fs.existsSync(wav) && cached && (!CAMPAIGN || (cached.campaign === CAMPAIGN && cached.refSha256 === REF_SHA256)) && (cached.clean || arg('keep-dirty', false))) { made.cached++; return { wav, ...cached }; }
+  if (fs.existsSync(wav) && cached && (!CAMPAIGN || (cached.campaign === CAMPAIGN && cached.refSha256 === REF_SHA256)) && (!IDENTITY || cached.idOk) && (cached.clean || arg('keep-dirty', false))) { made.cached++; return { wav, ...cached }; }
   if (!CAMPAIGN && SINGLE && !gen) { const k0 = unitKey(l, input, 0, false), m0 = readJson(path.join(UNITS, k0 + '.json'), null); if (m0 && m0.clean && m0.ref === path.basename(REF) && fs.existsSync(path.join(UNITS, k0 + '.wav'))) { made.cached++; return { wav: path.join(UNITS, k0 + '.wav'), ...m0 }; } } // a clean unit of the same reference made by an earlier run
-  const all = []; let n = 0, pick = null;
+  const all = []; let n = 0, pick = null, idRej = 0, femRej = 0;
   const take = async (alt) => { const i = n++, f = path.join(UNITS, k + '.c' + i + '.wav');
     try { fs.writeFileSync(f, await slot(() => timed(speak(alt && !SINGLE ? { ref: REF2, input: TAG2 + input } : { ref: REF, input: TAG + input }), 120000)), { mode: 0o600 });
       const stt = await slot(() => timed(transcribe(f, { language: l }), 120000));
@@ -138,31 +159,46 @@ async function unit1(l, input, gen, k, f0, f0split = false) {
       const hv = hesitations(f, stt); c.filled = hv.filled; c.repeat = hv.repeat; c.longpause = hv.longpause; c.stretched = hv.stretched;
       const sg = (stt && stt.segments) || [];
       if (sg.length) { const extra = tighten(readPcm(f)).pcm.length / SR - (sg[sg.length - 1].end - sg[0].start); c.extra = +extra.toFixed(2); if (extra > (FRESH ? 0.8 : 0.5)) { c.clean = false; c.score += extra * 15; } }
-      if (FRESH) {
-        c.score = +(c.filled * 100 + c.repeat * 50 + (c.runaway ? 100 : 0) + c.err * 100 + c.steady * 3 + c.hes * 2 + (c.extra > 0.8 ? c.extra * 15 : 0)).toFixed(2);
-        c.clean = !c.runaway && c.filled === 0 && c.repeat === 0 && c.err <= 0.12 && !(c.extra > 0.8);
+      if (IDENTITY && idCal) {
+        const id = checkIdentity(f, idCal);
+        c.idOk = id.ok; c.idReason = id.reason; c.femaleRejected = id.femaleRejected;
+        c.idDist = id.timbreDist; c.dMean = id.dMean; c.dCov = id.dCov;
+        c.f0Median = id.f0Median; c.f0DeltaSt = id.f0DeltaSt; c.pitchRangeSt = id.pitchRangeSt;
+        if (!id.ok) { idRej++; made.idRejected++; if (id.femaleRejected) { femRej++; made.femaleRejected++; } }
+      } else {
+        c.idOk = true; c.idReason = 'unchecked'; c.femaleRejected = false; c.idDist = 0; c.f0DeltaSt = 0;
       }
-      if (/mtl/i.test(input)) { const nn = hv.ev.filter((e) => !(e.k === 'stretched' && isDev(e.w))).length, sp = devSpan(stt.segments || [])[0]; c.score -= (c.hes - nn) * 10; c.hes = nn; c.dm = sp ? sp.dur : null; c.clean = !c.runaway && (FRESH ? (c.filled === 0 && c.repeat === 0) : (c.hes === 0 && c.steady === 0)) && c.err <= 0.12 && !!sp && sp.dur <= DEV_MAX && sp.gap <= 0.1 && sp.before <= 0.25; c.score += sp ? Math.max(0, sp.dur - 0.9) * 30 + sp.gap * 50 : 30; }
+      if (FRESH) {
+        const hesBlock = IDENTITY ? (c.filled > 0 || c.repeat > 0 || c.steady > 0 || c.longpause > 0) : (c.filled > 0 || c.repeat > 0);
+        c.score = +(c.filled * 100 + c.repeat * 50 + c.longpause * 15 + c.steady * 10 + (c.runaway ? 100 : 0) + c.err * 100 + c.hes * 2 + (c.extra > 0.8 ? c.extra * 15 : 0) + (c.femaleRejected ? 10000 : 0) + (!c.idOk ? 500 : 0) + c.idDist * 20 + Math.abs(c.f0DeltaSt) * 5).toFixed(2);
+        c.clean = !c.runaway && !hesBlock && c.err <= 0.12 && !(c.extra > 0.8) && c.idOk;
+      }
+      if (/mtl/i.test(input)) { const nn = hv.ev.filter((e) => !(e.k === 'stretched' && isDev(e.w))).length, sp = devSpan(stt.segments || [])[0]; c.score -= (c.hes - nn) * 10; c.hes = nn; c.dm = sp ? sp.dur : null; c.clean = !c.runaway && (FRESH ? (c.filled === 0 && c.repeat === 0 && (!IDENTITY || (c.steady === 0 && c.longpause === 0))) : (c.hes === 0 && c.steady === 0)) && c.err <= 0.12 && c.idOk && !!sp && sp.dur <= DEV_MAX && sp.gap <= 0.1 && sp.before <= 0.25; c.score += sp ? Math.max(0, sp.dur - 0.9) * 30 + sp.gap * 50 : 30; }
+      if (IDENTITY && !c.idOk) c.clean = false;
       if (SINGLE && f0) { c.st = +(12 * Math.log2((measure(f).f0Median || f0) / f0)).toFixed(2); c.score += Math.abs(c.st) * 5; if (Math.abs(c.st) > 2) c.clean = false; }
       all.push(c); return c; }
     catch (e) { fs.rmSync(f, { force: true }); if (/^(401|403)/.test(e.message)) { console.error('key refused'); process.exit(1); } console.log('  take failed', k.slice(0, 8), String(e.message).slice(0, 120)); return null; } };
+  const byAnchor = (a, b) => (a.femaleRejected !== b.femaleRejected ? (a.femaleRejected ? 1 : -1) : a.idOk !== b.idOk ? (a.idOk ? -1 : 1) : (a.idDist + 0.15 * Math.abs(a.f0DeltaSt)) - (b.idDist + 0.15 * Math.abs(b.f0DeltaSt)) || a.score - b.score);
   try {
-    const maxRounds = f0split && FRESH ? Math.min(ROUNDS, 12) : ROUNDS;
+    const maxRounds = f0split && FRESH ? Math.min(ROUNDS, 15) : ROUNDS;
     for (let r = 0; r < maxRounds && !pick; r++) {
-      const batch = PER_ROUND === 1 ? [await take(false)] : await Promise.all([take(!SINGLE && r >= 2), take(!SINGLE && r >= 2)]);
-      pick = batch.filter((c) => c && c.clean).sort((a, b) => a.score - b.score)[0] || null;
+      const batch = PER_ROUND === 1 ? [await take(false)] : await Promise.all(Array.from({ length: PER_ROUND }, () => take(!SINGLE && r >= 2)));
+      pick = batch.filter((c) => c && c.clean).sort(byAnchor)[0] || null;
     }
-    if (!pick) pick = [...all].sort((a, b) => a.score - b.score)[0]; if (!pick) throw new Error('no take for: ' + input.slice(0, 60));
+    if (!pick) pick = [...all].sort((a, b) => (a.femaleRejected !== b.femaleRejected ? (a.femaleRejected ? 1 : -1) : a.idOk !== b.idOk ? (a.idOk ? -1 : 1) : a.score - b.score))[0];
+    if (!pick) throw new Error('no take for: ' + input.slice(0, 60));
     if (SINGLE && !pick.clean && !f0split) { // no clean take: the unit is said in the parts its natural boundaries mark, each one made and checked alone; kept when cleaner
       const parts = naturalParts(input);
-      if (parts.length > 1) { const us = await Promise.all(parts.map((p2) => unit1(l, p2, gen, unitKey(l, p2, gen), f0, true))), hes = us.reduce((q, u) => q + (u.hes || 0) + (u.steady || 0), 0), fil = us.reduce((q, u) => q + (u.filled ?? u.hes ?? 0), 0);
-        if (us.every((u) => u.clean) || fil < (pick.filled ?? pick.hes) || hes < pick.hes + pick.steady) { const xs = us.map((u) => readPcm(u.wav)), G = Math.round(0.12 * SR), allx = new Int16Array(xs.reduce((q, y, i) => q + y.length + (i ? G : 0), 0)); let at = 0; xs.forEach((y, i) => { if (i) at += G; allx.set(fade(y), at); at += y.length; }); writeWav(wav, allx);
-          const m2 = { unitKey: k, input, lang: l, gen, campaign: CAMPAIGN || null, ref: path.basename(REF), refSha256: REF_SHA256, model: MODEL, takes: n + us.reduce((q, u) => q + (u.takes || 0), 0), clean: us.every((u) => u.clean), filled: fil, hes: us.reduce((q, u) => q + (u.hes || 0), 0), steady: us.reduce((q, u) => q + (u.steady || 0), 0), err: Math.max(...us.map((u) => u.err || 0)), sec: +(allx.length / SR).toFixed(2), split: parts.length, splitParts: us.map((u) => ({ unitKey: u.unitKey, campaign: u.campaign, ref: u.ref, refSha256: u.refSha256, model: u.model, takes: u.takes, clean: u.clean, filled: u.filled ?? 0, hes: u.hes })) }; writeJson(meta, m2);
-          made.units++; made.takes += n; if (!m2.clean) made.dirty.push(input.slice(0, 70)); console.log('  unit', l, k.slice(0, 8), 'split in ' + parts.length, m2.clean ? 'clean' : 'BEST KEPT filled ' + m2.filled + ' hes ' + m2.hes, '· ' + input.slice(0, 50)); return { wav, ...m2 }; } } }
+      if (parts.length > 1) { const us = await Promise.all(parts.map((p2) => unit1(l, p2, gen, unitKey(l, p2, gen), f0, true))), hes = us.reduce((q, u) => q + (u.hes || 0) + (u.steady || 0), 0), fil = us.reduce((q, u) => q + (u.filled ?? u.hes ?? 0), 0), splitIdOk = us.every((u) => u.idOk !== false), splitFem = us.some((u) => u.femaleRejected);
+        const betterIdentity = (!pick.idOk && splitIdOk) || (pick.femaleRejected && !splitFem);
+        if (us.every((u) => u.clean) || betterIdentity || (splitIdOk && (fil < (pick.filled ?? pick.hes) || hes < pick.hes + pick.steady))) { const xs = us.map((u) => readPcm(u.wav)), G = Math.round(0.12 * SR), allx = new Int16Array(xs.reduce((q, y, i) => q + y.length + (i ? G : 0), 0)); let at = 0; xs.forEach((y, i) => { if (i) at += G; allx.set(fade(y), at); at += y.length; }); writeWav(wav, allx);
+          const idCheck = idCal ? checkIdentity(wav, idCal) : null;
+          const m2 = { unitKey: k, input, lang: l, gen, campaign: CAMPAIGN || null, ref: path.basename(REF), refSha256: REF_SHA256, model: MODEL, takes: n + us.reduce((q, u) => q + (u.takes || 0), 0), clean: us.every((u) => u.clean), filled: fil, hes: us.reduce((q, u) => q + (u.hes || 0), 0), steady: us.reduce((q, u) => q + (u.steady || 0), 0), err: Math.max(...us.map((u) => u.err || 0)), sec: +(allx.length / SR).toFixed(2), split: parts.length, idOk: idCheck ? idCheck.ok : splitIdOk, femaleRejected: idCheck ? idCheck.femaleRejected : splitFem, idDist: idCheck ? idCheck.timbreDist : +(Math.max(...us.map((u) => u.idDist || 0))).toFixed(4), f0Median: idCheck ? idCheck.f0Median : null, f0DeltaSt: idCheck ? idCheck.f0DeltaSt : null, pitchRangeSt: idCheck ? idCheck.pitchRangeSt : null, idRejected: idRej + us.reduce((q, u) => q + (u.idRejected || 0), 0), femaleRejectedCount: femRej + us.reduce((q, u) => q + (u.femaleRejectedCount || 0), 0), splitParts: us.map((u) => ({ unitKey: u.unitKey, campaign: u.campaign, ref: u.ref, refSha256: u.refSha256, model: u.model, takes: u.takes, clean: u.clean, filled: u.filled ?? 0, hes: u.hes, idOk: u.idOk, idDist: u.idDist, f0Median: u.f0Median, f0DeltaSt: u.f0DeltaSt, idRejected: u.idRejected || 0, femaleRejectedCount: u.femaleRejectedCount || 0 })) }; writeJson(meta, m2);
+          made.units++; made.takes += n; if (!m2.clean) made.dirty.push(input.slice(0, 70)); console.log('  unit', l, k.slice(0, 8), 'split in ' + parts.length, m2.clean ? 'clean' : 'BEST KEPT filled ' + m2.filled + ' hes ' + m2.hes, 'idDist ' + m2.idDist, '· ' + input.slice(0, 50)); return { wav, ...m2 }; } } }
     const t = tighten(readPcm(pick.f)); writeWav(wav, t.pcm);
     made.takes += n;
-    const m = { unitKey: k, input, lang: l, gen, campaign: CAMPAIGN || null, st: pick.st, dm: pick.dm, ref: path.basename(pick.alt ? REF2 : REF), refSha256: pick.alt ? null : REF_SHA256, model: MODEL, takes: n, clean: pick.clean, filled: pick.filled || 0, hes: pick.hes, steady: pick.steady, err: pick.err, sec: +(t.pcm.length / SR).toFixed(2), cut: t.cut, scores: all.map((c) => c.score) }; writeJson(meta, m);
-    made.units++; if (!m.clean) made.dirty.push(input.slice(0, 70)); if (pick.alt) made.alt = (made.alt || 0) + 1; console.log('  unit', l, k.slice(0, 8), n + ' take(s)' + (pick.alt ? ' (fluent reference)' : ''), m.clean ? 'clean' : 'BEST KEPT filled ' + m.filled + ' hes ' + m.hes + ' err ' + m.err, m.sec + ' s', '· ' + input.slice(0, 50));
+    const m = { unitKey: k, input, lang: l, gen, campaign: CAMPAIGN || null, st: pick.st, dm: pick.dm, ref: path.basename(pick.alt ? REF2 : REF), refSha256: pick.alt ? null : REF_SHA256, model: MODEL, takes: n, clean: pick.clean, filled: pick.filled || 0, hes: pick.hes, steady: pick.steady, err: pick.err, sec: +(t.pcm.length / SR).toFixed(2), cut: t.cut, idOk: pick.idOk, idReason: pick.idReason, femaleRejected: pick.femaleRejected, idDist: pick.idDist, dMean: pick.dMean, dCov: pick.dCov, f0Median: pick.f0Median, f0DeltaSt: pick.f0DeltaSt, pitchRangeSt: pick.pitchRangeSt, idRejected: idRej, femaleRejectedCount: femRej, scores: all.map((c) => c.score) }; writeJson(meta, m);
+    made.units++; if (!m.clean) made.dirty.push(input.slice(0, 70)); if (pick.alt) made.alt = (made.alt || 0) + 1; console.log('  unit', l, k.slice(0, 8), n + ' take(s)' + (pick.alt ? ' (fluent reference)' : ''), m.clean ? 'clean' : 'BEST KEPT filled ' + m.filled + ' hes ' + m.hes + ' err ' + m.err + ' id ' + m.idReason, 'idDist ' + m.idDist + ' f0 ' + m.f0Median + 'Hz (' + (m.f0DeltaSt >= 0 ? '+' : '') + m.f0DeltaSt + 'st)', m.sec + ' s', '· ' + input.slice(0, 45));
     return { wav, ...m };
   } finally { for (const c of all) fs.rmSync(c.f, { force: true }); }
 }
@@ -187,7 +223,7 @@ async function chapter(j, rep) {
     for (let n = 0; n < ps.length; n++) {
       const p = ps[n]; let x;
       if (p.old) x = oldPiece(o, p.old[0], p.old[1]);
-      else { const us = await Promise.all(((gens[n] || 0) >= 2 ? naturalParts(p.tts) : [p.tts]).flatMap((part) => unitsOf(part, j.lang)).map((u) => unit(j.lang, u, gens[n] || 0, o ? o.f0 : 0))), xs = us.map((u) => readPcm(u.wav)); p.units = us.map((u) => ({ unitKey: u.unitKey, campaign: u.campaign, ref: u.ref, refSha256: u.refSha256, model: u.model, takes: u.takes, clean: u.clean, filled: u.filled ?? 0, hes: u.hes, steady: u.steady, err: u.err, split: u.split || 0, splitParts: u.splitParts || null }));
+      else { const us = await Promise.all(((gens[n] || 0) >= 2 ? naturalParts(p.tts) : [p.tts]).flatMap((part) => unitsOf(part, j.lang)).map((u) => unit(j.lang, u, gens[n] || 0, o ? o.f0 : 0))), xs = us.map((u) => readPcm(u.wav)); p.units = us.map((u) => ({ unitKey: u.unitKey, campaign: u.campaign, ref: u.ref, refSha256: u.refSha256, model: u.model, takes: u.takes, clean: u.clean, filled: u.filled ?? 0, hes: u.hes, steady: u.steady, err: u.err, idOk: u.idOk ?? true, idDist: u.idDist ?? null, f0Median: u.f0Median ?? null, f0DeltaSt: u.f0DeltaSt ?? null, pitchRangeSt: u.pitchRangeSt ?? null, idRejected: u.idRejected || 0, femaleRejectedCount: u.femaleRejectedCount || 0, split: u.split || 0, splitParts: u.splitParts || null }));
         for (const u of p.units) seenU.set(u.unitKey, u.takes || 0);
         const all = new Int16Array(xs.reduce((s, y, q) => s + y.length + (q ? Math.round(0.3 * SR) : 0), 0)); let at = 0; xs.forEach((y, q) => { if (q) at += Math.round(0.3 * SR); all.set(fade(y), at); at += y.length; });
         x = gain(all, Math.max(-12, Math.min(12, (o ? o.db : -24) - speechDb(all)))); }
@@ -219,13 +255,39 @@ async function chapter(j, rep) {
 }
 const nextTake = (dir, id, l) => { const b = base(id, l) + '.'; let n = 0; if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(b)) { const m = /\.t(\d+)\./.exec(f); if (m) n = Math.max(n, +m[1] + 1); } return n; };
 const provFile = (j) => (j.scenario === SCN.FULL ? path.join(PROV, base(j.id, j.lang) + '.json') : path.join(PROV, 'scenarios', j.scenario, base(j.id, j.lang) + '.json'));
+function cleanProvenanceForLangs(langs) {
+  const exts = langs.map((l) => '.' + l + '.json');
+  const walk = (d) => {
+    if (!fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (exts.some((x) => e.name.endsWith(x))) fs.rmSync(p, { force: true });
+    }
+  };
+  walk(PROV);
+}
 function writeProvenance(j, r, wavFile) {
   const pf = provFile(j);
   const scenarios = j.scenario === SCN.FULL ? [SCN.FULL, ...(j.sharedWith || [])] : [j.scenario];
+  const us = (r.noCrossCampaignReuse && r.noCrossCampaignReuse.units) || [];
+  const dists = us.map((u) => u.idDist).filter((d) => d != null && Number.isFinite(d)).sort((a, b) => a - b);
+  const identity = idCal ? {
+    anchorSha256: REF_SHA256,
+    calibration: idCal.calibration,
+    thresholds: idCal.thresholds,
+    unitDistances: us.map((u) => u.idDist),
+    minDist: dists.length ? dists[0] : null,
+    medianDist: dists.length ? dists[Math.floor(dists.length / 2)] : null,
+    maxDist: dists.length ? dists[dists.length - 1] : null,
+    rejectedForIdentity: us.reduce((s, u) => s + (u.idRejected || 0), 0),
+    rejectedAsFemale: us.reduce((s, u) => s + (u.femaleRejectedCount || 0), 0),
+  } : undefined;
   const obj = { chapter: j.id, lang: j.lang, scenario: j.scenario, scenarios, campaign: r.campaign, date: r.date,
-    reference: { file: 'presenter/private/voice/work/' + path.basename(REF), name: path.basename(REF), sha256: REF_SHA256 },
+    reference: { file: path.relative(path.join(P, '..'), REF), name: path.basename(REF), sha256: REF_SHA256 },
     model: r.model, sttModel: r.sttModel, settings: r.settings, text: j.now, transcription: r.transcription, filledPauses: r.filled,
-    tries: r.tries, audio: { takeFile: path.relative(P, wavFile), sha256: fileSha256(wavFile), sec: r.sec, lufs: r.lufs, lra: r.lra, peakDb: r.peakDb, alignRatio: r.align, maxPause: r.maxPause, maxLufsJump: r.maxLufsJump, maxStJump: r.maxStJump },
+    tries: r.tries, ...(identity ? { identity } : {}),
+    audio: { takeFile: path.relative(P, wavFile), sha256: fileSha256(wavFile), sec: r.sec, lufs: r.lufs, lra: r.lra, peakDb: r.peakDb, alignRatio: r.align, maxPause: r.maxPause, maxLufsJump: r.maxLufsJump, maxStJump: r.maxStJump },
     noCrossCampaignReuse: r.noCrossCampaignReuse };
   writeJson(pf, obj, 0o644);
   r.provenanceFile = path.relative(P, pf);
@@ -296,12 +358,15 @@ else if (cmd === 'make') {
   const p = readJson(arg('plan') ? path.resolve(String(arg('plan'))) : PLAN, null); if (!p) { console.error('no plan: run `plan` first'); process.exit(2); }
   if (!fs.existsSync(REF)) { console.error('reference recording missing'); process.exit(2); }
   if (p.fresh && p.campaign) CAMPAIGN = p.campaign;
-  if (p.fresh && !FRESH) { SINGLE = true; ROUNDS = +arg('rounds', 30); PER_ROUND = 1; PASSES = +arg('passes', 2); }
+  if (p.identity) IDENTITY = true;
+  if (Array.isArray(p.langs) && p.langs.length) LANGS = p.langs;
+  if (p.fresh) { FRESH = true; TAG = ''; SINGLE = true; ROUNDS = +arg('rounds', IDENTITY ? 15 : 30); PER_ROUND = +arg('per-round', IDENTITY ? 2 : 1); PASSES = +arg('passes', 2); }
   if (p.refSha256 && p.refSha256 !== REF_SHA256) { console.error('reference sha256 mismatch'); process.exit(2); }
+  initIdentity();
   const prevRep = readJson(REPORT, {}), rep = p.fresh ? Object.fromEntries(Object.entries(prevRep).filter(([, v]) => v && v.campaign === CAMPAIGN)) : prevRep;
   const byKey = new Map(); for (const j of p.jobs) if (!byKey.has(j.key)) byKey.set(j.key, j);
   const only = arg('only') ? String(arg('only')).split(',') : null, list = [...byKey.values()].filter((j) => !only || only.includes(j.id)), done = new Map(), q = [...list];
-  if (p.fresh && !only) fs.rmSync(PROV, { recursive: true, force: true });
+  if (p.fresh && !only) cleanProvenanceForLangs(LANGS);
   await Promise.all(Array.from({ length: +arg('chapters', 6) }, async () => { while (q.length) { const j = q.shift(); try { done.set(j.key, await chapter(j, rep)); writeJson(REPORT, rep); } catch (e) { console.log('FAIL', j.id, j.lang, String(e.message).slice(0, 200)); } } }));
   for (const j of p.jobs) { if (rep[j.key]) rep[j.key].installed = []; }
   for (const j of p.jobs) if (done.has(j.key)) {
@@ -329,7 +394,7 @@ else if (cmd === 'make') {
     for (const f of fs.readdirSync(path.join(W, 'work'))) fs.rmSync(path.join(W, 'work', f), { force: true });
     console.log('cleaned intermediate WAVs in units/ and work/');
   }
-  console.log('\nunits made', made.units, 'from cache', made.cached, 'takes', made.takes, 'with the fluent reference', made.alt || 0, 'not clean', made.dirty.length, made.dirty, '· api calls', JSON.stringify(calls), '· chapters', done.size + '/' + list.length);
+  console.log('\nunits made', made.units, 'from cache', made.cached, 'takes', made.takes, 'with the fluent reference', made.alt || 0, 'idRejected', made.idRejected, 'femaleRejected', made.femaleRejected, 'not clean', made.dirty.length, made.dirty, '· api calls', JSON.stringify(calls), '· chapters', done.size + '/' + list.length);
 }
 // redo-plan: the chapters to make again from their FIRST take (t0, which says the text of --orig-full / --orig-fast, the scripts
 // as they were before this tool ran): those whose installed take holds a unit of another reference than --ref, and those of --changed

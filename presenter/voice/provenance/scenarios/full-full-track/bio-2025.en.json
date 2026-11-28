@@ -1,0 +1,173 @@
+{
+ "chapter": "bio/2025",
+ "lang": "en",
+ "scenario": "full-full-track",
+ "scenarios": [
+  "full-full-track"
+ ],
+ "campaign": "camp-20261128T011209Z-6d20c8",
+ "date": "2026-11-28T01:27:59.840Z",
+ "reference": {
+  "file": "presenter/private/voice/ref/ref-en-anchor.wav",
+  "name": "ref-en-anchor.wav",
+  "sha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27"
+ },
+ "model": "voxtral-mini-tts-3-0",
+ "sttModel": "voxtral-mini-latest",
+ "settings": {
+  "responseFormat": "wav",
+  "tag": "",
+  "devmtl": "devMTL",
+  "singleRefOnly": true,
+  "identityCheck": true,
+  "takesPerRound": 2,
+  "maxTriesPerUnit": 30,
+  "unitMaxChars": 300,
+  "gapSec": {
+   "fr": 0.35,
+   "en": 0.4
+  },
+  "leadSec": 0.12,
+  "tailSec": 0.25,
+  "targetLufs": -18
+ },
+ "text": [
+  "Mid-2025, I went freelance.",
+  "Enterprise architecture, AI - starting at Airbus.",
+  "On the side, I build open-source software. Already in 2025, I had multiplied my output by 5."
+ ],
+ "transcription": "Mid-2025, I went freelance. Enterprise architecture, AI, starting at Airbus. On the side, I build open source software. Already in 2025, I had multiplied my output by 5.",
+ "filledPauses": 0,
+ "tries": {
+  "total": 10,
+  "perUnit": [
+   6,
+   2,
+   2
+  ],
+  "passes": 1,
+  "cutFillers": 0
+ },
+ "identity": {
+  "anchorSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "calibration": {
+   "anchorSegments": 6,
+   "segWindowSec": 3,
+   "maxSegVsAnchor": 0.984,
+   "maxSegPairwise": 2.3947,
+   "bioAcceptedCount": 7,
+   "maxBioVsAnchor": 0.7958,
+   "timbreMax": 1.2792
+  },
+  "thresholds": {
+   "f0MaxSt": 1.5,
+   "f0RangeMinSt": 1.2,
+   "f0RangeMaxSt": 10,
+   "f0P90MaxHz": 157.5,
+   "f0P10MinHz": 73,
+   "femaleF0MinHz": 155,
+   "femaleP90MinHz": 175,
+   "femaleFrameRatioMax": 0.15,
+   "timbreMax": 1.2792
+  },
+  "unitDistances": [
+   0.9566,
+   1.1705,
+   0.4878
+  ],
+  "minDist": 0.4878,
+  "medianDist": 0.9566,
+  "maxDist": 1.1705,
+  "rejectedForIdentity": 2,
+  "rejectedAsFemale": 0
+ },
+ "audio": {
+  "takeFile": "private/voice/scenarios/full-full-track/en/bio-2025.en.syn.t3.wav",
+  "sha256": "19c3dc45a363deb5088f6762f324c9775ffcc536dbd3fbc9b3a3d00e5bddbb94",
+  "sec": 13.91,
+  "lufs": -18,
+  "lra": 1.5,
+  "peakDb": -2.6,
+  "alignRatio": 1,
+  "maxPause": 0.4,
+  "maxLufsJump": 0.2,
+  "maxStJump": 0.97
+ },
+ "noCrossCampaignReuse": {
+  "verified": true,
+  "reusedOldSentences": 0,
+  "reusedExternalUnits": 0,
+  "allSegmentsInCampaign": true,
+  "campaign": "camp-20261128T011209Z-6d20c8",
+  "referenceSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+  "unitCount": 3,
+  "units": [
+   {
+    "unitKey": "b15c59a0b2ee8db3341a1b93",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 6,
+    "clean": true,
+    "filled": 0,
+    "hes": 1,
+    "steady": 0,
+    "err": 0,
+    "idOk": true,
+    "idDist": 0.9566,
+    "f0Median": 105.3,
+    "f0DeltaSt": 0.12,
+    "pitchRangeSt": 4.61,
+    "idRejected": 1,
+    "femaleRejectedCount": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "a25006f105a0cebcc915bb43",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "idOk": true,
+    "idDist": 1.1705,
+    "f0Median": 101.3,
+    "f0DeltaSt": -0.55,
+    "pitchRangeSt": 4.41,
+    "idRejected": 1,
+    "femaleRejectedCount": 0,
+    "split": 0,
+    "splitParts": null
+   },
+   {
+    "unitKey": "be7a0c2fa63f968ad9ab96db",
+    "campaign": "camp-20261128T011209Z-6d20c8",
+    "ref": "ref-en-anchor.wav",
+    "refSha256": "6d20c8347985b2bd460c6b61e9b1a2cb1bd686bfe9296c687c72d57bcce8ef27",
+    "model": "voxtral-mini-tts-3-0",
+    "takes": 2,
+    "clean": true,
+    "filled": 0,
+    "hes": 0,
+    "steady": 0,
+    "err": 0,
+    "idOk": true,
+    "idDist": 0.4878,
+    "f0Median": 106,
+    "f0DeltaSt": 0.23,
+    "pitchRangeSt": 5.08,
+    "idRejected": 0,
+    "femaleRejectedCount": 0,
+    "split": 0,
+    "splitParts": null
+   }
+  ]
+ }
+}
