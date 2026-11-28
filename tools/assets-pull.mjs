@@ -13,8 +13,8 @@
 //   --strict   a present file whose sha256 differs from the manifest is an error (default: warning, the local file wins)
 //
 // A file already present with the right sha256 is skipped, so the tool is a no-op (and needs no secret) while the
-// files are still in the tree. Secrets are only required when something has to be downloaded; their absence is then
-// a clear error (exit 2). Environment: see tools/assets-lib.mjs (ASSETS_S3_ENDPOINT, ASSETS_S3_BUCKET, ASSETS_S3_KEY,
+// files are still in the tree. Secrets are only required when something has to be downloaded: their absence is a
+// clear error (exit 2) once the manifest says storage.required: true (after the history rewrite), a warning before. Environment: see tools/assets-lib.mjs (ASSETS_S3_ENDPOINT, ASSETS_S3_BUCKET, ASSETS_S3_KEY,
 // ASSETS_S3_SECRET, optional ASSETS_S3_REGION).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +28,9 @@ const DRY = has('--dry-run'), STRICT = has('--strict'), GHA = !!process.env.GITH
 
 const m = readManifest();
 const groups = new Map(m.groups.map((g) => [g.id, g]));
+// storage.required (manifest): false while the files are still committed (before the history rewrite), true after it.
+// ASSETS_REQUIRED=1 forces it. When required, a missing file without S3 access is an error (exit 2); otherwise a warning.
+const REQUIRED = process.env.ASSETS_REQUIRED === '1' || m.storage.required === true;
 for (const g of groupsArg) if (!groups.has(g)) { console.error(`unknown group: ${g}`); process.exit(1); }
 // ci "derive": only needed to rebuild a derived bundle; pulled when --derive finds one of its outputs missing
 const needByDerive = new Set(has('--derive') ? (m.derived || []).filter((d) => d.outputs.some((o) => !fs.existsSync(path.join(root, o)))).flatMap((d) => d.inlines || []) : []);
@@ -43,7 +46,8 @@ for (const f of m.files) {
   if (fileSha(abs) === f.sha256) { ok++; continue; }
   mismatched.push(f);
 }
-for (const f of mismatched) console.warn(`${GHA ? (STRICT ? '::error::' : '::warning::') : (STRICT ? 'error: ' : 'warning: ')}${f.path} differs from the manifest (local file kept; run tools/assets-push.mjs if it is the new version)`);
+for (const f of mismatched.slice(0, 5)) console.warn(`${GHA ? (STRICT ? '::error::' : '::warning::') : (STRICT ? 'error: ' : 'warning: ')}${f.path} differs from the manifest (local file kept; run tools/assets-push.mjs if it is the new version)`);
+if (mismatched.length > 5) console.warn(`${GHA ? '::warning::' : 'warning: '}${mismatched.length - 5} more file(s) differ from the manifest (refresh: node tools/assets-push.mjs --manifest-only --prune)`);
 if (STRICT && mismatched.length) process.exit(1);
 console.log(`assets: ${ok} present and verified, ${mismatched.length} locally modified, ${todo.length} to download`);
 if (GHA && !todo.length && s3Config().missing.length) console.log(`::warning title=assets-pull::no S3 secret set; fine while every asset is committed (before the history rewrite), required after`);
@@ -51,6 +55,11 @@ if (GHA && !todo.length && s3Config().missing.length) console.log(`::warning tit
 if (todo.length) {
   const cfg = s3Config();
   if (DRY) { for (const f of todo) console.log(`would download ${f.path} (${f.size} B, ${f.group})`); }
+  else if (cfg.missing.length && !REQUIRED) {
+    // before the history rewrite every asset is still committed: a manifest entry absent from the tree is a stale entry
+    // (a take renamed or removed since the last assets-push), not something the build needs from the bucket
+    for (const f of todo) console.warn(`${GHA ? '::warning::' : 'warning: '}${f.path} listed in assets/manifest.json but absent from the tree; no S3 access configured, skipped (storage.required is false). Refresh: node tools/assets-push.mjs --manifest-only --prune`);
+  }
   else if (cfg.missing.length) {
     const msg = `${todo.length} file(s) missing from the tree and no S3 access: set ${cfg.missing.join(', ')}` +
       ` (CI: repository secrets ${ENV_NAMES.join(', ')}; locally: the git-ignored .env). First missing: ${todo.slice(0, 5).map((f) => f.path).join(', ')}`;
