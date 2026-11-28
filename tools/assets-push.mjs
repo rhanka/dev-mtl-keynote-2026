@@ -7,6 +7,7 @@
 //   --manifest-only  recompute the manifest from the local files, no network (no secret needed)
 //   --dry-run        show what would be uploaded and how the manifest would change; no network, no write
 //   --group          only these groups (the others keep their manifest entries)
+//   --prune          drop the entries whose file is gone locally (renamed / removed takes); without it they are kept
 //
 // Needs the read-write key (ASSETS_S3_KEY / ASSETS_S3_SECRET of the owner, never the CI read-only key) except with
 // --manifest-only / --dry-run. A path listed in the manifest but absent locally keeps its entry (warning): pull it
@@ -35,7 +36,10 @@ for (const g of m.groups) {
     const abs = path.join(root, p);
     next.push({ path: p, sha256: fileSha(abs), size: fs.statSync(abs).size, group: g.id });
   }
-  for (const f of m.files) if (f.group === g.id && !local.has(f.path)) { console.warn(`warning: ${f.path} absent locally, entry kept`); next.push(f); }
+  for (const f of m.files) if (f.group === g.id && !local.has(f.path)) {
+    if (has('--prune')) { console.log(`pruned: ${f.path} (absent locally)`); continue; }
+    console.warn(`warning: ${f.path} absent locally, entry kept (--prune drops it)`); next.push(f);
+  }
 }
 next.sort((a, b) => (a.path < b.path ? -1 : 1));
 
