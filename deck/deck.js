@@ -35,6 +35,15 @@
     delete saved.lang; delete saved.mode; delete saved.auto; delete saved.autoplay; delete saved.playing;
     store();
   }
+  // Saved variants are kept per active scenario (base scenario stays at top level for compatibility).
+  function slot() {
+    var sc = window.PRESENTER_SCENARIO, n = (sc && sc.name) || 'full-track', base = (sc && sc.base) || 'full-track';
+    if (n === base) return saved;
+    saved.scenarios = saved.scenarios || {};
+    var sl = saved.scenarios[n] || (saved.scenarios[n] = {});
+    sl.variants = sl.variants || {}; sl.current = sl.current || '';
+    return sl;
+  }
   function U() { return '#' + location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''); } // URL parameters: query string (no #) and, for old links, the hash
   function fromHash() { var m = /[?#&]deck=([^&]+)/.exec(U()); if (!m) return null; try { return decode(decodeURIComponent(m[1])); } catch (e) { return null; } }
   // Compact form for links: bio:1994,2002;usine:y22,-y25  ("-" = disabled)
@@ -48,7 +57,9 @@
     var sc = window.PRESENTER_SCENARIO, drop = (sc && sc.drop) || [], hid = (sc && sc.hidden) || []; if (!drop.length && !hid.length) return null;
     return defaults().map(function (x) { var k = x.s + '/' + x.v; return { s: x.s, v: x.v, on: x.on && drop.indexOf(k) < 0 && hid.indexOf(k) < 0 && hid.indexOf(x.s) < 0 }; });
   }
-  var items = fromHash() || scenarioItems() || (saved.variants[saved.current] && clean(saved.variants[saved.current])) || defaults();
+  function publishedItems() { return scenarioItems() || defaults(); }
+  function savedItems() { var sl = slot(); return sl.current && sl.variants[sl.current] ? clean(sl.variants[sl.current]) : null; }
+  var items = fromHash() || savedItems() || publishedItems();
   var RUNS = runs(items), cur = 0, view = null;
   // Default language is always French unless ?lang= is explicitly in the URL (never browser locale or previous session localStorage).
   var lang = (/[?#&]lang=(fr|en)/.exec(U()) || [])[1] || D.lang || 'fr';
@@ -398,8 +409,9 @@
     var k = RUNS.findIndex(function (x) { return x.s === s && x.items.some(function (it) { return it.v === v; }); });
     if (k >= 0) { cur = k; send(s, { type: 'sequence', views: RUNS[k].items.map(function (it) { return it.v; }) }); if (RUNS[k + 1]) frame(RUNS[k + 1].s); }
     else if (RUNS.length) show(Math.min(cur, RUNS.length - 1), 'start');
-    var ok = true; if (saved.current !== '') { saved.variants[saved.current] = items; ok = store(); }
-    else { saved.variants['Mon ordre'] = items; saved.current = 'Mon ordre'; ok = store(); }
+    var sl = slot(), ok = true;
+    if (sl.current !== '') { sl.variants[sl.current] = items; ok = store(); }
+    else { sl.variants['Mon ordre'] = items; sl.current = 'Mon ordre'; ok = store(); }
     emit({ type: 'order' }); draw(); say((text || 'Ordre modifié.') + (ok ? ' Enregistré dans ce navigateur.' : ' Non enregistré : stockage indisponible, exportez.'));
   }
   function move(a, count, b) { var part = items.splice(a, count); if (b > a) b -= count; items.splice(b, 0, ...part); }
@@ -416,12 +428,12 @@
   function draw() {
     var keep = $('list') ? $('list').scrollTop : 0;
     panel.innerHTML = '<header><h1>Organiser le fil</h1><div class="row" id="ptools"></div></header><ul id="list"></ul><div id="msg" role="status">Glissez un chapitre, ou un slide entier par son titre. Cliquez un chapitre pour y aller.</div>';
-    var tools = $('ptools'), sel = document.createElement('select'); sel.title = 'Version enregistrée';
-    [['', 'Ordre publié']].concat(Object.keys(saved.variants).map(function (k) { return [k, k]; })).forEach(function (o) { var x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; x.selected = o[0] === saved.current; sel.appendChild(x); });
-    sel.addEventListener('change', function () { saved.current = sel.value; items = saved.current ? clean(saved.variants[saved.current]) : defaults(); store(); RUNS = runs(items); show(0, 'start'); draw(); say('Version chargée.'); });
+    var sl = slot(), tools = $('ptools'), sel = document.createElement('select'); sel.title = 'Version enregistrée';
+    [['', 'Ordre publié']].concat(Object.keys(sl.variants).map(function (k) { return [k, k]; })).forEach(function (o) { var x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; x.selected = o[0] === sl.current; sel.appendChild(x); });
+    sel.addEventListener('change', function () { var s = slot(); s.current = sel.value; items = s.current && s.variants[s.current] ? clean(s.variants[s.current]) : publishedItems(); store(); RUNS = runs(items); show(0, 'start'); draw(); say('Version chargée.'); });
     tools.append(sel,
-      btn('Dupliquer', 'Enregistrer sous un nouveau nom', function () { var n = 1; while (saved.variants['Version ' + n]) n++; saved.variants['Version ' + n] = items.map(function (x) { return { s: x.s, v: x.v, on: x.on }; }); saved.current = 'Version ' + n; items = saved.variants[saved.current]; RUNS = runs(items); store(); draw(); say('Copie « ' + saved.current + ' » créée.'); }),
-      btn('Supprimer', 'Supprimer cette version', function () { if (!saved.current) return say('L’ordre publié ne se supprime pas.'); delete saved.variants[saved.current]; saved.current = ''; items = defaults(); store(); RUNS = runs(items); show(0, 'start'); draw(); say('Version supprimée, retour à l’ordre publié.'); }),
+      btn('Dupliquer', 'Enregistrer sous un nouveau nom', function () { var s = slot(), n = 1; while (s.variants['Version ' + n]) n++; s.variants['Version ' + n] = items.map(function (x) { return { s: x.s, v: x.v, on: x.on }; }); s.current = 'Version ' + n; items = s.variants[s.current]; RUNS = runs(items); store(); draw(); say('Copie « ' + s.current + ' » créée.'); }),
+      btn('Supprimer', 'Supprimer cette version', function () { var s = slot(); if (!s.current) return say('L’ordre publié ne se supprime pas.'); delete s.variants[s.current]; s.current = ''; items = publishedItems(); store(); RUNS = runs(items); show(0, 'start'); draw(); say('Version supprimée, retour à l’ordre publié.'); }),
       btn('Copier le lien', 'Lien qui contient cet ordre', function () { var u = location.href.split('#')[0] + '#deck=' + encodeURIComponent(encode(items)); if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say('Lien copié.'); }, function () { say(u); }); else say(u); }),
       btn('Exporter', 'Télécharger deck-data.js pour publier cet ordre', function () { var o = JSON.parse(JSON.stringify(D)); o.items = items; var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['// Running order exported from the player.\nwindow.DECK = ' + JSON.stringify(o, null, 1) + ';\n'], { type: 'text/javascript' })); a.download = 'deck-data.js'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); say('deck-data.js téléchargé : à placer dans deck/ du dépôt pour le publier.'); }),
       btn('Raccourcis (?)', 'Afficher l’aide clavier et gestes (?)', function () { toggleHelp(true); }),
