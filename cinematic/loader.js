@@ -100,7 +100,7 @@
   // ---------- 2D / 3D on the public deck (deck.js shows #t3d there; never on a sync role, never on a page without that button) ----------
   // Default: 3D on desktop, tablet and phone alike, whenever WebGL2 hardware is available. Falls back to 2D only if 3D
   // actually fails (no WebGL2, module failure, lost context at startup), and never writes ?3d=0 on automatic fallback.
-  // ?3d=0 / ?3d=1 stay explicit choices (header icon, overlay, shortcut, Esc: kept in localStorage).
+  // ?3d=0 / ?3d=1 stay explicit choices (header icon, overlay, shortcut, Esc: kept for the current visit only, in sessionStorage: a new visit opens in 3D again).
   var URLQ = location.search + '&' + location.hash, b3 = document.getElementById('t3d'), KEY3D = 'kd-view-3d';
   if (!b3 || b3.hidden || /[?#&]role=(speaker|remote|screen|3d)(?:&|$)/.test(URLQ)) return;
   var q3d = (/[?#&]3d=([01])(?:&|$)/.exec(URLQ) || [])[1] || null, auto = false, ov = null, ovL = null, ovB = null, ovF = null;
@@ -129,7 +129,7 @@
   }
   function setUrl(on) { rewriteUrl3d(on ? '1' : '0'); }
   function clearUrl3d() { rewriteUrl3d(null); }
-  function saved() { try { return localStorage.getItem(KEY3D); } catch (e) { return null; } }
+  function saved() { try { localStorage.removeItem(KEY3D); } catch (e) { /* older builds kept it for good */ } try { return sessionStorage.getItem(KEY3D); } catch (e) { return null; } }
   function refocus() { var r = inst && inst.active ? document.querySelector('.cine-root') : null; if (r) try { r.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   function toggleFsFallback() {
     try {
@@ -184,7 +184,7 @@
   }
   onMode = function (on) {
     var fallback = !on && (auto || (inst && (inst.lost || inst.unavailable)));
-    if (!auto && !fallback) { try { localStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } }
+    if (!auto && !fallback) { try { sessionStorage.setItem(KEY3D, on ? '1' : '0'); } catch (e) { /* private mode: not kept */ } }
     if (on) setUrl(true);
     else if (!fallback) setUrl(false);
     else if (!q3d) clearUrl3d();
