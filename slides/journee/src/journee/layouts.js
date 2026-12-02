@@ -241,8 +241,12 @@
     return { poses: poses, edges: [], dur: 1500 };
   }
   // ---------- 10. agenda: time rows by track ----------
+  // Rows, cards and break lines are packed so the grid ends high enough to leave the bottom strip
+  // free: the end-links band (see .jn-end in journee.css) sits right under the grid, clear of the
+  // step dots (bottom-left) and of the deck chrono (bottom-right). pitch = card + break line, so
+  // nothing overlaps by construction.
   function agenda() {
-    var poses = {}, S = 0.94, colX = function (tr) { return 433 + (tr - 1) * 544; }, y0 = 218, pitch = 121.5;
+    var poses = {}, S = 0.87, colX = function (tr) { return 433 + (tr - 1) * 544; }, y0 = 200, pitch = 106.5;
     [1, 2, 3].forEach(function (n) { poses['l:track:' + n] = { x: colX(n), y: 124, z: 2, s: 0.85, skin: 'x', shadow: false, pick: false }; });
     M.times.forEach(function (tm, r) { poses['l:time:' + tm] = { x: 96, y: y0 + r * pitch, z: 2, s: 0.95, skin: 'x', shadow: false, pick: false }; });
     D.talks.forEach(function (t) {
@@ -252,7 +256,7 @@
     });
     D.breaks.forEach(function (b) {
       var after = -1; M.times.forEach(function (tm, r) { if (tm < b.time) after = r; });
-      poses['l:break:' + b.time] = { x: 977, y: y0 + after * pitch + pitch / 2, z: 1, s: 0.94, skin: 'x', shadow: false, pick: false };
+      poses['l:break:' + b.time] = { x: 977, y: y0 + after * pitch + pitch / 2, z: 1, s: S, skin: 'x', shadow: false, pick: false };
     });
     return { poses: poses, edges: [], dur: 1500 };
   }

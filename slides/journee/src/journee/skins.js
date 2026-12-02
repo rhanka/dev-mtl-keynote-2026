@@ -267,10 +267,11 @@
     if (d.kind === 'chart') return chartSkin(lang);
     if (d.kind === 'time') return { w: 120, h: 50, draw: function (g, w) { g.fillStyle = C.navy; g.font = font(750, 30); g.textAlign = 'right'; g.fillText(d.text, w - 4, 36); } };
     if (d.kind === 'track') return { w: 560, h: 40, draw: function (g, w) { g.fillStyle = C.orangeDark; g.font = font(700, 20); g.textAlign = 'center'; g.fillText(L(lang, D.tracks[d.n]).toUpperCase(), w / 2, 28); } };
-    if (d.kind === 'break') return { w: 1716, h: 26, draw: function (g, w, h) {
+    // Break line: compact (18 px) to fit the channel between the packed agenda rows (layouts.js agenda()).
+    if (d.kind === 'break') return { w: 1716, h: 18, draw: function (g, w, h) {
       g.strokeStyle = '#d6d9ec'; g.lineWidth = 1.5; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.setLineDash([]);
-      g.font = font(600, 15); var s = d.b.time + '  ' + L(lang, d.b), tw = g.measureText(s).width; g.fillStyle = '#fff'; g.fillRect(w / 2 - tw / 2 - 14, 0, tw + 28, h);
-      g.fillStyle = C.muted; g.textAlign = 'center'; g.fillText(s, w / 2, 18);
+      g.font = font(600, 13); var s = d.b.time + '  ' + L(lang, d.b), tw = g.measureText(s).width; g.fillStyle = '#fff'; g.fillRect(w / 2 - tw / 2 - 12, 0, tw + 24, h);
+      g.fillStyle = C.muted; g.textAlign = 'center'; g.fillText(s, w / 2, 13);
     } };
     if (d.kind === 'title') return { w: 900, h: 34, draw: function (g) { g.fillStyle = C.muted; g.font = font(600, 18); g.fillText(L(lang, d), 0, 24); } };
     return { w: 296, h: 60, draw: function (g, w) { g.fillStyle = C.muted; g.font = font(600, 15); g.textAlign = 'center'; var ls = wrap(g, L(lang, d), w - 10, 2); ls.forEach(function (l, i) { g.fillText(l, w / 2, 20 + i * 20); }); } };

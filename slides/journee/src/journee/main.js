@@ -35,7 +35,9 @@
   D.people.forEach(function (p) { sprites.push({ id: 'p:' + p.id, shape: 'circle' }); });
 
   var shell;
-  // Footer band of the Agenda view, the last chapter of the talk: the links left on screen (data/end-links.json).
+  // End-links band of the Agenda view (the last chapter of the talk): the closing call to action,
+  // one chip per link (data/end-links.json), label over URL. Clicks open a new tab and never
+  // navigate the slide; the shell keeps the bottom corners (step dots, deck chrono) free of it.
   var band = null, bandLang = '';
   function endBand(view) {
     var links = D.endLinks || [], root = document.getElementById('slide'), stage = root && root.querySelector('.ss-stage');
@@ -52,7 +54,7 @@
         var a = document.createElement('a'), b = document.createElement('b'), u = document.createElement('span');
         a.className = 'jn-end__link'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
         b.textContent = l[lang] || l.en; u.textContent = l.text;
-        a.appendChild(b); a.appendChild(document.createTextNode(' · ')); a.appendChild(u); band.appendChild(a);
+        a.appendChild(b); a.appendChild(u); band.appendChild(a);
       });
     }
     stage.classList.toggle('jn-has-end', (view || shell.state.view) === 'agenda');
