@@ -95,7 +95,7 @@ const data = {
   ],
   timeline: { checked: timeline.checked, papers: attachRefVideo(timeline.papers), series: timeline.series },
   // Footer band of the Agenda view (data/end-links.json): the GitHub link ships only when showRepoLink is true.
-  endLinks: [endLinks.site].concat(endLinks.youtube ? [endLinks.youtube] : [], endLinks.showRepoLink === true ? [endLinks.repo] : []),
+  endLinks: [endLinks.site].concat(endLinks.youtube ? [endLinks.youtube] : [], endLinks.showRepoLink === true ? [endLinks.repo] : [], [endLinks.talk]),
   videos: { channel: videos.channel },
   elided,
 };

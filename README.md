@@ -11,6 +11,11 @@ downloadable PDFs.
 This repository holds the whole talk as code: the slides, the deck player, the narration, the 3D room, the local
 authoring tools and the checks. The published site is static and works offline.
 
+## Watch the talk
+
+- [English](https://youtu.be/f4c7QDhpL-E)
+- [French](https://youtu.be/hQyJZ6WUpL8)
+
 ## How it was made
 
 - **Built by AI agents under one conductor session.** A Claude Code session orchestrated the work and delegated it

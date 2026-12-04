@@ -11,6 +11,11 @@ full-track, PDF téléchargeables.
 Ce dépôt contient toute la présentation sous forme de code : les slides, le lecteur, la narration, la salle 3D, les
 outils d'écriture locaux et les vérifications. Le site publié est statique et fonctionne hors ligne.
 
+## Voir la présentation
+
+- [Français](https://youtu.be/hQyJZ6WUpL8)
+- [Anglais](https://youtu.be/f4c7QDhpL-E)
+
 ## Comment ça a été fait
 
 - **Construit par des agents IA sous une session chef d'orchestre.** Une session Claude Code a orchestré le travail

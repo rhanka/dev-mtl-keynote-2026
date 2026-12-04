@@ -46,6 +46,10 @@
    chrono (bottom-right; the bottom 48 px stay clear). Chips wrap onto a second row rather than clip.
    It takes the place of the hint. */
 .jn-end { position: absolute; left: 44px; right: 44px; bottom: 60px; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; padding: 13px 20px; background: var(--navy-dark); border-radius: 16px; z-index: 3; }
+/* The deck chrono has a fixed size in the viewport while the stage scales down. */
+@media (max-height: 480px) and (min-aspect-ratio: 2/1) {
+  .jn-end { right: 200px; }
+}
 .jn-has-end .jn-end { display: flex; }
 .jn-has-end .ss-hint { display: none; }
 .ss-panel.is-open ~ .jn-end { right: 644px; }

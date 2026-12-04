@@ -161,6 +161,10 @@ body.dk-mob.hint .cine-hud{opacity:0}
 body.dk-mob.cine-on #dk-chrono{top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));right:auto;bottom:auto}
 body.dk-mob.cine-on.dk-wip-top:not(.pz-play) #dk-chrono{left:max(84px,calc(env(safe-area-inset-left,0px) + 84px))}
 body.dk-mob:not(.cine-on).dk-fs #dk-chrono,body.dk-mob:not(.cine-on).hint #dk-chrono{bottom:auto;top:calc(var(--st-y,0px) + var(--hd-h,44px) + 8px);right:max(12px,env(safe-area-inset-right,12px))}
+/* Keep the closing links clickable below the controls in short landscape windows. */
+@media (max-height:480px) and (min-aspect-ratio:2/1){
+  body.dk-agenda:not(.cine-on) :is(#bar,#pz-bar){bottom:auto;top:calc(var(--st-y,0px) + var(--hd-h,44px) + 8px)}
+}
 #dk-rot{position:fixed;left:50%;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 68px));transform:translateX(-50%);z-index:22;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:8px 10px 8px 14px;border-radius:999px;background:rgba(11,13,50,.9);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 13px/1.2 "Inter Variable",Inter,system-ui,sans-serif;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body.dk-mob.hint #dk-rot,body.dk-mob.dk-fs:not(.cine-on) #dk-rot{bottom:max(132px,calc(env(safe-area-inset-bottom,0px) + 128px))}
 #dk-rot[hidden]{display:none}
