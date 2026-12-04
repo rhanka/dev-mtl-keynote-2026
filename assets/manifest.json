@@ -601,26 +601,26 @@
   },
   {
    "path": "pdf/devmtl-2026-keynote-fast-track-en.pdf",
-   "sha256": "2bc27e8f9ff410566866b9bb0f64e4de66a7ba372aba68018801a326e35b0c33",
-   "size": 11191963,
+   "sha256": "b8b1e808ec16e10ed3da90a914ccf529f903a0f0987bf4255392d30e9748897b",
+   "size": 11128896,
    "group": "deck-pdf"
   },
   {
    "path": "pdf/devmtl-2026-keynote-fast-track-fr.pdf",
-   "sha256": "1c4e532660773034c4a97c5515930c6d6fad7502ddc04006d69bb5e8a27f0209",
-   "size": 11456332,
+   "sha256": "cf877d4efe79e49d466b0fbd47dc79a01899a95585eb66d72f4b236c62610934",
+   "size": 11146239,
    "group": "deck-pdf"
   },
   {
    "path": "pdf/devmtl-2026-keynote-full-track-en.pdf",
-   "sha256": "8bb59db62a998e5a3e93c4f58bbf144a65d13ee0f3c9cd986cb4ed550f082711",
-   "size": 15949150,
+   "sha256": "3866d3574144e4e739332fa18f298a24b3f4902724d7e4d768466775ac19de06",
+   "size": 14815047,
    "group": "deck-pdf"
   },
   {
    "path": "pdf/devmtl-2026-keynote-full-track-fr.pdf",
-   "sha256": "efbe840342672dccab0e7185107a1683314b0706d26a632c0a607126aa4aa611",
-   "size": 16344700,
+   "sha256": "d9af17cc4ad16b258811ecf3d60a1e2e1801ceb53fec070819415ef770bbc60c",
+   "size": 14971309,
    "group": "deck-pdf"
   },
   {
