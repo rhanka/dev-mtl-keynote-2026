@@ -207,8 +207,6 @@
    "avatar": {
     "pos": "tr"
    },
-   "advance": "slide",
-   "hold": 5,
    "sync": 6,
    "fr": [
     "J'ai commencé avec un livre à 17 ans sur les réseaux de neurones.",
