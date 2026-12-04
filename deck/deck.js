@@ -162,6 +162,7 @@
   function flat() { var r = RUNS[cur]; if (!r) return -1; var k = r.items.findIndex(function (it) { return it.v === view; }); return k < 0 ? -1 : r.at[k]; }
   function label() {
     var on = items.filter(function (x) { return x.on; }), i = flat(), n = i < 0 ? -1 : on.indexOf(items[i]);
+    document.body.classList.toggle('dk-agenda', !!(RUNS[cur] && RUNS[cur].s === 'journee' && view === 'agenda'));
     pos.textContent = (n < 0 ? '·' : n + 1) + ' / ' + on.length; $('pos').title = i < 0 ? '' : lab(items[i]);
     Array.prototype.forEach.call(panel.querySelectorAll('.it'), function (e) { e.classList.toggle('cur', +e.dataset.i === i); });
     drawHeader(); emitNav(); progress(); wipAt(); if (typeof writeHash === 'function') writeHash();

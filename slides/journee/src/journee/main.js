@@ -52,8 +52,9 @@
       bandLang = lang; band.textContent = '';
       links.forEach(function (l) {
         var a = document.createElement('a'), b = document.createElement('b'), u = document.createElement('span');
-        a.className = 'jn-end__link'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
-        b.textContent = l[lang] || l.en; u.textContent = l.text;
+        var url = typeof l.url === 'string' ? l.url : l.url[lang] || l.url.en;
+        a.className = 'jn-end__link'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        b.textContent = l[lang] || l.en; u.textContent = l.text || url.replace(/^https:\/\//, '');
         a.appendChild(b); a.appendChild(u); band.appendChild(a);
       });
     }

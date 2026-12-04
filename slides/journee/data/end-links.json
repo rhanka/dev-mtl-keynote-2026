@@ -3,5 +3,6 @@
  "showRepoLink": true,
  "site": { "fr": "/dev/mtl", "en": "/dev/mtl", "text": "www.dev-mtl.ca", "url": "https://www.dev-mtl.ca/" },
  "youtube": { "fr": "Les vidéos de /dev/mtl", "en": "/dev/mtl talks on YouTube", "text": "youtube.com/@dev-mtl-conf", "url": "https://www.youtube.com/@dev-mtl-conf" },
- "repo": { "fr": "Le code de cette présentation", "en": "The code of this talk", "text": "github.com/rhanka/dev-mtl-keynote-2026", "url": "https://github.com/rhanka/dev-mtl-keynote-2026" }
+ "repo": { "fr": "Le code de cette présentation", "en": "The code of this talk", "text": "github.com/rhanka/dev-mtl-keynote-2026", "url": "https://github.com/rhanka/dev-mtl-keynote-2026" },
+ "talk": { "fr": "Cette présentation en vidéo", "en": "This talk on video", "url": { "fr": "https://youtu.be/hQyJZ6WUpL8", "en": "https://youtu.be/f4c7QDhpL-E" } }
 }
