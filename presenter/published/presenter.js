@@ -408,11 +408,14 @@
 
   function stopAudio() { if (S.audio) { try { S.audio.pause(); } catch (e) { /* ignore */ } S.audio = null; S.audioKey = ''; } }
   function unfreeze() { if (S.held) { sendSlide(S.held, { type: 'resume' }); S.held = null; note_('release'); } if (S.frozen) { sendSlide(S.frozen, { type: 'resume' }); S.frozen = null; } }
+  function sendPresenterMode(slide, playing) {
+    sendSlide(slide, { type: 'presenter', playing: !!playing, controlsAdvance: !!playing && S.ch.advance !== 'slide', subs: O.subs });
+  }
   function notifyHost(playing) {
     var sl = S.key ? S.key.split('/')[0] : null;
-    if (S.hosted && S.hosted !== sl) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
-    if (sl) { sendSlide(sl, { type: 'presenter', playing: !!playing, subs: O.subs }); S.hosted = playing ? sl : null; }
-    else if (S.hosted) { sendSlide(S.hosted, { type: 'presenter', playing: false, subs: O.subs }); S.hosted = null; }
+    if (S.hosted && S.hosted !== sl) { sendPresenterMode(S.hosted, false); S.hosted = null; }
+    if (sl) { sendPresenterMode(sl, playing); S.hosted = playing ? sl : null; }
+    else if (S.hosted) { sendPresenterMode(S.hosted, false); S.hosted = null; }
   }
   function endBreath(cancel) {
     if (!(S.breathLeft > 0) && !S.breathSlide) return;
@@ -822,7 +825,7 @@
       S.slide[id] = m; note_('slide', { slide: id, view: m.view, sub: m.sub, playing: m.playing, anim: m.anim, st: m.t });
       if (S.mode !== 'playing' && S.breathLeft > 0 && S.breathSlide === id && (m.sub > 0 || (S.key && m.view !== S.key.split('/')[1]))) { S.breathLeft = 0; S.breathSlide = null; S.clipSub = null; }
     }
-    else if (m.type === 'ready') { var on = S.mode === 'playing' && !!(S.key && S.key.split('/')[0] === id); sendSlide(id, { type: 'presenter', playing: on, subs: O.subs }); if (on) S.hosted = id; }
+    else if (m.type === 'ready') { var on = S.mode === 'playing' && !!(S.key && S.key.split('/')[0] === id); sendPresenterMode(id, on); if (on) S.hosted = id; }
     else if (m.type === 'clip-sub' && S.breathLeft > 0 && S.breathSlide === id) { S.clipSub = { fr: m.fr || '', en: m.en || '' }; paintLive(true); }
     else if (m.type === 'clip-end' && S.breathLeft > 0 && S.breathSlide === id) { endBreath(false); }
     else if (m.type === 'pointer' && !Deck.on && S.key && S.key.split('/')[0] === id) explore();

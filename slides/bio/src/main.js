@@ -19,7 +19,7 @@
     var params = new URLSearchParams(location.search), hp = new URLSearchParams(location.hash.replace(/^#/, ''));
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || params.get('motion') === 'reduce';
     var SEG = D.story.segments, ANIM = D.story.anims[0].id; // one staging only: the tower (a stale #anim= in the URL is ignored)
-    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIM, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', presenter: null, sound: false, papers: false, hidden: false, seg: 0 };
+    var S = { lang: hp.get('lang') === 'fr' ? 'fr' : 'en', anim: ANIM, t: 0, playing: false, scrub: null, hold: hp.get('hold') === '1', presenter: null, controlsAdvance: false, sound: false, papers: false, hidden: false, seg: 0 };
     function T(key, vars) { var t = D.terms[key]; if (!t) return key; var s = t[S.lang] != null ? t[S.lang] : t.en; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); return s; }
 
     // ---------- DOM (same skeleton and class names as the journee shell) ----------
@@ -157,9 +157,10 @@
       else if (S.playing) {
         var before = S.t; S.t += dt;
         var i0 = scenes.locate(S.anim, before);
-        var manual = S.presenter === false, hold = S.hold || manual;
-        if (!isDefault()) { var se = segEnd(i0); if ((manual || before < se) && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !hold) seek(nx, true); else setPlaying(false); } }
-        else if (hold) { var hp2 = holdPoint(i0); if ((manual || before < hp2) && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
+        // When the presenter advances the chapter, let the scene play to its own end and wait there.
+        var waitForNext = S.presenter === false || S.controlsAdvance, hold = S.hold || waitForNext;
+        if (!isDefault()) { var se = segEnd(i0); if ((waitForNext || before < se) && S.t >= se) { var nx = nextInSeq(i0); S.t = se; if (nx >= 0 && !hold) seek(nx, true); else setPlaying(false); } }
+        else if (hold) { var hp2 = holdPoint(i0); if ((waitForNext || before < hp2) && S.t >= hp2 && hp2 < a.total) { S.t = hp2; setPlaying(false); } }
         if (S.t >= a.total) { S.t = a.total; setPlaying(false); }
         if (S.playing) audioTick(before, S.t);
       }
@@ -261,7 +262,7 @@
       else if (ty === 'sequence') setSequence(m.views);
       else if (ty === 'play') setPlaying(true);
       else if (ty === 'pause') pause(); else if (ty === 'resume') resume();
-      else if (ty === 'presenter') { S.presenter = !!m.playing; if (!S.presenter && S.playing) { var hi = holdPoint(curSeg()); if (hi < AN().total && S.t >= hi) { S.t = hi; setPlaying(false); } } }
+      else if (ty === 'presenter') { S.presenter = !!m.playing; S.controlsAdvance = S.presenter && m.controlsAdvance === true; if (!S.presenter && S.playing) { var hi = holdPoint(curSeg()); if (hi < AN().total && S.t >= hi) { S.t = hi; setPlaying(false); } } }
       else if (ty === 'state') post(stateMsg());
     }
     window.addEventListener('message', onMsg);
