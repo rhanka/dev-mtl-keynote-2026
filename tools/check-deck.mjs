@@ -1459,7 +1459,7 @@ async function runViewerSample(url, errs, ext) {
     ok(a1 !== a0, 'viewer-sample: navigation clavier →/← (' + a0 + ' → ' + a1 + ' → ' + a0 + ')');
     // Quick speaker -> screen sync check
     const pScr = await ctx.newPage(), pSpk = await ctx.newPage();
-    hookPage(pScr, errs, ext); hookPage(pSpk, errs, ext);
+    hookPage(pScr, errs, ext, [SYNC_REM]); hookPage(pSpk, errs, ext, [SYNC_REM]); // the role= pages talk to the (routed) sync service by design
     await pScr.goto(url + '?role=screen&sound=0');
     await pSpk.goto(url + '?role=speaker');
     await pScr.waitForFunction(() => window.DeckSync && !Deck.state().transition, null, { timeout: 20000 });
