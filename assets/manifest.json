@@ -164,7 +164,7 @@
     "cinematic/dist/avatar.js"
    ],
    "what": "The speaker's realistic 3D avatar of the cinematic mode (embedded glTF, consent marker set).",
-   "source": "presenter/private/avatar/web/avatar-real-v3.js (group avatar-source), from the speaker's own capture",
+   "source": "presenter/private/avatar/web/avatar-real-v5.js (group avatar-source), from the speaker's own capture",
    "regenerate": [
     "node tools/publish-media.mjs --avatar",
     "node tools/assets-push.mjs --group avatar"
@@ -176,7 +176,7 @@
    "id": "avatar-source",
    "class": "owner-biometric",
    "include": [
-    "presenter/private/avatar/web/avatar-real-v3.js"
+    "presenter/private/avatar/web/avatar-real-v5.js"
    ],
    "what": "Private input of tools/publish-media.mjs --avatar.",
    "source": "owner capture pipeline (presenter/private/avatar)",
@@ -595,8 +595,8 @@
   },
   {
    "path": "cinematic/dist/avatar.js",
-   "sha256": "a5287f21751b89e5bf9c4aca83792b64448cdd31cd726ab61a9a02696063617c",
-   "size": 7143637,
+   "sha256": "b5562cce16684135a27fa7329a582182ade46fd620aeac879979d9e546fe66a0",
+   "size": 11396072,
    "group": "avatar"
   },
   {
@@ -627,6 +627,12 @@
    "path": "presenter/private/avatar/web/avatar-real-v3.js",
    "sha256": "0fb73f2198c093ddc84eaad895c65cf9b1c67c17fe80a20fa76d93e4890f6abd",
    "size": 7143369,
+   "group": "avatar-source"
+  },
+  {
+   "path": "presenter/private/avatar/web/avatar-real-v5.js",
+   "sha256": "4263e20fa9802c1afee23797099347a85352b55ffd94f284ea03abbe8ff41d6d",
+   "size": 11395819,
    "group": "avatar-source"
   },
   {
