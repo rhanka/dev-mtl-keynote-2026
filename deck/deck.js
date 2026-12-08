@@ -881,9 +881,9 @@
     else lockLandscape(function () { rotNeeded = true; updateRotHint(); });
   }
   function hookFrameTap(fEl) {
-    if (!MOB) return;
     try {
       var w = fEl && fEl.contentWindow; if (!w || w.__dkTap) return; w.__dkTap = 1;
+      if (!MOB) { w.addEventListener('click', function (e) { onFirstDeskGesture(e); }, true); w.addEventListener('keydown', function (e) { onFirstDeskGesture(e); }, true); return; }
       w.addEventListener('pointerdown', onFirstTapDown, true); w.addEventListener('pointerup', onFirstTap, true); w.addEventListener('click', onFirstTap, true);
     } catch (e) { /* file:// */ }
   }
@@ -892,6 +892,19 @@
     window.addEventListener('pointerup', onFirstTap, true);
     window.addEventListener('click', onFirstTap, true);
   }
+  // Desktop: the deck starts by itself (presenter.js « autostart »), and the visitor's first gesture anywhere (click or key) also
+  // opens fullscreen, once. Browsers refuse fullscreen without a gesture. Not on ?autoplay=0, a sync role, nor the checks.
+  var deskFsDone = false;
+  function onFirstDeskGesture(e) {
+    if (deskFsDone || !PUB || window.DECK_NO_AUTOSTART || /[?&]autoplay=0(?:&|$)/.test(location.search)) return;
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^(F11|F12|Escape|Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(e.key))) return;
+    if (e.type === 'click' && e.button > 0) return;
+    var t = e.target;
+    deskFsDone = true;
+    if (t && t.closest && t.closest('#full,#cine-ov-fs,input,textarea,select,[contenteditable="true"]')) return;
+    if (!isFs()) enterFullscreen(false);
+  }
+  if (!MOB) { window.addEventListener('click', onFirstDeskGesture, true); window.addEventListener('keydown', onFirstDeskGesture, true); }
   window.__kdNavV2 = 1;
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') kbd = true;
