@@ -5,7 +5,7 @@
 //             from presenter/private/voice/<lang>-<set>), audio encoded to AAC 96 kb/s; the recording-studio file is left out.
 //             The site build hosts it with PRESENTER=voice. The scenarios of presenter/scenarios/published.json go with it
 //             (presenter/published/scenarios/<name>/: texts, and the takes of their changed chapters only).
-//   --avatar  cinematic/dist/avatar.js: presenter/private/avatar/web/avatar-<name>.js (default real-v5), with its private
+//   --avatar  cinematic/dist/avatar.js: presenter/private/avatar/web/avatar-<name>.js (default real-v6), with its private
 //             header replaced by the credits and the consent marker of the embedded glTF set to the given consent.
 //             The site build loads it in the cinematic mode whenever the file exists.
 // Inputs stay private (presenter/private is git-ignored); only these two outputs are committed.
@@ -31,7 +31,7 @@ if (both || has('voice')) {
 }
 
 if (both || has('avatar')) {
-  const name = arg('name', 'real-v5'), src = path.join(root, 'presenter/private/avatar/web/avatar-' + name + '.js'), out = path.join(root, 'cinematic/dist/avatar.js');
+  const name = arg('name', 'real-v6'), src = path.join(root, 'presenter/private/avatar/web/avatar-' + name + '.js'), out = path.join(root, 'cinematic/dist/avatar.js');
   if (!fs.existsSync(src)) { console.error('no avatar bundle at ' + path.relative(root, src)); process.exit(1); }
   let js = fs.readFileSync(src, 'utf8');
   const m = /var s="([A-Za-z0-9+/=]+)"/.exec(js); if (!m) { console.error('embedded glTF not found in ' + path.basename(src)); process.exit(1); }
