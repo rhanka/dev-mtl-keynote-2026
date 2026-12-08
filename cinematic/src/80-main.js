@@ -407,7 +407,9 @@ function createCinematic(opts) {
 
   // ---------- size, quality ----------
   let W = 2, H = 2;
-  function resize() { W = Math.max(2, root.clientWidth || window.innerWidth); H = Math.max(2, root.clientHeight || window.innerHeight); renderer.setSize(W, H, false); post.resize(W, H, QUALITY[C.quality]); dirty = true; }
+  // The scene renders at the device pixel ratio, capped per quality level (high 2, medium 1.5, low 1): at a ratio of 1 a phone (ratio 2.5 to 3)
+  // upscaled a CSS-size frame and the mode looked blurred. The frame-rate watch below still steps the quality, hence the ratio, down.
+  function resize() { W = Math.max(2, root.clientWidth || window.innerWidth); H = Math.max(2, root.clientHeight || window.innerHeight); const q = QUALITY[C.quality], dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, q.dpr || 1)); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); post.resize(W * dpr, H * dpr, q); dirty = true; }
   C.setQuality = function (q) { if (!QUALITY[q]) return; C.quality = q; const s = QUALITY[q].shadow; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } root.classList.toggle('cine-q-low', q === 'low'); resize(); fpsWin = []; };
   key.shadow.mapSize.set(QUALITY[C.quality].shadow, QUALITY[C.quality].shadow); root.classList.toggle('cine-q-low', C.quality === 'low');
 
