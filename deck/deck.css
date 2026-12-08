@@ -155,6 +155,18 @@ body.sync-on .dk-help-list kbd{background:#1c2266;border-color:#4a54a8;color:#ff
 body.dk-mob #bar{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:flex-end;right:max(12px,env(safe-area-inset-right,12px));bottom:max(12px,env(safe-area-inset-bottom,12px))}
 body.dk-mob #bar button{min-width:44px;min-height:44px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center}
 body.dk-mob.dk-fs:not(.cine-on) #bar{opacity:1}
+/* Cinematic mode covers the stage: the header goes away and the bar keeps a single row of round buttons, without its white
+   card. The presenter layout keeps the bar at the top of its freed band (deck.css, body.pz-play) with the height of the
+   slide box: on a phone in portrait that box is far lower than a row, so the card grew over half the scene. */
+body.dk-mob.cine-on #hd{opacity:0;pointer-events:none}
+body.dk-mob.cine-on #bar{padding:0;gap:6px;background:none;box-shadow:none;pointer-events:none}
+body.dk-mob.cine-on #bar > *{display:none}
+body.dk-mob.cine-on #bar :is(#prev,#pos,#next,#full){display:flex;pointer-events:auto;align-items:center;justify-content:center;height:30px;border:0;border-radius:999px;background:rgba(11,13,50,.74);color:#fff;line-height:1}
+body.dk-mob.cine-on #bar #pos{min-width:58px;font-size:12px}
+body.dk-mob.cine-on #bar :is(#prev,#next,#full){width:30px;min-width:30px;min-height:30px;padding:0;font-size:14px}
+body.dk-mob.cine-on #bar #full.on{background:var(--navy)}
+/* ... and the rotation prompt sits on the row above the bar. */
+body.dk-mob.cine-on #dk-rot{bottom:calc(max(12px,env(safe-area-inset-bottom,12px)) + 42px)}
 body.dk-mob #pz-bar{display:none!important}
 body.dk-mob.hint .cine-hud{opacity:0}
 #full.on{background:var(--navy);color:#fff}
