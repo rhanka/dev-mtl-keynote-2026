@@ -879,6 +879,7 @@
     firstTapDone = true;
     if (!isFs()) enterFullscreen(true);
     else lockLandscape(function () { rotNeeded = true; updateRotHint(); });
+    if (PUB && !window.DECK_NO_AUTOSTART && !/[?&]autoplay=0(?:&|$)/.test(location.search)) playAfterFirstGesture(t);
   }
   function hookFrameTap(fEl) {
     try {
@@ -903,6 +904,16 @@
     deskFsDone = true;
     if (t && t.closest && t.closest('#full,#cine-ov-fs,input,textarea,select,[contenteditable="true"]')) return;
     if (!isFs()) enterFullscreen(false);
+    if (e.type === 'click') playAfterFirstGesture(t);
+  }
+  // That first gesture also cancels the 3 s autostart (presenter.js: the viewer has the hand). A click that was not aimed at a
+  // control therefore starts the run itself, so that a visitor who clicks early gets both fullscreen and playback.
+  function playAfterFirstGesture(t) {
+    if (t && t.closest && t.closest('button,a,[role="button"],#bar,#pz-bar,#panel,.dk-modal')) return;
+    var P = window.Presenter, wasPlaying = true;
+    try { wasPlaying = !(P && P.state && P.play) || P.state().mode === 'playing'; } catch (err) { /* no presenter */ }
+    if (wasPlaying) return;                                                      // already running: the click keeps its own meaning
+    setTimeout(function () { try { if (P.state().mode !== 'playing') P.play(); } catch (err) { /* ignore */ } }, 0);
   }
   if (!MOB) { window.addEventListener('click', onFirstDeskGesture, true); window.addEventListener('keydown', onFirstDeskGesture, true); }
   window.__kdNavV2 = 1;
