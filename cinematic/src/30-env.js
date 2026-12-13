@@ -1,15 +1,15 @@
-// The place: an invented industrial quay on a wide river under the light rain of late November, a city on
-// the far bank, a steel bridge, silos, containers, a crane, a moored barge. Nothing here copies a real skyline or landmark.
+// The place: an invented industrial quay in the late-November rain, with a Montréal skyline across the river.
+// The foreground bridge, silos, containers, crane and barge belong to the invented quay.
 const QUAY_X = 124, RIVER_Y = -7;
 function makeEnv(post, q) {
-  const g = new THREE.Group(), S = surfaces(), R = rng(2026), upd = [], hideInMirror = [], lampMats = [];
+  const g = new THREE.Group(), R = rng(2026), upd = [], hideInMirror = [], lampMats = [];
   // ---- ground ----
   const quayMat = reflective(pbr('quay', { roughness: 1, normalScale: 0.55 }), post, 1, 1);
   const land = new THREE.Mesh(new THREE.PlaneGeometry(5200, 6400), new THREE.MeshStandardMaterial({ color: 0x4f5459, roughness: 0.8, envMapIntensity: 0.7 })); land.rotation.x = -Math.PI / 2; land.position.set(QUAY_X - 2600, -0.5, 0); land.receiveShadow = false; land.userData.dyn = true; g.add(land); hideInMirror.push(land);
   const quay = new THREE.Mesh(new THREE.PlaneGeometry(520, 760, 1, 1), quayMat); quay.rotation.x = -Math.PI / 2; quay.position.set(QUAY_X - 260, -0.12, 0); quay.receiveShadow = true;
   quay.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 46 : 31); }); g.add(quay); hideInMirror.push(quay); quay.userData.dyn = true;
-  const wall = box(g, pbr('concrete', { color: 0x8a8d92 }), QUAY_X + 0.5, -22, 0, 1.2, 22, 760, { tile: 0.04 }); wall.castShadow = false;
-  box(g, pbr('concrete', { color: 0xb9b6ae }), QUAY_X - 1.2, -0.12, 0, 2.4, 0.5, 760, { tile: 0.05, noShadow: true });
+  box(g, pbr('wall', { color: 0x8a8d92, normalScale: 0.75 }), QUAY_X + 0.5, -22, 0, 1.2, 22, 760, { tile: 0.08, noShadow: true });
+  box(g, pbr('wall', { color: 0xb9b6ae, normalScale: 0.65 }), QUAY_X - 1.2, -0.12, 0, 2.4, 0.5, 760, { tile: 0.08, noShadow: true });
   // rails set in the quay, bollards
   const steel = pbr('steel', { color: 0x8c9096 }), dark = flat(0x1b1d22, 0.55, 0.6);
   [-52, -46.5].forEach((z) => { box(g, steel, -60, -0.1, z, 360, 0.32, 0.5, { noShadow: true }); });
@@ -43,7 +43,7 @@ function makeEnv(post, q) {
   for (let i = (q === 'low' ? 90 : 260) * 6; i > 0; i--) R();   // keeps the random sequence of the layout below (city, containers) as it was
   const Q = new THREE.Quaternion();
 
-  // ---- far bank: an invented city, a ridge behind it ----
+  // ---- far bank: waterfront blocks with the Montréal silhouette behind them ----
   const NB = q === 'low' ? 150 : 330, cityMat = new THREE.ShaderMaterial({ uniforms: ATM,
     vertexShader: 'attribute float aSeed; varying vec3 vP, vN, vS; varying float vSeed; void main(){ vSeed = aSeed; vN = normalize(mat3(instanceMatrix) * normal); vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vP = position * vS; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 uSunDir, uSunCol, uZen, uHor; uniform float uCity; varying vec3 vP, vN, vS; varying float vSeed;
@@ -63,18 +63,36 @@ function makeEnv(post, q) {
   for (let i = 0; i < NB; i++) {
     const z = (R() - 0.5) * 2300, core = Math.exp(-Math.pow((z + 120) / 330, 2)), x = 760 + R() * 330, w = 22 + R() * 46, d = 22 + R() * 46;
     const hh = 26 + R() * 60 + core * (70 + R() * 240) * (0.4 + 0.6 * R());
-    M.compose(V3(x, RIVER_Y + 6, z), Q.identity(), V3(w, hh, d)); city.setMatrixAt(i, M); seeds[i] = R();
+    // Keep the existing waterfront and leave a low foreground in front of the landmark outline.
+    const height = lerp(Math.min(hh, 18), hh, smooth((Math.abs(z) - 1000) / 150));
+    M.compose(V3(x, RIVER_Y + 6, z), Q.identity(), V3(w, height, d)); city.setMatrixAt(i, M); seeds[i] = R();
   }
   cg.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1)); city.frustumCulled = false; g.add(city);
   // the land side: low warehouses and blocks, far enough to stay a backdrop
   const NL = q === 'low' ? 70 : 150, cg2 = new THREE.BoxGeometry(1, 1, 1), seeds2 = new Float32Array(NL), town = new THREE.InstancedMesh(cg2, cityMat, NL); cg2.translate(0, 0.5, 0);
   for (let i = 0; i < NL; i++) { const side = i % 3, x = side === 0 ? -330 - R() * 900 : -280 + R() * 330, z = side === 0 ? (R() - 0.5) * 2400 : (side === 1 ? 1 : -1) * (470 + R() * 800); M.compose(V3(x, -0.5, z), Q.identity(), V3(40 + R() * 90, 14 + R() * 30 + (R() > 0.85 ? 60 * R() : 0), 40 + R() * 80)); town.setMatrixAt(i, M); seeds2[i] = R(); }
   cg2.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds2, 1)); town.frustumCulled = false; g.add(town);
-  box(g, flat(0x15171c, 0.9), 930, RIVER_Y, 0, 420, 6.5, 2600, { noShadow: true });      // far embankment
-  const ridgeMat = new THREE.ShaderMaterial({ uniforms: ATM, vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uZen, uHor; varying vec3 vP; void main(){ gl_FragColor = vec4(mix(uHor * 0.16, uZen * 0.2, 0.5) * (0.5 + vP.y / 600.0), 1.0); }' });
-  const rs = new THREE.Shape(); rs.moveTo(-1500, 0); for (let i = 0; i <= 60; i++) { const u = i / 60, zz = -1500 + u * 3000; rs.lineTo(zz, 60 + 230 * Math.exp(-Math.pow((zz + 250) / 520, 2)) + 22 * Math.sin(u * 23) + 14 * Math.sin(u * 61)); } rs.lineTo(1500, 0);
-  const ridge = new THREE.Mesh(new THREE.ShapeGeometry(rs), ridgeMat); ridge.rotation.y = -Math.PI / 2; ridge.position.set(1420, RIVER_Y, 0); ridge.userData.dyn = true; g.add(ridge);
+  box(g, flat(0x15171c, 0.9), 1085, RIVER_Y, 0, 730, 6.5, 3100, { noShadow: true });      // far embankment reaches the skyline
+  const skylineMap = new THREE.Texture(DECOR_IMAGES.skyline);
+  skylineMap.needsUpdate = true;
+  const skylineMat = new THREE.ShaderMaterial({ uniforms: { ...ATM, tSkyline: { value: skylineMap } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tSkyline; uniform vec3 uHor, uFogCol; uniform float uCity; varying vec2 vUv;
+      void main() {
+        // Alpha carries the silhouette. Red holds the façade windows and the cross.
+        vec4 mask = texture2D(tSkyline, vUv);
+        if (mask.a < 0.28) discard;
+        vec3 body = uHor * 0.088 + uFogCol * 0.065;
+        float lamps = smoothstep(0.35, 1.15, uCity);
+        vec3 colour = body + vec3(1.0, 0.82, 0.62) * mask.r * lamps * 2.0;
+        gl_FragColor = vec4(colour, 1.0);
+      }` });
+  skylineMat.map = skylineMap; // Released by disposeTree with the other scene textures.
+  const skylineWidth = 3030, skylineHeight = skylineWidth * skylineMap.image.height / skylineMap.image.width;
+  const skyline = new THREE.Mesh(new THREE.PlaneGeometry(skylineWidth, skylineHeight), skylineMat);
+  skyline.rotation.y = -Math.PI / 2;
+  skyline.position.set(1420, RIVER_Y - 1 + skylineHeight / 2, 0);
+  g.add(skyline);
 
   // ---- a steel through-truss bridge upstream ----
   const br = new THREE.Group(), bz = -430, bm = flat(0x23303a, 0.6, 0.7); br.position.set(0, 0, bz); g.add(br);

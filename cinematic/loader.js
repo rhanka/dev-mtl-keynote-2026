@@ -53,7 +53,14 @@
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('cannot load ' + src)); }; document.head.appendChild(s); }); }
   function load() {
     if (inst) return Promise.resolve(inst); if (failed) { unavailable(); return Promise.resolve(null); }
-    if (!loading) { t0 = performance.now(); loading = (cfg.avatar ? script(cfg.avatar).catch(function () {}) : Promise.resolve()).then(function () { return window.__CinematicModule ? null : script(cfg.src); }).then(create, function (e) { failed = e.message; console.error('[cinematic]', e); unavailable(); return null; }).then(function (i) { loading = null; return i; }); }
+    if (!loading) {
+      t0 = performance.now();
+      loading = (cfg.avatar ? script(cfg.avatar).catch(function () {}) : Promise.resolve())
+        .then(function () { return window.__CinematicModule ? null : script(cfg.src); })
+        .then(function () { var prepare = window.__CinematicModule.prepareDecor; if (prepare) return prepare(); })
+        .then(create, function (e) { failed = e.message; console.error('[cinematic]', e); unavailable(); return null; })
+        .then(function (i) { loading = null; return i; });
+    }
     return loading;
   }
   var lastToggle = 0;

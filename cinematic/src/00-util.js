@@ -1,4 +1,4 @@
-// Small helpers and procedural textures (no image file anywhere in this mode).
+// Small helpers, procedural textures and inlined image maps.
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -39,6 +39,36 @@ function surface(size, o) {
   return { map: T(cm, true), normalMap: T(cn), roughnessMap: T(cr) };
 }
 const SURF = {};
+const DECOR_IMAGES = {};
+let decorReady;
+function prepareDecor() {
+  if (!decorReady) {
+    const load = (uri) => {
+      const img = new Image();
+      img.src = uri;
+      return img.decode().then(() => img);
+    };
+    const entries = Object.entries(DECOR).map(async ([kind, maps]) => {
+      DECOR_IMAGES[kind] = kind === 'skyline' ? await load(maps) :
+        Object.fromEntries(await Promise.all(Object.entries(maps).map(async ([key, uri]) => [key, await load(uri)])));
+    });
+    decorReady = Promise.all(entries);
+  }
+  return decorReady;
+}
+function photoSurface(kind, repeatX = 1, repeatY = 1) {
+  const images = DECOR_IMAGES[kind];
+  function map(key) {
+    const texture = new THREE.Texture(images[key]);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    texture.anisotropy = key === 'albedo' ? 8 : 2;
+    if (key === 'albedo') texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }
+  return { map: map('albedo'), normalMap: map('normal'), roughnessMap: map('roughness') };
+}
 function surfaces() {
   if (SURF.concrete) return SURF;
   const n1 = makeNoise(11, 64), n2 = makeNoise(23, 64), n3 = makeNoise(37, 64);
@@ -51,10 +81,9 @@ function surfaces() {
     height: (u, v) => 0.5 * f(n2, u, v, 10, 5) + 0.5 * f(n1, u, v, 64, 2),
     color: (h, u, v) => { const s = 0.13 + h * 0.2 + 0.07 * f(n3, u, v, 4, 3); return [s * 0.97, s, s * 1.05]; },
     rough: (h, u, v) => 0.5 + 0.45 * f(n1, u, v, 5, 4) });
-  SURF.brick = surface(512, { bump: 3,
-    height: (u, v) => { const r = Math.floor(v * 16), x = (u * 8 + (r % 2) * 0.5) % 1, y = (v * 16) % 1; const m = Math.min(x, 1 - x) < 0.03 || Math.min(y, 1 - y) < 0.07; return m ? 0.15 : 0.6 + 0.3 * f(n1, u, v, 40, 2); },
-    color: (h, u, v) => { if (h < 0.2) return [0.5, 0.48, 0.45]; const r = Math.floor(v * 16), b = Math.floor(u * 8 + (r % 2) * 0.5), t = n2(b * 3.1 + 0.5, r * 2.7 + 0.5), s = 0.75 + 0.5 * f(n3, u, v, 30, 2); return [(0.30 + 0.12 * t) * s, (0.15 + 0.05 * t) * s, (0.115 + 0.04 * t) * s]; },
-    rough: (h) => (h < 0.2 ? 0.95 : 0.78) });
+  SURF.brick = photoSurface('brick');
+  SURF.wall = photoSurface('concrete');
+  SURF.floor = photoSurface('floor', 10, 3.75); // 3 m per tile at the factory's world scale
   SURF.steel = surface(256, { bump: 0.6,
     height: (u, v) => 0.5 * n1(u * 3, v * 64) + 0.5 * f(n2, u, v, 6, 3),
     color: (h) => { const s = 0.5 + h * 0.18; return [s, s * 1.01, s * 1.03]; },

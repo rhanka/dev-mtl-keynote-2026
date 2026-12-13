@@ -73,7 +73,7 @@ function createCinematic(opts) {
   const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
   const env = makeEnv(post, C.quality); scene.add(env.group);
   const stage = makeStage(); scene.add(stage.group); stage.attach(opts.stageEl || null);
-  const kit = makeFactoryKit(post), factory = new THREE.Group(); scene.add(factory);
+  const kit = makeFactoryKit(post, C.quality), factory = new THREE.Group(); scene.add(factory);
   const key = new THREE.DirectionalLight(0xffffff, 1); key.castShadow = true; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.35; key.shadow.radius = 2.5;
   const sc = key.shadow.camera; sc.left = -120; sc.right = 130; sc.top = 100; sc.bottom = -80; sc.near = 20; sc.far = 800; scene.add(key, key.target);
   const hallLights = [[-4, 21, 6], [28, 21, 0], [52, 21, 6]].map((p) => { const l = new THREE.PointLight(0xffd6a6, 0, 110, 1.7); l.position.set(p[0], p[1], p[2]); scene.add(l); return l; });
@@ -410,7 +410,19 @@ function createCinematic(opts) {
   // The scene renders at the device pixel ratio, capped per quality level (high 2, medium 1.5, low 1): at a ratio of 1 a phone (ratio 2.5 to 3)
   // upscaled a CSS-size frame and the mode looked blurred. The frame-rate watch below still steps the quality, hence the ratio, down.
   function resize() { W = Math.max(2, root.clientWidth || window.innerWidth); H = Math.max(2, root.clientHeight || window.innerHeight); const q = QUALITY[C.quality], dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, q.dpr || 1)); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); post.resize(W * dpr, H * dpr, q); dirty = true; }
-  C.setQuality = function (q) { if (!QUALITY[q]) return; C.quality = q; const s = QUALITY[q].shadow; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } root.classList.toggle('cine-q-low', q === 'low'); resize(); fpsWin = []; };
+  C.setQuality = function (q) {
+    if (!QUALITY[q]) return;
+    C.quality = kit.quality = q;
+    if (kit.setFloorQuality) kit.setFloorQuality(q);
+    const s = QUALITY[q].shadow;
+    if (key.shadow.mapSize.x !== s) {
+      key.shadow.mapSize.set(s, s);
+      if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    }
+    root.classList.toggle('cine-q-low', q === 'low');
+    resize();
+    fpsWin = [];
+  };
   key.shadow.mapSize.set(QUALITY[C.quality].shadow, QUALITY[C.quality].shadow); root.classList.toggle('cine-q-low', C.quality === 'low');
 
   // ---------- loop ----------
@@ -560,4 +572,4 @@ function createCinematic(opts) {
   resize(); applyDay(0);
   return C;
 }
-window.__CinematicModule = { create: createCinematic, version: 1, views: Object.keys(LAYOUT.views), textVisemes: textVisemes };
+window.__CinematicModule = { create: createCinematic, prepareDecor: prepareDecor, version: 1, views: Object.keys(LAYOUT.views), textVisemes: textVisemes };
