@@ -2,12 +2,14 @@
 // same ids, same coordinates, same units (a person is 7.4 units tall, so 1 unit is about 0.24 m).
 // Building parts are modelled at their slide position; movable ones around their own origin.
 const ACCENT = 0xe87432, TEAL = 0x58d6ff;
-function makeFactoryKit(post) {
-  const S = surfaces(), K = { anim: [], texts: {}, halls: [], mirrorHide: [], mirror: null, mirrorE: 1 };
+function makeFactoryKit(post, quality) {
+  const S = surfaces(), K = { quality, anim: [], texts: {}, halls: [], mirrorHide: [], mirror: null, mirrorE: 1 };
   const concrete = pbr('concrete', { color: 0xbfbdb7 }), concreteD = pbr('concrete', { color: 0x8e8f92 }), brick = pbr('brick'), steel = pbr('steel', { color: 0x9aa0a8 }), steelD = flat(0x23262c, 0.45, 0.85),
     paintW = flat(0xe9e7e1, 0.42, 0.1), paintY = flat(0xd9a520, 0.5, 0.1), rubber = flat(0x15161a, 0.85), wood = flat(0x8a6a48, 0.7), white = flat(0xf2f1ec, 0.35), accent = flat(ACCENT, 0.5, 0.1),
     glass = new THREE.MeshStandardMaterial({ color: 0xa9c6d8, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 1.6, side: THREE.DoubleSide }),
     warmWin = glow(0xffc27a, 1.1), teal = glow(TEAL, 2.4), warm = glow(0xffd9a8, 1.5), green = glow(0x6dffa0, 2.2), orangeGlow = glow(ACCENT, 2.2), cardboard = flat(0xb08a5a, 0.85), tote = flat(0x2c4a66, 0.55, 0.1);
+  const wallConcrete = pbr('wall', { color: 0xbfbdb7, normalScale: 0.65 });
+  brick.normalScale.setScalar(0.75);
   K.lampMats = [[warm, 1.5], [warmWin, 1.1]];
   const grp = () => new THREE.Group();
   function screenMat(w, h, draw, k) { const t = textTex(w, h, draw); t.set(); const m = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.3, emissive: 0xffffff, emissiveMap: t.tex, emissiveIntensity: k || 1.4 }); m.userData.t = t; return m; }
@@ -22,14 +24,49 @@ function makeFactoryKit(post) {
   const B = {};
   // ---------- building ----------
   B.floor = function () {
-    const g = grp(), t = textTex(1024, 384, function (x, w, h) {
-      x.fillStyle = '#8f8f8c'; x.fillRect(0, 0, w, h); const r = rng(5); for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (r() > 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.02 + r() * 0.05) + ')'; x.fillRect(r() * w, r() * h, 1 + r() * 26, 1 + r() * 3); }
+    const g = grp(), marks = textTex(1024, 384, function (x, w, h) {
       x.strokeStyle = '#d6a31e'; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20);
       x.setLineDash([22, 14]); x.lineWidth = 4; x.strokeStyle = '#e6e3da'; x.beginPath(); x.ellipse(w * (26 + 64) / 128, h * (24 - 3) / 48, w * 30 / 128, h * 17 / 48, 0, 0, TAU); x.stroke();
       x.setLineDash([]); x.strokeStyle = '#d6a31e'; x.strokeRect(w * (64 - 16) / 128, h * (24 + 4.5) / 48, w * 18 / 128, h * 15.5 / 48);
-    }); t.set();
-    const m = reflective(new THREE.MeshStandardMaterial({ map: t.tex, roughness: 1, roughnessMap: S.concrete.roughnessMap, normalMap: S.concrete.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }), post, 1, 0);   // indoors: polished, dry
-    m.roughnessMap = S.concrete.roughnessMap; m.roughness = 0.5;
+    }); marks.set();
+    const m = reflective(pbr('floor', { roughness: 0.72, normalScale: 0.55 }), post, 1, 0);
+    // Paint uses the full slab UVs. The concrete maps tile independently underneath it.
+    m.floorMarks = marks.tex;
+    const compileReflection = m.onBeforeCompile;
+    const compilePaint = function (shader) {
+      compileReflection(shader);
+      shader.uniforms.tFloorMarks = { value: m.floorMarks };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vFloorUv;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFloorUv = uv;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tFloorMarks; varying vec2 vFloorUv;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\nvec4 paint = texture2D(tFloorMarks, vFloorUv); diffuseColor.rgb = mix(diffuseColor.rgb, paint.rgb, 0.85 * paint.a);');
+    };
+    K.setFloorQuality = function (q) {
+      const low = q === 'low';
+      if (low && !m.floorLowMap) {
+        // Composite the paint once at low quality to keep a single albedo sample per pixel.
+        const albedo = S.floor.map, image = albedo.image, ink = marks.tex.image;
+        const canvas = document.createElement('canvas');
+        canvas.width = ink.width; canvas.height = ink.height;
+        const ctx = canvas.getContext('2d');
+        const tile = ctx.createPattern(image, 'repeat');
+        const sx = canvas.width / (image.width * albedo.repeat.x);
+        const sy = canvas.height / (image.height * albedo.repeat.y);
+        tile.setTransform(new DOMMatrix().scale(sx, sy));
+        ctx.fillStyle = tile;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(ink, 0, 0);
+        m.floorLowMap = new THREE.CanvasTexture(canvas);
+        m.floorLowMap.colorSpace = THREE.SRGBColorSpace;
+      }
+      m.map = low ? m.floorLowMap : S.floor.map;
+      m.onBeforeCompile = low ? (shader) => compileReflection(shader) : compilePaint;
+      m.needsUpdate = true;
+    };
+    K.setFloorQuality(K.quality);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(128, 48), m); f.rotation.x = -Math.PI / 2; f.position.y = 0.02; f.receiveShadow = true; K.mirrorHide.push(f); f.userData.dyn = true; g.add(f);
     box(g, concreteD, 0, -1.6, 0, 128.6, 1.58, 48.6, { noShadow: true });
     // the hall above the open part: steel frames and a glass roof (not in the ink drawing, shown once the scene is real)
@@ -41,17 +78,17 @@ function makeFactoryKit(post) {
     });
     [-24, -12, 0, 12, 24].forEach((z) => box(hall, steelD, 21, 25.9, z, 86.6, 0.6, 0.6));
     const roof = plane(hall, glass, 21, 26.6, 0, 86, 48.6, 0, -Math.PI / 2); roof.userData.noMirror = true;
-    box(hall, concrete, 64.5, 11.5, -5.5, 1, 10.5, 9.4, { noShadow: true, tile: 0.05 });                                      // lintel over the ramp opening
+    box(hall, wallConcrete, 64.5, 11.5, -5.5, 1, 10.5, 9.4, { noShadow: true, tile: 0.08 });                                  // lintel over the ramp opening
     for (let x = -12; x <= 56; x += 17) { const l = box(hall, warm, x, 21.2, 4, 7, 0.35, 1.1, { noShadow: true }); strut(hall, steelD, [x, 21.5, 4], [x, 25.4, 4], 0.08); l.userData.noMirror = false; }
     return g;
   };
   B.walls = function () {
     const g = grp();
-    sh(box(g, brick, 0, 0, -24.5, 129, 16, 1, { tile: 0.11 }));                                          // back wall, glazing band above
+    sh(box(g, brick, 0, 0, -24.5, 129, 16, 1, { tile: 0.08 }));                                          // back wall, glazing band above
     box(g, steelD, 0, 16, -24.5, 129, 0.6, 1.1); box(g, steelD, 0, 21.6, -24.5, 129, 0.6, 1.1);
     for (let x = -21; x <= 64; x += 5.3) box(g, steelD, x, 16, -24.5, 0.3, 6, 0.5, { noShadow: true });
     plane(g, glass, 21, 19, -24.4, 86, 5.6);
-    sh(box(g, concrete, 64.5, 0, -17, 1, 22, 14, { tile: 0.05 }));                                          // right wall, up to the ramp opening
+    sh(box(g, wallConcrete, 64.5, 0, -17, 1, 22, 14, { tile: 0.08 }));                                      // right wall, up to the ramp opening
     box(g, paintY, 64.5, 0, -10.2, 1.2, 11.5, 0.5); box(g, paintY, 64.5, 0, -0.8, 1.2, 11.5, 0.5);
     return g;
   };
@@ -63,7 +100,7 @@ function makeFactoryKit(post) {
     const fg = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); fg.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 0.05; });
     const fac = sh(new THREE.Mesh(fg, brick)); fac.position.z = 23.5; g.add(fac);
     const back = sh(new THREE.Mesh(fg.clone(), brick)); back.position.z = -25; g.add(back);
-    sh(box(g, brick, -64.5, 0, 0, 1, 22, 49, { tile: 0.05 })); sh(box(g, concrete, -22.4, 0, 0, 0.8, 22, 48, { tile: 0.11 }));
+    sh(box(g, brick, -64.5, 0, 0, 1, 22, 49, { tile: 0.05 })); sh(box(g, wallConcrete, -22.4, 0, 0, 0.8, 22, 48, { tile: 0.08 }));
     const roofM = pbr('corrugated', { color: 0x30353b, roughness: 0.34, metalness: 0.6, env: 1.3 });   // wet sheet metal
     for (let i = 0; i < 3; i++) {
       const L = Math.hypot(14, T - H), a = Math.atan2(T - H, 14), r = new THREE.Mesh(boxGeo(L, 0.5, 49.4, 0.08), roofM); r.position.set((xs[i] + xs[i + 1]) / 2, (T + H) / 2, 0); r.rotation.z = -a; sh(r); g.add(r);

@@ -1,7 +1,7 @@
 // Builds dist/cinematic.js: one classic script (works on https and on file://, where module scripts are refused).
 // No dependency: three.js r170, GLTFLoader and BufferGeometryUtils are wrapped as they are (vendor/), the
-// sources of src/ are concatenated in name order inside one closure, the factory layout, the placeholder avatar and
-// the two humanoid robots (assets/robots.json, written by tools/make-robots.mjs; their licence goes in the banner) are inlined. The layout is read again from the factory slide at every build (tools/extract-layout.mjs), so
+// sources of src/ are concatenated in name order inside one closure. The layouts, décor textures, placeholder avatar
+// and robots are inlined. The layout is read again from the factory slide at every build (tools/extract-layout.mjs), so
 // the mode cannot be built from a layout older than the slide; LAYOUT=keep builds from data/usine-layout.json as it is.
 // node cinematic/tools/build.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { extractLayout } from './extract-layout.mjs';
@@ -30,13 +30,20 @@ const banned = new RegExp('honn' + '[eê]t', 'i');
 let out = '/* mode cinematique - /dev/mtl 2026 keynote. Built by cinematic/tools/build.mjs.\n' +
   ' * Contains three.js r170, GLTFLoader and BufferGeometryUtils (MIT, Copyright 2010-2024 Three.js Authors, see cinematic/vendor/LICENSE-three.txt).\n' +
   (fs.existsSync(robots) ? ' * The two humanoid robots (ROBOTS) are converted from the Unitree H1 and G1 descriptions of MuJoCo Menagerie (see cinematic/LICENSES.md):\n *\n' + rd('vendor/LICENSE-robots-unitree.txt').trim().split('\n').map((l) => (' *   ' + l).trimEnd()).join('\n') + '\n *\n' : '') +
-  ' * Everything else is procedural and original to this project. No network request at run time. */\n' +
+  ' * Décor includes Poly Haven textures and an adapted skyline image created with Meshy (see cinematic/LICENSES.md). */\n' +
   '(function(){\n"use strict";\n' + three + '\nconst BGU=(function(){' + bgu + '})();\nconst GLTFLoader=(function(){' + gltf + '})();\n' +
   'const LAYOUT=' + rd('data/usine-layout.json') + ';\n' +
   'const ROBOTS=' + (fs.existsSync(robots) ? fs.readFileSync(robots, 'utf8') : 'null') + ';\n' +
   'const AVATAR_B64="' + (fs.existsSync(glb) ? fs.readFileSync(glb).toString('base64') : '') + '";\n';
 out += 'const KN=' + rd('data/connaissance-layout.json') + ';\n';
 out += 'const DELEGATION=' + rd('data/delegation-layout.json') + ';\n';
+const decor = path.join(root, 'assets/decor');
+const decorImage = (file, type) => 'data:image/' + type + ';base64,' + fs.readFileSync(path.join(decor, file)).toString('base64');
+const decorMaps = {};
+for (const kind of ['brick', 'concrete', 'floor']) {
+  decorMaps[kind] = Object.fromEntries(['albedo', 'normal', 'roughness'].map((map) => [map, decorImage(kind + '-' + map + '.webp', 'webp')]));
+}
+out += 'const DECOR=' + JSON.stringify({ ...decorMaps, skyline: decorImage('montreal-skyline.png', 'png') }) + ';\n';
 for (const f of srcs) { const s = rd('src/' + f); if (banned.test(s)) throw new Error('banned word in ' + f); out += '\n// ---- src/' + f + ' ----\n' + s + '\n'; }
 out += '\n})();\n';
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });

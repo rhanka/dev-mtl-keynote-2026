@@ -1,10 +1,13 @@
 # Mode cinématique — hidden alternative rendering of the /dev/mtl 2026 keynote deck
 
 `Ctrl+Shift+X` morphs the chapter on screen into a third-person 3D world and back (`Esc` also returns). On a tablet, three quick taps at the same spot of the slide (or of the 3D view) do the same; taps on buttons, links and the header do not count.
-The world is original: an invented industrial quay on a wide river under the light rain of late November (the talk
-is on 27 November in Montréal: no snow, wet ground, a grey river, and no rain under the factory roof), an invented
-city and bridge on the far bank, and the subject of the keynote as a real building: the agentic factory, with the
-same stations at the same places as the drawn slide.
+The world is an invented industrial quay on a wide river under the light rain of late November (the talk
+is on 27 November in Montréal: no snow, wet ground, a grey river, and no rain under the factory roof).
+A Montréal silhouette sits behind the far-bank waterfront. The agentic factory has the
+same stations in the same places as the drawn slide.
+
+The factory and quay walls use inlined Poly Haven brick and concrete maps. The marked factory slab uses a worn
+concrete map. Montréal skyline image created with Meshy under CC BY 4.0. [Asset credits and licences](LICENSES.md)
 
 - Every view of the `usine` slide is a 3D scene: the ink drawing becomes the place, same camera, then the camera
   glides down to the avatar standing on the floor. Parts, positions, camera and labels (FR/EN) are read from
@@ -61,7 +64,7 @@ This folder is self-contained. It does not edit `deck/`, `slides/`, `tools/` or 
    `tools/check-deck.mjs` keeps passing as long as it does not press the shortcut; the mode has its own checks below.
 3. **Rebuild after a change of the factory slide**: `node cinematic/tools/build.mjs` (Node only, no dependency, no
    network). The build reads the slide again each time and refreshes `data/usine-layout.json`, so the mode cannot be
-   built from a layout older than the slide. `dist/cinematic.js` is the built file to commit, like the slides' `dist/`.
+   built from a layout older than the slide. CI regenerates the ignored `dist/cinematic.js` from the source and assets.
 
 To try it without touching the deck: `node cinematic/tools/make-demo.mjs /tmp/cine-demo && node cinematic/tools/serve.mjs /tmp/cine-demo 8790`,
 then open `http://[::1]:8790/` and press Ctrl+Shift+X.
