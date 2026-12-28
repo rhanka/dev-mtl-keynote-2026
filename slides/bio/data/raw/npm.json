@@ -1671,26 +1671,6 @@
    "downloads": 237457
   },
   {
-   "name": "@sentropic/graphify",
-   "firstPublished": "2026-05-27",
-   "versions": 16,
-   "repository": "https://github.com/rhanka/engram.git",
-   "downloadsByMonth": {
-    "2026-01": 0,
-    "2026-02": 0,
-    "2026-03": 0,
-    "2026-04": 0,
-    "2026-05": 104,
-    "2026-06": 9856,
-    "2026-07": 16315,
-    "2026-08": 23398,
-    "2026-09": 34948,
-    "2026-10": 40893,
-    "2026-11": 12906
-   },
-   "downloads": 138420
-  },
-  {
    "name": "@sentropic/h2a",
    "firstPublished": "2026-05-18",
    "versions": 204,
@@ -1994,7 +1974,7 @@
    "name": "graphifyy",
    "firstPublished": "2026-04-13",
    "versions": 22,
-   "repository": "https://github.com/rhanka/graphify.git",
+   "repository": "https://github.com/rhanka/engram.git",
    "downloadsByMonth": {
     "2026-01": 0,
     "2026-02": 0,
