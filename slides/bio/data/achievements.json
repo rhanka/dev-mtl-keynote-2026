@@ -36,6 +36,6 @@
   "engram": {
     "repo": "rhanka/engram",
     "owner": "graph library for agent memory and information extraction",
-    "measured": "public repository; npm packages @sentropic/engram and graphifyy, downloads in data/raw/npm.json"
+    "measured": "public repository; npm packages @sentropic/engram and engram, downloads in data/raw/npm.json"
   }
 }
